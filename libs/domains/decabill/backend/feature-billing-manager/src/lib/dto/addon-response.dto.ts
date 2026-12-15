@@ -16,6 +16,7 @@ export class AddonResponseDto {
   moduleKey?: string | null;
   scriptTemplate?: string | null;
   deprovisionScriptTemplate?: string | null;
+  metricsScriptTemplate?: string | null;
   configSchema!: Record<string, unknown>;
   /** Decrypted defaults; only included on admin GET by id / create / update. */
   defaultValues?: Record<string, string>;

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
+import { BadRequestException, HttpException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 import { isoToday } from '../accounting/utils/accounting-date.util';
@@ -22,6 +22,21 @@ export class ProviderPriceUnavailableException extends BadRequestException {
 }
 
 /**
+ * Thrown when a provider catalog cannot be read: missing credentials (e.g. no `HETZNER_API_TOKEN` in the tenant),
+ * provider outage, plugin failure. Still a 400 for callers that need the catalog (orders, config changes, charging);
+ * display paths (subscription lists, overviews, public "from" prices) treat it like an unavailable price, so one
+ * unconfigured provider never breaks whole pages.
+ */
+export class ProviderCatalogUnavailableException extends BadRequestException {
+  constructor(
+    readonly providerId: string,
+    reason: string,
+  ) {
+    super(reason);
+  }
+}
+
+/**
  * Fetches server types with pricing from provisioning providers.
  * Used by the billing console to show server type dropdowns with price and to auto-set base price.
  *
@@ -39,7 +54,7 @@ export class ProviderServerTypesService {
   ) {}
 
   async getServerTypes(providerId: string, providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
-    const types = await this.catalogDispatch.getServerTypes(providerId, providerDefaults);
+    const types = await this.readCatalog(providerId, providerDefaults);
     const declared = this.declaredCurrency(providerId);
     let rate: number | null | undefined;
     const out: ServerTypeDto[] = [];
@@ -89,6 +104,25 @@ export class ProviderServerTypesService {
     }
 
     return out;
+  }
+
+  /** Provider catalog; every provider failure surfaces as {@link ProviderCatalogUnavailableException}. */
+  private async readCatalog(providerId: string, providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]> {
+    try {
+      return await this.catalogDispatch.getServerTypes(providerId, providerDefaults);
+    } catch (error) {
+      if (error instanceof ProviderCatalogUnavailableException) {
+        throw error;
+      }
+
+      // HTTP errors carry a client-safe message (e.g. missing credentials); anything else stays generic.
+      const reason =
+        error instanceof HttpException ? error.message : `The ${providerId} server type catalog is unavailable`;
+
+      this.logger.warn(`Server type catalog of ${providerId} unavailable: ${(error as Error)?.message ?? error}`);
+
+      throw new ProviderCatalogUnavailableException(providerId, reason);
+    }
   }
 
   /** Whether the provider's catalog prices have to be converted into EUR (FX-dependent prices). */

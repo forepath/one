@@ -3,17 +3,14 @@ import { isIP } from 'node:net';
 import { Injectable } from '@nestjs/common';
 
 import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
-import { ContainerStatsSamplesRepository } from '../../../repositories/container-stats-samples.repository';
-import { ContainerStatsSummariesRepository } from '../../../repositories/container-stats-summaries.repository';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import type { ContributorJobContext } from '../../../utils/contributor-job.types';
-import { CONTAINER_MANAGER_MODULE_KEY } from '../../../utils/plan-addons.utils';
-import {
-  CONTAINER_MANAGER_HISTORY_MAX_POINTS,
-  DOCKER_CONTAINER_ID_PATTERN,
-} from '../constants/container-manager.constants';
+import { CONTAINER_MANAGER_MODULE_KEY } from '../constants/container-manager.constants';
+import { DOCKER_CONTAINER_ID_PATTERN } from '../constants/container-manager.constants';
 import type { ContainerManagerContainersResponseDto } from '../dto/container-manager.dto';
+import { ContainerStatsSamplesRepository } from '../repositories/container-stats-samples.repository';
+import { ContainerStatsSummariesRepository } from '../repositories/container-stats-summaries.repository';
 
 import { ContainerManagerService } from './container-manager.service';
 
@@ -111,6 +108,7 @@ export class ContainerManagerCollectService {
         containerId: container.id,
         collectedAt,
         stats: {
+          containerName: container.name,
           cpuPercent: container.stats.cpuPercent,
           memoryPercent: container.stats.memoryPercent,
           memoryUsageBytes: container.stats.memoryUsageBytes,
@@ -121,8 +119,13 @@ export class ContainerManagerCollectService {
           networkTxBytes: container.stats.networkTxBytes,
         },
       });
-      await this.samplesRepository.trimToMaxPoints(item.id, container.id, CONTAINER_MANAGER_HISTORY_MAX_POINTS);
     }
+
+    // Time-based retention (graph ranges up to 30 days): `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS`.
+    await this.samplesRepository.deleteOlderThan(
+      item.id,
+      new Date(collectedAt.getTime() - containerStatsRetentionMs()),
+    );
 
     await this.summariesRepository.upsertSummary({
       itemId: item.id,
@@ -173,4 +176,14 @@ async function mapWithConcurrency<T>(items: T[], limit: number, worker: (item: T
       }
     }),
   );
+}
+
+const DEFAULT_STATS_RETENTION_DAYS = 30;
+
+/** Container stats retention (days, 1–365, default 30). */
+export function containerStatsRetentionMs(): number {
+  const parsed = Number.parseInt(process.env.BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS ?? '', 10);
+  const days = Number.isFinite(parsed) && parsed >= 1 ? Math.min(parsed, 365) : DEFAULT_STATS_RETENTION_DAYS;
+
+  return days * 86_400_000;
 }

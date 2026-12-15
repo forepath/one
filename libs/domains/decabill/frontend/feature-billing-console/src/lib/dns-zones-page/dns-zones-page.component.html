@@ -1,0 +1,341 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="dns-zones-page">
+  <fpc-page-header [title]="pageTitle" />
+  <framework-providers-nav active="dns" />
+
+  @if (noConfiguredProvider()) {
+    <fpc-alert
+      [flush]="true"
+      variant="warning"
+      i18n-message="@@featureDnsZones-noProvider"
+      message="No DNS provider is configured. Add the credentials under Settings → Providers → DNS."
+      data-testid="dns-zones-no-provider"
+    />
+  }
+  @if (notice(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="success"
+      [dismissible]="true"
+      [message]="message"
+      (closed)="notice.set(null)"
+      data-testid="dns-zones-notice"
+    />
+  }
+  @if (mutationError(); as err) {
+    @if (!createOpen() && !editOpen() && !deleteOpen()) {
+      <fpc-alert [flush]="true" variant="danger" [message]="err" />
+    }
+  }
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="zones()"
+    paging="client"
+    persistKey="decabill-dns-zones"
+    [(query)]="searchQuery"
+    [searchPlaceholder]="searchPlaceholder"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="openEdit($event)"
+    emptyIcon="globe2"
+    data-testid="dns-zones-list"
+  >
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="mutating()"
+      [title]="createLabel"
+      [ariaLabel]="createLabel"
+      (clicked)="openCreate()"
+      data-testid="dns-zones-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+
+    <ng-template fpcTableCell="name" let-row>
+      <div class="d-flex flex-column">
+        <span class="fw-medium">{{ row.name }}</span>
+        @if (row.description) {
+          <small class="text-body-secondary">{{ row.description }}</small>
+        }
+      </div>
+    </ng-template>
+    <ng-template fpcTableCell="kind" let-row>
+      <fpc-badge
+        size="sm"
+        [tone]="row.kind === 'platform' ? 'primary' : 'info'"
+        [icon]="row.kind === 'platform' ? 'hdd-network' : 'person'"
+        >{{ row.kind === 'platform' ? platformLabel : customerLabel }}</fpc-badge
+      >
+    </ng-template>
+    <ng-template fpcTableCell="status" let-row>
+      <fpc-badge size="sm" [tone]="statusTone(row)">{{ statusLabel(row) }}</fpc-badge>
+    </ng-template>
+    <ng-template fpcTableCell="usage" let-row>
+      <div class="d-flex flex-wrap gap-1">
+        @if (row.isServiceHostnameZone) {
+          <fpc-badge size="sm" tone="neutral" icon="hdd-stack">{{ hostnameZoneLabel }}</fpc-badge>
+        }
+        @if (row.allowCustomerSubdomains) {
+          <fpc-badge size="sm" tone="neutral" icon="diagram-3">{{ subdomainsLabel }}</fpc-badge>
+        }
+      </div>
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="globe2" i18n-message="@@featureDnsZones-empty" message="No DNS zones yet." />
+    </span>
+  </fpc-data-table>
+</div>
+
+<fpc-modal [(open)]="createOpen" [title]="createLabel" data-testid="dns-zones-create-modal">
+  <fpc-form-field forId="dnsZoneName" i18n-label="@@featureDnsZones-name" label="Zone (domain)" required>
+    <fpc-form-control
+      controlId="dnsZoneName"
+      [(ngModel)]="createForm.name"
+      name="dnsZoneName"
+      placeholder="example.com"
+      data-testid="dns-zone-name"
+    />
+  </fpc-form-field>
+  <fpc-form-field forId="dnsZoneKind" i18n-label="@@featureDnsZones-kind" label="Type" required>
+    <fpc-form-control controlType="select" controlId="dnsZoneKind" [(ngModel)]="createForm.kind" name="dnsZoneKind">
+      <option value="platform">{{ platformLabel }}</option>
+      <option value="customer">{{ customerLabel }}</option>
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-field forId="dnsZoneProvider" i18n-label="@@featureDnsZones-provider" label="DNS provider" required>
+    <fpc-form-control
+      controlType="select"
+      controlId="dnsZoneProvider"
+      [(ngModel)]="createForm.providerType"
+      name="dnsZoneProvider"
+    >
+      @for (provider of providers(); track provider.type) {
+        <option [value]="provider.type">
+          {{ provider.displayName }}{{ provider.configured ? '' : ' (not configured)' }}
+        </option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-field forId="dnsZoneBind" i18n-label="@@featureDnsZones-bind" label="Reference at the provider" required>
+    <fpc-form-control controlType="select" controlId="dnsZoneBind" [(ngModel)]="createForm.bindMode" name="dnsZoneBind">
+      <option value="reference" i18n="@@featureDnsZones-bindReference">Existing zone: enter its reference</option>
+      <option value="lookup" i18n="@@featureDnsZones-bindLookup">Existing zone: look it up by name</option>
+      @if (canCreateAtProvider()) {
+        <option value="create" i18n="@@featureDnsZones-bindCreate">Create the zone at the provider</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (createForm.bindMode === 'reference') {
+    <fpc-form-field
+      forId="dnsZoneRef"
+      i18n-label="@@featureDnsZones-reference"
+      label="Provider reference (e.g. Cloudflare zone ID)"
+      required
+    >
+      <fpc-form-control
+        controlId="dnsZoneRef"
+        [(ngModel)]="createForm.providerZoneRef"
+        name="dnsZoneRef"
+        data-testid="dns-zone-ref"
+      />
+    </fpc-form-field>
+  }
+  @if (createForm.kind === 'platform') {
+    <fpc-form-switch
+      switchId="dnsZoneHostname"
+      name="dnsZoneHostname"
+      [(ngModel)]="createForm.isServiceHostnameZone"
+      i18n-label="@@featureDnsZones-hostnameSwitch"
+      label="Host names of new services live in this zone"
+    />
+    <fpc-form-switch
+      switchId="dnsZoneSubdomains"
+      name="dnsZoneSubdomains"
+      [(ngModel)]="createForm.allowCustomerSubdomains"
+      i18n-label="@@featureDnsZones-subdomainsSwitch"
+      label="Plans may offer subdomains of this zone (DNS Manager)"
+    />
+  }
+  <fpc-form-field forId="dnsZoneDescription" i18n-label="@@featureDnsZones-description" label="Description">
+    <fpc-form-control controlId="dnsZoneDescription" [(ngModel)]="createForm.description" name="dnsZoneDescription" />
+  </fpc-form-field>
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !createValid()"
+      [loading]="mutating()"
+      (clicked)="submitCreate()"
+      data-testid="dns-zone-create-submit"
+    >
+      <span i18n="@@featureDnsZones-add">Add</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="editOpen" [title]="editTitle" size="lg" data-testid="dns-zones-edit-modal">
+  @if (editZone(); as zone) {
+    <p class="mb-2">
+      <span class="fw-medium">{{ zone.name }}</span>
+      <fpc-badge class="ms-2" size="sm" [tone]="zone.kind === 'platform' ? 'primary' : 'info'">{{
+        zone.kind === 'platform' ? platformLabel : customerLabel
+      }}</fpc-badge>
+      <fpc-badge class="ms-1" size="sm" [tone]="statusTone(zone)">{{ statusLabels[zone.status] }}</fpc-badge>
+    </p>
+    @if (zone.nameservers.length > 0) {
+      <p class="small text-body-secondary mb-2">
+        <span i18n="@@featureDnsZones-nameservers">Nameservers:</span>
+        <span class="font-monospace"> {{ zone.nameservers.join(', ') }}</span>
+      </p>
+    }
+    <fpc-form-field forId="dnsZoneEditRef" i18n-label="@@featureDnsZones-referenceShort" label="Provider reference">
+      <fpc-form-control controlId="dnsZoneEditRef" [(ngModel)]="editRef" name="dnsZoneEditRef" />
+    </fpc-form-field>
+    @if (zone.kind === 'platform') {
+      <fpc-form-switch
+        switchId="dnsZoneEditHostname"
+        name="dnsZoneEditHostname"
+        [(ngModel)]="editHostname"
+        i18n-label="@@featureDnsZones-hostnameSwitch"
+        label="Host names of new services live in this zone"
+      />
+      <fpc-form-switch
+        switchId="dnsZoneEditSubdomains"
+        name="dnsZoneEditSubdomains"
+        [(ngModel)]="editSubdomains"
+        i18n-label="@@featureDnsZones-subdomainsSwitch"
+        label="Plans may offer subdomains of this zone (DNS Manager)"
+      />
+      @if (editSubdomains) {
+        <h6 class="mt-3" i18n="@@featureDnsZones-offersTitle">Offered in plans</h6>
+        @if (offersLoading()) {
+          <p class="text-body-secondary small" i18n="@@featureDnsZones-offersLoading">Loading plans…</p>
+        } @else {
+          @for (offer of offers; track $index) {
+            <div class="d-flex gap-2 align-items-end mb-2" data-testid="dns-zone-offer">
+              <fpc-form-field
+                class="flex-grow-1"
+                [forId]="'dnsOfferPlan' + $index"
+                i18n-label="@@featureDnsZones-plan"
+                label="Plan"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'dnsOfferPlan' + $index"
+                  [(ngModel)]="offer.planId"
+                  [name]="'dnsOfferPlan' + $index"
+                >
+                  @for (plan of plans(); track plan.id) {
+                    <option [value]="plan.id">{{ plan.name }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+              <fpc-form-field
+                [forId]="'dnsOfferMode' + $index"
+                i18n-label="@@featureDnsZones-labelMode"
+                label="Subdomain"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'dnsOfferMode' + $index"
+                  [(ngModel)]="offer.labelMode"
+                  [name]="'dnsOfferMode' + $index"
+                >
+                  @for (mode of labelModes; track mode) {
+                    <option [value]="mode">{{ labelModeLabels[mode] }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+              <div class="mb-3">
+                <fpc-button
+                  variant="outline-danger"
+                  iconOnly
+                  i18n-title="@@featureDnsZones-removeOffer"
+                  title="Remove"
+                  (clicked)="removeOffer($index)"
+                >
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </fpc-button>
+              </div>
+            </div>
+          }
+          @if (!offersValid()) {
+            <fpc-alert
+              variant="warning"
+              i18n-message="@@featureDnsZones-offersDuplicate"
+              message="Each plan may only be listed once."
+            />
+          }
+          <div class="mb-3">
+            <fpc-button
+              variant="secondary"
+              size="sm"
+              [disabled]="offers.length >= plans().length"
+              (clicked)="addOffer()"
+            >
+              <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+              <span i18n="@@featureDnsZones-addOffer">Offer in a plan</span>
+            </fpc-button>
+          </div>
+        }
+      }
+    }
+    <fpc-form-field forId="dnsZoneEditDescription" i18n-label="@@featureDnsZones-description" label="Description">
+      <fpc-form-control
+        controlId="dnsZoneEditDescription"
+        [(ngModel)]="editDescription"
+        name="dnsZoneEditDescription"
+      />
+    </fpc-form-field>
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !offersValid()"
+      [loading]="mutating()"
+      (clicked)="submitEdit()"
+      data-testid="dns-zone-edit-submit"
+    >
+      <span i18n="@@featureDnsZones-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="deleteOpen" [title]="deleteTitle" data-testid="dns-zones-delete-modal">
+  @if (deleteZone(); as zone) {
+    <p i18n="@@featureDnsZones-deleteMessage">
+      Delete the zone {{ zone.name }} from Decabill? Records at the provider stay unless the zone is deleted there too.
+    </p>
+    @if (zone.createdAtProvider) {
+      <fpc-form-switch
+        switchId="dnsZoneDeleteProvider"
+        name="dnsZoneDeleteProvider"
+        [(ngModel)]="deleteAtProvider"
+        i18n-label="@@featureDnsZones-deleteAtProvider"
+        label="Also delete the zone at the provider"
+      />
+    }
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="danger" [disabled]="mutating()" [loading]="mutating()" (clicked)="confirmDelete()">
+      <span i18n="@@featureDnsZones-delete">Delete</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

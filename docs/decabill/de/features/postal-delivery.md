@@ -9,7 +9,7 @@ Rechnungen, Gutschriften, Angebote und Mahnungen lassen sich dem Kunden als phys
 - **Als Brief senden** ist neben E-Mail und **Als versendet markieren** (außerhalb von Decabill versendet) ein dritter Versandkanal. Er gilt für Dokumente, die ohne Benachrichtigung abgeschlossen und noch nicht versendet wurden: Rechnungen, Gutschriften stornierter Rechnungen, archivierte Angebote und ohne Versand ausgestellte Mahnungen. Siehe [Rechnungen](./invoices.md#abschließen-und-senden), [Angebote](./offers.md#abschließen-und-senden) und [Mahnwesen und Inkasso](./dunning.md).
 - Briefe laufen über den [Spooler](./spooler.md): Das Dokument gilt als versendet (`sentVia: letter`), sobald der Request zurückkehrt, und der Spool-Job übermittelt den Brief im Hintergrund.
 - Der Dienstleister meldet den Fortschritt des Briefs über signierte Webhooks. Kann der Dienstleister einen Brief nicht verarbeiten, wird das Dokument wieder freigegeben; Briefe, die Aufmerksamkeit erfordern, erscheinen in der [Aufgabenzentrale](./action-center.md).
-- Alles wird pro Mandant konfiguriert (Console **Administration → Einstellungen → Postversand**), sodass jeder Mandant ein eigenes Konto beim Dienstleister nutzen kann.
+- Alles wird pro Mandant konfiguriert (Console **Administration → Einstellungen**: **Postversand** für die allgemeinen Optionen, **Anbieter → Post** für die Zugangsdaten des Dienstleisters), sodass jeder Mandant ein eigenes Konto beim Dienstleister nutzen kann.
 
 `GET /admin/billing/capabilities` liefert `postalDelivery: { available, provider, providerName }`; `available` ist `true`, wenn der Standard-Dienstleister des Mandanten registriert und konfiguriert ist.
 
@@ -79,7 +79,7 @@ Die Aufgabenzentrale führt Briefe im Status `action_required` oder `undeliverab
 2. Notieren Sie die **Organisations-ID** (eine UUID) der Pingen-Organisation, der die Briefe in Rechnung gestellt werden sollen.
 3. **Wählen Sie die Umgebung.** Das Staging-System von Pingen hat eigene Konten und Zugangsdaten; dort versendete Briefe werden geprüft, aber nie gedruckt oder verschickt. Verwenden Sie zum Testen `PINGEN_ENVIRONMENT=staging` mit Staging-Zugangsdaten, für echte Briefe `production`.
 4. **Registrieren Sie den Webhook** in Pingen für die Ereigniskategorien **issues**, **sent**, **undeliverable** und **delivered** mit der URL `https://<billing-host>/api/webhooks/postal/pingen` und einem Signierschlüssel aus 20 bis 32 Buchstaben und Ziffern.
-5. Tragen Sie die Werte für den Mandanten unter **Administration → Einstellungen → Postversand** ein:
+5. Tragen Sie die Werte für den Mandanten unter **Administration → Einstellungen** ein: die `PINGEN_*`-Einstellungen unter **Anbieter → Post** (Gruppe **Pingen**), die übrigen unter **Postversand**:
 
 | Einstellung                       | Wert                                                                                                                |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -114,7 +114,7 @@ Mit `letter` wird jedes Dokument, das Decabill dem Kunden per E-Mail sendet, **z
 
 ## In der Console
 
-- **Administration → Einstellungen → Postversand** enthält die Dienstleister-Einstellungen des Mandanten (Secrets sind nur schreibbar).
+- **Administration → Einstellungen → Postversand** enthält die allgemeinen Briefoptionen des Mandanten, **Anbieter → Post** die Zugangsdaten des Dienstleisters (Secrets sind nur schreibbar).
 - Sobald der Standard-Dienstleister konfiguriert ist, bietet jeder Versanddialog (Rechnung, Gutschrift, Angebot, Mahnung) **Per E-Mail** oder **Als Brief** an, und die abschließenden Dialoge (Ausstellen, Stornieren, Angebot archivieren, Aufwand abrechnen) bieten zusätzlich **Noch nicht senden** an. Ohne Dienstleister sehen die Dialoge aus wie bisher (nur E-Mail).
 - **Als versendet markieren** in den Zeilenmenüs von Rechnungen und Angeboten erfasst eine außerhalb von Decabill erfolgte Zustellung (Versanddatum, nicht in der Zukunft und nicht vor dem Abschluss des Dokuments); es wird nichts gesendet.
 - Briefe laufen über den [Spooler](./spooler.md); fehlgeschlagene Jobs und Briefe, die der Dienstleister nicht verarbeiten oder zustellen konnte, erscheinen in der [Aufgabenzentrale](./action-center.md).

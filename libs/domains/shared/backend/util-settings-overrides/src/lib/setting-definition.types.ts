@@ -53,6 +53,15 @@ export interface SettingDefinition {
   httpsOnly?: boolean;
   /** Regular expression a non-empty value must match (anchored by the author). */
   pattern?: string;
+  /**
+   * Sub-heading inside the category (e.g. the provider's display name for provider settings). Settings without a
+   * group are listed first.
+   */
+  group?: string;
+  /** Fallback title when the console has no localized label for the key (provider plugins). */
+  title?: string;
+  /** Fallback description when the console has no localized label for the key (provider plugins). */
+  description?: string;
 }
 
 /** Scope key of deployment-wide overrides (tenant ids never start with `_`). */
@@ -78,6 +87,11 @@ export type SettingsLevel = 'global' | 'tenant';
 export interface SettingStateView {
   key: string;
   category: string;
+  /** Sub-heading inside the category (see {@link SettingDefinition.group}). */
+  group?: string;
+  /** Fallback labels (see {@link SettingDefinition.title}). */
+  title?: string;
+  description?: string;
   type: SettingValueType;
   scope: SettingScope;
   sensitive: boolean;

@@ -133,6 +133,7 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `subscription.ssh_access_granted` (nur Metadaten: IDs von Abonnement/Position, Hostname, grantedAt – nie der private Schlüssel)
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
 - `addon.collection_failed` (nur Webhook; keine E-Mail – die SSH-/Docker-Erfassung des Container Managers ist fehlgeschlagen)
+- `addon.action_performed` (nur Webhook; keine E-Mail – ein Add-on-Modul hat eine Aktion am Service ausgeführt, z. B. hat der Container Manager einen Container gestartet oder ein Image entfernt)
 - `meter.created`, `meter.updated`, `meter.deleted`
 - `service_plan.meter_attached`, `service_plan.meter_updated`, `service_plan.meter_detached`
 - `addon.meter_attached`, `addon.meter_updated`, `addon.meter_detached`
@@ -154,7 +155,7 @@ CRUD im Katalog sendet `service_type.*`, `service_plan.*` und `addon.created|upd
 
 Add-on-Payloads enthalten ID/Nummer des Abonnements, ID/Name des Tarifs, ID/Schlüssel/Name des Add-ons und Status-Zeitstempel. Konfigurations-Snapshots und Secrets sind nie enthalten. Siehe [Add-ons](./addons.md).
 
-`addon.collection_failed` enthält zusätzlich `itemId` und eine generische `errorMessage` (nie Docker-stdout oder SSH-Material). Siehe [Container Manager](./container-manager.md).
+`addon.collection_failed` enthält zusätzlich `itemId` und eine generische `errorMessage` (nie Docker-stdout oder SSH-Material). `addon.action_performed` enthält `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `action`, `resourceType` und `resourceId`. Siehe [Container Manager](./container-manager.md).
 
 Payloads zu Konfigurationsänderungen enthalten die Abonnement-Payload plus `configChangeId`, `appliedSteps` (Schrittschlüssel wie `serverType` oder `addonAdd:<addonId>`), `billingOutcome` (`none` | `charged` | `credited` | `deferred`) und `errorCode`. Die angeforderte Payload ist nie enthalten, da die Add-on-Konfiguration Zugangsdaten enthalten kann.
 
@@ -215,6 +216,12 @@ Durch Verrechnung ausgelöste Events aus Bankabgleich und Synchronisierung mit d
 - `spool_job.completed`, `spool_job.failed` (nur endgültige Fehlschläge nach dem letzten Wiederholungsversuch), `spool_job.canceled` (siehe [Spooler](./spooler.md)). Payload: `spoolJobId`, `kind`, `outputTarget`, `status`, `documentType`, `documentId`, `attempts`, `createdByUserId`, `finishedAt`; `failed` ergänzt `errorCode` (`retries_exhausted` | `permanent_error` | `no_handler`). Titel, Payload, Dateiname und Fehlertext sind nie enthalten.
 
 Beide sind auf den Mandanten des Briefs / Jobs beschränkt; `client_id` ist bei Briefen der Kunde und entfällt bei Spool-Jobs.
+
+### DNS
+
+- `dns_zone.created`, `dns_zone.updated` (auch bei geänderten Angeboten in Tarifen), `dns_zone.deleted`, `dns_zone.verified` (Status und Nameserver aktualisiert): Zonenverwaltung (siehe [DNS Manager](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
+- `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: Zone oder Subdomain einem Service freigegeben, Zugriff geändert oder freigegeben. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (nur Subdomains), `access`, `origin`.
+- `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: Änderungen an Einträgen über den DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Der Inhalt von Einträgen ist nie enthalten.
 
 ### Buchhaltung
 
@@ -750,6 +757,7 @@ Endpunkte mit `GET` erhalten das Event als Query-Parameter. Sie können keine Ev
 - Shop: `article_order.*`
 - Buchhaltung: `accounting.*`
 - Briefe und Spooler: `letter.*`, `spool_job.*` (Dokumentnummern und Benutzer-IDs)
+- DNS: `dns_zone.*` (Kundendomains, Subdomains und Namen von Einträgen)
 - Fuhrpark und Lager: `vehicle.trip.*`, `vehicle.fuel_entry.*`, `vehicle.accident.*`, `vehicle.licence_check.*`, `inventory_lending.*`, `inventory_movement.created`, `withdrawal_request.*`
 - Einstellungen: `setting.*`
 

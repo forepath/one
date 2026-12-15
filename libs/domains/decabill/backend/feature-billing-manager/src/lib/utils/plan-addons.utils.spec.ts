@@ -1,5 +1,4 @@
 import {
-  CONTAINER_MANAGER_ADDON_KEY,
   ensureAddonIdInPlanLists,
   mergeOrderAddonIds,
   parsePlanAllowedAddonIds,
@@ -76,6 +75,5 @@ describe('plan-addons.utils', () => {
 
     expect(parsePlanAllowedAddonIds(next)).toEqual(['cm-1']);
     expect(planHasMandatoryAddonId(next, 'cm-1')).toBe(true);
-    expect(CONTAINER_MANAGER_ADDON_KEY).toBe('container-manager');
   });
 });

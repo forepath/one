@@ -44,6 +44,31 @@ describe('SettingsOverridesManager', () => {
 
   afterEach(() => manager.stop());
 
+  it('adds runtime definitions (existing keys win) and applies their stored overrides', async () => {
+    store.rows.push({ scopeKey: GLOBAL_SETTINGS_SCOPE, settingKey: 'MANAGER_PLUGIN', value: 'stored' });
+
+    const added = await manager.addDefinitions([
+      {
+        key: 'MANAGER_PLUGIN',
+        category: 'providers_dns',
+        type: 'string',
+        scope: 'tenant',
+        group: 'Plugin',
+        title: 'T',
+      },
+      { key: 'MANAGER_GLOBAL', category: 'other', type: 'string', scope: 'tenant' },
+    ]);
+
+    expect(added).toEqual(['MANAGER_PLUGIN']);
+    expect(resolveSettingValue('MANAGER_PLUGIN')).toBe('stored');
+
+    const views = await manager.list('global');
+    const plugin = views.find((view) => view.key === 'MANAGER_PLUGIN');
+
+    expect(plugin).toEqual(expect.objectContaining({ group: 'Plugin', title: 'T', category: 'providers_dns' }));
+    expect(views.find((view) => view.key === 'MANAGER_GLOBAL')?.type).toBe('boolean');
+  });
+
   it('stores normalized overrides per level and resets them', async () => {
     await manager.upsert('global', 'MANAGER_TENANT', ' 4 ');
     await manager.upsert('tenant', 'MANAGER_TENANT', '9', 'acme');

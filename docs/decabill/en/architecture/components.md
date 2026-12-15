@@ -166,7 +166,7 @@ Built-in provisioning providers:
 - **Hetzner Cloud** (`HETZNER_API_TOKEN`)
 - **DigitalOcean** (`DIGITALOCEAN_API_TOKEN`)
 
-Used for availability checks, server creation, DNS (Cloudflare optional), and subscription item server info snapshots. Provisioned stacks may include Docker Compose bundles deployed via cloud-init. See **[Server Provisioning](../features/server-provisioning.md)**.
+Used for availability checks, server creation and subscription item server info snapshots. Service host names are created through the DNS provider layer (`DnsProvider` / `DnsProviderFactory`, built-in Cloudflare, more via `DYNAMIC_DNS_PROVIDERS`) in the tenant's hostname zone; see **[DNS Manager](../features/dns-manager.md)**. Provisioned stacks may include Docker Compose bundles deployed via cloud-init. See **[Server Provisioning](../features/server-provisioning.md)**.
 
 ## Component Dependencies
 

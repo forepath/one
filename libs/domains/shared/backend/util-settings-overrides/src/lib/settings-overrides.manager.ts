@@ -42,17 +42,45 @@ export function readSettingsOverridesRefreshIntervalMs(): number {
 export class SettingsOverridesManager {
   private readonly logger = new Logger(SettingsOverridesManager.name);
   private readonly byKey: Map<string, SettingDefinition>;
+  private definitions: readonly SettingDefinition[];
   private timer: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly store: SettingsOverridesStore,
-    private readonly definitions: readonly SettingDefinition[],
+    definitions: readonly SettingDefinition[],
   ) {
+    this.definitions = [...definitions];
     this.byKey = new Map(definitions.map((definition) => [definition.key, definition]));
   }
 
   getDefinitions(): readonly SettingDefinition[] {
     return this.definitions;
+  }
+
+  /**
+   * Adds definitions contributed at runtime (e.g. by provider plugins). Keys that already exist are skipped
+   * (the static catalog wins); returns the keys that were added. Stored overrides of the new keys apply after
+   * the following reload, which is triggered here.
+   */
+  async addDefinitions(definitions: readonly SettingDefinition[]): Promise<string[]> {
+    const added: SettingDefinition[] = [];
+
+    for (const definition of definitions) {
+      if (this.byKey.has(definition.key)) {
+        continue;
+      }
+
+      this.byKey.set(definition.key, definition);
+      added.push(definition);
+    }
+
+    if (added.length > 0) {
+      this.definitions = [...this.definitions, ...added];
+      registerSettingDefinitions(added);
+      await this.reloadSafely();
+    }
+
+    return added.map((definition) => definition.key);
   }
 
   async start(refreshIntervalMs = readSettingsOverridesRefreshIntervalMs()): Promise<void> {

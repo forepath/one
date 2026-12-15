@@ -1,0 +1,62 @@
+import { createAes256GcmTransformer } from '@forepath/shared/backend';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+
+import { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
+
+/**
+ * Compose project deployed or edited through the Container Manager: the last saved compose file and `.env` (both
+ * encrypted at rest, AES-256-GCM) plus where they live on the host. The host stays the source of truth for running
+ * projects; this copy records what Decabill applied.
+ */
+@Entity('billing_container_compose_projects')
+@Index('uq_billing_container_compose_projects_item_name', ['subscriptionItemId', 'name'], { unique: true })
+export class ContainerComposeProjectEntity {
+  @PrimaryGeneratedColumn('uuid', { name: 'id' })
+  id!: string;
+
+  @Column({ type: 'varchar', length: 64, name: 'tenant_id', default: 'default' })
+  tenantId!: string;
+
+  @Column({ type: 'uuid', name: 'subscription_item_id' })
+  subscriptionItemId!: string;
+
+  @ManyToOne(() => SubscriptionItemEntity, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'subscription_item_id' })
+  subscriptionItem?: SubscriptionItemEntity;
+
+  /** Compose project name (`docker compose -p`). */
+  @Column({ type: 'varchar', length: 63, name: 'name' })
+  name!: string;
+
+  /** Project directory on the host. */
+  @Column({ type: 'varchar', length: 512, name: 'directory' })
+  directory!: string;
+
+  /** Created by the Container Manager (directory under `/opt/compose`, removed with the project). */
+  @Column({ type: 'boolean', name: 'managed', default: false })
+  managed!: boolean;
+
+  @Column({ type: 'text', name: 'compose_yaml', transformer: createAes256GcmTransformer() })
+  composeYaml!: string;
+
+  @Column({ type: 'text', name: 'env_file', nullable: true, transformer: createAes256GcmTransformer() })
+  envFile!: string | null;
+
+  @Column({ type: 'timestamptz', name: 'last_deployed_at', nullable: true })
+  lastDeployedAt!: Date | null;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt!: Date;
+}

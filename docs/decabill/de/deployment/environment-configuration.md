@@ -10,13 +10,15 @@ Die meisten der folgenden Einstellungen (alles außer Infrastruktur, Kryptografi
 
 Auflösung, die spezifischste Ebene zuerst:
 
-1. Überschreibung für einen **Mandanten**: gilt nur für diesen Mandanten. Verfügbar für Einstellungen, die je Request oder Job gelesen werden (Rechnungssteller, Belegbedingungen und Branding, Steuern, Widerruf, Mindestzahlbetrag, E-Mail / SMTP, Postversand, Mahnwesen und Inkasso, DATEV-Konten und -Nummern, Parameter des Buchhaltungsjournals).
+1. Überschreibung für einen **Mandanten**: gilt nur für diesen Mandanten. Verfügbar für Einstellungen, die je Request oder Job gelesen werden (Rechnungssteller, Belegbedingungen und Branding, Steuern, Widerruf, Mindestzahlbetrag, E-Mail / SMTP, Postversand, DNS-Provider und ihre Zugangsdaten, Mahnwesen und Inkasso, DATEV-Konten und -Nummern, Parameter des Buchhaltungsjournals).
 2. Überschreibung für **Alle Mandanten**: gilt für jeden Mandanten ohne eigenen Wert.
 3. Die **Umgebungsvariable** (wie unten dokumentiert), danach der integrierte Standardwert.
 
 Beim Zurücksetzen wird die Überschreibung entfernt, sodass wieder die nächste Ebene gilt; die Umgebung selbst wird nie verändert. Einstellungen mit dem Hinweis **Neustart erforderlich** (Scheduler-Intervalle, Cron-Zeitpläne, Hauptschalter, Stripe-Schlüssel) werden beim Start gelesen und wirken erst nach einem Neustart der Backend-Prozesse. Andere Prozesse übernehmen Änderungen innerhalb von `SETTINGS_OVERRIDES_REFRESH_INTERVAL_MS` (Standard `30000`).
 
 Zugriff: Abrechnungsadministratoren verwalten die Mandanteneinstellungen ihres eigenen Mandanten. Administratoren von Mandanten, die in `TENANTS_ALLOW_GLOBAL_VIEWS` aufgeführt sind, verwalten zusätzlich die Überschreibungen für alle Mandanten und die Einstellungen jedes konfigurierten Mandanten (Mandantenwechsel im Seitenkopf). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (Scope `settings:admin`).
+
+Der Seitenleisten-Bereich **Anbieter** enthält Zugangsdaten und Optionen der Provider, eine Kategorie pro Provider-Art: **Bereitstellung** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare-Einstellungen, bisherige Hostnamen-Zone), **Zahlung** (`STRIPE_*`), **Post** (`PINGEN_*`), **Inkasso** und **Add-ons** (von Add-on-Modulen deklarierte Einstellungen, z. B. `BILLING_CONTAINER_MANAGER_*` des Container Managers). Innerhalb einer Kategorie sind die Einstellungen nach Provider bzw. Modul gruppiert. Provider-Plugins und Add-on-Module können dort eigene Einstellungen ergänzen (siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md#provider-einstellungen)).
 
 Die Werte werden in `billing_settings_overrides` gespeichert und mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM). Geheime Einstellungen sind nur schreibbar: Die API gibt ihre Werte nie zurück, und Mandanten-Administratoren ohne globalen Zugriff sehen die geerbten Werte nicht (nur, dass einer konfiguriert ist und auf welcher Ebene).
 
@@ -272,6 +274,8 @@ Fahrzeuge, Fahrtenbuch, Karten und Geocoding (siehe [Fahrzeuge und Fahrtenbuch](
 
 ### Stripe und Zahlungsanbieter
 
+Die `STRIPE_*`-Einstellungen stehen in der Console unter **Anbieter → Zahlung** (Gruppe **Stripe**).
+
 | Variable                                       | Beschreibung                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BILLING_DEFAULT_PAYMENT_PROCESSOR`            | Standard-Zahlungsanbieter (Standard `stripe`)                                                                                                                                                                                                               |
@@ -288,6 +292,7 @@ Fahrzeuge, Fahrtenbuch, Karten und Geocoding (siehe [Fahrzeuge und Fahrtenbuch](
 | `DYNAMIC_BILLING_PROVIDER_METADATA`            | Pakete mit zusätzlichen Metadaten für Abrechnungs-Provider                                                                                                                                                                                                  |
 | `DYNAMIC_POSTAL_PROVIDERS`                     | Durch Komma getrennte Pakete zusätzlicher Postversand-Provider (optional; siehe [Postversand](../features/postal-delivery.md))                                                                                                                              |
 | `DYNAMIC_COLLECTION_PROVIDERS`                 | Durch Komma getrennte Pakete zusätzlicher Inkasso-Provider (optional; der Provider `manual` ist integriert; siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md#inkasso-provider))                                                  |
+| `DYNAMIC_DNS_PROVIDERS`                        | Durch Komma getrennte Pakete zusätzlicher DNS-Provider (optional; Cloudflare ist eingebaut; siehe [Dynamische Provider-Plugins](../features/dynamic-provider-plugins.md#dns-provider))                                                                      |
 | `DYNAMIC_PROVIDERS_FAIL_FAST`                  | Bricht den Start ab, wenn ein kritischer dynamischer Provider fehlschlägt                                                                                                                                                                                   |
 | `DYNAMIC_PROVIDER_PLUGIN_PATH`                 | Stammverzeichnis der Plugins (z. B. `/var/lib/forepath/provider-plugins`)                                                                                                                                                                                   |
 | `DYNAMIC_PROVIDER_PLUGIN_INSTALL`              | Ziele für `npm install` beim Start des Containers                                                                                                                                                                                                           |
@@ -315,7 +320,7 @@ Ist `EMAIL_COMPANY_*` nicht gesetzt, greift Decabill in der Regel auf `BILLING_I
 
 ### Postversand
 
-Versand von Rechnungen, Gutschriften und Angeboten als physische Briefe. Alle Variablen sind Mandanteneinstellungen (Console-Kategorie **Postversand**), sodass jeder Mandant ein eigenes Konto beim Provider nutzen kann. Siehe [Postversand](../features/postal-delivery.md).
+Versand von Rechnungen, Gutschriften und Angeboten als physische Briefe. Alle Variablen sind Mandanteneinstellungen, sodass jeder Mandant ein eigenes Konto beim Provider nutzen kann. Die allgemeinen Optionen stehen in der Console-Kategorie **Postversand**, die `PINGEN_*`-Zugangsdaten unter **Anbieter → Post** (Gruppe **Pingen**). Siehe [Postversand](../features/postal-delivery.md).
 
 | Variable                          | Beschreibung                                                                                                                      | Standard     |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -363,13 +368,19 @@ Mahnungen, Verzugszinsen, Bestellsperre und Leistungssperre bei überfälligen R
 
 ### Bereitstellung und DNS
 
-| Variable                 | Beschreibung                                                 |
-| ------------------------ | ------------------------------------------------------------ |
-| `HETZNER_API_TOKEN`      | API-Token für Hetzner Cloud (Standard für alle Servicetypen) |
-| `DIGITALOCEAN_API_TOKEN` | API-Token für DigitalOcean (Standard für alle Servicetypen)  |
-| `CLOUDFLARE_API_TOKEN`   | API-Token für Cloudflare                                     |
-| `CLOUDFLARE_ZONE_ID`     | Cloudflare-Zone für DNS-Einträge                             |
-| `DNS_BASE_DOMAIN`        | Basisdomain für die Hostnamen bereitgestellter Server        |
+Console-Bereich **Anbieter** (Kategorien **Bereitstellung** und **DNS**). Siehe [DNS Manager](../features/dns-manager.md).
+
+| Variable                       | Beschreibung                                                                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HETZNER_API_TOKEN`            | API-Token für Hetzner Cloud (Standard für alle Servicetypen)                                                                                                                                                 |
+| `DIGITALOCEAN_API_TOKEN`       | API-Token für DigitalOcean (Standard für alle Servicetypen)                                                                                                                                                  |
+| `BILLING_DEFAULT_DNS_PROVIDER` | DNS-Provider für neue Zonen und Kundendomains (eingebaut: `cloudflare`; weitere über `DYNAMIC_DNS_PROVIDERS`). Mandanteneinstellung, Standard `cloudflare`                                                   |
+| `CLOUDFLARE_API_TOKEN`         | API-Token für Cloudflare. Mandanteneinstellung, kein Neustart. Berechtigungen: **Zone → DNS → Edit** für die verwalteten Zonen; **Zone → Zone → Edit** auf dem Konto zum Anlegen und Löschen von Kundenzonen |
+| `CLOUDFLARE_ACCOUNT_ID`        | Cloudflare-Konto (32 Hex-Zeichen) für neue Zonen; nur zum Anlegen von Zonen nötig. Mandanteneinstellung                                                                                                      |
+| `CLOUDFLARE_ZONE_ID`           | Bisherige Konfiguration: Zone der Service-Hostnamen, wenn der Mandant keine Hostnamen-Zone hat. Mandanteneinstellung                                                                                         |
+| `DNS_BASE_DOMAIN`              | Bisherige Konfiguration: Basisdomain der Service-Hostnamen, wenn der Mandant keine Hostnamen-Zone hat (Standard `spirde.com`). Mandanteneinstellung                                                          |
+
+DNS-Zonen einschließlich der Hostnamen-Zone verwalten Sie unter **Administration → Anbieter → DNS**. Beim Start übernimmt ein Mandant ohne DNS-Zonen `CLOUDFLARE_ZONE_ID` und `DNS_BASE_DOMAIN` einmalig als Hostnamen-Zone; danach werden die beiden bisherigen Einstellungen für neue Services nicht mehr gelesen.
 
 Überschreibungen von `HETZNER_API_TOKEN` und `DIGITALOCEAN_API_TOKEN` je Servicetyp konfigurieren Sie in der Billing Console unter **Administration → Anbieter → Anbieter-Standardwerte**. Die Überschreibungen werden mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM) in der Datenbank gespeichert. Ist für einen Servicetyp nichts gesetzt, gelten die oben genannten globalen Umgebungsvariablen.
 
@@ -390,35 +401,38 @@ Ist `BILLING_PUBLIC_API_URL` leer, bleiben alle Skripte wie bisher in den User-D
 
 Diese Variablen steuern die Wiederholungsintervalle der **Koordinatoren** in Millisekunden:
 
-| Variable                                   | Standard   | Zweck                                                                                                            |
-| ------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `BILLING_SCHEDULER_INTERVAL`               | `60000`    | Koordinator für die Abonnementabrechnung                                                                         |
-| `BILLING_SCHEDULER_BATCH_SIZE`             | `100`      | Batch-Größe für Abrechnungsläufe                                                                                 |
-| `EXPIRATION_SCHEDULER_INTERVAL`            | `60000`    | Ablauf von Abonnements                                                                                           |
-| `EXPIRATION_SCHEDULER_BATCH_SIZE`          | `100`      | Batch-Größe für den Ablauf                                                                                       |
-| `WITHDRAWAL_SCHEDULER_INTERVAL`            | `60000`    | Rückbau nach Widerruf eines Abonnements                                                                          |
-| `WITHDRAWAL_SCHEDULER_BATCH_SIZE`          | `100`      | Batch-Größe für Widerrufe                                                                                        |
-| `INSTANT_CANCEL_SCHEDULER_INTERVAL`        | `60000`    | Rückbau nach sofortiger Kündigung durch Administratoren                                                          |
-| `INSTANT_CANCEL_SCHEDULER_BATCH_SIZE`      | `100`      | Batch-Größe für sofortige Kündigungen                                                                            |
-| `PROVISIONING_SCHEDULER_INTERVAL`          | `30000`    | Bereitstellung von Servern für Abonnements                                                                       |
-| `PROVISIONING_SCHEDULER_BATCH_SIZE`        | `100`      | Batch-Größe für die Bereitstellung                                                                               |
-| `CONFIG_CHANGE_SCHEDULER_INTERVAL`         | `30000`    | Konfigurationsänderung während der Laufzeit eines Abonnements                                                    |
-| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`       | `100`      | Batch-Größe des Koordinators für Konfigurationsänderungen                                                        |
-| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS`      | `900000`   | Rückforderung hängender Konfigurationsänderungen (15 min)                                                        |
-| `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`     | `120000`   | Timeout für SSH-Skripte von Add-ons während der Laufzeit bzw. beim Rückbau                                       |
-| `REMINDER_SCHEDULER_INTERVAL`              | `3600000`  | Verlängerungserinnerungen                                                                                        |
-| `REMINDER_SCHEDULER_BATCH_SIZE`            | `100`      | Batch-Größe für Erinnerungen                                                                                     |
-| `REMINDER_DAYS`                            | `3`        | Tage vor der Verlängerung, an denen erinnert wird                                                                |
-| `BACKORDER_RETRY_INTERVAL_MS`              | `60000`    | Koordinator für erneute Versuche bei Nachbestellungen                                                            |
-| `BACKORDER_RETRY_BATCH_SIZE`               | `100`      | Batch-Größe für Nachbestellungen                                                                                 |
-| `INVOICE_OVERDUE_SCHEDULER_INTERVAL`       | `86400000` | Koordinator für überfällige Rechnungen                                                                           |
-| `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`     | `100`      | Batch-Größe für überfällige Rechnungen                                                                           |
-| `DUNNING_SCHEDULER_INTERVAL`               | `3600000`  | Koordinator für das Mahnwesen (Mahnfälle, Mahnungen, Zinsen, Übergabe, Sperren)                                  |
-| `DUNNING_SCHEDULER_BATCH_SIZE`             | `100`      | Seitengröße des Mahnwesen-Koordinators (Rechnungen je Abfrage)                                                   |
-| `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL` | `86400000` | Rechnungsstellung für offene Posten                                                                              |
-| `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`   | `86400000` | Aktualisierung von Abonnementpositionen                                                                          |
-| `SPOOLER_COORDINATOR_INTERVAL`             | `60000`    | Spooler: verlorene bzw. hängende Jobs erneut einreihen, abgeschlossene Jobs nach Ablauf der Aufbewahrung löschen |
-| `STATUS_POLL_INTERVAL`                     | `15000`    | Regelmäßige Abfrage des Dashboard-Status                                                                         |
+| Variable                                         | Standard   | Zweck                                                                                                            |
+| ------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `BILLING_SCHEDULER_INTERVAL`                     | `60000`    | Koordinator für die Abonnementabrechnung                                                                         |
+| `BILLING_SCHEDULER_BATCH_SIZE`                   | `100`      | Batch-Größe für Abrechnungsläufe                                                                                 |
+| `EXPIRATION_SCHEDULER_INTERVAL`                  | `60000`    | Ablauf von Abonnements                                                                                           |
+| `EXPIRATION_SCHEDULER_BATCH_SIZE`                | `100`      | Batch-Größe für den Ablauf                                                                                       |
+| `WITHDRAWAL_SCHEDULER_INTERVAL`                  | `60000`    | Rückbau nach Widerruf eines Abonnements                                                                          |
+| `WITHDRAWAL_SCHEDULER_BATCH_SIZE`                | `100`      | Batch-Größe für Widerrufe                                                                                        |
+| `INSTANT_CANCEL_SCHEDULER_INTERVAL`              | `60000`    | Rückbau nach sofortiger Kündigung durch Administratoren                                                          |
+| `INSTANT_CANCEL_SCHEDULER_BATCH_SIZE`            | `100`      | Batch-Größe für sofortige Kündigungen                                                                            |
+| `PROVISIONING_SCHEDULER_INTERVAL`                | `30000`    | Bereitstellung von Servern für Abonnements                                                                       |
+| `PROVISIONING_SCHEDULER_BATCH_SIZE`              | `100`      | Batch-Größe für die Bereitstellung                                                                               |
+| `CONFIG_CHANGE_SCHEDULER_INTERVAL`               | `30000`    | Konfigurationsänderung während der Laufzeit eines Abonnements                                                    |
+| `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`             | `100`      | Batch-Größe des Koordinators für Konfigurationsänderungen                                                        |
+| `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS`            | `900000`   | Rückforderung hängender Konfigurationsänderungen (15 min)                                                        |
+| `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS`           | `120000`   | Timeout für SSH-Skripte von Add-ons während der Laufzeit bzw. beim Rückbau                                       |
+| `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`   | Add-on-Metrikskripte per SSH                                                                                     |
+| `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`       | Aufbewahrung der Add-on-Messwerte (Tage)                                                                         |
+| `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`       | Aufbewahrung der Container-Manager-Nutzungswerte (Tage)                                                          |
+| `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`  | Verlängerungserinnerungen                                                                                        |
+| `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`      | Batch-Größe für Erinnerungen                                                                                     |
+| `REMINDER_DAYS`                                  | `3`        | Tage vor der Verlängerung, an denen erinnert wird                                                                |
+| `BACKORDER_RETRY_INTERVAL_MS`                    | `60000`    | Koordinator für erneute Versuche bei Nachbestellungen                                                            |
+| `BACKORDER_RETRY_BATCH_SIZE`                     | `100`      | Batch-Größe für Nachbestellungen                                                                                 |
+| `INVOICE_OVERDUE_SCHEDULER_INTERVAL`             | `86400000` | Koordinator für überfällige Rechnungen                                                                           |
+| `INVOICE_OVERDUE_SCHEDULER_BATCH_SIZE`           | `100`      | Batch-Größe für überfällige Rechnungen                                                                           |
+| `DUNNING_SCHEDULER_INTERVAL`                     | `3600000`  | Koordinator für das Mahnwesen (Mahnfälle, Mahnungen, Zinsen, Übergabe, Sperren)                                  |
+| `DUNNING_SCHEDULER_BATCH_SIZE`                   | `100`      | Seitengröße des Mahnwesen-Koordinators (Rechnungen je Abfrage)                                                   |
+| `OPEN_POSITION_INVOICE_SCHEDULER_INTERVAL`       | `86400000` | Rechnungsstellung für offene Posten                                                                              |
+| `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`         | `86400000` | Aktualisierung von Abonnementpositionen                                                                          |
+| `SPOOLER_COORDINATOR_INTERVAL`                   | `60000`    | Spooler: verlorene bzw. hängende Jobs erneut einreihen, abgeschlossene Jobs nach Ablauf der Aufbewahrung löschen |
+| `STATUS_POLL_INTERVAL`                           | `15000`    | Regelmäßige Abfrage des Dashboard-Status                                                                         |
 
 Der DATEV-Export nutzt einen **Cron**-Koordinator (nicht `everyMs`):
 

@@ -2,6 +2,7 @@ import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/uti
 import { BadRequestException, ConflictException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { PromotionRedemptionContext } from '../constants/promotion.constants';
+import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import type { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import type { WithdrawalEligibilityDto, WithdrawalResultDto } from '../dto/withdrawal-policy.dto';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
@@ -49,7 +50,6 @@ import { CancellationPolicyService } from './cancellation-policy.service';
 import { CloudInitConfigService } from './cloud-init-config.service';
 import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { CloudInitDispatchService } from './cloud-init-dispatch.service';
-import { CloudflareDnsService } from './cloudflare-dns.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { HostnameReservationService } from './hostname-reservation.service';
@@ -94,7 +94,7 @@ export class SubscriptionService {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly hostnameReservationService: HostnameReservationService,
-    private readonly cloudflareDnsService: CloudflareDnsService,
+    private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly cloudInitConfigService: CloudInitConfigService,
     private readonly addonService: AddonService,
@@ -608,11 +608,14 @@ export class SubscriptionService {
 
     try {
       hostname = await this.hostnameReservationService.reserveHostname(itemId);
+      const dnsTarget = await this.serviceHostnameDnsService.resolveTarget();
+
+      await this.serviceHostnameDnsService.assignTarget(itemId, dnsTarget);
       const { publicKey, privateKey } = generateSshKeyPair();
 
       await this.subscriptionItemsRepository.updateSshPrivateKey(itemId, privateKey);
       effectiveConfig.sshPublicKey = publicKey;
-      const baseDomain = process.env.DNS_BASE_DOMAIN ?? 'spirde.com';
+      const baseDomain = dnsTarget.baseDomain;
       let userData = this.cloudInitDispatchService.buildUserData({
         service: effectiveConfig.service as string | undefined,
         effectiveConfig,
@@ -660,6 +663,25 @@ export class SubscriptionService {
           credentials,
         );
 
+        // Persist the server info right away: add-ons (Container Manager, metrics scripts) reach the host through its
+        // public IP and must not wait for the first visit of the service details page.
+        if (serverInfo || publicIp) {
+          try {
+            await this.subscriptionItemsRepository.updateServerInfoSnapshot(itemId, {
+              serverId: serverInfo?.serverId ?? provisioned.serverId,
+              name: serverInfo?.name,
+              publicIp: publicIp ?? serverInfo?.publicIp,
+              privateIp: serverInfo?.privateIp,
+              status: serverInfo?.status,
+              metadata: { ...(serverInfo?.metadata ?? {}), provider },
+            });
+          } catch (snapshotError) {
+            this.logger.warn(
+              `Server info snapshot of item ${itemId} could not be saved: ${(snapshotError as Error).message}`,
+            );
+          }
+        }
+
         if (publicIp?.trim()) {
           try {
             await this.waitForProvisionedSshAccess(publicIp.trim(), privateKey, itemId);
@@ -678,7 +700,7 @@ export class SubscriptionService {
 
         if (publicIp) {
           try {
-            await this.cloudflareDnsService.createARecord(hostname, publicIp);
+            await this.serviceHostnameDnsService.createHostnameRecord(itemId, hostname, publicIp, dnsTarget);
           } catch (dnsError) {
             this.logger.warn(
               `DNS record creation failed for ${hostname}, server provisioned with IP ${publicIp}: ${(dnsError as Error).message}`,

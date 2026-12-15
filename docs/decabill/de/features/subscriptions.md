@@ -188,7 +188,7 @@ Jede Position erfasst:
 
 - Bereitstellungsstatus (`pending`, `active`, `failed` usw.)
 - Provider-Referenz (ID des Cloud-Servers)
-- Hostname und FQDN unter `DNS_BASE_DOMAIN`
+- Hostname und FQDN in der Hostnamen-Zone des Mandanten (bisher: `DNS_BASE_DOMAIN`) sowie Zone und DNS-Eintrag des Hostnamens
 - Serviceart (z. B. agenstra-controller-Stack)
 
 ### Serverinformationen

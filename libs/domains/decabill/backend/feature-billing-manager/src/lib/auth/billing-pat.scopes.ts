@@ -35,6 +35,11 @@ export const BILLING_PAT_SCOPES = [
   'employee_profile:admin',
   'supplier_invoices:admin',
   // Usage summaries; admin: record usage, meter entries
+  // DNS: read = zones and records of the caller's services (DNS Manager add-on), write = their records,
+  // claimed subdomains and own domains, admin = zone administration and every service's DNS
+  'dns:read',
+  'dns:write',
+  'dns:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+// The Monitoring panel opens a new section in its lane: draw its top edge.
+.service-metrics {
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// Status line of a source without charts (unavailable / no data yet); chart titles name everything else.
+.service-metrics__note {
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}

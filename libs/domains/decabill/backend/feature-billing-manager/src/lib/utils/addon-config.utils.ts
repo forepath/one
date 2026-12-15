@@ -10,6 +10,8 @@ const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/;
 
 export type AddonConfigFieldDefinition = Omit<CloudInitConfigEnvVariableDefinition, 'hasDefault'> & {
   hasDefault?: boolean;
+  /** Module default used when the admin sets none (module config fields only). */
+  defaultValue?: string;
 };
 
 export interface AddonConfigSchema {
@@ -60,7 +62,9 @@ export function sanitizeAddonConfigFields(
     seenKeys.add(key);
 
     const useRandomDefault = raw.useRandomDefault === true;
-    const defaultValue = useRandomDefault ? undefined : defaultValues?.[key]?.trim();
+    const defaultValue = useRandomDefault
+      ? undefined
+      : defaultValues?.[key]?.trim() || raw.defaultValue?.trim() || undefined;
 
     environmentVariables.push({
       key,

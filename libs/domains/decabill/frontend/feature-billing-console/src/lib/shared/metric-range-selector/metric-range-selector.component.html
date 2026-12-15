@@ -1,0 +1,11 @@
+<fpc-button-group size="sm" [ariaLabel]="ariaLabel" data-testid="metric-range-selector">
+  @for (r of ranges; track r) {
+    <fpc-button
+      [variant]="r === range() ? 'primary' : 'secondary'"
+      [ariaPressed]="r === range()"
+      (clicked)="select(r)"
+      [attr.data-testid]="'metric-range-' + r"
+      >{{ labels[r] }}</fpc-button
+    >
+  }
+</fpc-button-group>

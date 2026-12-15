@@ -3,12 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { AddonEntity } from '../../../entities/addon.entity';
 import { BillingIntervalType } from '../../../entities/service-plan.entity';
 import { AddonsRepository } from '../../../repositories/addons.repository';
-import {
-  CONTAINER_MANAGER_ADDON_KEY,
-  CONTAINER_MANAGER_MODULE_KEY,
-  planHasIntegratedProvisioning,
-  reconcilePlanAddonIdLists,
-} from '../../../utils/plan-addons.utils';
+import { planHasIntegratedProvisioning } from '../../../utils/plan-addons.utils';
+import { CONTAINER_MANAGER_ADDON_KEY, CONTAINER_MANAGER_MODULE_KEY } from '../constants/container-manager.constants';
 
 /**
  * Ensures the first-party Container Manager catalog addon exists so admins can offer it on integrated Docker-host
@@ -31,7 +27,7 @@ export class ContainerManagerCatalogService {
           name: 'Container Manager',
           description:
             existing.description ??
-            'Docker host insights: containers, resource usage, and overlay networking on the service.',
+            'Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.',
           implementationType: 'module',
           moduleKey: CONTAINER_MANAGER_MODULE_KEY,
           basePrice: existing.basePrice ?? '0',
@@ -47,7 +43,8 @@ export class ContainerManagerCatalogService {
     return await this.addonsRepository.create({
       key: CONTAINER_MANAGER_ADDON_KEY,
       name: 'Container Manager',
-      description: 'Docker host insights: containers, resource usage, and overlay networking on the service.',
+      description:
+        'Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.',
       implementationType: 'module',
       moduleKey: CONTAINER_MANAGER_MODULE_KEY,
       configSchema: {},
@@ -59,19 +56,10 @@ export class ContainerManagerCatalogService {
     });
   }
 
-  /**
-   * Reconciles the plan addon lists and, for plans with an integrated stack, makes sure the Container Manager
-   * catalog addon exists. The plan's addon choices are kept as configured (Container Manager is optional).
-   */
-  async applyIntegratedPlanDefaults(
-    providerConfigDefaults: Record<string, unknown> | undefined,
-  ): Promise<Record<string, unknown>> {
-    const defaults = reconcilePlanAddonIdLists(providerConfigDefaults);
-
-    if (planHasIntegratedProvisioning(defaults)) {
+  /** `onPlanSaved` hook: plans with an integrated stack can offer Container Manager, so its catalog add-on must exist. */
+  async ensureForPlan(providerConfigDefaults: Record<string, unknown>): Promise<void> {
+    if (planHasIntegratedProvisioning(providerConfigDefaults)) {
       await this.ensureCatalogAddon();
     }
-
-    return defaults;
   }
 }

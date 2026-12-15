@@ -2,8 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const STATE_DIR = join(__dirname, '../../../data-access-billing-console/src/lib/state');
-/** Slices whose effects are registered by their contributor module instead of the console routes. */
-const REGISTERED_ELSEWHERE = new Set(['container-manager']);
+/** Slices whose effects are registered by their contributor module instead of the console routes (contributor slices
+ * live in their contributor folder, not in data-access). */
+const REGISTERED_ELSEWHERE = new Set<string>();
 
 function effectFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {

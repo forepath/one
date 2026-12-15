@@ -35,8 +35,11 @@ export interface ResolvedServiceDetailTab {
 
 const TAB_ID_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 const MAX_CLOUD_INIT_SERVICE_TABS = 20;
-/** Tab ids owned by first-party surfaces; CloudInit declarative tabs must not collide. */
-const RESERVED_SERVICE_TAB_IDS = new Set(['details', 'container-manager']);
+/**
+ * Tab ids owned by the host; CloudInit declarative tabs must not collide. Tabs of add-on modules are listed before
+ * CloudInit tabs, so a colliding CloudInit tab is skipped (first wins).
+ */
+const RESERVED_SERVICE_TAB_IDS = new Set(['details']);
 
 export function createDetailsTab(): ResolvedServiceDetailTab {
   return { id: 'details', label: 'Details', order: 0, moduleKey: null, source: 'details' };

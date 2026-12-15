@@ -13,7 +13,7 @@ Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (C
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager`). Unbekannte Tabs fallen auf `details` zurück.
+Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager` oder `dns-manager`). Unbekannte Tabs fallen auf `details` zurück.
 
 Deep Links für Kunden kommen auch aus der Spalte mit den Cloud-Instanzen im Dashboard. Admins gelangen über den Unterabschnitt mit den verschachtelten Services in der Abonnementliste (`/administration/subscriptions`) hierher; das Admin-Dashboard verlinkt keine einzelnen Services. Live bereitgestellte Elemente bleiben geöffnet, solange die Entfernung nur geplant ist (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel` und andere nicht endgültige Live-Status). Elemente **gekündigter** Abonnements, fehlgeschlagene Elemente und aktive Elemente ohne Live-Provider werden als **Entfernt** angezeigt (bzw. **Wird entfernt**, solange der Rückbau in der Queue steht, die Provider-Referenz aber noch existiert) und können diese Seite **nicht** mehr öffnen, sobald die Instanz weg ist (die Oberfläche blendet die Aktion aus; die API liefert 404). Das Kunden-Dashboard listet dieselben Live-Instanzen weiterhin auf, bis sie abgebaut sind.
 
@@ -76,8 +76,8 @@ Die optionalen Hooks `suspendServer` / `unsuspendServer` des Providers erledigen
 ### Was eine Sperrung blockiert
 
 - Kunden sehen den Service als gesperrt mit seiner Ursache: `suspensionCause` ist `payment` (Mahnwesen) oder `administrative` (Admin); den Begründungstext des Admins sehen sie nie.
-- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container Manager und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
-- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container Manager, Kündigen).
+- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container Manager, DNS Manager und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
+- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container Manager, DNS Manager, Kündigen).
 - Hintergrund-Jobs, die den Server per SSH erreichen (Updates integrierter Stacks, Datenerfassung des Container Managers), überspringen gesperrte Services.
 
 ### Quellen und Aufhebung
@@ -110,9 +110,17 @@ Zuordnung im Frontend:
 - Zusätzliche Angular-Routen `routes.customer` / `routes.admin` und `navItems` aus diesen Modulen werden in die Konsolen-Shell übernommen (Container Manager und die eigenen Stacks liefern keine; `/:tab` der Servicedetails existiert bereits)
 - Es gibt kein `DYNAMIC_FRONTEND_*` zur Laufzeit (dieses Repository verwendet keine Module Federation)
 
+### Monitoring
+
+Der Tab Details endet mit dem Abschnitt **Monitoring**: Standarddiagramme des Provisioning-Providers und aktiver Add-ons mit einer Zeitraumauswahl 1 Stunde / 24 Stunden / 7 Tage / 30 Tage. Siehe [Service-Metriken](./service-metrics.md).
+
 ### Tab „Container Manager“
 
 Ist das Modul-Add-on `container-manager` aktiv, zeigt die Detailseite den Tab `container-manager` (Reihenfolge `100`, `source: addon`). Dieser Tab lädt Docker-Container und -Netzwerke bei Bedarf über SSH-REST und den Statistikverlauf aus gespeicherten Worker-Messwerten (siehe [Container Manager](./container-manager.md)).
+
+### Tab „DNS Manager“
+
+Ist das Modul-Add-on `dns-manager` aktiv, zeigt die Detailseite den Tab `dns-manager` (Bezeichnung `DNS Manager`, Reihenfolge `110`, `source: addon`). Er listet die dem Service freigegebenen Zonen und Subdomains; Kunden beanspruchen dort Subdomains, fügen eigene Domains hinzu (sofern erlaubt) und verwalten Einträge. Admins geben zusätzlich Zonen frei, schalten den Zugriff um und entfernen Freigaben. Bei gesperrten Services ist der Tab für Kunden gesperrt (403); Admins behalten den Zugriff. Siehe [DNS Manager](./dns-manager.md).
 
 ## Contributor-Jobs
 
@@ -158,5 +166,6 @@ Container Manager verwendet derzeit REST-Polling; ein optionaler künftiger Push
 - [Mahnwesen und Inkasso](./dunning.md)
 - [Add-ons](./addons.md)
 - [Container Manager](./container-manager.md)
+- [DNS Manager](./dns-manager.md)
 - [Nutzungszähler](./usage-meters.md)
 - [Abrechnungsverwaltung](./billing-administration.md)

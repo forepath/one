@@ -161,7 +161,7 @@ sequenceDiagram
     participant A as Billing Manager
     participant P as Cloud-Provider
     participant S as Neuer Server
-    participant DNS as Cloudflare (optional)
+    participant DNS as DNS-Provider (optional)
     participant DB as PostgreSQL
 
     A->>P: Server mit cloud-init erstellen
@@ -169,7 +169,7 @@ sequenceDiagram
     S->>S: cloud-init installiert den Docker-Stack
     S->>S: postgres, API und Console hinter nginx starten
     P-->>A: Server-ID und IP
-    A->>DNS: A-Record anlegen (falls konfiguriert)
+    A->>DNS: A-Record in der Hostnamen-Zone anlegen (falls konfiguriert)
     A->>DB: Snapshot der Serverinfo an der Position speichern
     A->>DB: Hostnamen reservieren (falls zutreffend)
 ```

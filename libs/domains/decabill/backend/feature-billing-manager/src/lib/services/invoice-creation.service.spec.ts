@@ -1,5 +1,6 @@
 import { BillingScheduleService } from './billing-schedule.service';
 import { InvoiceCreationService } from './invoice-creation.service';
+import { ProviderCatalogUnavailableException } from './provider-server-types.service';
 import { SubscriptionChargePeriodService } from './subscription-charge-period.service';
 
 describe('InvoiceCreationService', () => {
@@ -1020,6 +1021,47 @@ describe('InvoiceCreationService', () => {
         { currency: 'USD', amount: 7.33 },
       ]);
       await expect(service.getUnbilledTotalForUser('user-1')).resolves.toBe(11.25);
+    });
+    it('leaves subscriptions with an unreadable provider catalog out of the (display) totals', async () => {
+      const openPositionsRepository = {
+        findUnbilledByUserId: jest.fn().mockResolvedValue([
+          { id: 'a', subscriptionId: 's-ok', userId: 'user-1', currency: 'EUR', adjustmentNet: null },
+          { id: 'b', subscriptionId: 's-hetzner', userId: 'user-1', currency: 'EUR', adjustmentNet: null },
+        ]),
+      } as any;
+      const service = createService({ openPositionsRepository });
+
+      (service as any).getBillableNetTotalAfterPromotionsForPosition = jest
+        .fn()
+        .mockImplementation(async (position: { subscriptionId: string }) => {
+          if (position.subscriptionId === 's-hetzner') {
+            throw new ProviderCatalogUnavailableException(
+              'hetzner',
+              'HETZNER_API_TOKEN environment variable is not set',
+            );
+          }
+
+          return 10;
+        });
+
+      await expect(service.getUnbilledTotalsForUser('user-1')).resolves.toEqual([{ currency: 'EUR', amount: 10 }]);
+    });
+
+    it('still fails on unexpected errors', async () => {
+      const openPositionsRepository = {
+        findUnbilledByUserId: jest
+          .fn()
+          .mockResolvedValue([
+            { id: 'a', subscriptionId: 's-1', userId: 'user-1', currency: 'EUR', adjustmentNet: null },
+          ]),
+      } as any;
+      const service = createService({ openPositionsRepository });
+
+      (service as any).getBillableNetTotalAfterPromotionsForPosition = jest
+        .fn()
+        .mockRejectedValue(new Error('db down'));
+
+      await expect(service.getUnbilledTotalsForUser('user-1')).rejects.toThrow('db down');
     });
   });
 

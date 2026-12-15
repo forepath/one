@@ -9,10 +9,10 @@ Automated cloud server provisioning via cloud-init when service plans include in
 When a [Subscription](./subscriptions.md) order includes a provisioning-enabled [Service Type](./service-types-and-plans.md), the billing manager:
 
 1. Checks provider availability
-2. Reserves a hostname under `DNS_BASE_DOMAIN`
+2. Reserves a hostname in the tenant's service hostname zone (see [DNS Manager](./dns-manager.md#service-host-names))
 3. Creates a cloud server via Hetzner Cloud or DigitalOcean
 4. Runs cloud-init to install Docker and deploy the bundled product stack
-5. Creates a DNS A record (Cloudflare) when configured
+5. Creates the DNS A record through the zone's DNS provider when a hostname zone (or the legacy configuration) exists
 6. Stores the provider server id on the subscription item
 
 ## Supported Providers
@@ -42,13 +42,13 @@ sequenceDiagram
     participant API as Billing Manager
     participant P as Cloud Provider
     participant S as Server
-    participant DNS as Cloudflare DNS
+    participant DNS as DNS provider
 
     API->>P: Create server (cloud-init user data)
     P->>S: Provision VM
     S->>S: cloud-init: Docker + stack
     P-->>API: serverId + IP
-    API->>DNS: createARecord(hostname, publicIp)
+    API->>DNS: createRecord(A hostname.zone, publicIp)
     API->>API: Update subscription item active
 ```
 
@@ -116,18 +116,21 @@ See **[CloudInit Configs](./cloud-init-configs.md)** for environment variable me
 TLS uses Let's Encrypt via Certbot installed in cloud-init (pip/venv under `/opt/certbot`):
 
 - Initial bootstrap certificate generated with OpenSSL so Nginx can start immediately
-- Production certificates requested with `certbot certonly --webroot` for the instance FQDN (`hostname.DNS_BASE_DOMAIN`)
+- Production certificates requested with `certbot certonly --webroot` for the instance FQDN (`<hostname>.<hostname zone>`)
 - On success, Nginx switches to Let's Encrypt certificate paths
 - Automatic renewal in crontab with deploy hook to reload the Nginx container
 
+The A record is created in the tenant's **service hostname zone** (Administration → Providers → DNS) through that zone's DNS provider. The item stores the zone and the record ID, so teardown deletes the record from the zone it was created in. Without a hostname zone, the legacy settings `CLOUDFLARE_ZONE_ID` and `DNS_BASE_DOMAIN` still apply; at startup they are adopted once as a platform hostname zone for tenants without zones. Without either, no record is created (warning only) and the server is still provisioned. See [DNS Manager](./dns-manager.md).
+
 Environment:
 
-| Variable               | Purpose                                                           |
-| ---------------------- | ----------------------------------------------------------------- |
-| `LETS_ENCRYPT_EMAIL`   | ACME account email                                                |
-| `DNS_BASE_DOMAIN`      | Base domain for hostnames and certificates (default `spirde.com`) |
-| `CLOUDFLARE_API_TOKEN` | DNS API token                                                     |
-| `CLOUDFLARE_ZONE_ID`   | Zone for A records                                                |
+| Variable                       | Purpose                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `LETS_ENCRYPT_EMAIL`           | ACME account email                                                                                           |
+| `BILLING_DEFAULT_DNS_PROVIDER` | DNS provider for new zones (default `cloudflare`)                                                            |
+| `CLOUDFLARE_API_TOKEN`         | Cloudflare API token (tenant setting, no restart)                                                            |
+| `CLOUDFLARE_ZONE_ID`           | Legacy: zone for the hostname A records when no hostname zone exists                                         |
+| `DNS_BASE_DOMAIN`              | Legacy: base domain for hostnames and certificates when no hostname zone exists (falls back to `spirde.com`) |
 
 Cloud-init waits for the DNS A record (`proxied: false`) to resolve to the host before requesting the certificate.
 
@@ -211,6 +214,7 @@ Provisioning itself is triggered internally by subscription and backorder servic
 
 - **[Subscriptions](./subscriptions.md)** Order flow
 - **[Backorders](./backorders.md)** Retry when capacity unavailable
+- **[DNS Manager](./dns-manager.md)** DNS zones, hostname zone and DNS providers
 - **[Service Types and Plans](./service-types-and-plans.md)** Provider schemas
 - **[Dashboard and Server Control](./dashboard-and-server-control.md)** Power actions
 - **[Security (Accepted risks)](../security/accepted-risks.md)** **DR-001** provisioning SSH

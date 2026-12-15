@@ -1,5 +1,6 @@
 <div class="service-types-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
+  <framework-providers-nav active="plans" />
 
   @if (bulkResult(); as result) {
     <fpc-alert

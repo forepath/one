@@ -4,7 +4,6 @@ import { DataSource } from 'typeorm';
 
 import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
-import { ContainerManagerCatalogService } from '../contributors/container-manager/services/container-manager-catalog.service';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
 import { BillingIntervalType, ServicePlanEntity } from '../entities/service-plan.entity';
@@ -107,9 +106,6 @@ describe('ServicePlansController', () => {
   const subscriptionsRepositoryStub = {
     countByPlanId: jest.fn().mockResolvedValue(0),
   };
-  const containerManagerCatalogServiceStub = {
-    applyIntegratedPlanDefaults: jest.fn(async (defaults: Record<string, unknown> | undefined) => defaults ?? {}),
-  };
   const notificationPublisherStub = {
     publishServicePlanAllowedProvidersChanged: jest.fn(),
     publishServicePlan: jest.fn(),
@@ -138,10 +134,6 @@ describe('ServicePlansController', () => {
     addonsRepositoryStub.findByIds.mockResolvedValue([]);
     subscriptionsRepositoryStub.countByPlanId.mockReset();
     subscriptionsRepositoryStub.countByPlanId.mockResolvedValue(0);
-    containerManagerCatalogServiceStub.applyIntegratedPlanDefaults.mockReset();
-    containerManagerCatalogServiceStub.applyIntegratedPlanDefaults.mockImplementation(
-      async (defaults: Record<string, unknown> | undefined) => defaults ?? {},
-    );
     notificationPublisherStub.publishServicePlanAllowedProvidersChanged.mockReset();
   });
 
@@ -181,7 +173,7 @@ describe('ServicePlansController', () => {
         { provide: AddonsRepository, useValue: addonsRepositoryStub },
         { provide: SubscriptionsRepository, useValue: subscriptionsRepositoryStub },
         { provide: WithdrawalPolicyService, useValue: new WithdrawalPolicyService() },
-        { provide: ContainerManagerCatalogService, useValue: containerManagerCatalogServiceStub },
+        { provide: AddonModuleRegistryService, useValue: new AddonModuleRegistryService() },
         {
           provide: AddonChildrenService,
           useValue: new AddonChildrenService(

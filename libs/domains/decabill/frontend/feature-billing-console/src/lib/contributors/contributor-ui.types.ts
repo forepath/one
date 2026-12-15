@@ -1,5 +1,6 @@
 import type { Type } from '@angular/core';
 import type { Route } from '@angular/router';
+import type { SettingLabel } from '@forepath/shared/frontend/feature-settings';
 import type { ActionReducer } from '@ngrx/store';
 
 /** Component contract for any contributor-registered service-detail tab. */
@@ -29,4 +30,6 @@ export interface ContributorUiModule {
   ngrx?: ContributorNgrxRegistration;
   routes?: { customer?: Route[]; admin?: Route[] };
   navItems?: { customer?: ContributorNavItem[]; admin?: ContributorNavItem[] };
+  /** Localized labels of the settings the contributor declares (Administration → Settings), keyed by setting key. */
+  settingLabels?: Record<string, SettingLabel>;
 }

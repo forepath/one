@@ -1,3 +1,5 @@
+import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
+
 import type {
   ContributorNavItem,
   ContributorNgrxRegistration,
@@ -48,5 +50,16 @@ export function collectContributorNavItems(modules: readonly ContributorUiModule
   return {
     customer: modules.flatMap((module) => module.navItems?.customer ?? []),
     admin: modules.flatMap((module) => module.navItems?.admin ?? []),
+  };
+}
+
+/** Host settings labels plus the labels contributors bring for their own settings (host labels win). */
+export function withContributorSettingLabels(
+  labels: SettingsAdminLabels,
+  modules: readonly ContributorUiModule[],
+): SettingsAdminLabels {
+  return {
+    ...labels,
+    settings: Object.assign({}, ...modules.map((module) => module.settingLabels ?? {}), labels.settings),
   };
 }

@@ -356,6 +356,7 @@ export interface AddonResponse {
   moduleKey?: string | null;
   scriptTemplate?: string | null;
   deprovisionScriptTemplate?: string | null;
+  metricsScriptTemplate?: string | null;
   configSchema: AddonConfigSchema | Record<string, unknown>;
   /** Decrypted defaults; only on admin GET by id / create / update. */
   defaultValues?: Record<string, string>;
@@ -616,6 +617,7 @@ export interface CreateAddonDto {
   moduleKey?: string;
   scriptTemplate?: string;
   deprovisionScriptTemplate?: string;
+  metricsScriptTemplate?: string;
   configSchema?: AddonConfigSchemaInput | Record<string, unknown>;
   defaultValues?: Record<string, string>;
   compatibleProviders?: string[];
@@ -638,6 +640,7 @@ export interface UpdateAddonDto {
   moduleKey?: string | null;
   scriptTemplate?: string | null;
   deprovisionScriptTemplate?: string | null;
+  metricsScriptTemplate?: string | null;
   configSchema?: AddonConfigSchemaInput | Record<string, unknown>;
   defaultValues?: Record<string, string>;
   compatibleProviders?: string[];
@@ -1031,128 +1034,16 @@ export interface ActiveSubscriptionAddonSummaryDto {
   status: string;
 }
 
-export interface ContainerManagerSummaryDto {
-  containerCount: number;
-  healthyCount: number;
-  lastCollectedAt: string | null;
-}
-
 export interface SubscriptionItemDetailResponse extends SubscriptionItemResponse {
   serverInfo?: ServerInfoResponse;
   tabs: ServiceDetailTabDto[];
   activeAddons: ActiveSubscriptionAddonSummaryDto[];
-  containerManager?: ContainerManagerSummaryDto;
+  /** Summaries of active module add-ons, keyed by module key (e.g. `container-manager`). */
+  addonSummaries?: Record<string, Record<string, unknown>>;
   /** Admin detail only. */
   suspension?: AdminServiceSuspensionDetails;
   /** Admin detail only. */
   cloudInitDelivery?: AdminCloudInitDelivery;
-}
-
-export interface ContainerManagerResourceStats {
-  cpuPercent: number | null;
-  memoryUsageBytes: number | null;
-  memoryLimitBytes: number | null;
-  memoryPercent: number | null;
-  blockReadBytes: number | null;
-  blockWriteBytes: number | null;
-  networkRxBytes: number | null;
-  networkTxBytes: number | null;
-}
-
-export interface ContainerManagerContainer {
-  id: string;
-  name: string;
-  image: string;
-  state: string;
-  status: string;
-  createdAt: string | null;
-  stats: ContainerManagerResourceStats | null;
-}
-
-export interface ContainerManagerContainersResponse {
-  containers: ContainerManagerContainer[];
-  collectedAt: string;
-}
-
-export interface ContainerManagerStatsHistoryPoint {
-  timestamp: string;
-  cpuPercent: number | null;
-  memoryPercent: number | null;
-  memoryUsageBytes: number | null;
-  memoryLimitBytes: number | null;
-  blockReadBytes: number | null;
-  blockWriteBytes: number | null;
-  networkRxBytes: number | null;
-  networkTxBytes: number | null;
-}
-
-export interface ContainerManagerStatsHistoryResponse {
-  containerId: string;
-  points: ContainerManagerStatsHistoryPoint[];
-}
-
-export interface ContainerManagerLogsResponse {
-  containerId: string;
-  lines: string[];
-  collectedAt: string;
-  truncated: boolean;
-  tail: number;
-}
-
-export type ContainerManagerNetworkNodeKind =
-  | 'container'
-  | 'network'
-  | 'exit'
-  | 'route'
-  | 'host_iface'
-  | 'host_gateway'
-  | 'internet';
-
-export interface ContainerManagerNetworkNode {
-  id: string;
-  label: string;
-  kind: ContainerManagerNetworkNodeKind;
-}
-
-export interface ContainerManagerNetworkEdge {
-  id: string;
-  from: string;
-  to: string;
-  label?: string;
-}
-
-export interface ContainerManagerNetwork {
-  id: string;
-  name: string;
-  driver: string;
-  scope: string;
-  isOverlay: boolean;
-  containers: string[];
-  exitNodes: string[];
-  routes: Array<{ destination: string; gateway?: string }>;
-}
-
-export interface ContainerManagerHostInterface {
-  name: string;
-  state: string;
-  addresses: string[];
-}
-
-export interface ContainerManagerHostRoute {
-  destination: string;
-  gateway?: string;
-  device?: string;
-}
-
-export interface ContainerManagerNetworksResponse {
-  networks: ContainerManagerNetwork[];
-  topology: {
-    nodes: ContainerManagerNetworkNode[];
-    edges: ContainerManagerNetworkEdge[];
-  };
-  hostInterfaces: ContainerManagerHostInterface[];
-  hostRoutes: ContainerManagerHostRoute[];
-  collectedAt: string;
 }
 
 export interface SubscriptionSshAccessKeyResponse {

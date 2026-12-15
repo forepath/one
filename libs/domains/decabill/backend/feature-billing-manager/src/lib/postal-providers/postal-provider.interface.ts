@@ -1,5 +1,6 @@
 import type { PostalLetterStatus } from '../constants/postal-letter.constants';
 import type { PostalAddressPosition } from '../constants/postal-provider.constants';
+import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
 
 /** Recipient as printed in the address window (already validated and normalized). */
 export interface PostalLetterRecipient {
@@ -50,6 +51,8 @@ export interface PostalLetterWebhookEvent {
 export interface PostalProvider {
   getType(): string;
   getDisplayName(): string;
+  /** Console settings (credentials etc.), shown under Administration → Settings → Providers. */
+  readonly settings?: readonly ProviderSettingDefinition[];
   /** Whether the provider has the credentials it needs in the current tenant context. */
   isConfigured(): boolean;
   /** Whether letters are printed on both sides (a cover page then gets an empty back side). */

@@ -1,0 +1,482 @@
+<div class="d-flex flex-column flex-grow-1 min-h-0" data-testid="dns-manager-tab">
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+  @if (notice(); as message) {
+    <fpc-alert
+      [flush]="true"
+      variant="success"
+      [dismissible]="true"
+      [message]="message"
+      (closed)="notice.set(null)"
+      data-testid="dns-manager-notice"
+    />
+  }
+  @if (mutationError(); as err) {
+    @if (!recordOpen() && !addDomainOpen() && !removeGrantOpen() && !deleteRecordOpen()) {
+      <fpc-alert [flush]="true" variant="danger" [message]="err" />
+    }
+  }
+
+  @if (overview(); as o) {
+    <!-- Title bar like the other tabs' sections: zone picker and zone actions on the right. -->
+    <fpc-lane-header class="dns-manager-tab__header" flush data-testid="dns-manager-grants">
+      <span fpcLaneHeaderTitle i18n="@@featureDnsManager-domainsTitle">Domains</span>
+      <div fpcLaneHeaderActions class="d-flex flex-wrap align-items-center gap-2">
+        @if (grants().length > 0) {
+          <fpc-form-control
+            class="dns-manager-tab__grant-select"
+            controlType="select"
+            controlId="dnsGrantSelect"
+            name="dnsGrantSelect"
+            [ariaLabel]="zoneSelectLabel"
+            [ngModel]="selectedGrant()?.id"
+            (ngModelChange)="selectGrant($event)"
+            data-testid="dns-grant-select"
+          >
+            @for (grant of grants(); track grant.id) {
+              <option [value]="grant.id">{{ grant.root }} ({{ grantKindLabel(grant) }})</option>
+            }
+          </fpc-form-control>
+        }
+        <!-- Add / remove as one group, like the server start / stop / restart buttons. -->
+        @if (selectedGrant() || addKinds().length > 0 || canRemoveGrant(selectedGrant())) {
+          <fpc-button-group size="sm" [ariaLabel]="domainActionsLabel" data-testid="dns-domain-actions">
+            @if (selectedGrant()) {
+              <fpc-button
+                variant="secondary"
+                iconOnly
+                [title]="rootCopied() ? copiedLabel : copyDomainLabel"
+                [ariaLabel]="copyDomainLabel"
+                [disabled]="!selectedGrant()"
+                (clicked)="copySelectedRoot()"
+                data-testid="dns-copy-domain"
+              >
+                <i
+                  class="bi"
+                  [class.bi-clipboard]="!rootCopied()"
+                  [class.bi-check2]="rootCopied()"
+                  aria-hidden="true"
+                ></i>
+              </fpc-button>
+            }
+            @if (addKinds().length > 0) {
+              <fpc-button
+                variant="primary"
+                iconOnly
+                [disabled]="mutating()"
+                [title]="addDomainLabel"
+                [ariaLabel]="addDomainLabel"
+                (clicked)="openAddDomain()"
+                data-testid="dns-add-domain-open"
+              >
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              </fpc-button>
+            }
+            @if (canRemoveGrant(selectedGrant())) {
+              <fpc-button
+                class="fpc-action-solid"
+                variant="danger"
+                iconOnly
+                [disabled]="mutating()"
+                [title]="removeGrantTitle"
+                [ariaLabel]="removeGrantTitle"
+                (clicked)="openRemoveGrant()"
+                data-testid="dns-grant-remove"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </fpc-button>
+            }
+          </fpc-button-group>
+        }
+      </div>
+    </fpc-lane-header>
+
+    @if (selectedGrant(); as grant) {
+      <!-- Grant badges and actions; a writable zone needs no badge (read-only shows by the missing record actions). -->
+      @if (adminMode || grant.zone.status !== 'active') {
+        <div
+          class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom small"
+          data-testid="dns-grant-info"
+        >
+          @if (adminMode) {
+            <fpc-badge size="sm" tone="info" i18n="@@featureDnsManager-customerAccess"
+              >Customer: {{ grant.access === 'write' ? writeLabel : readLabel }}</fpc-badge
+            >
+          }
+          @if (grant.zone.status !== 'active') {
+            <fpc-badge
+              size="sm"
+              [tone]="grant.zone.status === 'pending' ? 'warning' : 'danger'"
+              i18n="@@featureDnsManager-zonePending"
+              >Waiting for delegation</fpc-badge
+            >
+          }
+          <span class="flex-grow-1"></span>
+          @if (adminMode) {
+            <fpc-button
+              size="sm"
+              variant="outline-secondary"
+              [disabled]="mutating()"
+              (clicked)="toggleAccess()"
+              data-testid="dns-grant-toggle-access"
+            >
+              <span i18n="@@featureDnsManager-toggleAccess">Switch customer access</span>
+            </fpc-button>
+          }
+        </div>
+      }
+      @if (grant.zone.status === 'pending' && grant.zone.nameservers.length > 0) {
+        <fpc-alert
+          [flush]="true"
+          variant="info"
+          [message]="nameserversMessage(grant)"
+          data-testid="dns-grant-nameservers"
+        />
+      }
+
+      <fpc-data-table
+        class="flex-grow-1 min-h-0"
+        [ariaLabel]="recordsLabel"
+        [columns]="columns"
+        [rows]="records()"
+        paging="client"
+        persistKey="decabill-dns-records"
+        [(query)]="searchQuery"
+        [loading]="recordsLoading()"
+        refreshable
+        (refresh)="loadRecords()"
+        [error]="recordsError()"
+        [rowMenu]="rowMenu"
+        (rowAction)="onRecordAction($event.row, $event.item.id)"
+        emptyIcon="list-ul"
+        data-testid="dns-records"
+      >
+        @if (writable()) {
+          <fpc-button
+            fpcDataTableToolbar
+            variant="primary"
+            iconOnly
+            [disabled]="mutating()"
+            [title]="addRecordLabel"
+            [ariaLabel]="addRecordLabel"
+            (clicked)="openAddRecord()"
+            data-testid="dns-record-add"
+          >
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </fpc-button>
+        }
+        <ng-template fpcTableCell="name" let-row>
+          <span class="font-monospace">{{ row.relativeName }}</span>
+          @if (row.protected) {
+            <i
+              class="bi bi-lock ms-1 text-body-secondary"
+              i18n-title="@@featureDnsManager-protected"
+              title="Managed by the platform"
+            ></i>
+          }
+        </ng-template>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            icon="list-ul"
+            i18n-message="@@featureDnsManager-noRecords"
+            message="No records yet."
+          />
+        </span>
+      </fpc-data-table>
+    } @else if (!loading()) {
+      <fpc-empty-state
+        icon="globe2"
+        i18n-message="@@featureDnsManager-noGrants"
+        message="No zones are available for this service yet. Add a subdomain or your own domain."
+        data-testid="dns-manager-empty"
+      />
+    }
+  }
+</div>
+
+<fpc-modal
+  [(open)]="recordOpen"
+  [title]="editingRecord() ? editRecordLabel : addRecordLabel"
+  data-testid="dns-record-modal"
+>
+  <fpc-form-field forId="dnsRecordType" i18n-label="@@featureDnsManager-type" label="Type" required>
+    <fpc-form-control controlType="select" controlId="dnsRecordType" [(ngModel)]="recordForm.type" name="dnsRecordType">
+      @for (type of recordTypes(); track type) {
+        <option [value]="type">{{ type }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  <fpc-form-field forId="dnsRecordName" i18n-label="@@featureDnsManager-name" label="Name (@ for the zone itself)">
+    <fpc-form-control
+      controlId="dnsRecordName"
+      [(ngModel)]="recordForm.name"
+      name="dnsRecordName"
+      placeholder="@"
+      data-testid="dns-record-name"
+    />
+  </fpc-form-field>
+  <fpc-form-field forId="dnsRecordContent" i18n-label="@@featureDnsManager-content" label="Content" required>
+    <fpc-form-control
+      controlId="dnsRecordContent"
+      [(ngModel)]="recordForm.content"
+      name="dnsRecordContent"
+      data-testid="dns-record-content"
+    />
+  </fpc-form-field>
+  @if (needsPriority()) {
+    <fpc-form-field forId="dnsRecordPriority" i18n-label="@@featureDnsManager-priority" label="Priority" required>
+      <fpc-form-control
+        controlId="dnsRecordPriority"
+        inputType="number"
+        min="0"
+        max="65535"
+        [(ngModel)]="recordForm.priority"
+        name="dnsRecordPriority"
+      />
+    </fpc-form-field>
+  }
+  <fpc-form-field forId="dnsRecordTtl" i18n-label="@@featureDnsManager-ttl" label="TTL (seconds)">
+    <fpc-form-control controlType="select" controlId="dnsRecordTtl" [(ngModel)]="recordForm.ttl" name="dnsRecordTtl">
+      @for (ttl of ttlOptions; track ttl) {
+        <option [value]="ttl">{{ ttl === 1 ? autoTtlLabel : ttl }}</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (canProxy()) {
+    <fpc-form-switch
+      switchId="dnsRecordProxied"
+      name="dnsRecordProxied"
+      [(ngModel)]="recordForm.proxied"
+      i18n-label="@@featureDnsManager-proxied"
+      label="Proxied by the DNS provider"
+    />
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="mutating() || !recordValid()"
+      [loading]="mutating()"
+      (clicked)="submitRecord()"
+      data-testid="dns-record-save"
+    >
+      <span i18n="@@featureDnsManager-save">Save</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="deleteRecordOpen" [title]="deleteRecordTitle" data-testid="dns-record-delete-modal">
+  @if (deletingRecord(); as record) {
+    <p i18n="@@featureDnsManager-deleteRecordMessage">Delete the {{ record.type }} record {{ record.name }}?</p>
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="danger"
+      [disabled]="mutating()"
+      [loading]="mutating()"
+      (clicked)="confirmDeleteRecord()"
+      data-testid="dns-record-delete-confirm"
+    >
+      <span i18n="@@featureDnsManager-delete">Delete</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<!-- One "add domain" flow: the user picks the kind (subdomain of an offered zone, own domain, admin grant). -->
+<fpc-modal [(open)]="addDomainOpen" [title]="addDomainLabel" data-testid="dns-add-domain-modal">
+  @if (addKinds().length > 1) {
+    <div class="mb-3">
+      <fpc-button-group [ariaLabel]="addKindLabel" data-testid="dns-add-kind">
+        @for (kind of addKinds(); track kind) {
+          <fpc-button
+            [variant]="kind === addKind() ? 'primary' : 'secondary'"
+            [ariaPressed]="kind === addKind()"
+            (clicked)="setAddKind(kind)"
+            [attr.data-testid]="'dns-add-kind-' + kind"
+            >{{ addKindLabels[kind] }}</fpc-button
+          >
+        }
+      </fpc-button-group>
+    </div>
+  }
+  @switch (addKind()) {
+    @case ('subdomain') {
+      <fpc-form-field forId="dnsClaimZone" i18n-label="@@featureDnsManager-zone" label="Zone" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="dnsClaimZone"
+          [ngModel]="claimZoneId"
+          (ngModelChange)="setClaimZone($event)"
+          name="dnsClaimZone"
+        >
+          @for (offer of claimableOffers(); track offer.zoneId) {
+            <option [value]="offer.zoneId">{{ offer.zoneName }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      @if (selectedOffer(); as offer) {
+        <p class="small text-body-secondary">{{ offerModeLabel(offer) }}</p>
+        <!-- "Generate" only fills in a free name and holds it for this service; "Add subdomain" creates it. -->
+        <fpc-form-field forId="dnsClaimLabel" i18n-label="@@featureDnsManager-subdomain" label="Subdomain">
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="dnsClaimLabel"
+              [(ngModel)]="claimLabelText"
+              (ngModelChange)="claimHeldUntil.set(null)"
+              name="dnsClaimLabel"
+              [placeholder]="offer.labelMode === 'generated' ? '' : 'my-shop'"
+              [readOnly]="offer.labelMode === 'generated'"
+              data-testid="dns-claim-label"
+            />
+            @if (offer.labelMode !== 'custom') {
+              <fpc-button
+                fpcInputGroupSuffix
+                variant="secondary"
+                [disabled]="mutating() || generating()"
+                [loading]="generating()"
+                (clicked)="generateClaimLabel()"
+                data-testid="dns-claim-generate"
+              >
+                <span i18n="@@featureDnsManager-generate">Generate</span>
+              </fpc-button>
+            }
+          </fpc-input-group>
+        </fpc-form-field>
+        @if (claimLabelText.trim()) {
+          <p class="small font-monospace mb-1">{{ claimLabelText.trim().toLowerCase() }}.{{ offer.zoneName }}</p>
+        }
+        @if (claimHeldUntil(); as until) {
+          <p class="small text-body-secondary mb-0" data-testid="dns-claim-held" i18n="@@featureDnsManager-heldUntil">
+            Reserved for you until {{ until | date: 'shortTime' }}. It is only added when you click Add subdomain.
+          </p>
+        }
+      }
+    }
+    @case ('own') {
+      <p class="small text-body-secondary" i18n="@@featureDnsManager-ownDomainHelp">
+        The domain is set up at our DNS provider. Afterwards, set the nameservers shown at your registrar to activate
+        it.
+      </p>
+      <fpc-form-field forId="dnsOwnDomain" i18n-label="@@featureDnsManager-domain" label="Domain" required>
+        <fpc-form-control
+          controlId="dnsOwnDomain"
+          [(ngModel)]="ownDomainName"
+          name="dnsOwnDomain"
+          placeholder="example.org"
+          data-testid="dns-own-domain-name"
+        />
+      </fpc-form-field>
+    }
+    @case ('grant') {
+      <fpc-form-field forId="dnsAdminGrantZone" i18n-label="@@featureDnsManager-zone" label="Zone" required>
+        <fpc-form-control
+          controlType="select"
+          controlId="dnsAdminGrantZone"
+          [(ngModel)]="adminGrantZoneId"
+          name="dnsAdminGrantZone"
+        >
+          @for (zone of adminZones(); track zone.id) {
+            <option [value]="zone.id">{{ zone.name }} ({{ zone.kind }})</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      @if (adminGrantZone()?.kind === 'platform') {
+        <fpc-form-field
+          forId="dnsAdminGrantLabel"
+          i18n-label="@@featureDnsManager-subdomainOptional"
+          label="Subdomain (empty: generated)"
+        >
+          <fpc-form-control controlId="dnsAdminGrantLabel" [(ngModel)]="adminGrantLabel" name="dnsAdminGrantLabel" />
+        </fpc-form-field>
+      }
+      <fpc-form-field
+        forId="dnsAdminGrantAccess"
+        i18n-label="@@featureDnsManager-customerAccessLabel"
+        label="Customer access"
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="dnsAdminGrantAccess"
+          [(ngModel)]="adminGrantAccess"
+          name="dnsAdminGrantAccess"
+        >
+          <option value="write">{{ writeLabel }}</option>
+          <option value="read">{{ readLabel }}</option>
+        </fpc-form-control>
+      </fpc-form-field>
+    }
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @switch (addKind()) {
+      @case ('subdomain') {
+        <fpc-button
+          variant="primary"
+          [disabled]="mutating() || !claimLabelText.trim()"
+          [loading]="mutating()"
+          (clicked)="submitClaim()"
+          data-testid="dns-claim-submit"
+        >
+          <span i18n="@@featureDnsManager-claimSubmit">Add subdomain</span>
+        </fpc-button>
+      }
+      @case ('own') {
+        <fpc-button
+          variant="primary"
+          [disabled]="mutating() || !ownDomainName.trim()"
+          [loading]="mutating()"
+          (clicked)="submitOwnDomain()"
+          data-testid="dns-own-domain-submit"
+        >
+          <span i18n="@@featureDnsManager-addDomain">Add domain</span>
+        </fpc-button>
+      }
+      @case ('grant') {
+        <fpc-button
+          variant="primary"
+          [disabled]="mutating() || !adminGrantZoneId"
+          [loading]="mutating()"
+          (clicked)="submitAdminGrant()"
+          data-testid="dns-admin-grant-submit"
+        >
+          <span i18n="@@featureDnsManager-grantSubmit">Grant</span>
+        </fpc-button>
+      }
+    }
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="removeGrantOpen" [title]="removeGrantTitle" data-testid="dns-remove-grant-modal">
+  @if (selectedGrant(); as grant) {
+    @if (grant.scope === 'subdomain') {
+      <p i18n="@@featureDnsManager-removeSubdomainMessage">
+        Remove {{ grant.root }}? All records under this subdomain are deleted.
+      </p>
+    } @else {
+      <p i18n="@@featureDnsManager-removeZoneMessage">Remove {{ grant.root }} from this service?</p>
+    }
+  }
+  @if (mutationError(); as err) {
+    <fpc-alert variant="danger" [message]="err" />
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="danger"
+      [disabled]="mutating()"
+      [loading]="mutating()"
+      (clicked)="confirmRemoveGrant()"
+      data-testid="dns-remove-grant-confirm"
+    >
+      <span i18n="@@featureDnsManager-remove">Remove</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

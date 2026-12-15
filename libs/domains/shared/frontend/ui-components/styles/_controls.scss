@@ -419,8 +419,10 @@ $_quiet-variants: '.btn-dark, .btn-secondary, .btn-info, .btn-light, .btn-outlin
   @include quiet-btn;
 }
 
+// `fpc-action-solid` on an `fpc-button` keeps its full fill in a header slot (e.g. server start / stop / restart).
 @each $tone in (danger, success, warning) {
-  :is(#{$_header-action-slots}) .btn:is(.btn-#{$tone}, .btn-outline-#{$tone}):not(.dropdown-item, .dropdown-menu .btn) {
+  :is(#{$_header-action-slots})
+    .btn:is(.btn-#{$tone}, .btn-outline-#{$tone}):not(.dropdown-item, .dropdown-menu .btn, .fpc-action-solid .btn) {
     @include quiet-tone-btn($tone);
   }
 }

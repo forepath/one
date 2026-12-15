@@ -1,0 +1,63 @@
+<!-- One panel with the charts as nested panels: their sticky titles stack below the sticky Monitoring header. -->
+<fpc-panel
+  class="service-metrics"
+  title="Monitoring"
+  i18n-title="@@featureServiceMetrics-title"
+  flush
+  data-testid="service-metrics"
+>
+  <framework-metric-range-selector fpcPanelActions [range]="range()" (rangeChange)="setRange($event)" />
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+
+  @if (loading() && !data()) {
+    <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+      <fpc-spinner size="sm" />
+      <span i18n="@@featureServiceMetrics-loading">Loading metrics…</span>
+    </div>
+  } @else if (data(); as response) {
+    @if (response.sources.length === 0) {
+      <fpc-empty-state
+        size="sm"
+        icon="graph-up"
+        i18n-message="@@featureServiceMetrics-empty"
+        message="No metrics are available for this service."
+      />
+    }
+    @for (source of response.sources; track source.sourceType + source.sourceKey) {
+      <div class="service-metrics__source" [attr.data-testid]="'service-metrics-source-' + source.sourceKey">
+        @if (source.status === 'unavailable') {
+          <p class="service-metrics__note small text-body-secondary mb-0">
+            <span class="fw-semibold">{{ source.title }}:</span> {{ source.reason }}
+          </p>
+        } @else if (source.charts.length === 0) {
+          <p class="service-metrics__note small text-body-secondary mb-0">
+            <span class="fw-semibold">{{ source.title }}:</span>
+            <span i18n="@@featureServiceMetrics-noData"> No data for this time range yet. </span>
+          </p>
+        } @else {
+          <fpc-panel-grid [columns]="2">
+            @for (chart of charts(source); track chart.key; let i = $index) {
+              <fpc-panel [title]="chart.title" [span]="chartSpan(source, i)">
+                <apx-chart
+                  [series]="chart.series"
+                  [chart]="chart.chart"
+                  [colors]="chart.colors"
+                  [stroke]="chart.stroke"
+                  [dataLabels]="chart.dataLabels"
+                  [xaxis]="chart.xaxis"
+                  [yaxis]="chart.yaxis"
+                  [tooltip]="chart.tooltip"
+                  [legend]="chart.legend"
+                  [responsive]="responsive"
+                ></apx-chart>
+              </fpc-panel>
+            }
+          </fpc-panel-grid>
+        }
+      </div>
+    }
+  }
+</fpc-panel>

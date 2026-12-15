@@ -14,6 +14,7 @@ import {
   Min,
   ValidateIf,
   ValidateNested,
+  MaxLength,
 } from 'class-validator';
 
 import type { AddonImplementationType } from '../entities/addon.entity';
@@ -51,6 +52,11 @@ export class UpdateAddonDto {
   @IsOptional()
   @IsString({ message: 'Deprovision script template must be a string' })
   deprovisionScriptTemplate?: string | null;
+
+  @IsOptional()
+  @IsString({ message: 'Metrics script template must be a string' })
+  @MaxLength(65536)
+  metricsScriptTemplate?: string | null;
 
   @IsOptional()
   @IsObject({ message: 'Config schema must be an object' })

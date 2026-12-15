@@ -1,4 +1,5 @@
 import {
+  SettingDefinition,
   SettingsLevel,
   SettingsOverridesManager,
   SettingsOverviewResponse,
@@ -59,6 +60,11 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy(): void {
     this.manager.stop();
+  }
+
+  /** Provider-declared settings (Providers categories); returns the keys that were added. */
+  async addProviderDefinitions(definitions: readonly SettingDefinition[]): Promise<string[]> {
+    return await this.manager.addDefinitions(definitions);
   }
 
   async getOverview(level?: SettingsLevel, viewTenantId?: string): Promise<SettingsOverviewResponse> {

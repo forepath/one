@@ -1,9 +1,10 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
 
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
-import { ProviderServerTypesService } from './provider-server-types.service';
+import { ProviderCatalogUnavailableException, ProviderServerTypesService } from './provider-server-types.service';
 
 describe('ProviderServerTypesService', () => {
   let service: ProviderServerTypesService;
@@ -35,6 +36,28 @@ describe('ProviderServerTypesService', () => {
 
     await expect(service.getServerTypes('hetzner')).resolves.toEqual(serverTypes);
     expect(catalogDispatch.getServerTypes).toHaveBeenCalledWith('hetzner', undefined);
+  });
+
+  it('maps provider failures to ProviderCatalogUnavailableException (still a 400)', async () => {
+    catalogDispatch.getServerTypes.mockRejectedValueOnce(
+      new BadRequestException('HETZNER_API_TOKEN environment variable is not set'),
+    );
+
+    const error = await service.getServerTypes('hetzner').catch((e) => e);
+
+    expect(error).toBeInstanceOf(ProviderCatalogUnavailableException);
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error.message).toBe('HETZNER_API_TOKEN environment variable is not set');
+    expect(error.providerId).toBe('hetzner');
+  });
+
+  it('keeps raw (non-HTTP) provider errors out of the message', async () => {
+    catalogDispatch.getServerTypes.mockRejectedValueOnce(new Error('connect ECONNREFUSED 10.0.0.1:443'));
+
+    const error = await service.getServerTypes('plugin-cloud').catch((e) => e);
+
+    expect(error).toBeInstanceOf(ProviderCatalogUnavailableException);
+    expect(error.message).toBe('The plugin-cloud server type catalog is unavailable');
   });
 
   it('returns empty array for unknown provider', async () => {

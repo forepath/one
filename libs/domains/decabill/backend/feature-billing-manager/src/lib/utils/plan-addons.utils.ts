@@ -6,9 +6,6 @@
 
 import { resolvePlanProvisioningOptions } from './cloud-init/plan-provisioning-options.utils';
 
-export const CONTAINER_MANAGER_ADDON_KEY = 'container-manager';
-export const CONTAINER_MANAGER_MODULE_KEY = 'container-manager';
-
 function parseUuidIdArray(providerConfigDefaults: Record<string, unknown> | undefined, key: string): string[] {
   if (!providerConfigDefaults) {
     return [];

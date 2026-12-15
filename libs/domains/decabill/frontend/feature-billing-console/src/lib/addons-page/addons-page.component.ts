@@ -112,6 +112,7 @@ interface AddonForm {
   moduleKey: string;
   scriptTemplate: string;
   deprovisionScriptTemplate: string;
+  metricsScriptTemplate: string;
   compatibleProviders: string[];
   basePrice: string;
   /** Currency the base price is entered in (EUR by default). */
@@ -204,6 +205,7 @@ export class AddonsPageComponent implements OnInit {
   readonly intervalTypes: BillingIntervalType[] = ['hour', 'day', 'month', 'year'];
   readonly minRandomDefaultLength = MIN_RANDOM_DEFAULT_LENGTH;
   readonly scriptEnvHint = $localize`:@@featureAddons-scriptEnvHint:Use {{env.KEY}} placeholders in the script for configured environment variables.`;
+  readonly metricsScriptHint = $localize`:@@featureAddons-metricsScriptHint:Optional. Runs over SSH every few minutes and prints JSON: {"charts":[{"key":"requests","title":"Requests","unit":"count","series":[{"key":"total","label":"Total","value":42}]}]}. Units: percent, bytes, bytes_per_second, ops_per_second, packets_per_second, count, load. Shown on the service's Details tab under Monitoring.`;
   readonly deprovisionScriptHint = $localize`:@@featureAddons-deprovisionScriptHint:Leave empty for status-only mid-life removal (no SSH reverse script).`;
   readonly compareProviderId = (left: string, right: string): boolean => left === right;
 
@@ -343,6 +345,7 @@ export class AddonsPageComponent implements OnInit {
           moduleKey: detail.moduleKey ?? '',
           scriptTemplate: detail.scriptTemplate ?? '',
           deprovisionScriptTemplate: detail.deprovisionScriptTemplate ?? '',
+          metricsScriptTemplate: detail.metricsScriptTemplate ?? '',
           compatibleProviders: [...detail.compatibleProviders],
           baseCurrency: this.addonBaseCurrencyOf(detail),
           basePrice:
@@ -826,6 +829,7 @@ export class AddonsPageComponent implements OnInit {
     if (form.implementationType === 'module') {
       form.scriptTemplate = '';
       form.deprovisionScriptTemplate = '';
+      form.metricsScriptTemplate = '';
       form.environmentVariableRows = [];
     } else {
       form.moduleKey = '';
@@ -927,6 +931,8 @@ export class AddonsPageComponent implements OnInit {
       scriptTemplate: form.implementationType === 'cloud_init_script' ? form.scriptTemplate.trim() : undefined,
       deprovisionScriptTemplate:
         form.implementationType === 'cloud_init_script' ? form.deprovisionScriptTemplate.trim() : undefined,
+      metricsScriptTemplate:
+        form.implementationType === 'cloud_init_script' ? form.metricsScriptTemplate.trim() : undefined,
       compatibleProviders: [...form.compatibleProviders],
       basePrice: price || undefined,
       baseCurrency: this.addonBaseCurrency(form),
@@ -953,6 +959,7 @@ export class AddonsPageComponent implements OnInit {
       moduleKey: createDto.moduleKey ?? null,
       scriptTemplate: createDto.scriptTemplate ?? null,
       deprovisionScriptTemplate: createDto.deprovisionScriptTemplate ?? null,
+      metricsScriptTemplate: createDto.metricsScriptTemplate ?? null,
       configSchema: createDto.configSchema,
       defaultValues: createDto.defaultValues,
       compatibleProviders: createDto.compatibleProviders,
@@ -1062,6 +1069,7 @@ export class AddonsPageComponent implements OnInit {
       moduleKey: '',
       scriptTemplate: '',
       deprovisionScriptTemplate: '',
+      metricsScriptTemplate: '',
       compatibleProviders: [],
       basePrice: '',
       baseCurrency: DEFAULT_CURRENCY,

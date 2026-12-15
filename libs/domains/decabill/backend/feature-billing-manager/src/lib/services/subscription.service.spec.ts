@@ -64,6 +64,7 @@ describe('SubscriptionService', () => {
     create: jest.fn(),
     delete: jest.fn(),
     updateProviderReference: jest.fn(),
+    updateServerInfoSnapshot: jest.fn(),
     updateProvisioningStatus: jest.fn(),
     updateHostname: jest.fn().mockResolvedValue({}),
     updateSshPrivateKey: jest.fn().mockResolvedValue({}),
@@ -92,8 +93,11 @@ describe('SubscriptionService', () => {
     reserveHostname: jest.fn().mockResolvedValue('awesome-armadillo-abc12'),
     releaseHostname: jest.fn().mockResolvedValue(undefined),
   } as any;
-  const cloudflareDnsService = {
-    createARecord: jest.fn().mockResolvedValue(undefined),
+  const dnsTarget = { zone: null, baseDomain: 'spirde.com' };
+  const serviceHostnameDnsService = {
+    resolveTarget: jest.fn().mockResolvedValue(dnsTarget),
+    assignTarget: jest.fn().mockResolvedValue(undefined),
+    createHostnameRecord: jest.fn().mockResolvedValue(undefined),
   } as any;
   const completeProfile = {
     id: 'cp-1',
@@ -241,7 +245,7 @@ describe('SubscriptionService', () => {
     provisioningService,
     providerCatalogDispatchService,
     hostnameReservationService,
-    cloudflareDnsService,
+    serviceHostnameDnsService,
     customerProfilesService,
     cloudInitConfigService,
     addonService as never,
@@ -383,6 +387,38 @@ describe('SubscriptionService', () => {
     expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'srv-1');
   });
 
+  it('stores the server info snapshot (public IP) while provisioning, before add-ons activate', async () => {
+    subscriptionsRepository.create = jest.fn().mockResolvedValue({
+      id: 'sub-1',
+      userId: 'user-1',
+      planId: 'plan-1',
+      status: SubscriptionStatus.ACTIVE,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    itemsRepository.create = jest.fn().mockResolvedValue({ id: 'item-1' });
+    itemsRepository.updateProviderReference = jest.fn();
+    itemsRepository.updateProvisioningStatus = jest.fn();
+    itemsRepository.updateServerInfoSnapshot = jest.fn();
+    (availabilityService.checkAvailability as jest.Mock).mockResolvedValue({ isAvailable: true });
+    (provisioningService.provision as jest.Mock).mockResolvedValue({ serverId: 'srv-1' });
+    (provisioningService.getServerInfo as jest.Mock).mockResolvedValue({
+      serverId: 'srv-1',
+      name: 'swift-otter',
+      publicIp: '203.0.113.7',
+      status: 'running',
+      metadata: { location: 'nbg1' },
+    });
+
+    await service.createSubscription('user-1', 'plan-1', { region: 'fsn1' });
+    await provisionCreatedItem();
+
+    expect(itemsRepository.updateServerInfoSnapshot).toHaveBeenCalledWith(
+      'item-1',
+      expect.objectContaining({ serverId: 'srv-1', publicIp: '203.0.113.7', status: 'running' }),
+    );
+  });
+
   it('orders in the customer billing currency with frozen currency pricing (EUR orders unchanged)', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
       isActive: true,
@@ -493,7 +529,12 @@ describe('SubscriptionService', () => {
     const userDataParams = (cloudInitDispatchService.buildUserData as jest.Mock).mock.calls[0][0];
 
     expect(provisionConfig.sshPublicKey).toBe(userDataParams.effectiveConfig.sshPublicKey);
-    expect(cloudflareDnsService.createARecord).toHaveBeenCalledWith('awesome-armadillo-abc12', '1.2.3.4');
+    expect(serviceHostnameDnsService.createHostnameRecord).toHaveBeenCalledWith(
+      expect.any(String),
+      'awesome-armadillo-abc12',
+      '1.2.3.4',
+      dnsTarget,
+    );
     expect(itemsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         subscriptionId: 'sub-1',
@@ -1085,10 +1126,15 @@ describe('SubscriptionService', () => {
     );
     expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'do-srv-1');
     expect(provisioningService.ensurePublicIpForDns).toHaveBeenCalled();
-    expect(cloudflareDnsService.createARecord).toHaveBeenCalledWith('awesome-armadillo-abc12', '1.2.3.4');
+    expect(serviceHostnameDnsService.createHostnameRecord).toHaveBeenCalledWith(
+      expect.any(String),
+      'awesome-armadillo-abc12',
+      '1.2.3.4',
+      dnsTarget,
+    );
   });
 
-  it('creates Cloudflare DNS for digital-ocean when public IP appears after polling', async () => {
+  it('creates the hostname DNS record for digital-ocean when public IP appears after polling', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
       isActive: true,
       id: 'plan-1',
@@ -1123,7 +1169,12 @@ describe('SubscriptionService', () => {
     });
     await provisionCreatedItem({ provider: 'digital-ocean' });
 
-    expect(cloudflareDnsService.createARecord).toHaveBeenCalledWith('awesome-armadillo-abc12', '10.0.0.99');
+    expect(serviceHostnameDnsService.createHostnameRecord).toHaveBeenCalledWith(
+      expect.any(String),
+      'awesome-armadillo-abc12',
+      '10.0.0.99',
+      dnsTarget,
+    );
   });
 
   it('strips customer region override when allowCustomerLocationSelection is false', async () => {
@@ -1605,7 +1656,12 @@ describe('SubscriptionService', () => {
       expect(itemsRepository.updateProviderReference).toHaveBeenCalledWith('item-1', 'srv-1');
       expect(itemsRepository.updateProvisioningStatus).toHaveBeenCalledWith('item-1', 'active');
       expect(itemsRepository.updateProvisioningStatus).not.toHaveBeenCalledWith('item-1', 'failed');
-      expect(cloudflareDnsService.createARecord).toHaveBeenCalledWith('awesome-armadillo-abc12', '1.2.3.4');
+      expect(serviceHostnameDnsService.createHostnameRecord).toHaveBeenCalledWith(
+        expect.any(String),
+        'awesome-armadillo-abc12',
+        '1.2.3.4',
+        dnsTarget,
+      );
       jest.useRealTimers();
     });
 
@@ -1638,7 +1694,7 @@ describe('SubscriptionService', () => {
       expect(sshExecutor.waitUntilReachable).not.toHaveBeenCalled();
       expect(sshExecutor.exec).not.toHaveBeenCalled();
       expect(itemsRepository.updateProvisioningStatus).toHaveBeenCalledWith('item-1', 'active');
-      expect(cloudflareDnsService.createARecord).not.toHaveBeenCalled();
+      expect(serviceHostnameDnsService.createHostnameRecord).not.toHaveBeenCalled();
     });
 
     it('provisions using configSnapshot.provider over service type primary', async () => {

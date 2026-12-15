@@ -166,7 +166,7 @@ Integrierte Provider für die Bereitstellung:
 - **Hetzner Cloud** (`HETZNER_API_TOKEN`)
 - **DigitalOcean** (`DIGITALOCEAN_API_TOKEN`)
 
-Sie dienen für Verfügbarkeitsprüfungen, die Erstellung von Servern, DNS (Cloudflare optional) und Snapshots der Serverinformationen von Abonnementpositionen. Bereitgestellte Stacks können Docker-Compose-Pakete enthalten, die per cloud-init bereitgestellt werden. Siehe **[Server-Bereitstellung](../features/server-provisioning.md)**.
+Sie dienen für Verfügbarkeitsprüfungen, die Erstellung von Servern und Snapshots der Serverinformationen von Abonnementpositionen. Hostnamen von Services entstehen über die DNS-Provider-Schicht (`DnsProvider` / `DnsProviderFactory`, eingebaut Cloudflare, weitere über `DYNAMIC_DNS_PROVIDERS`) in der Hostnamen-Zone des Mandanten; siehe **[DNS Manager](../features/dns-manager.md)**. Bereitgestellte Stacks können Docker-Compose-Pakete enthalten, die per cloud-init bereitgestellt werden. Siehe **[Server-Bereitstellung](../features/server-provisioning.md)**.
 
 ## Abhängigkeiten zwischen den Komponenten
 

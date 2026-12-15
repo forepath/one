@@ -160,8 +160,8 @@ export class SettingsManagerComponent implements OnInit {
           label: label?.label ?? id,
           section: label?.section,
           icon: label?.icon,
-          settings: overview.settings.filter(
-            (setting) => setting.category === id && (!query || this.matches(setting, query)),
+          settings: sortSettingsByGroup(
+            overview.settings.filter((setting) => setting.category === id && (!query || this.matches(setting, query))),
           ),
         };
       })
@@ -182,15 +182,24 @@ export class SettingsManagerComponent implements OnInit {
   private matches(setting: SettingStateView, query: string): boolean {
     const label = this.labels.settings[setting.key];
 
-    return [setting.key, label?.title, label?.description].some((text) => text?.toLowerCase().includes(query));
+    return [setting.key, label?.title ?? setting.title, label?.description ?? setting.description, setting.group].some(
+      (text) => text?.toLowerCase().includes(query),
+    );
   }
 
   title(setting: SettingStateView): string {
-    return this.labels.settings[setting.key]?.title ?? setting.key;
+    return this.labels.settings[setting.key]?.title ?? setting.title ?? setting.key;
   }
 
   description(setting: SettingStateView): string | null {
-    return this.labels.settings[setting.key]?.description ?? null;
+    return this.labels.settings[setting.key]?.description ?? setting.description ?? null;
+  }
+
+  /** Group heading shown before `settings[index]` when its group differs from the previous setting's. */
+  groupHeading(settings: readonly SettingStateView[], index: number): string | null {
+    const group = settings[index]?.group;
+
+    return group && group !== settings[index - 1]?.group ? group : null;
   }
 
   controlId(setting: SettingStateView): string {
@@ -473,4 +482,19 @@ export class SettingsManagerComponent implements OnInit {
       ? $localize`:@@featureSettings-secretReplace:Configured. Enter a new value to replace it`
       : $localize`:@@featureSettings-secretEnter:Enter a value to override`;
   }
+}
+
+/** Settings without a group first, then grouped settings by group (stable order inside each group). */
+export function sortSettingsByGroup(settings: SettingStateView[]): SettingStateView[] {
+  const order: string[] = [];
+
+  for (const setting of settings) {
+    const group = setting.group ?? '';
+
+    if (!order.includes(group)) order.push(group);
+  }
+
+  order.sort((a, b) => (a === '' ? -1 : b === '' ? 1 : 0));
+
+  return order.flatMap((group) => settings.filter((setting) => (setting.group ?? '') === group));
 }

@@ -19,6 +19,11 @@ export interface SshExecOptions {
    * first use) and verified on every later one. Without it the host key is not checked.
    */
   subscriptionItemId?: string;
+  /**
+   * Written to the remote command's stdin, which is then closed. Carries data (such as file contents) to the command
+   * so that it never becomes part of the command line. Without it, stdin is left as is.
+   */
+  input?: string;
 }
 
 /** Persists pinned host key fingerprints per subscription item (registered by the billing module). */
@@ -157,6 +162,10 @@ export class SshExecutorService {
               })
               .on('data', (data: Buffer) => chunks.push(data))
               .stderr.on('data', (data: Buffer) => errChunks.push(data));
+
+            if (options?.input !== undefined) {
+              stream.end(options.input);
+            }
           });
         })
         .on('error', (err) => {

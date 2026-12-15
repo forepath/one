@@ -16596,6 +16596,94 @@
         <source>Sent when the details of an employee profile are changed.</source>
         <target>Wird gesendet, wenn die Angaben eines Mitarbeiterprofils geändert werden.</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-dns-label" datatype="html">
+        <source>DNS</source>
+        <target state="translated">DNS</target>
+        </trans-unit>
+      <trans-unit id="identityPatScope-dns-description" datatype="html">
+        <source>DNS zones and records (DNS Manager add-on, zone administration)</source>
+        <target state="translated">DNS-Zonen und -Einträge (DNS-Manager-Add-on, Zonenverwaltung)</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-created-label" datatype="html">
+        <source>DNS zone created</source>
+        <target state="translated">DNS-Zone angelegt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-created-description" datatype="html">
+        <source>A DNS zone (platform or customer domain) was added.</source>
+        <target state="translated">Eine DNS-Zone (Plattform- oder Kundendomain) wurde hinzugefügt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-deleted-label" datatype="html">
+        <source>DNS zone deleted</source>
+        <target state="translated">DNS-Zone gelöscht</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-deleted-description" datatype="html">
+        <source>A DNS zone was removed.</source>
+        <target state="translated">Eine DNS-Zone wurde entfernt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-created-label" datatype="html">
+        <source>DNS zone granted</source>
+        <target state="translated">DNS-Zone freigegeben</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-created-description" datatype="html">
+        <source>A zone or subdomain was granted to a service (DNS Manager).</source>
+        <target state="translated">Eine Zone oder Subdomain wurde einem Service freigegeben (DNS Manager).</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-deleted-label" datatype="html">
+        <source>DNS zone grant removed</source>
+        <target state="translated">DNS-Zonenfreigabe entfernt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-deleted-description" datatype="html">
+        <source>A zone or subdomain was removed from a service; subdomain records were deleted.</source>
+        <target state="translated">Eine Zone oder Subdomain wurde von einem Service entfernt; Einträge der Subdomain wurden gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-updated-label" datatype="html">
+        <source>DNS zone grant changed</source>
+        <target state="translated">DNS-Zonenfreigabe geändert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-grant-updated-description" datatype="html">
+        <source>The customer access (read-only or writable) of a zone grant was changed.</source>
+        <target state="translated">Der Kundenzugriff (nur lesen oder bearbeitbar) einer Zonenfreigabe wurde geändert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-created-label" datatype="html">
+        <source>DNS record created</source>
+        <target state="translated">DNS-Eintrag angelegt</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-created-description" datatype="html">
+        <source>A DNS record was created through the DNS Manager.</source>
+        <target state="translated">Ein DNS-Eintrag wurde über den DNS Manager angelegt.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-deleted-label" datatype="html">
+        <source>DNS record deleted</source>
+        <target state="translated">DNS-Eintrag gelöscht</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-deleted-description" datatype="html">
+        <source>A DNS record was deleted through the DNS Manager.</source>
+        <target state="translated">Ein DNS-Eintrag wurde über den DNS Manager gelöscht.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-updated-label" datatype="html">
+        <source>DNS record updated</source>
+        <target state="translated">DNS-Eintrag geändert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-record-updated-description" datatype="html">
+        <source>A DNS record was changed through the DNS Manager.</source>
+        <target state="translated">Ein DNS-Eintrag wurde über den DNS Manager geändert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-updated-label" datatype="html">
+        <source>DNS zone updated</source>
+        <target state="translated">DNS-Zone geändert</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-updated-description" datatype="html">
+        <source>The settings or plan offers of a DNS zone were changed.</source>
+        <target state="translated">Die Einstellungen oder Tarifangebote einer DNS-Zone wurden geändert.</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-verified-label" datatype="html">
+        <source>DNS zone checked</source>
+        <target state="translated">DNS-Zone geprüft</target>
+        </trans-unit>
+      <trans-unit id="webhookEvent-dns_zone-verified-description" datatype="html">
+        <source>The status and nameservers of a DNS zone were refreshed from the provider.</source>
+        <target state="translated">Status und Nameserver einer DNS-Zone wurden beim Anbieter abgefragt.</target>
+        </trans-unit>
     </body>
   </file>
 </xliff>

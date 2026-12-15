@@ -1,5 +1,6 @@
 import { TaxCategory } from '../constants/tax-category.constants';
 import {
+  ProviderCatalogUnavailableException,
   ProviderPriceUnavailableException,
   type ProviderServerTypesService,
 } from '../services/provider-server-types.service';
@@ -81,6 +82,9 @@ describe('server-type-billing.utils', () => {
     it('swallows only the unavailable-price error', () => {
       expect(ignoreProviderPriceUnavailable(new ProviderPriceUnavailableException('x', 'USD'))).toBeUndefined();
       expect(() => ignoreProviderPriceUnavailable(new Error('boom'))).toThrow('boom');
+      expect(
+        ignoreProviderPriceUnavailable(new ProviderCatalogUnavailableException('hetzner', 'HETZNER_API_TOKEN not set')),
+      ).toBeUndefined();
     });
   });
 

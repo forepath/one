@@ -1,3 +1,4 @@
+import type { ProviderSettingDefinition } from '../../utils/provider-settings.types';
 import type { CollectionCaseOutcome } from '../constants/collection.constants';
 import type { CollectionCaseData } from '../services/dunning-documents.service';
 
@@ -46,6 +47,8 @@ export interface CollectionProviderEvent {
 export interface CollectionProvider {
   getType(): string;
   getDisplayName(): string;
+  /** Console settings (credentials etc.), shown under Administration → Settings → Providers. */
+  readonly settings?: readonly ProviderSettingDefinition[];
   /** Whether the provider has what it needs in the current tenant context. */
   isConfigured(): boolean;
   submitCase(submission: CollectionCaseSubmission): Promise<CollectionSubmissionResult>;

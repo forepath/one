@@ -31,6 +31,8 @@ describe('ContainerManagerService', () => {
   const summariesRepository = {
     findByItemId: jest.fn().mockResolvedValue(null),
   };
+  const auditLog = { log: jest.fn().mockResolvedValue(undefined) };
+  const dockerService = { isInstalling: jest.fn().mockReturnValue(false), startEnsureDocker: jest.fn() };
   const service = new ContainerManagerService(
     subscriptionsRepository as never,
     subscriptionItemsRepository as never,
@@ -41,6 +43,8 @@ describe('ContainerManagerService', () => {
     billingNotificationPublisher as never,
     samplesRepository as never,
     summariesRepository as never,
+    auditLog as never,
+    dockerService as never,
   );
 
   beforeEach(() => {
@@ -206,6 +210,14 @@ describe('ContainerManagerService', () => {
     expect(sshExecutor.waitUntilReachable).not.toHaveBeenCalled();
   });
 
+  it('finds the history of a full container id under the short id the collector stores', async () => {
+    const fullId = 'a'.repeat(64);
+    const result = await service.getStatsHistory('sub-1', 'item-1', fullId, { userId: 'user-1' });
+
+    expect(samplesRepository.findLatestPoints).toHaveBeenCalledWith('item-1', 'a'.repeat(12), expect.any(Number));
+    expect(result.containerId).toBe(fullId);
+  });
+
   it('collects container logs via docker logs', async () => {
     sshExecutor.exec.mockResolvedValueOnce({
       code: 0,
@@ -229,99 +241,151 @@ describe('ContainerManagerService', () => {
     );
   });
 
-  it('merges host interfaces into network topology when ip JSON is available', async () => {
-    sshExecutor.exec
-      .mockResolvedValueOnce({
-        code: 0,
-        stdout: `${JSON.stringify({ ID: 'net1', Name: 'bridge', Driver: 'bridge', Scope: 'local' })}\n`,
-        stderr: '',
-      })
-      .mockResolvedValueOnce({
-        code: 0,
-        stdout: JSON.stringify([
+  it('lists every Docker resource in one SSH command', async () => {
+    sshExecutor.exec.mockResolvedValue({
+      code: 0,
+      stdout: [
+        '@@ps',
+        JSON.stringify({ Names: 'shop-web', Status: 'Up 2 hours', State: 'running', Image: 'nginx' }),
+        '@@inspect',
+        JSON.stringify([
           {
-            Id: 'net1',
-            Name: 'bridge',
-            Driver: 'bridge',
-            Scope: 'local',
-            Containers: { c1: { Name: 'web' } },
-            IPAM: { Config: [{ Subnet: '172.18.0.0/16', Gateway: '172.18.0.1' }] },
+            Id: 'a'.repeat(64),
+            Name: '/shop-web',
+            Image: 'sha256:' + 'b'.repeat(64),
+            State: { Status: 'running', StartedAt: '2026-12-14T10:00:00Z' },
+            Config: { Image: 'nginx', Labels: { 'com.docker.compose.project': 'shop' } },
+            NetworkSettings: { Networks: { shop_default: {} }, Ports: {} },
+            Mounts: [],
           },
         ]),
-        stderr: '',
-      })
-      .mockResolvedValueOnce({
-        code: 0,
-        stdout: JSON.stringify([
-          {
-            ifname: 'br-abc',
-            operstate: 'UP',
-            addr_info: [{ family: 'inet', local: '172.18.0.1', prefixlen: 16 }],
-          },
-          {
-            ifname: 'eth0',
-            operstate: 'UP',
-            addr_info: [{ family: 'inet', local: '203.0.113.10', prefixlen: 24 }],
-          },
-        ]),
-        stderr: '',
-      })
-      .mockResolvedValueOnce({
-        code: 0,
-        stdout: JSON.stringify([{ dst: 'default', gateway: '203.0.113.1', dev: 'eth0' }]),
-        stderr: '',
-      });
+        '@@stats',
+        '@@images',
+        JSON.stringify({ ID: 'sha256:' + 'b'.repeat(64), Repository: 'nginx', Tag: 'latest', Size: '188MB' }),
+        '@@volumes',
+        '[]',
+        '@@networks',
+        '[]',
+      ].join('\n'),
+      stderr: '',
+    });
 
-    const result = await service.listNetworks('sub-1', 'item-1', { userId: 'user-1' });
+    const result = await service.listResources('sub-1', 'item-1', { userId: 'user-1' });
 
-    expect(result.hostInterfaces).toHaveLength(2);
-    expect(result.hostRoutes).toEqual([{ destination: 'default', gateway: '203.0.113.1', device: 'eth0' }]);
-    expect(result.topology.nodes.some((node) => node.kind === 'host_iface')).toBe(true);
-    expect(result.topology.nodes.some((node) => node.kind === 'internet')).toBe(true);
-    expect(
-      result.topology.edges.some((edge) => edge.from === 'exit:172.18.0.1' && edge.to === 'host_iface:br-abc'),
-    ).toBe(true);
-    expect(
-      result.topology.edges.some(
-        (edge) => edge.from === 'host_iface:br-abc' && edge.to === 'host_iface:eth0' && edge.label === 'nat',
-      ),
-    ).toBe(true);
+    expect(sshExecutor.exec).toHaveBeenCalledTimes(1);
+    expect(result.containers[0]).toEqual(expect.objectContaining({ name: 'shop-web', composeProject: 'shop' }));
+    expect(result.composeProjects).toEqual([expect.objectContaining({ name: 'shop', runningCount: 1 })]);
+    expect(result.images[0]?.containerIds).toEqual(['a'.repeat(64)]);
   });
 
-  it('keeps Docker-only topology when host ip commands fail', async () => {
-    sshExecutor.exec
-      .mockResolvedValueOnce({
-        code: 0,
-        stdout: `${JSON.stringify({ ID: 'net1', Name: 'bridge', Driver: 'bridge', Scope: 'local' })}\n`,
-        stderr: '',
-      })
-      .mockResolvedValueOnce({
-        code: 0,
-        stdout: JSON.stringify([
-          {
-            Id: 'net1',
-            Name: 'bridge',
-            Driver: 'bridge',
-            Scope: 'local',
-            Containers: {},
-            IPAM: { Config: [{ Subnet: '172.18.0.0/16', Gateway: '172.18.0.1' }] },
-          },
-        ]),
-        stderr: '',
-      })
-      .mockResolvedValueOnce({ code: 1, stdout: '', stderr: 'ip: not found' })
-      .mockResolvedValueOnce({ code: 1, stdout: '', stderr: 'ip: not found' })
-      .mockResolvedValueOnce({ code: 1, stdout: '', stderr: 'ip: not found' });
+  it('reports a host without Docker with its own code', async () => {
+    sshExecutor.exec.mockResolvedValue({ code: 127, stdout: '@@ps\n', stderr: 'sh: 1: docker: not found' });
 
-    const result = await service.listNetworks('sub-1', 'item-1', { userId: 'user-1' });
+    await expect(service.listResources('sub-1', 'item-1', { userId: 'user-1' })).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'DOCKER_NOT_INSTALLED', installing: false }),
+    });
+    expect(billingNotificationPublisher.publish).not.toHaveBeenCalled();
+  });
 
-    expect(result.hostInterfaces).toEqual([]);
-    expect(result.hostRoutes).toEqual([]);
-    expect(result.topology.nodes.every((node) => ['container', 'network', 'exit', 'route'].includes(node.kind))).toBe(
-      true,
+  it('reports a stopped Docker daemon instead of an empty host', async () => {
+    sshExecutor.exec.mockResolvedValue({ code: 125, stdout: '', stderr: 'docker: daemon not reachable' });
+
+    await expect(service.listResources('sub-1', 'item-1', { userId: 'user-1' })).rejects.toMatchObject({
+      response: expect.objectContaining({ code: 'DOCKER_NOT_RUNNING' }),
+    });
+  });
+
+  it('starts the Docker setup in the background and audits it once', async () => {
+    dockerService.startEnsureDocker.mockReturnValue(true);
+
+    await expect(service.installDocker('sub-1', 'item-1', { userId: 'user-1' })).resolves.toEqual({ started: true });
+    expect(dockerService.startEnsureDocker).toHaveBeenCalledWith(
+      { subscriptionId: 'sub-1', subscriptionItemId: 'item-1' },
+      expect.any(Function),
+    );
+    expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'container_manager.docker.install' }));
+  });
+
+  it('runs container actions, audits them and publishes addon.action_performed', async () => {
+    sshExecutor.exec.mockResolvedValue({ code: 0, stdout: '', stderr: '' });
+
+    const result = await service.runContainerAction('sub-1', 'item-1', 'abcdef123456', 'restart', {
+      userId: 'user-1',
+    });
+
+    expect(sshExecutor.exec).toHaveBeenCalledWith(
+      expect.any(String),
+      22,
+      'root',
+      expect.any(String),
+      'docker restart abcdef123456',
+      expect.any(Object),
+    );
+    expect(result).toEqual(expect.objectContaining({ action: 'restart', resourceType: 'container' }));
+    expect(auditLog.log).toHaveBeenCalledWith(
+      expect.objectContaining({ process: 'container_manager.container.restart', userId: 'user-1' }),
+    );
+    expect(billingNotificationPublisher.publish).toHaveBeenCalledWith(
+      'addon.action_performed',
+      expect.objectContaining({ moduleKey: 'container-manager', action: 'restart', resourceId: 'abcdef123456' }),
+      'user-1',
     );
   });
 
+  it('passes Docker refusals on as conflicts and publishes nothing', async () => {
+    sshExecutor.exec.mockResolvedValue({
+      code: 1,
+      stdout: '',
+      stderr: 'Error response from daemon: remove shop_data: volume is in use\n',
+    });
+
+    await expect(
+      service.removeResource('sub-1', 'item-1', 'volume', 'shop_data', { userId: 'user-1' }),
+    ).rejects.toThrow('volume is in use');
+    expect(billingNotificationPublisher.publish).not.toHaveBeenCalled();
+  });
+
+  it('rejects unsafe resource ids before any SSH call', async () => {
+    await expect(
+      service.removeResource('sub-1', 'item-1', 'volume', 'x; rm -rf /', { userId: 'user-1' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.runContainerAction('sub-1', 'item-1', '$(reboot)', 'stop', { userId: 'user-1' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(sshExecutor.exec).not.toHaveBeenCalled();
+  });
+
+  it('checks resource ids with the pattern of their type and removes them by the trimmed id', async () => {
+    sshExecutor.exec.mockResolvedValue({ code: 0, stdout: '', stderr: '' });
+    const image = 'sha256:' + 'a'.repeat(64);
+
+    await service.removeResource('sub-1', 'item-1', 'image', ` ${image} `, { userId: 'user-1' });
+    await service.removeResource('sub-1', 'item-1', 'network', 'abcdef123456', { userId: 'user-1' });
+    await service.removeResource('sub-1', 'item-1', 'volume', 'shop_data.v1', { userId: 'user-1' });
+
+    expect(sshExecutor.exec.mock.calls.map((call) => call[4])).toEqual([
+      `docker image rm ${image}`,
+      'docker network rm abcdef123456',
+      'docker volume rm shop_data.v1',
+    ]);
+
+    sshExecutor.exec.mockClear();
+
+    for (const [type, id] of [
+      ['image', 'nginx:latest'],
+      ['image', '$(reboot)'],
+      ['network', 'shop_data'],
+      ['network', 'abcdef123456;reboot'],
+      ['volume', '-rf'],
+      ['volume', 'a b'],
+    ] as const) {
+      await expect(service.removeResource('sub-1', 'item-1', type, id, { userId: 'user-1' })).rejects.toThrow(
+        `Invalid ${type} id`,
+      );
+    }
+
+    expect(sshExecutor.exec).not.toHaveBeenCalled();
+  });
   it('rejects invalid container ids for logs', async () => {
     await expect(service.getLogs('sub-1', 'item-1', '../etc/passwd', { userId: 'user-1' })).rejects.toBeInstanceOf(
       BadRequestException,

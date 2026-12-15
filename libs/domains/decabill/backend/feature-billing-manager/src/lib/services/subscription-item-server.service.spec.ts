@@ -30,8 +30,10 @@ describe('SubscriptionItemServerService', () => {
     stopServer: jest.fn(),
     restartServer: jest.fn(),
   };
-  const cloudflareDnsService = {
-    getFqdn: jest.fn((hostname: string) => `${hostname}.example.test`),
+  const serviceHostnameDnsService = {
+    getFqdn: jest.fn(async (item: { hostname?: string }) =>
+      item.hostname ? `${item.hostname}.example.test` : undefined,
+    ),
   };
   const servicePlansRepository = {
     findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'plan-1', name: 'Starter' }),
@@ -50,9 +52,6 @@ describe('SubscriptionItemServerService', () => {
     get: jest.fn(),
     has: jest.fn(),
     list: jest.fn().mockReturnValue([]),
-  };
-  const containerManagerService = {
-    getCachedSummary: jest.fn().mockResolvedValue(null),
   };
   const integratedStackRegistry = {
     get: jest.fn(),
@@ -83,12 +82,11 @@ describe('SubscriptionItemServerService', () => {
     subscriptionItemsRepository as never,
     subscriptionAddonsRepository as never,
     provisioningService as never,
-    cloudflareDnsService as never,
+    serviceHostnameDnsService as never,
     servicePlansRepository as never,
     billingNotificationPublisher as never,
     billingEmailPublisher as never,
     addonModuleRegistry as never,
-    containerManagerService as never,
     integratedStackRegistry as never,
     cloudInitModuleRegistry as never,
     cloudInitConfigsRepository as never,

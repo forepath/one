@@ -397,7 +397,11 @@ describe('BackorderService cloud-init delivery', () => {
     } as never,
     provisioningDispatchService as never,
     { reserveHostname: jest.fn().mockResolvedValue('host-1'), releaseHostname: jest.fn() } as never,
-    { createARecord: jest.fn() } as never,
+    {
+      resolveTarget: jest.fn().mockResolvedValue({ zone: null, baseDomain: 'spirde.com' }),
+      assignTarget: jest.fn(),
+      createHostnameRecord: jest.fn(),
+    } as never,
     {} as never,
     {} as never,
     {} as never,

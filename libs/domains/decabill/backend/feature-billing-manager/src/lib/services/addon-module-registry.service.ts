@@ -3,9 +3,11 @@ import type { MigrationInterface } from 'typeorm';
 
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
+import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { AddonConfigFieldDefinition } from '../utils/addon-config.utils';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
+import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
 export interface AddonLifecycleContext {
@@ -17,6 +19,11 @@ export interface AddonLifecycleContext {
   providerReference?: string;
   configSnapshot?: Record<string, unknown>;
   hostname?: string;
+}
+
+/** Context of a metrics request for one active module add-on of a service. */
+export interface AddonMetricsContext extends AddonLifecycleContext {
+  subscriptionItemId: string;
 }
 
 /** @deprecated Prefer ServiceTabDefinition — kept as an alias for addon module typing. */
@@ -60,6 +67,31 @@ export interface BillingAddonModule {
    * Invoked by the meter-collect job when due; omit to keep meters push-only.
    */
   collectMeters?(ctx: MeterCollectContext): Promise<MeterCollectSample[]>;
+  /**
+   * Optional standard metric charts for a service with this add-on active (shown in the service's Monitoring section,
+   * rendered by the console; no frontend code needed). Output is validated; failures show as "not available".
+   */
+  getMetrics?(ctx: AddonMetricsContext, query: MetricQuery): Promise<MetricChart[]>;
+  /**
+   * Console settings of the module (Administration → Settings → Providers → Add-ons, grouped by `displayName`), with
+   * the same rules as provider settings. Read them per call inside the tenant context.
+   */
+  readonly settings?: readonly ProviderSettingDefinition[];
+  /**
+   * Called after a service plan's defaults were prepared for saving (create / update), e.g. to make sure the module's
+   * catalog add-on exists for plans it can serve. Must not change the defaults.
+   */
+  onPlanSaved?(ctx: AddonPlanContext): Promise<void>;
+  /**
+   * Small JSON summary of the module for one service, embedded in the item detail (`addonSummaries[moduleKey]`)
+   * while the add-on is active. Keep it cheap: cached values only, no remote calls.
+   */
+  getServiceSummary?(ctx: AddonMetricsContext): Promise<Record<string, unknown> | null>;
+}
+
+/** Plan being saved (`providerConfigDefaults` after addon list reconciliation). */
+export interface AddonPlanContext {
+  providerConfigDefaults: Record<string, unknown>;
 }
 
 /**

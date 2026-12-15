@@ -86,6 +86,41 @@ describe('SshExecutorService', () => {
       );
     });
 
+    it('writes the input to stdin and closes it; leaves stdin alone without input', async () => {
+      const client = new FakeClient();
+      const stream = Object.assign(new FakeStream(), { end: jest.fn() });
+
+      MockClient.mockImplementation(() => client);
+      client.exec.mockImplementation((_command: string, cb: (err: Error | null, stream: FakeStream) => void) => {
+        cb(null, stream);
+      });
+
+      const promise = service.exec('1.2.3.4', 22, 'root', 'PRIVATE', 'cat', { input: 'payload\n' });
+
+      client.emit('ready');
+      stream.emit('close', 0);
+      await promise;
+
+      expect(client.exec).toHaveBeenCalledWith('cat', expect.any(Function));
+      expect(stream.end).toHaveBeenCalledWith('payload\n');
+
+      const other = new FakeClient();
+      const otherStream = Object.assign(new FakeStream(), { end: jest.fn() });
+
+      MockClient.mockImplementation(() => other);
+      other.exec.mockImplementation((_command: string, cb: (err: Error | null, stream: FakeStream) => void) => {
+        cb(null, otherStream);
+      });
+
+      const second = service.exec('1.2.3.4', 22, 'root', 'PRIVATE', 'true');
+
+      other.emit('ready');
+      otherStream.emit('close', 0);
+      await second;
+
+      expect(otherStream.end).not.toHaveBeenCalled();
+    });
+
     it('rejects when client.exec fails', async () => {
       const client = new FakeClient();
 

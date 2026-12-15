@@ -13,7 +13,7 @@ Customer and admin views for a provisioned subscription item (cloud service inst
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin    | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `container-manager`). Unknown tabs fall back to `details`.
+Empty tab path redirects to `details`. Valid `:tab` values come from the item detail `tabs[].id` (built-in `details` plus addon-registered ids such as `container-manager` or `dns-manager`). Unknown tabs fall back to `details`.
 
 Customer deep links also come from the dashboard cloud-instances lane. Admin entry is from the Subscriptions list (`/administration/subscriptions`) nested services subsection; the admin dashboard does not link to individual services. Live provisioned items remain open while removal is only planned (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel`, and other non-terminal live statuses). Items on **canceled** subscriptions, failed items, and active items without a live provider show as **Removed** (or **Removing** while teardown is queued but the provider reference still exists) and **cannot** open this page once the instance is gone (UI hides the action; API returns 404). The customer dashboard keeps listing the same live instances until deprovisioned.
 
@@ -76,8 +76,8 @@ The provider's optional `suspendServer` / `unsuspendServer` hooks do the work at
 ### What a suspension blocks
 
 - Customers see the service as suspended with its cause: `suspensionCause` is `payment` (dunning) or `administrative` (admin); the admin's reason text is never shown to them.
-- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Container Manager, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
-- Admins keep full access through the admin routes (power, rename, Container Manager, cancel).
+- Every customer service action is rejected with 403 ("This service is suspended. Please contact support."): power actions (start, stop, restart), rename, revealing the SSH key, Container Manager, DNS Manager, and on the whole subscription resuming a scheduled cancellation and configuration changes. Cancelling and withdrawing stay possible: they are contract rights (cancellation button, statutory withdrawal), not service actions.
+- Admins keep full access through the admin routes (power, rename, Container Manager, DNS Manager, cancel).
 - Background jobs that reach the server over SSH (integrated stack updates, Container Manager collection) skip suspended services.
 
 ### Sources and lifting
@@ -110,9 +110,17 @@ Frontend mapping:
 - Extra Angular `routes.customer` / `routes.admin` and `navItems` from those modules are spread into the console shell (Container Manager and first-party stacks ship none; service detail `/:tab` already exists)
 - There is no runtime `DYNAMIC_FRONTEND_*` (this repo has no Module Federation)
 
+### Monitoring
+
+The Details tab ends with a **Monitoring** section: standard charts from the provisioning provider and from active add-ons, with a 1 hour / 24 hours / 7 days / 30 days range selector. See [Service metrics](./service-metrics.md).
+
 ### Container Manager tab
 
 When the `container-manager` module addon is active, the detail page exposes tab `container-manager` (order `100`, `source: addon`). That tab loads Docker containers and networks via on-demand SSH REST, and stats history from persisted worker samples (see [Container Manager](./container-manager.md)).
+
+### DNS Manager tab
+
+When the `dns-manager` module addon is active, the detail page exposes tab `dns-manager` (label `DNS Manager`, order `110`, `source: addon`). It lists the zones and subdomains granted to the service, lets customers claim subdomains, add own domains (when allowed) and manage records; admins additionally grant zones, switch access and remove grants. For suspended services the tab is closed to customers (403); admins keep access. See [DNS Manager](./dns-manager.md).
 
 ## Contributor jobs
 
@@ -158,5 +166,6 @@ Container Manager uses REST polling today; an optional future push on room `subs
 - [Dunning and collection](./dunning.md)
 - [Addons](./addons.md)
 - [Container Manager](./container-manager.md)
+- [DNS Manager](./dns-manager.md)
 - [Usage meters](./usage-meters.md)
 - [Billing administration](./billing-administration.md)

@@ -20,46 +20,23 @@ describe('ContainerManagerCatalogService', () => {
     service = new ContainerManagerCatalogService(addonsRepository as never);
   });
 
-  it('does not force Container Manager onto integrated plans', async () => {
-    const result = await service.applyIntegratedPlanDefaults({
-      provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }],
-    });
+  it('ensures the catalog addon for integrated plans without touching the plan', async () => {
+    const defaults = { provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }] };
 
-    expect(result['allowedAddonIds']).toBeUndefined();
-    expect(result['mandatoryAddonIds']).toBeUndefined();
+    await service.ensureForPlan(defaults);
+
+    expect(defaults).toEqual({ provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }] });
     expect(addonsRepository.findByKey).toHaveBeenCalledWith('container-manager');
-  });
-
-  it('keeps Container Manager mandatory where the plan already has it', async () => {
-    const result = await service.applyIntegratedPlanDefaults({
-      provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }],
-      allowedAddonIds: ['cm-id'],
-      mandatoryAddonIds: ['cm-id'],
-    });
-
-    expect(result['allowedAddonIds']).toEqual(['cm-id']);
-    expect(result['mandatoryAddonIds']).toEqual(['cm-id']);
-  });
-
-  it('lets admins make Container Manager optional', async () => {
-    const result = await service.applyIntegratedPlanDefaults({
-      provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }],
-      allowedAddonIds: ['cm-id'],
-    });
-
-    expect(result['allowedAddonIds']).toEqual(['cm-id']);
-    expect(result['mandatoryAddonIds']).toBeUndefined();
+    expect(addonsRepository.create).not.toHaveBeenCalled();
   });
 
   it('creates the catalog addon when missing, and skips custom-only plans', async () => {
     addonsRepository.findByKey.mockResolvedValue(null);
 
-    await service.applyIntegratedPlanDefaults({ provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'c' }] });
+    await service.ensureForPlan({ provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'c' }] });
     expect(addonsRepository.create).not.toHaveBeenCalled();
 
-    await service.applyIntegratedPlanDefaults({
-      provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }],
-    });
+    await service.ensureForPlan({ provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }] });
     expect(addonsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ key: 'container-manager' }));
   });
 });

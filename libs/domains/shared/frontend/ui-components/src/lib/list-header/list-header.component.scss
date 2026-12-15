@@ -7,7 +7,9 @@
 :host(.fpc-list-header--sticky) {
   position: sticky;
   top: 0;
-  z-index: var(--fpc-z-sticky-local, 2);
+  // One layer above the list rows: Bootstrap lifts the active row to `z-index: 2` (border styling), which would
+  // otherwise paint over the header while it sticks.
+  z-index: calc(var(--fpc-z-sticky-local, 2) + 1);
 }
 
 .fpc-list-header__bar {

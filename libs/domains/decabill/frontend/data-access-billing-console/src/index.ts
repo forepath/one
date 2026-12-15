@@ -34,7 +34,6 @@ export * from './lib/utils/provider-selection.utils';
 // Constants
 export * from './lib/constants/supported-countries';
 export * from './lib/constants/service-type-id.constants';
-export * from './lib/constants/container-manager.constants';
 
 // Services
 export * from './lib/services/service-types.service';
@@ -59,7 +58,6 @@ export * from './lib/services/offers.service';
 export * from './lib/services/admin-offers.service';
 export * from './lib/services/usage.service';
 export * from './lib/services/subscription-items.service';
-export * from './lib/services/container-manager.service';
 export * from './lib/services/projects.service';
 export * from './lib/services/admin-projects.service';
 export * from './lib/services/project-tickets.service';
@@ -110,12 +108,6 @@ export * from './lib/state/service-detail/service-detail.reducer';
 export * from './lib/state/service-detail/service-detail.selectors';
 
 // Container Manager State
-export * from './lib/state/container-manager/container-manager.actions';
-export * from './lib/state/container-manager/container-manager.constants';
-export * from './lib/state/container-manager/container-manager.effects';
-export * from './lib/state/container-manager/container-manager.facade';
-export * from './lib/state/container-manager/container-manager.reducer';
-export * from './lib/state/container-manager/container-manager.selectors';
 
 // Service Plans State
 export * from './lib/state/service-plans/service-plans.actions';
@@ -382,6 +374,10 @@ export * from './lib/state/vehicles/vehicles.selectors';
 // Exchange rates (admin, without accounting)
 export * from './lib/types/exchange-rates.types';
 export * from './lib/services/admin-exchange-rates.service';
+export * from './lib/types/dns.types';
+export * from './lib/services/dns.service';
+export * from './lib/types/service-metrics.types';
+export * from './lib/services/service-metrics.service';
 export * from './lib/types/catalog-prices.types';
 export * from './lib/services/admin-catalog-prices.service';
 

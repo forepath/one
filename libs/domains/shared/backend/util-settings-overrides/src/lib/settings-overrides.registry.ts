@@ -296,6 +296,9 @@ export function describeSettings(
       return {
         key,
         category: definition.category,
+        ...(definition.group ? { group: definition.group } : {}),
+        ...(definition.title ? { title: definition.title } : {}),
+        ...(definition.description ? { description: definition.description } : {}),
         type: definition.type,
         scope: definition.scope,
         sensitive,

@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import {
   AddonsFacade,
   AdminBillingService,
+  AdminDnsZonesService,
   CloudInitConfigsFacade,
   CloudInitConfigsService,
-  CONTAINER_MANAGER_ADDON_KEY,
   MetersFacade,
   ServicePlansFacade,
   ServicePlansService,
@@ -31,7 +31,7 @@ function facadeStub(overrides: Record<string, unknown> = {}): Record<string, unk
 
 /** Catalog addons: parent -> child-mandatory (-> grandchild, declared + mandatory) and parent -> child-optional. */
 const catalogAddons = [
-  { id: 'cm1', key: CONTAINER_MANAGER_ADDON_KEY, name: 'CM', compatibleProviders: [] },
+  { id: 'cm1', key: 'container-manager', name: 'CM', compatibleProviders: [] },
   {
     id: 'parent',
     key: 'parent',
@@ -83,6 +83,7 @@ const plan = (id: string, isActive = true): ServicePlanResponse =>
 describe('ServicePlansPageComponent (data list)', () => {
   let service: { updateServicePlan: jest.Mock; deleteServicePlan: jest.Mock };
   let plansFacade: Record<string, unknown>;
+  let dnsZones: { listZones: jest.Mock; getPlanZoneOffers: jest.Mock; setPlanZoneOffers: jest.Mock };
   let component: ServicePlansPageComponent;
 
   beforeEach(() => {
@@ -93,6 +94,16 @@ describe('ServicePlansPageComponent (data list)', () => {
       getServicePlansError$: jest.fn(() => of(null)),
       loadServicePlans: jest.fn(),
     });
+    dnsZones = {
+      listZones: jest.fn(() =>
+        of([
+          { id: 'z1', name: 'apps.example.com', kind: 'platform', allowCustomerSubdomains: true },
+          { id: 'z2', name: 'internal.example.com', kind: 'platform', allowCustomerSubdomains: false },
+        ]),
+      ),
+      getPlanZoneOffers: jest.fn(() => of([{ zoneId: 'z1', labelMode: 'custom' }])),
+      setPlanZoneOffers: jest.fn(() => of([])),
+    };
     TestBed.configureTestingModule({
       providers: [
         { provide: ServicePlansFacade, useValue: plansFacade },
@@ -116,6 +127,7 @@ describe('ServicePlansPageComponent (data list)', () => {
         { provide: ServicePlansService, useValue: service },
         { provide: ServiceTypesService, useValue: facadeStub() },
         { provide: AdminBillingService, useValue: facadeStub() },
+        { provide: AdminDnsZonesService, useValue: dnsZones },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ServicePlansPageComponent());
@@ -291,6 +303,21 @@ describe('ServicePlansPageComponent (data list)', () => {
       expect(component.isAddonMandatory('create', 'cm1')).toBe(false);
       expect(component.addonLockHint('create', 'cm1')).toBe('Required by Agenstra Controller');
     });
+  });
+
+  it('DNS zones: both dialogs list the offerable platform zones, edit with the offers of the plan', () => {
+    component.openCreateModal();
+
+    expect(dnsZones.getPlanZoneOffers).not.toHaveBeenCalled();
+    expect(component.dnsZoneOffers.zones().map((zone) => zone.id)).toEqual(['z1']);
+    expect(component.dnsZoneOffers.offers('create')).toEqual([]);
+
+    Object.assign(service, { listPlanMeters: jest.fn(() => of([])) });
+    component.openEditModal(plan('p1'));
+
+    expect(dnsZones.getPlanZoneOffers).toHaveBeenCalledWith('p1');
+    expect(component.dnsZoneOffers.offers('edit')).toEqual([{ zoneId: 'z1', labelMode: 'custom' }]);
+    expect(component.dnsZoneOffers.editChanges()).toBeNull();
   });
 
   it('price currency: edits non-EUR plans with the entered amounts and forces EUR while provider-priced', () => {

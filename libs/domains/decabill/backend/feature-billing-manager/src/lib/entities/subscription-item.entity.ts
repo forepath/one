@@ -65,6 +65,14 @@ export class SubscriptionItemEntity {
   @Column({ type: 'varchar', length: 128, nullable: true, name: 'hostname' })
   hostname?: string;
 
+  /** DNS zone the hostname record lives in (null: legacy items, resolved from the deployment configuration). */
+  @Column({ type: 'uuid', nullable: true, name: 'dns_zone_id' })
+  dnsZoneId?: string | null;
+
+  /** Provider record id of the hostname A record (deleted at teardown). */
+  @Column({ type: 'varchar', length: 255, nullable: true, name: 'dns_record_ref' })
+  dnsRecordRef?: string | null;
+
   /** Customer-defined label for the service in dashboards and lists. */
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'display_name' })
   displayName?: string | null;

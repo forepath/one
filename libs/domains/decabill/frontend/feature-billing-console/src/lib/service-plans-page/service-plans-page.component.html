@@ -1067,6 +1067,11 @@
           }
         }
       }
+      @if (!isNoneServiceType(createForm.serviceTypeId)) {
+        <ng-container
+          *ngTemplateOutlet="planDnsZonesSection; context: { mode: 'create', disabled: (creating$ | async) === true }"
+        ></ng-container>
+      }
       <ng-container
         *ngTemplateOutlet="
           planMetersSection;
@@ -2153,6 +2158,11 @@
           }
         }
       }
+      @if (editingPlan && !isNoneServiceType(editingPlan.serviceTypeId)) {
+        <ng-container
+          *ngTemplateOutlet="planDnsZonesSection; context: { mode: 'edit', disabled: (updating$ | async) === true }"
+        ></ng-container>
+      }
       <ng-container
         *ngTemplateOutlet="
           planMetersSection;
@@ -2264,6 +2274,58 @@
     </p>
   }
 </fpc-confirm-dialog>
+
+<!-- Platform zones customers get subdomains of (the way back of the plan offers on the DNS zones page). -->
+<ng-template #planDnsZonesSection let-mode="mode" let-disabled="disabled">
+  @if (dnsZoneOffers.zones().length > 0) {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Customer-selectable DNS zones"
+      i18n-title="@@featureServicePlans-dnsZones"
+      [attr.data-testid]="mode + '-plan-dns-zones'"
+    >
+      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-dnsZonesHelp">
+        Choose which platform zones customers of this plan may get subdomains of, and how the subdomain is named.
+      </p>
+      @for (zone of dnsZoneOffers.zones(); track zone.id) {
+        <div class="mb-2">
+          <fpc-form-check
+            [checkId]="mode + 'DnsZone_' + zone.id"
+            [checked]="dnsZoneOffers.isSelected(mode, zone.id)"
+            (checkedChange)="dnsZoneOffers.toggle(mode, zone.id, $event)"
+            [disabled]="disabled"
+          >
+            <label class="form-check-label" [for]="mode + 'DnsZone_' + zone.id">{{ zone.name }}</label>
+            @if (zone.description) {
+              <div class="form-text">{{ zone.description }}</div>
+            }
+          </fpc-form-check>
+          @if (dnsZoneOffers.isSelected(mode, zone.id)) {
+            <fpc-form-field
+              class="d-block ms-4 mt-1"
+              [forId]="mode + 'DnsZoneMode_' + zone.id"
+              i18n-label="@@featureDnsZones-labelMode"
+              label="Subdomain"
+            >
+              <fpc-form-control
+                controlType="select"
+                [controlId]="mode + 'DnsZoneMode_' + zone.id"
+                [name]="mode + 'DnsZoneMode_' + zone.id"
+                [ngModel]="dnsZoneOffers.labelMode(mode, zone.id)"
+                (ngModelChange)="dnsZoneOffers.setLabelMode(mode, zone.id, $event)"
+                [disabled]="disabled"
+              >
+                @for (labelMode of dnsLabelModes; track labelMode) {
+                  <option [value]="labelMode">{{ dnsLabelModeLabels[labelMode] }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          }
+        </div>
+      }
+    </fpc-item-card>
+  }
+</ng-template>
 
 <ng-template #planMetersSection let-mode="mode" let-billInAdvance="billInAdvance" let-disabled="disabled">
   <fpc-item-card class="d-block mb-3" title="Usage meters" i18n-title="@@featureServicePlans-meters">

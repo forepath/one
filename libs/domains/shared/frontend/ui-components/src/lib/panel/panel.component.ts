@@ -1,4 +1,14 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  afterNextRender,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
 
 import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
 
@@ -36,4 +46,28 @@ export class FpcPanelComponent {
   readonly scroll = input(false, { transform: booleanAttribute });
 
   protected readonly resolvedSpan = computed(() => Math.min(12, Math.max(1, Math.round(this.span()))));
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+
+    // Publish the header height so nested panels stick below this header (see `--fpc-panel-sticky-top`). A header
+    // that appears or changes height also resizes the host, so observing the host is enough.
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+
+      let published = '';
+      const observer = new ResizeObserver(() => {
+        const height = `${host.querySelector<HTMLElement>(':scope > .fpc-panel__header')?.offsetHeight ?? 0}px`;
+
+        if (height !== published) {
+          published = height;
+          host.style.setProperty('--fpc-panel-header-height', height);
+        }
+      });
+
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 }

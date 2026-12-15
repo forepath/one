@@ -58,6 +58,7 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getProviderDisplayName } from '../billing-status-labels';
 import { optionalNumberInputValue } from '../optional-number-input.util';
+import { ProvidersNavComponent } from '../providers-nav/providers-nav.component';
 import {
   CatalogCurrencyPricesComponent,
   MeterOverridePriceRows,
@@ -74,6 +75,7 @@ const NONE_PROVIDER_SENTINEL = '';
   selector: 'framework-billing-service-types-page',
   standalone: true,
   imports: [
+    ProvidersNavComponent,
     CatalogCurrencyPricesComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,

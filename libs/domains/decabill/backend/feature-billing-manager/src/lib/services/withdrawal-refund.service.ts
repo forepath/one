@@ -27,7 +27,10 @@ import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
-import { resolveSubscriptionBillingBaseOverride } from '../utils/server-type-billing.utils';
+import {
+  ignoreProviderPriceUnavailable,
+  resolveSubscriptionBillingBaseOverride,
+} from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
@@ -84,8 +87,13 @@ export class WithdrawalRefundService {
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
+  /**
+   * Display estimate (subscription views, withdrawal confirmation): `undefined` when the price cannot be determined
+   * right now (provider catalog unreadable, missing exchange rate). The refund itself ({@link
+   * applyProvisionedWithdrawalRefund}) still fails loudly.
+   */
   async estimateRefundGross(subscription: SubscriptionEntity): Promise<number | undefined> {
-    const amounts = await this.calculateRefundAmounts(subscription, new Date());
+    const amounts = await this.calculateRefundAmounts(subscription, new Date()).catch(ignoreProviderPriceUnavailable);
 
     return amounts?.refundGross;
   }

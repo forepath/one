@@ -34,6 +34,8 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **Zahlungsabwicklung** Stripe Checkout und Zahlungsstatus über Webhooks
 - **Dynamische Provider-Plugins** Zahlungsanbieter und Provider-Metadaten der Abrechnungsoberfläche zur Laufzeit erweitern
 - **Server-Bereitstellung** Bereitstellung gebündelter Produkt-Stacks per Cloud-init für geeignete Tarife
+- **[DNS Manager](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS Manager für Einträge der Kunden
+- **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **CloudInit-Konfigurationen** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
 - **Projekte** Arbeitsverfolgung für zugeordnete Kunden mit CRUD für Admins und abrechenbarer Zeit
 - **Projekt-Board** Live-Ticket-Board mit Swimlanes und WebSocket-Updates
@@ -357,7 +359,8 @@ Erweitern Sie die Billing-Backends um zusätzliche Zahlungsanbieter und Provider
 
 - `DYNAMIC_PAYMENT_PROCESSORS` für Zahlungs-Backends
 - `DYNAMIC_BILLING_PROVIDER_METADATA` für Registry-Einträge der Admin-Oberfläche
-- `DYNAMIC_POSTAL_PROVIDERS` und `DYNAMIC_COLLECTION_PROVIDERS` für Brief- und Inkasso-Provider
+- `DYNAMIC_POSTAL_PROVIDERS`, `DYNAMIC_COLLECTION_PROVIDERS` und `DYNAMIC_DNS_PROVIDERS` für Brief-, Inkasso- und DNS-Provider
+- Von Providern deklarierte Einstellungen unter **Einstellungen → Anbieter**
 - Plugins fest im Image oder nachträglich geladen über die gemeinsame Registry für dynamische Provider
 - Sofortiger Abbruch bei Fehlern in kritischen Registries in der Produktion
 
@@ -369,8 +372,29 @@ Automatische Bereitstellung von Cloud-Servern per Cloud-init, wenn Tarife Infras
 
 - Integrierte Provider Hetzner Cloud und DigitalOcean
 - Docker-Stack mit PostgreSQL, Backend-API und Frontend-Console hinter Nginx
-- TLS über Let's Encrypt mit Anlage des DNS-A-Eintrags
+- TLS über Let's Encrypt mit dem DNS-A-Eintrag in der Hostnamen-Zone des Mandanten
 - Scheduler für Updates von Abonnementpositionen per SSH
+
+### [DNS Manager](./dns-manager.md)
+
+DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider (eingebaut: Cloudflare).
+
+**Wichtigste Funktionen**:
+
+- Zonen per Referenz übernehmen, per Name suchen oder beim Provider anlegen; eine Hostnamen-Zone pro Mandant
+- Tarife bieten Subdomains von Plattformzonen an (generiert oder vom Kunden gewählt)
+- Add-on DNS Manager: Service-Tab für Einträge von Subdomains und eigenen Domains, mit Lese- / Schreibzugriff pro Freigabe
+- PAT-Scopes `dns:read`, `dns:write`, `dns:admin`; `dns_zone.*`-Webhooks ohne Inhalt der Einträge
+
+### [Service-Metriken](./service-metrics.md)
+
+Standarddiagramme eines Services im Abschnitt Monitoring des Tabs Details.
+
+**Wichtigste Funktionen**:
+
+- Provider-Hook `getServerMetrics` mit einem Standardsatz für Hetzner Cloud und DigitalOcean
+- Add-on-Diagramme aus Modul-Add-ons (`getMetrics`) und aus Metrikskripten per SSH
+- Zeiträume 1 Stunde, 24 Stunden, 7 Tage und 30 Tage; Werte standardmäßig 30 Tage aufbewahrt
 
 ### [CloudInit-Konfigurationen](./cloud-init-configs.md)
 

@@ -25,7 +25,6 @@ import {
 import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
-import { ContainerManagerCatalogService } from '../contributors/container-manager/services/container-manager-catalog.service';
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
 import { CloudInitConfigOrderFieldDto } from '../dto/cloud-init-config-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
@@ -55,6 +54,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
+import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
 import { BillingDocumentTermsConfigService } from '../services/billing-document-terms-config.service';
 import {
@@ -91,7 +91,11 @@ import {
   canViewInternalPricing,
   customerVisibleProviderConfigDefaults,
 } from '../utils/internal-pricing-visibility.util';
-import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
+import {
+  parsePlanAllowedAddonIds,
+  parsePlanMandatoryAddonIds,
+  reconcilePlanAddonIdLists,
+} from '../utils/plan-addons.utils';
 import { commercialPricingFieldsChanged, snapshotCommercialPricing } from '../utils/plan-commercial-pricing.utils';
 import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
 import { effectiveSchemaSupportsLocationSelection } from '../utils/provider-location.utils';
@@ -119,7 +123,7 @@ export class ServicePlansController {
     private readonly addonsRepository: AddonsRepository,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly withdrawalPolicyService: WithdrawalPolicyService,
-    private readonly containerManagerCatalogService: ContainerManagerCatalogService,
+    private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly notificationPublisher: BillingNotificationPublisher,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     @Inject(PLAN_PRICE_MIGRATE_ENQUEUE)
@@ -135,13 +139,18 @@ export class ServicePlansController {
   ) {}
 
   /**
-   * Plan defaults as persisted: reconciled addon lists (Container Manager catalog addon ensured for integrated
-   * stacks) and mandatory child addons of allowed addons and provisioning options added to the allowed list.
+   * Plan defaults as persisted: reconciled addon lists (add-on modules may react through `onPlanSaved`, e.g. to make
+   * sure their catalog add-on exists) and mandatory child addons of allowed addons and provisioning options added to
+   * the allowed list.
    */
   private async preparePlanDefaults(
     normalizedDefaultsRaw: Record<string, unknown> | undefined,
   ): Promise<Record<string, unknown>> {
-    const defaults = await this.containerManagerCatalogService.applyIntegratedPlanDefaults(normalizedDefaultsRaw);
+    const defaults = reconcilePlanAddonIdLists(normalizedDefaultsRaw);
+
+    for (const module of this.addonModuleRegistry.list()) {
+      await module.onPlanSaved?.({ providerConfigDefaults: defaults });
+    }
 
     return await this.addonChildren.reconcilePlanDefaults(defaults);
   }

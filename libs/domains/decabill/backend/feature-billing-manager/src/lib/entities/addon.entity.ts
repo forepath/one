@@ -41,6 +41,13 @@ export class AddonEntity {
   @Column({ type: 'text', nullable: true, name: 'deprovision_script_template' })
   deprovisionScriptTemplate?: string | null;
 
+  /**
+   * Optional metrics script (cloud_init_script addons) run over SSH on a schedule: prints the standard metrics JSON
+   * (`{"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}`); samples are stored and charted.
+   */
+  @Column({ type: 'text', nullable: true, name: 'metrics_script_template' })
+  metricsScriptTemplate?: string | null;
+
   /** JSON schema for addon config; `environmentVariables` drives admin defaults and order fields. */
   @Column({ type: 'jsonb', name: 'config_schema', default: () => "'{}'::jsonb" })
   configSchema!: Record<string, unknown>;

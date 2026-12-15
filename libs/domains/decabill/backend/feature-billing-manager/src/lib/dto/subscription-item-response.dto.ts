@@ -76,13 +76,6 @@ export interface ActiveSubscriptionAddonSummaryDto {
   status: string;
 }
 
-/** Lightweight Container Manager summary embedded on the item detail profile when the addon is active. */
-export interface ContainerManagerSummaryDto {
-  containerCount: number;
-  healthyCount: number;
-  lastCollectedAt: string | null;
-}
-
 /** Detail view for an active provisioned subscription item, including cached or live server info. */
 export interface SubscriptionItemDetailResponseDto extends SubscriptionItemResponseDto {
   serverInfo?: ServerInfoResponseDto;
@@ -93,8 +86,8 @@ export interface SubscriptionItemDetailResponseDto extends SubscriptionItemRespo
   tabs: ServiceDetailTabDto[];
   /** Active (and pending) subscription addons relevant to the UI. */
   activeAddons: ActiveSubscriptionAddonSummaryDto[];
-  /** Present when Container Manager is active on the subscription. */
-  containerManager?: ContainerManagerSummaryDto;
+  /** Summaries of active module add-ons (`getServiceSummary`), keyed by module key; omitted when there are none. */
+  addonSummaries?: Record<string, Record<string, unknown>>;
   /** Admin detail only. */
   suspension?: AdminSuspensionDetailsDto;
   /** Admin detail only. */

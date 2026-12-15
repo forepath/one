@@ -339,6 +339,46 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-datev_export-started-label:DATEV export started`,
       description: $localize`:@@webhookEvent-datev_export-started-description:A DATEV export was started.`,
     },
+    'dns_zone.created': {
+      label: $localize`:@@webhookEvent-dns_zone-created-label:DNS zone created`,
+      description: $localize`:@@webhookEvent-dns_zone-created-description:A DNS zone (platform or customer domain) was added.`,
+    },
+    'dns_zone.deleted': {
+      label: $localize`:@@webhookEvent-dns_zone-deleted-label:DNS zone deleted`,
+      description: $localize`:@@webhookEvent-dns_zone-deleted-description:A DNS zone was removed.`,
+    },
+    'dns_zone.grant.created': {
+      label: $localize`:@@webhookEvent-dns_zone-grant-created-label:DNS zone granted`,
+      description: $localize`:@@webhookEvent-dns_zone-grant-created-description:A zone or subdomain was granted to a service (DNS Manager).`,
+    },
+    'dns_zone.grant.deleted': {
+      label: $localize`:@@webhookEvent-dns_zone-grant-deleted-label:DNS zone grant removed`,
+      description: $localize`:@@webhookEvent-dns_zone-grant-deleted-description:A zone or subdomain was removed from a service; subdomain records were deleted.`,
+    },
+    'dns_zone.grant.updated': {
+      label: $localize`:@@webhookEvent-dns_zone-grant-updated-label:DNS zone grant changed`,
+      description: $localize`:@@webhookEvent-dns_zone-grant-updated-description:The customer access (read-only or writable) of a zone grant was changed.`,
+    },
+    'dns_zone.record.created': {
+      label: $localize`:@@webhookEvent-dns_zone-record-created-label:DNS record created`,
+      description: $localize`:@@webhookEvent-dns_zone-record-created-description:A DNS record was created through the DNS Manager.`,
+    },
+    'dns_zone.record.deleted': {
+      label: $localize`:@@webhookEvent-dns_zone-record-deleted-label:DNS record deleted`,
+      description: $localize`:@@webhookEvent-dns_zone-record-deleted-description:A DNS record was deleted through the DNS Manager.`,
+    },
+    'dns_zone.record.updated': {
+      label: $localize`:@@webhookEvent-dns_zone-record-updated-label:DNS record updated`,
+      description: $localize`:@@webhookEvent-dns_zone-record-updated-description:A DNS record was changed through the DNS Manager.`,
+    },
+    'dns_zone.updated': {
+      label: $localize`:@@webhookEvent-dns_zone-updated-label:DNS zone updated`,
+      description: $localize`:@@webhookEvent-dns_zone-updated-description:The settings or plan offers of a DNS zone were changed.`,
+    },
+    'dns_zone.verified': {
+      label: $localize`:@@webhookEvent-dns_zone-verified-label:DNS zone checked`,
+      description: $localize`:@@webhookEvent-dns_zone-verified-description:The status and nameservers of a DNS zone were refreshed from the provider.`,
+    },
     'dunning_case.charges_waived': {
       label: $localize`:@@webhookEvent-dunning_case-charges_waived-label:Dunning charges waived`,
       description: $localize`:@@webhookEvent-dunning_case-charges_waived-description:The dunning fees and interest of a dunning case were waived.`,

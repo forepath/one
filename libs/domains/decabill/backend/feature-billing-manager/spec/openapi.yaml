@@ -4233,6 +4233,13 @@ paths:
           schema:
             type: string
           description: Docker container id
+        - name: range
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['1h', '24h', '7d', '30d']
+          description: Time window, averaged into about 180 buckets. Without it the latest 60 samples are returned.
       responses:
         '200':
           description: Stats history
@@ -4320,37 +4327,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/networks:
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/resources:
     get:
-      summary: List Docker networks and topology for Container Manager
-      operationId: listContainerManagerNetworks
+      summary: List all Docker resources of the service
+      operationId: listContainerManagerResources
       security:
         - bearerAuth: [subscriptions:read]
       description: |
-        Returns networks plus a simple topology graph collected over SSH when Container Manager
-        is active. User must own the subscription. Requires `subscriptions:read`.
+        Compose projects (from compose labels), containers with live usage and relations, images, volumes and networks,
+        collected over SSH in one command. User must own the subscription; closed while the service is suspended. Requires `subscriptions:read`.
       parameters:
-        - name: subscriptionId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: itemId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
       responses:
         '200':
-          description: Networks and topology
+          description: Docker resources
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContainerManagerNetworksResponse'
+                $ref: '#/components/schemas/ContainerManagerResourcesResponse'
         '400':
           description: SSH unavailable, public IP missing, or collection failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Docker is not installed (`code` DOCKER_NOT_INSTALLED, `installing` while a setup runs) or not running (`code` DOCKER_NOT_RUNNING)'
           content:
             application/json:
               schema:
@@ -4361,8 +4364,434 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/{action}:
+    post:
+      summary: Start, stop or restart a container
+      operationId: runContainerManagerContainerAction
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        Runs `docker start|stop|restart` on the host. Writes an audit entry and publishes `addon.action_performed`.
+        User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: containerId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{6,64}$' }
+        - name: action
+          in: path
+          required: true
+          schema: { type: string, enum: [start, stop, restart] }
+      responses:
+        '200':
+          description: Action performed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid container id or action, SSH unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Docker refused the action (its message is passed on)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/docker/install:
+    post:
+      summary: Install Docker on the service host
+      operationId: installContainerManagerDocker
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        Starts the Docker setup in the background (waits for cloud-init, installs Docker and the compose plugin when
+        missing). The add-on activation runs the same setup. `started: false` when a setup already runs. Audited
+        (`container_manager.docker.install`); failures publish `addon.collection_failed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '202':
+          description: Setup started (or already running)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [started]
+                properties:
+                  started: { type: boolean }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/compose:
+    post:
+      summary: Create a compose project
+      operationId: createContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        Writes `compose.yaml` (and `.env`) to `/opt/compose/<name>`, validates with `docker compose config`, optionally
+        pulls, then runs `up -d --remove-orphans`. The files are stored encrypted. Audited; publishes
+        `addon.action_performed`. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerManagerComposeCreateRequest'
+      responses:
+        '200':
+          description: Project created and started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid name or compose file (Docker Compose message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: A project with this name exists, or the deployment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/compose/{name}:
+    get:
+      summary: Read the compose file and .env of a project
+      operationId: getContainerManagerComposeFiles
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        The files as they are on the host. Requires write access because `.env` may hold secrets. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+      responses:
+        '200':
+          description: Compose files
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerComposeFiles'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      summary: Update and redeploy a compose project
+      operationId: updateContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        Validates the new files first (nothing changes on errors), installs them, optionally pulls, then `up -d
+        --remove-orphans` (optionally renewing anonymous volumes). Projects started from several compose files cannot be
+        edited. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerManagerComposeSaveRequest'
+      responses:
+        '200':
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid compose file (Docker Compose message) or multi-file project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The deployment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Remove a compose project
+      operationId: removeContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        `docker compose down --remove-orphans`; `volumes=true` also deletes the project's volumes. Projects created by the
+        Container Manager also lose their directory. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+        - name: volumes
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Project removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Docker Compose could not remove the project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/compose/{name}/redeploy:
+    post:
+      summary: Redeploy a compose project without changes
+      operationId: redeployContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        Validates the current files, optionally pulls, then `up -d --force-recreate --remove-orphans` (optionally renewing
+        anonymous volumes). User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerManagerComposeDeployOptions'
+      responses:
+        '200':
+          description: Project redeployed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid compose file (Docker Compose message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The deployment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/container-manager/{resourceType}/{resourceId}:
+    delete:
+      summary: Remove an unused image, volume or network
+      operationId: removeContainerManagerResource
+      security:
+        - bearerAuth: [subscriptions:write]
+      description: |
+        Runs `docker image|volume|network rm` without force: Docker refuses resources still in use (409). Writes an audit
+        entry and publishes `addon.action_performed`. User must own the subscription; closed while the service is suspended. Requires `subscriptions:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: resourceType
+          in: path
+          required: true
+          schema: { type: string, enum: [images, volumes, networks] }
+        - name: resourceId
+          in: path
+          required: true
+          description: Image id (`sha256:…`), volume name or network id
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resource removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid resource type or id, SSH unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Docker refused the removal (e.g. resource in use)
           content:
             application/json:
               schema:
@@ -5883,6 +6312,1530 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager:
+    get:
+      summary: DNS Manager overview (grants, plan zone offers, limits)
+      operationId: getDnsManagerOverview
+      security:
+        - bearerAuth: [dns:read]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:read`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsManagerOverview'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/subdomains:
+    post:
+      summary: Claim a subdomain of a plan-offered zone
+      operationId: claimDnsSubdomain
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        The plan's label mode applies (custom, generated or either); the subdomain limit of the add-on applies.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimDnsSubdomainRequest'
+      responses:
+        '200':
+          description: Grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Subdomain taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/subdomains/suggest:
+    post:
+      summary: Generate a free subdomain and hold it
+      operationId: suggestDnsSubdomain
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Picks a free label of a plan-offered zone (label mode `generated` or `custom_or_generated`) and holds it for this
+        service for 15 minutes, replacing an earlier hold of the service in that zone. Nothing is created: claim the
+        label with `POST .../dns-manager/subdomains` (`label`) to add the subdomain. Labels held by other services count
+        as taken.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuggestDnsSubdomainRequest'
+      responses:
+        '200':
+          description: Held label
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsSubdomainSuggestion'
+        '400':
+          description: Zone only allows custom labels, or the subdomain limit is reached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or offered zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: No free label could be reserved, retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}:
+    delete:
+      summary: Release a grant you created
+      operationId: deleteDnsGrant
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Subdomains: every record under the subdomain is deleted. Own domains created through the DNS Manager are removed at the provider.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/zones:
+    post:
+      summary: Add an own domain (customer zone)
+      operationId: addDnsCustomerZone
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        Creates the zone at the DNS provider; delegate the domain to the returned nameservers. Customers need the add-on option for own domains.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDnsCustomerZoneRequest'
+      responses:
+        '200':
+          description: Grant of the new zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Domain already managed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records:
+    get:
+      summary: List records of a grant
+      operationId: listDnsRecords
+      security:
+        - bearerAuth: [dns:read]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:read`.
+        Only records within the grant root are returned.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      summary: Create a record
+      operationId: createDnsRecord
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        The name must lie within the grant root; NS records are not allowed in subdomains; the record limit applies to customers.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records/{recordId}:
+    put:
+      summary: Replace a record
+      operationId: updateDnsRecord
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+        The record is re-read from the provider and must lie within the grant root.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      summary: Delete a record
+      operationId: deleteDnsRecord
+      security:
+        - bearerAuth: [dns:write]
+      description: |
+        Requires the active DNS Manager add-on; the caller must own the subscription. Requires `dns:write`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Read-only grant, suspended service or not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, DNS Manager or grant not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager:
+    get:
+      tags: [Admin Billing]
+      summary: DNS Manager overview (grants, plan zone offers, limits) (admin)
+      operationId: adminGetDnsManagerOverview
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsManagerOverview'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants:
+    post:
+      tags: [Admin Billing]
+      summary: Grant a zone or subdomain to the service (admin)
+      operationId: adminCreateDnsGrant
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Customer zones are granted whole; platform zones as subdomain (label omitted: generated).
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDnsGrantRequest'
+      responses:
+        '200':
+          description: Grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Zone already granted or label taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}:
+    post:
+      tags: [Admin Billing]
+      summary: Change grant access (admin)
+      operationId: adminUpdateDnsGrant
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDnsGrantRequest'
+      responses:
+        '200':
+          description: Grant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Remove a grant (admin)
+      operationId: adminDeleteDnsGrant
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Subdomain grants: every record under the subdomain is deleted.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/zones:
+    post:
+      tags: [Admin Billing]
+      summary: Add an own domain (customer zone) (admin)
+      operationId: adminAddDnsCustomerZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Creates the zone at the DNS provider; delegate the domain to the returned nameservers. Customers need the add-on option for own domains.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDnsCustomerZoneRequest'
+      responses:
+        '200':
+          description: Grant of the new zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsGrant'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Domain already managed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records:
+    get:
+      tags: [Admin Billing]
+      summary: List records of a grant (admin)
+      operationId: adminListDnsRecords
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Only records within the grant root are returned.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Admin Billing]
+      summary: Create a record (admin)
+      operationId: adminCreateDnsRecord
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        The name must lie within the grant root; NS records are not allowed in subdomains; the record limit applies to customers.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/dns-manager/grants/{grantId}/records/{recordId}:
+    put:
+      tags: [Admin Billing]
+      summary: Replace a record (admin)
+      operationId: adminUpdateDnsRecord
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        The record is re-read from the provider and must lie within the grant root.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DnsRecordRequest'
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsRecord'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a record (admin)
+      operationId: adminDeleteDnsRecord
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Admin mode (always writable). Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - $ref: '#/components/parameters/DnsGrantId'
+        - $ref: '#/components/parameters/DnsRecordId'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/dns/providers:
+    get:
+      tags: [Admin Billing]
+      summary: List registered DNS providers
+      operationId: adminListDnsProviders
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      responses:
+        '200':
+          description: Providers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsProviderSummary'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/dns/zones:
+    get:
+      tags: [Admin Billing]
+      summary: List DNS zones (platform and customer)
+      operationId: adminListDnsZones
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Query `kind` (platform, customer) and `search` filter the list.
+      responses:
+        '200':
+          description: Zones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsZone'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Admin Billing]
+      summary: Create a DNS zone
+      operationId: adminCreateDnsZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        With `providerZoneRef` the provider zone is adopted after checking its name; without it the zone is looked up by name, or created at the provider when `createAtProvider` is set.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDnsZoneRequest'
+      responses:
+        '200':
+          description: Zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsZone'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Zone exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/dns/zones/{zoneId}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a DNS zone
+      operationId: adminGetDnsZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/DnsZoneId'
+      responses:
+        '200':
+          description: Zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsZone'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags: [Admin Billing]
+      summary: Update a DNS zone
+      operationId: adminUpdateDnsZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Setting `isServiceHostnameZone` clears the flag on every other zone of the tenant.
+      parameters:
+        - $ref: '#/components/parameters/DnsZoneId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDnsZoneRequest'
+      responses:
+        '200':
+          description: Zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsZone'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a DNS zone
+      operationId: adminDeleteDnsZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Refused while services hold grants or service host names live in the zone. `deleteAtProvider=true` also removes zones Decabill created at the provider.
+      parameters:
+        - $ref: '#/components/parameters/DnsZoneId'
+        - $ref: '#/components/parameters/DnsDeleteAtProvider'
+      responses:
+        '204':
+          description: Done
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Zone in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/dns/zones/{zoneId}/verify:
+    post:
+      tags: [Admin Billing]
+      summary: Refresh zone status and nameservers from the provider
+      operationId: adminVerifyDnsZone
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/DnsZoneId'
+      responses:
+        '200':
+          description: Zone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DnsZone'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/dns/zones/{zoneId}/plans:
+    get:
+      tags: [Admin Billing]
+      summary: Plans offering subdomains of the zone
+      operationId: adminGetDnsZonePlanOffers
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+      parameters:
+        - $ref: '#/components/parameters/DnsZoneId'
+      responses:
+        '200':
+          description: Offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsZonePlanOffer'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Admin Billing]
+      summary: Replace the plans offering subdomains of the zone
+      operationId: adminSetDnsZonePlanOffers
+      security:
+        - bearerAuth: [dns:admin]
+      description: |
+        Administration → Providers → DNS. Requires ADMIN or MANAGER role; PAT callers need `dns:admin`.
+        Only platform zones with `allowCustomerSubdomains`.
+      parameters:
+        - $ref: '#/components/parameters/DnsZoneId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetDnsZonePlanOffersRequest'
+      responses:
+        '200':
+          description: Offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DnsZonePlanOffer'
+        '400':
+          description: Invalid input or provider rejection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Zone not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DNS provider temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/metrics:
+    get:
+      summary: Standard metric charts of a service
+      operationId: getServiceMetrics
+      security:
+        - bearerAuth: [subscriptions:read]
+      description: |
+        Charts from the provider (read live, cached for a minute) and from every active add-on that delivers metrics
+        (module hook or stored script samples, 30-day retention). Failing sources are returned with status
+        `unavailable` and a generic reason; the response itself never fails because of a source. Requires
+        `subscriptions:read`; the caller must own the subscription.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: range
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['1h', '24h', '7d', '30d']
+            default: 24h
+      responses:
+        '200':
+          description: Metric sources (provider and add-ons)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceMetricsResponse'
+        '400':
+          description: Invalid range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Suspended service (customers) or admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription or item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/metrics:
+    get:
+      tags: [Admin Billing]
+      summary: Standard metric charts of a service (admin)
+      operationId: adminGetServiceMetrics
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Same as the customer endpoint for any service of the tenant; unavailable sources carry the provider's message.
+        Requires ADMIN or MANAGER role; PAT callers need `subscriptions:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: range
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['1h', '24h', '7d', '30d']
+            default: 24h
+      responses:
+        '200':
+          description: Metric sources (provider and add-ons)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceMetricsResponse'
+        '400':
+          description: Invalid range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Suspended service (customers) or admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription or item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers:
     get:
       tags: [Admin Billing]
@@ -5958,6 +7911,13 @@ paths:
           schema:
             type: string
           description: Docker container id
+        - name: range
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['1h', '24h', '7d', '30d']
+          description: Time window, averaged into about 180 buckets. Without it the latest 60 samples are returned.
       responses:
         '200':
           description: Stats history
@@ -6053,33 +8013,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/networks:
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/resources:
     get:
       tags: [Admin Billing]
-      summary: List Docker networks and topology for Container Manager (admin)
-      operationId: adminListContainerManagerNetworks
+      summary: List all Docker resources of the service (admin)
+      operationId: adminListContainerManagerResources
       security:
         - bearerAuth: [subscriptions:admin]
       description: |
-        Returns networks plus a simple topology graph. Requires ADMIN role.
-        PAT callers need `subscriptions:admin`. Ownership is not required.
+        Compose projects (from compose labels), containers with live usage and relations, images, volumes and networks,
+        collected over SSH in one command. Requires ADMIN role. PAT callers need `subscriptions:admin`. Ownership is not required.
       parameters:
         - $ref: '#/components/parameters/SubscriptionId'
-        - name: itemId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+        - $ref: '#/components/parameters/ServiceItemId'
       responses:
         '200':
-          description: Networks and topology
+          description: Docker resources
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContainerManagerNetworksResponse'
+                $ref: '#/components/schemas/ContainerManagerResourcesResponse'
         '400':
           description: SSH unavailable, public IP missing, or collection failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Docker is not installed (`code` DOCKER_NOT_INSTALLED, `installing` while a setup runs) or not running (`code` DOCKER_NOT_RUNNING)'
           content:
             application/json:
               schema:
@@ -6098,6 +8059,434 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/containers/{containerId}/{action}:
+    post:
+      tags: [Admin Billing]
+      summary: Start, stop or restart a container (admin)
+      operationId: adminRunContainerManagerContainerAction
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Runs `docker start|stop|restart` on the host. Writes an audit entry and publishes `addon.action_performed`.
+        Requires ADMIN role. PAT callers need `subscriptions:admin`. Ownership is not required.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: containerId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-fA-F0-9]{6,64}$' }
+        - name: action
+          in: path
+          required: true
+          schema: { type: string, enum: [start, stop, restart] }
+      responses:
+        '200':
+          description: Action performed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid container id or action, SSH unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Docker refused the action (its message is passed on)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/docker/install:
+    post:
+      tags: [Admin Billing]
+      summary: Install Docker on the service host (admin)
+      operationId: adminInstallContainerManagerDocker
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Starts the Docker setup in the background (waits for cloud-init, installs Docker and the compose plugin when
+        missing). The add-on activation runs the same setup. `started: false` when a setup already runs. Audited
+        (`container_manager.docker.install`); failures publish `addon.collection_failed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '202':
+          description: Setup started (or already running)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [started]
+                properties:
+                  started: { type: boolean }
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/compose:
+    post:
+      tags: [Admin Billing]
+      summary: Create a compose project (admin)
+      operationId: adminCreateContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Writes `compose.yaml` (and `.env`) to `/opt/compose/<name>`, validates with `docker compose config`, optionally
+        pulls, then runs `up -d --remove-orphans`. The files are stored encrypted. Audited; publishes
+        `addon.action_performed`. Requires ADMIN role. PAT callers need `subscriptions:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerManagerComposeCreateRequest'
+      responses:
+        '200':
+          description: Project created and started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid name or compose file (Docker Compose message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: A project with this name exists, or the deployment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/compose/{name}:
+    get:
+      tags: [Admin Billing]
+      summary: Read the compose file and .env of a project (admin)
+      operationId: adminGetContainerManagerComposeFiles
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        The files as they are on the host. Requires write access because `.env` may hold secrets. Requires ADMIN role. PAT callers need `subscriptions:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+      responses:
+        '200':
+          description: Compose files
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerComposeFiles'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Admin Billing]
+      summary: Update and redeploy a compose project (admin)
+      operationId: adminUpdateContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Validates the new files first (nothing changes on errors), installs them, optionally pulls, then `up -d
+        --remove-orphans` (optionally renewing anonymous volumes). Projects started from several compose files cannot be
+        edited. Requires ADMIN role. PAT callers need `subscriptions:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerManagerComposeSaveRequest'
+      responses:
+        '200':
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid compose file (Docker Compose message) or multi-file project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The deployment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [Admin Billing]
+      summary: Remove a compose project (admin)
+      operationId: adminRemoveContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        `docker compose down --remove-orphans`; `volumes=true` also deletes the project's volumes. Projects created by the
+        Container Manager also lose their directory. Requires ADMIN role. PAT callers need `subscriptions:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+        - name: volumes
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Project removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Docker Compose could not remove the project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/compose/{name}/redeploy:
+    post:
+      tags: [Admin Billing]
+      summary: Redeploy a compose project without changes (admin)
+      operationId: adminRedeployContainerManagerCompose
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Validates the current files, optionally pulls, then `up -d --force-recreate --remove-orphans` (optionally renewing
+        anonymous volumes). Requires ADMIN role. PAT callers need `subscriptions:admin`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: name
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContainerManagerComposeDeployOptions'
+      responses:
+        '200':
+          description: Project redeployed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid compose file (Docker Compose message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Project not found on the host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The deployment failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/container-manager/{resourceType}/{resourceId}:
+    delete:
+      tags: [Admin Billing]
+      summary: Remove an unused image, volume or network (admin)
+      operationId: adminRemoveContainerManagerResource
+      security:
+        - bearerAuth: [subscriptions:admin]
+      description: |
+        Runs `docker image|volume|network rm` without force: Docker refuses resources still in use (409). Writes an audit
+        entry and publishes `addon.action_performed`. Requires ADMIN role. PAT callers need `subscriptions:admin`. Ownership is not required.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: resourceType
+          in: path
+          required: true
+          schema: { type: string, enum: [images, volumes, networks] }
+        - name: resourceId
+          in: path
+          required: true
+          description: Image id (`sha256:…`), volume name or network id
+          schema: { type: string }
+      responses:
+        '200':
+          description: Resource removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerManagerActionResponse'
+        '400':
+          description: Invalid resource type or id, SSH unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Admin access required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Container Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Docker refused the removal (e.g. resource in use)
           content:
             application/json:
               schema:
@@ -20117,6 +22506,45 @@ components:
         type: string
         format: uuid
       description: Service plan ID
+    ServiceItemId:
+      in: path
+      name: itemId
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Subscription item (service) ID
+    DnsGrantId:
+      in: path
+      name: grantId
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: DNS zone grant ID
+    DnsRecordId:
+      in: path
+      name: recordId
+      required: true
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{1,128}$'
+      description: Provider record ID
+    DnsZoneId:
+      in: path
+      name: zoneId
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: DNS zone ID
+    DnsDeleteAtProvider:
+      in: query
+      name: deleteAtProvider
+      required: false
+      schema:
+        type: boolean
+      description: Also delete the zone at the DNS provider (zones created by Decabill only)
     SubscriptionId:
       in: path
       name: subscriptionId
@@ -23064,9 +25492,14 @@ components:
               description: Active and pending subscription addons relevant to the service details UI
               items:
                 $ref: '#/components/schemas/ActiveSubscriptionAddonSummary'
-            containerManager:
-              $ref: '#/components/schemas/ContainerManagerSummary'
-              description: Present when Container Manager is active on the subscription
+            addonSummaries:
+              type: object
+              description: |
+                Summaries of active module add-ons (`getServiceSummary` hook), keyed by module key; omitted when there are
+                none. Container Manager: `{ containerCount, healthyCount, lastCollectedAt }`.
+              additionalProperties:
+                type: object
+                additionalProperties: true
             suspension:
               $ref: '#/components/schemas/AdminSuspensionDetails'
               description: Admin detail only (`GET /admin/billing/subscriptions/{subscriptionId}/items/{itemId}`)
@@ -23148,13 +25581,6 @@ components:
         name: { type: string }
         moduleKey: { type: string, nullable: true }
         status: { type: string }
-    ContainerManagerSummary:
-      type: object
-      required: [containerCount, healthyCount, lastCollectedAt]
-      properties:
-        containerCount: { type: integer }
-        healthyCount: { type: integer }
-        lastCollectedAt: { type: string, format: date-time, nullable: true }
     ContainerManagerResourceStats:
       type: object
       properties:
@@ -23180,6 +25606,357 @@ components:
           allOf:
             - $ref: '#/components/schemas/ContainerManagerResourceStats'
           nullable: true
+        imageId:
+          { type: string, nullable: true, description: 'Resource listing only' }
+        startedAt: { type: string, nullable: true }
+        restartCount: { type: integer }
+        health:
+          {
+            type: string,
+            nullable: true,
+            description: 'Health check status when the image defines one',
+          }
+        composeProject: { type: string, nullable: true }
+        composeService: { type: string, nullable: true }
+        networks:
+          {
+            type: array,
+            items: { type: string },
+            description: 'Attached network names',
+          }
+        ports:
+          type: array
+          items:
+            type: object
+            required: [privatePort, publicPort, type, ip]
+            properties:
+              privatePort: { type: integer }
+              publicPort: { type: integer, nullable: true }
+              type: { type: string }
+              ip: { type: string, nullable: true }
+        mounts:
+          type: array
+          items:
+            type: object
+            required: [type, name, source, destination, readOnly]
+            properties:
+              type:
+                {
+                  type: string,
+                  enum: [volume, bind, tmpfs, npipe, cluster, image],
+                }
+              name: { type: string, nullable: true }
+              source: { type: string, nullable: true }
+              destination: { type: string }
+              readOnly: { type: boolean }
+    DnsZoneSummary:
+      type: object
+      required: [id, name, kind, status, nameservers, providerType]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: spirde.com }
+        kind: { type: string, enum: [platform, customer] }
+        status: { type: string, enum: [pending, active, error] }
+        nameservers: { type: array, items: { type: string } }
+        providerType: { type: string, example: cloudflare }
+    DnsZone:
+      type: object
+      description: DNS zone (`kind` marks shared platform zones vs customer domains; `providerZoneRef` references it at the provider).
+      required:
+        [
+          id,
+          name,
+          kind,
+          providerType,
+          providerZoneRef,
+          status,
+          nameservers,
+          isServiceHostnameZone,
+          allowCustomerSubdomains,
+          createdAtProvider,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [platform, customer] }
+        providerType: { type: string }
+        providerZoneRef:
+          {
+            type: string,
+            description: 'Provider reference, e.g. the Cloudflare zone ID',
+          }
+        status: { type: string, enum: [pending, active, error] }
+        nameservers: { type: array, items: { type: string } }
+        isServiceHostnameZone:
+          {
+            type: boolean,
+            description: Generated service host names live in this zone (one per tenant),
+          }
+        allowCustomerSubdomains:
+          {
+            type: boolean,
+            description: Plans may offer subdomains of this zone,
+          }
+        ownerUserId: { type: string, format: uuid, nullable: true }
+        createdAtProvider: { type: boolean }
+        description: { type: string, nullable: true }
+        lastVerifiedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateDnsZoneRequest:
+      type: object
+      required: [name, kind]
+      properties:
+        name: { type: string, maxLength: 253 }
+        kind: { type: string, enum: [platform, customer] }
+        providerType:
+          {
+            type: string,
+            description: 'Default: BILLING_DEFAULT_DNS_PROVIDER (cloudflare)',
+          }
+        providerZoneRef: { type: string, maxLength: 255 }
+        createAtProvider: { type: boolean }
+        isServiceHostnameZone: { type: boolean }
+        allowCustomerSubdomains: { type: boolean }
+        ownerUserId: { type: string, format: uuid, nullable: true }
+        description: { type: string, nullable: true, maxLength: 2000 }
+    UpdateDnsZoneRequest:
+      type: object
+      properties:
+        providerZoneRef: { type: string, maxLength: 255 }
+        isServiceHostnameZone: { type: boolean }
+        allowCustomerSubdomains: { type: boolean }
+        ownerUserId: { type: string, format: uuid, nullable: true }
+        description: { type: string, nullable: true, maxLength: 2000 }
+    DnsZonePlanOffer:
+      type: object
+      required: [planId, labelMode]
+      properties:
+        planId: { type: string, format: uuid }
+        planName: { type: string, nullable: true }
+        labelMode:
+          { type: string, enum: [generated, custom, custom_or_generated] }
+    SetDnsZonePlanOffersRequest:
+      type: object
+      required: [offers]
+      properties:
+        offers:
+          type: array
+          maxItems: 500
+          items:
+            type: object
+            required: [planId, labelMode]
+            properties:
+              planId: { type: string, format: uuid }
+              labelMode:
+                { type: string, enum: [generated, custom, custom_or_generated] }
+    DnsProviderSummary:
+      type: object
+      required: [type, displayName, configured, isDefault, capabilities]
+      properties:
+        type: { type: string }
+        displayName: { type: string }
+        configured: { type: boolean }
+        isDefault: { type: boolean }
+        capabilities:
+          type: object
+          properties:
+            recordTypes: { type: array, items: { type: string } }
+            zoneCreation: { type: boolean }
+            proxied: { type: boolean }
+    DnsGrant:
+      type: object
+      required: [id, scope, root, access, writable, origin, zone, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        scope: { type: string, enum: [zone, subdomain] }
+        label: { type: string, nullable: true }
+        root:
+          {
+            type: string,
+            description: Absolute name every record of the grant lives under,
+          }
+        access: { type: string, enum: [read, write] }
+        writable:
+          {
+            type: boolean,
+            description: Whether the caller may change records (admins always),
+          }
+        origin: { type: string, enum: [admin, customer, custom, generated] }
+        zone: { $ref: '#/components/schemas/DnsZoneSummary' }
+        createdAt: { type: string, format: date-time }
+    DnsManagerOverview:
+      type: object
+      required: [grants, offers, limits, capabilities, isAdminView]
+      properties:
+        grants:
+          { type: array, items: { $ref: '#/components/schemas/DnsGrant' } }
+        offers:
+          type: array
+          items:
+            type: object
+            properties:
+              zoneId: { type: string, format: uuid }
+              zoneName: { type: string }
+              labelMode:
+                { type: string, enum: [generated, custom, custom_or_generated] }
+              canClaim: { type: boolean }
+        limits:
+          type: object
+          properties:
+            defaultAccess: { type: string, enum: [read, write] }
+            recordQuota: { type: integer }
+            subdomainLimit: { type: integer }
+            allowCustomerZones: { type: boolean }
+            subdomainCount: { type: integer }
+            customerZoneCount: { type: integer }
+        capabilities:
+          type: object
+          properties:
+            recordTypes: { type: array, items: { type: string } }
+            proxied: { type: boolean }
+        isAdminView: { type: boolean }
+    ClaimDnsSubdomainRequest:
+      type: object
+      required: [zoneId]
+      properties:
+        zoneId: { type: string, format: uuid }
+        label:
+          {
+            type: string,
+            nullable: true,
+            maxLength: 63,
+            description: 'Omit (or set generate) for a generated label. A label held for this service by the suggest endpoint counts as generated (also in generated-only zones).',
+          }
+        generate: { type: boolean }
+    SuggestDnsSubdomainRequest:
+      type: object
+      required: [zoneId]
+      properties:
+        zoneId: { type: string, format: uuid }
+    DnsSubdomainSuggestion:
+      type: object
+      required: [zoneId, label, name, expiresAt]
+      properties:
+        zoneId: { type: string, format: uuid }
+        label: { type: string }
+        name: { type: string, description: 'Full name (label.zone)' }
+        expiresAt:
+          { type: string, format: date-time, description: 'End of the hold' }
+    AddDnsCustomerZoneRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 253, example: example.org }
+    CreateDnsGrantRequest:
+      type: object
+      required: [zoneId]
+      properties:
+        zoneId: { type: string, format: uuid }
+        label: { type: string, nullable: true, maxLength: 63 }
+        access: { type: string, enum: [read, write] }
+    UpdateDnsGrantRequest:
+      type: object
+      required: [access]
+      properties:
+        access: { type: string, enum: [read, write] }
+    DnsRecord:
+      type: object
+      required: [id, type, name, relativeName, content, ttl, protected]
+      properties:
+        id: { type: string }
+        type: { type: string, example: A }
+        name: { type: string, example: www.acme.spirde.com }
+        relativeName: { type: string, example: www }
+        content: { type: string }
+        ttl: { type: integer, description: '1 = automatic' }
+        priority: { type: integer, nullable: true }
+        proxied: { type: boolean, nullable: true }
+        protected:
+          { type: boolean, description: Managed by the platform (not editable) }
+    DnsRecordRequest:
+      type: object
+      required: [type, content]
+      properties:
+        type: { type: string, enum: [A, AAAA, CNAME, TXT, MX, SRV, CAA, NS] }
+        name:
+          {
+            type: string,
+            maxLength: 253,
+            description: 'Relative (www, @) or absolute within the grant root',
+          }
+        content:
+          {
+            type: string,
+            maxLength: 2048,
+            description: 'SRV: "weight port target"; CAA: flags tag "value"',
+          }
+        ttl: { type: integer, minimum: 1, maximum: 86400 }
+        priority: { type: integer, minimum: 0, maximum: 65535, nullable: true }
+        proxied: { type: boolean }
+    MetricChart:
+      type: object
+      required: [key, title, unit, series]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        unit:
+          {
+            type: string,
+            enum:
+              [
+                percent,
+                bytes,
+                bytes_per_second,
+                ops_per_second,
+                packets_per_second,
+                count,
+                load,
+              ],
+          }
+        series:
+          type: array
+          items:
+            type: object
+            required: [key, label, points]
+            properties:
+              key: { type: string }
+              label: { type: string }
+              points:
+                type: array
+                description: '[unix milliseconds, value], ascending'
+                items:
+                  {
+                    type: array,
+                    items: { type: number },
+                    minItems: 2,
+                    maxItems: 2,
+                  }
+    ServiceMetricsSource:
+      type: object
+      required: [sourceType, sourceKey, title, status, charts]
+      properties:
+        sourceType: { type: string, enum: [provider, addon] }
+        sourceKey: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [ok, unavailable] }
+        reason: { type: string }
+        charts:
+          { type: array, items: { $ref: '#/components/schemas/MetricChart' } }
+    ServiceMetricsResponse:
+      type: object
+      required: [range, from, to, sources]
+      properties:
+        range: { type: string, enum: ['1h', '24h', '7d', '30d'] }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        sources:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/ServiceMetricsSource' },
+          }
     ContainerManagerContainersResponse:
       type: object
       required: [containers, collectedAt]
@@ -23189,6 +25966,180 @@ components:
           items:
             $ref: '#/components/schemas/ContainerManagerContainer'
         collectedAt: { type: string, format: date-time }
+    ContainerManagerImage:
+      type: object
+      required: [id, tags, sizeBytes, createdAt, containerIds]
+      properties:
+        id: { type: string, example: 'sha256:0f…' }
+        tags:
+          {
+            type: array,
+            items: { type: string },
+            description: 'repository:tag references; empty for dangling images',
+          }
+        sizeBytes: { type: number, nullable: true }
+        createdAt: { type: string, nullable: true }
+        containerIds: { type: array, items: { type: string } }
+    ContainerManagerVolume:
+      type: object
+      required:
+        [name, driver, mountpoint, createdAt, composeProject, containerIds]
+      properties:
+        name: { type: string }
+        driver: { type: string }
+        mountpoint: { type: string, nullable: true }
+        createdAt: { type: string, nullable: true }
+        composeProject: { type: string, nullable: true }
+        containerIds: { type: array, items: { type: string } }
+    ContainerManagerNetwork:
+      type: object
+      required:
+        [
+          id,
+          name,
+          driver,
+          scope,
+          internal,
+          builtin,
+          subnets,
+          gateways,
+          composeProject,
+          containerIds,
+        ]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        driver: { type: string }
+        scope: { type: string }
+        internal: { type: boolean }
+        builtin:
+          {
+            type: boolean,
+            description: 'bridge, host and none; cannot be removed',
+          }
+        subnets: { type: array, items: { type: string } }
+        gateways: { type: array, items: { type: string } }
+        composeProject: { type: string, nullable: true }
+        containerIds: { type: array, items: { type: string } }
+    ContainerManagerComposeProject:
+      type: object
+      required:
+        [
+          name,
+          workingDir,
+          configFiles,
+          services,
+          containerIds,
+          runningCount,
+          volumeNames,
+          networkIds,
+        ]
+      properties:
+        name: { type: string }
+        workingDir: { type: string, nullable: true }
+        configFiles: { type: array, items: { type: string } }
+        services: { type: array, items: { type: string } }
+        containerIds: { type: array, items: { type: string } }
+        runningCount: { type: integer }
+        volumeNames: { type: array, items: { type: string } }
+        networkIds: { type: array, items: { type: string } }
+    ContainerManagerResourcesResponse:
+      type: object
+      required:
+        [composeProjects, containers, images, volumes, networks, collectedAt]
+      properties:
+        composeProjects:
+          {
+            type: array,
+            items:
+              { $ref: '#/components/schemas/ContainerManagerComposeProject' },
+          }
+        containers:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/ContainerManagerContainer' },
+          }
+        images:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/ContainerManagerImage' },
+          }
+        volumes:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/ContainerManagerVolume' },
+          }
+        networks:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/ContainerManagerNetwork' },
+          }
+        collectedAt: { type: string, format: date-time }
+    ContainerManagerComposeDeployOptions:
+      type: object
+      properties:
+        pull: { type: boolean, description: 'Pull newer images first' }
+        renewVolumes:
+          {
+            type: boolean,
+            description: 'Recreate anonymous volumes (--renew-anon-volumes)',
+          }
+    ContainerManagerComposeSaveRequest:
+      allOf:
+        - $ref: '#/components/schemas/ContainerManagerComposeDeployOptions'
+        - type: object
+          required: [composeYaml]
+          properties:
+            composeYaml: { type: string, maxLength: 131072 }
+            env:
+              {
+                type: string,
+                maxLength: 65536,
+                description: 'Empty removes the .env file',
+              }
+    ContainerManagerComposeCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/ContainerManagerComposeSaveRequest'
+        - type: object
+          required: [name]
+          properties:
+            name: { type: string, pattern: '^[a-z0-9][a-z0-9_-]{0,62}$' }
+    ContainerManagerComposeFiles:
+      type: object
+      required:
+        [
+          name,
+          directory,
+          configFiles,
+          editable,
+          managed,
+          composeYaml,
+          env,
+          lastDeployedAt,
+        ]
+      properties:
+        name: { type: string }
+        directory: { type: string }
+        configFiles: { type: array, items: { type: string } }
+        editable:
+          { type: boolean, description: 'Started from one compose file' }
+        managed:
+          {
+            type: boolean,
+            description: 'Created by the Container Manager (/opt/compose/<name>)',
+          }
+        composeYaml: { type: string }
+        env: { type: string }
+        lastDeployedAt: { type: string, format: date-time, nullable: true }
+    ContainerManagerActionResponse:
+      type: object
+      required: [action, resourceType, resourceId, performedAt]
+      properties:
+        action: { type: string, enum: [start, stop, restart, remove] }
+        resourceType:
+          { type: string, enum: [container, image, volume, network] }
+        resourceId: { type: string }
+        performedAt: { type: string, format: date-time }
     ContainerManagerStatsHistoryPoint:
       type: object
       required:
@@ -23233,102 +26184,6 @@ components:
         collectedAt: { type: string, format: date-time }
         truncated: { type: boolean }
         tail: { type: integer, minimum: 1, maximum: 500 }
-    ContainerManagerNetworkNode:
-      type: object
-      required: [id, label, kind]
-      properties:
-        id: { type: string }
-        label: { type: string }
-        kind:
-          {
-            type: string,
-            enum:
-              [
-                container,
-                network,
-                exit,
-                route,
-                host_iface,
-                host_gateway,
-                internet,
-              ],
-          }
-    ContainerManagerNetworkEdge:
-      type: object
-      required: [id, from, to]
-      properties:
-        id: { type: string }
-        from: { type: string }
-        to: { type: string }
-        label: { type: string }
-    ContainerManagerNetwork:
-      type: object
-      required:
-        [id, name, driver, scope, isOverlay, containers, exitNodes, routes]
-      properties:
-        id: { type: string }
-        name: { type: string }
-        driver: { type: string }
-        scope: { type: string }
-        isOverlay: { type: boolean }
-        containers:
-          type: array
-          items: { type: string }
-        exitNodes:
-          type: array
-          items: { type: string }
-        routes:
-          type: array
-          items:
-            type: object
-            properties:
-              destination: { type: string }
-              gateway: { type: string }
-    ContainerManagerHostInterface:
-      type: object
-      required: [name, state, addresses]
-      properties:
-        name: { type: string }
-        state: { type: string }
-        addresses:
-          type: array
-          items: { type: string }
-    ContainerManagerHostRoute:
-      type: object
-      required: [destination]
-      properties:
-        destination: { type: string }
-        gateway: { type: string }
-        device: { type: string }
-    ContainerManagerNetworksResponse:
-      type: object
-      required: [networks, topology, hostInterfaces, hostRoutes, collectedAt]
-      properties:
-        networks:
-          type: array
-          items:
-            $ref: '#/components/schemas/ContainerManagerNetwork'
-        topology:
-          type: object
-          required: [nodes, edges]
-          properties:
-            nodes:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContainerManagerNetworkNode'
-            edges:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContainerManagerNetworkEdge'
-        hostInterfaces:
-          type: array
-          items:
-            $ref: '#/components/schemas/ContainerManagerHostInterface'
-        hostRoutes:
-          type: array
-          items:
-            $ref: '#/components/schemas/ContainerManagerHostRoute'
-        collectedAt: { type: string, format: date-time }
     UpdateSubscriptionItemDisplayNameDto:
       type: object
       properties:
@@ -23516,6 +26371,10 @@ components:
         moduleKey: { type: string, nullable: true }
         scriptTemplate: { type: string, nullable: true }
         deprovisionScriptTemplate: { type: string, nullable: true }
+        metricsScriptTemplate:
+          type: string
+          nullable: true
+          description: 'Optional (cloud_init_script): run over SSH on a schedule; prints {"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}'
         configSchema: { type: object }
         defaultValues: { type: object, additionalProperties: { type: string } }
         compatibleProviders:
@@ -23642,6 +26501,7 @@ components:
         moduleKey: { type: string }
         scriptTemplate: { type: string }
         deprovisionScriptTemplate: { type: string }
+        metricsScriptTemplate: { type: string, maxLength: 65536 }
         configSchema: { type: object }
         defaultValues: { type: object, additionalProperties: { type: string } }
         compatibleProviders:
@@ -23688,6 +26548,10 @@ components:
         moduleKey: { type: string, nullable: true }
         scriptTemplate: { type: string, nullable: true }
         deprovisionScriptTemplate: { type: string, nullable: true }
+        metricsScriptTemplate:
+          type: string
+          nullable: true
+          description: 'Optional (cloud_init_script): run over SSH on a schedule; prints {"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}'
         configSchema: { type: object }
         defaultValues: { type: object, additionalProperties: { type: string } }
         compatibleProviders:
@@ -29006,6 +31870,17 @@ components:
         - addon.provision_failed
         - addon.teardown_failed
         - addon.collection_failed
+        - addon.action_performed
+        - dns_zone.created
+        - dns_zone.updated
+        - dns_zone.deleted
+        - dns_zone.verified
+        - dns_zone.grant.created
+        - dns_zone.grant.updated
+        - dns_zone.grant.deleted
+        - dns_zone.record.created
+        - dns_zone.record.updated
+        - dns_zone.record.deleted
         - meter.created
         - meter.updated
         - meter.deleted

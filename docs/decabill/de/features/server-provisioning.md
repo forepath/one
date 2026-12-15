@@ -9,10 +9,10 @@ Automatisierte Bereitstellung von Cloud-Servern über cloud-init, wenn Tarife In
 Enthält eine [Abonnement](./subscriptions.md)-Bestellung einen [Servicetyp](./service-types-and-plans.md) mit aktivierter Bereitstellung, geht der Billing Manager so vor:
 
 1. Er prüft die Verfügbarkeit beim Provider
-2. Er reserviert einen Hostnamen unter `DNS_BASE_DOMAIN`
+2. Er reserviert einen Hostnamen in der Hostnamen-Zone des Mandanten (siehe [DNS Manager](./dns-manager.md#hostnamen-von-services))
 3. Er legt einen Cloud-Server bei Hetzner Cloud oder DigitalOcean an
 4. Er führt cloud-init aus, um Docker zu installieren und den mitgelieferten Produkt-Stack bereitzustellen
-5. Er legt einen DNS-A-Record (Cloudflare) an, sofern konfiguriert
+5. Er legt den DNS-A-Record über den DNS-Provider der Zone an, sofern eine Hostnamen-Zone (oder die bisherige Konfiguration) besteht
 6. Er speichert die Server-ID des Providers an der Abonnementposition
 
 ## Unterstützte Provider
@@ -42,13 +42,13 @@ sequenceDiagram
     participant API as Billing Manager
     participant P as Cloud-Provider
     participant S as Server
-    participant DNS as Cloudflare DNS
+    participant DNS as DNS-Provider
 
     API->>P: Server anlegen (cloud-init-User-Data)
     P->>S: VM bereitstellen
     S->>S: "cloud-init: Docker + Stack"
     P-->>API: serverId + IP
-    API->>DNS: createARecord(hostname, publicIp)
+    API->>DNS: createRecord(A hostname.zone, publicIp)
     API->>API: Abonnementposition auf aktiv setzen
 ```
 
@@ -116,18 +116,21 @@ Metadaten der Umgebungsvariablen, die Admin-Oberfläche und das Verhalten des Be
 TLS verwendet Let's Encrypt über Certbot, das cloud-init installiert (pip/venv unter `/opt/certbot`):
 
 - Ein erstes Bootstrap-Zertifikat wird mit OpenSSL erzeugt, damit Nginx sofort starten kann
-- Produktivzertifikate werden mit `certbot certonly --webroot` für den FQDN der Instanz (`hostname.DNS_BASE_DOMAIN`) angefordert
+- Produktivzertifikate werden mit `certbot certonly --webroot` für den FQDN der Instanz (`<hostname>.<Hostnamen-Zone>`) angefordert
 - Bei Erfolg wechselt Nginx auf die Zertifikatspfade von Let's Encrypt
 - Automatische Erneuerung per Crontab mit einem Deploy-Hook, der den Nginx-Container neu lädt
 
+Der A-Record entsteht in der **Hostnamen-Zone** des Mandanten (Administration → Anbieter → DNS) über den DNS-Provider dieser Zone. Die Position speichert Zone und Record-ID, sodass der Rückbau den Record aus der Zone löscht, in der er angelegt wurde. Ohne Hostnamen-Zone gelten weiterhin die bisherigen Einstellungen `CLOUDFLARE_ZONE_ID` und `DNS_BASE_DOMAIN`; beim Start werden sie für Mandanten ohne Zonen einmalig als Plattformzone mit Hostnamen-Markierung übernommen. Fehlt beides, wird kein Record angelegt (nur eine Warnung), und der Server wird trotzdem bereitgestellt. Siehe [DNS Manager](./dns-manager.md).
+
 Umgebung:
 
-| Variable               | Zweck                                                             |
-| ---------------------- | ----------------------------------------------------------------- |
-| `LETS_ENCRYPT_EMAIL`   | E-Mail-Adresse des ACME-Kontos                                    |
-| `DNS_BASE_DOMAIN`      | Basisdomain für Hostnamen und Zertifikate (Standard `spirde.com`) |
-| `CLOUDFLARE_API_TOKEN` | Token für die DNS-API                                             |
-| `CLOUDFLARE_ZONE_ID`   | Zone für A-Records                                                |
+| Variable                       | Zweck                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `LETS_ENCRYPT_EMAIL`           | E-Mail-Adresse des ACME-Kontos                                                                                 |
+| `BILLING_DEFAULT_DNS_PROVIDER` | DNS-Provider für neue Zonen (Standard `cloudflare`)                                                            |
+| `CLOUDFLARE_API_TOKEN`         | Cloudflare-API-Token (Mandanten-Einstellung, kein Neustart)                                                    |
+| `CLOUDFLARE_ZONE_ID`           | Bisherige Konfiguration: Zone für die A-Records, wenn keine Hostnamen-Zone besteht                             |
+| `DNS_BASE_DOMAIN`              | Bisherige Konfiguration: Basisdomain für Hostnamen und Zertifikate ohne Hostnamen-Zone (Standard `spirde.com`) |
 
 Cloud-init wartet, bis der DNS-A-Record (`proxied: false`) auf den Host auflöst, bevor es das Zertifikat anfordert.
 
@@ -211,6 +214,7 @@ Die Bereitstellung selbst wird intern durch die Abonnement- und Nachbestellungs-
 
 - **[Abonnements](./subscriptions.md)** Bestellablauf
 - **[Nachbestellungen](./backorders.md)** Erneuter Versuch, wenn keine Kapazität verfügbar ist
+- **[DNS Manager](./dns-manager.md)** DNS-Zonen, Hostnamen-Zone und DNS-Provider
 - **[Servicetypen und Tarife](./service-types-and-plans.md)** Provider-Schemas
 - **[Dashboard und Serversteuerung](./dashboard-and-server-control.md)** Energieaktionen
 - **[Sicherheit (Akzeptierte Risiken)](../security/accepted-risks.md)** **DR-001** SSH bei der Bereitstellung
