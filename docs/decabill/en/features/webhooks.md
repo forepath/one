@@ -129,7 +129,7 @@ Events are published from the **billing** service after successful mutations. Ch
 - `supplier_creditor.allocated`
 - `subscription.created`, `subscription.updated`, `subscription.cancel_scheduled`, `subscription.canceled`, `subscription.resumed`, `subscription.period_charged`
 - `subscription.config_change_requested`, `subscription.config_changed`, `subscription.config_change_failed`
-- `subscription.provisioned`, `subscription.provision_failed` (itemId plus hostname/service/providerReference or errorMessage; never secrets)
+- `subscription.provisioned`, `subscription.provision_failed` (itemId plus hostname/service/providerReference or errorMessage; never secrets). `subscription.provisioned` also carries `osImage`, the canonical OS image id the server was created from (`null` for providers without OS image support)
 - `subscription.ssh_access_granted` (metadata only: subscription/item ids, hostname, grantedAt — never the private key)
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
 - `addon.collection_failed` (webhook-only; no email — Container Manager SSH/Docker collection failed)
@@ -139,6 +139,7 @@ Events are published from the **billing** service after successful mutations. Ch
 - `addon.meter_attached`, `addon.meter_updated`, `addon.meter_detached`
 - `service_type.meter_attached`, `service_type.meter_updated`, `service_type.meter_detached`
 - `service_type.allowed_providers_changed`, `service_plan.allowed_providers_changed` (see [Customer provider selection](./customer-provider-selection.md))
+- `service_plan.allowed_os_images_changed` (webhook-only; no email): customer OS selection or the allowed OS images of a plan changed. Payload: `servicePlanId`, `servicePlanName`, `tenantId`, `serviceTypeId`, `previousAllowCustomerOsImageSelection`, `previousAllowedOsImages`, `nextAllowCustomerOsImageSelection`, `nextAllowedOsImages` (canonical image ids). Sent on create when the flag is on or the list is not empty, and on update when either changed (see [Customer operating system selection](./customer-os-image-selection.md))
 - `service_type.created`, `service_type.updated`, `service_type.deleted`, `service_plan.created`, `service_plan.updated`, `service_plan.deleted`, `addon.created`, `addon.updated`, `addon.deleted`: catalog CRUD (see below)
 - `promotion.created`, `promotion.updated`, `promotion.deactivated` (the delete route deactivates), `promotion.redemption.created` (see [Promotions](./promotions.md))
 - `backorder.created`, `backorder.fulfilled`, `backorder.canceled` (see [Backorders](./backorders.md))

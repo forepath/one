@@ -58,6 +58,28 @@ export interface ProviderDetail {
   compatibilityGroup?: string;
   /** Required meters declared by the provider implementation. */
   meters?: DeclaredMeterDefinition[];
+  /** Provider offers an operating system image catalog (GET .../providers/:id/os-images). */
+  supportsOsImageSelection?: boolean;
+}
+
+/** Operating system image a provider offers (GET /service-types/providers/:providerId/os-images). */
+export interface OsImage {
+  /** Canonical provider-neutral id `<distribution>-<version>` (e.g. `ubuntu-26.04`). */
+  id: string;
+  /** Provider image reference (Hetzner image name, DigitalOcean slug). */
+  providerImage: string;
+  /** Lower-case distribution (e.g. `ubuntu`). */
+  distribution: string;
+  /** Distribution version (e.g. `26.04`). */
+  version: string;
+  /** Human-readable label (e.g. `Ubuntu 26.04`). */
+  label: string;
+  /** CPU architectures the image exists for (`x86`, `arm`). Empty when unknown. */
+  architectures: string[];
+  /** Regions the image is available in; omitted when available everywhere. */
+  regions?: string[];
+  /** True when the provider marks the image deprecated. */
+  deprecated?: boolean;
 }
 
 export interface DeclaredMeterDefinition {
@@ -100,6 +122,8 @@ export interface IntegratedStackChildAddons {
   childAddonIds: string[];
   mandatoryChildAddonIds: string[];
   declaredChildAddons: ChildAddonLink[];
+  /** Operating system images the stack supports (code-declared, read-only; empty = every image). */
+  compatibleOsImages?: string[];
 }
 
 export interface UpdateChildAddonsDto {
@@ -124,6 +148,8 @@ export interface ServerType {
   currency?: string;
   /** No price available (no exchange rate): `customerPrice` is missing. */
   priceUnavailable?: boolean;
+  /** CPU architecture (`x86` | `arm`) when the provider reports it. */
+  architecture?: string;
 }
 
 // Provider geography option (GET .../providers/:id/locations)
@@ -244,6 +270,8 @@ export interface ScriptResponse {
   /** Children declared by the template's code module (read-only). */
   declaredChildAddons?: ChildAddonLink[];
   defaultValues?: Record<string, string>;
+  /** Operating system image ids / patterns the template supports; empty = every image. */
+  compatibleOsImages?: string[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -272,6 +300,8 @@ export interface OrderProvisioningOption {
   description?: string | null;
   /** Child addons selected together with this option; mandatory ones cannot be deselected. */
   childAddons?: ChildAddonLink[];
+  /** Operating system image ids / patterns the option supports; empty = every image. */
+  compatibleOsImages?: string[];
 }
 
 export interface CreateScriptDto {
@@ -298,6 +328,8 @@ export interface CreateScriptDto {
   defaultValues?: Record<string, string>;
   childAddonIds?: string[];
   mandatoryChildAddonIds?: string[];
+  /** Operating system image ids / patterns (`ubuntu-26.04`, `ubuntu-*`, `ubuntu>=24.04`); empty = every image. */
+  compatibleOsImages?: string[];
   isActive?: boolean;
 }
 
@@ -324,6 +356,8 @@ export interface UpdateScriptDto {
   defaultValues?: Record<string, string>;
   childAddonIds?: string[];
   mandatoryChildAddonIds?: string[];
+  /** Operating system image ids / patterns (`ubuntu-26.04`, `ubuntu-*`, `ubuntu>=24.04`); empty = every image. */
+  compatibleOsImages?: string[];
   isActive?: boolean;
 }
 
@@ -362,6 +396,8 @@ export interface AddonResponse {
   /** Decrypted defaults; only on admin GET by id / create / update. */
   defaultValues?: Record<string, string>;
   compatibleProviders: string[];
+  /** Operating system image ids / patterns the addon supports; empty = every image. */
+  compatibleOsImages?: string[];
   /** Base price in EUR (derived from baseCurrencyBasePrice when baseCurrency is not EUR). */
   basePrice?: string | null;
   /** Currency the base price was entered in (EUR by default). */
@@ -608,6 +644,8 @@ export interface PlanAddonOptionDto {
   onlyAsChild?: boolean;
   /** Provider ids this addon supports; empty means all addon-capable providers. */
   compatibleProviders: string[];
+  /** Operating system image ids / patterns the addon supports; empty = every image. */
+  compatibleOsImages?: string[];
 }
 
 export interface CreateAddonDto {
@@ -622,6 +660,8 @@ export interface CreateAddonDto {
   configSchema?: AddonConfigSchemaInput | Record<string, unknown>;
   defaultValues?: Record<string, string>;
   compatibleProviders?: string[];
+  /** Operating system image ids / patterns (`ubuntu-26.04`, `ubuntu-*`, `ubuntu>=24.04`); empty = every image. */
+  compatibleOsImages?: string[];
   basePrice?: string;
   /** Currency basePrice is entered in (default EUR); prices may not list it. */
   baseCurrency?: string;
@@ -645,6 +685,8 @@ export interface UpdateAddonDto {
   configSchema?: AddonConfigSchemaInput | Record<string, unknown>;
   defaultValues?: Record<string, string>;
   compatibleProviders?: string[];
+  /** Operating system image ids / patterns (`ubuntu-26.04`, `ubuntu-*`, `ubuntu>=24.04`); empty = every image. */
+  compatibleOsImages?: string[];
   basePrice?: string | null;
   /** Currency basePrice is entered in (default EUR); prices may not list it. */
   baseCurrency?: string;
@@ -729,6 +771,10 @@ export interface ServicePlanResponse extends DocumentTerms {
   allowCustomerProviderSelection: boolean;
   /** Provider ids customers may select when allowCustomerProviderSelection is true. */
   allowedProviders: string[];
+  /** When true, customers choose the operating system image at checkout. */
+  allowCustomerOsImageSelection: boolean;
+  /** Canonical image ids customers may choose; empty = every compatible image. */
+  allowedOsImages: string[];
   taxCategory?: TaxCategory;
   /** Admins only: articles handed out with the plan (per period, once, or lent). */
   inventoryArticles?: ServicePlanInventoryArticle[];
@@ -779,6 +825,9 @@ export interface CreateServicePlanDto extends DocumentTermsInput {
   allowedServerTypes?: string[];
   allowCustomerProviderSelection?: boolean;
   allowedProviders?: string[];
+  allowCustomerOsImageSelection?: boolean;
+  /** Canonical image ids (e.g. `ubuntu-26.04`); empty = every compatible image. */
+  allowedOsImages?: string[];
   taxCategory?: TaxCategory;
   /** Max 50, unique article ids, quantity > 0 with at most 3 decimals; null / empty clears. */
   inventoryArticles?: ServicePlanInventoryArticle[] | null;
@@ -811,6 +860,9 @@ export interface UpdateServicePlanDto extends DocumentTermsInput {
   allowedServerTypes?: string[];
   allowCustomerProviderSelection?: boolean;
   allowedProviders?: string[];
+  allowCustomerOsImageSelection?: boolean;
+  /** Canonical image ids (e.g. `ubuntu-26.04`); empty = every compatible image. */
+  allowedOsImages?: string[];
   taxCategory?: TaxCategory;
   /** Max 50, unique article ids, quantity > 0 with at most 3 decimals; null / empty clears. */
   orderHandling?: OrderHandling;

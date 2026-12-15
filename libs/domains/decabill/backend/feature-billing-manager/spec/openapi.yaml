@@ -608,6 +608,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /service-types/providers/{providerId}/os-images:
+    get:
+      summary: Get OS images for a provider
+      operationId: getProviderOsImages
+      security:
+        - bearerAuth: [catalog:read]
+      description: |
+        Returns the operating system images a provider offers, keyed by a provider-neutral canonical id
+        (`<distribution>-<version>`, e.g. `ubuntu-26.04`, `debian-12`) together with the provider image reference
+        (Hetzner image name, DigitalOcean slug). Used for plan defaults, plan allow-lists and the order wizard.
+        Deprecated images are already filtered out. Providers without OS image support (no `getOsImages` hook or
+        `supportsOsImageSelection` not set) return an empty list. Catalogs are cached in Valkey for
+        `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` (default 86400); when the provider API fails, a static Ubuntu
+        22.04 / 24.04 / 26.04 catalog is returned and cached for 5 minutes.
+      parameters:
+        - name: providerId
+          in: path
+          required: true
+          schema:
+            type: string
+            examples: [hetzner]
+        - name: serviceTypeId
+          in: query
+          required: false
+          description: When set, resolves platform API credentials from this service type instead of global environment variables.
+          schema:
+            type: string
+            format: uuid
+        - name: serverType
+          in: query
+          required: false
+          description: Keeps only images available for this server type's CPU architecture (e.g. `cax11` → arm). 400 for malformed values.
+          schema:
+            type: string
+            maxLength: 64
+            examples: [cx22]
+      responses:
+        '200':
+          description: OS images sorted by the provider catalog (empty for providers without OS image support)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OsImage'
+        '400':
+          description: Bad request (e.g. invalid serviceTypeId)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /service-types/{id}/meters:
     get:
       summary: List meters attached to a service type
@@ -858,7 +915,7 @@ paths:
       summary: List service plans
       description: >-
         Customers get active plans only and, of `providerConfigDefaults`, only the preselection keys (`serverType`,
-        `serverTypeByProvider`, `geographyByProvider`, `region`, `location`). Admins, managers and the static API key
+        `serverTypeByProvider`, `geographyByProvider`, `region`, `location`, `osImage`, `osImageByProvider`). Admins, managers and the static API key
         get every plan with all fields.
       operationId: listServicePlans
       security:
@@ -23713,6 +23770,12 @@ components:
             deselected. Empty for `none`.
           items:
             $ref: '#/components/schemas/ChildAddonLink'
+        compatibleOsImages:
+          allOf:
+            - $ref: '#/components/schemas/OsImageCompatibilityList'
+          description: >-
+            OS images this option works on: the script's list for `custom`, the stack's code-declared list for
+            `integrated`, and `ubuntu>=22.04` (built-in provisioning) for `none` and the first-party stacks.
     ChildAddonLink:
       type: object
       required: [addonId, mandatory]
@@ -23758,6 +23821,7 @@ components:
           childAddonIds,
           mandatoryChildAddonIds,
           declaredChildAddons,
+          compatibleOsImages,
         ]
       properties:
         key: { type: string }
@@ -23780,6 +23844,12 @@ components:
           description: Children declared by the stack module, resolved to tenant addons
           items:
             $ref: '#/components/schemas/ChildAddonLink'
+        compatibleOsImages:
+          allOf:
+            - $ref: '#/components/schemas/OsImageCompatibilityList'
+          description: >-
+            OS images the stack declares compatibility with (code-declared, read-only); `ubuntu>=22.04` for the
+            first-party stacks. Empty means every image.
     ErrorResponse:
       type: object
       properties:
@@ -24485,6 +24555,13 @@ components:
           description: |
             When true, new servers of this provider can run the Decabill node agent (installed through the user data);
             used when `BILLING_NODE_AGENT_DELIVERY` is on. Omitted or false keeps cloud-init delivery (fail closed).
+        supportsOsImageSelection:
+          type: boolean
+          description: |
+            When true (and the provider module implements `getOsImages`), the provider offers an OS image catalog
+            (GET .../providers/{providerId}/os-images) and `provision` receives the chosen `osImage` and
+            `osImageProviderRef`. True for Hetzner and DigitalOcean. Omitted or false means the provider provisions its
+            own default image and plans offer no OS selection for it (fail closed).
         meters:
           type: array
           description: |
@@ -24585,6 +24662,10 @@ components:
             description: 'True when the catalog is not in EUR and no exchange rate (at most 14 days old) exists; prices and customerPrice are then missing',
           }
         description: { type: string }
+        architecture:
+          type: string
+          enum: [x86, arm]
+          description: CPU architecture when the provider reports it; orders only offer OS images available for it.
         customerPrice:
           {
             type: number,
@@ -24607,6 +24688,56 @@ components:
         country:
           type: string
           description: ISO country code when provided by the provider API
+    OsImage:
+      type: object
+      description: Operating system image a provider offers (from GET .../providers/{providerId}/os-images).
+      required: [id, providerImage, distribution, version, label, architectures]
+      properties:
+        id:
+          type: string
+          description: |
+            Provider-neutral canonical id `<distribution>-<version>` (e.g. `ubuntu-26.04`, `debian-12`). Plans,
+            scripts, addons and subscription snapshots store only canonical ids.
+          examples: [ubuntu-26.04]
+        providerImage:
+          type: string
+          description: Provider image reference used on server creation (Hetzner `ubuntu-26.04`, DigitalOcean `ubuntu-26-04-x64`)
+        distribution:
+          type: string
+          description: Lower-case distribution (e.g. ubuntu)
+        version:
+          type: string
+          description: Distribution version (e.g. 26.04)
+        label:
+          type: string
+          description: Human-readable label (e.g. Ubuntu 26.04)
+        architectures:
+          type: array
+          items: { type: string, enum: [x86, arm] }
+          description: CPU architectures the image exists for; empty when unknown (then offered for every server type)
+        regions:
+          type: array
+          items: { type: string }
+          description: Regions the image is available in; omitted when available everywhere
+        deprecated:
+          type: boolean
+          description: True when the provider marks the image deprecated (never returned by the catalog endpoint)
+    OsImageCompatibilityList:
+      type: array
+      maxItems: 32
+      items:
+        type: string
+        maxLength: 64
+        pattern: '^([a-z0-9.*?-]+|[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*(>=|<=|>|<|=)[0-9]+(\.[0-9]+)*)$'
+      description: |
+        OS images this item works on. Each entry is one of:
+        - an exact canonical id: `ubuntu-26.04`, `debian-12`
+        - a glob over canonical ids: `ubuntu-*`, `ubuntu-2?.04` (`*` any run of characters, `?` one character)
+        - a version comparison: `ubuntu>=24.04`, `debian>12`, `ubuntu<26.04`, `ubuntu<=26.04`, `debian=12`
+          (versions are compared numerically per dot segment, only within the named distribution)
+        An image is compatible when it matches at least one entry; an empty list means every image. Entries are
+        trimmed, lower-cased and deduplicated; at most 32 entries of 64 characters each. Invalid entries are
+        rejected with 400.
     CreateServiceTypeDto:
       type: object
       required: [key, name]
@@ -24983,6 +25114,9 @@ components:
         allowCustomerServerTypeSelection:
           type: boolean
           description: When true, authenticated checkout may send serverType in subscription requestedConfig; value must be in allowedServerTypes on the plan.
+        allowCustomerOsImageSelection:
+          type: boolean
+          description: When true, authenticated checkout may send osImage (canonical OS image id) in subscription requestedConfig; the server validates it against the selectable images.
         allowCustomerProviderSelection:
           type: boolean
           description: When true, authenticated checkout may send provider in subscription requestedConfig; value must be in allowedProviders on the plan.
@@ -25080,6 +25214,10 @@ components:
             (integrated agenstra-controller/agenstra-manager/decabill-billing, custom script ids,
             and/or `{ type: none }` for a bare server without a provisioning process).
             Legacy service and scriptId keys are derived at persistence time only for single-option plans.
+            OS images: `osImage` is the plan default image (canonical id, e.g. `ubuntu-26.04`) and `osImageByProvider`
+            (`{ [providerId]: imageId }`) the default per provider when the plan offers several providers. Both are
+            validated (400 for invalid ids, providers without OS image support, or images that are not selectable)
+            and visible to customers for preselection. `osImageProviderRef` is always removed.
         orderingHighlights:
           type: array
           maxItems: 50
@@ -25098,6 +25236,21 @@ components:
           type: array
           items: { type: string }
           description: Server type ids customers may choose at checkout when allowCustomerServerTypeSelection is true.
+        allowCustomerOsImageSelection:
+          type: boolean
+          description: |
+            When true, customers choose the operating system at checkout (`requestedConfig.osImage`). Requires a service
+            type with a provider that supports OS images (`supportsOsImageSelection`); 400 for plans without a service type.
+            The plan default image is `providerConfigDefaults.osImage` (or `osImageByProvider[providerId]` when the
+            plan offers several providers); without one, `ubuntu-26.04` (or the newest selectable image) is preselected.
+        allowedOsImages:
+          type: array
+          items: { type: string }
+          description: |
+            Canonical OS image ids (e.g. `ubuntu-24.04`) customers may choose when allowCustomerOsImageSelection is true;
+            empty means every image of the provider catalog. Cleared when the flag is false. 400 for entries that are
+            not canonical ids, when a provisioning option (with its mandatory addons) leaves no image for a provider,
+            or when the plan default image is not selectable.
         allowCustomerProviderSelection:
           type: boolean
           description: >
@@ -25200,6 +25353,13 @@ components:
         allowedServerTypes:
           type: array
           items: { type: string }
+        allowCustomerOsImageSelection:
+          type: boolean
+          description: Same rules as CreateServicePlanDto; omitted keeps the stored value.
+        allowedOsImages:
+          type: array
+          items: { type: string }
+          description: Same rules as CreateServicePlanDto; omitted keeps the stored list.
         allowCustomerProviderSelection: { type: boolean }
         allowedProviders:
           type: array
@@ -25329,6 +25489,13 @@ components:
           type: array
           items: { type: string }
           description: Server type ids available for customer selection when allowCustomerServerTypeSelection is true.
+        allowCustomerOsImageSelection:
+          type: boolean
+          description: When true, POST /subscriptions may include osImage (canonical id) in requestedConfig; the server validates it against the selectable images.
+        allowedOsImages:
+          type: array
+          items: { type: string }
+          description: Canonical OS image ids available for customer selection when allowCustomerOsImageSelection is true; empty means every image of the provider catalog.
         allowCustomerProviderSelection:
           type: boolean
           description: When true, POST /subscriptions may include provider in requestedConfig; value must be listed in allowedProviders.
@@ -25399,6 +25566,7 @@ components:
         May also include provider-specific fields (e.g. serverType, location, firewallId for Hetzner).
         Region or location overrides are accepted only when the plan has allowCustomerLocationSelection and the service type schema defines that field with an enum; otherwise they are ignored server-side.
         serverType overrides are accepted only when the plan has allowCustomerServerTypeSelection and the value is listed in allowedServerTypes; otherwise serverType is stripped from requestedConfig before merge.
+        osImage (canonical OS image id, e.g. ubuntu-24.04) is accepted only when the plan has allowCustomerOsImageSelection; otherwise it is stripped and the server picks the image. osImageProviderRef from clients is always stripped. See the osImage property.
         The FQDN (hostname.DNS_BASE_DOMAIN) is used for SSL certificates and CORS; DNS_BASE_DOMAIN
         defaults to spirde.com when not set.
         For service agenstra-manager, disableSignup and provisioning tokens are ignored; authenticationMethod must be api-key or oidc (anything else falls back to api-key).
@@ -25431,6 +25599,18 @@ components:
         location:
           type: string
           description: Hetzner-style location; use the key matching the service type schema (region or location).
+        osImage:
+          type: string
+          description: |
+            Canonical OS image id (e.g. `ubuntu-26.04`), honoured only when the plan has allowCustomerOsImageSelection
+            (otherwise stripped). The server resolves the selectable set: provider catalog (non-deprecated, matching the
+            server type architecture and region) ∩ plan allowedOsImages (empty = all) ∩ compatibility of the
+            provisioning option ∩ compatibility of every selected addon (including mandatory addons and implied
+            children). When omitted, the plan default for the provider is preselected (else the newest image of its
+            distribution, else the newest Ubuntu image). 400 messages: `No operating system image is compatible with
+            the selected add-ons: <names>`, `The selected add-ons are not compatible with <image>: <names>`,
+            `osImage "<id>" is not available for this plan`. The resolved image and provider reference are stored in
+            the item configSnapshot (not exposed to customers). Cannot be changed after the order.
         authenticationMethod:
           type: string
           enum: [users, api-key, oidc, saml]
@@ -25744,6 +25924,12 @@ components:
           nullable: true
           description: Effective cloud provider for this subscription (configSnapshot, then service-type primary).
         currentServerType: { type: string, nullable: true }
+        currentOsImage:
+          type: string
+          description: >-
+            Canonical OS image the server was created from (e.g. ubuntu-26.04); omitted when unknown. The image cannot
+            be changed; availableAddonIds excludes addons whose compatibleOsImages do not match it, and adding such an
+            addon fails with 400 CONFIG_CHANGE_ADDON_INVALID.
         allowedServerTypes:
           type: array
           items: { type: string }
@@ -26834,7 +27020,9 @@ components:
             region,
             regionName,
             datacenter,
-            provider),
+            provider,
+            osImage (canonical image id the server was created from),
+            osImageName (display name of that image; Hetzner and DigitalOcean)),
           }
         hostname:
           {
@@ -26991,6 +27179,8 @@ components:
         compatibleProviders:
           type: array
           items: { type: string }
+        compatibleOsImages:
+          $ref: '#/components/schemas/OsImageCompatibilityList'
         basePrice: { type: string, nullable: true }
         baseCurrency:
           { type: string, description: Currency the addon is priced in }
@@ -27101,6 +27291,8 @@ components:
           type: array
           items: { type: string }
           description: Provider ids this addon supports; empty means all addon-capable providers.
+        compatibleOsImages:
+          $ref: '#/components/schemas/OsImageCompatibilityList'
     CreateAddonDto:
       type: object
       required: [key, name, implementationType]
@@ -27118,6 +27310,8 @@ components:
         compatibleProviders:
           type: array
           items: { type: string }
+        compatibleOsImages:
+          $ref: '#/components/schemas/OsImageCompatibilityList'
         basePrice: { type: string }
         baseCurrency:
           {
@@ -27168,6 +27362,12 @@ components:
         compatibleProviders:
           type: array
           items: { type: string }
+        compatibleOsImages:
+          allOf:
+            - $ref: '#/components/schemas/OsImageCompatibilityList'
+          description: >-
+            Omitted keeps the stored list. 400 when narrowing it would leave an active plan without a usable OS image
+            for one of its provisioning options and mandatory addons.
         basePrice: { type: string, nullable: true }
         baseCurrency:
           {
@@ -30678,6 +30878,8 @@ components:
             out). They are merged with the stored children; mandatory wins.
           items:
             $ref: '#/components/schemas/ChildAddonLink'
+        compatibleOsImages:
+          $ref: '#/components/schemas/OsImageCompatibilityList'
         isActive: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -30759,6 +30961,8 @@ components:
           description: >-
             Subset of `childAddonIds` that cannot be deselected while this template is selected (400 when not a subset).
           items: { type: string, format: uuid }
+        compatibleOsImages:
+          $ref: '#/components/schemas/OsImageCompatibilityList'
         isActive: { type: boolean }
     ProjectStatus:
       type: string
@@ -31800,6 +32004,12 @@ components:
           description: >-
             Subset of `childAddonIds` that cannot be deselected while this template is selected (400 when not a subset).
           items: { type: string, format: uuid }
+        compatibleOsImages:
+          allOf:
+            - $ref: '#/components/schemas/OsImageCompatibilityList'
+          description: >-
+            Omitted keeps the stored list. 400 when narrowing it would leave an active plan offering this template
+            without a usable OS image.
         isActive: { type: boolean }
     ValidatePromotionDto:
       type: object
@@ -32506,6 +32716,7 @@ components:
         - service_type.meter_detached
         - service_type.allowed_providers_changed
         - service_plan.allowed_providers_changed
+        - service_plan.allowed_os_images_changed
         - usage.recorded
         - usage.updated
         - usage.deleted

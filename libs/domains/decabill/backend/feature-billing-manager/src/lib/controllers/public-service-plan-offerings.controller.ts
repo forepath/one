@@ -204,6 +204,7 @@ export class PublicServicePlanOfferingsController {
       orderingHighlights: row.orderingHighlights ?? [],
       allowCustomerLocationSelection: row.allowCustomerLocationSelection === true,
       allowCustomerServerTypeSelection,
+      allowCustomerOsImageSelection: row.allowCustomerOsImageSelection === true,
       allowCustomerProviderSelection,
       allowedProviders,
       withdrawalPolicy: this.withdrawalPolicyService.buildPolicyInfo({

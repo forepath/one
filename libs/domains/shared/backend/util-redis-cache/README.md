@@ -35,10 +35,11 @@ commands in use (`GET`, `GETDEL`, `SET [EX]`, `MGET`, `SCAN`, `PING`). `CACHE_CL
 
 ## Configuration
 
-| Variable                               | Default       | Description                                                           |
-| -------------------------------------- | ------------- | --------------------------------------------------------------------- |
-| `VALKEY_CACHE_ENABLED`                 | `true`        | Set to `false` to bypass Valkey and always load live data             |
-| `CACHE_CLIENT`                         | `glide`       | Client library: `glide` (Valkey GLIDE, native Rust core) or `ioredis` |
-| `PROVIDER_LOCATIONS_CACHE_TTL_SECONDS` | `86400` (24h) | TTL for provider location catalog cache entries                       |
+| Variable                               | Default       | Description                                                                                                                             |
+| -------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `VALKEY_CACHE_ENABLED`                 | `true`        | Set to `false` to bypass Valkey and always load live data                                                                               |
+| `CACHE_CLIENT`                         | `glide`       | Client library: `glide` (Valkey GLIDE, native Rust core) or `ioredis`                                                                   |
+| `PROVIDER_LOCATIONS_CACHE_TTL_SECONDS` | `86400` (24h) | TTL for provider location catalog cache entries                                                                                         |
+| `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` | `86400` (24h) | TTL for provider OS image catalog cache entries (Decabill); static fallback catalogs after provider API errors are cached for 5 minutes |
 
 Cache failures are logged and treated as misses so endpoints keep working when Valkey is unavailable.

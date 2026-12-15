@@ -21,6 +21,7 @@ import {
   type DeclaredChildAddon,
   type ExpandedAddonSelection,
 } from '../utils/addon-children.utils';
+import { normalizeOsImagePatterns } from '../utils/os-image.utils';
 import {
   parsePlanAllowedAddonIds,
   parsePlanMandatoryAddonIds,
@@ -57,6 +58,8 @@ export interface IntegratedStackChildAddonsView {
   childAddonIds: string[];
   mandatoryChildAddonIds: string[];
   declaredChildAddons: ChildAddonLink[];
+  /** OS images the stack declares compatibility with (code-declared, read-only). Empty = every image. */
+  compatibleOsImages: string[];
 }
 
 /**
@@ -182,6 +185,7 @@ export class AddonChildrenService {
         childAddonIds: lists.childAddonIds,
         mandatoryChildAddonIds: lists.mandatoryChildAddonIds,
         declaredChildAddons: declared,
+        compatibleOsImages: normalizeOsImagePatterns(module.compatibleOsImages),
       });
     }
 

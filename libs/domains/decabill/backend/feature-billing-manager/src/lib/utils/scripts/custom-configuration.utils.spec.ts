@@ -21,6 +21,7 @@ describe('custom-configuration.utils', () => {
     serviceTabs: [],
     childAddonIds: [],
     mandatoryChildAddonIds: [],
+    compatibleOsImages: [],
     isActive: true,
     createdAt: new Date(),
     updatedAt: new Date(),

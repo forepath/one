@@ -77,4 +77,4 @@ Lässt sich kein Firmenname ermitteln, entfallen Kopf- und Fußzeile. Bei Decabi
 
 ## Geplant (derzeit nur Webhook)
 
-`payment.initiated`, `invoice.created`, `invoice.overdue`, `dunning_case.*`, `collection_case.*` (außer `submitted`), `subscription.service.suspended` / `unsuspended`, `subscription.updated`, CRUD für Projekte/Meilensteine/Tickets/Zeiteinträge, `datev_export.*`, `addon.collection_failed`, `service_type.allowed_providers_changed`, `service_plan.allowed_providers_changed`
+`payment.initiated`, `invoice.created`, `invoice.overdue`, `dunning_case.*`, `collection_case.*` (außer `submitted`), `subscription.service.suspended` / `unsuspended`, `subscription.updated`, CRUD für Projekte/Meilensteine/Tickets/Zeiteinträge, `datev_export.*`, `addon.collection_failed`, `service_type.allowed_providers_changed`, `service_plan.allowed_providers_changed`, `service_plan.allowed_os_images_changed`

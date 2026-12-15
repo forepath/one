@@ -120,4 +120,14 @@ describe('buildPlanOrderRequestedConfig for plans without provisioning', () => {
       }),
     ).toEqual({ service: 'none' });
   });
+
+  it('adds the chosen OS image when given', () => {
+    const integrated = { ...createDefaultIntegratedOrderConfig(), service: 'none' as const };
+
+    expect(buildPlanOrderRequestedConfig({ ...baseParams, integrated, osImage: ' ubuntu-24.04 ' })).toEqual({
+      service: 'none',
+      osImage: 'ubuntu-24.04',
+    });
+    expect(buildPlanOrderRequestedConfig({ ...baseParams, integrated, osImage: '' })).toEqual({ service: 'none' });
+  });
 });

@@ -1,9 +1,10 @@
-import type {
-  CartItem,
-  CartTotals,
-  CheckoutComponentResult,
-  CheckoutComponentStatus,
-  ProviderDetail,
+import {
+  formatOsImageLabel,
+  type CartItem,
+  type CartTotals,
+  type CheckoutComponentResult,
+  type CheckoutComponentStatus,
+  type ProviderDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
@@ -46,7 +47,7 @@ function configString(config: Record<string, unknown>, key: string): string | nu
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
-/** Short configuration summary of a plan line (provider, region or location, server type); one entry per fact. */
+/** Short configuration summary of a plan line (provider, region or location, server type, OS); one entry per fact. */
 export function cartPlanConfigFacts(item: CartItem, providers: ProviderDetail[] | null | undefined): string[] {
   const config = item.plan?.requestedConfig ?? {};
   const facts: string[] = [];
@@ -66,6 +67,12 @@ export function cartPlanConfigFacts(item: CartItem, providers: ProviderDetail[] 
 
   if (serverType) {
     facts.push(serverType);
+  }
+
+  const osImage = configString(config, 'osImage');
+
+  if (osImage) {
+    facts.push(formatOsImageLabel(osImage));
   }
 
   return facts;

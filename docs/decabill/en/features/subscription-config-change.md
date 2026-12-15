@@ -7,7 +7,7 @@ Customers can modify the **configuration of an active plan** without switching p
 - In-place **server type** upgrade or downgrade (when the provider supports that direction)
 - **Add** or **remove** addons on the live subscription
 
-Location / region changes and plan/product switches are out of scope.
+Location / region changes, operating system image changes and plan/product switches are out of scope (the image chosen at order time stays; see [Customer operating system selection](./customer-os-image-selection.md)).
 
 ## Eligibility
 
@@ -41,6 +41,7 @@ Mid-life add/remove uses the same catalog as order-time addons. See [Addons](./a
 - Removing an addon clears its `configSnapshot` (secrets nuked)
 - Re-adding later creates a new row with fresh config
 - Script add-on removals run optional `deprovisionScriptTemplate` over SSH; empty template = status-only
+- Only addons compatible with the server's operating system image are offered: the eligibility response carries `currentOsImage` and `availableAddonIds` leaves out addons whose `compatibleOsImages` do not match it. Adding such an addon is rejected with `400` and code `CONFIG_CHANGE_ADDON_INVALID`. Subscriptions without a recorded image are not filtered.
 
 ### Child addons
 

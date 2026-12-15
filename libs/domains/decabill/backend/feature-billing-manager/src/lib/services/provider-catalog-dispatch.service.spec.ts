@@ -51,4 +51,67 @@ describe('ProviderCatalogDispatchService', () => {
     expect(dispatch.requiresProvisioning('meter-only')).toBe(false);
     expect(dispatch.hasRegisteredMetadata('hetzner')).toBe(true);
   });
+  describe('OS images', () => {
+    const image = {
+      id: 'ubuntu-26.04',
+      providerImage: 'ubuntu-26.04',
+      distribution: 'ubuntu',
+      version: '26.04',
+      label: 'Ubuntu 26.04',
+      architectures: ['x86'],
+    };
+
+    function setup(options: { flag?: boolean; hook?: boolean }) {
+      const modules = new ProviderModuleRegistryService();
+      const metadata = new ProviderRegistryService();
+      const getOsImages = jest.fn().mockResolvedValue([image]);
+
+      modules.register({
+        id: 'hetzner',
+        collectMeters: async () => [],
+        ...(options.hook ? { getOsImages } : {}),
+      } as never);
+      metadata.register({
+        id: 'hetzner',
+        displayName: 'Hetzner',
+        ...(options.flag ? { supportsOsImageSelection: true } : {}),
+      });
+
+      return { dispatch: new ProviderCatalogDispatchService(modules, metadata), getOsImages };
+    }
+
+    it('delegates getOsImages when flag and hook are present', async () => {
+      const { dispatch, getOsImages } = setup({ flag: true, hook: true });
+
+      expect(dispatch.supportsOsImageSelection('hetzner')).toBe(true);
+      expect(dispatch.supportsOsImageSelection(' hetzner ')).toBe(true);
+      await expect(dispatch.getOsImages('hetzner', { HETZNER_API_TOKEN: 't' })).resolves.toEqual([image]);
+      expect(getOsImages).toHaveBeenCalledWith({ HETZNER_API_TOKEN: 't' });
+    });
+
+    it('fails closed when the flag is missing', async () => {
+      const { dispatch, getOsImages } = setup({ flag: false, hook: true });
+
+      expect(dispatch.supportsOsImageSelection('hetzner')).toBe(false);
+      await expect(dispatch.getOsImages('hetzner')).resolves.toEqual([]);
+      expect(getOsImages).not.toHaveBeenCalled();
+    });
+
+    it('fails closed when the hook is missing', async () => {
+      const { dispatch } = setup({ flag: true, hook: false });
+
+      expect(dispatch.supportsOsImageSelection('hetzner')).toBe(false);
+      await expect(dispatch.getOsImages('hetzner')).resolves.toEqual([]);
+    });
+
+    it('returns false / empty for unknown or empty provider ids', async () => {
+      const { dispatch } = setup({ flag: true, hook: true });
+
+      expect(dispatch.supportsOsImageSelection('unknown')).toBe(false);
+      expect(dispatch.supportsOsImageSelection('')).toBe(false);
+      expect(dispatch.supportsOsImageSelection(null)).toBe(false);
+      expect(dispatch.supportsOsImageSelection(undefined)).toBe(false);
+      await expect(dispatch.getOsImages('unknown')).resolves.toEqual([]);
+    });
+  });
 });

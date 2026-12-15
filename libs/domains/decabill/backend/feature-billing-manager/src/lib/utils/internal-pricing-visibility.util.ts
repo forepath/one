@@ -21,7 +21,7 @@ export function canViewInternalPricing(req: RequestWithUser | undefined): boolea
 }
 
 /**
- * Keys of a plan's `providerConfigDefaults` the customer order UI reads (preselected server type and location). Every
+ * Keys of a plan's `providerConfigDefaults` the customer order UI reads (preselected server type, location and OS image). Every
  * other key (provisioning options, script ids, addon lists, provider specific settings) is admin-only.
  */
 export const CUSTOMER_VISIBLE_PROVIDER_CONFIG_DEFAULT_KEYS = [
@@ -30,6 +30,8 @@ export const CUSTOMER_VISIBLE_PROVIDER_CONFIG_DEFAULT_KEYS = [
   'geographyByProvider',
   'region',
   'location',
+  'osImage',
+  'osImageByProvider',
 ] as const;
 
 /** Customer view of a plan's provider config defaults: only the keys the order UI preselects from. */

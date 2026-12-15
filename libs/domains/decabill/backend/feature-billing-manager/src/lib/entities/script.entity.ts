@@ -84,6 +84,10 @@ export class ScriptEntity {
   @Column({ type: 'jsonb', name: 'mandatory_child_addon_ids', default: () => "'[]'::jsonb" })
   mandatoryChildAddonIds!: string[];
 
+  /** OS images the script works on: canonical ids, globs (ubuntu-*) or comparators (ubuntu>=24.04). Empty = all. */
+  @Column({ type: 'jsonb', name: 'compatible_os_images', default: () => "'[]'::jsonb" })
+  compatibleOsImages!: string[];
+
   @Column({ type: 'boolean', name: 'is_active', default: true })
   isActive!: boolean;
 

@@ -55,6 +55,7 @@ export class HetznerContributorModule implements OnModuleInit {
         }),
       getLocations: (providerDefaults) => this.catalogService.getLocations(providerDefaults),
       getServerTypes: (providerDefaults) => this.catalogService.getServerTypes(providerDefaults),
+      getOsImages: (providerDefaults) => this.catalogService.getOsImages(providerDefaults),
       catalogCurrency: HETZNER_CATALOG_CURRENCY,
       checkAvailability: (params) => this.availabilityService.checkAvailability(params),
     });

@@ -3,6 +3,7 @@ import {
   AddonsFacade,
   ScriptsFacade,
   ScriptsService,
+  ServiceTypesService,
   type AddonResponse,
   type ScriptResponse,
   type IntegratedStackChildAddons,
@@ -54,9 +55,30 @@ describe('ScriptsPageComponent (data list)', () => {
   };
   let facade: Record<string, jest.Mock>;
   let addonsFacade: { getActiveAddons$: jest.Mock; loadAddons: jest.Mock };
+  let serviceTypesService: { getProviderDetails: jest.Mock; getProviderOsImages: jest.Mock };
   let component: ScriptsPageComponent;
 
   beforeEach(() => {
+    serviceTypesService = {
+      getProviderDetails: jest.fn(() =>
+        of([
+          { id: 'hetzner', displayName: 'Hetzner', supportsOsImageSelection: true },
+          { id: 'manual', displayName: 'Manual' },
+        ]),
+      ),
+      getProviderOsImages: jest.fn(() =>
+        of([
+          {
+            id: 'ubuntu-24.04',
+            providerImage: 'ubuntu-24.04',
+            distribution: 'ubuntu',
+            version: '24.04',
+            label: 'Ubuntu 24.04',
+            architectures: [],
+          },
+        ]),
+      ),
+    };
     service = {
       updateScript: jest.fn(),
       deleteScript: jest.fn(),
@@ -85,6 +107,7 @@ describe('ScriptsPageComponent (data list)', () => {
         { provide: ScriptsFacade, useValue: facade },
         { provide: ScriptsService, useValue: service },
         { provide: AddonsFacade, useValue: addonsFacade },
+        { provide: ServiceTypesService, useValue: serviceTypesService },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ScriptsPageComponent());
@@ -126,6 +149,34 @@ describe('ScriptsPageComponent (data list)', () => {
 
     expect(facade['createScript']).toHaveBeenCalledWith(
       expect.objectContaining({ childAddonIds: ['a1', 'a2'], mandatoryChildAddonIds: ['a2'] }),
+    );
+  });
+
+  it('validates and sends the compatible operating systems; loads the known images once', () => {
+    component.openCreateModal();
+    component.openCreateModal();
+
+    expect(serviceTypesService.getProviderOsImages).toHaveBeenCalledTimes(1);
+    expect(serviceTypesService.getProviderOsImages).toHaveBeenCalledWith('hetzner');
+    expect(component.osImageCatalog().map((image) => image.id)).toEqual(['ubuntu-24.04']);
+
+    component.createForm = {
+      ...component.createForm,
+      key: 'web',
+      name: 'Web',
+      dockerImage: 'nginx',
+      compatibleOsImagesText: 'ubuntu>=lts',
+    };
+    component.onSubmitCreate();
+    expect(facade['createScript']).not.toHaveBeenCalled();
+
+    component.createForm.compatibleOsImagesText = 'Ubuntu>=24.04, debian-*';
+    component.onSubmitCreate();
+    expect(facade['createScript']).toHaveBeenCalledWith(
+      expect.objectContaining({ compatibleOsImages: ['ubuntu>=24.04', 'debian-*'] }),
+    );
+    expect(component.columns.find((column) => column.id === 'osImages')?.value?.(config('c1'))).toBe(
+      'All operating systems',
     );
   });
 

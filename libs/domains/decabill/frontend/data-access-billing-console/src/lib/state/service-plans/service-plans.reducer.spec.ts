@@ -40,6 +40,8 @@ describe('servicePlansReducer', () => {
     allowCustomerProviderSelection: false,
     allowedProviders: [],
     allowedServerTypes: [],
+    allowCustomerOsImageSelection: false,
+    allowedOsImages: [],
     withdrawalPolicy: {
       periodDays: 14,
       allowedAfterProvisioning: true,
@@ -68,6 +70,8 @@ describe('servicePlansReducer', () => {
     allowCustomerProviderSelection: false,
     allowedProviders: [],
     allowedServerTypes: [],
+    allowCustomerOsImageSelection: false,
+    allowedOsImages: [],
     withdrawalPolicy: {
       periodDays: 14,
       allowedAfterProvisioning: true,

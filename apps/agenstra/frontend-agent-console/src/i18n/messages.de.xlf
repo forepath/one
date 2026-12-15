@@ -15114,6 +15114,14 @@
         <source>Sent when the settings of a promotion are changed.</source>
         <target>Wird gesendet, wenn die Einstellungen einer Aktion geändert werden.</target>
       </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-label" datatype="html">
+        <source>Service plan allowed operating systems changed</source>
+        <target>Erlaubte Betriebssysteme des Serviceplans geändert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
+        <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
+        <target>Wird gesendet, wenn die für einen Serviceplan erlaubten Betriebssystem-Images oder die Betriebssystemwahl durch Kunden geändert werden.</target>
+      </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         <target>Erlaubte Anbieter des Serviceplans geändert</target>

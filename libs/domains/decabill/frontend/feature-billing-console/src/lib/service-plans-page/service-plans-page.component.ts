@@ -55,6 +55,11 @@ import {
   isNoneServiceTypeId,
   AdminDnsZonesService,
   type DnsPlanZoneOffer,
+  normalizeAllowedOsImages,
+  normalizeOsImageByProvider,
+  OS_IMAGE_BY_PROVIDER_KEY,
+  OS_IMAGE_CONFIG_KEY,
+  isValidOsImageId,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -144,6 +149,14 @@ import {
   type PlanChildAddonSources,
 } from './plan-addon-children.util';
 import { PlanDnsZoneOffers } from './plan-dns-zone-offers';
+import {
+  planAllowedOsImageOptions,
+  planDefaultOsImageOptions,
+  planOptionOsImageCompatibility,
+  PlanOsImageCatalogs,
+  type PlanOptionOsImageCompatibility,
+  type PlanOsImageOption,
+} from './plan-os-images';
 import {
   areServicePlanInventoryArticleRowsValid,
   isDuplicateServicePlanInventoryArticle,
@@ -235,6 +248,8 @@ export class ServicePlansPageComponent implements OnInit {
   /** "Customer-selectable DNS zones" of both dialogs (the way back of the DNS zones page's plan offers). */
   readonly dnsZoneOffers = new PlanDnsZoneOffers(this.dnsZonesService, this.destroyRef);
   readonly dnsLabelModes = DNS_LABEL_MODE_OPTIONS;
+  /** OS image catalogs of the effective plan providers (both dialogs). */
+  readonly osImageCatalogs = new PlanOsImageCatalogs(this.serviceTypesService, this.destroyRef);
   readonly dnsLabelModeLabels = dnsLabelModeLabels();
 
   readonly searchQuery = signal('');
@@ -382,6 +397,9 @@ export class ServicePlansPageComponent implements OnInit {
   currentServerTypeGroups: ServerTypeProviderGroup[] = [];
   createAllowedServerTypes: string[] = [];
   editAllowedServerTypes: string[] = [];
+  /** Plan allow-list of OS images (canonical ids); empty = every compatible image. */
+  createAllowedOsImages: string[] = [];
+  editAllowedOsImages: string[] = [];
   createAllowedProviders: string[] = [];
   editAllowedProviders: string[] = [];
   serverTypesLoading = false;
@@ -1532,6 +1550,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.syncProviderConfigDefaultsToSchema(form, serviceTypes, providerDetails, serviceTypeId);
     this.reloadServerTypesForForm(form, serviceTypes, providerDetails);
     this.loadProviderLocationsForForm(form, serviceTypes, providerDetails, serviceTypeId);
+    this.refreshOsImageCatalogs(form, serviceTypes, providerDetails);
 
     if (form === 'create') {
       if (!this.supportsCustomerLocationSelection(serviceTypes, providerDetails, serviceTypeId, 'create')) {
@@ -1582,6 +1601,8 @@ export class ServicePlansPageComponent implements OnInit {
       'env',
       'serverTypeByProvider',
       'geographyByProvider',
+      OS_IMAGE_CONFIG_KEY,
+      OS_IMAGE_BY_PROVIDER_KEY,
     ]);
 
     for (const key of Object.keys(target.providerConfigDefaults)) {
@@ -1887,8 +1908,11 @@ export class ServicePlansPageComponent implements OnInit {
       this.createForm.allowCustomerLocationSelection = false;
       this.createForm.allowCustomerServerTypeSelection = false;
       this.createForm.allowCustomerProviderSelection = false;
+      this.createForm.allowCustomerOsImageSelection = false;
       this.createForm.autoRecalculatePriceDaily = false;
       this.createAllowedServerTypes = [];
+      this.createAllowedOsImages = [];
+      this.osImageCatalogs.reset();
       this.createAllowedProviders = [];
       this.createForm.allowedProviders = [];
       this.createProvisioningOptionKeys.clear();
@@ -2636,6 +2660,219 @@ export class ServicePlansPageComponent implements OnInit {
 
   compareServerTypeId = (left: string | null | undefined, right: string | null | undefined): boolean => left === right;
 
+  readonly defaultOsImageLabel = $localize`:@@featureServicePlans-defaultOsImage:Default operating system`;
+
+  defaultOsImageForProviderLabel(providerId: string, providerDetails: ProviderDetail[] | null | undefined): string {
+    const provider = this.providerLabel(providerId, providerDetails);
+
+    return $localize`:@@featureServicePlans-defaultOsImageForProvider:Default operating system for ${provider}:provider:`;
+  }
+
+  /** Effective plan providers (pinned or allowed, else the service type's) that offer an OS image catalog. */
+  osImageProviders(
+    form: 'create' | 'edit',
+    serviceTypes: ServiceTypeResponse[] | null | undefined,
+    providerDetails: ProviderDetail[] | null | undefined,
+  ): string[] {
+    const serviceTypeId = form === 'create' ? this.createForm.serviceTypeId : this.editingPlan?.serviceTypeId;
+
+    if (isNoneServiceTypeId(serviceTypeId)) {
+      return [];
+    }
+
+    const typeAllowed = this.getServiceTypeAllowedProviders(serviceTypes ?? null, serviceTypeId);
+    const planAllowed = (form === 'create' ? this.createAllowedProviders : this.editAllowedProviders).filter((id) =>
+      typeAllowed.includes(id),
+    );
+    const effective = planAllowed.length > 0 ? planAllowed : typeAllowed;
+    const supported = new Set(
+      (providerDetails ?? []).filter((detail) => detail.supportsOsImageSelection === true).map((detail) => detail.id),
+    );
+
+    return effective.filter((id) => supported.has(id));
+  }
+
+  supportsOsImageSelection(
+    form: 'create' | 'edit',
+    serviceTypes: ServiceTypeResponse[] | null | undefined,
+    providerDetails: ProviderDetail[] | null | undefined,
+  ): boolean {
+    return this.osImageProviders(form, serviceTypes, providerDetails).length > 0;
+  }
+
+  /** Several image providers: one default image per provider (`osImageByProvider`). */
+  needsPerProviderOsImageDefaults(
+    form: 'create' | 'edit',
+    serviceTypes: ServiceTypeResponse[] | null | undefined,
+    providerDetails: ProviderDetail[] | null | undefined,
+  ): boolean {
+    return this.osImageProviders(form, serviceTypes, providerDetails).length > 1;
+  }
+
+  /** Compatibility each provisioning option (with the plan's mandatory addons) imposes on the image. */
+  planOsImageCompatibility(form: 'create' | 'edit'): PlanOptionOsImageCompatibility[] {
+    return planOptionOsImageCompatibility({
+      optionKeys: form === 'create' ? this.createProvisioningOptionKeys : this.editProvisioningOptionKeys,
+      mandatoryAddonIds: this.storedAddonIds(form, 'mandatoryAddonIds'),
+      sources: this.childAddonSources(),
+    });
+  }
+
+  /** Allow-list options: images of the plan providers; those no provisioning option supports are disabled. */
+  allowedOsImageMultiOptions(form: 'create' | 'edit'): FpcMultiSelectOption[] {
+    const options = planAllowedOsImageOptions(this.osImageCatalogs.merged(), this.planOsImageCompatibility(form));
+    const known = new Set(options.map((option) => option.value));
+    const stale = (form === 'create' ? this.createAllowedOsImages : this.editAllowedOsImages)
+      .filter((id) => !known.has(id))
+      .map((id) => ({
+        value: id,
+        label: id,
+        hint: $localize`:@@featureServicePlans-osImageNotOffered:Not offered by the plan's providers`,
+      }));
+
+    return [...options, ...stale];
+  }
+
+  /** Default image options of one provider (or of the single image provider). */
+  defaultOsImageOptions(form: 'create' | 'edit', providerId: string): PlanOsImageOption[] {
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    return planDefaultOsImageOptions(this.osImageCatalogs.catalogFor(providerId), this.planOsImageCompatibility(form), {
+      selectionEnabled: target.allowCustomerOsImageSelection === true,
+      allowedOsImages: form === 'create' ? this.createAllowedOsImages : this.editAllowedOsImages,
+    });
+  }
+
+  /** The stored default is not selectable (incompatible, not allowed or not offered): the backend rejects it. */
+  isDefaultOsImageInvalid(form: 'create' | 'edit', providerId: string, imageId: string | null): boolean {
+    // Unknown while loading or when the catalog could not be loaded (the backend checks it on save).
+    if (!imageId || this.osImageCatalogs.loading() || this.osImageCatalogs.catalogFor(providerId).length === 0) {
+      return false;
+    }
+
+    const option = this.defaultOsImageOptions(form, providerId).find((entry) => entry.id === imageId);
+
+    return !option || option.disabled;
+  }
+
+  getDefaultOsImage(form: 'create' | 'edit'): string | null {
+    const value = (form === 'create' ? this.createForm : this.editForm).providerConfigDefaults?.[OS_IMAGE_CONFIG_KEY];
+
+    return isValidOsImageId(value) ? value.trim().toLowerCase() : null;
+  }
+
+  onDefaultOsImageChange(form: 'create' | 'edit', imageId: string | null | undefined): void {
+    const target = form === 'create' ? this.createForm : this.editForm;
+    const id = typeof imageId === 'string' ? imageId.trim() : '';
+
+    target.providerConfigDefaults = target.providerConfigDefaults ?? {};
+
+    if (id) {
+      target.providerConfigDefaults[OS_IMAGE_CONFIG_KEY] = id;
+    } else {
+      delete target.providerConfigDefaults[OS_IMAGE_CONFIG_KEY];
+    }
+  }
+
+  getDefaultOsImageForProvider(form: 'create' | 'edit', providerId: string): string | null {
+    const defaults = (form === 'create' ? this.createForm : this.editForm).providerConfigDefaults;
+
+    return normalizeOsImageByProvider(defaults?.[OS_IMAGE_BY_PROVIDER_KEY])[providerId] ?? null;
+  }
+
+  onDefaultOsImageForProviderChange(
+    form: 'create' | 'edit',
+    providerId: string,
+    imageId: string | null | undefined,
+  ): void {
+    const target = form === 'create' ? this.createForm : this.editForm;
+    const id = typeof imageId === 'string' ? imageId.trim() : '';
+
+    target.providerConfigDefaults = target.providerConfigDefaults ?? {};
+
+    const map = normalizeOsImageByProvider(target.providerConfigDefaults[OS_IMAGE_BY_PROVIDER_KEY]);
+
+    if (id) {
+      map[providerId] = id;
+    } else {
+      delete map[providerId];
+    }
+
+    if (Object.keys(map).length > 0) {
+      target.providerConfigDefaults[OS_IMAGE_BY_PROVIDER_KEY] = map;
+    } else {
+      delete target.providerConfigDefaults[OS_IMAGE_BY_PROVIDER_KEY];
+    }
+  }
+
+  onAllowCustomerOsImageSelectionChange(form: 'create' | 'edit'): void {
+    const target = form === 'create' ? this.createForm : this.editForm;
+
+    if (target.allowCustomerOsImageSelection !== true) {
+      this.onAllowedOsImagesChange(form, []);
+    }
+  }
+
+  onAllowedOsImagesChange(form: 'create' | 'edit', selectedIds: unknown): void {
+    const normalized = normalizeAllowedOsImages(selectedIds);
+
+    if (form === 'create') {
+      this.createAllowedOsImages = normalized;
+      this.createForm.allowedOsImages = [...normalized];
+    } else {
+      this.editAllowedOsImages = normalized;
+      this.editForm.allowedOsImages = [...normalized];
+    }
+  }
+
+  /** Loads the image catalogs of the effective providers; without image providers the OS settings are cleared. */
+  private refreshOsImageCatalogs(
+    form: 'create' | 'edit',
+    serviceTypes: ServiceTypeResponse[],
+    providerDetails: ProviderDetail[],
+  ): void {
+    const providers = this.osImageProviders(form, serviceTypes, providerDetails);
+    const serviceTypeId = form === 'create' ? this.createForm.serviceTypeId : this.editingPlan?.serviceTypeId;
+
+    this.osImageCatalogs.load(providers, serviceTypeId);
+
+    // Provider details not loaded yet: keep the stored settings.
+    if (providers.length === 0 && providerDetails.length > 0) {
+      const target = form === 'create' ? this.createForm : this.editForm;
+
+      target.allowCustomerOsImageSelection = false;
+      this.onAllowedOsImagesChange(form, []);
+    }
+  }
+
+  /**
+   * OS image keys of the submitted defaults: none without image providers; one provider → `osImage` only; several
+   * providers → `osImageByProvider` restricted to them (stale provider keys pruned).
+   */
+  private applyOsImageDefaultsForSubmit(result: Record<string, unknown>, imageProviders: string[]): void {
+    const byProvider = normalizeOsImageByProvider(result[OS_IMAGE_BY_PROVIDER_KEY]);
+    const single = isValidOsImageId(result[OS_IMAGE_CONFIG_KEY])
+      ? (result[OS_IMAGE_CONFIG_KEY] as string).trim().toLowerCase()
+      : null;
+
+    delete result[OS_IMAGE_CONFIG_KEY];
+    delete result[OS_IMAGE_BY_PROVIDER_KEY];
+
+    if (imageProviders.length === 1 && single) {
+      result[OS_IMAGE_CONFIG_KEY] = single;
+    }
+
+    if (imageProviders.length > 1) {
+      const pruned = Object.fromEntries(
+        Object.entries(byProvider).filter(([providerId]) => imageProviders.includes(providerId)),
+      );
+
+      if (Object.keys(pruned).length > 0) {
+        result[OS_IMAGE_BY_PROVIDER_KEY] = pruned;
+      }
+    }
+  }
+
   addOrderingHighlight(form: 'create' | 'edit'): void {
     const row: ServicePlanOrderingHighlight = { icon: '', text: '' };
 
@@ -2809,6 +3046,8 @@ export class ServicePlansPageComponent implements OnInit {
       allowedServerTypes: [],
       allowCustomerProviderSelection: false,
       allowedProviders: [],
+      allowCustomerOsImageSelection: false,
+      allowedOsImages: [],
       taxCategory: 'standard',
       orderHandling: 'instant',
       isActive: true,
@@ -2839,6 +3078,8 @@ export class ServicePlansPageComponent implements OnInit {
       allowedServerTypes: [],
       allowCustomerProviderSelection: false,
       allowedProviders: [],
+      allowCustomerOsImageSelection: false,
+      allowedOsImages: [],
       taxCategory: 'standard',
       orderHandling: 'instant',
       migrateExistingSubscriptions: false,
@@ -2916,6 +3157,8 @@ export class ServicePlansPageComponent implements OnInit {
     this.currentServerTypeGroups = [];
     this.createAllowedServerTypes = [];
     this.createAllowedProviders = [];
+    this.createAllowedOsImages = [];
+    this.osImageCatalogs.reset();
     this.serverTypesLoading = false;
     this.providerLocationCatalog = new Map();
     this.providerLocationsLoading = false;
@@ -2938,6 +3181,8 @@ export class ServicePlansPageComponent implements OnInit {
       ? normalizeAllowedServerTypeIds(plan.allowedServerTypes)
       : [];
     this.editAllowedProviders = normalizeAllowedProviders(plan.allowedProviders);
+    this.editAllowedOsImages = plan.allowCustomerOsImageSelection ? normalizeAllowedOsImages(plan.allowedOsImages) : [];
+    this.osImageCatalogs.reset();
     this.serverTypesLoading = false;
     this.providerLocationCatalog = new Map();
     this.providerLocationsLoading = false;
@@ -2976,6 +3221,8 @@ export class ServicePlansPageComponent implements OnInit {
       allowedServerTypes: normalizeAllowedServerTypeIds(plan.allowedServerTypes),
       allowCustomerProviderSelection: plan.allowCustomerProviderSelection === true,
       allowedProviders: normalizeAllowedProviders(plan.allowedProviders),
+      allowCustomerOsImageSelection: plan.allowCustomerOsImageSelection === true,
+      allowedOsImages: [...this.editAllowedOsImages],
       taxCategory: plan.taxCategory ?? 'standard',
       orderHandling: plan.orderHandling ?? 'instant',
       migrateExistingSubscriptions: false,
@@ -3035,6 +3282,11 @@ export class ServicePlansPageComponent implements OnInit {
               this.createProvisioningOptionKeys,
               'create',
             );
+        const osImageProviders = isNone ? [] : this.osImageProviders('create', serviceTypes, providerDetails);
+        const allowOsImageSelection =
+          osImageProviders.length > 0 && this.createForm.allowCustomerOsImageSelection === true;
+
+        this.applyOsImageDefaultsForSubmit(providerConfigDefaults, osImageProviders);
         const orderingHighlights = this.sanitizeOrderingHighlights(this.createForm.orderingHighlights);
         const inventoryArticles = servicePlanInventoryArticlesForSubmit(this.createInventoryArticles);
 
@@ -3068,6 +3320,8 @@ export class ServicePlansPageComponent implements OnInit {
             : this.supportsCustomerProviderSelection(serviceTypes, this.createForm.serviceTypeId)
               ? [...this.createAllowedProviders]
               : undefined,
+          allowCustomerOsImageSelection: allowOsImageSelection,
+          allowedOsImages: allowOsImageSelection ? [...this.createAllowedOsImages] : undefined,
           taxCategory: this.createForm.taxCategory ?? 'standard',
           orderHandling: this.createForm.orderHandling ?? 'instant',
           inventoryArticles: inventoryArticles.length > 0 ? inventoryArticles : undefined,
@@ -3101,6 +3355,11 @@ export class ServicePlansPageComponent implements OnInit {
               this.editProvisioningOptionKeys,
               'edit',
             );
+        const osImageProviders = isNone ? [] : this.osImageProviders('edit', serviceTypes, providerDetails);
+        const allowOsImageSelection =
+          osImageProviders.length > 0 && this.editForm.allowCustomerOsImageSelection === true;
+
+        this.applyOsImageDefaultsForSubmit(providerConfigDefaults, osImageProviders);
         const orderingHighlights = this.sanitizeOrderingHighlights(this.editForm.orderingHighlights);
 
         this.plansFacade.updateServicePlan(this.editForm.id, {
@@ -3130,6 +3389,8 @@ export class ServicePlansPageComponent implements OnInit {
             : this.supportsCustomerProviderSelection(serviceTypes, serviceTypeId)
               ? [...this.editAllowedProviders]
               : [],
+          allowCustomerOsImageSelection: allowOsImageSelection,
+          allowedOsImages: allowOsImageSelection ? [...this.editAllowedOsImages] : [],
           taxCategory: this.editForm.taxCategory ?? 'standard',
           orderHandling: this.editForm.orderHandling ?? 'instant',
           // Always sent: an empty list clears the plan's articles.
@@ -3196,6 +3457,24 @@ export class ServicePlansPageComponent implements OnInit {
 
         if (Object.keys(map).length > 0) {
           result[key] = map;
+        }
+
+        continue;
+      }
+
+      if (key === OS_IMAGE_BY_PROVIDER_KEY) {
+        const map = normalizeOsImageByProvider(value);
+
+        if (Object.keys(map).length > 0) {
+          result[key] = map;
+        }
+
+        continue;
+      }
+
+      if (key === OS_IMAGE_CONFIG_KEY) {
+        if (isValidOsImageId(value)) {
+          result[key] = value.trim().toLowerCase();
         }
 
         continue;
@@ -3322,6 +3601,8 @@ export class ServicePlansPageComponent implements OnInit {
     this.createProvisioningOptionKeys = new Set();
     this.createAttachedMeters = [];
     this.createAllowedProviders = [];
+    this.createAllowedOsImages = [];
+    this.osImageCatalogs.reset();
     this.dnsZoneOffers.reset('create');
     this.resetPlanMeterAttachForm('create');
     this.planMeterAttachError = null;
@@ -3335,6 +3616,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.editStaleCustomConfigIds = [];
     this.editAttachedMeters = [];
     this.editAllowedProviders = [];
+    this.editAllowedOsImages = [];
     this.dnsZoneOffers.reset('edit');
     this.resetPlanMeterAttachForm('edit');
     this.planMeterAttachError = null;

@@ -17939,6 +17939,12 @@
       <trans-unit id="webhookEvent-promotion-updated-description" datatype="html">
         <source>Sent when the settings of a promotion are changed.</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-label" datatype="html">
+        <source>Service plan allowed operating systems changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
+        <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
+        </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         </trans-unit>
@@ -22915,8 +22921,56 @@
       <trans-unit id="featureServicePlans-dnsZonesSaveFailed" datatype="html">
         <source>The plan was saved, but its DNS zones could not be saved.</source>
         </trans-unit>
+      <trans-unit id="featureServicePlans-allowCustomerOsImageSelection" datatype="html">
+        <source>Allow operating system selection</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-allowCustomerOsImageSelectionHelp" datatype="html">
+        <source> Customers can pick the operating system of their server at checkout. It cannot be changed afterwards. </source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-allowedOsImages" datatype="html">
+        <source>Allowed operating systems</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-allowedOsImagesHelp" datatype="html">
+        <source>Leave empty to offer every operating system compatible with the selected provisioning option and add-ons. Images no provisioning option of this plan supports are disabled.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-defaultOsImage" datatype="html">
+        <source>Default operating system</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-defaultOsImageForProvider" datatype="html">
+        <source>Default operating system for <x id="provider" equiv-text="provider"/></source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageByProviderHelp" datatype="html">
+        <source> Choose a default operating system for each provider. It must be compatible with every provisioning option of this plan. </source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageDefaultAuto" datatype="html">
+        <source> Automatic (newest compatible Ubuntu) </source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageDefaultHelp" datatype="html">
+        <source>Preselected at checkout; used when customers cannot choose.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageDefaultInvalid" datatype="html">
+        <source>This default is not available with the current settings. Choose another operating system.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageIncompatibleHint" datatype="html">
+        <source>Not compatible with the plan&apos;s provisioning options</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageNotAllowedHint" datatype="html">
+        <source>Not in the allowed operating systems</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageNotOffered" datatype="html">
+        <source>Not offered by the plan&apos;s providers</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImageSection" datatype="html">
+        <source>Operating system</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-osImagesLoading" datatype="html">
+        <source>Loading operating systems...</source>
+        </trans-unit>
       <trans-unit id="featureAddons-script" datatype="html">
         <source>Script</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-colOsImages" datatype="html">
+        <source>Operating systems</source>
         </trans-unit>
       <trans-unit id="featureContainer-scriptsPage" datatype="html">
         <source>Scripts</source>
@@ -22929,6 +22983,33 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-script" datatype="html">
         <source>Instance configuration</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-addonNoOsImageHint" datatype="html">
+        <source> Not available: no operating system of this plan supports this add-on. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeCurrentOsImage" datatype="html">
+        <source>Operating system</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeOsImageHint" datatype="html">
+        <source> Only add-ons compatible with this operating system are offered. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-loadingOsImages" datatype="html">
+        <source>Loading operating systems...</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-optionNoOsImageHint" datatype="html">
+        <source>no compatible operating system with the selected add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-osImage" datatype="html">
+        <source>Operating system</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-osImageHelp" datatype="html">
+        <source> The operating system cannot be changed after the order. </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-osImageSummary" datatype="html">
+        <source> Operating system </source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-osImageUnavailable" datatype="html">
+        <source> No operating system is compatible with the selected provisioning option and add-ons. Choose another provisioning option or remove add-ons. </source>
         </trans-unit>
       <trans-unit id="featureScripts-empty" datatype="html">
         <source>No scripts yet</source>
@@ -23076,6 +23157,12 @@
         </trans-unit>
       <trans-unit id="featureScripts-integratedStackSaveFailed" datatype="html">
         <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-colOsImages" datatype="html">
+        <source>Operating systems</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStackOsImages" datatype="html">
+        <source>Compatible operating systems:</source>
         </trans-unit>
       <trans-unit id="featureNodeAgent-title" datatype="html">
         <source>Node agent</source>
@@ -23296,6 +23383,9 @@
       <trans-unit id="featureServiceDetail-scriptDeliveryExpired" datatype="html">
         <source>Expired</source>
         </trans-unit>
+      <trans-unit id="featureServiceDetail-osImage" datatype="html">
+        <source> Operating system </source>
+        </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_SCRIPT_REMOTE_DELIVERY" datatype="html">
         <source>Remote script delivery</source>
         </trans-unit>
@@ -23452,6 +23542,42 @@
       <trans-unit id="featureNodeAgent-noOutput" datatype="html">
         <source> No output. </source>
       </trans-unit>
+      <trans-unit id="featureOrderOsImage-incompatibleAddons" datatype="html">
+        <source>Not compatible with <x id="addons" equiv-text="names"/></source>
+        </trans-unit>
+      <trans-unit id="featureOrderOsImage-incompatibleOption" datatype="html">
+        <source>Not supported by <x id="option" equiv-text="context.option.label"/></source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-all" datatype="html">
+        <source>All operating systems</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-help" datatype="html">
+        <source>Image ids (ubuntu-26.04), globs (ubuntu-*) or version comparisons (ubuntu&gt;=24.04), separated by commas. Leave empty for every operating system.</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-invalid" datatype="html">
+        <source>&quot;<x id="entry" equiv-text="entry"/>&quot; is not valid. Use an image id (ubuntu-26.04), a glob (ubuntu-*) or a version comparison (ubuntu&gt;=24.04).</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-label" datatype="html">
+        <source>Compatible operating systems</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-loading" datatype="html">
+        <source>Loading operating systems...</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-matches" datatype="html">
+        <source>Matches: <x id="INTERPOLATION" equiv-text="{{ matched.join(&apos;, &apos;) }}"/></source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-noMatches" datatype="html">
+        <source>No known operating system matches.</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-placeholder" datatype="html">
+        <source>e.g. ubuntu&gt;=24.04, debian-*</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-tooLong" datatype="html">
+        <source>Entries can have at most <x id="max" equiv-text="MAX_OS_IMAGE_PATTERN_LENGTH"/> characters.</source>
+        </trans-unit>
+      <trans-unit id="featureOsImagePatterns-tooMany" datatype="html">
+        <source>Enter at most <x id="max" equiv-text="MAX_OS_IMAGE_PATTERNS"/> entries.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

@@ -129,7 +129,7 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `supplier_creditor.allocated`
 - `subscription.created`, `subscription.updated`, `subscription.cancel_scheduled`, `subscription.canceled`, `subscription.resumed`, `subscription.period_charged`
 - `subscription.config_change_requested`, `subscription.config_changed`, `subscription.config_change_failed`
-- `subscription.provisioned`, `subscription.provision_failed` (itemId plus Hostname/Service/providerReference oder errorMessage; nie Secrets)
+- `subscription.provisioned`, `subscription.provision_failed` (itemId plus Hostname/Service/providerReference oder errorMessage; nie Secrets). `subscription.provisioned` enthält zusätzlich `osImage`, die kanonische ID des Betriebssystem-Images, aus dem der Server erstellt wurde (`null` bei Providern ohne Betriebssystem-Images)
 - `subscription.ssh_access_granted` (nur Metadaten: IDs von Abonnement/Position, Hostname, grantedAt – nie der private Schlüssel)
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
 - `addon.collection_failed` (nur Webhook; keine E-Mail – die SSH-/Docker-Erfassung des Container Managers ist fehlgeschlagen)
@@ -139,6 +139,7 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `addon.meter_attached`, `addon.meter_updated`, `addon.meter_detached`
 - `service_type.meter_attached`, `service_type.meter_updated`, `service_type.meter_detached`
 - `service_type.allowed_providers_changed`, `service_plan.allowed_providers_changed` (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md))
+- `service_plan.allowed_os_images_changed` (nur Webhook; keine E-Mail): Die Betriebssystemwahl durch Kunden oder die erlaubten Betriebssystem-Images eines Tarifs haben sich geändert. Payload: `servicePlanId`, `servicePlanName`, `tenantId`, `serviceTypeId`, `previousAllowCustomerOsImageSelection`, `previousAllowedOsImages`, `nextAllowCustomerOsImageSelection`, `nextAllowedOsImages` (kanonische Image-IDs). Wird beim Anlegen gesendet, wenn das Flag aktiv oder die Liste nicht leer ist, und beim Ändern, wenn sich eines von beiden geändert hat (siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md))
 - `service_type.created`, `service_type.updated`, `service_type.deleted`, `service_plan.created`, `service_plan.updated`, `service_plan.deleted`, `addon.created`, `addon.updated`, `addon.deleted`: CRUD im Katalog (siehe unten)
 - `promotion.created`, `promotion.updated`, `promotion.deactivated` (die Lösch-Route deaktiviert), `promotion.redemption.created` (siehe [Aktionen](./promotions.md))
 - `backorder.created`, `backorder.fulfilled`, `backorder.canceled` (siehe [Nachbestellungen](./backorders.md))

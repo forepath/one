@@ -37,6 +37,7 @@ import { collectRequiredAddonIds, expandAddonSelection } from '../utils/addon-ch
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
+import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
@@ -66,6 +67,8 @@ interface ConfigChangeContext {
   provider?: string;
   providerDefaults?: Record<string, string>;
   currentServerType?: string;
+  /** Canonical OS image the server was created from (configSnapshot.osImage); undefined when unknown. */
+  currentOsImage?: string;
   /** Provisioning option of the subscription's server item (`service` / `scriptId` of its snapshot). */
   provisioning?: { service: string; scriptId?: string } | null;
 }
@@ -219,6 +222,7 @@ export class SubscriptionConfigChangeService {
       provider: itemWithServiceType ? (resolveItemProvider(itemWithServiceType) ?? undefined) : undefined,
       providerDefaults: normalizeStoredProviderDefaults(itemWithServiceType?.serviceType?.providerDefaults),
       currentServerType: this.resolveCurrentServerType(items),
+      currentOsImage: this.resolveCurrentOsImage(items),
       provisioning: this.resolveProvisioning(items),
     };
   }
@@ -252,6 +256,18 @@ export class SubscriptionConfigChangeService {
     return undefined;
   }
 
+  private resolveCurrentOsImage(items: SubscriptionItemEntity[]): string | undefined {
+    for (const item of items) {
+      const value = item.configSnapshot?.[OS_IMAGE_CONFIG_KEY];
+
+      if (isValidOsImageId(value)) {
+        return value.trim().toLowerCase();
+      }
+    }
+
+    return undefined;
+  }
+
   private async buildEligibility(context: ConfigChangeContext): Promise<ConfigChangeEligibilityDto> {
     const detail = context.provider ? this.providerRegistry.getProvider(context.provider) : undefined;
     const hasPendingChange =
@@ -263,6 +279,10 @@ export class SubscriptionConfigChangeService {
       planAddons
         .filter((addon) => addon.isActive)
         .filter((addon) => isAddonCompatibleWithProvider(addon, context.provider))
+        // Addon scripts run on the existing server: only addons compatible with its OS image are offered.
+        .filter(
+          (addon) => !context.currentOsImage || isOsImageCompatible(context.currentOsImage, addon.compatibleOsImages),
+        )
         .map((addon) => addon.id),
     );
     let reasonCode: ConfigChangeErrorCode | undefined;
@@ -286,6 +306,7 @@ export class SubscriptionConfigChangeService {
       hasPendingChange,
       provider: context.provider,
       currentServerType: context.currentServerType,
+      ...(context.currentOsImage ? { currentOsImage: context.currentOsImage } : {}),
       allowedServerTypes:
         context.plan.allowCustomerServerTypeSelection === true
           ? normalizeAllowedServerTypes(context.plan.allowedServerTypes)
@@ -529,6 +550,13 @@ export class SubscriptionConfigChangeService {
         throwConfigChangeBadRequest(
           CONFIG_CHANGE_ERROR_CODES.ADDON_INVALID,
           `Addon "${addon.key}" is not compatible with provider "${provider}"`,
+        );
+      }
+
+      if (context.currentOsImage && !isOsImageCompatible(context.currentOsImage, addon.compatibleOsImages)) {
+        throwConfigChangeBadRequest(
+          CONFIG_CHANGE_ERROR_CODES.ADDON_INVALID,
+          `Addon "${addon.key}" is not compatible with the server's operating system (${context.currentOsImage})`,
         );
       }
     }

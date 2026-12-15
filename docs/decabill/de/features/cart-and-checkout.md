@@ -76,6 +76,8 @@ Das Feld `autoBackorder` von `POST /subscriptions` und `POST /article-orders` bl
 
 Das Ergebnis listet jeden Bestandteil mit Status (`placed`, `awaiting_confirmation`, `backordered`, `failed`), Bestell- bzw. Abonnementnummer und ggf. dem Fehler auf.
 
+Tarifpositionen behalten ihre `requestedConfig`, einschließlich des gewählten Betriebssystems (`osImage`, siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)). Das Image wird beim Anlegen des Abonnements im Checkout mit denselben Regeln wie bei `POST /subscriptions` ermittelt und geprüft: Ist es für den Tarif und die Add-ons der Position nicht (mehr) wählbar, schlägt dieser Bestandteil fehl und bleibt mit dem Fehler im Warenkorb.
+
 ## Aktionscodes
 
 Die Kassenseite hat ein Codefeld:

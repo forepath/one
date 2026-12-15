@@ -7,7 +7,7 @@ Kunden können die **Konfiguration eines aktiven Tarifs** ändern, ohne den Tari
 - **Servertyp** direkt hoch- oder herabstufen (sofern der Provider diese Richtung unterstützt)
 - Add-ons im laufenden Abonnement **hinzufügen** oder **entfernen**
 
-Änderungen von Standort / Region sowie Tarif- oder Produktwechsel sind nicht Teil dieser Funktion.
+Änderungen von Standort / Region, ein Wechsel des Betriebssystem-Images sowie Tarif- oder Produktwechsel sind nicht Teil dieser Funktion (das bei der Bestellung gewählte Image bleibt; siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)).
 
 ## Voraussetzungen
 
@@ -41,6 +41,7 @@ Das Hinzufügen und Entfernen während der Laufzeit nutzt denselben Katalog wie 
 - Beim Entfernen eines Add-ons wird sein `configSnapshot` geleert (Secrets werden gelöscht)
 - Wird es später erneut hinzugefügt, entsteht eine neue Zeile mit frischer Konfiguration
 - Beim Entfernen von Skript-Add-ons läuft optional `deprovisionScriptTemplate` über SSH; eine leere Vorlage ändert nur den Status
+- Angeboten werden nur Add-ons, die zum Betriebssystem-Image des Servers passen: Die Antwort zur Berechtigung enthält `currentOsImage`, und `availableAddonIds` lässt Add-ons weg, deren `compatibleOsImages` nicht dazu passen. Das Hinzufügen eines solchen Add-ons wird mit `400` und dem Code `CONFIG_CHANGE_ADDON_INVALID` abgelehnt. Abonnements ohne gespeichertes Image werden nicht gefiltert.
 
 ### Unter-Add-ons
 

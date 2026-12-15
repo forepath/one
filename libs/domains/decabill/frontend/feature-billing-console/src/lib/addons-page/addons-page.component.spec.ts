@@ -4,6 +4,7 @@ import {
   AddonsService,
   MetersFacade,
   ServiceTypesFacade,
+  ServiceTypesService,
   type AddonResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
@@ -84,6 +85,27 @@ describe('AddonsPageComponent (data list)', () => {
             loadProviderDetails: jest.fn(),
           },
         },
+        {
+          provide: ServiceTypesService,
+          useValue: {
+            getProviderDetails: () =>
+              of([
+                { id: 'hetzner', displayName: 'Hetzner Cloud', supportsOsImageSelection: true },
+                { id: 'digital-ocean', displayName: 'DigitalOcean', supportsOsImageSelection: true },
+              ]),
+            getProviderOsImages: (providerId: string) =>
+              of(
+                (providerId === 'hetzner' ? ['ubuntu-24.04'] : ['ubuntu-24.04', 'debian-12']).map((id) => ({
+                  id,
+                  providerImage: id,
+                  distribution: id.split('-')[0],
+                  version: id.split('-')[1],
+                  label: id,
+                  architectures: [],
+                })),
+              ),
+          },
+        },
       ],
     });
     component = TestBed.runInInjectionContext(() => new AddonsPageComponent());
@@ -151,6 +173,27 @@ describe('AddonsPageComponent (data list)', () => {
     expect(facade['createAddon']).toHaveBeenCalledWith(
       expect.objectContaining({ basePrice: '9', baseCurrency: 'CHF', prices: [{ currency: 'EUR', amount: 10 }] }),
     );
+  });
+
+  it('sends the compatible operating systems and previews the images of the compatible providers', () => {
+    component.openCreateModal();
+    component.createForm = {
+      ...component.createForm,
+      key: 'backup',
+      name: 'Backup',
+      moduleKey: 'backup',
+      compatibleOsImagesText: 'ubuntu-*',
+    };
+
+    expect(component.osImageCatalogFor(component.createForm).map((image) => image.id)).toEqual([
+      'ubuntu-24.04',
+      'debian-12',
+    ]);
+    component.createForm.compatibleProviders = ['hetzner'];
+    expect(component.osImageCatalogFor(component.createForm).map((image) => image.id)).toEqual(['ubuntu-24.04']);
+
+    component.onSubmitCreate();
+    expect(facade['createAddon']).toHaveBeenCalledWith(expect.objectContaining({ compatibleOsImages: ['ubuntu-*'] }));
   });
 
   it('prefills the edit form with the entered base currency price and sends it back', () => {

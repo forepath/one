@@ -363,6 +363,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     hostname?: string | null;
     service?: string | null;
     providerReference?: string | null;
+    /** Canonical OS image id the server was created from (null for providers without OS image support). */
+    osImage?: string | null;
   }): void {
     this.publish(
       'subscription.provisioned',
@@ -372,6 +374,7 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         hostname: params.hostname ?? null,
         service: params.service ?? null,
         providerReference: params.providerReference ?? null,
+        osImage: params.osImage ?? null,
       },
       params.subscription.userId,
     );
@@ -1012,6 +1015,29 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       previousAllowedProviders: payload.previousAllowedProviders,
       nextAllowCustomerProviderSelection: payload.nextAllowCustomerProviderSelection,
       nextAllowedProviders: payload.nextAllowedProviders,
+    });
+  }
+
+  /** Customer OS image selection or the allowed OS images of a plan changed (catalog ids only). */
+  publishServicePlanAllowedOsImagesChanged(payload: {
+    servicePlanId: string;
+    servicePlanName: string;
+    tenantId: string;
+    serviceTypeId: string | null;
+    previousAllowCustomerOsImageSelection: boolean;
+    previousAllowedOsImages: string[];
+    nextAllowCustomerOsImageSelection: boolean;
+    nextAllowedOsImages: string[];
+  }): void {
+    this.publish('service_plan.allowed_os_images_changed', {
+      servicePlanId: payload.servicePlanId,
+      servicePlanName: payload.servicePlanName,
+      tenantId: payload.tenantId,
+      serviceTypeId: payload.serviceTypeId,
+      previousAllowCustomerOsImageSelection: payload.previousAllowCustomerOsImageSelection,
+      previousAllowedOsImages: payload.previousAllowedOsImages,
+      nextAllowCustomerOsImageSelection: payload.nextAllowCustomerOsImageSelection,
+      nextAllowedOsImages: payload.nextAllowedOsImages,
     });
   }
 

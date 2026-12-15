@@ -24,6 +24,16 @@ Ist `supportsAddons` für den Servicetyp-Provider eines Tarifs `false`, gilt:
 - Anlegen von Bestellungen und Preisvorschau lehnen `addonIds` ab
 - Der Tarifeditor für Admins und Schritt 1 von **Tarif bestellen** blenden die Add-on-Oberfläche aus
 
+## Freigabe nach Betriebssystem (`compatibleOsImages`)
+
+Add-on-Skripte laufen auf dem Server des Kunden. Deshalb deklariert jedes Katalog-Add-on in `compatibleOsImages`, auf welchen Betriebssystem-Images es funktioniert (exakte IDs wie `ubuntu-26.04`, Globs wie `ubuntu-*` oder Versionsvergleiche wie `ubuntu>=24.04`; leer = jedes Image). Die Liste wird mit `POST /addons` und `POST /addons/{id}` gesendet und in den Add-on-Antworten sowie in `GET /service-plans/{id}/addons` (`PlanAddonOption.compatibleOsImages`) geliefert.
+
+- Bei der Bestellung werden die wählbaren Images auf diejenigen eingeschränkt, die zu **jedem** Add-on der Bestellung passen (angefragte, Pflicht-Add-ons des Tarifs und mitgezogene Unter-Add-ons). Anders als bei der Freigabe durch den Provider wird eine inkompatible Kombination aus Add-on und Image **nicht** stillschweigend weggelassen: Die Bestellung wird mit 400 abgelehnt (`No operating system image is compatible with the selected add-ons: <names>` bzw. `The selected add-ons are not compatible with <image>: <names>`). Die Preisvorschau ist nicht betroffen.
+- Beim Speichern eines Tarifs müssen die Pflicht-Add-ons für jede Bereitstellungsoption mindestens ein Image übrig lassen (sonst 400); das Einschränken der Liste eines Add-ons wird mit 400 abgelehnt, wenn ein aktiver Tarif danach kein nutzbares Image mehr hätte.
+- Bei einer [Konfigurationsänderung](./subscription-config-change.md#add-ons) werden nur Add-ons angeboten, die zum Image des Servers passen; das Hinzufügen eines anderen schlägt mit `CONFIG_CHANGE_ADDON_INVALID` fehl.
+
+Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+
 ## Implementierungstypen
 
 | Typ      | Verhalten                                                                                                                                                                                           |
@@ -210,6 +220,7 @@ Zu den Ereignissen `addon.*`, einschließlich `addon.collection_failed` (nur Web
 - [Servicedetails](./service-details.md) Tabs und Erweiterungs-Registry
 - [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` und `configFields`
 - [Skripte](./scripts.md) Muster für Umgebungsvariablen und zufällige Standardwerte
+- [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md) Betriebssystem-Images und Kompatibilitätslisten
 - [Servicetypen und Tarife](./service-types-and-plans.md) Zuordnung von Add-ons zu Tarifen im Katalog
 - [Abonnements](./subscriptions.md) Lebenszyklus von Add-ons bei Abonnementbestellungen
 - [Nutzungszähler](./usage-meters.md) Zählerzuordnungen bei Add-ons und abgegrenzte Nutzungsabrechnung

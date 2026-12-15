@@ -2,6 +2,7 @@ import { Module, type OnModuleInit } from '@nestjs/common';
 
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
 import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
+import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
 import {
   IntegratedProvisioningService,
   integratedProvisioningServiceLabel,
@@ -21,6 +22,8 @@ export class AgenstraControllerContributorModule implements OnModuleInit {
 
   onModuleInit(): void {
     this.integratedStackRegistry.register({
+      // apt + Docker's Ubuntu install method: Ubuntu only.
+      compatibleOsImages: BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
       key: AGENSTRA_CONTROLLER_CONTRIBUTOR_KEY,
       displayName: integratedProvisioningServiceLabel(AGENSTRA_CONTROLLER_CONTRIBUTOR_KEY),
       serviceTabs: [],

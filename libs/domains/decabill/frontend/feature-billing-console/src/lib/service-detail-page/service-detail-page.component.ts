@@ -21,6 +21,7 @@ import {
   createDefaultMeterHistoryFilters,
   fillPeriodSeriesPoints,
   getBillingServerLocationLabel,
+  osImageLabelFromServerMetadata,
   integratedProvisioningServiceLabel,
   isBillingServerOff,
   isBillingServerOnline,
@@ -694,6 +695,10 @@ export class ServiceDetailPageComponent implements OnInit {
     catalog?: ProviderLocationCatalog,
   ): string | undefined {
     return getBillingServerLocationLabel(metadata, catalog);
+  }
+
+  serverOsImageLabel(metadata: Record<string, unknown> | undefined): string | undefined {
+    return osImageLabelFromServerMetadata(metadata);
   }
 
   productServiceLabel(detail: SubscriptionItemDetailResponse): string {

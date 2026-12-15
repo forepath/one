@@ -35,6 +35,8 @@ export class ServerTypeDto {
   priceUnavailable?: boolean;
   /** Optional description. */
   description?: string;
+  /** CPU architecture (`x86` or `arm`) when the provider reports it; used to offer matching OS images. */
+  architecture?: string;
   /**
    * Final net period price of a plan on this server type (provider price plus the plan's margins); set when the
    * request names a `planId`. Customers get this instead of the provider prices.

@@ -71,6 +71,10 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-promotion-updated-label:Promotion updated`,
       description: $localize`:@@webhookEvent-promotion-updated-description:Sent when the settings of a promotion are changed.`,
     },
+    'service_plan.allowed_os_images_changed': {
+      label: $localize`:@@webhookEvent-service_plan-allowed_os_images_changed-label:Service plan allowed operating systems changed`,
+      description: $localize`:@@webhookEvent-service_plan-allowed_os_images_changed-description:Sent when the operating system images allowed for a service plan, or the customer's operating system choice, are changed.`,
+    },
     'service_plan.allowed_providers_changed': {
       label: $localize`:@@webhookEvent-service_plan-allowed_providers_changed-label:Service plan allowed providers changed`,
       description: $localize`:@@webhookEvent-service_plan-allowed_providers_changed-description:Sent when the providers allowed for a service plan, or the customer's provider choice, are changed.`,

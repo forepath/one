@@ -735,6 +735,107 @@ describe('SubscriptionConfigChangeService', () => {
     );
   });
 
+  describe('OS image compatibility', () => {
+    const osAddons = [
+      {
+        id: 'addon-1',
+        key: 'backup',
+        name: 'Backup',
+        isActive: true,
+        compatibleProviders: ['hetzner'],
+        compatibleOsImages: ['ubuntu>=24.04'],
+        basePrice: '2',
+        priceIntervalType: BillingIntervalType.MONTH,
+        priceIntervalValue: 1,
+      },
+      {
+        id: 'addon-deb',
+        key: 'debian-tools',
+        name: 'Debian tools',
+        isActive: true,
+        compatibleProviders: ['hetzner'],
+        compatibleOsImages: ['debian-*'],
+        basePrice: '2',
+        priceIntervalType: BillingIntervalType.MONTH,
+        priceIntervalValue: 1,
+      },
+      {
+        id: 'addon-any',
+        key: 'any',
+        name: 'Any',
+        isActive: true,
+        compatibleProviders: ['hetzner'],
+        compatibleOsImages: [],
+        basePrice: '2',
+        priceIntervalType: BillingIntervalType.MONTH,
+        priceIntervalValue: 1,
+      },
+    ];
+
+    function serverWithImage(osImage?: string) {
+      subscriptionItemsRepository.findBySubscription.mockResolvedValue([
+        {
+          id: 'item-1',
+          provisioningStatus: 'active',
+          configSnapshot: { serverType: 'cx11', billingBasePrice: 5, ...(osImage ? { osImage } : {}) },
+          serviceType: { provider: 'hetzner', providerDefaults: {} },
+        },
+      ]);
+    }
+
+    beforeEach(() => {
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'plan-1',
+        basePrice: '0',
+        marginPercent: '0',
+        marginFixed: '0',
+        billingIntervalType: BillingIntervalType.MONTH,
+        billingIntervalValue: 1,
+        allowCustomerServerTypeSelection: true,
+        allowedServerTypes: ['cx11', 'cx21', 'cpx11'],
+        providerConfigDefaults: { allowedAddonIds: ['addon-1', 'addon-deb', 'addon-any'] },
+      });
+      addonsRepository.findByIds.mockImplementation(async (ids: string[]) =>
+        osAddons.filter((addon) => ids.includes(addon.id)),
+      );
+    });
+
+    it('getEligibility excludes addons incompatible with the server image and exposes it', async () => {
+      serverWithImage('Ubuntu-24.04');
+
+      const eligibility = await service.getEligibility('sub-1', 'user-1');
+
+      expect(eligibility.currentOsImage).toBe('ubuntu-24.04');
+      expect(eligibility.availableAddonIds).toEqual(['addon-1', 'addon-any']);
+    });
+
+    it('getEligibility offers every addon when the server image is unknown', async () => {
+      serverWithImage();
+
+      const eligibility = await service.getEligibility('sub-1', 'user-1');
+
+      expect(eligibility).not.toHaveProperty('currentOsImage');
+      expect(eligibility.availableAddonIds).toEqual(['addon-1', 'addon-deb', 'addon-any']);
+    });
+
+    it('rejects adding an addon incompatible with the server image', async () => {
+      serverWithImage('ubuntu-24.04');
+
+      const error = await service.preview('sub-1', 'user-1', { addAddonIds: ['addon-deb'] }).catch((caught) => caught);
+
+      expect(extractErrorCode(error)).toBe('CONFIG_CHANGE_ADDON_INVALID');
+      expect(JSON.stringify(error.getResponse())).toContain("not compatible with the server's operating system");
+    });
+
+    it('allows adding a compatible addon', async () => {
+      serverWithImage('ubuntu-24.04');
+
+      const preview = await service.preview('sub-1', 'user-1', { addAddonIds: ['addon-1'] });
+
+      expect(preview.amounts.newPeriodNet).toBeGreaterThan(preview.amounts.currentPeriodNet);
+    });
+  });
+
   describe('child addons', () => {
     const activeRow = (addonId: string) => ({
       id: `sub-${addonId}`,

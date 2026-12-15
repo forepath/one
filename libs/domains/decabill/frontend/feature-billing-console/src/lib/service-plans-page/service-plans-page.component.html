@@ -577,6 +577,106 @@
           <div class="form-text">Customers can pick a server type from the selected options.</div>
         </fpc-form-check>
       }
+      @if (supportsOsImageSelection('create', data.serviceTypes, data.providerDetails)) {
+        <fpc-form-check
+          class="mb-3"
+          checkId="createAllowCustomerOsImage"
+          name="allowCustomerOsImageSelection"
+          [(ngModel)]="createForm.allowCustomerOsImageSelection"
+          (ngModelChange)="onAllowCustomerOsImageSelectionChange('create')"
+          [disabled]="(creating$ | async) === true"
+          i18n-label="@@featureServicePlans-allowCustomerOsImageSelection"
+          label="Allow operating system selection"
+        >
+          <div class="form-text" i18n="@@featureServicePlans-allowCustomerOsImageSelectionHelp">
+            Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
+          </div>
+        </fpc-form-check>
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Operating system"
+          i18n-title="@@featureServicePlans-osImageSection"
+          data-testid="create-plan-os-images"
+        >
+          @if (osImageCatalogs.loading()) {
+            <span class="text-body-secondary small" i18n="@@featureServicePlans-osImagesLoading"
+              >Loading operating systems...</span
+            >
+          } @else {
+            @if (createForm.allowCustomerOsImageSelection === true) {
+              <fpc-form-field
+                forId="createAllowedOsImages"
+                i18n-label="@@featureServicePlans-allowedOsImages"
+                label="Allowed operating systems"
+              >
+                <fpc-multi-select
+                  controlId="createAllowedOsImages"
+                  name="createAllowedOsImages"
+                  [options]="allowedOsImageMultiOptions('create')"
+                  [ngModel]="createAllowedOsImages"
+                  (ngModelChange)="onAllowedOsImagesChange('create', $event)"
+                  [disabled]="(creating$ | async) === true"
+                  [searchPlaceholder]="multiSelectSearchLabel"
+                  [removeLabel]="multiSelectRemoveLabel"
+                  [emptyLabel]="multiSelectEmptyLabel"
+                />
+                <span fpcFormFieldHint i18n="@@featureServicePlans-allowedOsImagesHelp"
+                  >Leave empty to offer every operating system compatible with the selected provisioning option and
+                  add-ons. Images no provisioning option of this plan supports are disabled.</span
+                >
+              </fpc-form-field>
+            }
+            @if (needsPerProviderOsImageDefaults('create', data.serviceTypes, data.providerDetails)) {
+              <div class="form-text fpc-form-text--wrap mb-2 mt-0" i18n="@@featureServicePlans-osImageByProviderHelp">
+                Choose a default operating system for each provider. It must be compatible with every provisioning
+                option of this plan.
+              </div>
+            }
+            @for (providerId of osImageProviders('create', data.serviceTypes, data.providerDetails); track providerId) {
+              @let perProvider = needsPerProviderOsImageDefaults('create', data.serviceTypes, data.providerDetails);
+              @let selectedDefault =
+                perProvider ? getDefaultOsImageForProvider('create', providerId) : getDefaultOsImage('create');
+              <fpc-form-field
+                [forId]="'createDefaultOsImage_' + providerId"
+                [label]="
+                  perProvider ? defaultOsImageForProviderLabel(providerId, data.providerDetails) : defaultOsImageLabel
+                "
+              >
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'createDefaultOsImage_' + providerId"
+                  [name]="'createDefaultOsImage_' + providerId"
+                  [ngModel]="selectedDefault ?? ''"
+                  (ngModelChange)="
+                    perProvider
+                      ? onDefaultOsImageForProviderChange('create', providerId, $event)
+                      : onDefaultOsImageChange('create', $event)
+                  "
+                  [disabled]="(creating$ | async) === true"
+                >
+                  <option value="" i18n="@@featureServicePlans-osImageDefaultAuto">
+                    Automatic (newest compatible Ubuntu)
+                  </option>
+                  @for (image of defaultOsImageOptions('create', providerId); track image.id) {
+                    <option [value]="image.id" [disabled]="image.disabled && image.id !== selectedDefault">
+                      {{ image.label }}{{ image.hint ? ' (' + image.hint + ')' : '' }}
+                    </option>
+                  }
+                </fpc-form-control>
+                @if (isDefaultOsImageInvalid('create', providerId, selectedDefault)) {
+                  <span fpcFormFieldHint class="text-danger" i18n="@@featureServicePlans-osImageDefaultInvalid"
+                    >This default is not available with the current settings. Choose another operating system.</span
+                  >
+                } @else {
+                  <span fpcFormFieldHint i18n="@@featureServicePlans-osImageDefaultHelp"
+                    >Preselected at checkout; used when customers cannot choose.</span
+                  >
+                }
+              </fpc-form-field>
+            }
+          }
+        </fpc-item-card>
+      }
       @if (getProviderSchema(data.serviceTypes, data.providerDetails, createForm.serviceTypeId, 'create'); as schema) {
         <fpc-item-card
           class="d-block mb-3"
@@ -1655,6 +1755,106 @@
         >
           <div class="form-text">Customers can pick a server type from the selected options.</div>
         </fpc-form-check>
+      }
+      @if (editingPlan && supportsOsImageSelection('edit', data.serviceTypes, data.providerDetails)) {
+        <fpc-form-check
+          class="mb-3"
+          checkId="editAllowCustomerOsImage"
+          name="allowCustomerOsImageSelection"
+          [(ngModel)]="editForm.allowCustomerOsImageSelection"
+          (ngModelChange)="onAllowCustomerOsImageSelectionChange('edit')"
+          [disabled]="(updating$ | async) === true"
+          i18n-label="@@featureServicePlans-allowCustomerOsImageSelection"
+          label="Allow operating system selection"
+        >
+          <div class="form-text" i18n="@@featureServicePlans-allowCustomerOsImageSelectionHelp">
+            Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
+          </div>
+        </fpc-form-check>
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Operating system"
+          i18n-title="@@featureServicePlans-osImageSection"
+          data-testid="edit-plan-os-images"
+        >
+          @if (osImageCatalogs.loading()) {
+            <span class="text-body-secondary small" i18n="@@featureServicePlans-osImagesLoading"
+              >Loading operating systems...</span
+            >
+          } @else {
+            @if (editForm.allowCustomerOsImageSelection === true) {
+              <fpc-form-field
+                forId="editAllowedOsImages"
+                i18n-label="@@featureServicePlans-allowedOsImages"
+                label="Allowed operating systems"
+              >
+                <fpc-multi-select
+                  controlId="editAllowedOsImages"
+                  name="editAllowedOsImages"
+                  [options]="allowedOsImageMultiOptions('edit')"
+                  [ngModel]="editAllowedOsImages"
+                  (ngModelChange)="onAllowedOsImagesChange('edit', $event)"
+                  [disabled]="(updating$ | async) === true"
+                  [searchPlaceholder]="multiSelectSearchLabel"
+                  [removeLabel]="multiSelectRemoveLabel"
+                  [emptyLabel]="multiSelectEmptyLabel"
+                />
+                <span fpcFormFieldHint i18n="@@featureServicePlans-allowedOsImagesHelp"
+                  >Leave empty to offer every operating system compatible with the selected provisioning option and
+                  add-ons. Images no provisioning option of this plan supports are disabled.</span
+                >
+              </fpc-form-field>
+            }
+            @if (needsPerProviderOsImageDefaults('edit', data.serviceTypes, data.providerDetails)) {
+              <div class="form-text fpc-form-text--wrap mb-2 mt-0" i18n="@@featureServicePlans-osImageByProviderHelp">
+                Choose a default operating system for each provider. It must be compatible with every provisioning
+                option of this plan.
+              </div>
+            }
+            @for (providerId of osImageProviders('edit', data.serviceTypes, data.providerDetails); track providerId) {
+              @let perProvider = needsPerProviderOsImageDefaults('edit', data.serviceTypes, data.providerDetails);
+              @let selectedDefault =
+                perProvider ? getDefaultOsImageForProvider('edit', providerId) : getDefaultOsImage('edit');
+              <fpc-form-field
+                [forId]="'editDefaultOsImage_' + providerId"
+                [label]="
+                  perProvider ? defaultOsImageForProviderLabel(providerId, data.providerDetails) : defaultOsImageLabel
+                "
+              >
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'editDefaultOsImage_' + providerId"
+                  [name]="'editDefaultOsImage_' + providerId"
+                  [ngModel]="selectedDefault ?? ''"
+                  (ngModelChange)="
+                    perProvider
+                      ? onDefaultOsImageForProviderChange('edit', providerId, $event)
+                      : onDefaultOsImageChange('edit', $event)
+                  "
+                  [disabled]="(updating$ | async) === true"
+                >
+                  <option value="" i18n="@@featureServicePlans-osImageDefaultAuto">
+                    Automatic (newest compatible Ubuntu)
+                  </option>
+                  @for (image of defaultOsImageOptions('edit', providerId); track image.id) {
+                    <option [value]="image.id" [disabled]="image.disabled && image.id !== selectedDefault">
+                      {{ image.label }}{{ image.hint ? ' (' + image.hint + ')' : '' }}
+                    </option>
+                  }
+                </fpc-form-control>
+                @if (isDefaultOsImageInvalid('edit', providerId, selectedDefault)) {
+                  <span fpcFormFieldHint class="text-danger" i18n="@@featureServicePlans-osImageDefaultInvalid"
+                    >This default is not available with the current settings. Choose another operating system.</span
+                  >
+                } @else {
+                  <span fpcFormFieldHint i18n="@@featureServicePlans-osImageDefaultHelp"
+                    >Preselected at checkout; used when customers cannot choose.</span
+                  >
+                }
+              </fpc-form-field>
+            }
+          }
+        </fpc-item-card>
       }
       @if (
         editingPlan && getProviderSchema(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit');

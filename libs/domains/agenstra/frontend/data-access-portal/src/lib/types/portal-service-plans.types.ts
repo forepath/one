@@ -30,6 +30,8 @@ export interface PublicServicePlanOffering {
   orderingHighlights: ServicePlanOrderingHighlight[];
   allowCustomerLocationSelection?: boolean;
   allowCustomerServerTypeSelection: boolean;
+  /** When true, customers choose the operating system image at checkout. */
+  allowCustomerOsImageSelection?: boolean;
 }
 
 export interface PublicServicePlanOfferingsListParams {

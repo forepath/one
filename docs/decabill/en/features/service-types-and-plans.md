@@ -91,6 +91,10 @@ The ECB rates job runs as soon as an active service type uses a provider whose c
 
 `GET /service-types/providers/{providerId}/locations` returns geography options with technical `id` (slug) and human-readable `name`. The billing console uses this for `location`/`region` enum dropdowns. Labels come from the provider API with static fallbacks; schema enums and stored config values remain technical slugs.
 
+### OS Images
+
+`GET /service-types/providers/{providerId}/os-images` returns the operating system images of providers that support OS image selection (`supportsOsImageSelection`; Hetzner and DigitalOcean): canonical `id` (for example `ubuntu-26.04`), provider image reference, `label`, `architectures` and optional `regions`. Other providers return an empty list. Server types carry `architecture` (`x86`, `arm`) so only matching images are offered. See [Customer operating system selection](./customer-os-image-selection.md).
+
 ## Service Plans
 
 Service plans define customer-facing pricing and billing rules. They usually belong to a service type (provider-backed or manual). They may also use **`serviceTypeId: null`** for billing-only plans that deploy nothing.
@@ -137,6 +141,7 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 - **Payment and delivery terms** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optional per-plan overrides of the `BILLING_DEFAULT_*` terms, applied to the plan's subscription invoices and frozen on issue. `ServicePlanResponse.effectiveDocumentTerms` and the public offering expose the resolved terms. See [Payment and delivery terms](./document-terms.md).
 - `allowCustomerLocationSelection` when geography override is supported (not for null `serviceTypeId`)
 - `allowCustomerServerTypeSelection` and `allowedServerTypes` when server-type override is supported (provider schema `basePriceFromField: 'serverType'`; not for null `serviceTypeId`)
+- `allowCustomerOsImageSelection` and `allowedOsImages` (canonical image ids; empty = every image) when a plan provider has an OS image catalog; `providerConfigDefaults.osImage` (and `osImageByProvider` for plans with several providers) is the default image, `ubuntu-26.04` when unset (not for null `serviceTypeId`; see [Customer operating system selection](./customer-os-image-selection.md))
 - `allowCustomerProviderSelection` and `allowedProviders` when the service type has multiple interchangeable providers; plan allowlist must be a subset of the type’s `allowedProviders` (see [Customer provider selection](./customer-provider-selection.md))
 - Provider `configSchema.properties` may set `scope: "server"` or `scope: "product"` with optional `productServices` (`agenstra-controller`, `agenstra-manager`, `decabill-billing`) to control the plan editor. Server fields stay under **Provider default config**; product fields appear under **Product defaults** when required by selected customer options.
 
@@ -144,7 +149,7 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 
 `isActive: false` takes a plan out of the customer catalog: `GET /service-plans` lists only active plans for customers (admins, managers and the static API key see all) and `GET /service-plans/{id}` answers `404` to customers for a deactivated plan. Self-service orders (`POST /subscriptions`) and customer backorder retries reject a deactivated plan (`400`). Offers may still use deactivated plans on purpose (the offer editor lists every plan, e.g. retired or private plans for one customer), so accepting such an offer creates the subscription. Existing subscriptions are not affected.
 
-Customers receive only the preselection keys of `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`); provisioning options, script ids, addon lists and other provider settings are admin-only.
+Customers receive only the preselection keys of `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`, `osImage`, `osImageByProvider`); provisioning options, script ids, addon lists and other provider settings are admin-only.
 
 ### Prices in other currencies
 
@@ -171,6 +176,12 @@ For Hetzner and DigitalOcean, `region` and `location` are treated as aliases dur
 When `allowCustomerServerTypeSelection` is true **and** the effective provider schema has `basePriceFromField: 'serverType'`, admins configure `allowedServerTypes` and customers may pass `serverType` in `POST /subscriptions` `requestedConfig`. The value must be in `allowedServerTypes`; otherwise the request is rejected. When the flag is false, `serverType` is stripped from `requestedConfig` before merge.
 
 When customer server type selection is enabled, the resolved server type’s `priceMonthly` is snapshotted as `billingBasePrice` on subscription items for recurring billing and withdrawal refunds. Pricing preview follows the same rule: live catalog prices override `basePrice` only when selection is enabled. When selection is disabled, commercial pricing uses the plan’s stored `basePrice` even if `providerConfigDefaults` still contains a provisioning `serverType`.
+
+### Customer Operating System Selection
+
+Every provisioned server is created from an operating system image resolved at order time. `providerConfigDefaults.osImage` (or `osImageByProvider[provider]` when the plan offers several providers) is the plan default; without one, `ubuntu-26.04` is used. When `allowCustomerOsImageSelection` is true, customers may pass `osImage` (canonical id) in `POST /subscriptions` `requestedConfig`; when the flag is false, `osImage` is stripped before merge and the server preselects the image.
+
+The selectable images are the provider catalog (matching server type architecture and region) ∩ `allowedOsImages` (empty = all) ∩ the `compatibleOsImages` of the provisioning option and of every selected addon. Plans are validated on save: every provisioning option must leave at least one image, and the default image must fit at least one option (400 otherwise; options it does not fit preselect their newest compatible image). Webhook: `service_plan.allowed_os_images_changed`. See [Customer operating system selection](./customer-os-image-selection.md).
 
 ### Scripts Admin Route
 
@@ -250,6 +261,7 @@ flowchart LR
 - **[Server Provisioning](./server-provisioning.md)** Provider provisioning behavior
 - **[Dynamic Provider Plugins](./dynamic-provider-plugins.md)** Extra providers and UI metadata
 - **[Scripts](./scripts.md)** Custom service templates
+- **[Customer operating system selection](./customer-os-image-selection.md)** OS images, compatibility lists and plan rules
 - **[DNS Manager](./dns-manager.md)** DNS zones and plan offers
 - **[Multi-tenancy](./multi-tenancy.md)** Tenant-scoped catalog
 

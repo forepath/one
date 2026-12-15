@@ -14,6 +14,7 @@ sequenceDiagram
 
     loop Each backorder
         BackorderRetryService->>BackorderService: retry(backorderId)
+        note over BackorderService: Re-resolve OS image with the plan's current rules (strip osImage unless allowCustomerOsImageSelection, catalog ∩ allowedOsImages ∩ provisioning option compatibility, no addons)
         BackorderService->>AvailabilityService: checkAvailability
         AvailabilityService-->>BackorderService: availability result
         alt Available
@@ -21,7 +22,7 @@ sequenceDiagram
             BackorderService->>HostnameReservationService: reserveHostname(itemId)
             HostnameReservationService->>Database: INSERT reserved_hostnames, UPDATE item.hostname
             HostnameReservationService-->>BackorderService: hostname
-            BackorderService->>ProvisioningService: provision(provider, config with name=hostname)
+            BackorderService->>ProvisioningService: provision(provider, config with name=hostname, osImage, osImageProviderRef)
             ProvisioningService-->>BackorderService: serverId
             BackorderService->>Database: UPDATE subscription_item.provider_reference, status
             BackorderService->>ProvisioningService: getServerInfo(provider, serverId)

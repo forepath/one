@@ -1,11 +1,13 @@
 import { RequireScopes, UserRole, UsersRoles } from '@forepath/identity/backend';
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
+  Optional,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -19,7 +21,10 @@ import { UpdateScriptDto } from '../dto/update-script.dto';
 import { ScriptEntity } from '../entities/script.entity';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
+import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { ScriptService } from '../services/script.service';
+import { normalizeOsImagePatterns, sameOsImagePatterns, validateOsImagePatterns } from '../utils/os-image.utils';
+import { collectCustomScriptIdsFromPlanDefaults } from '../utils/scripts/plan-provisioning-options.utils';
 
 @Controller('scripts')
 @RequireScopes('catalog:admin')
@@ -28,6 +33,7 @@ export class ScriptsController {
     private readonly scriptsRepository: ScriptsRepository,
     private readonly scriptService: ScriptService,
     private readonly addonChildren: AddonChildrenService,
+    @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
   ) {}
 
   @Get()
@@ -100,6 +106,7 @@ export class ScriptsController {
       envDefaultValues,
       childAddonIds: childLists.childAddonIds,
       mandatoryChildAddonIds: childLists.mandatoryChildAddonIds,
+      compatibleOsImages: this.normalizeCompatibleOsImagesInput(dto.compatibleOsImages),
       isActive: dto.isActive ?? true,
     });
 
@@ -183,6 +190,20 @@ export class ScriptsController {
       updatePayload.serviceTabs = this.scriptService.sanitizeServiceTabs(dto.serviceTabs);
     }
 
+    if (dto.compatibleOsImages !== undefined) {
+      const compatibleOsImages = this.normalizeCompatibleOsImagesInput(dto.compatibleOsImages);
+
+      if (!sameOsImagePatterns(compatibleOsImages, existing.compatibleOsImages ?? [])) {
+        // Narrowing a script's compatibility must not leave an active plan offering it without a usable OS image.
+        await this.planOsImageValidation?.assertActivePlansStillValid(
+          (plan) => collectCustomScriptIdsFromPlanDefaults(plan.providerConfigDefaults).includes(existing.id),
+          { scripts: new Map([[existing.id, compatibleOsImages]]) },
+        );
+      }
+
+      updatePayload.compatibleOsImages = compatibleOsImages;
+    }
+
     const mergedForValidation: ScriptEntity = {
       ...existing,
       ...updatePayload,
@@ -242,11 +263,22 @@ export class ScriptsController {
       serviceTabs: row.serviceTabs ?? [],
       childAddonIds: row.childAddonIds ?? [],
       mandatoryChildAddonIds: row.mandatoryChildAddonIds ?? [],
+      compatibleOsImages: row.compatibleOsImages ?? [],
       declaredChildAddons: await this.addonChildren.declaredChildLinksForScript(row),
       ...(includeDefaults && row.envDefaultValues ? { defaultValues: { ...row.envDefaultValues } } : {}),
       isActive: row.isActive,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     };
+  }
+
+  private normalizeCompatibleOsImagesInput(values: string[] | undefined): string[] {
+    const error = validateOsImagePatterns(values);
+
+    if (error) {
+      throw new BadRequestException(error);
+    }
+
+    return normalizeOsImagePatterns(values);
   }
 }

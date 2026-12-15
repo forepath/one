@@ -3,11 +3,13 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
 import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.types';
+import { DEFAULT_OS_IMAGE_ID, resolveProvisioningImageRef } from '../../utils/os-image.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
 import { resolvePlainTextUserData } from '../../utils/scripts/user-data.utils';
 import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
 import { HETZNER_METRIC_TYPES, mapHetznerMetrics, type HetznerTimeSeries } from './hetzner-metrics';
+import { hetznerImageRefForCanonicalId } from './hetzner-os-images.utils';
 
 const HETZNER_STATUS_POLL_INTERVAL_MS = 3000;
 /** Hetzner Cloud rejects `user_data` longer than 32 KiB ("Length must be between 0 and 32768"). */
@@ -201,6 +203,10 @@ export class HetznerProvisioningService {
       userData: string;
       /** Registered as a temporary Hetzner SSH key for creation; omitted keys fall back to user data only. */
       sshPublicKey?: string;
+      /** Canonical OS image id (e.g. ubuntu-26.04). */
+      osImage?: string;
+      /** Hetzner image name from the catalog; preferred over mapping `osImage`. */
+      osImageProviderRef?: string;
     },
     apiToken?: string,
   ) {
@@ -229,7 +235,7 @@ export class HetznerProvisioningService {
         {
           name: config.name,
           server_type: config.serverType,
-          image: 'ubuntu-26.04',
+          image: resolveProvisioningImageRef(config, hetznerImageRefForCanonicalId, DEFAULT_OS_IMAGE_ID),
           location: config.location,
           user_data: userData,
           ...(sshKeyId ? { ssh_keys: [sshKeyId] } : {}),
@@ -538,6 +544,7 @@ interface HetznerServerResponse {
     name: string;
     location?: HetznerLocationRef;
   };
+  image?: { name?: string | null; description?: string | null } | null;
 }
 
 function hetznerServerGeographyMetadata(server: HetznerServerResponse): Record<string, string> {
@@ -557,6 +564,19 @@ function hetznerServerGeographyMetadata(server: HetznerServerResponse): Record<s
 
   if (datacenter) {
     metadata.datacenter = datacenter;
+  }
+
+  // Image the server was created from (canonical id for system images; snapshots have no name).
+  const imageName = server.image?.name?.trim();
+
+  if (imageName) {
+    metadata.osImage = imageName;
+  }
+
+  const imageLabel = server.image?.description?.trim();
+
+  if (imageLabel) {
+    metadata.osImageName = imageLabel;
   }
 
   return metadata;

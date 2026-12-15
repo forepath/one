@@ -108,6 +108,10 @@ When `allowCustomerLocationSelection` is true on the plan and the provider schem
 
 When `allowCustomerServerTypeSelection` is true on the plan, customers may pass `serverType` in `requestedConfig` if the value is listed in `allowedServerTypes`. Otherwise `serverType` is stripped before merge. The chosen type’s infrastructure price is stored in `configSnapshot.billingBasePrice` for billing.
 
+### Customer Operating System
+
+Provisioned servers get an operating system image resolved at order time. When `allowCustomerOsImageSelection` is true on the plan, customers may pass `osImage` (canonical id such as `ubuntu-24.04`) in `requestedConfig`; otherwise it is stripped and the plan default (or `ubuntu-26.04`) is preselected. The image must be offered by the provider for the chosen server type and region, be allowed by the plan and be compatible with the provisioning option and every selected addon; otherwise the order is rejected with 400 (for example `No operating system image is compatible with the selected add-ons: <names>`). The image is stored in the item's `configSnapshot` and cannot be changed later. See [Customer operating system selection](./customer-os-image-selection.md).
+
 ### Custom Service Plans
 
 When the plan sets `providerConfigDefaults.service` to `custom`, customers supply environment variables in `requestedConfig.env` as a string map. The billing console loads order fields from `GET /service-plans/{planId}/scripts/{configId}/order-fields` (only for configs offered on the selected plan) and renders only variables with `showInOrderForm`.

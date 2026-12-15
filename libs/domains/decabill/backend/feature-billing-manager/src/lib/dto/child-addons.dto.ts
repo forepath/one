@@ -38,4 +38,6 @@ export class IntegratedStackChildAddonsResponseDto {
   childAddonIds!: string[];
   mandatoryChildAddonIds!: string[];
   declaredChildAddons!: ChildAddonLinkDto[];
+  /** OS images the stack declares compatibility with (code-declared, read-only). Empty = every image. */
+  compatibleOsImages!: string[];
 }

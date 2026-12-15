@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-14T22:37:27.452Z",
+  "generatedAt": "2026-12-15T18:38:48.669Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -8449,6 +8449,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-os-image-selection.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/docs/customer-os-image-selection.md",
+        "languageOrKind": "md",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-provider-selection.md",
       "type": "readme",
       "attrs": {
@@ -10469,6 +10478,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/order-provisioning-option.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/os-image.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/os-image.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -13894,6 +13912,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/oss-threshold.service.ts",
       "type": "service",
       "attrs": {
@@ -13916,6 +13943,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -20939,6 +20975,14 @@
       }
     },
     {
+      "id": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/de/features/customer-os-image-selection.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/decabill/de/features/customer-profiles.md",
       "type": "doc",
       "attrs": {
@@ -21671,6 +21715,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/en/features/cost-accounting.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/en/features/customer-os-image-selection.md",
         "languageOrKind": "md"
       }
     },
@@ -27372,6 +27424,17 @@
         "pathOrChannel": "/service-types/providers/{providerId}/locations",
         "operationId": "getProviderLocations",
         "summary": "Get geography options for a provider",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/service-types/providers/{providerId}/os-images",
+        "operationId": "getProviderOsImages",
+        "summary": "Get OS images for a provider",
         "specKind": "openapi"
       }
     },
@@ -36384,6 +36447,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "promotion.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:service_plan.allowed_os_images_changed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "service_plan.allowed_os_images_changed",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -50900,6 +50972,16 @@
       }
     },
     {
+      "id": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "type": "concept",
+      "attrs": {
+        "title": "Freigabe nach Betriebssystem (`compatibleOsImages`)",
+        "docPath": "docs/decabill/de/features/addons.md",
+        "sectionAnchor": "freigabe-nach-betriebssystem-compatibleosimages",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-implementierungstypen",
       "type": "concept",
       "attrs": {
@@ -51510,6 +51592,16 @@
       }
     },
     {
+      "id": "concept:decabill-betriebssystem-bei-der-wiederholung",
+      "type": "concept",
+      "attrs": {
+        "title": "Betriebssystem bei der Wiederholung",
+        "docPath": "docs/decabill/de/features/backorders.md",
+        "sectionAnchor": "betriebssystem-bei-der-wiederholung",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-oberfl-che",
       "type": "concept",
       "attrs": {
@@ -51910,6 +52002,76 @@
       }
     },
     {
+      "id": "concept:decabill-betriebssystemwahl-durch-kunden",
+      "type": "concept",
+      "attrs": {
+        "title": "Betriebssystemwahl durch Kunden",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "betriebssystemwahl-durch-kunden",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-image-ids",
+      "type": "concept",
+      "attrs": {
+        "title": "Image-IDs",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "image-ids",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kataloge-der-provider",
+      "type": "concept",
+      "attrs": {
+        "title": "Kataloge der Provider",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "kataloge-der-provider",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kompatibilit-tslisten",
+      "type": "concept",
+      "attrs": {
+        "title": "Kompatibilitätslisten",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "kompatibilit-tslisten",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-felder-des-tarifs",
+      "type": "concept",
+      "attrs": {
+        "title": "Felder des Tarifs",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "felder-des-tarifs",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-bestell-api-post-subscriptions",
+      "type": "concept",
+      "attrs": {
+        "title": "Bestell-API (`POST /subscriptions`)",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "bestell-api-post-subscriptions",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-nach-der-bestellung",
+      "type": "concept",
+      "attrs": {
+        "title": "Nach der Bestellung",
+        "docPath": "docs/decabill/de/features/customer-os-image-selection.md",
+        "sectionAnchor": "nach-der-bestellung",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-kundenprofile",
       "type": "concept",
       "attrs": {
@@ -52046,26 +52208,6 @@
         "title": "Felder des Servicetyps",
         "docPath": "docs/decabill/de/features/customer-provider-selection.md",
         "sectionAnchor": "felder-des-servicetyps",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-felder-des-tarifs",
-      "type": "concept",
-      "attrs": {
-        "title": "Felder des Tarifs",
-        "docPath": "docs/decabill/de/features/customer-provider-selection.md",
-        "sectionAnchor": "felder-des-tarifs",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-bestell-api-post-subscriptions",
-      "type": "concept",
-      "attrs": {
-        "title": "Bestell-API (`POST /subscriptions`)",
-        "docPath": "docs/decabill/de/features/customer-provider-selection.md",
-        "sectionAnchor": "bestell-api-post-subscriptions",
         "domain": "decabill"
       }
     },
@@ -54106,6 +54248,16 @@
         "title": "Produktstandards im Tarif",
         "docPath": "docs/decabill/de/features/scripts.md",
         "sectionAnchor": "produktstandards-im-tarif",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kompatible-betriebssysteme",
+      "type": "concept",
+      "attrs": {
+        "title": "Kompatible Betriebssysteme",
+        "docPath": "docs/decabill/de/features/scripts.md",
+        "sectionAnchor": "kompatible-betriebssysteme",
         "domain": "decabill"
       }
     },
@@ -57590,6 +57742,16 @@
       }
     },
     {
+      "id": "concept:decabill-operating-system-gate-compatibleosimages",
+      "type": "concept",
+      "attrs": {
+        "title": "Operating system gate (`compatibleOsImages`)",
+        "docPath": "docs/decabill/en/features/addons.md",
+        "sectionAnchor": "operating-system-gate-compatibleosimages",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-implementation-types",
       "type": "concept",
       "attrs": {
@@ -58130,6 +58292,16 @@
       }
     },
     {
+      "id": "concept:decabill-operating-system-on-retry",
+      "type": "concept",
+      "attrs": {
+        "title": "Operating System on Retry",
+        "docPath": "docs/decabill/en/features/backorders.md",
+        "sectionAnchor": "operating-system-on-retry",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-billing-administration",
       "type": "concept",
       "attrs": {
@@ -58440,6 +58612,66 @@
       }
     },
     {
+      "id": "concept:decabill-customer-operating-system-selection",
+      "type": "concept",
+      "attrs": {
+        "title": "Customer operating system selection",
+        "docPath": "docs/decabill/en/features/customer-os-image-selection.md",
+        "sectionAnchor": "customer-operating-system-selection",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-provider-catalogs",
+      "type": "concept",
+      "attrs": {
+        "title": "Provider catalogs",
+        "docPath": "docs/decabill/en/features/customer-os-image-selection.md",
+        "sectionAnchor": "provider-catalogs",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-compatibility-lists",
+      "type": "concept",
+      "attrs": {
+        "title": "Compatibility lists",
+        "docPath": "docs/decabill/en/features/customer-os-image-selection.md",
+        "sectionAnchor": "compatibility-lists",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-service-plan-fields",
+      "type": "concept",
+      "attrs": {
+        "title": "Service plan fields",
+        "docPath": "docs/decabill/en/features/customer-os-image-selection.md",
+        "sectionAnchor": "service-plan-fields",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-order-api-post-subscriptions",
+      "type": "concept",
+      "attrs": {
+        "title": "Order API (`POST /subscriptions`)",
+        "docPath": "docs/decabill/en/features/customer-os-image-selection.md",
+        "sectionAnchor": "order-api-post-subscriptions",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-after-the-order",
+      "type": "concept",
+      "attrs": {
+        "title": "After the order",
+        "docPath": "docs/decabill/en/features/customer-os-image-selection.md",
+        "sectionAnchor": "after-the-order",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-customer-profiles",
       "type": "concept",
       "attrs": {
@@ -58566,26 +58798,6 @@
         "title": "Service type fields",
         "docPath": "docs/decabill/en/features/customer-provider-selection.md",
         "sectionAnchor": "service-type-fields",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-service-plan-fields",
-      "type": "concept",
-      "attrs": {
-        "title": "Service plan fields",
-        "docPath": "docs/decabill/en/features/customer-provider-selection.md",
-        "sectionAnchor": "service-plan-fields",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-order-api-post-subscriptions",
-      "type": "concept",
-      "attrs": {
-        "title": "Order API (`POST /subscriptions`)",
-        "docPath": "docs/decabill/en/features/customer-provider-selection.md",
-        "sectionAnchor": "order-api-post-subscriptions",
         "domain": "decabill"
       }
     },
@@ -60406,6 +60618,16 @@
         "title": "Service plan product defaults",
         "docPath": "docs/decabill/en/features/scripts.md",
         "sectionAnchor": "service-plan-product-defaults",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-operating-system-compatibility",
+      "type": "concept",
+      "attrs": {
+        "title": "Operating system compatibility",
+        "docPath": "docs/decabill/en/features/scripts.md",
+        "sectionAnchor": "operating-system-compatibility",
         "domain": "decabill"
       }
     },
@@ -69073,6 +69295,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-os-image-selection.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/docs/customer-provider-selection.md",
       "type": "contains"
     },
@@ -70194,6 +70421,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/order-provisioning-option.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/os-image.dto.ts",
       "type": "contains"
     },
     {
@@ -72098,6 +72330,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/oss-threshold.service.ts",
       "type": "contains"
     },
@@ -72109,6 +72346,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
       "type": "contains"
     },
     {
@@ -77588,6 +77830,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/service-types/{id}/meters",
       "type": "contains"
     },
@@ -82129,6 +82376,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:promotion.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:service_plan.allowed_os_images_changed",
       "type": "contains"
     },
     {
@@ -92713,6 +92965,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/addons.md",
+      "to": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/addons.md",
       "to": "concept:decabill-implementierungstypen",
       "type": "contains"
     },
@@ -93138,6 +93395,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/backorders.md",
+      "to": "concept:decabill-betriebssystem-bei-der-wiederholung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/backorders.md",
       "to": "concept:decabill-webhooks",
       "type": "contains"
     },
@@ -93413,6 +93675,56 @@
     },
     {
       "from": "file:docs/decabill/de/features/cost-accounting.md",
+      "to": "concept:decabill-weiterf-hrende-dokumentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-betriebssystemwahl-durch-kunden",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-zweck",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-image-ids",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-kataloge-der-provider",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-kompatibilit-tslisten",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-felder-des-tarifs",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-bestell-api-post-subscriptions",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-nach-der-bestellung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "concept:decabill-billing-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
       "to": "concept:decabill-weiterf-hrende-dokumentation",
       "type": "contains"
     },
@@ -94934,6 +95246,11 @@
     {
       "from": "file:docs/decabill/de/features/scripts.md",
       "to": "concept:decabill-unter-add-ons",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/scripts.md",
+      "to": "concept:decabill-kompatible-betriebssysteme",
       "type": "contains"
     },
     {
@@ -97678,6 +97995,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/addons.md",
+      "to": "concept:decabill-operating-system-gate-compatibleosimages",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/addons.md",
       "to": "concept:decabill-implementation-types",
       "type": "contains"
     },
@@ -98103,6 +98425,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/backorders.md",
+      "to": "concept:decabill-operating-system-on-retry",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/backorders.md",
       "to": "concept:decabill-webhooks",
       "type": "contains"
     },
@@ -98378,6 +98705,56 @@
     },
     {
       "from": "file:docs/decabill/en/features/cost-accounting.md",
+      "to": "concept:decabill-related-documentation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-customer-operating-system-selection",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-purpose",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-image-ids",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-provider-catalogs",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-compatibility-lists",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-service-plan-fields",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-order-api-post-subscriptions",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-after-the-order",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
+      "to": "concept:decabill-billing-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
       "to": "concept:decabill-related-documentation",
       "type": "contains"
     },
@@ -99899,6 +100276,11 @@
     {
       "from": "file:docs/decabill/en/features/scripts.md",
       "to": "concept:decabill-child-addons",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/scripts.md",
+      "to": "concept:decabill-operating-system-compatibility",
       "type": "contains"
     },
     {
@@ -113879,6 +114261,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:GET:/service-types/providers/{providerId}/locations",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
       "type": "implements"
     },
     {
@@ -128612,6 +129004,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/addons.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-backorders.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/admin-backorders.service.ts",
       "type": "injects"
@@ -129077,6 +129474,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/scripts.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
       "type": "injects"
@@ -129172,6 +129574,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-types.repository.ts",
       "type": "injects"
@@ -129209,6 +129616,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-catalog-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
       "type": "injects"
     },
     {
@@ -130792,6 +131204,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-pdf-html-renderer.service.ts",
       "type": "injects"
@@ -131679,6 +132096,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script-delivery.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
       "type": "injects"
     },
     {
@@ -132937,6 +133359,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-catalog-dispatch.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/scripts.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/oss-threshold.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/oss-threshold-ledgers.repository.ts",
       "type": "injects"
@@ -133004,6 +133441,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-base-currency.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-types.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/scripts.repository.ts",
       "type": "injects"
     },
     {
@@ -133314,6 +133781,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
       "type": "injects"
     },
     {
@@ -138174,6 +138646,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/provider-locations.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
       "type": "provides"
     },
     {
@@ -149302,6 +149784,61 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:GET:/addons/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:POST:/addons/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:DELETE:/addons/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "api:HTTP:GET:/service-plans/{id}/addons",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-implementierungstypen",
       "to": "api:HTTP:GET:/addons",
       "type": "documents"
@@ -150177,6 +150714,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-betriebssystem-bei-der-wiederholung",
+      "to": "api:HTTP:GET:/backorders",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-oberfl-che",
       "to": "api:HTTP:GET:/backorders",
       "type": "documents"
@@ -150553,6 +151095,16 @@
     },
     {
       "from": "concept:decabill-checkout",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-checkout",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-checkout",
       "to": "api:HTTP:POST:/cart/checkout",
       "type": "documents"
     },
@@ -150619,6 +151171,36 @@
     {
       "from": "concept:decabill-statistiken",
       "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kataloge-der-provider",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kataloge-der-provider",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kataloge-der-provider",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kataloge-der-provider",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bestell-api-post-subscriptions",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-bestell-api-post-subscriptions",
+      "to": "api:HTTP:POST:/subscriptions",
       "type": "documents"
     },
     {
@@ -150967,16 +151549,6 @@
       "type": "documents"
     },
     {
-      "from": "concept:decabill-bestell-api-post-subscriptions",
-      "to": "api:HTTP:GET:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-bestell-api-post-subscriptions",
-      "to": "api:HTTP:POST:/subscriptions",
-      "type": "documents"
-    },
-    {
       "from": "concept:decabill-verf-gbarkeit-post-availability-check",
       "to": "api:HTTP:POST:/availability/check",
       "type": "documents"
@@ -151234,6 +151806,11 @@
     {
       "from": "concept:decabill-registries",
       "to": "api:HTTP:GET:/clients/{id}/provisioning/info",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-registries",
+      "to": "api:HTTP:GET:/integrated-stacks",
       "type": "documents"
     },
     {
@@ -152617,6 +153194,66 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:GET:/service-plans/{id}/order-provisioning-options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:POST:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:GET:/scripts/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:POST:/scripts/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:DELETE:/scripts/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-admin-oberfl-che",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -153189,6 +153826,11 @@
     {
       "from": "concept:decabill-servicetypen",
       "to": "api:HTTP:GET:/service-types/providers/{providerId}/locations",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-servicetypen",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
       "type": "documents"
     },
     {
@@ -155827,6 +156469,61 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:GET:/addons/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:POST:/addons/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:DELETE:/addons/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "api:HTTP:GET:/service-plans/{id}/addons",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-implementation-types",
       "to": "api:HTTP:GET:/addons",
       "type": "documents"
@@ -156457,6 +157154,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-operating-system-on-retry",
+      "to": "api:HTTP:GET:/backorders",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-access-control",
       "to": "api:HTTP:GET:/admin/billing/supplier-invoices",
       "type": "documents"
@@ -156822,6 +157524,41 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-provider-catalogs",
+      "to": "api:HTTP:GET:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-provider-catalogs",
+      "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-provider-catalogs",
+      "to": "api:HTTP:GET:/service-types/providers",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-provider-catalogs",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-order-api-post-subscriptions",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-order-api-post-subscriptions",
+      "to": "api:HTTP:GET:/subscriptions",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-order-api-post-subscriptions",
+      "to": "api:HTTP:POST:/subscriptions",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-customer-profiles",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
@@ -157139,21 +157876,6 @@
     {
       "from": "concept:decabill-provider-compatibility",
       "to": "api:HTTP:GET:/service-types/providers",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-order-api-post-subscriptions",
-      "to": "api:HTTP:POST:/auth/register",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-order-api-post-subscriptions",
-      "to": "api:HTTP:GET:/subscriptions",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-order-api-post-subscriptions",
-      "to": "api:HTTP:POST:/subscriptions",
       "type": "documents"
     },
     {
@@ -158627,6 +159349,66 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:GET:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:POST:/service-plans",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:GET:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:POST:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:DELETE:/service-plans/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:GET:/service-plans/{id}/order-provisioning-options",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:POST:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:GET:/scripts/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:POST:/scripts/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:DELETE:/scripts/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
+      "to": "api:HTTP:GET:/integrated-stacks",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-admin-ui",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -159074,6 +159856,11 @@
     {
       "from": "concept:decabill-service-types",
       "to": "api:HTTP:GET:/service-types/providers/{providerId}/locations",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-types",
+      "to": "api:HTTP:GET:/service-types/providers/{providerId}/os-images",
       "type": "documents"
     },
     {
@@ -163337,6 +164124,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "file:docs/decabill/de/features/customer-os-image-selection.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "file:docs/decabill/de/features/customer-profiles.md",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -163793,6 +164585,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/cost-accounting.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-os-image-selection.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -169982,6 +170779,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-freigabe-nach-betriebssystem-compatibleosimages",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-implementierungstypen",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -170287,6 +171089,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-betriebssystem-bei-der-wiederholung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-oberfl-che",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -170487,6 +171294,41 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-betriebssystemwahl-durch-kunden",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-image-ids",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kataloge-der-provider",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kompatibilit-tslisten",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-felder-des-tarifs",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-bestell-api-post-subscriptions",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-nach-der-bestellung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-kundenprofile",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -170553,16 +171395,6 @@
     },
     {
       "from": "concept:decabill-felder-des-servicetyps",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-felder-des-tarifs",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-bestell-api-post-subscriptions",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -171583,6 +172415,11 @@
     },
     {
       "from": "concept:decabill-produktstandards-im-tarif",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kompatible-betriebssysteme",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -173327,6 +174164,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-operating-system-gate-compatibleosimages",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-implementation-types",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -173597,6 +174439,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-operating-system-on-retry",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-billing-administration",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -173752,6 +174599,36 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-customer-operating-system-selection",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-provider-catalogs",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-compatibility-lists",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-service-plan-fields",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-order-api-post-subscriptions",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-after-the-order",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-customer-profiles",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -173813,16 +174690,6 @@
     },
     {
       "from": "concept:decabill-service-type-fields",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-service-plan-fields",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-order-api-post-subscriptions",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -174733,6 +175600,11 @@
     },
     {
       "from": "concept:decabill-service-plan-product-defaults",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-operating-system-compatibility",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

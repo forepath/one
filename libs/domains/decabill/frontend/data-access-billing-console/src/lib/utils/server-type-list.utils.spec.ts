@@ -33,6 +33,16 @@ describe('server-type-list.utils', () => {
     expect(plain).not.toHaveProperty('priceUnavailable');
   });
 
+  it('normalizeProviderServerTypes keeps the architecture when sent', () => {
+    const [arm, plain] = normalizeProviderServerTypes([
+      { id: 'cax11', name: 'CAX11', architecture: 'arm' },
+      { id: 'cx22', name: 'CX22' },
+    ]);
+
+    expect(arm?.architecture).toBe('arm');
+    expect(plain).not.toHaveProperty('architecture');
+  });
+
   it('normalizeAllowedServerTypeIds unwraps numeric-keyed id objects', () => {
     expect(normalizeAllowedServerTypeIds({ '0': 'cpx11', '1': 'cax21' })).toEqual(['cpx11', 'cax21']);
   });

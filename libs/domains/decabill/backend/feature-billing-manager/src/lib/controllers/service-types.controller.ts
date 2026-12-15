@@ -9,6 +9,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Optional,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -21,6 +22,7 @@ import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { CreateServiceTypeDto } from '../dto/create-service-type.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
+import { OsImageDto } from '../dto/os-image.dto';
 import { ProviderDetailDto } from '../dto/provider-detail.dto';
 import { ProviderLocationDto } from '../dto/provider-location.dto';
 import { ServerTypeDto } from '../dto/server-type.dto';
@@ -32,6 +34,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
+import { OsImageSelectionService } from '../services/os-image-selection.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
@@ -66,6 +69,7 @@ export class ServiceTypesController {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly pricingService: PricingService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
+    @Optional() private readonly osImageSelection?: OsImageSelectionService,
   ) {}
 
   /**
@@ -177,6 +181,42 @@ export class ServiceTypesController {
     }
 
     return this.providerLocationsService.getLocations(providerId, providerDefaults);
+  }
+
+  /**
+   * Get the OS images a provider offers (provider-neutral canonical ids with the provider image reference).
+   * Empty for providers without OS image support. Used for plan defaults, allow-lists and the order wizard.
+   * `serverType` keeps only images available for that server type's architecture (fixed plan server types).
+   */
+  @RequireScopes('catalog:read')
+  @Get('providers/:providerId/os-images')
+  async getProviderOsImages(
+    @Param('providerId') providerId: string,
+    @Query('serviceTypeId', new ParseUUIDPipe({ version: '4', optional: true })) serviceTypeId?: string,
+    @Query('serverType') serverType?: string,
+  ): Promise<OsImageDto[]> {
+    const serverTypeFilter = serverType?.trim();
+
+    if (serverTypeFilter && !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(serverTypeFilter)) {
+      throw new BadRequestException('serverType is invalid');
+    }
+
+    if (!this.osImageSelection) {
+      return [];
+    }
+
+    let providerDefaults: Record<string, string> | undefined;
+
+    if (serviceTypeId) {
+      const serviceType = await this.serviceTypesRepository.findByIdOrThrow(serviceTypeId);
+      const allowed = resolveServiceTypeAllowedProviders(serviceType);
+
+      providerDefaults = allowed.includes(providerId)
+        ? normalizeStoredProviderDefaults(serviceType.providerDefaults)
+        : {};
+    }
+
+    return this.osImageSelection.getCatalog(providerId, providerDefaults, { serverType: serverTypeFilter || null });
   }
 
   /**

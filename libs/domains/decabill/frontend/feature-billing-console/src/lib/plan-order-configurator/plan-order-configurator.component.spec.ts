@@ -34,6 +34,15 @@ function addon(id: string, overrides: Partial<PlanAddonOptionDto> = {}): PlanAdd
   };
 }
 
+const osCatalog = ['ubuntu-22.04', 'ubuntu-24.04', 'debian-12'].map((id) => ({
+  id,
+  providerImage: id,
+  distribution: id.split('-')[0],
+  version: id.split('-')[1],
+  label: id,
+  architectures: [],
+}));
+
 describe('PlanOrderConfiguratorComponent (stored lines)', () => {
   const plan = {
     id: 'plan-1',
@@ -120,7 +129,11 @@ describe('PlanOrderConfiguratorComponent (stored lines)', () => {
         },
         {
           provide: ServiceTypesService,
-          useValue: { getProviderLocations: jest.fn(() => of([])), getProviderServerTypes: jest.fn(() => of([])) },
+          useValue: {
+            getProviderLocations: jest.fn(() => of([])),
+            getProviderServerTypes: jest.fn(() => of([])),
+            getProviderOsImages: jest.fn(() => of(osCatalog)),
+          },
         },
         { provide: AvailabilityService, useValue: { previewPricing: jest.fn(() => of({ addonLines: [] })) } },
         { provide: ChangeDetectorRef, useValue: { detectChanges: jest.fn(), markForCheck: jest.fn() } },
@@ -206,5 +219,53 @@ describe('PlanOrderConfiguratorComponent (stored lines)', () => {
 
     expect(component.customEnv).toEqual({ APP_NAME: '' });
     expect(component.provisioningOptionKey).toBe('custom:cfg-x');
+  });
+
+  it('offers the compatible OS images, preselects the plan default and sends the choice when allowed', () => {
+    const mutablePlan = plan as Record<string, unknown>;
+
+    Object.assign(mutablePlan, {
+      allowCustomerOsImageSelection: true,
+      allowedOsImages: [],
+      providerConfigDefaults: { osImage: 'ubuntu-24.04' },
+    });
+
+    try {
+      component = create(storedLine());
+      component.ngOnInit();
+
+      expect(component.showOsImagePicker()).toBe(true);
+      expect(component.osImageResolution().selectable).toEqual(['ubuntu-24.04', 'ubuntu-22.04', 'debian-12']);
+      expect(component.line.requestedConfig['osImage']).toBe('ubuntu-24.04');
+
+      component.onOsImageChange('debian-12');
+      expect(component.line.requestedConfig['osImage']).toBe('debian-12');
+
+      // An addon that only runs on older Ubuntu narrows the set; the choice falls back to the newest Ubuntu left.
+      servicePlansService['getOrderAddons'].mockReturnValue(
+        of(addons.map((entry) => (entry.id === 'a' ? { ...entry, compatibleOsImages: ['ubuntu<24.04'] } : entry))),
+      );
+      component = create(storedLine());
+      component.ngOnInit();
+
+      const resolution = component.osImageResolution();
+
+      expect(resolution.selectable).toEqual(['ubuntu-22.04']);
+      expect(resolution.choices.find((choice) => choice.id === 'debian-12')).toEqual(
+        expect.objectContaining({ disabled: true, reason: expect.stringContaining('Addon a') }),
+      );
+      expect(component.line.requestedConfig['osImage']).toBe('ubuntu-22.04');
+
+      mutablePlan['allowCustomerOsImageSelection'] = false;
+      component = create(storedLine());
+      component.ngOnInit();
+
+      expect(component.showOsImagePicker()).toBe(false);
+      expect(component.line.requestedConfig).not.toHaveProperty('osImage');
+    } finally {
+      Object.assign(mutablePlan, { providerConfigDefaults: {} });
+      delete mutablePlan['allowCustomerOsImageSelection'];
+      delete mutablePlan['allowedOsImages'];
+    }
   });
 });

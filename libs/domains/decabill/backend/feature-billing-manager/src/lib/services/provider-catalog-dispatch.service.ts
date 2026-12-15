@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import type { OsImageDto } from '../dto/os-image.dto';
 import type { ProviderLocationDto } from '../dto/provider-location.dto';
 import type { ServerTypeDto } from '../dto/server-type.dto';
 
@@ -35,6 +36,34 @@ export class ProviderCatalogDispatchService {
     }
 
     return module.getServerTypes(providerDefaults);
+  }
+
+  /**
+   * OS image catalog of a provider (canonical ids). Empty when the provider has no catalog hook or does not declare
+   * `supportsOsImageSelection` (fail closed: such providers keep provisioning their own default image).
+   */
+  async getOsImages(providerId: string, providerDefaults?: Record<string, string>): Promise<OsImageDto[]> {
+    const module = this.providerModuleRegistry.get(providerId);
+
+    if (!module?.getOsImages || !this.supportsOsImageSelection(providerId)) {
+      return [];
+    }
+
+    return module.getOsImages(providerDefaults);
+  }
+
+  /** True when the provider declares OS image selection and implements the catalog hook. */
+  supportsOsImageSelection(providerId: string | null | undefined): boolean {
+    const trimmed = providerId?.trim();
+
+    if (!trimmed) {
+      return false;
+    }
+
+    return (
+      this.providerRegistry.getProvider(trimmed)?.supportsOsImageSelection === true &&
+      typeof this.providerModuleRegistry.get(trimmed)?.getOsImages === 'function'
+    );
   }
 
   /** Declared currency of a provider's catalog prices (upper-case; EUR when the module declares none). */

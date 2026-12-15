@@ -15,6 +15,14 @@ import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { validateConfigSchema } from '../utils/config-validation.utils';
+import {
+  OS_IMAGE_CONFIG_KEY,
+  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
+  readRequestedOsImage,
+  resolveProvisioningOsImageConfig,
+  stripOsImageFromRequestedConfig,
+  stripOsImageInternalKeysFromConfig,
+} from '../utils/os-image.utils';
 import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import {
   mirrorGeographyInConfig,
@@ -58,6 +66,7 @@ import { BillingScheduleService, scheduleColumns } from './billing-schedule.serv
 import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
+import { OsImageSelectionService } from './os-image-selection.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 import { ProviderRegistryService } from './provider-registry.service';
@@ -99,6 +108,7 @@ export class BackorderService {
     @Optional() private readonly notifications?: BillingNotificationPublisher,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
+    @Optional() private readonly osImageSelection?: OsImageSelectionService,
   ) {}
 
   async create(data: {
@@ -235,6 +245,7 @@ export class BackorderService {
     const allowCustomerLocationSelection = plan.allowCustomerLocationSelection === true;
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;
     const allowCustomerProviderSelection = plan.allowCustomerProviderSelection === true;
+    const allowCustomerOsImageSelection = plan.allowCustomerOsImageSelection === true;
     let sanitizedSnapshot = allowCustomerLocationSelection
       ? { ...(backorder.requestedConfigSnapshot ?? {}) }
       : stripGeographyFromRequestedConfig(backorder.requestedConfigSnapshot);
@@ -245,6 +256,9 @@ export class BackorderService {
     sanitizedSnapshot = allowCustomerProviderSelection
       ? sanitizedSnapshot
       : stripProviderFromRequestedConfig(sanitizedSnapshot);
+    sanitizedSnapshot = allowCustomerOsImageSelection
+      ? sanitizedSnapshot
+      : stripOsImageFromRequestedConfig(sanitizedSnapshot);
     const baseConfig = plan.providerConfigDefaults ?? {};
     const effectiveConfig: Record<string, unknown> = {
       ...(baseConfig || {}),
@@ -253,6 +267,9 @@ export class BackorderService {
 
     stripServerTypeByProviderFromConfig(effectiveConfig);
     stripGeographyByProviderFromConfig(effectiveConfig);
+    // Re-resolved below against the plan's current OS image rules.
+    stripOsImageInternalKeysFromConfig(effectiveConfig);
+    delete effectiveConfig[OS_IMAGE_CONFIG_KEY];
 
     try {
       const selection = resolveOrderProvisioningSelection(plan.providerConfigDefaults ?? {}, sanitizedSnapshot);
@@ -355,6 +372,28 @@ export class BackorderService {
     const region = provider ? resolveProvisioningRegion(effectiveConfig, provider) : '';
     const serverType = effectiveConfig.serverType as string;
     const providerDefaults = normalizeStoredProviderDefaults(serviceType.providerDefaults);
+
+    if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider) && this.osImageSelection) {
+      // Backorders carry no addons: only the provisioning option and the plan rules restrict the image.
+      const resolvedOsImage = await this.osImageSelection.resolveOrderOsImage({
+        plan,
+        provider,
+        providerDefaults,
+        selection: {
+          service: typeof effectiveConfig.service === 'string' ? effectiveConfig.service : service,
+          scriptId: typeof effectiveConfig.scriptId === 'string' ? effectiveConfig.scriptId : null,
+        },
+        addons: [],
+        requestedOsImage: allowCustomerOsImageSelection ? readRequestedOsImage(sanitizedSnapshot) : null,
+        region,
+        serverType,
+      });
+
+      if (resolvedOsImage) {
+        effectiveConfig[OS_IMAGE_CONFIG_KEY] = resolvedOsImage.osImage;
+        effectiveConfig[OS_IMAGE_PROVIDER_REF_CONFIG_KEY] = resolvedOsImage.osImageProviderRef;
+      }
+    }
 
     if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider)) {
       if (allowCustomerServerTypeSelection) {
@@ -502,6 +541,10 @@ export class BackorderService {
           userData,
           // Providers that support it also register the key at creation (no root password is issued).
           sshPublicKey: publicKey,
+          ...resolveProvisioningOsImageConfig(
+            effectiveConfig,
+            this.providerCatalogDispatchService.supportsOsImageSelection(provider),
+          ),
         };
         const provisioned = await this.provisioningDispatchService.provision(provider, provisioningConfig, credentials);
 

@@ -37,6 +37,11 @@ export interface IntegratedStackModule {
    * (DYNAMIC_INTEGRATED_STACK_MODULES) declares them, they replace the tenant stack settings and are read-only.
    */
   readonly childAddons?: DeclaredChildAddon[];
+  /**
+   * OS images the stack's user data works on: canonical ids (ubuntu-26.04), globs (ubuntu-*) or version comparisons
+   * (ubuntu>=24.04). Omitted or empty = every image. Orders only offer images that match.
+   */
+  readonly compatibleOsImages?: readonly string[];
   readonly jobs?: ContributorJobDefinition[];
   readonly migrations?: Array<new () => MigrationInterface>;
 }

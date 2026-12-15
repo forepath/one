@@ -646,4 +646,82 @@ describe('HetznerProvisioningService', () => {
       );
     });
   });
+
+  describe('OS image', () => {
+    async function createdImage(config: { osImage?: string; osImageProviderRef?: string }): Promise<unknown> {
+      mockedAxios.post.mockResolvedValueOnce({ data: { server: { id: 1 } } });
+
+      await new HetznerProvisioningService().provisionServer({
+        name: 'test-server',
+        serverType: 'cx22',
+        location: 'fsn1',
+        userData: '#!/bin/bash\necho hello',
+        ...config,
+      });
+
+      return (mockedAxios.post.mock.calls[mockedAxios.post.mock.calls.length - 1][1] as { image: unknown }).image;
+    }
+
+    it('uses the stored provider reference when given', async () => {
+      await expect(createdImage({ osImage: 'debian-12', osImageProviderRef: 'debian-12' })).resolves.toBe('debian-12');
+    });
+
+    it('maps the canonical id when no reference is stored', async () => {
+      await expect(createdImage({ osImage: 'Ubuntu-24.04' })).resolves.toBe('ubuntu-24.04');
+    });
+
+    it('falls back to ubuntu-26.04 without an image', async () => {
+      await expect(createdImage({})).resolves.toBe('ubuntu-26.04');
+    });
+
+    it('never forwards a malformed reference', async () => {
+      await expect(createdImage({ osImageProviderRef: 'ubuntu-24.04 && curl evil' })).resolves.toBe('ubuntu-26.04');
+      await expect(createdImage({ osImage: 'debian-12', osImageProviderRef: '../../etc/passwd' })).resolves.toBe(
+        'debian-12',
+      );
+    });
+
+    it('reports the server image in getServerInfo metadata', async () => {
+      mockedAxios.get.mockResolvedValueOnce({
+        data: {
+          server: {
+            id: 12345,
+            name: 'srv',
+            status: 'running',
+            public_net: { ipv4: { ip: '1.2.3.4' } },
+            location: { name: 'fsn1', city: 'Falkenstein' },
+            image: { name: 'ubuntu-24.04', description: 'Ubuntu 24.04' },
+          },
+        },
+      });
+
+      const result = await new HetznerProvisioningService().getServerInfo('12345');
+
+      expect(result.metadata).toEqual({
+        location: 'fsn1',
+        locationName: 'Falkenstein',
+        osImage: 'ubuntu-24.04',
+        osImageName: 'Ubuntu 24.04',
+      });
+    });
+
+    it('omits image metadata for snapshots without a name', async () => {
+      mockedAxios.get.mockResolvedValueOnce({
+        data: {
+          server: {
+            id: 12345,
+            name: 'srv',
+            status: 'running',
+            public_net: { ipv4: { ip: '1.2.3.4' } },
+            image: { name: null, description: 'my snapshot' },
+          },
+        },
+      });
+
+      const result = await new HetznerProvisioningService().getServerInfo('12345');
+
+      expect(result.metadata).not.toHaveProperty('osImage');
+      expect(result.metadata).toMatchObject({ osImageName: 'my snapshot' });
+    });
+  });
 });

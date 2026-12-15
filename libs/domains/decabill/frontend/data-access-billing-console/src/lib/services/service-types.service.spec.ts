@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 
-import type { ProviderLocation, ServerType } from '../types/billing.types';
+import type { OsImage, ProviderLocation, ServerType } from '../types/billing.types';
 
 import { ServiceTypesService } from './service-types.service';
 
@@ -99,6 +99,43 @@ describe('ServiceTypesService', () => {
       expect(req.request.method).toBe('GET');
       expect(req.request.params.get('serviceTypeId')).toBe('st-1');
       req.flush(mockLocations);
+    });
+  });
+
+  describe('getProviderOsImages', () => {
+    it('should fetch os images with optional serviceTypeId', (done) => {
+      const mockImages: OsImage[] = [
+        {
+          id: 'ubuntu-26.04',
+          providerImage: 'ubuntu-26.04',
+          distribution: 'ubuntu',
+          version: '26.04',
+          label: 'Ubuntu 26.04',
+          architectures: ['x86', 'arm'],
+        },
+      ];
+
+      service.getProviderOsImages('hetzner', 'st-1').subscribe((images) => {
+        expect(images).toEqual(mockImages);
+        done();
+      });
+
+      const req = httpMock.expectOne(
+        (request) => request.url === `${apiUrl}/service-types/providers/hetzner/os-images`,
+      );
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.params.get('serviceTypeId')).toBe('st-1');
+      req.flush(mockImages);
+    });
+
+    it('should return an empty list for a non-array body', (done) => {
+      service.getProviderOsImages('custom').subscribe((images) => {
+        expect(images).toEqual([]);
+        done();
+      });
+
+      httpMock.expectOne(`${apiUrl}/service-types/providers/custom/os-images`).flush(null);
     });
   });
 

@@ -540,9 +540,11 @@ import { MeterBillingService } from './services/meter-billing.service';
 import { MeterCollectJobHandler } from './services/meter-collect.job-handler';
 import { MeterService } from './services/meter.service';
 import { OpenPositionInvoiceJobHandler } from './services/open-position-invoice.job-handler';
+import { OsImageSelectionService } from './services/os-image-selection.service';
 import { OssThresholdService } from './services/oss-threshold.service';
 import { PaymentOrchestrationService } from './services/payment-orchestration.service';
 import { PlanBaseCurrencyService } from './services/plan-base-currency.service';
+import { PlanOsImageValidationService } from './services/plan-os-image-validation.service';
 import { PlanPricingPreviewService } from './services/plan-pricing-preview.service';
 import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
 import { PricingService } from './services/pricing.service';
@@ -1019,6 +1021,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CustomerCatalogPricingService,
     SubscriptionCurrencyPricingService,
     ProviderLocationsService,
+    OsImageSelectionService,
+    PlanOsImageValidationService,
     TaxRateConfigService,
     TaxTreatmentService,
     TaxCalculationService,

@@ -115,6 +115,7 @@ describe('PublicServicePlanOfferingsController', () => {
       orderingHighlights: [{ icon: 'check', text: 'Included' }],
       allowCustomerLocationSelection: false,
       allowCustomerServerTypeSelection: false,
+      allowCustomerOsImageSelection: false,
       allowCustomerProviderSelection: false,
       allowedProviders: [],
       withdrawalPolicy: {

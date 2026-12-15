@@ -21,6 +21,8 @@ export class AddonResponseDto {
   /** Decrypted defaults; only included on admin GET by id / create / update. */
   defaultValues?: Record<string, string>;
   compatibleProviders!: string[];
+  /** OS images the addon works on (ids, globs, comparisons). Empty = every image. */
+  compatibleOsImages!: string[];
   basePrice?: string | null;
   /** Admins: currency the addon is priced in and the price as entered in it (null for EUR addons). */
   baseCurrency?: string;
@@ -71,4 +73,6 @@ export class PlanAddonOptionDto {
   onlyAsChild?: boolean;
   /** Provider ids this addon supports; empty means all addon-capable providers. */
   compatibleProviders!: string[];
+  /** OS images the addon works on (ids, globs, comparisons). Empty = every image. */
+  compatibleOsImages!: string[];
 }

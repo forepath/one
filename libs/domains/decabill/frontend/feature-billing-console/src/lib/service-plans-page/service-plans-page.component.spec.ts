@@ -320,6 +320,72 @@ describe('ServicePlansPageComponent (data list)', () => {
     expect(component.dnsZoneOffers.editChanges()).toBeNull();
   });
 
+  it('OS images: allow-list and defaults follow the provisioning options; submit keeps only current providers', () => {
+    const image = (id: string) => ({
+      id,
+      providerImage: id,
+      distribution: id.split('-')[0],
+      version: id.split('-')[1],
+      label: id,
+      architectures: [],
+    });
+    const providers = jest.spyOn(component, 'osImageProviders').mockReturnValue(['hetzner']);
+
+    component.osImageCatalogs.catalogs.set({ hetzner: [image('ubuntu-26.04'), image('debian-12')] });
+    component.createForm.serviceTypeId = 'st1';
+    component.createForm.name = 'OS plan';
+    component.createProvisioningOptionKeys = new Set(['none']);
+
+    expect(component.allowedOsImageMultiOptions('create').map((option) => [option.value, option.disabled])).toEqual([
+      ['ubuntu-26.04', undefined],
+      ['debian-12', true],
+    ]);
+    expect(component.defaultOsImageOptions('create', 'hetzner').map((option) => option.disabled)).toEqual([
+      false,
+      true,
+    ]);
+
+    component.createForm.allowCustomerOsImageSelection = true;
+    component.onAllowedOsImagesChange('create', ['ubuntu-26.04', 'bogus', 'ubuntu-26.04']);
+    component.onDefaultOsImageChange('create', 'ubuntu-26.04');
+    component.createForm.providerConfigDefaults = {
+      ...component.createForm.providerConfigDefaults,
+      osImageByProvider: { gone: 'debian-12' },
+    };
+    expect(component.isDefaultOsImageInvalid('create', 'hetzner', 'ubuntu-26.04')).toBe(false);
+    expect(component.isDefaultOsImageInvalid('create', 'hetzner', 'debian-12')).toBe(true);
+
+    component.onSubmitCreate();
+
+    const createPlan = plansFacade['createServicePlan'] as jest.Mock;
+
+    expect(createPlan).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        allowCustomerOsImageSelection: true,
+        allowedOsImages: ['ubuntu-26.04'],
+        providerConfigDefaults: expect.objectContaining({ osImage: 'ubuntu-26.04' }),
+      }),
+    );
+    expect(createPlan.mock.lastCall?.[0].providerConfigDefaults).not.toHaveProperty('osImageByProvider');
+
+    // Several image providers: one default per provider, stale providers pruned, no top-level default.
+    providers.mockReturnValue(['hetzner', 'digital-ocean']);
+    component.onDefaultOsImageForProviderChange('create', 'hetzner', 'ubuntu-26.04');
+    component.onSubmitCreate();
+
+    expect(createPlan.mock.lastCall?.[0].providerConfigDefaults.osImageByProvider).toEqual({ hetzner: 'ubuntu-26.04' });
+    expect(createPlan.mock.lastCall?.[0].providerConfigDefaults).not.toHaveProperty('osImage');
+
+    // Turning selection off clears the allow-list; no image providers drop the OS settings.
+    component.createForm.allowCustomerOsImageSelection = false;
+    component.onAllowCustomerOsImageSelectionChange('create');
+    expect(component.createAllowedOsImages).toEqual([]);
+    providers.mockReturnValue([]);
+    component.onSubmitCreate();
+    expect(createPlan.mock.lastCall?.[0]).toEqual(expect.objectContaining({ allowCustomerOsImageSelection: false }));
+    expect(createPlan.mock.lastCall?.[0].providerConfigDefaults ?? {}).not.toHaveProperty('osImageByProvider');
+  });
+
   it('price currency: edits non-EUR plans with the entered amounts and forces EUR while provider-priced', () => {
     expect(component.planBaseCurrency('create')).toBe('EUR');
     component.setPlanBaseCurrency('create', 'usd');

@@ -26,6 +26,7 @@ import { CustomerCurrencyService } from '../services/customer-currency.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
+import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
@@ -66,6 +67,8 @@ describe('ServicePlansController', () => {
     allowCustomerLocationSelection: false,
     allowCustomerServerTypeSelection: false,
     allowedServerTypes: [],
+    allowCustomerOsImageSelection: false,
+    allowedOsImages: [],
     allowCustomerProviderSelection: false,
     allowedProviders: [],
     taxCategory: TaxCategory.STANDARD,
@@ -108,7 +111,11 @@ describe('ServicePlansController', () => {
   };
   const notificationPublisherStub = {
     publishServicePlanAllowedProvidersChanged: jest.fn(),
+    publishServicePlanAllowedOsImagesChanged: jest.fn(),
     publishServicePlan: jest.fn(),
+  };
+  const planOsImageValidationStub = {
+    assertPlan: jest.fn().mockResolvedValue(undefined),
   };
 
   beforeEach(() => {
@@ -135,6 +142,9 @@ describe('ServicePlansController', () => {
     subscriptionsRepositoryStub.countByPlanId.mockReset();
     subscriptionsRepositoryStub.countByPlanId.mockResolvedValue(0);
     notificationPublisherStub.publishServicePlanAllowedProvidersChanged.mockReset();
+    notificationPublisherStub.publishServicePlanAllowedOsImagesChanged.mockReset();
+    planOsImageValidationStub.assertPlan.mockReset();
+    planOsImageValidationStub.assertPlan.mockResolvedValue(undefined);
   });
 
   const currencyPricingStub = { priceMany: jest.fn() };
@@ -197,6 +207,7 @@ describe('ServicePlansController', () => {
         { provide: CatalogPriceViewsService, useValue: catalogPriceViewsStub },
         { provide: CatalogPricesService, useValue: catalogPricesStub },
         { provide: ServicePlanImagesService, useValue: planImagesStub },
+        { provide: PlanOsImageValidationService, useValue: planOsImageValidationStub },
         {
           provide: PlanBaseCurrencyService,
           useValue: {
@@ -1320,6 +1331,7 @@ describe('ServicePlansController', () => {
         name: 'DO only',
         isActive: true,
         compatibleProviders: ['digital-ocean'],
+        compatibleOsImages: ['ubuntu>=24.04'],
         implementationType: 'module',
         basePrice: '3',
         priceIntervalType: BillingIntervalType.MONTH,
@@ -1339,6 +1351,7 @@ describe('ServicePlansController', () => {
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('addon-2');
     expect(result[0].compatibleProviders).toEqual(['digital-ocean']);
+    expect(result[0].compatibleOsImages).toEqual(['ubuntu>=24.04']);
   });
 
   it('listOrderAddons returns child addons and marks implied mandatory children as onlyAsChild', async () => {
@@ -1391,6 +1404,300 @@ describe('ServicePlansController', () => {
     expect(result[0].childAddons).toEqual([{ addonId: 'addon-child', mandatory: true }]);
     expect(result[0].onlyAsChild).toBeUndefined();
     expect(result[1].onlyAsChild).toBe(true);
+  });
+
+  describe('OS image selection', () => {
+    const planId = '11111111-1111-4111-8111-111111111111';
+    const createDto = (extra: Partial<CreateServicePlanDto> = {}) =>
+      ({
+        serviceTypeId: basePlanRow.serviceTypeId,
+        name: 'Basic',
+        billingIntervalType: BillingIntervalType.MONTH,
+        billingIntervalValue: 1,
+        ...extra,
+      }) as CreateServicePlanDto;
+    const setupCreate = async () => {
+      const create = jest
+        .fn()
+        .mockImplementation((dto: Partial<ServicePlanEntity>) => Promise.resolve({ ...basePlanRow, ...dto }));
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn(),
+        create,
+        update: jest.fn(),
+        delete: jest.fn(),
+      });
+
+      return { create, controller: moduleRef.get(ServicePlansController) };
+    };
+    const setupUpdate = async (existing: Partial<ServicePlanEntity>) => {
+      const stored = { ...basePlanRow, ...existing };
+      const update = jest
+        .fn()
+        .mockImplementation((_id: string, dto: Partial<ServicePlanEntity>) => Promise.resolve({ ...stored, ...dto }));
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn().mockResolvedValue(stored),
+        create: jest.fn(),
+        update,
+        delete: jest.fn(),
+      });
+
+      return { update, controller: moduleRef.get(ServicePlansController) };
+    };
+
+    it('create persists the flag with the normalized allow-list and maps both in the response', async () => {
+      const { create, controller } = await setupCreate();
+      const result = await controller.create(
+        createDto({
+          allowCustomerOsImageSelection: true,
+          allowedOsImages: [' Ubuntu-26.04 ', 'ubuntu-26.04', 'debian-12'],
+        }),
+      );
+
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          allowCustomerOsImageSelection: true,
+          allowedOsImages: ['ubuntu-26.04', 'debian-12'],
+        }),
+      );
+      expect(result.allowCustomerOsImageSelection).toBe(true);
+      expect(result.allowedOsImages).toEqual(['ubuntu-26.04', 'debian-12']);
+    });
+
+    it('create drops the allow-list when the flag is off and does not publish the OS image event', async () => {
+      const { create, controller } = await setupCreate();
+
+      await controller.create(createDto({ allowedOsImages: ['ubuntu-26.04'] }));
+
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({ allowCustomerOsImageSelection: false, allowedOsImages: [] }),
+      );
+      expect(notificationPublisherStub.publishServicePlanAllowedOsImagesChanged).not.toHaveBeenCalled();
+    });
+
+    it('create rejects allow-list entries that are not canonical image ids', async () => {
+      const { create, controller } = await setupCreate();
+
+      await expect(
+        controller.create(createDto({ allowCustomerOsImageSelection: true, allowedOsImages: ['ubuntu-*'] })),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('create rejects an invalid default image in providerConfigDefaults', async () => {
+      const { create, controller } = await setupCreate();
+
+      await expect(
+        controller.create(createDto({ providerConfigDefaults: { osImage: 'not an image' } })),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('create rejects the flag for plans without a service type', async () => {
+      const { create, controller } = await setupCreate();
+
+      await expect(
+        controller.create(createDto({ serviceTypeId: null, allowCustomerOsImageSelection: true })),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(create).not.toHaveBeenCalled();
+      expect(planOsImageValidationStub.assertPlan).not.toHaveBeenCalled();
+    });
+
+    it('create validates the plan OS image configuration with the normalized values', async () => {
+      const { controller } = await setupCreate();
+
+      await controller.create(
+        createDto({
+          allowCustomerOsImageSelection: true,
+          allowedOsImages: ['UBUNTU-24.04'],
+          providerConfigDefaults: { osImage: 'Ubuntu-24.04', osImageByProvider: { hetzner: 'ubuntu-24.04' } },
+        }),
+      );
+
+      expect(planOsImageValidationStub.assertPlan).toHaveBeenCalledWith(
+        expect.objectContaining({
+          serviceTypeId: basePlanRow.serviceTypeId,
+          allowCustomerOsImageSelection: true,
+          allowedOsImages: ['ubuntu-24.04'],
+          providerConfigDefaults: expect.objectContaining({
+            osImage: 'ubuntu-24.04',
+            osImageByProvider: { hetzner: 'ubuntu-24.04' },
+          }),
+          allowCustomerProviderSelection: false,
+        }),
+      );
+    });
+
+    it('create stops when the OS image validation fails', async () => {
+      const { create, controller } = await setupCreate();
+
+      planOsImageValidationStub.assertPlan.mockRejectedValueOnce(new BadRequestException('no image'));
+
+      await expect(controller.create(createDto({ allowCustomerOsImageSelection: true }))).rejects.toThrow('no image');
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('create publishes service_plan.allowed_os_images_changed when the flag is on', async () => {
+      const { controller } = await setupCreate();
+
+      await controller.create(createDto({ allowCustomerOsImageSelection: true, allowedOsImages: ['ubuntu-26.04'] }));
+
+      expect(notificationPublisherStub.publishServicePlanAllowedOsImagesChanged).toHaveBeenCalledWith(
+        expect.objectContaining({
+          servicePlanName: 'Basic',
+          serviceTypeId: basePlanRow.serviceTypeId,
+          previousAllowCustomerOsImageSelection: false,
+          previousAllowedOsImages: [],
+          nextAllowCustomerOsImageSelection: true,
+          nextAllowedOsImages: ['ubuntu-26.04'],
+        }),
+      );
+    });
+
+    it('update validates with the stored values merged with the request', async () => {
+      const { controller } = await setupUpdate({
+        allowCustomerOsImageSelection: true,
+        allowedOsImages: ['ubuntu-24.04'],
+        providerConfigDefaults: { osImage: 'ubuntu-24.04' },
+      });
+
+      await controller.update(planId, { allowedOsImages: ['ubuntu-26.04', 'Ubuntu-24.04'] } as UpdateServicePlanDto);
+
+      expect(planOsImageValidationStub.assertPlan).toHaveBeenCalledWith(
+        expect.objectContaining({
+          serviceTypeId: basePlanRow.serviceTypeId,
+          allowCustomerOsImageSelection: true,
+          allowedOsImages: ['ubuntu-26.04', 'ubuntu-24.04'],
+          providerConfigDefaults: { osImage: 'ubuntu-24.04' },
+        }),
+      );
+    });
+
+    it('update validates the new providerConfigDefaults when they are sent', async () => {
+      const { update, controller } = await setupUpdate({ providerConfigDefaults: { osImage: 'ubuntu-24.04' } });
+
+      await controller.update(planId, {
+        providerConfigDefaults: { osImage: 'Debian-12' },
+      } as UpdateServicePlanDto);
+
+      expect(planOsImageValidationStub.assertPlan).toHaveBeenCalledWith(
+        expect.objectContaining({
+          allowCustomerOsImageSelection: false,
+          allowedOsImages: [],
+          providerConfigDefaults: expect.objectContaining({ osImage: 'debian-12' }),
+        }),
+      );
+      expect(update.mock.calls[0][1].providerConfigDefaults).toEqual(expect.objectContaining({ osImage: 'debian-12' }));
+    });
+
+    it('update does not validate OS images when nothing relevant changes', async () => {
+      const { controller } = await setupUpdate({});
+
+      await controller.update(planId, { name: 'Renamed' } as UpdateServicePlanDto);
+
+      expect(planOsImageValidationStub.assertPlan).not.toHaveBeenCalled();
+      expect(notificationPublisherStub.publishServicePlanAllowedOsImagesChanged).not.toHaveBeenCalled();
+    });
+
+    it('update rejects invalid allow-list ids with 400', async () => {
+      const { update, controller } = await setupUpdate({ allowCustomerOsImageSelection: true });
+
+      await expect(
+        controller.update(planId, { allowedOsImages: ['ubuntu>=24.04'] } as UpdateServicePlanDto),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('update rejects the flag for plans without a service type', async () => {
+      const { update, controller } = await setupUpdate({ serviceTypeId: null });
+
+      await expect(
+        controller.update(planId, { allowCustomerOsImageSelection: true } as UpdateServicePlanDto),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('update persists the flag and list and publishes the change', async () => {
+      const { update, controller } = await setupUpdate({
+        allowCustomerOsImageSelection: false,
+        allowedOsImages: [],
+      });
+      const result = await controller.update(planId, {
+        allowCustomerOsImageSelection: true,
+        allowedOsImages: ['debian-12'],
+      } as UpdateServicePlanDto);
+
+      expect(update).toHaveBeenCalledWith(
+        planId,
+        expect.objectContaining({ allowCustomerOsImageSelection: true, allowedOsImages: ['debian-12'] }),
+      );
+      expect(notificationPublisherStub.publishServicePlanAllowedOsImagesChanged).toHaveBeenCalledWith(
+        expect.objectContaining({
+          servicePlanId: planId,
+          previousAllowCustomerOsImageSelection: false,
+          previousAllowedOsImages: [],
+          nextAllowCustomerOsImageSelection: true,
+          nextAllowedOsImages: ['debian-12'],
+        }),
+      );
+      expect(result.allowCustomerOsImageSelection).toBe(true);
+      expect(result.allowedOsImages).toEqual(['debian-12']);
+    });
+
+    it('update does not publish when the allow-list is the same set in another order', async () => {
+      const { controller } = await setupUpdate({
+        allowCustomerOsImageSelection: true,
+        allowedOsImages: ['ubuntu-26.04', 'debian-12'],
+      });
+
+      await controller.update(planId, {
+        allowCustomerOsImageSelection: true,
+        allowedOsImages: ['debian-12', 'ubuntu-26.04'],
+      } as UpdateServicePlanDto);
+
+      expect(notificationPublisherStub.publishServicePlanAllowedOsImagesChanged).not.toHaveBeenCalled();
+    });
+
+    it('update turning the flag off clears the list and publishes the change', async () => {
+      const { update, controller } = await setupUpdate({
+        allowCustomerOsImageSelection: true,
+        allowedOsImages: ['ubuntu-26.04'],
+      });
+
+      await controller.update(planId, { allowCustomerOsImageSelection: false } as UpdateServicePlanDto);
+
+      expect(update).toHaveBeenCalledWith(
+        planId,
+        expect.objectContaining({ allowCustomerOsImageSelection: false, allowedOsImages: [] }),
+      );
+      expect(notificationPublisherStub.publishServicePlanAllowedOsImagesChanged).toHaveBeenCalledWith(
+        expect.objectContaining({
+          previousAllowCustomerOsImageSelection: true,
+          previousAllowedOsImages: ['ubuntu-26.04'],
+          nextAllowCustomerOsImageSelection: false,
+          nextAllowedOsImages: [],
+        }),
+      );
+    });
+
+    it('get maps missing OS image columns to defaults', async () => {
+      const moduleRef = await setupRepositoryMock({
+        findAll: jest.fn(),
+        findByIdOrThrow: jest.fn().mockResolvedValue({
+          ...basePlanRow,
+          allowCustomerOsImageSelection: undefined,
+          allowedOsImages: undefined,
+        }),
+        create: jest.fn(),
+        update: jest.fn(),
+        delete: jest.fn(),
+      });
+      const result = await moduleRef.get(ServicePlansController).get(planId, { user: { roles: ['admin'] } } as never);
+
+      expect(result.allowCustomerOsImageSelection).toBe(false);
+      expect(result.allowedOsImages).toEqual([]);
+    });
   });
 
   describe('customer currency', () => {

@@ -24,6 +24,16 @@ When `supportsAddons` is false for a plan's service-type provider:
 - Order create and pricing preview reject `addonIds`
 - Admin plan editor and Order Plan Step 1 hide addon UI
 
+## Operating system gate (`compatibleOsImages`)
+
+Addon scripts run on the customer's server, so each catalog addon declares the operating system images it works on in `compatibleOsImages` (exact ids such as `ubuntu-26.04`, globs such as `ubuntu-*`, or version comparisons such as `ubuntu>=24.04`; empty = every image). The list is sent on `POST /addons` and `POST /addons/{id}` and returned on addon responses and on `GET /service-plans/{id}/addons` (`PlanAddonOption.compatibleOsImages`).
+
+- At order time the selectable images are narrowed to those compatible with **every** addon of the order (requested, plan-mandatory and implied children). Unlike the provider gate, an incompatible addon/image combination is **not** silently dropped: the order is rejected with 400 (`No operating system image is compatible with the selected add-ons: <names>` or `The selected add-ons are not compatible with <image>: <names>`). Pricing preview is not affected.
+- On plan save, the plan's mandatory addons must leave at least one image for every provisioning option (400 otherwise); narrowing an addon's list is rejected with 400 when an active plan would be left without a usable image.
+- In a [config change](./subscription-config-change.md#addons), only addons compatible with the server's image are offered; adding another one fails with `CONFIG_CHANGE_ADDON_INVALID`.
+
+See [Customer operating system selection](./customer-os-image-selection.md).
+
 ## Implementation types
 
 | Type     | Behavior                                                                                                                                                                      |
@@ -210,6 +220,7 @@ See [Webhooks](./webhooks.md) and [Email notifications](./email-notifications.md
 - [Service details](./service-details.md) Tabs and extension registry
 - [Dynamic provider plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` and `configFields`
 - [scripts](./scripts.md) Env var and random default pattern
+- [Customer operating system selection](./customer-os-image-selection.md) OS images and compatibility lists
 - [Service types and plans](./service-types-and-plans.md) Catalog attachment of addons to plans
 - [Subscriptions](./subscriptions.md) Addon lifecycle on subscription orders
 - [Usage meters](./usage-meters.md) Meter attachments on addons and scoped usage billing

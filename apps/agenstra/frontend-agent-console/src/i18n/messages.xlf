@@ -11327,6 +11327,12 @@
       <trans-unit id="webhookEvent-promotion-updated-description" datatype="html">
         <source>Sent when the settings of a promotion are changed.</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-label" datatype="html">
+        <source>Service plan allowed operating systems changed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
+        <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
+        </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         </trans-unit>

@@ -10,6 +10,7 @@ import type {
   AttachedMeterResponse,
   CreateServiceTypeDto,
   ListParams,
+  OsImage,
   ProviderDetail,
   ProviderLocation,
   ServerType,
@@ -77,6 +78,33 @@ export class ServiceTypesService {
       `${this.apiUrl}/service-types/providers/${encodeURIComponent(providerId)}/locations`,
       { params },
     );
+  }
+
+  /**
+   * Get the operating system images a provider offers (canonical ids; deprecated images are excluded).
+   * Providers without OS image support return an empty list.
+   */
+  getProviderOsImages(
+    providerId: string,
+    serviceTypeId?: string,
+    options: { serverType?: string | null } = {},
+  ): Observable<OsImage[]> {
+    let params = new HttpParams();
+
+    if (serviceTypeId?.trim()) {
+      params = params.set('serviceTypeId', serviceTypeId);
+    }
+
+    // Fixed plan server types: the backend keeps only images available for that server type's architecture.
+    if (options.serverType?.trim()) {
+      params = params.set('serverType', options.serverType.trim());
+    }
+
+    return this.http
+      .get<OsImage[] | null>(`${this.apiUrl}/service-types/providers/${encodeURIComponent(providerId)}/os-images`, {
+        params,
+      })
+      .pipe(map((body) => (Array.isArray(body) ? body : [])));
   }
 
   /**

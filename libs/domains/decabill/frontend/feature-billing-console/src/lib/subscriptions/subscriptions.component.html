@@ -646,7 +646,11 @@
                                   [checkId]="'orderAddon_' + addon.id"
                                   [checked]="isOrderAddonSelected(addon.id)"
                                   (checkedChange)="toggleOrderAddon(addon.id, $event)"
-                                  [disabled]="isOrderAddonLocked(addon.id) || (subscriptionsCreating$ | async) === true"
+                                  [disabled]="
+                                    isOrderAddonLocked(addon.id) ||
+                                    isOrderAddonOsIncompatible(addon) ||
+                                    (subscriptionsCreating$ | async) === true
+                                  "
                                 >
                                   <label class="form-check-label w-100" [for]="'orderAddon_' + addon.id">
                                     <span class="d-flex justify-content-between gap-3">
@@ -687,6 +691,11 @@
                                   } @else {
                                     @if (orderAddonLockHint(addon.id); as lockHint) {
                                       <div class="form-text">{{ lockHint }}</div>
+                                    }
+                                    @if (isOrderAddonOsIncompatible(addon)) {
+                                      <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
+                                        Not available: no operating system of this plan supports this add-on.
+                                      </div>
                                     }
                                   }
                                 </fpc-form-check>
@@ -902,6 +911,13 @@
                     </div>
                   }
                   @case ('configuration') {
+                    @if (!orderHasProvisioningConfigurationContent() && showOrderOsImagePicker()) {
+                      <div class="card bg-body-tertiary border mb-3">
+                        <div class="card-body">
+                          <ng-container *ngTemplateOutlet="orderOsImagePickerTpl" />
+                        </div>
+                      </div>
+                    }
                     @if (orderHasProvisioningConfigurationContent()) {
                       <div class="card bg-body-tertiary border">
                         <div class="card-body">
@@ -938,13 +954,22 @@
                                   required
                                 >
                                   @for (option of orderProvisioningOptions; track option.optionKey) {
-                                    <option [value]="option.optionKey">{{ option.label }}</option>
+                                    @let noOsImage = isOrderProvisioningOptionOsIncompatible(option);
+                                    <option
+                                      [value]="option.optionKey"
+                                      [disabled]="noOsImage && option.optionKey !== orderProvisioningOptionKey"
+                                    >
+                                      {{ option.label }}{{ noOsImage ? ' (' + orderOptionNoOsImageHint + ')' : '' }}
+                                    </option>
                                   }
                                 </fpc-form-control>
                                 @if (getSelectedOrderProvisioningOption()?.description?.trim(); as optionDescription) {
                                   <div fpcFormFieldHint>{{ optionDescription }}</div>
                                 }
                               </fpc-form-field>
+                            }
+                            @if (showOrderOsImagePicker()) {
+                              <ng-container *ngTemplateOutlet="orderOsImagePickerTpl" />
                             }
                             @if (showCustomOrderConfiguration(selectedPlan)) {
                               @if (orderCustomOrderFieldsLoading) {
@@ -1645,6 +1670,17 @@
                                 </dd>
                               </div>
                             }
+                            @if (orderHasOsImages() && orderOsImageSummaryLabel()) {
+                              <div
+                                class="d-flex justify-content-between gap-3 border-bottom pb-2 mb-2"
+                                data-testid="order-summary-os-image"
+                              >
+                                <dt class="text-body-secondary" i18n="@@featureSubscriptions-osImageSummary">
+                                  Operating system
+                                </dt>
+                                <dd class="mb-0 text-end">{{ orderOsImageSummaryLabel() }}</dd>
+                              </div>
+                            }
                             @if (getSelectedOrderProvisioningOption(); as provisioningOption) {
                               <div
                                 class="d-flex justify-content-between gap-3"
@@ -1973,6 +2009,15 @@
                 @case ('addons') {
                   <div class="card bg-body-tertiary border">
                     <div class="card-body">
+                      @if (configChangeEligibility()?.currentOsImage; as currentOsImage) {
+                        <div class="text-body-secondary small mb-3" data-testid="config-change-current-os-image">
+                          <span i18n="@@featureSubscriptions-configChangeCurrentOsImage">Operating system</span>
+                          <strong class="ms-2">{{ formatOsImageLabel(currentOsImage) }}</strong>
+                          <div i18n="@@featureSubscriptions-configChangeOsImageHint">
+                            Only add-ons compatible with this operating system are offered.
+                          </div>
+                        </div>
+                      }
                       @if (configChangeAddonsLoading) {
                         <div class="text-body-secondary small d-flex align-items-center gap-2">
                           <fpc-spinner size="sm" />
@@ -2695,3 +2740,42 @@
     </div>
   </form>
 </fpc-modal>
+
+<ng-template #orderOsImagePickerTpl>
+  <fpc-form-field forId="orderOsImage" i18n-label="@@featureSubscriptions-osImage" label="Operating system" required>
+    @if (orderOsImageCatalogLoading) {
+      <div class="d-flex align-items-center gap-2 text-body-secondary small" aria-live="polite">
+        <fpc-spinner size="sm" />
+        <span i18n="@@featureSubscriptions-loadingOsImages">Loading operating systems...</span>
+      </div>
+    } @else {
+      @let osImages = orderOsImageResolution();
+      <fpc-form-control
+        controlType="select"
+        controlId="orderOsImage"
+        name="orderOsImage"
+        [ngModel]="orderEffectiveOsImage()"
+        (ngModelChange)="onOrderOsImageChange($event)"
+        [disabled]="(subscriptionsCreating$ | async) === true || osImages.selectable.length === 0"
+        required
+      >
+        @for (image of osImages.choices; track image.id) {
+          <option [value]="image.id" [disabled]="image.disabled">
+            {{ image.label }}{{ image.reason ? ' (' + image.reason + ')' : '' }}
+          </option>
+        }
+      </fpc-form-control>
+    }
+    @if (!orderOsImageCatalogLoading && orderOsImageUnavailable()) {
+      <div fpcFormFieldError i18n="@@featureSubscriptions-osImageUnavailable">
+        No operating system is compatible with the selected provisioning option and add-ons. Choose another provisioning
+        option or remove add-ons.
+      </div>
+    }
+    @if (!orderOsImageCatalogLoading && !orderOsImageUnavailable()) {
+      <div fpcFormFieldHint i18n="@@featureSubscriptions-osImageHelp">
+        The operating system cannot be changed after the order.
+      </div>
+    }
+  </fpc-form-field>
+</ng-template>
