@@ -82,6 +82,28 @@ export class AddonService {
     }));
   }
 
+  /**
+   * Integrated (first-party) catalog add-ons stay active and keep their identity: deactivating them or changing the
+   * implementation type or module key is rejected; every other field stays configurable.
+   */
+  assertIntegratedAddonUpdate(existing: AddonEntity, dto: UpdateAddonDto): void {
+    if (!existing.isIntegrated) {
+      return;
+    }
+
+    if (dto.isActive === false) {
+      throw new BadRequestException('Integrated add-ons cannot be deactivated');
+    }
+
+    if (dto.implementationType !== undefined && dto.implementationType !== existing.implementationType) {
+      throw new BadRequestException('The implementation type of an integrated add-on cannot be changed');
+    }
+
+    if (dto.moduleKey !== undefined && (dto.moduleKey?.trim() || null) !== existing.moduleKey) {
+      throw new BadRequestException('The module key of an integrated add-on cannot be changed');
+    }
+  }
+
   validateUpdatePayload(
     existing: AddonEntity,
     dto: UpdateAddonDto,
@@ -396,6 +418,12 @@ export class AddonService {
   }
 
   async assertCanDelete(addonId: string): Promise<void> {
+    const addon = await this.addonsRepository.findById(addonId);
+
+    if (addon?.isIntegrated) {
+      throw new BadRequestException('Integrated add-ons cannot be deleted');
+    }
+
     await this.assertNotReferencedByActivePlans(addonId);
     await this.assertNotReferencedBySubscriptions(addonId);
   }

@@ -1,7 +1,7 @@
 import type { BillingAddonModule } from '../../services/addon-module-registry.service';
 import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
 
-import { CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
+import { CONTAINER_MANAGER_ADDON_KEY, CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
 import { CONTAINER_MANAGER_SETTINGS } from './constants/container-manager.settings';
 import type { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
 import type { ContainerManagerCollectService } from './services/container-manager-collect.service';
@@ -29,6 +29,13 @@ export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {})
     {
       key: CONTAINER_MANAGER_MODULE_KEY,
       displayName: 'Container Manager',
+      // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
+      integratedCatalogAddon: {
+        key: CONTAINER_MANAGER_ADDON_KEY,
+        name: 'Container Manager',
+        description:
+          'Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.',
+      },
       settings: CONTAINER_MANAGER_SETTINGS,
       serviceTabs: [
         {

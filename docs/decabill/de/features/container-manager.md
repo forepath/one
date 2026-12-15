@@ -18,9 +18,9 @@ Container Manager ist ein **in sich geschlossener eigener Contributor**:
 | Typ              | `module` (eigener Contributor; auch über `DYNAMIC_ADDON_MODULES` ladbar)                     |
 | Service-Tab      | `id: container-manager`, Bezeichnung `Container Manager`, `order: 100`                       |
 | Bereitstellung   | `provision` / `teardown` tun nichts (Docker ist auf dem integrierten Host bereits vorhanden) |
-| Preise           | Legt der Admin am Katalog-Add-on fest, wie bei jedem anderen Add-on                          |
+| Preise           | Mit Preis `0` angelegt; vom Admin wie jedes andere Add-on konfigurierbar                     |
 
-Container Manager wird nie automatisch eingeschaltet, genau wie der [DNS Manager](./dns-manager.md). Um ihn anzubieten, legen Sie ein Katalog-Add-on mit Implementierungstyp **Modul** und Modulschlüssel `container-manager` an und hängen es wie jedes andere Add-on an: in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons)). Decabill legt dieses Katalog-Add-on weder an noch aktiviert es erneut; ein deaktiviertes bleibt deaktiviert. Von früheren Versionen angelegte Katalog-Add-ons bleiben unverändert.
+Container Manager ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (beim Start mit Preis `0` angelegt; ein vorhandenes Katalog-Add-on des Moduls wird samt Konfiguration übernommen). Integrierte Add-ons sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel sind fest. Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons und Zähler bleiben konfigurierbar. Im Katalog zu stehen bietet es noch nirgends an: Hängen Sie es wie jedes andere Add-on an: in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)). Der [DNS Manager](./dns-manager.md) funktioniert genauso.
 
 ## Der Tab
 

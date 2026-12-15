@@ -1,0 +1,149 @@
+import { runWithTenantId } from '@forepath/shared/backend';
+import { shouldRunMigrations } from '@forepath/shared/backend/util-queue';
+import { Injectable, Logger, Optional, type OnApplicationBootstrap } from '@nestjs/common';
+
+import type { AddonEntity } from '../entities/addon.entity';
+import { BillingIntervalType } from '../entities/service-plan.entity';
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { AddonsRepository } from '../repositories/addons.repository';
+import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
+
+import {
+  AddonModuleRegistryService,
+  type BillingAddonModule,
+  type IntegratedCatalogAddonDefinition,
+} from './addon-module-registry.service';
+import { AddonService } from './addon.service';
+import { BillingTenantService } from './billing-tenant.service';
+import { MeterService } from './meter.service';
+
+/**
+ * Keeps the catalog add-ons of integrated (first-party) add-on modules (`integratedCatalogAddon`) in every tenant:
+ * creates a missing one, adopts an existing catalog add-on of the module (oldest, the one with the declared key
+ * first), and re-activates it. Runs once on startup in the process that runs migrations (after them).
+ */
+@Injectable()
+export class IntegratedAddonCatalogService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(IntegratedAddonCatalogService.name);
+
+  constructor(
+    private readonly addonsRepository: AddonsRepository,
+    private readonly addonModuleRegistry: AddonModuleRegistryService,
+    private readonly addonService: AddonService,
+    private readonly meterService: MeterService,
+    @Optional() private readonly tenants?: BillingTenantService,
+    @Optional() private readonly notifications?: BillingNotificationPublisher,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    if (!shouldRunMigrations()) {
+      return;
+    }
+
+    await this.ensureAllTenants();
+  }
+
+  async ensureAllTenants(): Promise<void> {
+    const configured = this.tenants?.getConfiguredTenants() ?? [];
+
+    for (const tenantId of configured.length > 0 ? configured : ['default']) {
+      await runWithTenantId(tenantId, () => this.ensureForTenant()).catch((error: unknown) =>
+        this.logger.error(`Integrated add-ons of tenant ${tenantId} not registered: ${(error as Error).message}`),
+      );
+    }
+  }
+
+  /** Ensures the catalog add-on of every integrated module in the current tenant. */
+  async ensureForTenant(): Promise<AddonEntity[]> {
+    const ensured: AddonEntity[] = [];
+
+    for (const module of this.addonModuleRegistry.list()) {
+      if (module.integratedCatalogAddon) {
+        ensured.push(await this.ensureModule(module, module.integratedCatalogAddon));
+      }
+    }
+
+    return ensured;
+  }
+
+  /** True when the module key belongs to an integrated module. */
+  isIntegratedModule(moduleKey: string | null | undefined): boolean {
+    return !!moduleKey && !!this.addonModuleRegistry.get(moduleKey)?.integratedCatalogAddon;
+  }
+
+  private async ensureModule(
+    module: BillingAddonModule,
+    definition: IntegratedCatalogAddonDefinition,
+  ): Promise<AddonEntity> {
+    const candidates = await this.addonsRepository.findByModuleKey(module.key);
+    const adopted =
+      candidates.find((addon) => addon.isIntegrated) ??
+      candidates.find((addon) => addon.key === definition.key) ??
+      candidates[0];
+
+    if (adopted) {
+      if (adopted.isIntegrated && adopted.isActive) {
+        return adopted;
+      }
+
+      // Adopt (or re-activate): integrated add-ons are always active; the rest of the admin configuration stays.
+      const row = await this.addonsRepository.update(adopted.id, { isIntegrated: true, isActive: true });
+
+      this.notifications?.publishCatalogAddon('addon.updated', row);
+
+      return row;
+    }
+
+    return await this.createCatalogAddon(module, definition);
+  }
+
+  private async createCatalogAddon(
+    module: BillingAddonModule,
+    definition: IntegratedCatalogAddonDefinition,
+  ): Promise<AddonEntity> {
+    // The declared key may be taken by an unrelated add-on: fall back to a suffixed key (keys are unique per tenant).
+    const key = (await this.addonsRepository.findByKey(definition.key))
+      ? `${definition.key}-integrated`
+      : definition.key;
+    const config = this.addonService.resolveConfigForWrite({ implementationType: 'module', moduleKey: module.key });
+
+    try {
+      const row = await this.addonsRepository.create({
+        key,
+        name: definition.name,
+        description: definition.description,
+        implementationType: 'module',
+        moduleKey: module.key,
+        configSchema: { ...config.configSchema } as Record<string, unknown>,
+        configDefaultValues:
+          Object.keys(config.configDefaultValues).length > 0 ? config.configDefaultValues : undefined,
+        compatibleProviders: [],
+        compatibleOsImages: [],
+        basePrice: '0',
+        priceIntervalType: BillingIntervalType.MONTH,
+        priceIntervalValue: 1,
+        childAddonIds: [],
+        mandatoryChildAddonIds: [],
+        isActive: true,
+        isIntegrated: true,
+      });
+
+      await this.meterService.syncAddonModuleMeters(row);
+      this.notifications?.publishCatalogAddon('addon.created', row);
+      this.logger.log(`Registered integrated add-on "${module.key}" (${row.key})`);
+
+      return row;
+    } catch (error) {
+      // Another process registered it concurrently.
+      if (isUniqueConstraintViolation(error)) {
+        const existing = (await this.addonsRepository.findByModuleKey(module.key)).find((addon) => addon.isIntegrated);
+
+        if (existing) {
+          return existing;
+        }
+      }
+
+      throw error;
+    }
+  }
+}

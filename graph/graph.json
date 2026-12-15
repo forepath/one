@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T20:10:39.163Z",
+  "generatedAt": "2026-12-15T20:33:19.491Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -13772,6 +13772,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/hostname-reservation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -51030,6 +51039,16 @@
       }
     },
     {
+      "id": "concept:decabill-integrierte-add-ons",
+      "type": "concept",
+      "attrs": {
+        "title": "Integrierte Add-ons",
+        "docPath": "docs/decabill/de/features/addons.md",
+        "sectionAnchor": "integrierte-add-ons",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-unter-add-ons",
       "type": "concept",
       "attrs": {
@@ -57796,6 +57815,16 @@
         "title": "Plan linkage",
         "docPath": "docs/decabill/en/features/addons.md",
         "sectionAnchor": "plan-linkage",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-integrated-add-ons",
+      "type": "concept",
+      "attrs": {
+        "title": "Integrated add-ons",
+        "docPath": "docs/decabill/en/features/addons.md",
+        "sectionAnchor": "integrated-add-ons",
         "domain": "decabill"
       }
     },
@@ -72269,6 +72298,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/hostname-reservation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
       "type": "contains"
     },
     {
@@ -93018,6 +93052,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/addons.md",
+      "to": "concept:decabill-integrierte-add-ons",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/addons.md",
       "to": "concept:decabill-unter-add-ons",
       "type": "contains"
     },
@@ -98044,6 +98083,11 @@
     {
       "from": "file:docs/decabill/en/features/addons.md",
       "to": "concept:decabill-plan-linkage",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/addons.md",
+      "to": "concept:decabill-integrated-add-ons",
       "type": "contains"
     },
     {
@@ -132727,6 +132771,31 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/meter.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-tenant.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
       "type": "injects"
@@ -138654,6 +138723,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
       "type": "provides"
     },
     {
@@ -149987,6 +150061,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-integrierte-add-ons",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrierte-add-ons",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-unter-add-ons",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
@@ -156672,6 +156756,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-integrated-add-ons",
+      "to": "api:HTTP:GET:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrated-add-ons",
+      "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-child-addons",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
@@ -158149,6 +158243,11 @@
     {
       "from": "concept:decabill-service-host-names",
       "to": "api:HTTP:GET:/backorders",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-dns-manager-add-on",
+      "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
     {
@@ -170882,6 +170981,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-integrierte-add-ons",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-unter-add-ons",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -174263,6 +174367,11 @@
     },
     {
       "from": "concept:decabill-plan-linkage",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-integrated-add-ons",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

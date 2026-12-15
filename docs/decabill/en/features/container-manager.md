@@ -18,9 +18,9 @@ Container Manager is a **self-contained first-party contributor**:
 | Type         | `module` (first-party contributor; also loadable via `DYNAMIC_ADDON_MODULES`) |
 | Service tab  | `id: container-manager`, label `Container Manager`, `order: 100`              |
 | Provisioning | `provision` / `teardown` are no-ops (Docker already on integrated host)       |
-| Pricing      | Set by the admin on the catalog add-on, like any other add-on                 |
+| Pricing      | Registered with price `0`; configurable by the admin like any other add-on    |
 
-Container Manager is never switched on automatically, like the [DNS Manager](./dns-manager.md). To offer it, create a catalog add-on with implementation type **module** and module key `container-manager`, then attach it like any other add-on: in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)). Decabill neither creates nor re-activates that catalog add-on; a deactivated one stays deactivated. Catalog add-ons created by earlier versions stay as they are.
+Container Manager is an **integrated add-on**: Decabill keeps its catalog add-on in every tenant (registered on startup with price `0`; an existing catalog add-on of the module is adopted with its configuration). Integrated add-ons are always active and cannot be deleted; key, implementation type and module key are fixed. Name, description, prices, config defaults, compatibility, child add-ons and meters stay configurable. Being in the catalog does not offer it anywhere: attach it like any other add-on: in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)). The [DNS Manager](./dns-manager.md) works the same way.
 
 ## The tab
 

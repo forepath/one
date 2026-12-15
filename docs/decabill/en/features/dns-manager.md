@@ -85,7 +85,7 @@ Provisioning (immediate orders and [backorders](./backorders.md)) creates the A 
 | Activation   | Creates one generated subdomain per plan offer in `generated` mode (within the subdomain limit) |
 | Deactivation | Releases subdomains (all records under them are deleted) and detaches customer zones            |
 
-To offer it, create a catalog add-on with implementation type **module** and module key `dns-manager`, then attach it to plans like any other add-on (see [Addons](./addons.md)). Decabill never creates or switches on that catalog add-on itself (same as the [Container Manager](./container-manager.md)).
+The DNS Manager is an **integrated add-on**: Decabill keeps its catalog add-on in every tenant (registered on startup with price `0`; an existing catalog add-on of the module is adopted with its configuration). Integrated add-ons are always active and cannot be deleted; key, implementation type and module key are fixed. Name, description, prices, config defaults, compatibility, child add-ons and meters stay configurable. Being in the catalog does not offer it anywhere: attach it like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)), the same way as the [Container Manager](./container-manager.md).
 
 The add-on is a **self-contained first-party contributor**, packaged like the Container Manager:
 

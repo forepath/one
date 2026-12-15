@@ -87,6 +87,7 @@ describe('plan-addons.utils', () => {
 describe('AddonService', () => {
   const addonsRepository = {
     findByIds: jest.fn(),
+    findById: jest.fn().mockResolvedValue(null),
   };
   const servicePlansRepository = {
     findAll: jest.fn(),
@@ -116,6 +117,51 @@ describe('AddonService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     addonModuleRegistry.has.mockReturnValue(true);
+    addonsRepository.findById.mockResolvedValue(null);
+  });
+
+  describe('integrated add-ons', () => {
+    const integrated = {
+      id: 'cm',
+      isIntegrated: true,
+      implementationType: 'module',
+      moduleKey: 'container-manager',
+    } as never;
+
+    it('cannot be deleted', async () => {
+      addonsRepository.findById.mockResolvedValue(integrated);
+
+      await expect(service.assertCanDelete('cm')).rejects.toThrow('Integrated add-ons cannot be deleted');
+      expect(servicePlansRepository.findAll).not.toHaveBeenCalled();
+    });
+
+    it('cannot be deactivated or change identity, but stays configurable', () => {
+      expect(() => service.assertIntegratedAddonUpdate(integrated, { isActive: false })).toThrow(
+        'Integrated add-ons cannot be deactivated',
+      );
+      expect(() => service.assertIntegratedAddonUpdate(integrated, { implementationType: 'script' })).toThrow(
+        BadRequestException,
+      );
+      expect(() => service.assertIntegratedAddonUpdate(integrated, { moduleKey: 'other' })).toThrow(
+        BadRequestException,
+      );
+      expect(() =>
+        service.assertIntegratedAddonUpdate(integrated, {
+          name: 'Docker insights',
+          basePrice: '5.00',
+          isActive: true,
+          implementationType: 'module',
+          moduleKey: ' container-manager ',
+          compatibleProviders: ['hetzner'],
+        }),
+      ).not.toThrow();
+    });
+
+    it('leaves regular add-ons alone', () => {
+      expect(() =>
+        service.assertIntegratedAddonUpdate({ isIntegrated: false } as never, { isActive: false, moduleKey: 'x' }),
+      ).not.toThrow();
+    });
   });
 
   it('rejects allowedAddonIds when provider does not support addons', async () => {

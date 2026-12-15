@@ -106,7 +106,17 @@ Ist der wirksame Provider (aus der Auswahl des Kunden oder der Festlegung im Tar
 
 ### Integrierte Stacks und Container Manager
 
-Das hauseigene Modul **Container Manager** (`moduleKey`: `container-manager`) wird nie automatisch eingeschaltet, genau wie der DNS Manager: Admins legen ein Katalog-Add-on mit Implementierungstyp `module` und diesem Modulschlüssel an; nichts legt es selbst an, aktiviert es erneut oder hängt es an. Admins entscheiden, ob sie es anbieten, entweder in den Add-on-Listen des Tarifs oder als Unter-Add-on des integrierten Stacks (siehe [Unter-Add-ons](#unter-add-ons)). Bestehende Tarife behalten ihre gespeicherten Add-on-Listen; Tarife, die unter der früheren automatischen Regel gespeichert wurden, führen Container Manager also weiterhin als erlaubt und verpflichtend, bis ein Admin sie ändert. Siehe [Container Manager](./container-manager.md).
+Das hauseigene Modul **Container Manager** (`moduleKey`: `container-manager`) ist ein [integriertes Add-on](#integrierte-add-ons): Sein Katalog-Add-on existiert immer, aber nichts hängt es an Tarife. Admins entscheiden, ob sie es anbieten, entweder in den Add-on-Listen des Tarifs oder als Unter-Add-on des integrierten Stacks (siehe [Unter-Add-ons](#unter-add-ons)). Bestehende Tarife behalten ihre gespeicherten Add-on-Listen; Tarife, die unter der früheren automatischen Regel gespeichert wurden, führen Container Manager also weiterhin als erlaubt und verpflichtend, bis ein Admin sie ändert. Siehe [Container Manager](./container-manager.md).
+
+## Integrierte Add-ons
+
+Hauseigene Add-on-Module (Container Manager, DNS Manager) sind **integrierte Add-ons**. Ein Modul deklariert das über `integratedCatalogAddon` (`key`, `name`, `description`); beim Start (in dem Prozess, der die Migrationen ausführt, danach) stellt Decabill sicher, dass jeder Mandant genau ein Katalog-Add-on dafür hat:
+
+- fehlt es, wird es angelegt (`implementationType: module`, der Modulschlüssel, Preis `0` monatlich, Standardwerte aus dem Modul) und `addon.created` gesendet;
+- ist eines vorhanden, wird das vorhandene Katalog-Add-on des Moduls samt Konfiguration übernommen (zuerst das mit dem deklarierten Schlüssel, sonst das älteste) und bei Bedarf wieder aktiviert (`addon.updated`). Weitere Katalog-Add-ons desselben Moduls bleiben normale Add-ons;
+- ist der deklarierte Schlüssel durch ein anderes Add-on belegt, wird `<key>-integrated` verwendet.
+
+Integrierte Add-ons (`integrated: true` in der API) sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel lassen sich nicht ändern (400). Alles andere (Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons, Zähler) ist konfigurierbar. Im Katalog zu stehen bietet sie noch nicht an: Tarife bieten sie erst an, wenn Admins sie in die Add-on-Listen des Tarifs aufnehmen oder als Unter-Add-on anhängen. In der Konsole erscheinen sie als „Modul (integriert)", ohne Löschaktion; Sammelaktionen zum Deaktivieren und Löschen überspringen sie.
 
 ## Unter-Add-ons
 
@@ -161,7 +171,7 @@ Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` 
 
 ## Hauseigenes Modul: DNS Manager
 
-Hauseigenes Contributor-Modul (`DnsManagerContributorModule` + UI-Modul zur Compile-Zeit), registriert wie der Container Manager; Modulschlüssel `dns-manager` (ohne Katalog-Seed: Legen Sie ein Katalog-Add-on mit dem Implementierungstyp `module` und dem Modulschlüssel `dns-manager` an). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS Manager](./dns-manager.md).
+Hauseigenes Contributor-Modul (`DnsManagerContributorModule` + UI-Modul zur Compile-Zeit), registriert wie der Container Manager; Modulschlüssel `dns-manager`; ein [integriertes Add-on](#integrierte-add-ons) (Katalog-Add-on automatisch angelegt, immer aktiv, nicht löschbar). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS Manager](./dns-manager.md).
 
 ## Bestellung und Lebenszyklus
 

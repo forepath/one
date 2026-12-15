@@ -33,9 +33,12 @@ describe('DNS Manager contributor', () => {
     ]);
   });
 
-  it('never creates or switches on a catalog add-on (no plan hook)', () => {
+  it('is an integrated add-on with a catalog seed (no plan hook)', () => {
     const [module] = createBuiltinAddonModules({ dnsManager: dnsManager as never });
 
+    expect(module.integratedCatalogAddon).toEqual(
+      expect.objectContaining({ key: DNS_MANAGER_MODULE_KEY, name: 'DNS Manager' }),
+    );
     expect(module.onPlanSaved).toBeUndefined();
   });
 

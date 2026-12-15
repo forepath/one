@@ -78,9 +78,15 @@ export interface BillingAddonModule {
    */
   readonly settings?: readonly ProviderSettingDefinition[];
   /**
+   * Integrated (first-party) add-on: Decabill keeps one catalog add-on for this module in every tenant. It is created
+   * on startup when missing (an existing catalog add-on of the module is adopted), stays active and cannot be deleted;
+   * its identity (key, implementation type, module key) is locked, everything else stays configurable by admins.
+   * Being in the catalog does not offer it anywhere: admins still attach it to plans.
+   */
+  readonly integratedCatalogAddon?: IntegratedCatalogAddonDefinition;
+  /**
    * Called after a service plan's defaults were prepared for saving (create / update), for modules that react to plan
-   * changes. Must not change the defaults. First-party modules do not use it: their catalog add-ons are created by
-   * admins (never switched on automatically).
+   * changes. Must not change the defaults.
    */
   onPlanSaved?(ctx: AddonPlanContext): Promise<void>;
   /**
@@ -88,6 +94,14 @@ export interface BillingAddonModule {
    * while the add-on is active. Keep it cheap: cached values only, no remote calls.
    */
   getServiceSummary?(ctx: AddonMetricsContext): Promise<Record<string, unknown> | null>;
+}
+
+/** Seed of an integrated module's catalog add-on (only used when the tenant has none yet). */
+export interface IntegratedCatalogAddonDefinition {
+  /** Catalog key (unique per tenant), usually the module key. */
+  key: string;
+  name: string;
+  description?: string;
 }
 
 /** Plan being saved (`providerConfigDefaults` after addon list reconciliation). */

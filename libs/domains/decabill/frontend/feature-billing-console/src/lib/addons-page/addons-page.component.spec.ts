@@ -148,6 +148,29 @@ describe('AddonsPageComponent (data list)', () => {
     expect(facade['loadAddons']).toHaveBeenCalled();
   });
 
+  it('keeps integrated add-ons: no Delete action, skipped by bulk Deactivate and Delete', async () => {
+    facade['getAddons$'].mockReturnValue(of([{ ...addon('a1'), integrated: true }, addon('a2')]));
+    component = TestBed.runInInjectionContext(() => new AddonsPageComponent());
+    const [integrated, regular] = component.addons();
+
+    expect(component.rowMenu(integrated).map((item) => item.id)).not.toContain('delete');
+    expect(component.rowMenu(regular).map((item) => item.id)).toContain('delete');
+
+    service.updateAddon.mockReturnValue(of({}));
+    service.deleteAddon.mockReturnValue(of(undefined));
+    component.selected.set(['a1', 'a2']);
+    expect(component.selectedRemovableAddons().map((entry) => entry.id)).toEqual(['a2']);
+
+    await component.setActiveSelected(false);
+    expect(service.updateAddon).toHaveBeenCalledTimes(1);
+    expect(service.updateAddon).toHaveBeenCalledWith('a2', { isActive: false });
+
+    component.selected.set(['a1', 'a2']);
+    await component.deleteSelected();
+    expect(service.deleteAddon).toHaveBeenCalledTimes(1);
+    expect(service.deleteAddon).toHaveBeenCalledWith('a2');
+  });
+
   it('shows non-EUR add-ons in their own currency in the list', () => {
     const chf = { ...addon('a4'), baseCurrency: 'CHF', baseCurrencyBasePrice: '9', basePrice: '10' } as AddonResponse;
 

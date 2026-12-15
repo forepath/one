@@ -85,7 +85,7 @@ Die Bereitstellung (Sofortbestellungen und [Nachbestellungen](./backorders.md)) 
 | Aktivierung    | Legt pro Tarifangebot im Modus `generated` eine generierte Subdomain an (im Rahmen des Subdomain-Limits) |
 | Deaktivierung  | Gibt Subdomains frei (alle Einträge darunter werden gelöscht) und löst Kundenzonen vom Service           |
 
-Um es anzubieten, legen Sie ein Katalog-Add-on mit dem Implementierungstyp **module** und dem Modulschlüssel `dns-manager` an und hängen es wie jedes andere Add-on an Tarife (siehe [Add-ons](./addons.md)). Decabill legt dieses Katalog-Add-on nie selbst an und aktiviert es nicht (wie beim [Container Manager](./container-manager.md)).
+Der DNS Manager ist ein **integriertes Add-on**: Decabill hält sein Katalog-Add-on in jedem Mandanten vor (beim Start mit Preis `0` angelegt; ein vorhandenes Katalog-Add-on des Moduls wird samt Konfiguration übernommen). Integrierte Add-ons sind immer aktiv und können nicht gelöscht werden; Schlüssel, Implementierungstyp und Modulschlüssel sind fest. Name, Beschreibung, Preise, Standardwerte, Kompatibilität, Unter-Add-ons und Zähler bleiben konfigurierbar. Im Katalog zu stehen bietet es noch nirgends an: Hängen Sie es wie jedes andere Add-on an (siehe [Add-ons: Integrierte Add-ons](./addons.md#integrierte-add-ons)), genau wie der [Container Manager](./container-manager.md).
 
 Das Add-on ist ein **eigenständiger hauseigener Contributor**, aufgebaut wie der Container Manager:
 

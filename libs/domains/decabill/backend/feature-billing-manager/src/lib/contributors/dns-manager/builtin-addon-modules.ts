@@ -20,8 +20,7 @@ export interface DnsManagerModuleDeps {
 /**
  * First-party DNS Manager add-on module: a "DNS Manager" service tab for zone grants and records. Activation creates the
  * generated subdomains of the plan's offered zones; deactivation releases subdomains (records purged) and detaches
- * customer zones. Limits come from the catalog add-on defaults (never from order-time values). Like every first-party
- * add-on module it is never switched on automatically: admins create its catalog add-on.
+ * customer zones. Limits come from the catalog add-on defaults (never from order-time values).
  */
 export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAddonModule[] {
   const { dnsManager } = deps;
@@ -30,6 +29,12 @@ export function createBuiltinAddonModules(deps: DnsManagerModuleDeps): BillingAd
     {
       key: DNS_MANAGER_MODULE_KEY,
       displayName: 'DNS Manager',
+      // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
+      integratedCatalogAddon: {
+        key: DNS_MANAGER_MODULE_KEY,
+        name: 'DNS Manager',
+        description: 'Subdomains of offered zones and own domains with DNS record management.',
+      },
       configFields: [
         {
           key: DNS_MANAGER_CONFIG_DEFAULT_ACCESS,

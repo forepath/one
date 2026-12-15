@@ -517,6 +517,7 @@ import { EmployeeProfilesService } from './services/employee-profiles.service';
 import { EurLimitService } from './services/eur-limit.service';
 import { ExchangeRatesService } from './services/exchange-rates.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
+import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
 import { IntegratedStackRegistryService } from './services/integrated-stack-registry.service';
 import type { IntegratedStackModule } from './services/integrated-stack-registry.service';
 import { InvoiceAdminService } from './services/invoice-admin.service';
@@ -1012,6 +1013,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionCurrencyPricingService,
     ProviderLocationsService,
     OsImageSelectionService,
+    IntegratedAddonCatalogService,
     PlanOsImageValidationService,
     TaxRateConfigService,
     TaxTreatmentService,

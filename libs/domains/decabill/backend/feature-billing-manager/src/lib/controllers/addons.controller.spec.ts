@@ -66,7 +66,7 @@ describe('AddonsController', () => {
       controllers: [AddonsController],
       providers: [
         { provide: AddonsRepository, useValue: repository },
-        { provide: AddonService, useValue: addonService },
+        { provide: AddonService, useValue: { assertIntegratedAddonUpdate: jest.fn(), ...addonService } },
         {
           provide: MeterService,
           useValue: (meterService = {
@@ -238,6 +238,46 @@ describe('AddonsController', () => {
   });
 
   describe('update', () => {
+    it('runs the integrated add-on guard before anything is persisted', async () => {
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue({ ...sampleRow, isIntegrated: true }),
+        update: jest.fn(),
+      };
+      const addonService = {
+        assertIntegratedAddonUpdate: jest.fn(() => {
+          throw new BadRequestException('Integrated add-ons cannot be deactivated');
+        }),
+        validateUpdatePayload: jest.fn(),
+      };
+      const controller = await createModule(repository, addonService);
+
+      await expect(controller.update(sampleRow.id, { isActive: false } as never)).rejects.toThrow(
+        'Integrated add-ons cannot be deactivated',
+      );
+      expect(addonService.validateUpdatePayload).not.toHaveBeenCalled();
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('maps the integrated flag into the response', async () => {
+      const row = { ...sampleRow, isIntegrated: true };
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue(row),
+        update: jest.fn().mockResolvedValue({ ...row, name: 'Renamed' }),
+      };
+      const addonService = {
+        validateUpdatePayload: jest.fn().mockReturnValue({
+          implementationType: 'script',
+          moduleKey: null,
+          scriptTemplate: sampleRow.scriptTemplate,
+        }),
+        resolveConfigForWrite: jest.fn(),
+      };
+      const controller = await createModule(repository, addonService);
+      const result = await controller.update(sampleRow.id, { name: 'Renamed' } as never);
+
+      expect(result.integrated).toBe(true);
+    });
+
     it('merges fields and persists update', async () => {
       const repository = {
         findByIdOrThrow: jest.fn().mockResolvedValue(sampleRow),
