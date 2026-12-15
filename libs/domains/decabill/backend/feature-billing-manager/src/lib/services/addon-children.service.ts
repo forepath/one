@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import { AddonEntity } from '../entities/addon.entity';
-import { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
+import { ScriptEntity } from '../entities/script.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { CloudInitConfigsRepository } from '../repositories/cloud-init-configs.repository';
 import { IntegratedStackSettingsRepository } from '../repositories/integrated-stack-settings.repository';
+import { ScriptsRepository } from '../repositories/scripts.repository';
 import {
   childAddonLinksFromLists,
   describeChildAddonGraphError,
@@ -22,22 +22,22 @@ import {
   type ExpandedAddonSelection,
 } from '../utils/addon-children.utils';
 import {
+  parsePlanAllowedAddonIds,
+  parsePlanMandatoryAddonIds,
+  withPlanAllowedAddonIds,
+} from '../utils/plan-addons.utils';
+import {
   canonicalizeIntegratedProvisioningService,
   NO_PROVISIONING_OPTION_KEY,
   resolveOrderProvisioningSelection,
   resolvePlanProvisioningOptions,
   type PlanProvisioningOption,
   type ResolvedOrderProvisioningSelection,
-} from '../utils/cloud-init/plan-provisioning-options.utils';
-import {
-  parsePlanAllowedAddonIds,
-  parsePlanMandatoryAddonIds,
-  withPlanAllowedAddonIds,
-} from '../utils/plan-addons.utils';
+} from '../utils/scripts/plan-provisioning-options.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 /** Root label for addons required by the plan's mandatory list. */
 export const REQUIRED_BY_PLAN = 'plan';
@@ -60,7 +60,7 @@ export interface IntegratedStackChildAddonsView {
 }
 
 /**
- * Child addons of catalog addons, CloudInit configs and integrated stacks: stored lists plus children declared by
+ * Child addons of catalog addons, scripts and integrated stacks: stored lists plus children declared by
  * code modules (resolved by addon key per tenant). Expands order selections server-authoritatively and validates
  * child graphs (no cycles, bounded depth, tenant-local active addons).
  */
@@ -70,10 +70,10 @@ export class AddonChildrenService {
 
   constructor(
     private readonly addonsRepository: AddonsRepository,
-    private readonly cloudInitConfigsRepository: CloudInitConfigsRepository,
+    private readonly scriptsRepository: ScriptsRepository,
     private readonly integratedStackSettingsRepository: IntegratedStackSettingsRepository,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
-    private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
+    private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
   ) {}
 
@@ -120,18 +120,18 @@ export class AddonChildrenService {
     ).filter((link) => link.addonId !== addon.id);
   }
 
-  async declaredChildLinksForCloudInitConfig(config: Pick<CloudInitConfigEntity, 'key'>): Promise<ChildAddonLink[]> {
-    const module = this.cloudInitModuleRegistry.get(config.key);
+  async declaredChildLinksForScript(config: Pick<ScriptEntity, 'key'>): Promise<ChildAddonLink[]> {
+    const module = this.scriptModuleRegistry.get(config.key);
 
     return module?.childAddons?.length
-      ? await this.resolveDeclaredChildAddons(module.childAddons, `CloudInit module "${config.key}"`)
+      ? await this.resolveDeclaredChildAddons(module.childAddons, `script module "${config.key}"`)
       : [];
   }
 
-  async childLinksForCloudInitConfig(config: CloudInitConfigEntity): Promise<ChildAddonLink[]> {
+  async childLinksForScript(config: ScriptEntity): Promise<ChildAddonLink[]> {
     return mergeChildAddonLinks(
       childAddonLinksFromLists(config.childAddonIds, config.mandatoryChildAddonIds),
-      await this.declaredChildLinksForCloudInitConfig(config),
+      await this.declaredChildLinksForScript(config),
     );
   }
 
@@ -225,22 +225,22 @@ export class AddonChildrenService {
       return await this.childLinksForIntegratedStack(option.service);
     }
 
-    const config = await this.cloudInitConfigsRepository.findById(option.cloudInitConfigId);
+    const config = await this.scriptsRepository.findById(option.scriptId);
 
-    return config ? await this.childLinksForCloudInitConfig(config) : [];
+    return config ? await this.childLinksForScript(config) : [];
   }
 
-  /** Children of a resolved order selection or an item's stored `service` / `cloudInitConfigId`. */
+  /** Children of a resolved order selection or an item's stored `service` / `scriptId`. */
   async childLinksForSelection(
-    selection: { service: string; cloudInitConfigId?: string } | null | undefined,
+    selection: { service: string; scriptId?: string } | null | undefined,
   ): Promise<ChildAddonLink[]> {
     if (!selection?.service || selection.service === NO_PROVISIONING_OPTION_KEY) {
       return [];
     }
 
     if (selection.service === 'custom') {
-      return selection.cloudInitConfigId
-        ? await this.childLinksForProvisioningOption({ type: 'custom', cloudInitConfigId: selection.cloudInitConfigId })
+      return selection.scriptId
+        ? await this.childLinksForProvisioningOption({ type: 'custom', scriptId: selection.scriptId })
         : [];
     }
 
@@ -304,7 +304,7 @@ export class AddonChildrenService {
   async expandOrderSelection(params: {
     providerConfigDefaults: Record<string, unknown> | undefined;
     requestedAddonIds: string[] | undefined;
-    selection?: { service: string; cloudInitConfigId?: string } | null;
+    selection?: { service: string; scriptId?: string } | null;
     /** False for plans/providers without addon support (one-time plans, providers without supportsAddons). */
     includeChildren?: boolean;
   }): Promise<ExpandedAddonSelection & { allowedIds: string[] }> {
@@ -429,14 +429,14 @@ export class AddonChildrenService {
     return lists;
   }
 
-  /** Blocks deleting/deactivating an addon while an addon, CloudInit config or stack lists it as a child. */
+  /** Blocks deleting/deactivating an addon while an addon, script or stack lists it as a child. */
   async assertNotReferencedAsChild(addonId: string): Promise<void> {
     const parentAddons = await this.addonsRepository.findParentsOfChildAddon(addonId);
-    const parentConfigs = await this.cloudInitConfigsRepository.findParentsOfChildAddon(addonId);
+    const parentConfigs = await this.scriptsRepository.findParentsOfChildAddon(addonId);
     const parentStacks = await this.integratedStackSettingsRepository.findParentsOfChildAddon(addonId);
     const references = [
       ...parentAddons.filter((row) => row.id !== addonId).map((row) => `addon "${row.key}"`),
-      ...parentConfigs.map((row) => `CloudInit config "${row.key}"`),
+      ...parentConfigs.map((row) => `script "${row.key}"`),
       ...parentStacks.map((row) => `integrated stack "${row.stackKey}"`),
     ];
 

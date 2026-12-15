@@ -1,4 +1,4 @@
-import type { CloudInitConfigOrderField } from '@forepath/decabill/frontend/data-access-billing-console';
+import type { ScriptOrderField } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { PlanAddonOptionDto } from '@forepath/decabill/frontend/data-access-billing-console';
 
 export type IntegratedOrderService =
@@ -138,7 +138,7 @@ export function createDefaultIntegratedOrderConfig(): IntegratedOrderFormConfig 
 
 export interface BuildPlanOrderRequestedConfigParams {
   integrated: IntegratedOrderFormConfig;
-  customOrderFields: CloudInitConfigOrderField[];
+  customOrderFields: ScriptOrderField[];
   customEnv: Record<string, string>;
   provisioningOptionKey: string;
   showProvisioningPicker: boolean;

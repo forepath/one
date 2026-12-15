@@ -6,7 +6,8 @@
   "tags": ["domain:decabill", "type:app", "scope:backend"],
   "implicitDependencies": [
     "shared-platform-authentication",
-    "decabill-backend-feature-billing-manager"
+    "decabill-backend-feature-billing-manager",
+    "decabill-backend-node-agent"
   ],
   "targets": {
     "build": {
@@ -66,7 +67,8 @@
         "prune-lockfile",
         "copy-workspace-modules",
         "compile-migrations",
-        "verify-install-provider-plugins"
+        "verify-install-provider-plugins",
+        "bundle-node-agent"
       ],
       "executor": "nx:noop"
     },
@@ -143,6 +145,25 @@
     "sbom": {
       "executor": "@forepath/sbom:sbom",
       "dependsOn": ["sbom:build", "build"]
+    },
+    "bundle-node-agent": {
+      "dependsOn": [
+        {
+          "projects": ["decabill-backend-node-agent"],
+          "target": "build"
+        }
+      ],
+      "executor": "nx:run-commands",
+      "outputs": [
+        "{workspaceRoot}/dist/apps/decabill/backend-billing-manager/node-agent"
+      ],
+      "options": {
+        "commands": [
+          "mkdir -p dist/apps/decabill/backend-billing-manager/node-agent",
+          "cp dist/apps/decabill/backend-node-agent/main.js dist/apps/decabill/backend-billing-manager/node-agent/agent.cjs"
+        ],
+        "parallel": false
+      }
     }
   }
 }

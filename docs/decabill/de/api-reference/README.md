@@ -20,7 +20,7 @@ Maßgebliche Quelle im Monorepo: `libs/domains/decabill/backend/feature-billing-
 Die HTTP-API umfasst:
 
 - **Öffentliche Angebote** Planlisten ohne Authentifizierung für Marketingseiten
-- **Servicekatalog** Servicetypen, Tarife und CloudInit-Konfigurationen (Administration)
+- **Servicekatalog** Servicetypen, Tarife und Skripte (Administration)
 - **Abonnements und Nachbestellungen** Bestellen, kündigen, fortsetzen, erneut versuchen und Verfügbarkeit prüfen
 - **Kundenprofil** Abrechnungsdaten im Self-Service
 - **Rechnungen und offene Posten** Ausstellen, Vorschau, Herunterladen, Stornieren, Bezahlen und Sammeln bis zum Abrechnungstag
@@ -92,6 +92,13 @@ In Nest umgesetzt, in OpenAPI aber bewusst **noch nicht** ausgeführt (intern od
 OpenAPI dokumentiert außerdem zusammengesetzte Schnittstellen ohne Controller in `feature-billing-manager` (Authentifizierung und Benutzer aus Identity, wenn gebündelt; CRUD für Webhooks in der Administration; OTel-Metriken). Diese Vorgänge bleiben veröffentlicht; löschen Sie sie nicht ohne Hinweis auf die Abkündigung. Kosmetische Unterschiede bei Parameternamen, etwa `:id` in Nest gegenüber `{projectId}`/`{ticketId}` in OpenAPI, sind zurückgestellt.
 
 Produktbezogene Anleitungen: **[Projekte](../features/projects.md)** und **[Projekt-Board](../features/project-board.md)**
+
+### Inkompatible Änderung: Cloud-Init-Konfigurationen heißen jetzt Skripte
+
+- `/cloud-init-configs` und `/cloud-init-configs/{id}` heißen jetzt `/scripts` und `/scripts/{id}` (die alten Routen entfallen).
+- `/service-plans/{id}/cloud-init-configs/{configId}/order-fields` heißt jetzt `/service-plans/{id}/scripts/{scriptId}/order-fields`.
+- Bestell-, Warenkorb- und Tarifkonfigurationen verwenden `scriptId` / `scriptIds` statt `cloudInitConfigId` / `cloudInitConfigIds`; Add-ons verwenden `implementationType: script` statt `cloud_init_script`; Service-Tabs verwenden `source: script` statt `cloud-init`; Servicedetails liefern `scriptDelivery` statt `cloudInitDelivery`.
+- Die öffentliche Payload-Route ist `/public/scripts/payloads/{payloadId}`; `/public/cloud-init/payloads/{payloadId}` bleibt als veralteter Alias für Server bestehen, die noch mit einem älteren Startskript booten.
 
 ## WebSocket-Gateways des Billing Managers
 

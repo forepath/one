@@ -139,12 +139,12 @@ describe('ServicePlansService', () => {
   });
 
   it('fetches plan-scoped cloud init order fields', (done) => {
-    service.getCloudInitOrderFields('sp-1', 'cfg-1').subscribe((fields) => {
+    service.getScriptOrderFields('sp-1', 'cfg-1').subscribe((fields) => {
       expect(fields).toEqual([{ key: 'API_KEY', label: 'API Key', required: true, hasDefault: false }]);
       done();
     });
 
-    const req = httpMock.expectOne(`${apiUrl}/service-plans/sp-1/cloud-init-configs/cfg-1/order-fields`);
+    const req = httpMock.expectOne(`${apiUrl}/service-plans/sp-1/scripts/cfg-1/order-fields`);
 
     expect(req.request.method).toBe('GET');
     req.flush([{ key: 'API_KEY', label: 'API Key', required: true, hasDefault: false }]);

@@ -1,0 +1,201 @@
+@if (detail() || (adminMode && missing())) {
+  <fpc-panel
+    class="node-agent flex-shrink-0"
+    title="Node agent"
+    i18n-title="@@featureNodeAgent-title"
+    data-testid="node-agent-section"
+    flush
+  >
+    @if (adminMode) {
+      <div fpcPanelActions class="d-flex flex-wrap gap-2">
+        @if (detail()?.status === 'enrolled') {
+          <fpc-button
+            size="sm"
+            variant="outline-secondary"
+            [loading]="busy() === 'probe'"
+            [disabled]="!!busy()"
+            (click)="probe()"
+            data-testid="node-agent-probe"
+            i18n="@@featureNodeAgent-probe"
+            >Check listener</fpc-button
+          >
+          @if (updateAvailable()) {
+            <fpc-button
+              size="sm"
+              variant="outline-primary"
+              [loading]="busy() === 'update'"
+              [disabled]="!!busy()"
+              (click)="update()"
+              data-testid="node-agent-update"
+              i18n="@@featureNodeAgent-update"
+              >Update agent</fpc-button
+            >
+          }
+        }
+        <fpc-button
+          size="sm"
+          variant="outline-secondary"
+          [loading]="busy() === 'install'"
+          [disabled]="!!busy()"
+          (click)="confirm.set('install')"
+          data-testid="node-agent-install"
+        >
+          @if (detail()) {
+            <span i18n="@@featureNodeAgent-reinstall">Reinstall agent</span>
+          } @else {
+            <span i18n="@@featureNodeAgent-install">Install agent</span>
+          }
+        </fpc-button>
+        @if (detail() && detail()?.status !== 'revoked') {
+          <fpc-button
+            size="sm"
+            variant="outline-danger"
+            [loading]="busy() === 'revoke'"
+            [disabled]="!!busy()"
+            (click)="confirm.set('revoke')"
+            data-testid="node-agent-revoke"
+            i18n="@@featureNodeAgent-revoke"
+            >Revoke</fpc-button
+          >
+        }
+      </div>
+    }
+
+    <!-- Facts in the padded body (the panel is flush); the operations follow below the panel. -->
+    <div class="node-agent__body">
+      @if (error(); as message) {
+        <fpc-alert variant="danger" [message]="message" />
+      }
+      @if (notice(); as message) {
+        <fpc-alert variant="info" [message]="message" />
+      }
+
+      @if (loading() && !detail()) {
+        <div class="d-flex align-items-center gap-2 text-body-secondary">
+          <fpc-spinner size="sm" />
+          <span i18n="@@featureNodeAgent-loading">Loading node agent…</span>
+        </div>
+      } @else if (detail(); as agent) {
+        <fpc-key-value-list [items]="facts()" [columns]="2">
+          <ng-template fpcKeyValue="connection">
+            @switch (agent.status) {
+              @case ('awaiting_enrollment') {
+                <fpc-badge tone="info" i18n="@@featureNodeAgent-statusAwaiting">Waiting for enrollment</fpc-badge>
+              }
+              @case ('revoked') {
+                <fpc-badge tone="neutral" i18n="@@featureNodeAgent-statusRevoked">Revoked</fpc-badge>
+              }
+              @default {
+                @if (agent.online) {
+                  <fpc-badge tone="success" i18n="@@featureNodeAgent-statusOnline">Connected</fpc-badge>
+                } @else {
+                  <fpc-badge tone="warning" i18n="@@featureNodeAgent-statusOffline">Offline</fpc-badge>
+                }
+              }
+            }
+          </ng-template>
+          <ng-template fpcKeyValue="fingerprint">
+            @if (agent.listener?.certificateFingerprint; as fingerprint) {
+              <code class="node-agent__fingerprint">{{ fingerprint }}</code>
+            } @else {
+              <span>—</span>
+            }
+          </ng-template>
+        </fpc-key-value-list>
+      } @else if (missing()) {
+        <p class="small text-body-secondary mb-0" i18n="@@featureNodeAgent-none">
+          This service has no node agent. Operations use SSH.
+        </p>
+      }
+    </div>
+  </fpc-panel>
+
+  @if (detail()) {
+    <!-- History fills the rest of the tab (pager at the bottom), like the full-page tables. -->
+    <fpc-lane-header
+      class="node-agent__history-header"
+      title="Recent operations"
+      i18n-title="@@featureNodeAgent-history"
+      flush
+    />
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="historyLabel"
+      [columns]="columns"
+      [rows]="actions()"
+      [rowId]="actionId"
+      [query]="query()"
+      (queryChange)="onQueryChange($event)"
+      [searchPlaceholder]="searchPlaceholder"
+      [labels]="tableLabels"
+      [stickyHeader]="false"
+      [showColumnChooser]="false"
+      [clientSort]="false"
+      emptyIcon="terminal"
+      paging="server"
+      [total]="actionsTotal()"
+      [page]="page()"
+      (pageChange)="onPageChange($event)"
+      [pageSize]="pageSize()"
+      (pageSizeChange)="onPageSizeChange($event)"
+      [pageSizes]="[10, 25, 50, 100]"
+      [loading]="loadingActions()"
+      [expandedRowId]="adminMode ? expandedId() : null"
+      (rowActivate)="toggleOutput($event)"
+      data-testid="node-agent-actions"
+    >
+      <ng-template fpcTableCell="exitCode" let-row>
+        @if (row.exitCode !== null) {
+          <span class="font-monospace">{{ row.exitCode }}</span>
+        } @else {
+          <span class="text-body-secondary">—</span>
+        }
+      </ng-template>
+      <ng-template fpcTableRowDetail let-row>
+        @if (hasOutput(row)) {
+          <div class="node-agent__output">
+            @if (row.error) {
+              <framework-log-output class="mb-1" tone="error" [text]="row.error" />
+            }
+            @if (row.stdout) {
+              <framework-log-output class="mb-1" [text]="row.stdout" />
+            }
+            @if (row.stderr) {
+              <framework-log-output class="mb-1" [text]="row.stderr" />
+            }
+            @if (row.truncated) {
+              <p class="small text-body-secondary mb-0" i18n="@@featureNodeAgent-truncated">Output was truncated.</p>
+            }
+          </div>
+        } @else {
+          <p class="node-agent__output small text-body-secondary mb-0" i18n="@@featureNodeAgent-noOutput">No output.</p>
+        }
+      </ng-template>
+    </fpc-data-table>
+  }
+
+  <fpc-confirm-dialog
+    [open]="confirm() === 'install'"
+    (openChange)="!$event && confirm.set(null)"
+    title="Install the node agent?"
+    i18n-title="@@featureNodeAgent-installConfirmTitle"
+    message="The installer runs over SSH. A new enrollment replaces the current agent of this service."
+    i18n-message="@@featureNodeAgent-installConfirmMessage"
+    confirmLabel="Install"
+    i18n-confirmLabel="@@featureNodeAgent-installConfirm"
+    warning
+    (confirmed)="install()"
+  />
+  <fpc-confirm-dialog
+    [open]="confirm() === 'revoke'"
+    (openChange)="!$event && confirm.set(null)"
+    title="Revoke the node agent?"
+    i18n-title="@@featureNodeAgent-revokeConfirmTitle"
+    message="The agent is refused from now on and its open operations are canceled. Operations use SSH again."
+    i18n-message="@@featureNodeAgent-revokeConfirmMessage"
+    confirmLabel="Revoke"
+    i18n-confirmLabel="@@featureNodeAgent-revokeConfirm"
+    danger
+    (confirmed)="revoke()"
+  />
+}

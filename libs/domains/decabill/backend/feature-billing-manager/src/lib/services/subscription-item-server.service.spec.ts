@@ -58,16 +58,16 @@ describe('SubscriptionItemServerService', () => {
     has: jest.fn(),
     list: jest.fn().mockReturnValue([]),
   };
-  const cloudInitModuleRegistry = {
+  const scriptModuleRegistry = {
     get: jest.fn(),
     has: jest.fn(),
     list: jest.fn().mockReturnValue([]),
   };
-  const cloudInitConfigsRepository = {
+  const scriptsRepository = {
     findById: jest.fn(),
   };
   const serviceSuspension = { assertItemNotSuspended: jest.fn().mockResolvedValue(undefined) };
-  const cloudInitDelivery = {
+  const scriptDelivery = {
     mode: 'remote',
     state: 'acknowledged',
     fetchCount: 1,
@@ -75,7 +75,7 @@ describe('SubscriptionItemServerService', () => {
     acknowledgedAt: '2026-12-12T10:00:01.000Z',
     expiresAt: '2026-12-12T11:00:00.000Z',
   };
-  const cloudInitDeliveryService = { getDeliveryStatus: jest.fn().mockResolvedValue(cloudInitDelivery) };
+  const scriptDeliveryService = { getDeliveryStatus: jest.fn().mockResolvedValue(scriptDelivery) };
   const service = new SubscriptionItemServerService(
     subscriptionService as never,
     subscriptionsRepository as never,
@@ -88,10 +88,10 @@ describe('SubscriptionItemServerService', () => {
     billingEmailPublisher as never,
     addonModuleRegistry as never,
     integratedStackRegistry as never,
-    cloudInitModuleRegistry as never,
-    cloudInitConfigsRepository as never,
+    scriptModuleRegistry as never,
+    scriptsRepository as never,
     serviceSuspension as never,
-    cloudInitDeliveryService as never,
+    scriptDeliveryService as never,
   );
 
   beforeEach(() => {
@@ -110,8 +110,8 @@ describe('SubscriptionItemServerService', () => {
     });
     subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([]);
     integratedStackRegistry.get.mockReturnValue(undefined);
-    cloudInitModuleRegistry.get.mockReturnValue(undefined);
-    cloudInitConfigsRepository.findById.mockResolvedValue(null);
+    scriptModuleRegistry.get.mockReturnValue(undefined);
+    scriptsRepository.findById.mockResolvedValue(null);
   });
 
   describe('listItems', () => {
@@ -125,7 +125,7 @@ describe('SubscriptionItemServerService', () => {
           provisioningStatus: ProvisioningStatus.ACTIVE,
           hostname: 'host1',
           displayName: 'Production',
-          configSnapshot: { service: 'custom', cloudInitConfigId: 'cfg-1' },
+          configSnapshot: { service: 'custom', scriptId: 'cfg-1' },
           sshAccessGrantedAt: new Date('2026-01-01T00:00:00.000Z'),
         },
       ]);
@@ -262,19 +262,19 @@ describe('SubscriptionItemServerService', () => {
       expect(integratedStackRegistry.get).toHaveBeenCalledWith('agenstra-controller');
     });
 
-    it('merges CloudInit entity and code-module tabs for custom items', async () => {
+    it('merges script entity and code-module tabs for custom items', async () => {
       const configId = '11111111-1111-4111-8111-111111111111';
 
       subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
         ...activeItem,
-        configSnapshot: { service: 'custom', cloudInitConfigId: configId },
+        configSnapshot: { service: 'custom', scriptId: configId },
       });
-      cloudInitConfigsRepository.findById.mockResolvedValue({
+      scriptsRepository.findById.mockResolvedValue({
         id: configId,
         key: 'my-app',
         serviceTabs: [{ id: 'app-status', label: 'App status', order: 30 }],
       });
-      cloudInitModuleRegistry.get.mockReturnValue({
+      scriptModuleRegistry.get.mockReturnValue({
         key: 'my-app',
         displayName: 'My App',
         serviceTabs: [{ id: 'app-logs', label: 'Logs', order: 50 }],
@@ -288,10 +288,10 @@ describe('SubscriptionItemServerService', () => {
         label: 'App status',
         order: 30,
         moduleKey: 'my-app',
-        source: 'cloud-init',
+        source: 'script',
       });
-      expect(cloudInitConfigsRepository.findById).toHaveBeenCalledWith(configId);
-      expect(cloudInitModuleRegistry.get).toHaveBeenCalledWith('my-app');
+      expect(scriptsRepository.findById).toHaveBeenCalledWith(configId);
+      expect(scriptModuleRegistry.get).toHaveBeenCalledWith('my-app');
     });
 
     it('enriches location from config snapshot when cached server info omits geography', async () => {
@@ -316,6 +316,49 @@ describe('SubscriptionItemServerService', () => {
           region: 'nbg1',
         }),
       );
+    });
+
+    it('refreshes a snapshot taken while the server was still initializing', async () => {
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        ...activeItem,
+        serverInfoSnapshot: {
+          name: 'host1',
+          publicIp: '203.0.113.10',
+          status: 'initializing',
+          metadata: { provider: 'hetzner', location: 'nbg1', region: 'eu-central' },
+        },
+      });
+      provisioningService.getServerInfo.mockResolvedValue({
+        serverId: 's1',
+        name: 'host1',
+        publicIp: '203.0.113.10',
+        status: 'running',
+        metadata: { location: 'nbg1', region: 'eu-central' },
+      });
+
+      const detail = await service.getItemDetail('sub-1', 'item-1', 'user-1');
+
+      expect(detail.serverInfo?.status).toBe('running');
+      expect(subscriptionItemsRepository.updateServerInfoSnapshot).toHaveBeenCalledWith(
+        'item-1',
+        expect.objectContaining({ status: 'running' }),
+      );
+    });
+
+    it('does not call the provider for a settled snapshot with geography', async () => {
+      subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue({
+        ...activeItem,
+        serverInfoSnapshot: {
+          name: 'host1',
+          publicIp: '203.0.113.10',
+          status: 'running',
+          metadata: { provider: 'hetzner', location: 'nbg1', region: 'eu-central' },
+        },
+      });
+
+      await service.getItemDetail('sub-1', 'item-1', 'user-1');
+
+      expect(provisioningService.getServerInfo).not.toHaveBeenCalled();
     });
 
     it('keeps cached server info when live provider refresh fails', async () => {
@@ -432,8 +475,8 @@ describe('SubscriptionItemServerService', () => {
       expect(subscriptionService.getSubscription).not.toHaveBeenCalled();
       expect(detail.displayName).toBe('Production');
       expect(detail.serverInfo?.publicIp).toBe('1.2.3.4');
-      expect(cloudInitDeliveryService.getDeliveryStatus).toHaveBeenCalledWith('item-1');
-      expect(detail.cloudInitDelivery).toEqual(cloudInitDelivery);
+      expect(scriptDeliveryService.getDeliveryStatus).toHaveBeenCalledWith('item-1');
+      expect(detail.scriptDelivery).toEqual(scriptDelivery);
     });
 
     it('never exposes the cloud-init delivery status to customers', async () => {
@@ -450,8 +493,8 @@ describe('SubscriptionItemServerService', () => {
 
       const detail = await service.getItemDetail('sub-1', 'item-1', 'user-1');
 
-      expect(detail.cloudInitDelivery).toBeUndefined();
-      expect(cloudInitDeliveryService.getDeliveryStatus).not.toHaveBeenCalled();
+      expect(detail.scriptDelivery).toBeUndefined();
+      expect(scriptDeliveryService.getDeliveryStatus).not.toHaveBeenCalled();
     });
   });
 

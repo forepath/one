@@ -2,13 +2,13 @@ import type { UserEntity } from '@forepath/identity/backend';
 
 import type { AddonEntity } from '../entities/addon.entity';
 import type { BackorderEntity } from '../entities/backorder.entity';
-import type { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { MeterEntity } from '../entities/meter.entity';
 import type { PromotionEntity } from '../entities/promotion.entity';
+import type { ScriptEntity } from '../entities/script.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { ServiceTypeEntity } from '../entities/service-type.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -199,8 +199,8 @@ export function mapAddonToSearchDocument(addon: AddonEntity): BillingSearchDocum
   });
 }
 
-export function mapCloudInitConfigToSearchDocument(config: CloudInitConfigEntity): BillingSearchDocument {
-  return baseDoc('cloud-init-configs', config.id, config.tenantId, {
+export function mapScriptToSearchDocument(config: ScriptEntity): BillingSearchDocument {
+  return baseDoc('scripts', config.id, config.tenantId, {
     key: text(config.key),
     name: text(config.name),
     description: text(config.description),

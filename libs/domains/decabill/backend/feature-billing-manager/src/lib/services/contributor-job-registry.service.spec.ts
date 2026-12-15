@@ -1,8 +1,8 @@
 import { AddonModuleRegistryService, type BillingAddonModule } from './addon-module-registry.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { ContributorJobRegistryService } from './contributor-job-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderModuleRegistryService, type BillingProviderModule } from './provider-module-registry.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 describe('ContributorJobRegistryService', () => {
   const run = jest.fn().mockResolvedValue(undefined);
@@ -19,12 +19,12 @@ describe('ContributorJobRegistryService', () => {
     teardown: jest.fn().mockResolvedValue(undefined),
   });
 
-  it('flattens jobs from provider, addon, integrated, and CloudInit modules', () => {
+  it('flattens jobs from provider, addon, integrated, and script modules', () => {
     const providers = new ProviderModuleRegistryService();
     const addons = new AddonModuleRegistryService();
     const stacks = new IntegratedStackRegistryService();
-    const cloudInit = new CloudInitModuleRegistryService();
-    const registry = new ContributorJobRegistryService(addons, stacks, cloudInit, providers);
+    const scripts = new ScriptModuleRegistryService();
+    const registry = new ContributorJobRegistryService(addons, stacks, scripts, providers);
 
     providers.register(createProvider('hetzner', [{ key: 'sync-prices', intervalMs: 120_000, run }]));
     addons.register(createAddon('container-manager', [{ key: 'collect-stats', intervalMs: 60_000, run }]));
@@ -33,7 +33,7 @@ describe('ContributorJobRegistryService', () => {
       displayName: 'Controller',
       jobs: [{ key: 'sync', intervalMs: 30_000, run }],
     });
-    cloudInit.register({
+    scripts.register({
       key: 'my-app',
       displayName: 'My App',
       jobs: [{ key: 'ping', intervalMs: 45_000, run }],
@@ -58,7 +58,7 @@ describe('ContributorJobRegistryService', () => {
         definition: expect.objectContaining({ key: 'sync' }),
       }),
       expect.objectContaining({
-        source: 'cloud-init',
+        source: 'script',
         sourceKey: 'my-app',
         definition: expect.objectContaining({ key: 'ping' }),
       }),
@@ -69,8 +69,8 @@ describe('ContributorJobRegistryService', () => {
     const providers = new ProviderModuleRegistryService();
     const addons = new AddonModuleRegistryService();
     const stacks = new IntegratedStackRegistryService();
-    const cloudInit = new CloudInitModuleRegistryService();
-    const registry = new ContributorJobRegistryService(addons, stacks, cloudInit, providers);
+    const scripts = new ScriptModuleRegistryService();
+    const registry = new ContributorJobRegistryService(addons, stacks, scripts, providers);
 
     addons.register(
       createAddon('container-manager', [
@@ -86,8 +86,8 @@ describe('ContributorJobRegistryService', () => {
     const providers = new ProviderModuleRegistryService();
     const addons = new AddonModuleRegistryService();
     const stacks = new IntegratedStackRegistryService();
-    const cloudInit = new CloudInitModuleRegistryService();
-    const registry = new ContributorJobRegistryService(addons, stacks, cloudInit, providers);
+    const scripts = new ScriptModuleRegistryService();
+    const registry = new ContributorJobRegistryService(addons, stacks, scripts, providers);
 
     addons.register(createAddon('mod-a', [{ key: 'collect-stats', intervalMs: 60_000, run }]));
     stacks.register({

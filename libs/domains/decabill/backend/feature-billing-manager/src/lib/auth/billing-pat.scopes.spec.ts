@@ -26,6 +26,8 @@ describe('BILLING_PAT_SCOPES', () => {
     'dns:read',
     'dns:write',
     'dns:admin',
+    'nodes:read',
+    'nodes:admin',
     'usage:read',
     'usage:admin',
     'promotions:read',

@@ -8,6 +8,7 @@ import type {
   EffectiveDocumentTerms,
 } from './document-terms.types';
 import type { ServicePlanInventoryArticle } from './inventory.types';
+import type { NodeAgentSummary } from './node-agent.types';
 import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
 import type { CustomerDeliveryPreference, DocumentDeliveryChannel, PostalDeliveryCapability } from './spooler.types';
 
@@ -79,7 +80,7 @@ export interface AddonModuleDetail {
   meters: DeclaredMeterDefinition[];
 }
 
-/** Child addon of an addon, CloudInit config or integrated stack. */
+/** Child addon of an addon, script or integrated stack. */
 export interface ChildAddonLink {
   addonId: string;
   /** Cannot be deselected while the parent is selected. */
@@ -202,10 +203,10 @@ export interface UpdateServiceTypeDto {
   providerDefaults?: Record<string, string>;
 }
 
-// CloudInit Configs
-export type CloudInitProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
+// Scripts
+export type ScriptProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
 
-export interface CloudInitConfigEnvVariableDefinition {
+export interface ScriptEnvVariableDefinition {
   key: string;
   label: string;
   description?: string;
@@ -216,17 +217,17 @@ export interface CloudInitConfigEnvVariableDefinition {
   randomDefaultSpecialChars?: boolean;
 }
 
-export interface CloudInitConfigServiceTabDefinition {
+export interface ScriptServiceTabDefinition {
   id: string;
   label: string;
   order: number;
 }
 
-export interface CloudInitConfigResponse {
+export interface ScriptResponse {
   id: string;
   key: string;
   name: string;
-  provisioningMode: CloudInitProvisioningMode;
+  provisioningMode: ScriptProvisioningMode;
   description?: string | null;
   dockerImage?: string | null;
   containerPort: number;
@@ -234,8 +235,8 @@ export interface CloudInitConfigResponse {
   workDir: string;
   dockerComposeTemplate?: string | null;
   userDataTemplate?: string | null;
-  environmentVariables: CloudInitConfigEnvVariableDefinition[];
-  serviceTabs?: CloudInitConfigServiceTabDefinition[];
+  environmentVariables: ScriptEnvVariableDefinition[];
+  serviceTabs?: ScriptServiceTabDefinition[];
   /** Addons selected together with this template (admin-managed). */
   childAddonIds?: string[];
   /** Subset of childAddonIds that cannot be deselected while this template is selected. */
@@ -248,7 +249,7 @@ export interface CloudInitConfigResponse {
   updatedAt: string;
 }
 
-export interface CloudInitConfigOrderField {
+export interface ScriptOrderField {
   key: string;
   label: string;
   description?: string | null;
@@ -258,26 +259,26 @@ export interface CloudInitConfigOrderField {
 
 export type PlanProvisioningOption =
   | { type: 'integrated'; service: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing' }
-  | { type: 'custom'; cloudInitConfigId: string }
-  /** Bare server without a provisioning process (no integrated stack, no CloudInit template). */
+  | { type: 'custom'; scriptId: string }
+  /** Bare server without a provisioning process (no integrated stack, no script). */
   | { type: 'none' };
 
 export interface OrderProvisioningOption {
   optionKey: string;
   type: 'integrated' | 'custom' | 'none';
   service?: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing';
-  cloudInitConfigId?: string;
+  scriptId?: string;
   label: string;
   description?: string | null;
   /** Child addons selected together with this option; mandatory ones cannot be deselected. */
   childAddons?: ChildAddonLink[];
 }
 
-export interface CreateCloudInitConfigDto {
+export interface CreateScriptDto {
   key: string;
   name: string;
   description?: string;
-  provisioningMode?: CloudInitProvisioningMode;
+  provisioningMode?: ScriptProvisioningMode;
   dockerImage?: string;
   containerPort?: number;
   hostPort?: number;
@@ -293,17 +294,17 @@ export interface CreateCloudInitConfigDto {
     randomDefaultLength?: number;
     randomDefaultSpecialChars?: boolean;
   }>;
-  serviceTabs?: CloudInitConfigServiceTabDefinition[];
+  serviceTabs?: ScriptServiceTabDefinition[];
   defaultValues?: Record<string, string>;
   childAddonIds?: string[];
   mandatoryChildAddonIds?: string[];
   isActive?: boolean;
 }
 
-export interface UpdateCloudInitConfigDto {
+export interface UpdateScriptDto {
   name?: string;
   description?: string;
-  provisioningMode?: CloudInitProvisioningMode;
+  provisioningMode?: ScriptProvisioningMode;
   dockerImage?: string;
   containerPort?: number;
   hostPort?: number;
@@ -319,7 +320,7 @@ export interface UpdateCloudInitConfigDto {
     randomDefaultLength?: number;
     randomDefaultSpecialChars?: boolean;
   }>;
-  serviceTabs?: CloudInitConfigServiceTabDefinition[];
+  serviceTabs?: ScriptServiceTabDefinition[];
   defaultValues?: Record<string, string>;
   childAddonIds?: string[];
   mandatoryChildAddonIds?: string[];
@@ -327,13 +328,13 @@ export interface UpdateCloudInitConfigDto {
 }
 
 // Addons
-export type AddonImplementationType = 'module' | 'cloud_init_script';
+export type AddonImplementationType = 'module' | 'script';
 
-/** Same shape as CloudInit env vars; stored under addon `configSchema.environmentVariables`. */
-export type AddonConfigEnvVariableDefinition = CloudInitConfigEnvVariableDefinition;
+/** Same shape as script env vars; stored under addon `configSchema.environmentVariables`. */
+export type AddonConfigEnvVariableDefinition = ScriptEnvVariableDefinition;
 
 /** Admin write payload (server derives `hasDefault`). */
-export type AddonConfigEnvVariableInput = Omit<CloudInitConfigEnvVariableDefinition, 'hasDefault'> & {
+export type AddonConfigEnvVariableInput = Omit<ScriptEnvVariableDefinition, 'hasDefault'> & {
   hasDefault?: boolean;
 };
 
@@ -345,7 +346,7 @@ export interface AddonConfigSchemaInput {
   environmentVariables: AddonConfigEnvVariableInput[];
 }
 
-export type AddonConfigOrderField = CloudInitConfigOrderField;
+export type AddonConfigOrderField = ScriptOrderField;
 
 export interface AddonResponse {
   id: string;
@@ -905,8 +906,8 @@ export type ProvisioningServiceKind =
   | 'none';
 
 /** Cloud-init related part of requestedConfig (authentication, SMTP, optional provisioning tokens). */
-export interface RequestedConfigCloudInit {
-  /** Product service - controller, manager, custom CloudInit template, or none (bare server). */
+export interface RequestedConfigScript {
+  /** Product service - controller, manager, custom script, or none (bare server). */
   service?: ProvisioningServiceKind;
   authenticationMethod?: string;
   staticApiKey?: string;
@@ -962,7 +963,7 @@ export interface SubscriptionItemResponse {
   provisioningStatus: ProvisioningStatus;
   provisionedAt?: string | null;
   hostname?: string | null;
-  /** Product service: agenstra-controller, agenstra-manager, decabill-billing, or custom CloudInit template. Defaults to agenstra-controller. */
+  /** Product service: agenstra-controller, agenstra-manager, decabill-billing, or custom script. Defaults to agenstra-controller. */
   service?: ProvisioningServiceKind;
   /** True after the customer has revealed the provisioning SSH private key at least once. */
   sshAccessGranted?: boolean;
@@ -990,9 +991,14 @@ export interface AdminServiceSuspensionDetails {
 }
 
 /** Admin detail: how the cloud-init user data reached the server. */
-export interface AdminCloudInitDelivery {
-  /** `remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user data. */
-  mode: 'remote' | 'inline';
+export interface AdminScriptDelivery {
+  /**
+   * `remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user
+   * data; `agent`: the node agent runs the script (the provider received the agent installer).
+   */
+  mode: 'remote' | 'inline' | 'agent';
+  /** Agent mode only: how the installer reached the server. */
+  installerMode?: 'remote' | 'inline' | null;
   /** Remote only (null for inline delivery). */
   state: 'awaiting_fetch' | 'fetched' | 'acknowledged' | 'expired' | null;
   fetchCount: number;
@@ -1013,13 +1019,13 @@ export interface ServiceSuspensionResponse {
   providerApplied: boolean;
 }
 
-export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'cloud-init';
+export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'script';
 
 export interface ServiceDetailTabDto {
   id: string;
   label: string;
   order: number;
-  /** Contributor key (addon moduleKey, integrated service id, or CloudInit config key). */
+  /** Contributor key (addon moduleKey, integrated service id, or script key). */
   moduleKey: string | null;
   /** Contributor kind; optional for backward-compatible clients. */
   source?: ServiceDetailTabSource;
@@ -1043,7 +1049,9 @@ export interface SubscriptionItemDetailResponse extends SubscriptionItemResponse
   /** Admin detail only. */
   suspension?: AdminServiceSuspensionDetails;
   /** Admin detail only. */
-  cloudInitDelivery?: AdminCloudInitDelivery;
+  scriptDelivery?: AdminScriptDelivery;
+  /** Node agent of the service; absent without agent. */
+  nodeAgent?: NodeAgentSummary;
 }
 
 export interface SubscriptionSshAccessKeyResponse {

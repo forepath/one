@@ -12720,6 +12720,48 @@
       <trans-unit id="webhookEvent-dns_zone-verified-description" datatype="html">
         <source>The status and nameservers of a DNS zone were refreshed from the provider.</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-nodes-label" datatype="html">
+        <source>Node agents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-nodes-description" datatype="html">
+        <source>Node agent status and operations of services (admin: install, update, revoke)</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-label" datatype="html">
+        <source>Node agent enrolled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-description" datatype="html">
+        <source>The node agent of a service registered with its one-time token.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-label" datatype="html">
+        <source>Node agent back online</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-description" datatype="html">
+        <source>A node agent that was reported offline connected again.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-label" datatype="html">
+        <source>Node agent offline</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-description" datatype="html">
+        <source>A node agent was not heard from within the offline threshold.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-label" datatype="html">
+        <source>Node agent key rotated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-description" datatype="html">
+        <source>A node agent replaced its identity key.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-label" datatype="html">
+        <source>Node agent revoked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-description" datatype="html">
+        <source>A node agent was revoked (by an administrator or when its service was removed).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-label" datatype="html">
+        <source>Node operation failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-description" datatype="html">
+        <source>A script or update run by a node agent failed, timed out or expired.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

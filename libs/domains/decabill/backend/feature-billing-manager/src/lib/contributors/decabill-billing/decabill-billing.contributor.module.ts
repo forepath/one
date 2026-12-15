@@ -1,15 +1,15 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
+import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import {
   IntegratedProvisioningService,
   integratedProvisioningServiceLabel,
-} from '../../utils/cloud-init/integrated-provisioning-service';
-import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
+} from '../../utils/scripts/integrated-provisioning-service';
 
 import {
-  buildDecabillBillingCloudInitConfigFromRequest,
-  buildDecabillBillingCloudInitUserData,
+  buildDecabillBillingScriptFromRequest,
+  buildDecabillBillingProvisioningScript,
   buildDecabillBillingUpdateCommand,
 } from './decabill-billing.utils';
 
@@ -25,8 +25,8 @@ export class DecabillBillingContributorModule implements OnModuleInit {
       displayName: integratedProvisioningServiceLabel(DECABILL_BILLING_CONTRIBUTOR_KEY),
       serviceTabs: [],
       buildUserData: ({ hostname, baseDomain, effectiveConfig }) =>
-        buildDecabillBillingCloudInitUserData(
-          buildDecabillBillingCloudInitConfigFromRequest(effectiveConfig, hostname, baseDomain),
+        buildDecabillBillingProvisioningScript(
+          buildDecabillBillingScriptFromRequest(effectiveConfig, hostname, baseDomain),
         ),
       buildUpdateCommand: buildDecabillBillingUpdateCommand,
     });

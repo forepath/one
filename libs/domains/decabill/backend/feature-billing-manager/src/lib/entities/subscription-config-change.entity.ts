@@ -9,6 +9,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { withLegacyScriptKeys } from '../utils/legacy-script-keys.utils';
+
 import { SubscriptionEntity } from './subscription.entity';
 
 export type SubscriptionConfigChangeStatus = 'pending' | 'processing' | 'completed' | 'failed';
@@ -63,7 +65,7 @@ export class SubscriptionConfigChangeEntity {
     type: 'text',
     name: 'requested_payload',
     nullable: true,
-    transformer: createJsonAes256GcmTransformer(),
+    transformer: withLegacyScriptKeys(createJsonAes256GcmTransformer()),
   })
   requestedPayload!: SubscriptionConfigChangeRequestedPayload;
 

@@ -2,20 +2,20 @@ import { spawnSync } from 'child_process';
 
 import { buildGvisorHostScript } from '@forepath/shared/backend/util-container-runtime';
 
-import { quoteYamlScalar } from '../../utils/cloud-init/env.utils';
-import { SSHD_HARDENING_DROP_IN_PATH } from '../../utils/cloud-init/ssh-hardening.utils';
+import { quoteYamlScalar } from '../../utils/scripts/env.utils';
+import { SSHD_HARDENING_DROP_IN_PATH } from '../../utils/scripts/ssh-hardening.utils';
 
 import {
-  buildAgentManagerCloudInitConfigFromRequest,
-  buildAgentManagerCloudInitUserData,
+  buildAgentManagerScriptFromRequest,
+  buildAgentManagerProvisioningScript,
   buildAgentManagerUpdateCommand,
-  AgentManagerCloudInitConfig,
+  AgentManagerProvisioningConfig,
 } from './agent-manager.utils';
 
 describe('agent-manager.utils', () => {
-  describe('buildAgentManagerCloudInitConfigFromRequest', () => {
+  describe('buildAgentManagerScriptFromRequest', () => {
     it('sets host.fqdn and defaults cors.origin to *', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         { authenticationMethod: 'api-key' },
         'awesome-armadillo-abc12',
         'spirde.com',
@@ -27,19 +27,19 @@ describe('agent-manager.utils', () => {
     });
 
     it('defaults baseDomain to spirde.com when not provided', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'foo');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'foo');
 
       expect(config.host.fqdn).toBe('foo.spirde.com');
     });
 
     it('coerces authenticationMethod users to api-key', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'users' }, 'host1');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'users' }, 'host1');
 
       expect(config.backend.authentication.authenticationMethod).toBe('api-key');
     });
 
     it('keeps authenticationMethod api-key and oidc', () => {
-      const configApiKey = buildAgentManagerCloudInitConfigFromRequest(
+      const configApiKey = buildAgentManagerScriptFromRequest(
         { authenticationMethod: 'api-key', staticApiKey: 'key123' },
         'host1',
       );
@@ -47,7 +47,7 @@ describe('agent-manager.utils', () => {
       expect(configApiKey.backend.authentication.authenticationMethod).toBe('api-key');
       expect(configApiKey.backend.authentication.staticApiKey).toBe('key123');
 
-      const configOidc = buildAgentManagerCloudInitConfigFromRequest(
+      const configOidc = buildAgentManagerScriptFromRequest(
         {
           authenticationMethod: 'oidc',
           oidc: { issuer: 'https://idp.example.com/realms/r', clientId: 'c', clientSecret: 's' },
@@ -61,13 +61,13 @@ describe('agent-manager.utils', () => {
     });
 
     it.each(['saml', 'keycloak', 'users', undefined])('coerces authenticationMethod %s to api-key', (method) => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: method }, 'host1');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: method }, 'host1');
 
       expect(config.backend.authentication.authenticationMethod).toBe('api-key');
     });
 
     it('does not include provisioning or disableSignup in config shape', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         { authenticationMethod: 'api-key', hetznerApiToken: 'ignored', disableSignup: true },
         'host1',
       );
@@ -78,8 +78,8 @@ describe('agent-manager.utils', () => {
     });
 
     it('generates random encryptionKey and jwtSecret', () => {
-      const config1 = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'host1');
-      const config2 = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'host2');
+      const config1 = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'host1');
+      const config2 = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'host2');
 
       expect(config1.backend.encryption.contextTokenSecret).toMatch(/^[A-Za-z0-9_-]{43}$/);
       expect(config1.backend.encryption.contextTokenSecret).not.toBe(config2.backend.encryption.contextTokenSecret);
@@ -90,7 +90,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('includes git config when request has git', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         {
           authenticationMethod: 'api-key',
           git: {
@@ -114,7 +114,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('includes git setupMode empty when request specifies empty repository', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         {
           authenticationMethod: 'api-key',
           git: { setupMode: 'empty' },
@@ -127,13 +127,13 @@ describe('agent-manager.utils', () => {
     });
 
     it('omits backend.git when request has no git', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'host1');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'host1');
 
       expect(config.backend.git).toBeUndefined();
     });
 
     it('sets ssh.publicKey from effectiveConfig.sshPublicKey when provided', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         { authenticationMethod: 'api-key', sshPublicKey: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ user@host' },
         'host1',
       );
@@ -142,15 +142,15 @@ describe('agent-manager.utils', () => {
     });
 
     it('defaults ssh.publicKey to empty string when not provided', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'host1');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'host1');
 
       expect(config.ssh.publicKey).toBe('');
     });
   });
 
-  describe('buildAgentManagerCloudInitUserData', () => {
+  describe('buildAgentManagerProvisioningScript', () => {
     it('produces nginx config with api location and agent-manager', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -171,7 +171,7 @@ describe('agent-manager.utils', () => {
           cors: { origin: 'https://test.spirde.com' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       // Container isolation: optional gVisor runtime installed right after Docker (never fatal).
@@ -193,7 +193,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('returns base64-encoded script containing agent-manager and docker compose', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -214,7 +214,7 @@ describe('agent-manager.utils', () => {
           cors: { origin: 'https://test.spirde.com' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
 
       expect(Buffer.from(b64, 'base64').toString('utf-8')).toBeTruthy();
       const script = Buffer.from(b64, 'base64').toString('utf-8');
@@ -231,7 +231,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('configures certbot webroot, letsencrypt paths and renewal for fqdn', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'my-instance', fqdn: 'my-instance.example.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -245,7 +245,7 @@ describe('agent-manager.utils', () => {
           cors: { origin: '' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('certbot certonly --webroot');
@@ -259,14 +259,14 @@ describe('agent-manager.utils', () => {
     });
 
     it('emits OFFLINE OIDC env pinned to the controller client, without the client secret', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         {
           authenticationMethod: 'oidc',
           oidc: { issuer: 'https://idp.example.com/realms/r', clientId: 'controller-client', clientSecret: 'sec' },
         },
         'host1',
       );
-      const script = Buffer.from(buildAgentManagerCloudInitUserData(config), 'base64').toString('utf-8');
+      const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
       expect(script).toContain('AUTHENTICATION_METHOD: oidc');
       expect(script).toContain("OIDC_ISSUER: 'https://idp.example.com/realms/r'");
@@ -280,11 +280,11 @@ describe('agent-manager.utils', () => {
     });
 
     it('omits OIDC env in api-key mode', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest(
+      const config = buildAgentManagerScriptFromRequest(
         { authenticationMethod: 'api-key', staticApiKey: 'k', oidc: { issuer: 'https://idp', clientId: 'c' } },
         'host1',
       );
-      const script = Buffer.from(buildAgentManagerCloudInitUserData(config), 'base64').toString('utf-8');
+      const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
       expect(script).toContain('AUTHENTICATION_METHOD: api-key');
       expect(script).not.toContain('OIDC_');
@@ -298,15 +298,15 @@ describe('agent-manager.utils', () => {
         { issuer: 'https://idp.example.com/$host', clientId: 'c', clientSecret: 's' },
         { issuer: 'file:///etc/passwd', clientId: 'c', clientSecret: 's' },
       ]) {
-        expect(() =>
-          buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'oidc', oidc }, 'host1'),
-        ).toThrow(/oidc\./);
+        expect(() => buildAgentManagerScriptFromRequest({ authenticationMethod: 'oidc', oidc }, 'host1')).toThrow(
+          /oidc\./,
+        );
       }
     });
 
     it('rejects OIDC without client id or audience (the manager would not start in production)', () => {
       expect(() =>
-        buildAgentManagerCloudInitConfigFromRequest(
+        buildAgentManagerScriptFromRequest(
           { authenticationMethod: 'oidc', oidc: { issuer: 'https://idp.example.com' } },
           'host1',
         ),
@@ -314,7 +314,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('includes GIT_* env vars in backend container when config.backend.git is set', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -342,7 +342,7 @@ describe('agent-manager.utils', () => {
           },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain("GIT_REPOSITORY_URL: 'https://github.com/org/repo.git'");
@@ -353,7 +353,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('emits only GIT_REPOSITORY_SETUP_MODE when git setupMode is empty', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -375,7 +375,7 @@ describe('agent-manager.utils', () => {
           git: { setupMode: 'empty' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('GIT_REPOSITORY_SETUP_MODE: empty');
@@ -385,7 +385,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('omits GIT_* env vars when config.backend.git is absent', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -406,7 +406,7 @@ describe('agent-manager.utils', () => {
           cors: { origin: 'https://test.spirde.com' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).not.toContain('GIT_REPOSITORY_URL');
@@ -414,10 +414,10 @@ describe('agent-manager.utils', () => {
     });
 
     it('attaches agent workers to the manager network and enables the agent context MCP', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'ctx-host');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'ctx-host');
 
       config.backend.port = 3010;
-      const script = Buffer.from(buildAgentManagerCloudInitUserData(config), 'base64').toString('utf-8');
+      const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
       expect(script).toContain('AGENT_DOCKER_NETWORK: agent-manager-network');
       expect(script).toMatch(/AGENT_CONTEXT_MCP_MANAGER_URL: '?http:\/\/agent-manager-api:3010\/api'?/);
@@ -430,19 +430,19 @@ describe('agent-manager.utils', () => {
     });
 
     it('quotes a context token secret that starts with a YAML-significant character', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'ctx-host');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'ctx-host');
 
       config.backend.encryption.contextTokenSecret = '-starts_with_dash';
-      const script = Buffer.from(buildAgentManagerCloudInitUserData(config), 'base64').toString('utf-8');
+      const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
       expect(script).toContain("AGENT_CONTEXT_TOKEN_SECRET: '-starts_with_dash'");
     });
 
     it('omits the dedicated context token secret when not configured (manager falls back to ENCRYPTION_KEY)', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'ctx-host');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'ctx-host');
 
       delete config.backend.encryption.contextTokenSecret;
-      const script = Buffer.from(buildAgentManagerCloudInitUserData(config), 'base64').toString('utf-8');
+      const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
       expect(script).not.toContain('AGENT_CONTEXT_TOKEN_SECRET');
       expect(script).toContain('AGENT_DOCKER_NETWORK: agent-manager-network');
@@ -450,7 +450,7 @@ describe('agent-manager.utils', () => {
 
     it('includes ssh.publicKey in authorized_keys in the script when set', () => {
       const key = 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ user@host';
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: key },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -471,7 +471,7 @@ describe('agent-manager.utils', () => {
           cors: { origin: 'https://test.spirde.com' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('/root/.ssh/authorized_keys');
@@ -479,7 +479,7 @@ describe('agent-manager.utils', () => {
     });
 
     it('configures OpenSSH server with sshd_config and restarts service', () => {
-      const config: AgentManagerCloudInitConfig = {
+      const config: AgentManagerProvisioningConfig = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -500,7 +500,7 @@ describe('agent-manager.utils', () => {
           cors: { origin: 'https://test.spirde.com' },
         },
       };
-      const b64 = buildAgentManagerCloudInitUserData(config);
+      const b64 = buildAgentManagerProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('/etc/ssh/sshd_config');
@@ -552,8 +552,8 @@ describe('agent-manager.utils', () => {
 
   describe('user data size', () => {
     it('keeps the agent manager user data within the Hetzner Cloud limit with room to spare (submitted as plain text)', () => {
-      const config = buildAgentManagerCloudInitConfigFromRequest({ authenticationMethod: 'api-key' }, 'size-host');
-      const script = Buffer.from(buildAgentManagerCloudInitUserData(config), 'base64').toString('utf-8');
+      const config = buildAgentManagerScriptFromRequest({ authenticationMethod: 'api-key' }, 'size-host');
+      const script = Buffer.from(buildAgentManagerProvisioningScript(config), 'base64').toString('utf-8');
 
       expect(Buffer.byteLength(script, 'utf-8')).toBeLessThan(32 * 1024 - 4 * 1024);
     });

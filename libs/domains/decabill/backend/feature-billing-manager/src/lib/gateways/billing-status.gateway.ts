@@ -35,9 +35,9 @@ import { SubscriptionItemServerService } from '../services/subscription-item-ser
 import { SubscriptionService } from '../services/subscription.service';
 import { getBillingUserIdFromSocketUser } from '../utils/billing-socket-user.utils';
 import {
-  canonicalizeCloudInitService,
-  CloudInitServiceType,
-} from '../utils/cloud-init/integrated-provisioning-service';
+  canonicalizeProvisioningService,
+  ProvisioningServiceType,
+} from '../utils/scripts/integrated-provisioning-service';
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { BillingMeterRealtimeService } from './billing-meter-realtime.service';
@@ -68,7 +68,7 @@ function clampPollIntervalMs(requested: number | undefined): number {
 export interface DashboardStatusItemPayload {
   subscriptionId: string;
   itemId: string;
-  service: CloudInitServiceType;
+  service: ProvisioningServiceType;
   /** User-facing service type name from the catalog. */
   serviceTypeName: string;
   /** Customer-defined label; null when unset. */
@@ -417,7 +417,7 @@ export class BillingStatusGateway implements OnGatewayInit, OnGatewayConnection,
             items.push({
               subscriptionId: sub.id,
               itemId: activeItem.id,
-              service: canonicalizeCloudInitService(activeItem.service),
+              service: canonicalizeProvisioningService(activeItem.service),
               serviceTypeName: activeItem.serviceTypeName,
               displayName: activeItem.displayName ?? null,
               name: info.name,

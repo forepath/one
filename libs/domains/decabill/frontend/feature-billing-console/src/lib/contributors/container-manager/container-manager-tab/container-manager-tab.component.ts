@@ -66,6 +66,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 
 import { BILLING_CHART_RESPONSIVE } from '../../../billing-chart';
 import { MonacoEditorWrapperComponent } from '../../../monaco-editor-wrapper/monaco-editor-wrapper.component';
+import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';
 import type {
   ContainerManagerComposeProject,
@@ -93,7 +94,6 @@ import {
   type ContainerStatusKind,
   type ResourceRow,
 } from './container-manager-tab.utils';
-import { highlightLogLine } from './log-highlight';
 
 /** Starting point of a new compose project. */
 const NEW_COMPOSE_TEMPLATE = `services:

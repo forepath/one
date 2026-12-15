@@ -98,7 +98,7 @@ Messwerte für die Diagramme werden **nicht** beim Öffnen des Tabs oder des sta
 
 Die drei Einstellungen deklariert das Add-on-Modul; sie stehen unter **Administration → Einstellungen → Anbieter → Add-ons → Container Manager**.
 
-Voraussetzungen (im Zweifel abgelehnt): aktiver Abonnementstatus, `provisioningStatus === active`, Provider-Referenz, literale öffentliche IPv4/IPv6, SSH-Schlüssel und ein **aktives** Modul-Add-on `container-manager`. Benutzerdefinierte CloudInit-Hosts werden nur einbezogen, wenn dieses Add-on im Abonnement enthalten ist.
+Voraussetzungen (im Zweifel abgelehnt): aktiver Abonnementstatus, `provisioningStatus === active`, Provider-Referenz, literale öffentliche IPv4/IPv6, SSH-Schlüssel und ein **aktives** Modul-Add-on `container-manager`. Benutzerdefinierte script-Hosts werden nur einbezogen, wenn dieses Add-on im Abonnement enthalten ist.
 
 `GET .../stats-history` liest zwischengespeicherte Messwerte. Ohne `range` liefert es die letzten 60 Messwerte; mit `range=1h|24h|7d|30d` Mittelwerte (CPU, Arbeitsspeicher) und Maxima (Zähler) in Intervallen von `max(60 s, Zeitfenster / 180)`. Die Containerdetails fragen es etwa alle 30 s ab und zeigen es im Bereich **Monitoring** mit derselben Auswahl 1 Stunde / 24 Stunden / 7 Tage / 30 Tage wie der Tab Details (Standard 1 Stunde).
 
@@ -112,6 +112,10 @@ REST-Aufrufe laufen als `root` auf Port 22 mit dem SSH-Schlüssel der Bereitstel
 4. Schlägt die Erfassung fehl, einen allgemeinen Fehler zurückgeben und `addon.collection_failed` veröffentlichen
 
 Der Worker-Pfad collect-stats nutzt dasselbe Parsen von `ps` und `stats --no-stream`, schreibt Messwerte und veröffentlicht bei SSH-Fehlern denselben Webhook. Skriptausgaben und private Schlüssel erscheinen nie in Webhook-Nutzlasten oder Meldungen für Kunden.
+
+## Node-Agent
+
+Hat der Service einen verbundenen [Node-Agent](./node-agent.md), laufen alle Container-Manager-Befehle (Listen, Logs, Compose-Dateien, Aktionen, Docker-Einrichtung) über dessen Ende-zu-Ende verschlüsselte Verbindung statt über SSH; der Server braucht dann keinen eingehenden SSH-Zugang. Ohne verbundenen Agent nutzen die Befehle wie beschrieben SSH.
 
 ## Sicherheit
 

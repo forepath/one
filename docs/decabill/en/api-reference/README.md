@@ -20,7 +20,7 @@ Canonical source in the monorepo: `libs/domains/decabill/backend/feature-billing
 The HTTP API includes:
 
 - **Public offerings** Unauthenticated plan listings for marketing pages
-- **Service catalog** Service types, service plans, and CloudInit configs (admin)
+- **Service catalog** Service types, service plans, and scripts (admin)
 - **Subscriptions and backorders** Order, cancel, resume, retry, and availability
 - **Customer profile** Self-service billing metadata
 - **Invoices and open positions** Issue, preview, download, void, pay, and billing-day accumulation
@@ -92,6 +92,13 @@ Implemented in Nest but intentionally **not** expanded in OpenAPI yet (internal 
 OpenAPI also documents composite surfaces without controllers in `feature-billing-manager` (auth/users from identity when bundled; admin webhook CRUD; otel metrics). Those ops are left published; do not delete without a deprecation note. Cosmetic Nest `:id` vs OpenAPI `{projectId}`/`{ticketId}` param names are deferred.
 
 Product guides: **[Projects](../features/projects.md)** and **[Project Board](../features/project-board.md)**
+
+### Breaking change: Cloud-Init configs renamed to Scripts
+
+- `/cloud-init-configs` and `/cloud-init-configs/{id}` are now `/scripts` and `/scripts/{id}` (the old routes are removed).
+- `/service-plans/{id}/cloud-init-configs/{configId}/order-fields` is now `/service-plans/{id}/scripts/{scriptId}/order-fields`.
+- Order, cart and plan configs use `scriptId` / `scriptIds` instead of `cloudInitConfigId` / `cloudInitConfigIds`; add-ons use `implementationType: script` instead of `cloud_init_script`; service tabs use `source: script` instead of `cloud-init`; item details return `scriptDelivery` instead of `cloudInitDelivery`.
+- The public payload route is `/public/scripts/payloads/{payloadId}`; `/public/cloud-init/payloads/{payloadId}` stays as a deprecated alias for servers that are still booting with an older stub.
 
 ## Billing Manager WebSocket Gateways
 

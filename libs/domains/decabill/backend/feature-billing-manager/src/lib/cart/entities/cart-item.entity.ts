@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { withLegacyScriptKeys } from '../../utils/legacy-script-keys.utils';
 import { CartItemKind } from '../constants/cart.constants';
 
 import { CartEntity } from './cart.entity';
@@ -49,7 +50,12 @@ export class CartItemEntity {
   addonIds!: string[];
 
   /** Requested plan configuration; encrypted at rest via AES-256-GCM. */
-  @Column({ type: 'text', nullable: true, name: 'requested_config', transformer: createJsonAes256GcmTransformer() })
+  @Column({
+    type: 'text',
+    nullable: true,
+    name: 'requested_config',
+    transformer: withLegacyScriptKeys(createJsonAes256GcmTransformer()),
+  })
   requestedConfig?: Record<string, unknown> | null;
 
   /** Add-on configurations per add-on id; encrypted at rest via AES-256-GCM. */

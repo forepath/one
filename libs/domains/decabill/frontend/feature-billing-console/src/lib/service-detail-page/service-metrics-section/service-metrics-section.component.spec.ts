@@ -1,6 +1,10 @@
 import '@angular/localize/init';
 
-import { renderMetricChart } from './service-metrics-section.component';
+import { TestBed } from '@angular/core/testing';
+import { ServiceMetricsService } from '@forepath/decabill/frontend/data-access-billing-console';
+import { of } from 'rxjs';
+
+import { renderMetricChart, ServiceMetricsSectionComponent } from './service-metrics-section.component';
 import { formatMetricValue } from './service-metrics.format';
 
 describe('service metrics rendering', () => {
@@ -32,5 +36,61 @@ describe('service metrics rendering', () => {
     expect(rendered.xaxis.type).toBe('datetime');
     expect(rendered.legend.show).toBe(true);
     expect(rendered.colors).toHaveLength(2);
+  });
+});
+
+describe('ServiceMetricsSectionComponent grid', () => {
+  it('puts every chart of every source into one grid and keeps sources without charts as notes', async () => {
+    const chart = (key: string, title: string) => ({
+      key,
+      title,
+      unit: 'percent' as const,
+      series: [{ key: 's', label: 'S', points: [[1000, 1]] as Array<[number, number]> }],
+    });
+    const response = {
+      range: '24h',
+      from: '',
+      to: '',
+      sources: [
+        {
+          sourceType: 'provider',
+          sourceKey: 'hetzner',
+          title: 'Hetzner',
+          status: 'ok',
+          charts: [chart('cpu', 'CPU'), chart('disk', 'Disk')],
+        },
+        {
+          sourceType: 'node-agent',
+          sourceKey: 'node-agent',
+          title: 'Node agent',
+          status: 'ok',
+          charts: [chart('cpu', 'CPU')],
+        },
+        {
+          sourceType: 'addon',
+          sourceKey: 'dns',
+          title: 'DNS',
+          status: 'unavailable',
+          reason: 'Not available',
+          charts: [],
+        },
+      ],
+    };
+
+    TestBed.configureTestingModule({
+      imports: [ServiceMetricsSectionComponent],
+      providers: [{ provide: ServiceMetricsService, useValue: { getMetrics: () => of(response) } }],
+    });
+    const fixture = TestBed.createComponent(ServiceMetricsSectionComponent);
+
+    fixture.componentInstance.subscriptionId = 's1';
+    fixture.componentInstance.itemId = 'i1';
+    fixture.componentInstance.ngOnChanges();
+
+    const charts = fixture.componentInstance.gridCharts();
+
+    expect(charts.map((c) => c.title)).toEqual(['CPU (Hetzner)', 'Disk (Hetzner)', 'CPU (Node agent)']);
+    expect(new Set(charts.map((c) => c.trackKey)).size).toBe(3);
+    expect(fixture.componentInstance.notes().map((n) => n.sourceKey)).toEqual(['dns']);
   });
 });

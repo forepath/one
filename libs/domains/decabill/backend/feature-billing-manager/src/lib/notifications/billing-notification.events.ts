@@ -97,6 +97,13 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'dns_zone.record.created',
   'dns_zone.record.updated',
   'dns_zone.record.deleted',
+  // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
+  'node_agent.enrolled',
+  'node_agent.online',
+  'node_agent.offline',
+  'node_agent.key_rotated',
+  'node_agent.revoked',
+  'node_action.failed',
   'meter.created',
   'meter.updated',
   'meter.deleted',

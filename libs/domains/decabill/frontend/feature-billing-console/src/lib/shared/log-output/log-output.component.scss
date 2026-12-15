@@ -1,0 +1,33 @@
+@use './log-tokens' as tokens;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.log-output {
+  max-height: 16rem;
+  overflow: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--bs-border-radius-sm);
+  background-color: var(--bs-tertiary-bg);
+  font-family: var(--bs-font-monospace, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.log-output__line {
+  display: block;
+  min-height: 1lh;
+}
+
+@include tokens.log-token-colors('.log-output__token');
+
+// An error stream keeps its danger colour; token colours would suggest severity levels it does not have.
+.log-output--error,
+.log-output--error [class^='log-output__token--'] {
+  color: var(--bs-danger-text-emphasis);
+  font-weight: normal;
+}

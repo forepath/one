@@ -20,7 +20,7 @@ describe('AddonsController', () => {
     })),
     assertNotReferencedAsChild: jest.fn().mockResolvedValue(undefined),
     declaredChildLinksForAddon: jest.fn().mockResolvedValue([]),
-    declaredChildLinksForCloudInitConfig: jest.fn().mockResolvedValue([]),
+    declaredChildLinksForScript: jest.fn().mockResolvedValue([]),
   };
   const catalogPriceViews = {
     forTargets: jest.fn(async () => new Map()),
@@ -41,7 +41,7 @@ describe('AddonsController', () => {
     key: 'av',
     name: 'Antivirus',
     description: 'AV agent',
-    implementationType: 'cloud_init_script' as const,
+    implementationType: 'script' as const,
     moduleKey: null,
     scriptTemplate: '#!/bin/bash\necho {{env.REGION}}',
     configSchema: {
@@ -138,7 +138,7 @@ describe('AddonsController', () => {
       const result = await controller.create({
         key: 'av',
         name: 'Antivirus',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho {{env.REGION}}',
         configSchema: sampleRow.configSchema,
         defaultValues: { REGION: 'eu' },
@@ -153,7 +153,7 @@ describe('AddonsController', () => {
       expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({
           key: 'av',
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           moduleKey: null,
           isActive: true,
         }),
@@ -175,7 +175,7 @@ describe('AddonsController', () => {
       await controller.create({
         key: 'av',
         name: 'Antivirus',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho {{env.REGION}}',
         deprovisionScriptTemplate: '#!/bin/bash\nremove {{env.REGION}}',
       } as never);
@@ -200,7 +200,7 @@ describe('AddonsController', () => {
         controller.create({
           key: 'av',
           name: 'Antivirus',
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           scriptTemplate: '#!/bin/bash\necho {{env.REGION}}',
           deprovisionScriptTemplate: '#!/bin/bash\nremove {{env.MISSING}}',
         } as never),
@@ -223,7 +223,7 @@ describe('AddonsController', () => {
         controller.create({
           key: 'av',
           name: 'Antivirus',
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           scriptTemplate: '#!/bin/bash\necho {{env.MISSING}}',
         } as never),
       ).rejects.toThrow(BadRequestException);
@@ -239,7 +239,7 @@ describe('AddonsController', () => {
       };
       const addonService = {
         validateUpdatePayload: jest.fn().mockReturnValue({
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           moduleKey: null,
           scriptTemplate: sampleRow.scriptTemplate,
         }),
@@ -251,7 +251,7 @@ describe('AddonsController', () => {
 
       expect(repository.update).toHaveBeenCalledWith(
         sampleRow.id,
-        expect.objectContaining({ name: 'Renamed', implementationType: 'cloud_init_script' }),
+        expect.objectContaining({ name: 'Renamed', implementationType: 'script' }),
       );
       expect(result.name).toBe('Renamed');
     });
@@ -264,7 +264,7 @@ describe('AddonsController', () => {
       };
       const addonService = {
         validateUpdatePayload: jest.fn().mockReturnValue({
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           moduleKey: null,
           scriptTemplate: sampleRow.scriptTemplate,
         }),
@@ -288,7 +288,7 @@ describe('AddonsController', () => {
       };
       const addonService = {
         validateUpdatePayload: jest.fn().mockReturnValue({
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           moduleKey: null,
           scriptTemplate: sampleRow.scriptTemplate,
         }),
@@ -318,7 +318,7 @@ describe('AddonsController', () => {
       };
       const addonService = {
         validateUpdatePayload: jest.fn().mockReturnValue({
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           moduleKey: null,
           scriptTemplate: sampleRow.scriptTemplate,
         }),
@@ -338,7 +338,7 @@ describe('AddonsController', () => {
       };
       const addonService = {
         validateUpdatePayload: jest.fn().mockReturnValue({
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           moduleKey: null,
           scriptTemplate: sampleRow.scriptTemplate,
         }),

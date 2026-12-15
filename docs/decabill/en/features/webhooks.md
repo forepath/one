@@ -223,6 +223,11 @@ Both are scoped to the tenant of the letter / job; `client_id` is the customer f
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: a zone or subdomain granted to a service, its access changed, or released. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (subdomains only), `access`, `origin`.
 - `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: record changes through the DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Record content is never included.
 
+### Node agents
+
+- `node_agent.enrolled`, `node_agent.online` (back after an offline report), `node_agent.offline` (silent longer than `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`), `node_agent.key_rotated`, `node_agent.revoked`: lifecycle of the node agent of a service (see [Node agent](./node-agent.md)). Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, plus `agentVersion` (enrolled), `lastSeenAt` (offline) or `reason` (revoked). `client_id` is the service owner.
+- `node_action.failed`: a durable node action (provisioning script, add-on script, stack update, Docker setup, agent update) failed, timed out or expired. Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, `actionId`, `purpose`, `exitCode`, `error`. Scripts and their output are never included.
+
 ### Accounting
 
 Scoped to the tenant of the written record (records without a tenant, such as charts, fiscal years and VAT returns, use the tenant of the request); `client_id` is omitted. Payloads carry ids, numbers, dates, amounts, currencies and statuses only: never counterparty names, IBANs, purpose texts, booking descriptions, account or asset names, file names or error texts (see [Accounting](./accounting.md#webhooks)).

@@ -33,7 +33,7 @@ export interface BillingAddonModule {
   readonly key: string;
   readonly displayName: string;
   /**
-   * Declared config fields (like provider envDefaultFields / CloudInit env vars).
+   * Declared config fields (like provider envDefaultFields / script env vars).
    * Persisted onto the catalog addon `configSchema` at create/update; admins set defaults only.
    */
   readonly configFields?: AddonConfigFieldDefinition[];
@@ -52,7 +52,7 @@ export interface BillingAddonModule {
    */
   readonly childAddons?: DeclaredChildAddon[];
   /**
-   * Periodic worker jobs for this module. Code modules only (not declarative CloudInit jsonb).
+   * Periodic worker jobs for this module. Code modules only (not declarative script jsonb).
    */
   readonly jobs?: ContributorJobDefinition[];
   /**

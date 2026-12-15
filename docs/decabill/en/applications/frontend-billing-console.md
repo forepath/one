@@ -18,7 +18,7 @@ This application provides:
 - **Orders** Browse and order service plans, manage subscription lifecycle
 - **Invoices** Two-column customer view (open/overdue and invoice history), detail, download, and Stripe checkout redirect
 - **Customer profile** Billing metadata required before ordering
-- **Administration** Service types, CloudInit configs, service plans, billing KPIs, manual invoices, billing profiles (admin only)
+- **Administration** Service types, scripts, service plans, billing KPIs, manual invoices, billing profiles (admin only)
 - **Identity UI** Login, registration, password reset, email confirmation, user management
 - **Real-time status** Socket.IO subscription on the overview page
 - **Projects** Assigned project list, read-only board, and ticket comments
@@ -74,7 +74,7 @@ Stripe return URLs typically land on `/invoices?payment=success` or `?payment=ca
 | Path                                                             | Component                 | Description                                      |
 | ---------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
 | `/administration/service-types`                                  | ServiceTypesPage          | Provider and service type catalog                |
-| `/administration/cloud-init-configs`                             | CloudInitConfigsPage      | CloudInit config templates                       |
+| `/administration/scripts`                                        | ScriptsPage               | Script templates                                 |
 | `/administration/service-plans`                                  | ServicePlansPage          | Priced plans and ordering highlights             |
 | `/administration/billing`                                        | AdminBillingPage          | KPIs, bill-now, open/overdue lists               |
 | `/administration/customer-profiles`                              | AdminCustomerProfilesPage | Customer billing profile CRUD                    |

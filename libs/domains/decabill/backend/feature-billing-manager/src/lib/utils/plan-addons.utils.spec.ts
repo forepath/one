@@ -67,7 +67,7 @@ describe('plan-addons.utils', () => {
 
     expect(
       planHasIntegratedProvisioning({
-        provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'cfg-1' }],
+        provisioningOptions: [{ type: 'custom', scriptId: 'cfg-1' }],
       }),
     ).toBe(false);
 

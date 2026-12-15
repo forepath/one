@@ -19,7 +19,7 @@ This page covers **Decabill billing manager** registries only.
 | `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional    | Runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, `jobs`, `migrations`, optional `nestModule`) — distinct from metadata-only plugins                                                                                                            |
 | `DYNAMIC_ADDON_MODULES`             | optional    | Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `childAddons`, `jobs`, `migrations`, `nestModule`)                                                                                                                  |
 | `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional    | Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `childAddons` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                                          |
-| `DYNAMIC_CLOUD_INIT_MODULES`        | optional    | CloudInit config code modules keyed by template `key` (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                                          |
+| `DYNAMIC_SCRIPT_MODULES`            | optional    | Script code modules keyed by template `key` (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                                                    |
 | `DYNAMIC_POSTAL_PROVIDERS`          | optional    | Postal providers (`PostalProvider`: `sendLetter`, webhook signature and event mapping) next to the built-in Pingen; selected per tenant with `BILLING_DEFAULT_POSTAL_PROVIDER`, see [Postal delivery](./postal-delivery.md#custom-providers)                                               |
 | `DYNAMIC_COLLECTION_PROVIDERS`      | optional    | Collection agency providers (`CollectionProvider`: `submitCase`, optional withdraw / direct payment, webhook signature and event mapping) next to the built-in `manual`; selected per tenant with `BILLING_DEFAULT_COLLECTION_PROVIDER`, see [Collection Providers](#collection-providers) |
 | `DYNAMIC_DNS_PROVIDERS`             | optional    | DNS providers (`DnsProvider`: zones and records) next to the built-in Cloudflare; selected per tenant with `BILLING_DEFAULT_DNS_PROVIDER`, see [DNS Providers](#dns-providers)                                                                                                             |
@@ -40,16 +40,16 @@ Optional metadata for interchangeable providers on one service type:
 
 See [Customer provider selection](./customer-provider-selection.md), [Addons](./addons.md) and [Subscription Config Change](./subscription-config-change.md). Operators shipping dynamic providers must set the resize flags explicitly; built-in Hetzner/DigitalOcean already register both.
 
-Addon modules may declare `configFields` (CloudInit-style env metadata). Decabill persists that list onto the catalog addon’s `configSchema` at create/update; admins set encrypted defaults only. At order time, customer `addonConfigs` merge with defaults and random fills into `configSnapshot` for `provision` / `teardown`.
+Addon modules may declare `configFields` (Script-style env metadata). Decabill persists that list onto the catalog addon’s `configSchema` at create/update; admins set encrypted defaults only. At order time, customer `addonConfigs` merge with defaults and random fills into `configSnapshot` for `provision` / `teardown`.
 
 ### Child addons
 
-Addon modules (`BillingAddonModule`), CloudInit modules (`CloudInitConfigModule`) and integrated stack modules (`IntegratedStackModule`) may declare `childAddons?: DeclaredChildAddon[]` with `{ addonKey: string; mandatory?: boolean }`. Keys are catalog addon keys of the tenant and are resolved at runtime; keys without an active catalog addon are skipped with a warning, duplicate keys are merged (mandatory wins).
+Addon modules (`BillingAddonModule`), script modules (`ScriptModule`) and integrated stack modules (`IntegratedStackModule`) may declare `childAddons?: DeclaredChildAddon[]` with `{ addonKey: string; mandatory?: boolean }`. Keys are catalog addon keys of the tenant and are resolved at runtime; keys without an active catalog addon are skipped with a warning, duplicate keys are merged (mandatory wins).
 
 | Module                                              | Effect of a declaration                                                                          |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Addon module (`DYNAMIC_ADDON_MODULES`)              | Added to the children stored on the catalog addon; shown locked, admins can add further children |
-| CloudInit module (`DYNAMIC_CLOUD_INIT_MODULES`)     | Added to the children stored on the CloudInit config with the same `key`; shown locked           |
+| Script module (`DYNAMIC_SCRIPT_MODULES`)            | Added to the children stored on the script with the same `key`; shown locked                     |
 | External stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Replaces the tenant stack settings; the stack's children are read-only (`editable: false`)       |
 
 First-party integrated stacks declare no children; admins configure them in the tenant settings. See [Addons: Child addons](./addons.md#child-addons).
@@ -63,7 +63,7 @@ First-party integrated stacks declare no children; admins configure them in the 
 
 ### Contributor jobs and plugin migrations
 
-Addon, integrated-stack, CloudInit, and **provider** **code** modules may declare:
+Addon, integrated-stack, script, and **provider** **code** modules may declare:
 
 - `jobs?: ContributorJobDefinition[]` — periodic worker work (`key` slug, `intervalMs` 15s–24h, optional `isEnabled`, `run({ tenantId, now, source, sourceKey })`). Duplicate `(source, sourceKey, key)` and reserved keys (`coordinator`, `unit`) are rejected at register time.
 - `migrations?: Array<new () => MigrationInterface>` — extra SQL applied **after** host TypeORM migrations on `QUEUE_ROLE=api|all`. Recorded in TypeORM’s `migrations` table as `plugin__{source}__{sourceKey}__{ClassName}`. Fail closed on error; SQL is never logged.
@@ -72,9 +72,9 @@ Plugin **entity classes** are not injected into TypeORM `forRoot` (frozen before
 
 ### Contributor Nest modules (`nestModule`)
 
-Addon, integrated-stack, CloudInit, and **provider** **code** packages may also export a Nest `@Module` class as **`nestModule`**, plus **`contributorKey`** (or an env alias such as `acme-ops=@pkg`). The API and worker load those classes **before** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`) so controllers and `@WebSocketGateway()` providers register like first-party code.
+Addon, integrated-stack, script, and **provider** **code** packages may also export a Nest `@Module` class as **`nestModule`**, plus **`contributorKey`** (or an env alias such as `acme-ops=@pkg`). The API and worker load those classes **before** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`) so controllers and `@WebSocketGateway()` providers register like first-party code.
 
-First-party **provisioning providers** (Hetzner, DigitalOcean) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `CloudInitDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
+First-party **provisioning providers** (Hetzner, DigitalOcean) and **integrated stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) are contributor Nest modules. Providers register metadata and runtime hooks at `onModuleInit`; stacks register `IntegratedStackModule` with **`buildUserData`**. `ProvisioningDispatchService` and `ScriptDispatchService` resolve registered modules by id/key at runtime; missing hooks fail closed. Operator `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` packages can ship full products the same way (`createProvider` with hooks, optional `nestModule`).
 
 **Suspension hooks.** Provider modules may implement `suspendServer(serverId, credentials)`, which returns a JSON-serializable, secret-free `ProviderSuspensionState` (for servers `{ wasRunning, previousStatus }`), and `unsuspendServer(serverId, state, credentials)`, which restores it. Both are needed: providers without them get Decabill-only suspensions (customer actions blocked, nothing changes at the provider). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` from `@forepath/decabill/backend` builds the power-off / restore pair the built-in Hetzner and DigitalOcean modules use. See [Service details](./service-details.md#suspension).
 
@@ -82,7 +82,7 @@ First-party **provisioning providers** (Hetzner, DigitalOcean) and **integrated 
 
 - `subscriptions/:subscriptionId/items/:itemId/{sourceKey}`
 - `admin/billing/subscriptions/:subscriptionId/items/:itemId/{sourceKey}`
-- `contributor/{source}/{sourceKey}` where `{source}` is `addon`, `integrated`, `cloud-init`, or `provider`
+- `contributor/{source}/{sourceKey}` where `{source}` is `addon`, `integrated`, `script`, or `provider`
 - `admin/billing/contributor/{source}/{sourceKey}`
 
 Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and admin role decorators.
@@ -167,7 +167,7 @@ External packages must export one of:
 }
 ```
 
-Contributor packages (addons / stacks / CloudInit) may additionally export **`nestModule`** (a Nest `@Module` class) and **`contributorKey`**. `createProvider` is not required when the package only ships HTTP.
+Contributor packages (addons / stacks / script) may additionally export **`nestModule`** (a Nest `@Module` class) and **`contributorKey`**. `createProvider` is not required when the package only ships HTTP.
 
 For billing UI metadata packages, export **`providerMetadata`** array compatible with the provider registry service.
 

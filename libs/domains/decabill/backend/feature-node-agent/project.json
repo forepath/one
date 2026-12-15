@@ -1,0 +1,9 @@
+{
+  "name": "decabill-backend-feature-node-agent",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/decabill/backend/feature-node-agent/src",
+  "projectType": "library",
+  "tags": ["domain:decabill", "scope:backend", "type:feature"],
+  "// targets": "to see all targets run: nx show project decabill-backend-feature-node-agent --web",
+  "targets": {}
+}

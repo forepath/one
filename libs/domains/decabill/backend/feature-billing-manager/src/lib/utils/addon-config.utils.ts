@@ -1,21 +1,21 @@
 import { BadRequestException } from '@nestjs/common';
 
-import type { CloudInitConfigOrderFieldDto } from '../dto/cloud-init-config-response.dto';
-import type { CloudInitConfigEnvVariableDefinition } from '../entities/cloud-init-config.entity';
+import type { ScriptOrderFieldDto } from '../dto/script-response.dto';
+import type { ScriptEnvVariableDefinition } from '../entities/script.entity';
 
-import { CloudInitTemplateContext, interpolateCloudInitTemplate } from './cloud-init/template-interpolation.utils';
 import { generateSecureRandomString, normalizeRandomDefaultLength } from './generate-secure-random.utils';
+import { ScriptTemplateContext, interpolateScriptTemplate } from './scripts/template-interpolation.utils';
 
 const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/;
 
-export type AddonConfigFieldDefinition = Omit<CloudInitConfigEnvVariableDefinition, 'hasDefault'> & {
+export type AddonConfigFieldDefinition = Omit<ScriptEnvVariableDefinition, 'hasDefault'> & {
   hasDefault?: boolean;
   /** Module default used when the admin sets none (module config fields only). */
   defaultValue?: string;
 };
 
 export interface AddonConfigSchema {
-  environmentVariables: CloudInitConfigEnvVariableDefinition[];
+  environmentVariables: ScriptEnvVariableDefinition[];
 }
 
 export interface SanitizedAddonConfigResult {
@@ -41,7 +41,7 @@ export function sanitizeAddonConfigFields(
 ): SanitizedAddonConfigResult {
   const sanitizedDefaults: Record<string, string> = {};
   const seenKeys = new Set<string>();
-  const environmentVariables: CloudInitConfigEnvVariableDefinition[] = [];
+  const environmentVariables: ScriptEnvVariableDefinition[] = [];
 
   for (const raw of defs ?? []) {
     const key = raw.key?.trim() ?? '';
@@ -102,7 +102,7 @@ export function sanitizeAddonConfigFields(
  * Merge order: admin defaults → customer overrides (allowlisted) → random fill → require all keys.
  */
 export function resolveAddonConfigValues(
-  fields: CloudInitConfigEnvVariableDefinition[],
+  fields: ScriptEnvVariableDefinition[],
   adminDefaults: Record<string, string> | undefined,
   requestedConfig: Record<string, unknown> | undefined,
 ): Record<string, string> {
@@ -161,7 +161,7 @@ export function resolveAddonConfigValues(
   return resolved;
 }
 
-export function getAddonOrderFields(fields: CloudInitConfigEnvVariableDefinition[]): CloudInitConfigOrderFieldDto[] {
+export function getAddonOrderFields(fields: ScriptEnvVariableDefinition[]): ScriptOrderFieldDto[] {
   return fields
     .filter((def) => def.showInOrderForm)
     .map((def) => ({
@@ -206,7 +206,7 @@ export function interpolateAddonScriptTemplate(
   env: Record<string, string>,
   allowedEnvKeys: string[],
 ): string {
-  const context: CloudInitTemplateContext = {
+  const context: ScriptTemplateContext = {
     hostname: 'addon-host',
     fqdn: 'addon-host.example.com',
     workDir: '/opt/addon',
@@ -217,7 +217,7 @@ export function interpolateAddonScriptTemplate(
     environment: env,
   };
 
-  return interpolateCloudInitTemplate(scriptTemplate, context, allowedEnvKeys, 'shell');
+  return interpolateScriptTemplate(scriptTemplate, context, allowedEnvKeys, 'shell');
 }
 
 export function assertAddonConfigsMatchSelection(

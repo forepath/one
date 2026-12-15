@@ -8,7 +8,7 @@ Backend billing module providing subscription management, backorders, availabili
 - WebSocket project board stream: see [`spec/asyncapi.yaml`](spec/asyncapi.yaml) (namespace `projects`, room `project:{projectId}`; see [`docs/project-board-realtime.mmd`](docs/project-board-realtime.mmd)).
 - **Projects:** Customer-assigned work tracking with admin CRUD, milestones, tickets, time entries, KPI summaries, and `POST /admin/billing/projects/{projectId}/bill-time` (see [`docs/project-bill-time.mmd`](docs/project-bill-time.mmd)).
 - Service types and plans (admin endpoints), including optional per-plan customer geography selection when the provider schema supports it, and billing-only plans with `serviceTypeId: null` (no deployment).
-- CloudInit config templates (admin CRUD) and order-fields for custom service plans.
+- Script templates (admin CRUD) and order-fields for custom service plans.
 - Subscription ordering, cancel, resume, and statutory withdrawal for authenticated users.
 - Backorder management for provider capacity failures.
 - Availability snapshots and pricing previews.
@@ -73,7 +73,7 @@ When **`AUTHENTICATION_METHOD=api-key`** (or api-key is inferred from **`STATIC_
 - BILLING_DEFAULT_DNS_PROVIDER (optional; default `cloudflare`) – DNS provider for new zones and customer domains (tenant setting)
 - CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (tenant settings, console **Settings → Providers → DNS**, no restart) – built-in Cloudflare DNS provider; the token needs Zone:DNS:Edit on managed zones and Zone:Zone:Edit on the account to create customer zones; the account id is only needed to create zones
 - CLOUDFLARE_ZONE_ID, DNS_BASE_DOMAIN (legacy; optional, default base domain `spirde.com`) – used for service host names only while the tenant has no hostname zone; adopted once at startup as a platform hostname zone for tenants without DNS zones. DNS zones are managed under **Administration → Providers → DNS** (see `docs/decabill/en/features/dns-manager.md`)
-- BILLING_PUBLIC_API_URL (optional; `https:` base URL including `/api`) – enables remote cloud-init delivery for providers with `supportsRemoteUserData` (Hetzner, DigitalOcean): servers get a bootstrap stub that fetches the full script from `GET /public/cloud-init/payloads/:id`; BILLING_CLOUD_INIT_REMOTE_DELIVERY (default `true`), BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES (default 60), CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL (default 300000 ms)
+- BILLING_PUBLIC_API_URL (optional; `https:` base URL including `/api`) – enables remote cloud-init delivery for providers with `supportsRemoteUserData` (Hetzner, DigitalOcean): servers get a bootstrap stub that fetches the full script from `GET /public/scripts/payloads/:id`; BILLING_SCRIPT_REMOTE_DELIVERY (default `true`), BILLING_SCRIPT_PAYLOAD_TTL_MINUTES (default 60), SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL (default 300000 ms)
 - `PORT` (optional; default `3200`) – HTTP REST, Socket.IO, and Engine.IO on one port
 - `WEBSOCKET_NAMESPACE` (optional; default `socket/billing`) – Dashboard status Socket.IO namespace
 - `PROJECTS_WEBSOCKET_NAMESPACE` (optional; default `socket/projects`) – Project board Socket.IO namespace
@@ -116,7 +116,7 @@ samples via provider/addon `collectMeters` into usage history with `usageSource:
 - `DYNAMIC_BILLING_PROVIDER_MODULES` - Comma-separated runtime provider modules (`collectMeters`, optional `provision` / lifecycle / catalog hooks, optional `jobs` / `migrations` / `nestModule`)
 - `DYNAMIC_ADDON_MODULES` - Addon lifecycle modules (`provision` / `teardown` / optional `collectMeters` / optional `serviceTabs` / optional `jobs` / optional `migrations` / optional `nestModule`)
 - `DYNAMIC_INTEGRATED_STACK_MODULES` - Integrated stack modules (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `jobs` / `migrations` / optional `nestModule`)
-- `DYNAMIC_CLOUD_INIT_MODULES` - CloudInit config code modules keyed by template `key` (`serviceTabs` / `jobs` / `migrations` / optional `nestModule`)
+- `DYNAMIC_SCRIPT_MODULES` - script code modules keyed by template `key` (`serviceTabs` / `jobs` / `migrations` / optional `nestModule`)
 - Provider plugins of every kind (DNS, payment, postal, collection, provisioning modules) may declare optional `settings` (`ProviderSettingDefinition`: `key`, `type`, `scope` default `tenant`, `title` / `description` fallback labels); they appear under console **Settings → Providers** in their kind's category, grouped per provider. Static catalog keys win; reserved keys (`ENCRYPTION_KEY`, `DB_*`, `DATABASE_*`, `DYNAMIC_*`, `TENANTS*`, `KEYCLOAK_*`, `JWT_*`, `CORS_*`, `AUTH_*`, `VALKEY_*`, `REDIS_*`, `OPENSEARCH_*`, …) are refused
 - `BILLING_METER_COLLECT_ENABLED` - When `false`, disables the meter-collect coordinator (default `true`)
 - `BILLING_METER_COLLECT_INTERVAL` - Coordinator interval ms (default `60000`)

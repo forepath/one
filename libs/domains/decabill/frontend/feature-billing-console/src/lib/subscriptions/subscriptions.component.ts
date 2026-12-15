@@ -29,7 +29,7 @@ import {
   SubscriptionsFacade,
   SubscriptionServerInfoFacade,
   type BackorderResponse,
-  type CloudInitConfigOrderField,
+  type ScriptOrderField,
   type ConfigChangeEligibility,
   type ConfigChangeErrorCode,
   type ConfigChangeRequest,
@@ -946,7 +946,7 @@ export class SubscriptionsComponent implements OnInit {
   orderProvisioningServerType = '';
   orderServerTypeOptions: ServerType[] = [];
   orderServerTypesLoading = false;
-  orderCustomOrderFields: CloudInitConfigOrderField[] = [];
+  orderCustomOrderFields: ScriptOrderField[] = [];
   orderCustomEnv: Record<string, string> = {};
   readonly orderFieldDefaultPlaceholder = 'Uses a pre-configured default if left empty';
   orderProvisioningOptions: OrderProvisioningOption[] = [];
@@ -2976,13 +2976,13 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   /** Order fields carrying credentials are masked; the API never returns their values. */
-  isSecretOrderField(field: CloudInitConfigOrderField): boolean {
+  isSecretOrderField(field: ScriptOrderField): boolean {
     const key = field.key.toLowerCase();
 
     return key.includes('password') || key.includes('secret') || key.includes('token');
   }
 
-  showOrderFieldDescription(field: CloudInitConfigOrderField): boolean {
+  showOrderFieldDescription(field: ScriptOrderField): boolean {
     const description = field.description?.trim();
 
     if (!description) {
@@ -3065,9 +3065,9 @@ export class SubscriptionsComponent implements OnInit {
       return;
     }
 
-    if (option.type === 'custom' && option.cloudInitConfigId?.trim()) {
+    if (option.type === 'custom' && option.scriptId?.trim()) {
       this.orderRequestedConfig = { ...this.orderRequestedConfig, service: 'custom' };
-      this.loadCustomOrderFields(option.cloudInitConfigId.trim());
+      this.loadCustomOrderFields(option.scriptId.trim());
 
       return;
     }
@@ -3106,7 +3106,7 @@ export class SubscriptionsComponent implements OnInit {
     this.orderCustomOrderFieldsLoading = true;
     this.orderCustomOrderFieldsError = false;
 
-    this.servicePlansService.getCloudInitOrderFields(planId, configId).subscribe({
+    this.servicePlansService.getScriptOrderFields(planId, configId).subscribe({
       next: (fields) => {
         if (requestId !== this.orderCustomFieldsRequestId) {
           return;

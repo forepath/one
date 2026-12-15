@@ -66,7 +66,7 @@ Containers share a defined application directory on the host (typically under `/
 
 ### Bare servers (no provisioning)
 
-Plans can also offer the **no provisioning** option (`service: none`). The server is created without a product stack and without a CloudInit config. Its user data only applies the SSH access baseline: the generated platform key in root's `authorized_keys`, password authentication disabled and root login limited to keys. These settings go in the `00-decabill-hardening.conf` drop-in, so they override image drop-ins such as `50-cloud-init.conf`. Customers reveal the access key on the service page as usual. Addon CloudInit scripts are still appended. The update job skips these items. See [CloudInit Configs](./cloud-init-configs.md#plan-linkage).
+Plans can also offer the **no provisioning** option (`service: none`). The server is created without a product stack and without a script. Its user data only applies the SSH access baseline: the generated platform key in root's `authorized_keys`, password authentication disabled and root login limited to keys. These settings go in the `00-decabill-hardening.conf` drop-in, so they override image drop-ins such as `50-cloud-init.conf`. Customers reveal the access key on the service page as usual. Addon scripts are still appended. The update job skips these items. See [Scripts](./scripts.md#plan-linkage).
 
 OpenSearch on `agenstra-controller` and `decabill-billing` is single-node, bound only to the compose network (no host port), with `vm.max_map_count=262144` set during cloud-init. Existing provisioned hosts do not pick this up from image pull alone; re-provision or replace the host compose file.
 
@@ -84,9 +84,9 @@ Both steps are optional and never fail provisioning. On any failure they are rol
 **Remote user data delivery:** generated scripts can outgrow the providers' user data limits. Providers flagged `supportsRemoteUserData` (Hetzner Cloud and DigitalOcean, whose servers have a public network interface by default) therefore receive a small bootstrap stub of fixed size instead of the full script, as soon as `BILLING_PUBLIC_API_URL` is set:
 
 1. At provisioning, Decabill stores the full script (stack user data plus appended addon scripts) as a payload, encrypted at rest. It also generates a one-time bootstrap token (only its SHA-256 hash is stored).
-2. On first boot, the stub fetches the payload from `GET {BILLING_PUBLIC_API_URL}/public/cloud-init/payloads/{id}` over HTTPS only. It sends the token in the `X-Decabill-Bootstrap-Token` header and the tenant in `X-Tenant`, and retries for about ten minutes while the network comes up.
+2. On first boot, the stub fetches the payload from `GET {BILLING_PUBLIC_API_URL}/public/scripts/payloads/{id}` over HTTPS only (stubs generated before the rename to "Scripts" use `/public/cloud-init/payloads/{id}`, which is still served as a deprecated alias). It sends the token in the `X-Decabill-Bootstrap-Token` header and the tenant in `X-Tenant`, and retries for about ten minutes while the network comes up.
 3. The stub checks the payload's SHA-256 checksum, which is embedded in the stub, and acknowledges it (`POST …/ack`). The acknowledgement wipes the payload and token on the server. The stub then runs the payload from tmpfs (`/run/decabill-bootstrap`) and deletes it afterwards. The payload's exit code becomes the stub's exit code.
-4. Without an acknowledgement, the payload can be fetched at most 5 times. It expires after `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES` (default 60), and the `cloud-init-payload-cleanup.coordinator` job wipes it. Payloads are also wiped when provisioning fails before a server exists, and when the service is removed.
+4. Without an acknowledgement, the payload can be fetched at most 5 times. It expires after `BILLING_SCRIPT_PAYLOAD_TTL_MINUTES` (default 60), and the `script-payload-cleanup.coordinator` job wipes it. Payloads are also wiped when provisioning fails before a server exists, and when the service is removed.
 
 Every refusal (unknown id, wrong token, expired, limit reached, already acknowledged) answers `404`, and the routes are limited to 60 requests per minute and client. Behind a reverse proxy, set `TRUST_PROXY` so the limit applies per server rather than to the proxy address. Admins see the delivery mode and state (awaiting fetch, fetched, acknowledged, expired) in the service details. With remote delivery, the provider's stored user data and the instance metadata only hold the stub, not the generated secrets.
 
@@ -94,7 +94,7 @@ The full script stays inline in the provider's user data, exactly as before, whe
 
 - The provider is not flagged.
 - `BILLING_PUBLIC_API_URL` is empty or not `https:`.
-- `BILLING_CLOUD_INIT_REMOTE_DELIVERY` is `false`.
+- `BILLING_SCRIPT_REMOTE_DELIVERY` is `false`.
 - The user data isn't an executable script, for example a `#cloud-config` user-data template.
 
 **User data limits (inline delivery):** Decabill submits user data to Hetzner Cloud as plain text, because Hetzner limits the submitted `user_data` string to 32768 characters and base64 would add a third. Hetzner user data above that limit is rejected before the server is created. DigitalOcean user data is limited to 64 KiB. With remote delivery, these limits apply to the stub only (about 1.5 KiB).
@@ -103,13 +103,15 @@ Hosts provisioned earlier receive new isolation runtimes with the next scheduled
 
 Operators choose service kind and image tags through service type and plan configuration; the update scheduler pulls latest tagged images on a schedule.
 
+**Node agent delivery:** with `BILLING_NODE_AGENT_DELIVERY` on, providers flagged `supportsNodeAgent` (Hetzner Cloud and DigitalOcean) receive only the agent installer (itself inline or through the remote stub). The generated script becomes the first queued operation of the agent, which reports its exit code and output back (`node_action.failed` on failure). See [Node agent](./node-agent.md).
+
 ## Custom Service Kind
 
-Plans may set `providerConfigDefaults.service` to `custom` and reference a CloudInit config id. This path deploys a single Docker service defined by an admin template instead of the bundled agenstra-controller, agenstra-manager, or decabill-billing stacks.
+Plans may set `providerConfigDefaults.service` to `custom` and reference a script id. This path deploys a single Docker service defined by an admin template instead of the bundled agenstra-controller, agenstra-manager, or decabill-billing stacks.
 
 Custom cloud-init installs Docker and runs one compose service with resolved environment variables. It does not install Nginx, Certbot, or the bundled PostgreSQL and product containers. The subscription item update scheduler skips custom items.
 
-See **[CloudInit Configs](./cloud-init-configs.md)** for environment variable metadata, admin UI, and order form behavior.
+See **[Scripts](./scripts.md)** for environment variable metadata, admin UI, and order form behavior.
 
 ## TLS and DNS
 

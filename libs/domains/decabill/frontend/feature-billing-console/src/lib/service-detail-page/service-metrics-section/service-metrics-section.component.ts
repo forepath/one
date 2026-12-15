@@ -1,11 +1,21 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, OnChanges, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Input,
+  OnChanges,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ServiceMetricsService,
   type MetricChart,
   type MetricRange,
   type ServiceMetricsResponse,
+  type ServiceMetricsSource,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FPC_CHART_AXIS,
@@ -144,11 +154,24 @@ export class ServiceMetricsSectionComponent implements OnChanges {
       });
   }
 
-  charts(source: { charts: MetricChart[] }): RenderedMetricChart[] {
-    return source.charts.map(renderMetricChart);
-  }
+  /** Sources without charts: unavailable or no data in the range (shown as one-line notes). */
+  readonly notes = computed<ServiceMetricsSource[]>(() =>
+    (this.data()?.sources ?? []).filter((source) => source.status === 'unavailable' || source.charts.length === 0),
+  );
 
-  chartSpan(source: { charts: MetricChart[] }, index: number): number {
-    return source.charts.length % 2 === 1 && index === source.charts.length - 1 ? 2 : 1;
-  }
+  /**
+   * Every chart of every source in one continuous two-column grid (all half width); the source name is part of the
+   * title so equal charts of different sources (two CPU charts) stay distinguishable.
+   */
+  readonly gridCharts = computed<Array<RenderedMetricChart & { trackKey: string }>>(() =>
+    (this.data()?.sources ?? [])
+      .filter((source) => source.status === 'ok')
+      .flatMap((source) =>
+        source.charts.map((chart) => ({
+          ...renderMetricChart(chart),
+          title: `${chart.title} (${source.title})`,
+          trackKey: `${source.sourceType}-${source.sourceKey}-${chart.key}`,
+        })),
+      ),
+  );
 }

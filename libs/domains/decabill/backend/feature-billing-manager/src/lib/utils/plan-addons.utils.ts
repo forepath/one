@@ -4,7 +4,7 @@
  * - mandatoryAddonIds: string[] of UUIDs (subset of allowed; always activated)
  */
 
-import { resolvePlanProvisioningOptions } from './cloud-init/plan-provisioning-options.utils';
+import { resolvePlanProvisioningOptions } from './scripts/plan-provisioning-options.utils';
 
 function parseUuidIdArray(providerConfigDefaults: Record<string, unknown> | undefined, key: string): string[] {
   if (!providerConfigDefaults) {

@@ -23,6 +23,7 @@ export class ProviderRegistryService {
       supportsServerTypeUpgrade: detail.supportsServerTypeUpgrade === true,
       supportsServerTypeDowngrade: detail.supportsServerTypeDowngrade === true,
       supportsRemoteUserData: detail.supportsRemoteUserData === true,
+      supportsNodeAgent: detail.supportsNodeAgent === true,
     });
   }
 

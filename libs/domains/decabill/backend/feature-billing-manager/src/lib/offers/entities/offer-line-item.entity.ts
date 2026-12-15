@@ -2,6 +2,7 @@ import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { TaxCategory } from '../../constants/tax-category.constants';
+import { withLegacyScriptKeys } from '../../utils/legacy-script-keys.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 
@@ -100,7 +101,7 @@ export class OfferLineItemEntity {
     type: 'text',
     nullable: true,
     name: 'effective_config_snapshot',
-    transformer: createJsonAes256GcmTransformer(),
+    transformer: withLegacyScriptKeys(createJsonAes256GcmTransformer()),
   })
   effectiveConfigSnapshot?: Record<string, unknown> | null;
 

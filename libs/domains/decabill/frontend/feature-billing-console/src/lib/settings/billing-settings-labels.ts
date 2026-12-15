@@ -727,15 +727,55 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     },
     BILLING_PUBLIC_API_URL: {
       title: $localize`:@@featureBillingSettings-title-BILLING_PUBLIC_API_URL:Public API URL`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_PUBLIC_API_URL:Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their cloud-init scripts from it; empty keeps the scripts in the provider's user data.`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_PUBLIC_API_URL:Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their scripts from it; empty keeps the scripts in the provider's user data.`,
     },
-    BILLING_CLOUD_INIT_REMOTE_DELIVERY: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_CLOUD_INIT_REMOTE_DELIVERY:Remote cloud-init delivery`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_CLOUD_INIT_REMOTE_DELIVERY:Providers that support it receive a small bootstrap script that fetches the full cloud-init script from the public API URL.`,
+    BILLING_SCRIPT_REMOTE_DELIVERY: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_SCRIPT_REMOTE_DELIVERY:Remote script delivery`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_SCRIPT_REMOTE_DELIVERY:Providers that support it receive a small bootstrap script that fetches the full script from the public API URL.`,
     },
-    BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES: {
-      title: $localize`:@@featureBillingSettings-title-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES:Cloud-init script availability (minutes)`,
-      description: $localize`:@@featureBillingSettings-description-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES:How long a new server can fetch its cloud-init script; it is removed earlier once the server confirmed it.`,
+    BILLING_SCRIPT_PAYLOAD_TTL_MINUTES: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_SCRIPT_PAYLOAD_TTL_MINUTES:Script availability (minutes)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_SCRIPT_PAYLOAD_TTL_MINUTES:How long a new server can fetch its script; it is removed earlier once the server confirmed it.`,
+    },
+    BILLING_NODE_AGENT_DELIVERY: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_DELIVERY:Node agent delivery`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_DELIVERY:New servers of supporting providers get the Decabill node agent; it receives the scripts and later operations over an encrypted connection instead of cloud-init and SSH.`,
+    },
+    BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES:Node agent enrollment (minutes)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES:How long a new server can register its agent with the one-time token.`,
+    },
+    BILLING_NODE_AGENT_KEY_ROTATION_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_KEY_ROTATION_DAYS:Node agent key rotation (days)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_KEY_ROTATION_DAYS:Agents replace their identity key after this many days.`,
+    },
+    BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS:Node agent offline after (seconds)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS:An agent that was not heard from for this long counts as offline; operations then use SSH.`,
+    },
+    BILLING_NODE_AGENT_HEARTBEAT_SECONDS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_HEARTBEAT_SECONDS:Node agent heartbeat (seconds)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_HEARTBEAT_SECONDS:How often connected agents report that they are alive.`,
+    },
+    BILLING_NODE_AGENT_METRICS_SECONDS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_METRICS_SECONDS:Node agent metrics (seconds)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_METRICS_SECONDS:How often agents report host metrics (CPU, memory, disk, load, network).`,
+    },
+    BILLING_NODE_AGENT_METRICS_RETENTION_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_METRICS_RETENTION_DAYS:Node agent metrics retention (days)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_METRICS_RETENTION_DAYS:Host metrics reported by agents are deleted after this many days.`,
+    },
+    BILLING_NODE_AGENT_ACTION_TTL_HOURS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_ACTION_TTL_HOURS:Node agent operation expiry (hours)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_ACTION_TTL_HOURS:Queued operations that no agent picked up within this time expire.`,
+    },
+    BILLING_NODE_AGENT_LISTEN_PORT: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_LISTEN_PORT:Node agent listener port`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_LISTEN_PORT:TCP port of the agent's own TLS listener on the server (default 17443).`,
+    },
+    BILLING_NODE_AGENT_SOCKET_URL: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_NODE_AGENT_SOCKET_URL:Node agent connection URL`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_NODE_AGENT_SOCKET_URL:https URL agents connect to; empty: the origin of the public API URL.`,
     },
     BILLING_SPOOLER_RETENTION_DAYS: {
       title: $localize`:@@featureBillingSettings-title-BILLING_SPOOLER_RETENTION_DAYS:Spooler retention (days)`,
@@ -825,9 +865,13 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-CONFIG_CHANGE_SCHEDULER_INTERVAL:Configuration changes: interval`,
       description: $localize`:@@featureBillingSettings-description-CONFIG_CHANGE_SCHEDULER_INTERVAL:How often the coordinator runs (e.g. 60000 or 1m).`,
     },
-    CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL: {
-      title: $localize`:@@featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:Cloud-init script cleanup: interval`,
-      description: $localize`:@@featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:How often expired cloud-init scripts are removed (e.g. 300000 or 5m).`,
+    SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL: {
+      title: $localize`:@@featureBillingSettings-title-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:Script cleanup: interval`,
+      description: $localize`:@@featureBillingSettings-description-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL:How often expired scripts are removed (e.g. 300000 or 5m).`,
+    },
+    NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL: {
+      title: $localize`:@@featureBillingSettings-title-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL:Node agents: maintenance interval`,
+      description: $localize`:@@featureBillingSettings-description-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL:How often expired enrollments and operations are cleaned up and offline agents are reported (e.g. 60000 or 1m).`,
     },
     BILLING_ADDON_METRICS_COLLECT_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-BILLING_ADDON_METRICS_COLLECT_INTERVAL:Add-on metrics: interval`,

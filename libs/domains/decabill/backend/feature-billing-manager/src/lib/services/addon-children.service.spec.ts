@@ -1,13 +1,13 @@
 import { BadRequestException } from '@nestjs/common';
 
 import type { AddonEntity } from '../entities/addon.entity';
-import type { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
+import type { ScriptEntity } from '../entities/script.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 
 import { AddonChildrenService, REQUIRED_BY_PLAN, REQUIRED_BY_PROVISIONING } from './addon-children.service';
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 const A = '00000000-0000-4000-8000-00000000000a';
 const B = '00000000-0000-4000-8000-00000000000b';
@@ -21,7 +21,7 @@ function addon(id: string, overrides: Partial<AddonEntity> = {}): AddonEntity {
     id,
     key: `key-${id.slice(-2)}`,
     name: `Addon ${id.slice(-2)}`,
-    implementationType: 'cloud_init_script',
+    implementationType: 'script',
     isActive: true,
     childAddonIds: [],
     mandatoryChildAddonIds: [],
@@ -32,10 +32,10 @@ function addon(id: string, overrides: Partial<AddonEntity> = {}): AddonEntity {
 
 describe('AddonChildrenService', () => {
   let addons: Map<string, AddonEntity>;
-  let configs: Map<string, CloudInitConfigEntity>;
+  let configs: Map<string, ScriptEntity>;
   let stackSettings: Map<string, { stackKey: string; childAddonIds: string[]; mandatoryChildAddonIds: string[] }>;
   let addonModules: AddonModuleRegistryService;
-  let cloudInitModules: CloudInitModuleRegistryService;
+  let scriptModules: ScriptModuleRegistryService;
   let stacks: IntegratedStackRegistryService;
   let service: AddonChildrenService;
 
@@ -58,12 +58,12 @@ describe('AddonChildrenService', () => {
           isActive: true,
           childAddonIds: [C],
           mandatoryChildAddonIds: [C],
-        } as CloudInitConfigEntity,
+        } as ScriptEntity,
       ],
     ]);
     stackSettings = new Map();
     addonModules = new AddonModuleRegistryService();
-    cloudInitModules = new CloudInitModuleRegistryService();
+    scriptModules = new ScriptModuleRegistryService();
     stacks = new IntegratedStackRegistryService();
     stacks.register({ key: 'agenstra-controller', displayName: 'Agenstra Controller' });
 
@@ -74,7 +74,7 @@ describe('AddonChildrenService', () => {
         [...addons.values()].filter((row) => row.childAddonIds.includes(id)),
       ),
     };
-    const cloudInitConfigsRepository = {
+    const scriptsRepository = {
       findById: jest.fn(async (id: string) => configs.get(id) ?? null),
       findParentsOfChildAddon: jest.fn(async (id: string) =>
         [...configs.values()].filter((row) => row.childAddonIds.includes(id)),
@@ -99,10 +99,10 @@ describe('AddonChildrenService', () => {
 
     service = new AddonChildrenService(
       addonsRepository as never,
-      cloudInitConfigsRepository as never,
+      scriptsRepository as never,
       integratedStackSettingsRepository as never,
       addonModules,
-      cloudInitModules,
+      scriptModules,
       stacks,
     );
   });
@@ -152,11 +152,11 @@ describe('AddonChildrenService', () => {
       expect(result.requiredBy[A]).toEqual([REQUIRED_BY_PLAN]);
     });
 
-    it('adds mandatory children of the chosen CloudInit config', async () => {
+    it('adds mandatory children of the chosen script', async () => {
       const result = await service.expandOrderSelection({
         providerConfigDefaults: {},
         requestedAddonIds: [],
-        selection: { service: 'custom', cloudInitConfigId: CONFIG },
+        selection: { service: 'custom', scriptId: CONFIG },
       });
 
       expect(result.addonIds).toEqual([C]);
@@ -184,7 +184,7 @@ describe('AddonChildrenService', () => {
       const result = await service.expandOrderSelection({
         providerConfigDefaults: { allowedAddonIds: [A] },
         requestedAddonIds: [A],
-        selection: { service: 'custom', cloudInitConfigId: CONFIG },
+        selection: { service: 'custom', scriptId: CONFIG },
         includeChildren: false,
       });
 
@@ -207,7 +207,7 @@ describe('AddonChildrenService', () => {
     it('resolves the provisioning option from the requested config', async () => {
       const result = await service.expandPlanOrderAddons({
         plan: {
-          providerConfigDefaults: { provisioningOptions: [{ type: 'custom', cloudInitConfigId: CONFIG }] },
+          providerConfigDefaults: { provisioningOptions: [{ type: 'custom', scriptId: CONFIG }] },
           billingIntervalType: BillingIntervalType.MONTH,
         },
         requestedAddonIds: [],
@@ -221,7 +221,7 @@ describe('AddonChildrenService', () => {
     it('skips children on one-time plans', async () => {
       const result = await service.expandPlanOrderAddons({
         plan: {
-          providerConfigDefaults: { provisioningOptions: [{ type: 'custom', cloudInitConfigId: CONFIG }] },
+          providerConfigDefaults: { provisioningOptions: [{ type: 'custom', scriptId: CONFIG }] },
           billingIntervalType: BillingIntervalType.ONCE,
         },
         requestedAddonIds: [],
@@ -259,10 +259,10 @@ describe('AddonChildrenService', () => {
       ]);
     });
 
-    it('merges declared children of a CloudInit module', async () => {
-      cloudInitModules.register({ key: 'custom-app', displayName: 'Custom', childAddons: [{ addonKey: 'key-0d' }] });
+    it('merges declared children of a script module', async () => {
+      scriptModules.register({ key: 'custom-app', displayName: 'Custom', childAddons: [{ addonKey: 'key-0d' }] });
 
-      expect(await service.childLinksForCloudInitConfig(configs.get(CONFIG)!)).toEqual([
+      expect(await service.childLinksForScript(configs.get(CONFIG)!)).toEqual([
         { addonId: C, mandatory: true },
         { addonId: D, mandatory: false, declared: true },
       ]);
@@ -367,9 +367,9 @@ describe('AddonChildrenService', () => {
   });
 
   describe('assertNotReferencedAsChild', () => {
-    it('blocks addons referenced by an addon, CloudInit config or stack', async () => {
+    it('blocks addons referenced by an addon, script or stack', async () => {
       await expect(service.assertNotReferencedAsChild(B)).rejects.toThrow(/addon "key-0a"/);
-      await expect(service.assertNotReferencedAsChild(C)).rejects.toThrow(/CloudInit config "custom-app"/);
+      await expect(service.assertNotReferencedAsChild(C)).rejects.toThrow(/script "custom-app"/);
       stackSettings.set('agenstra-controller', {
         stackKey: 'agenstra-controller',
         childAddonIds: [CM],
@@ -387,7 +387,7 @@ describe('AddonChildrenService', () => {
     it('adds mandatory children of allowed addons and provisioning options to the allowed list', async () => {
       const result = await service.reconcilePlanDefaults({
         allowedAddonIds: [A],
-        provisioningOptions: [{ type: 'custom', cloudInitConfigId: CONFIG }],
+        provisioningOptions: [{ type: 'custom', scriptId: CONFIG }],
       });
 
       expect((result['allowedAddonIds'] as string[]).sort()).toEqual([A, B, C, D].sort());

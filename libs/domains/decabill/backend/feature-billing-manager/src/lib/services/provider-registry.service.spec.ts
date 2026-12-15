@@ -22,6 +22,7 @@ describe('ProviderRegistryService', () => {
         supportsServerTypeUpgrade: false,
         supportsServerTypeDowngrade: false,
         supportsRemoteUserData: false,
+        supportsNodeAgent: false,
       },
     ]);
   });
@@ -58,6 +59,7 @@ describe('ProviderRegistryService', () => {
         supportsServerTypeUpgrade: false,
         supportsServerTypeDowngrade: false,
         supportsRemoteUserData: false,
+        supportsNodeAgent: false,
       },
     ]);
   });
@@ -91,6 +93,11 @@ describe('ProviderRegistryService', () => {
     expect(service.getProvider('plugin')?.supportsRemoteUserData).toBe(false);
     expect(service.getProvider('plugin-truthy')?.supportsRemoteUserData).toBe(false);
     expect(service.getProvider('hetzner')?.supportsRemoteUserData).toBe(true);
+    // Agent support is fail-closed in the same way.
+    service.register({ id: 'agent-plugin', displayName: 'Agent', supportsNodeAgent: 'yes' as never });
+    service.register({ id: 'agent', displayName: 'Agent', supportsNodeAgent: true });
+    expect(service.getProvider('agent-plugin')?.supportsNodeAgent).toBe(false);
+    expect(service.getProvider('agent')?.supportsNodeAgent).toBe(true);
   });
 
   it('hasProvider returns false for unregistered id', () => {

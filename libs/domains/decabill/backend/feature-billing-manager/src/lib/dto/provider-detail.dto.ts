@@ -64,6 +64,13 @@ export class ProviderDetailDto {
   supportsRemoteUserData?: boolean;
 
   /**
+   * When true, servers of this provider can run the Decabill node agent (installed through the provider's user data,
+   * outbound https to the billing API). Agent delivery is used when `BILLING_NODE_AGENT_DELIVERY` is on.
+   * Fail-closed: omitted / false keeps cloud-init delivery.
+   */
+  supportsNodeAgent?: boolean;
+
+  /**
    * Required usage meters declared by the provider (or product) implementation.
    * Sideloaded onto service types as non-removable attachments.
    */

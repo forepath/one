@@ -1,15 +1,15 @@
 import { Module, type OnModuleInit } from '@nestjs/common';
 
 import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
+import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
 import {
   IntegratedProvisioningService,
   integratedProvisioningServiceLabel,
-} from '../../utils/cloud-init/integrated-provisioning-service';
-import type { RegisteredContributorNestModule } from '../../utils/contributor-nest.types';
+} from '../../utils/scripts/integrated-provisioning-service';
 
 import {
-  buildAgentManagerCloudInitConfigFromRequest,
-  buildAgentManagerCloudInitUserData,
+  buildAgentManagerScriptFromRequest,
+  buildAgentManagerProvisioningScript,
   buildAgentManagerUpdateCommand,
 } from './agent-manager.utils';
 
@@ -25,9 +25,7 @@ export class AgenstraManagerContributorModule implements OnModuleInit {
       displayName: integratedProvisioningServiceLabel(AGENSTRA_MANAGER_CONTRIBUTOR_KEY),
       serviceTabs: [],
       buildUserData: ({ hostname, baseDomain, effectiveConfig }) =>
-        buildAgentManagerCloudInitUserData(
-          buildAgentManagerCloudInitConfigFromRequest(effectiveConfig, hostname, baseDomain),
-        ),
+        buildAgentManagerProvisioningScript(buildAgentManagerScriptFromRequest(effectiveConfig, hostname, baseDomain)),
       buildUpdateCommand: buildAgentManagerUpdateCommand,
     });
   }

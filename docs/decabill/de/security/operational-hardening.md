@@ -100,7 +100,7 @@ Ist Bull Board aktiviert, nutzt `/admin/queues` HTTP-Basic-Authentifizierung und
 
 ## Bereitstellungs-SSH
 
-Cloud-init-Templates können für die Automatisierung beim ersten Start Root-SSH einrichten. Siehe **DR-001** unter **[Akzeptierte Risiken](./accepted-risks.md)**.
+Skript-Vorlagen können für die Automatisierung beim ersten Start Root-SSH einrichten. Siehe **DR-001** unter **[Akzeptierte Risiken](./accepted-risks.md)**.
 
 ## Weiterführende Dokumentation
 

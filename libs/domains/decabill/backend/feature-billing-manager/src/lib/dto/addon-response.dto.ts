@@ -3,9 +3,9 @@ import type { BillingIntervalType } from '../entities/service-plan.entity';
 
 import type { CatalogCurrencyPriceDto, CatalogPriceDto } from './catalog-price.dto';
 import type { ChildAddonLinkDto } from './child-addons.dto';
-import type { CloudInitConfigOrderFieldDto } from './cloud-init-config-response.dto';
 import type { CustomerPricedAttachedMeterDto } from './customer-pricing.dto';
 import type { AttachedMeterResponseDto } from './meter-response.dto';
+import type { ScriptOrderFieldDto } from './script-response.dto';
 
 export class AddonResponseDto {
   id!: string;
@@ -60,7 +60,7 @@ export class PlanAddonOptionDto {
   /** No price in `currency` (no explicit price and no exchange rate): the addon cannot be ordered right now. */
   priceUnavailable?: boolean;
   /** Customer-visible config fields (no secret values). */
-  orderFields!: CloudInitConfigOrderFieldDto[];
+  orderFields!: ScriptOrderFieldDto[];
   /** Attached usage meters (read-only on customer order); unit prices in `currency`. */
   meters!: Array<AttachedMeterResponseDto | CustomerPricedAttachedMeterDto>;
   /** When true, the addon is required for this plan and cannot be deselected. */

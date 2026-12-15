@@ -16,16 +16,16 @@ import {
   resolveAddonConfigValues,
 } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { resolvePlainTextUserData } from '../utils/cloud-init/user-data.utils';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
+import { resolvePlainTextUserData } from '../utils/scripts/user-data.utils';
 
 import { AddonModuleRegistryService, type AddonLifecycleContext } from './addon-module-registry.service';
+import { NodeExecutionService } from './node-execution.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { SshExecutorService } from './ssh-executor.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 
-const SSH_USER = 'root';
-const SSH_PORT = 22;
+/** Same wait for sshd as the SSH executor's default (fresh servers, reboots). */
+const DEFAULT_SSH_WAIT_MS = 5 * 60 * 1000;
 const DEFAULT_SSH_COMMAND_TIMEOUT_MS = 120000;
 /** Customer-facing messages stay generic; details (never scripts or config) go to the log only. */
 const PROVISION_FAILED_MESSAGE = 'Addon provision failed';
@@ -68,7 +68,7 @@ export class AddonLifecycleService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonsRepository: AddonsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
-    private readonly sshExecutor: SshExecutorService,
+    private readonly nodeExecution: NodeExecutionService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
   ) {}
 
@@ -144,9 +144,9 @@ export class AddonLifecycleService {
   }
 
   /**
-   * Interpolate and collect cloud-init scripts for selected addons (appended after primary user-data).
+   * Interpolate and collect scripts for selected addons (appended after primary user-data).
    */
-  collectInterpolatedCloudInitScripts(
+  collectInterpolatedScripts(
     rows: Array<{ addon?: AddonEntity | null; configSnapshot?: Record<string, unknown> | null }>,
   ): string[] {
     const scripts: string[] = [];
@@ -154,7 +154,7 @@ export class AddonLifecycleService {
     for (const row of rows) {
       const addon = row.addon;
 
-      if (!addon || addon.implementationType !== 'cloud_init_script' || !addon.scriptTemplate?.trim()) {
+      if (!addon || addon.implementationType !== 'script' || !addon.scriptTemplate?.trim()) {
         continue;
       }
 
@@ -164,10 +164,10 @@ export class AddonLifecycleService {
     return scripts;
   }
 
-  /** @deprecated Prefer collectInterpolatedCloudInitScripts with subscription rows. */
-  collectCloudInitScripts(addons: AddonEntity[]): string[] {
+  /** @deprecated Prefer collectInterpolatedScripts with subscription rows. */
+  collectScripts(addons: AddonEntity[]): string[] {
     return addons
-      .filter((addon) => addon.implementationType === 'cloud_init_script' && addon.scriptTemplate?.trim())
+      .filter((addon) => addon.implementationType === 'script' && addon.scriptTemplate?.trim())
       .map((addon) => addon.scriptTemplate!.trim());
   }
 
@@ -440,7 +440,7 @@ export class AddonLifecycleService {
               }),
             );
           }
-        } else if (addon.implementationType === 'cloud_init_script' && addon.deprovisionScriptTemplate?.trim()) {
+        } else if (addon.implementationType === 'script' && addon.deprovisionScriptTemplate?.trim()) {
           await this.runDeprovisionScriptIfReachable({ addon, row, item, provider });
         }
 
@@ -565,6 +565,7 @@ export class AddonLifecycleService {
       item,
       provider,
       publicIp,
+      purpose: 'addon-deprovision',
     });
   }
 
@@ -580,15 +581,21 @@ export class AddonLifecycleService {
   }): Promise<void> {
     const { addon, row, item, provider } = params;
 
-    if (!item?.sshPrivateKey) {
+    if (!item) {
+      return;
+    }
+
+    const viaAgent = await this.nodeExecution.usesAgent(item);
+
+    if (!viaAgent && !item.sshPrivateKey) {
       this.logger.log(`Skipping deprovision script for addon ${addon.key}: no SSH key on subscription item`);
 
       return;
     }
 
-    const publicIp = await this.resolvePublicIpSafely(item, provider);
+    const publicIp = viaAgent ? undefined : await this.resolvePublicIpSafely(item, provider);
 
-    if (!publicIp) {
+    if (!viaAgent && !publicIp) {
       this.logger.log(`Skipping deprovision script for addon ${addon.key}: no reachable public IP`);
 
       return;
@@ -601,6 +608,7 @@ export class AddonLifecycleService {
       item,
       provider,
       publicIp,
+      purpose: 'addon-deprovision',
     });
   }
 
@@ -611,26 +619,37 @@ export class AddonLifecycleService {
     item: SubscriptionItemEntity;
     provider: string;
     publicIp?: string;
+    purpose?: 'addon-provision' | 'addon-deprovision';
   }): Promise<void> {
     const { addon, item } = params;
-
-    if (!item.sshPrivateKey) {
-      throw new Error(`Subscription item ${item.id} has no SSH key for addon ${addon.key}`);
-    }
-
-    const host = params.publicIp?.trim() || (await this.resolvePublicIp(item, params.provider));
-
-    if (!host) {
-      throw new Error(`No public IP available for subscription item ${item.id}`);
-    }
-
-    await this.sshExecutor.waitUntilReachable(host, SSH_PORT);
-
     const script = this.interpolateAddonScript(addon, params.scriptTemplate, params.configSnapshot);
-    const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, item.sshPrivateKey, script, {
-      commandTimeoutMs: this.resolveSshCommandTimeoutMs(),
-      subscriptionItemId: item.id,
-    });
+    const options = {
+      purpose: params.purpose ?? 'addon-provision',
+      mode: 'durable' as const,
+      timeoutMs: this.resolveSshCommandTimeoutMs(),
+    };
+    let result;
+
+    // A connected node agent runs the script; otherwise SSH exactly as before.
+    if (await this.nodeExecution.usesAgent(item)) {
+      result = await this.nodeExecution.exec(item, script, options);
+    } else {
+      if (!item.sshPrivateKey) {
+        throw new Error(`Subscription item ${item.id} has no SSH key for addon ${addon.key}`);
+      }
+
+      const host = params.publicIp?.trim() || (await this.resolvePublicIp(item, params.provider));
+
+      if (!host) {
+        throw new Error(`No public IP available for subscription item ${item.id}`);
+      }
+
+      result = await this.nodeExecution.exec(item, script, {
+        ...options,
+        sshHost: host,
+        waitForSshMs: DEFAULT_SSH_WAIT_MS,
+      });
+    }
 
     if (result.code !== 0) {
       throw new Error(`Addon ${addon.key} (${addon.id}) script exited with code ${result.code}`);

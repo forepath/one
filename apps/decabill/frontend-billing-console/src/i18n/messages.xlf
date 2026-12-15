@@ -2183,10 +2183,10 @@
         <source> Uses a random default at provision time. </source>
         </trans-unit>
       <trans-unit id="featureAddons-scriptTemplate" datatype="html">
-        <source>Cloud-init provision script template</source>
+        <source>Provision script template</source>
         </trans-unit>
       <trans-unit id="featureAddons-deprovisionScriptTemplate" datatype="html">
-        <source>Cloud-init deprovision script template</source>
+        <source>Deprovision script template</source>
         </trans-unit>
       <trans-unit id="featureAddons-envVariables" datatype="html">
         <source>Environment variables</source>
@@ -2356,9 +2356,6 @@
       <trans-unit id="featureAddons-module" datatype="html">
         <source>Module</source>
         </trans-unit>
-      <trans-unit id="featureAddons-cloudInitScript" datatype="html">
-        <source>Cloud-init script</source>
-        </trans-unit>
       <trans-unit id="featureAddons-free" datatype="html">
         <source>Free</source>
         </trans-unit>
@@ -2430,7 +2427,7 @@
         </trans-unit>
       <trans-unit id="featureAdminBilling-refundCustomerCredit" datatype="html">
         <source>Customer credit on this invoice: <x id="INTERPOLATION" equiv-text="{{
-          customerCredit(refundInvoice) | fpcMoney
+          customerCredit(refundInvoice) | fpcMoney: refundInvoice.currency
         }}"/>. Record the money paid back to the customer.</source>
         </trans-unit>
       <trans-unit id="featureAdminBilling-writeOffHint" datatype="html">
@@ -4365,9 +4362,6 @@
       <trans-unit id="featureContainer-serviceTypesPage" datatype="html">
         <source>Service providers</source>
         </trans-unit>
-      <trans-unit id="featureContainer-cloudInitConfigsPage" datatype="html">
-        <source>Cloud-init configs</source>
-        </trans-unit>
       <trans-unit id="featureContainer-addonsPage" datatype="html">
         <source>Add-ons</source>
         </trans-unit>
@@ -4857,111 +4851,6 @@
       <trans-unit id="featureBilling-notAvailable" datatype="html">
         <source>N/A</source>
         </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-empty" datatype="html">
-        <source>No cloud-init configs yet</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-createTitle" datatype="html">
-        <source>Create cloud-init config</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-key" datatype="html">
-        <source>Key</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-name" datatype="html">
-        <source>Name</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-description" datatype="html">
-        <source>Description</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-provisioningMode" datatype="html">
-        <source>Provisioning mode</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-dockerImage" datatype="html">
-        <source>Docker image</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-loadExample" datatype="html">
-        <source>Load example</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-containerPort" datatype="html">
-        <source>Container port</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-hostPort" datatype="html">
-        <source>Host port</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-workDir" datatype="html">
-        <source>Work directory</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-active" datatype="html">
-        <source>Active</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-envVariables" datatype="html">
-        <source>Environment variables</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-addEnvVar" datatype="html">
-        <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-create" datatype="html">
-        <source> Create </source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-editTitle" datatype="html">
-        <source>Edit cloud-init config</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-save" datatype="html">
-        <source> Save </source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-deleteTitle" datatype="html">
-        <source>Delete config</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-delete" datatype="html">
-        <source>Delete</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-deleteConfirm" datatype="html">
-        <source>Delete cloud-init config &quot;<x id="INTERPOLATION" equiv-text="{{ configToDelete.name }}"/>&quot;?</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-cannotUndo" datatype="html">
-        <source>This action cannot be undone.</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-modeSimple" datatype="html">
-        <source>Simple (single Docker image)</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-modeCompose" datatype="html">
-        <source>Docker Compose template</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-modeUserData" datatype="html">
-        <source>Full cloud-init user-data</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-title" datatype="html">
-        <source>Cloud-init configs</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-add" datatype="html">
-        <source>Add config</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-searchPlaceholder" datatype="html">
-        <source>Search configs</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colStatus" datatype="html">
-        <source>Status</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colName" datatype="html">
-        <source>Config</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colMode" datatype="html">
-        <source>Mode</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colImage" datatype="html">
-        <source>Image</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colEnvVars" datatype="html">
-        <source>Env vars</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-bulkDeleteTitle" datatype="html">
-        <source>Delete configs?</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-bulkDeleteMessage" datatype="html">
-        <source><x id="count" equiv-text="this.selectedConfigs().length"/> selected configs will be deleted. Configs still used by service plans are reported and left as they are.</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-noImage" datatype="html">
-        <source>No image</source>
-        </trans-unit>
       <trans-unit id="featureContainer-overviewTitle" datatype="html">
         <source>Dashboard</source>
         </trans-unit>
@@ -5060,12 +4949,6 @@
         </trans-unit>
       <trans-unit id="featureContainer-serviceTypes" datatype="html">
         <source>Providers</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-cloudInitConfigsTitle" datatype="html">
-        <source>Configs</source>
-        </trans-unit>
-      <trans-unit id="featureContainer-cloudInitConfigs" datatype="html">
-        <source>Configs</source>
         </trans-unit>
       <trans-unit id="featureContainer-addonsTitle" datatype="html">
         <source>Add-ons</source>
@@ -6439,7 +6322,7 @@
         <source>Place order</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-completeProfileToOrder" datatype="html">
-        <source>Complete your billing profile to place an order</source>
+        <source>Complete your billing profile to place an order.</source>
         </trans-unit>
       <trans-unit id="featureOverview-viewProjectsButtonTitle" datatype="html">
         <source>View projects</source>
@@ -6584,9 +6467,6 @@
         </trans-unit>
       <trans-unit id="featureSubscriptions-orderProvider" datatype="html">
         <source>Provider</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-cloudInitConfig" datatype="html">
-        <source>Instance configuration</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-loadingProvisioningOptions" datatype="html">
         <source>Loading provisioning options...</source>
@@ -6968,7 +6848,7 @@
         <source>Effort report</source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-effortReportRangeHint" datatype="html">
-        <source>Work and trips fully within the range are included.</source>
+        <source> Work and trips fully within the range are included. </source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-effortReportFailed" datatype="html">
         <source>The effort report could not be generated.</source>
@@ -7570,6 +7450,9 @@
       <trans-unit id="featureServiceDetail-tabsAria" datatype="html">
         <source>Service detail tabs</source>
         </trans-unit>
+      <trans-unit id="featureServiceDetail-tabNodeAgent" datatype="html">
+        <source>Node agent</source>
+      </trans-unit>
       <trans-unit id="featureServiceDetail-serviceInfoTitle" datatype="html">
         <source>Service info</source>
         </trans-unit>
@@ -7775,7 +7658,7 @@
         <source>Customer-selectable options</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-provisioningOptionsHelp" datatype="html">
-        <source> Choose which integrated stacks and cloud-init configs customers may pick when ordering this plan. No provisioning creates a bare server without a preinstalled software stack. </source>
+        <source> Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning creates a bare server without a preinstalled software stack. </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-provisioningOptionNone" datatype="html">
         <source>No provisioning (bare server)</source>
@@ -7784,7 +7667,7 @@
         <source>Product defaults</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-productDefaultsHelp" datatype="html">
-        <source> Defaults for integrated stacks and cloud-init environment variables required by the selected customer options. </source>
+        <source> Defaults for integrated stacks and script environment variables required by the selected customer options. </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-addons" datatype="html">
         <source>Customer-selectable add-ons</source>
@@ -7841,7 +7724,7 @@
         <source>When checked, changing base price, margins, or VAT rate queues a job that migrates eligible subscriptions (differential billing, statutory withdrawal restart, and customer email). Leave unchecked to update the catalog only for new orders.</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-inactiveCustomConfigWarning" datatype="html">
-        <source>This plan referenced inactive cloud-init configs. They were removed from provisioning options. Save to apply the change.</source>
+        <source>This plan referenced inactive scripts. They were removed from provisioning options. Save to apply the change.</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-save" datatype="html">
         <source> Save </source>
@@ -9299,13 +9182,13 @@
         <source> Some selected add-ons are not available for the chosen provider and will be omitted from the order. </source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-planMeters" datatype="html">
-        <source>Plan usage meters</source>
+        <source> Plan usage meters </source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-planMetersHelp" datatype="html">
         <source> Usage for these meters is recorded in arrears and billed separately from the base plan price. </source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-autoRecalculatePriceDailyTitle" datatype="html">
-        <source> Automatic price adjustment </source>
+        <source>Automatic price adjustment</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-autoRecalculatePriceDailyIntro" datatype="html">
         <source> This plan may have its price adjusted automatically each day based on the provider catalog. </source>
@@ -9419,10 +9302,10 @@
         <source> Check the price summary for updated totals. </source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-documentTermsTitle" datatype="html">
-        <source> Payment and delivery terms </source>
+        <source>Payment and delivery terms</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-withdrawalPolicyTitle" datatype="html">
-        <source> Statutory withdrawal </source>
+        <source>Statutory withdrawal</source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-withdrawalPeriodDays" datatype="html">
         <source>Withdrawal period</source>
@@ -12810,7 +12693,7 @@
         <source>Release notices</source>
       </trans-unit>
       <trans-unit id="featureAdminDunning-releaseIntro" datatype="html">
-        <source>Issues the next notice for <x id="INTERPOLATION" equiv-text="{{ releaseTargets().length }}"/> selected invoices. Each notice includes the default interest accrued so far and the documented costs of its level; the first notice is always free of charge.</source>
+        <source> Issues the next notice for <x id="INTERPOLATION" equiv-text="{{ releaseTargets().length }}"/> selected invoices. Each notice includes the default interest accrued so far and the documented costs of its level; the first notice is always free of charge. </source>
       </trans-unit>
       <trans-unit id="featureAdminDunning-releaseTitle" datatype="html">
         <source>Release notices</source>
@@ -13053,7 +12936,7 @@
         <source>Close case</source>
       </trans-unit>
       <trans-unit id="featureCollectionCase-closeIntro" datatype="html">
-        <source>Closing ends the case. Partially recovered and uncollectible write the open remainder off; withdrawn pauses dunning while the invoice stays open; recovered requires the invoice to be settled.</source>
+        <source> Closing ends the case. Partially recovered and uncollectible write the open remainder off; withdrawn pauses dunning while the invoice stays open; recovered requires the invoice to be settled. </source>
       </trans-unit>
       <trans-unit id="featureCollectionCase-closeSubmit" datatype="html">
         <source>Close case</source>
@@ -13113,7 +12996,7 @@
         <source>Date</source>
       </trans-unit>
       <trans-unit id="featureCollectionCase-payoutIntro" datatype="html">
-        <source>Record what the agency collected. The amount settles the invoice and its dunning charges; the commission the agency kept is booked as an expense.</source>
+        <source> Record what the agency collected. The amount settles the invoice and its dunning charges; the commission the agency kept is booked as an expense. </source>
       </trans-unit>
       <trans-unit id="featureCollectionCase-payoutRecorded" datatype="html">
         <source>Payout recorded.</source>
@@ -13293,7 +13176,7 @@
         <source>Level <x id="level" equiv-text="number"/> needs a name.</source>
       </trans-unit>
       <trans-unit id="featureDunningLevels-intro" datatype="html">
-        <source>Dunning does not charge fixed fees. The first level is a free payment reminder; later levels may pass on the material and postage costs a notice actually causes (at most 5 per notice, documented). Default interest and the flat fee for business customers are set in the dunning settings and added automatically.</source>
+        <source> Dunning does not charge fixed fees. The first level is a free payment reminder; later levels may pass on the material and postage costs a notice actually causes (at most 5 per notice, documented). Default interest and the flat fee for business customers are set in the dunning settings and added automatically. </source>
       </trans-unit>
       <trans-unit id="featureDunningLevels-introHint" datatype="html">
         <source>Printed above the amounts.</source>
@@ -13341,7 +13224,7 @@
         <source>Exclude customer from dunning</source>
       </trans-unit>
       <trans-unit id="featureDunningModal-excludeIntro" datatype="html">
-        <source>Excluded customers get no new dunning cases, and their open cases do not advance (no further notices, no collection handover). Use it for customers with an individual payment arrangement.</source>
+        <source> Excluded customers get no new dunning cases, and their open cases do not advance (no further notices, no collection handover). Use it for customers with an individual payment arrangement. </source>
       </trans-unit>
       <trans-unit id="featureDunningModal-handedOver" datatype="html">
         <source>The invoice was handed over to collection.</source>
@@ -13359,13 +13242,13 @@
         <source>Include customer in dunning again</source>
       </trans-unit>
       <trans-unit id="featureDunningModal-includeIntro" datatype="html">
-        <source>The customer is included in dunning again: overdue invoices get new cases and open cases advance as scheduled.</source>
+        <source> The customer is included in dunning again: overdue invoices get new cases and open cases advance as scheduled. </source>
       </trans-unit>
       <trans-unit id="featureDunningModal-issue" datatype="html">
         <source>Issue next notice</source>
       </trans-unit>
       <trans-unit id="featureDunningModal-issueIntro" datatype="html">
-        <source>Issues the next notice now, even if it is not due yet. The first notice never carries costs; later notices include the documented costs of their level and the default interest accrued so far.</source>
+        <source> Issues the next notice now, even if it is not due yet. The first notice never carries costs; later notices include the documented costs of their level and the default interest accrued so far. </source>
       </trans-unit>
       <trans-unit id="featureDunningModal-issueNotAllowed" datatype="html">
         <source>No further notice can be issued for this invoice (paused, in collection, closed or all levels issued).</source>
@@ -13386,7 +13269,7 @@
         <source>Sent on</source>
       </trans-unit>
       <trans-unit id="featureDunningModal-markSentIntro" datatype="html">
-        <source>Records that you delivered <x id="INTERPOLATION" equiv-text="{{ markSentNotice()?.number }}"/> yourself (for example by hand or by your own post).</source>
+        <source> Records that you delivered <x id="INTERPOLATION" equiv-text="{{ markSentNotice()?.number }}"/> yourself (for example by hand or by your own post). </source>
       </trans-unit>
       <trans-unit id="featureDunningModal-markSentSubmit" datatype="html">
         <source>Mark as sent</source>
@@ -13401,7 +13284,7 @@
         <source>Pause</source>
       </trans-unit>
       <trans-unit id="featureDunningModal-pauseIntro" datatype="html">
-        <source>While paused, no notices are issued and the invoice is not handed over (for example during a dispute or an agreed payment plan). Default interest keeps accruing.</source>
+        <source> While paused, no notices are issued and the invoice is not handed over (for example during a dispute or an agreed payment plan). Default interest keeps accruing. </source>
       </trans-unit>
       <trans-unit id="featureDunningModal-pauseReason" datatype="html">
         <source>Reason</source>
@@ -13440,7 +13323,7 @@
         <source>Waive charges</source>
       </trans-unit>
       <trans-unit id="featureDunningModal-waiveIntro" datatype="html">
-        <source>Waives all open dunning charges (default interest, costs and the flat fee) of this invoice. Charges already paid stay booked. The invoice amount itself remains due.</source>
+        <source> Waives all open dunning charges (default interest, costs and the flat fee) of this invoice. Charges already paid stay booked. The invoice amount itself remains due. </source>
       </trans-unit>
       <trans-unit id="featureDunningModal-waiveNote" datatype="html">
         <source>Note</source>
@@ -13455,7 +13338,7 @@
         <source>Amount due</source>
       </trans-unit>
       <trans-unit id="featureDunningSummary-chargesHint" datatype="html">
-        <source>Charges are default interest on the overdue amount and, from the second notice on, documented material and postage costs. Business customers may also be charged the statutory flat fee for late payment.</source>
+        <source> Charges are default interest on the overdue amount and, from the second notice on, documented material and postage costs. Business customers may also be charged the statutory flat fee for late payment. </source>
       </trans-unit>
       <trans-unit id="featureDunningSummary-colActions" datatype="html">
         <source>Actions</source>
@@ -13500,7 +13383,7 @@
         <source>Customer excluded from dunning</source>
       </trans-unit>
       <trans-unit id="featureDunningSummary-customerHint" datatype="html">
-        <source>Please pay the amount due by the deadline of the latest notice. Paying online settles the invoice and any open charges at once.</source>
+        <source> Please pay the amount due by the deadline of the latest notice. Paying online settles the invoice and any open charges at once. </source>
       </trans-unit>
       <trans-unit id="featureDunningSummary-defaultSince" datatype="html">
         <source>In default since</source>
@@ -13581,7 +13464,7 @@
         <source>The provider cannot power this service off; only customer actions are blocked.</source>
       </trans-unit>
       <trans-unit id="featureServiceDetail-suspendIntro" datatype="html">
-        <source>The server is powered off where the provider supports it, and the customer cannot use, change or cancel the service until you lift the suspension. Admins keep full access.</source>
+        <source> The server is powered off where the provider supports it, and the customer cannot use, change or cancel the service until you lift the suspension. Admins keep full access. </source>
       </trans-unit>
       <trans-unit id="featureServiceDetail-suspendReason" datatype="html">
         <source>Internal reason</source>
@@ -13662,7 +13545,7 @@
         <source><x id="amount" equiv-text="amount"/> in 1 invoice</source>
       </trans-unit>
       <trans-unit id="featureAdminBilling-dunningLevelSnapshot" datatype="html">
-        <source>Today&apos;s open amounts; the period filter does not apply.</source>
+        <source> Today&apos;s open amounts; the period filter does not apply. </source>
       </trans-unit>
       <trans-unit id="featureAdminBilling-noDunningData" datatype="html">
         <source>No dunning activity in the selected period.</source>
@@ -13797,13 +13680,13 @@
         <source>In <x id="currency" equiv-text="currency"/></source>
       </trans-unit>
       <trans-unit id="featureFxNotice-unconverted" datatype="html">
-        <source>Not included in the figures because no exchange rate exists yet:</source>
+        <source> Not included in the figures because no exchange rate exists yet: </source>
       </trans-unit>
       <trans-unit id="featureFxNotice-pending" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{pendingDocuments()}}"/> foreign-currency documents wait for an exchange rate of their date and are booked as soon as one exists:</source>
+        <source> <x id="INTERPOLATION" equiv-text="{{ pendingDocuments() }}"/> foreign-currency documents wait for an exchange rate of their date and are booked as soon as one exists: </source>
       </trans-unit>
       <trans-unit id="featureFxNotice-hint" datatype="html">
-        <source>Exchange rates come from the ECB daily; missing dates can be entered under Exchange rates.</source>
+        <source> Exchange rates come from the ECB daily; missing dates can be entered under Exchange rates. </source>
       </trans-unit>
       <trans-unit id="featureCostCenterBookings-colTenant" datatype="html">
         <source>Tenant</source>
@@ -14352,13 +14235,13 @@
         <source>Delete budget</source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-noAssignments" datatype="html">
-        <source>Not the default of any master data yet.</source>
+        <source> Not the default of any master data yet. </source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-manageAssignments" datatype="html">
         <source>Manage assignments</source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-noChildren" datatype="html">
-        <source>No sub cost centers.</source>
+        <source> No sub cost centers. </source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-noBookings" datatype="html">
         <source>No bookings in the selected period.</source>
@@ -14391,7 +14274,7 @@
         <source>No bookings. Issued invoices, credit notes and supplier invoices are booked onto cost centers automatically.</source>
       </trans-unit>
       <trans-unit id="featureCostCenterJournal-reallocateHint" datatype="html">
-        <source>Moves an amount from one cost center to another (internal transfer); both bookings are reversible together.</source>
+        <source> Moves an amount from one cost center to another (internal transfer); both bookings are reversible together. </source>
       </trans-unit>
       <trans-unit id="featureCostCenterJournal-fromCenter" datatype="html">
         <source>From cost center</source>
@@ -14451,7 +14334,7 @@
         <source>Active (used by default assignments)</source>
       </trans-unit>
       <trans-unit id="featureCostCenters-rebuildHint" datatype="html">
-        <source>Automatic bookings of the period are booked again with today&apos;s assignments and defaults. Manual reallocations and allocation runs stay; reverse and repeat allocation runs of the period if their base changed.</source>
+        <source> Automatic bookings of the period are booked again with today&apos;s assignments and defaults. Manual reallocations and allocation runs stay; reverse and repeat allocation runs of the period if their base changed. </source>
       </trans-unit>
       <trans-unit id="featureCostCenters-rebuildSubmit" datatype="html">
         <source>Rebuild</source>
@@ -14706,7 +14589,7 @@
         <source>Optional. Leave empty to not charge the driving time.</source>
       </trans-unit>
       <trans-unit id="featureAdminProjects-travelPricesLockedHint" datatype="html">
-        <source>Travel prices cannot be changed after travel was billed.</source>
+        <source> Travel prices cannot be changed after travel was billed. </source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-unbilledTravel" datatype="html">
         <source>Unbilled travel</source>
@@ -14763,7 +14646,7 @@
         <source>No business trips yet</source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-billEffortRangeHint" datatype="html">
-        <source>Only time entries and trips fully within the range are included.</source>
+        <source> Only time entries and trips fully within the range are included. </source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-billEffortIncludeTime" datatype="html">
         <source>Include time</source>
@@ -14772,16 +14655,16 @@
         <source>Include travel</source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-billEffortNothing" datatype="html">
-        <source>Nothing to bill: no unbilled time entries or trips are selected.</source>
+        <source> Nothing to bill: no unbilled time entries or trips are selected. </source>
       </trans-unit>
       <trans-unit id="featureProjectDetail-billEffortAdditionalLinesHint" datatype="html">
-        <source>Unbilled work and travel are billed as the first invoice lines. Add extra lines here if needed.</source>
+        <source> Unbilled work and travel are billed as the first invoice lines. Add extra lines here if needed. </source>
       </trans-unit>
       <trans-unit id="featureAdminSupplierInvoices-lineVehicle" datatype="html">
         <source>Vehicle (optional)</source>
       </trans-unit>
       <trans-unit id="featureAdminSupplierInvoices-lineVehicleHint" datatype="html">
-        <source>Fleet costs such as fuel, repairs or leasing. The vehicle's cost center is the line default.</source>
+        <source>Fleet costs such as fuel, repairs or leasing. The vehicle&apos;s cost center is the line default.</source>
       </trans-unit>
       <trans-unit id="featureCostCenters-sourceVehicleFuel" datatype="html">
         <source>Fuel and charging</source>
@@ -14889,10 +14772,10 @@
         <source>Settled</source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-maintenanceDueOn" datatype="html">
-        <source>due <x id="date" equiv-text="format.date(paramText(item.params, 'dueOn'))"/></source>
+        <source>due <x id="date" equiv-text="format.date(paramText(item.params, &apos;dueOn&apos;))"/></source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-maintenanceDueKm" datatype="html">
-        <source>due at <x id="km" equiv-text="paramText(item.params, 'dueKm')"/> km</source>
+        <source>due at <x id="km" equiv-text="paramText(item.params, &apos;dueKm&apos;)"/> km</source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-categoryFleet" datatype="html">
         <source>Fleet</source>
@@ -14916,7 +14799,7 @@
         <source>Drivers whose periodic licence check is due or whose last check failed. Check the licence and record the result.</source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-licenceCheckDueOn" datatype="html">
-        <source>due <x id="date" equiv-text="format.date(paramText(item.params, 'dueOn'))"/></source>
+        <source>due <x id="date" equiv-text="format.date(paramText(item.params, &apos;dueOn&apos;))"/></source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-vehicleTripsIncompleteTitle" datatype="html">
         <source>Incomplete logbook entries</source>
@@ -14925,7 +14808,7 @@
         <source>Trips without purpose, destination or other mandatory details. Complete them within the edit window, otherwise the logbook is not accepted by the tax office.</source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-vehicleTripSequence" datatype="html">
-        <source>Trip <x id="sequence" equiv-text="paramText(item.params, 'sequence')"/></source>
+        <source>Trip <x id="sequence" equiv-text="paramText(item.params, &apos;sequence&apos;)"/></source>
       </trans-unit>
       <trans-unit id="featureBillingActionCenter-vehicleAccidentsOpenTitle" datatype="html">
         <source>Open accidents</source>
@@ -15075,7 +14958,7 @@
         <source>Map</source>
       </trans-unit>
       <trans-unit id="featureVehiclesMap-pickHint" datatype="html">
-        <source>Click on the map to set the position.</source>
+        <source> Click on the map to set the position. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccidents-title" datatype="html">
         <source>Accidents</source>
@@ -15567,7 +15450,7 @@
         <source>Fuel entry</source>
       </trans-unit>
       <trans-unit id="featureVehiclesFuel-costCenterDefault" datatype="html">
-        <source>Vehicle's cost center</source>
+        <source>Vehicle&apos;s cost center</source>
       </trans-unit>
       <trans-unit id="featureVehiclesFuel-number" datatype="html">
         <source>Entry</source>
@@ -15756,7 +15639,7 @@
         <source>Import GPX track</source>
       </trans-unit>
       <trans-unit id="featureVehiclesGpx-hint" datatype="html">
-        <source>The trip takes start, end, positions and distance from the GPX track. Classify it afterwards if trip type, purpose or business partner are still missing.</source>
+        <source> The trip takes start, end, positions and distance from the GPX track. Classify it afterwards if trip type, purpose or business partner are still missing. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesGpx-typeLater" datatype="html">
         <source>Classify later</source>
@@ -16230,7 +16113,7 @@
         <source>Receipts</source>
       </trans-unit>
       <trans-unit id="featureVehiclesFuel-immutableHint" datatype="html">
-        <source>Fuel entries are bookings: once saved only notes and the supplier invoice can change. Void wrong entries with a reason. Add receipts after saving.</source>
+        <source> Fuel entries are bookings: once saved only notes and the supplier invoice can change. Void wrong entries with a reason. Add receipts after saving. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesFuel-supplierInvoice" datatype="html">
         <source>Supplier invoice (fuel card statement)</source>
@@ -16302,13 +16185,13 @@
         <source>Other parties</source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-noParties" datatype="html">
-        <source>No other parties involved.</source>
+        <source> No other parties involved. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-sectionWitnesses" datatype="html">
         <source>Witnesses</source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-noWitnesses" datatype="html">
-        <source>No witnesses recorded.</source>
+        <source> No witnesses recorded. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-sectionDamage" datatype="html">
         <source>Damage and costs</source>
@@ -16317,7 +16200,7 @@
         <source>Photos and documents</source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-photosAfterSave" datatype="html">
-        <source>Add photos and documents after saving the report.</source>
+        <source> Add photos and documents after saving the report. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-occurredAt" datatype="html">
         <source>Date and time</source>
@@ -16515,10 +16398,10 @@
         <source>No trips yet.</source>
       </trans-unit>
       <trans-unit id="featureVehicleDetail-odometerHint" datatype="html">
-        <source>For example at a handover or inspection. Only a higher reading than the current one can be recorded.</source>
+        <source> For example at a handover or inspection. Only a higher reading than the current one can be recorded. </source>
       </trans-unit>
       <trans-unit id="featureVehicleDetail-logbookHint" datatype="html">
-        <source>The logbook of a calendar year with every trip, correction and void, as kept for the tax office.</source>
+        <source> The logbook of a calendar year with every trip, correction and void, as kept for the tax office. </source>
       </trans-unit>
       <trans-unit id="featureVehicleDetail-download" datatype="html">
         <source>Download</source>
@@ -16539,13 +16422,13 @@
         <source>Delete vehicle?</source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-privateHint" datatype="html">
-        <source>Private trips are recorded with date, time and kilometres only: no locations, purpose or project.</source>
+        <source> Private trips are recorded with date, time and kilometres only: no locations, purpose or project. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-addWaypoint" datatype="html">
         <source>Add waypoint</source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-incompleteHint" datatype="html">
-        <source>Business trips need destination, purpose and business partner. Without them the trip stays incomplete.</source>
+        <source> Business trips need destination, purpose and business partner. Without them the trip stays incomplete. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-billedHint" datatype="html">
         <source>This trip is billed: times, odometer, trip type and project can no longer change.</source>
@@ -16560,7 +16443,7 @@
         <source>End</source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-startKmHint" datatype="html">
-        <source>Empty: the vehicle's current reading.</source>
+        <source>Empty: the vehicle&apos;s current reading.</source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-distance" datatype="html">
         <source>Distance</source>
@@ -18639,7 +18522,8 @@
         <source>Sent when a request to withdraw stock from a warehouse is rejected.</source>
         </trans-unit>
       <trans-unit id="featureNotifications-rotatePreviousValidUntil" datatype="html">
-        <source> The old secret stays valid until <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ revealed.previousSigningSecretExpiresAt | fpcDate: &apos;datetime&apos; }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>. Until then, every delivery carries signatures with both secrets. </source>
+        <source> The old secret stays valid until <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ revealed.previousSigningSecretExpiresAt | fpcDate: &apos;datetime&apos; }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong
+          &gt;"/>. Until then, every delivery carries signatures with both secrets. </source>
         </trans-unit>
       <trans-unit id="featureNotifications-rotatePreviousRevoked" datatype="html">
         <source> The old secret was revoked. Deliveries are signed with the new secret only. </source>
@@ -19159,13 +19043,13 @@
         <source>Already in the cart: <x id="INTERPOLATION" equiv-text="{{ cartQuantity(article) }}"/></source>
         </trans-unit>
       <trans-unit id="featureShop-addToCart" datatype="html">
-        <source>Add to cart</source>
+        <source> Add to cart </source>
         </trans-unit>
       <trans-unit id="featureShop-deliveryAddressRequired" datatype="html">
         <source>A default delivery address is required to order articles and plans that ship goods.</source>
         </trans-unit>
       <trans-unit id="featureShop-noDeliveryAddressOption" datatype="html">
-        <source>No delivery address saved</source>
+        <source> No delivery address saved </source>
         </trans-unit>
       <trans-unit id="featureShop-manageDeliveryAddresses" datatype="html">
         <source>Manage delivery addresses</source>
@@ -19189,7 +19073,7 @@
         <source>Enter whole units.</source>
         </trans-unit>
       <trans-unit id="featureShop-quantityMax" datatype="html">
-        <source>At most <x id="quantity" equiv-text="formatInventoryQuantity(article.maxQuantityPerOrder, article.unit)"/> per order.</source>
+        <source>At most <x id="quantity" equiv-text="formatInventoryQuantity(max, unit)"/> per order.</source>
         </trans-unit>
       <trans-unit id="featureShop-deliveryAddressesHint" datatype="html">
         <source> Goods ship to the default delivery address unless another saved address is chosen when ordering. </source>
@@ -19936,7 +19820,7 @@
         <source>The backorder of <x id="plan" equiv-text="title"/> for <x id="customer" equiv-text="customer"/> is cancelled. No subscription is created.</source>
         </trans-unit>
       <trans-unit id="featureBackordersAdmin-typeArticleOrder" datatype="html">
-        <source>Goods</source>
+        <source>Article order</source>
         </trans-unit>
       <trans-unit id="featureBackordersAdmin-itemAndMore" datatype="html">
         <source><x id="first" equiv-text="first"/> and <x id="count" equiv-text="count"/> more</source>
@@ -20032,16 +19916,16 @@
         <source>Add plans or articles from the order pages. They stay in the cart until you check out.</source>
         </trans-unit>
       <trans-unit id="featureCart-removeLine" datatype="html">
-        <source>Remove "<x id="name" equiv-text="this.title(item)"/>" from the cart</source>
+        <source>Remove &quot;<x id="name" equiv-text="cartLineTitle(item)"/>&quot; from the cart</source>
         </trans-unit>
       <trans-unit id="featureCart-editLine" datatype="html">
-        <source>Edit "<x id="name" equiv-text="this.title(item)"/>"</source>
+        <source>Edit &quot;<x id="name" equiv-text="cartLineTitle(item)"/>&quot;</source>
         </trans-unit>
       <trans-unit id="featureCart-discount" datatype="html">
         <source>Discount</source>
         </trans-unit>
       <trans-unit id="featureCart-checkout" datatype="html">
-        <source>Checkout</source>
+        <source> Checkout </source>
         </trans-unit>
       <trans-unit id="featureCart-toggleTitleOne" datatype="html">
         <source>Cart: {count} item</source>
@@ -20077,7 +19961,7 @@
         <source>Article order <x id="number" equiv-text="component.articleOrderNumber"/></source>
         </trans-unit>
       <trans-unit id="featureCart-resultArticleOrder" datatype="html">
-        <source>Goods</source>
+        <source>Article order</source>
         </trans-unit>
       <trans-unit id="featureCart-resultSubscriptionNumbered" datatype="html">
         <source>Subscription <x id="number" equiv-text="component.subscriptionNumber"/></source>
@@ -20095,7 +19979,7 @@
         <source>The code was applied.</source>
         </trans-unit>
       <trans-unit id="featureCart-removeCode" datatype="html">
-        <source>Remove the code from "<x id="name" equiv-text="this.title(item)"/>"</source>
+        <source>Remove the code from &quot;<x id="name" equiv-text="this.title(item)"/>&quot;</source>
         </trans-unit>
       <trans-unit id="featureCart-resultOpenArticleOrders" datatype="html">
         <source>Goods</source>
@@ -20113,19 +19997,19 @@
         <source>Some parts could not be placed. They stay in your cart: change or remove them and check out again.</source>
         </trans-unit>
       <trans-unit id="featureCart-backToCart" datatype="html">
-        <source>Back to cart</source>
+        <source> Back to cart </source>
         </trans-unit>
       <trans-unit id="featureCart-toOrders" datatype="html">
-        <source>Go to orders</source>
+        <source> Go to orders </source>
         </trans-unit>
       <trans-unit id="featureCart-checkoutEmptyMessage" datatype="html">
         <source>Choose plans or articles first, then check out here.</source>
         </trans-unit>
       <trans-unit id="featureCart-orderPlans" datatype="html">
-        <source>Order plans</source>
+        <source> Order plans </source>
         </trans-unit>
       <trans-unit id="featureCart-orderArticles" datatype="html">
-        <source>Order articles</source>
+        <source> Order articles </source>
         </trans-unit>
       <trans-unit id="featureCart-checkoutConflict" datatype="html">
         <source>Your cart changed in the meantime. Review it and place the order again.</source>
@@ -20134,22 +20018,22 @@
         <source>Items</source>
         </trans-unit>
       <trans-unit id="featureCart-applyCode" datatype="html">
-        <source>Apply</source>
+        <source> Apply </source>
         </trans-unit>
       <trans-unit id="featureCart-placeOrder" datatype="html">
-        <source>Place order</source>
+        <source> Place order </source>
         </trans-unit>
       <trans-unit id="featureCart-codeConflictTitle" datatype="html">
         <source>Replace promotion codes?</source>
         </trans-unit>
       <trans-unit id="featureCart-codeConflictIntro" datatype="html">
-        <source>The code <x id="INTERPOLATION" equiv-text="{{ pendingCodeLabel() }}"/> also applies to lines that already carry another code. Each line can carry one code only.</source>
+        <source> The code <x id="INTERPOLATION" equiv-text="{{ pendingCodeLabel() }}"/> also applies to lines that already carry another code. Each line can carry one code only. </source>
         </trans-unit>
       <trans-unit id="featureCart-codeConflictKeep" datatype="html">
-        <source>Keep current codes</source>
+        <source> Keep current codes </source>
         </trans-unit>
       <trans-unit id="featureCart-codeConflictReplace" datatype="html">
-        <source>Use new code</source>
+        <source> Use new code </source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-secretUnchanged" datatype="html">
         <source>Unchanged</source>
@@ -20164,13 +20048,13 @@
         <source>Goods of this plan are not in stock. The order becomes a backorder and starts as soon as stock is available.</source>
         </trans-unit>
       <trans-unit id="featureOrderType-subscriptionsHint" datatype="html">
-        <source>Plans billed per period or once, configured in the order wizard.</source>
+        <source> Plans billed per period or once, configured in the order wizard. </source>
         </trans-unit>
       <trans-unit id="featureOrderType-goodsHint" datatype="html">
-        <source>Articles from the shop, delivered to your address.</source>
+        <source> Articles from the shop, delivered to your address. </source>
         </trans-unit>
       <trans-unit id="featureOrderType-goodsNeedsAddress" datatype="html">
-        <source>Add a delivery address to order goods.</source>
+        <source> Add a delivery address to order goods. </source>
         </trans-unit>
       <trans-unit id="featureOrderType-manageAddresses" datatype="html">
         <source>Manage delivery addresses</source>
@@ -20389,7 +20273,7 @@
         <source>Cost center of the goods</source>
         </trans-unit>
       <trans-unit id="featureShipmentsAdmin-carrierCostHint" datatype="html">
-        <source>What the delivery service charged for this shipment (net). It is booked as an expense in cost accounting on the cost center of the goods; the carrier's invoice is still entered as a supplier invoice. Leave the amount empty to remove it.</source>
+        <source> What the delivery service charged for this shipment (net). It is booked as an expense in cost accounting on the cost center of the goods; the carrier&apos;s invoice is still entered as a supplier invoice. Leave the amount empty to remove it. </source>
         </trans-unit>
       <trans-unit id="featureShipmentsAdmin-carrierCostAmount" datatype="html">
         <source>Amount (net)</source>
@@ -20473,7 +20357,7 @@
         <source>Pictures</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-picturesHint" datatype="html">
-        <source>Shown on the plan in the order catalog; the first picture is the cover.</source>
+        <source> Shown on the plan in the order catalog; the first picture is the cover. </source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-planPictureDeleteMessage" datatype="html">
         <source>The picture <x id="name" equiv-text="name"/> will be removed from the plan.</source>
@@ -20527,21 +20411,21 @@
         <source>Last update check</source>
         </trans-unit>
       <trans-unit id="featureAppAuthorize-webauthnNotice" datatype="html">
-        <source>For your security, you confirm with your security key or passkey when you authorize.</source>
+        <source> For your security, you confirm with your security key or passkey when you authorize. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/app-authorize/app-authorize.component.html</context>
           <context context-type="linenumber">127</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureLogin2fa-intro" datatype="html">
-        <source>Confirm the sign-in of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> with your second factor.</source>
+        <source> Confirm the sign-in of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ email }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/> with your second factor. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/login-2fa/login-2fa.component.html</context>
           <context context-type="linenumber">32</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecondFactor-webauthnHint" datatype="html">
-        <source>Confirm with your security key, Windows Hello, Touch ID or passkey.</source>
+        <source> Confirm with your security key, Windows Hello, Touch ID or passkey. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
           <context context-type="linenumber">12</context>
@@ -20555,35 +20439,35 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecondFactor-webauthnSubmitHint" datatype="html">
-        <source>Submit to open the security key prompt.</source>
+        <source> Submit to open the security key prompt. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
           <context context-type="linenumber">31</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecondFactor-totpHint" datatype="html">
-        <source>Enter the 6-digit code from your authenticator app.</source>
+        <source> Enter the 6-digit code from your authenticator app. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
           <context context-type="linenumber">47</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecondFactor-emailHint" datatype="html">
-        <source>Enter the 6-character code we sent to your email address.</source>
+        <source> Enter the 6-character code we sent to your email address. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
           <context context-type="linenumber">62</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecuritySettings-webauthnTitle" datatype="html">
-        <source>Security keys and passkeys</source>
+        <source> Security keys and passkeys </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings/security-settings.component.html</context>
           <context context-type="linenumber">337</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecuritySettings-webauthnDescription" datatype="html">
-        <source>Confirm sign-ins with a security key, Windows Hello, Touch ID or a passkey.</source>
+        <source> Confirm sign-ins with a security key, Windows Hello, Touch ID or a passkey. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings/security-settings.component.html</context>
           <context context-type="linenumber">340</context>
@@ -20637,7 +20521,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureWebauthnSettings-removeConfirm" datatype="html">
-        <source>Remove this security key? Your other sessions are signed out.</source>
+        <source> Remove this security key? Your other sessions are signed out. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings/webauthn-settings.component.html</context>
           <context context-type="linenumber">79</context>
@@ -20662,7 +20546,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureWebauthnSettings-nameHint" datatype="html">
-        <source>Helps you tell your keys apart, e.g. &quot;Laptop Windows Hello&quot; or &quot;YubiKey&quot;.</source>
+        <source> Helps you tell your keys apart, e.g. &quot;Laptop Windows Hello&quot; or &quot;YubiKey&quot;. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/webauthn-settings/webauthn-settings.component.html</context>
           <context context-type="linenumber">150</context>
@@ -20683,7 +20567,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureTokenManager-webauthnHint" datatype="html">
-        <source>After you submit, confirm with your security key or passkey.</source>
+        <source> After you submit, confirm with your security key or passkey. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/token-manager/token-manager.component.html</context>
           <context context-type="linenumber">274</context>
@@ -20694,7 +20578,8 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureUserManager-clearWebauthnConfirm" datatype="html">
-        <source>Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{userToClearWebAuthn.email}}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong&gt;"/>? They are signed out and can add new security keys afterwards.</source>
+        <source> Remove all security keys and passkeys of <x id="START_TAG_STRONG" ctype="x-strong" equiv-text="&lt;strong&gt;"/><x id="INTERPOLATION" equiv-text="{{ userToClearWebAuthn.email }}"/><x id="CLOSE_TAG_STRONG" ctype="x-strong" equiv-text="&lt;/strong
+      &gt;"/>? They are signed out and can add new security keys afterwards. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/user-manager/user-manager.component.html</context>
           <context context-type="linenumber">365</context>
@@ -20801,7 +20686,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureBackupCodesSetup-intro" datatype="html">
-        <source>Your account is protected with two-factor authentication. If you ever cannot use your second factor, sign in with one of these backup codes. They are shown only once, and each code works once.</source>
+        <source> Your account is protected with two-factor authentication. If you ever cannot use your second factor, sign in with one of these backup codes. They are shown only once, and each code works once. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup/backup-codes-setup.component.html</context>
           <context context-type="linenumber">11</context>
@@ -20826,14 +20711,14 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecondFactor-backupCodeHint" datatype="html">
-        <source>Enter one of your backup codes. Each code works once.</source>
+        <source> Enter one of your backup codes. Each code works once. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/second-factor-prompt/second-factor-prompt.component.html</context>
           <context context-type="linenumber">68</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureBackupCodes-remaining" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{remaining()}}"/> of 10 left</source>
+        <source><x id="INTERPOLATION" equiv-text="{{ remaining() }}"/> of 10 left</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings/backup-codes-settings.component.html</context>
           <context context-type="linenumber">9</context>
@@ -20847,7 +20732,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureBackupCodes-newCodesHint" datatype="html">
-        <source>Save these codes now. They are shown only once, and each code works once.</source>
+        <source> Save these codes now. They are shown only once, and each code works once. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/backup-codes-settings/backup-codes-settings.component.html</context>
           <context context-type="linenumber">24</context>
@@ -20903,14 +20788,14 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecuritySettings-backupCodesTitle" datatype="html">
-        <source>Backup codes</source>
+        <source> Backup codes </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings/security-settings.component.html</context>
           <context context-type="linenumber">362</context>
         </context-group>
       </trans-unit>
       <trans-unit id="featureSecuritySettings-backupCodesDescription" datatype="html">
-        <source>Single-use codes to sign in when you cannot use your other second factor.</source>
+        <source> Single-use codes to sign in when you cannot use your other second factor. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/settings/security/security-settings/security-settings.component.html</context>
           <context context-type="linenumber">365</context>
@@ -20967,7 +20852,7 @@
         <source>Created <x id="createdAt" equiv-text="generatedAt.toISOString()"/></source>
       </trans-unit>
       <trans-unit id="featureBackupCodesSetup-offer" datatype="html">
-        <source>Your account is protected with two-factor authentication. Backup codes let you sign in when you cannot use your second factor, for example after losing your phone or security key.</source>
+        <source> Your account is protected with two-factor authentication. Backup codes let you sign in when you cannot use your second factor, for example after losing your phone or security key. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup/backup-codes-setup.component.html</context>
           <context context-type="linenumber">45</context>
@@ -20988,7 +20873,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="featureBackupCodesSetup-skipHint" datatype="html">
-        <source>Without backup codes, losing your second factor can lock you out of your account. You can create them at any time in the security settings.</source>
+        <source> Without backup codes, losing your second factor can lock you out of your account. You can create them at any time in the security settings. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/identity/frontend/feature-auth/src/lib/backup-codes/backup-codes-setup/backup-codes-setup.component.html</context>
           <context context-type="linenumber">57</context>
@@ -21214,7 +21099,7 @@
         <source>HR</source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-revalueHelp" datatype="html">
-        <source>Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose their internal cost. Leave the dates empty to revalue all hours.</source>
+        <source> Values the project hours of this employee again at the current internal hourly rate. Without a rate the hours lose their internal cost. Leave the dates empty to revalue all hours. </source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-revalueFor" datatype="html">
         <source>Employee</source>
@@ -21226,7 +21111,7 @@
         <source>To</source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-revalueSubmit" datatype="html">
-        <source>Revalue</source>
+        <source> Revalue </source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-revalueTitle" datatype="html">
         <source>Revalue hours</source>
@@ -21301,7 +21186,7 @@
         <source>Billing currency</source>
         </trans-unit>
       <trans-unit id="featureAdminProjects-billedLockedHint" datatype="html">
-        <source>The project was billed: its currency and hourly rates cannot be changed anymore.</source>
+        <source> The project was billed: its currency and hourly rates cannot be changed anymore. </source>
         </trans-unit>
       <trans-unit id="featureAdminProjects-currencyCustomerPlaceholder" datatype="html">
         <source>Customer&apos;s billing currency</source>
@@ -21310,7 +21195,7 @@
         <source>Statistics</source>
         </trans-unit>
       <trans-unit id="featureCostCenterDetail-labourNote" datatype="html">
-        <source>Internal labour is calculated from the project hours and the employees&apos; internal cost rates. It is never booked and not part of the expense.</source>
+        <source> Internal labour is calculated from the project hours and the employees&apos; internal cost rates. It is never booked and not part of the expense. </source>
         </trans-unit>
       <trans-unit id="featureCostCenterStatistics-kpiLabour" datatype="html">
         <source>Internal labour (calculated)</source>
@@ -21319,10 +21204,10 @@
         <source>Result after labour</source>
         </trans-unit>
       <trans-unit id="featureCostCenterStatistics-labourNote" datatype="html">
-        <source>Internal labour is calculated from the project hours and the employees&apos; internal cost rates. It is never booked and not part of the expense.</source>
+        <source> Internal labour is calculated from the project hours and the employees&apos; internal cost rates. It is never booked and not part of the expense. </source>
         </trans-unit>
       <trans-unit id="featureCostCenterStatistics-labourByCenterNote" datatype="html">
-        <source>Internal labour per cost center is calculated, never booked.</source>
+        <source> Internal labour per cost center is calculated, never booked. </source>
         </trans-unit>
       <trans-unit id="featureCostCenters-chartLabour" datatype="html">
         <source>Internal labour (calculated)</source>
@@ -21729,48 +21614,6 @@
       <trans-unit id="featureAddons-childAddonsHelp" datatype="html">
         <source> Add-ons that are selected together with this add-on when customers order it. </source>
         </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacks" datatype="html">
-        <source>Integrated stacks</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksHelp" datatype="html">
-        <source> Add-ons that are selected together with an integrated stack when customers order it. </source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksReload" datatype="html">
-        <source>Reload integrated stacks</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksLoading" datatype="html">
-        <source> Loading integrated stacks... </source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksEmpty" datatype="html">
-        <source>No integrated stacks.</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackReadOnly" datatype="html">
-        <source> The externally loaded stack module declares its child add-ons. They cannot be changed here. </source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackNoChildren" datatype="html">
-        <source>No child add-ons.</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackSave" datatype="html">
-        <source>Save</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-childAddons" datatype="html">
-        <source>Child add-ons</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-childAddonsHelp" datatype="html">
-        <source> Add-ons that are selected together with this config when customers order it. </source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-stackDeclaredByExternalModule" datatype="html">
-        <source>Declared by the externally loaded stack module</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksLoadFailed" datatype="html">
-        <source>Failed to load the integrated stacks.</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackSaved" datatype="html">
-        <source>Child add-ons of <x id="name" equiv-text="stack.displayName"/> saved.</source>
-        </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackSaveFailed" datatype="html">
-        <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-addonRequiredByAddon" datatype="html">
         <source>Required by <x id="parents" equiv-text="parents"/></source>
         </trans-unit>
@@ -21795,56 +21638,11 @@
       <trans-unit id="featureSubscriptions-configChangeErrorAddonRequired" datatype="html">
         <source>An add-on you want to remove is still required by your plan, your setup option or another add-on.</source>
         </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDelivery" datatype="html">
-        <source> Cloud-init delivery </source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitFetchedAt" datatype="html">
-        <source> Payload fetched </source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitAcknowledgedAt" datatype="html">
-        <source> Payload acknowledged </source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryRemote" datatype="html">
-        <source>Remote</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryInline" datatype="html">
-        <source>Inline</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryAwaitingFetch" datatype="html">
-        <source>Awaiting fetch</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryFetched" datatype="html">
-        <source>Fetched</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryAcknowledged" datatype="html">
-        <source>Acknowledged</source>
-        </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryExpired" datatype="html">
-        <source>Expired</source>
-        </trans-unit>
       <trans-unit id="featureBillingSettings-title-BILLING_PUBLIC_API_URL" datatype="html">
         <source>Public API URL</source>
         </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_PUBLIC_API_URL" datatype="html">
-        <source>Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their cloud-init scripts from it; empty keeps the scripts in the provider's user data.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
-        <source>Remote cloud-init delivery</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
-        <source>Providers that support it receive a small bootstrap script that fetches the full cloud-init script from the public API URL.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
-        <source>Cloud-init script availability (minutes)</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
-        <source>How long a new server can fetch its cloud-init script; it is removed earlier once the server confirmed it.</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
-        <source>Cloud-init script cleanup: interval</source>
-        </trans-unit>
-      <trans-unit id="featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
-        <source>How often expired cloud-init scripts are removed (e.g. 300000 or 5m).</source>
+        <source>Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their scripts from it; empty keeps the scripts in the provider&apos;s user data.</source>
         </trans-unit>
       <trans-unit id="featureContainer-dnsZonesPage" datatype="html">
         <source>DNS zones</source>
@@ -22084,7 +21882,7 @@
         <source>Add domain</source>
         </trans-unit>
       <trans-unit id="featureDnsManager-removeSubdomainMessage" datatype="html">
-        <source>Remove <x id="INTERPOLATION" equiv-text="{{ grant.root }}"/>? All records under this subdomain are deleted.</source>
+        <source> Remove <x id="INTERPOLATION" equiv-text="{{ grant.root }}"/>? All records under this subdomain are deleted. </source>
         </trans-unit>
       <trans-unit id="featureDnsManager-removeZoneMessage" datatype="html">
         <source>Remove <x id="INTERPOLATION" equiv-text="{{ grant.root }}"/> from this service?</source>
@@ -23117,6 +22915,543 @@
       <trans-unit id="featureServicePlans-dnsZonesSaveFailed" datatype="html">
         <source>The plan was saved, but its DNS zones could not be saved.</source>
         </trans-unit>
+      <trans-unit id="featureAddons-script" datatype="html">
+        <source>Script</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-scriptsPage" datatype="html">
+        <source>Scripts</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-scriptsTitle" datatype="html">
+        <source>Scripts</source>
+        </trans-unit>
+      <trans-unit id="featureContainer-scripts" datatype="html">
+        <source>Scripts</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-script" datatype="html">
+        <source>Instance configuration</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-empty" datatype="html">
+        <source>No scripts yet</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStacks" datatype="html">
+        <source>Integrated stacks</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStacksHelp" datatype="html">
+        <source> Add-ons that are selected together with an integrated stack when customers order it. </source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStacksReload" datatype="html">
+        <source>Reload integrated stacks</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStacksLoading" datatype="html">
+        <source>Loading integrated stacks...</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStacksEmpty" datatype="html">
+        <source>No integrated stacks.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStackReadOnly" datatype="html">
+        <source> The externally loaded stack module declares its child add-ons. They cannot be changed here. </source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStackNoChildren" datatype="html">
+        <source>No child add-ons.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStackSave" datatype="html">
+        <source>Save</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-createTitle" datatype="html">
+        <source>Create script</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-key" datatype="html">
+        <source>Key</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-name" datatype="html">
+        <source>Name</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-description" datatype="html">
+        <source>Description</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-provisioningMode" datatype="html">
+        <source>Provisioning mode</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-dockerImage" datatype="html">
+        <source>Docker image</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-loadExample" datatype="html">
+        <source>Load example</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-containerPort" datatype="html">
+        <source>Container port</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-hostPort" datatype="html">
+        <source>Host port</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-workDir" datatype="html">
+        <source>Work directory</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-active" datatype="html">
+        <source>Active</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-envVariables" datatype="html">
+        <source>Environment variables</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-addEnvVar" datatype="html">
+        <source>Add line</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-childAddons" datatype="html">
+        <source>Child add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-childAddonsHelp" datatype="html">
+        <source> Add-ons that are selected together with this script when customers order it. </source>
+        </trans-unit>
+      <trans-unit id="featureScripts-create" datatype="html">
+        <source> Create </source>
+        </trans-unit>
+      <trans-unit id="featureScripts-editTitle" datatype="html">
+        <source>Edit script</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-save" datatype="html">
+        <source> Save </source>
+        </trans-unit>
+      <trans-unit id="featureScripts-deleteTitle" datatype="html">
+        <source>Delete script</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-delete" datatype="html">
+        <source>Delete</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-deleteConfirm" datatype="html">
+        <source>Delete script &quot;<x id="INTERPOLATION" equiv-text="{{ configToDelete.name }}"/>&quot;?</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-cannotUndo" datatype="html">
+        <source>This action cannot be undone.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-modeSimple" datatype="html">
+        <source>Simple (single Docker image)</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-modeCompose" datatype="html">
+        <source>Docker Compose template</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-modeUserData" datatype="html">
+        <source>Full cloud-init user-data</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-title" datatype="html">
+        <source>Scripts</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-add" datatype="html">
+        <source>Add script</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-searchPlaceholder" datatype="html">
+        <source>Search scripts</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-stackDeclaredByExternalModule" datatype="html">
+        <source>Declared by the externally loaded stack module</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-colStatus" datatype="html">
+        <source>Status</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-colName" datatype="html">
+        <source>Script</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-colMode" datatype="html">
+        <source>Mode</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-colImage" datatype="html">
+        <source>Image</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-colEnvVars" datatype="html">
+        <source>Env vars</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-bulkDeleteTitle" datatype="html">
+        <source>Delete scripts?</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-bulkDeleteMessage" datatype="html">
+        <source><x id="count" equiv-text="this.selectedConfigs().length"/> selected scripts will be deleted. Scripts still used by service plans are reported and left as they are.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-noImage" datatype="html">
+        <source>No image</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStacksLoadFailed" datatype="html">
+        <source>Failed to load the integrated stacks.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStackSaved" datatype="html">
+        <source>Child add-ons of <x id="name" equiv-text="stack.displayName"/> saved.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedStackSaveFailed" datatype="html">
+        <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-title" datatype="html">
+        <source>Node agent</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-probe" datatype="html">
+        <source>Check listener</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-update" datatype="html">
+        <source>Update agent</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-reinstall" datatype="html">
+        <source>Reinstall agent</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-install" datatype="html">
+        <source>Install agent</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-revoke" datatype="html">
+        <source>Revoke</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-loading" datatype="html">
+        <source>Loading node agent…</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-statusAwaiting" datatype="html">
+        <source>Waiting for enrollment</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-statusRevoked" datatype="html">
+        <source>Revoked</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-statusOnline" datatype="html">
+        <source>Connected</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-statusOffline" datatype="html">
+        <source>Offline</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-history" datatype="html">
+        <source>Recent operations</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-noActions" datatype="html">
+        <source>No operations yet.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-truncated" datatype="html">
+        <source>Output was truncated.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-none" datatype="html">
+        <source> This service has no node agent. Operations use SSH. </source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-installConfirmTitle" datatype="html">
+        <source>Install the node agent?</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-installConfirmMessage" datatype="html">
+        <source>The installer runs over SSH. A new enrollment replaces the current agent of this service.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-installConfirm" datatype="html">
+        <source>Install</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-revokeConfirmTitle" datatype="html">
+        <source>Revoke the node agent?</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-revokeConfirmMessage" datatype="html">
+        <source>The agent is refused from now on and its open operations are canceled. Operations use SSH again.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-revokeConfirm" datatype="html">
+        <source>Revoke</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionQueued" datatype="html">
+        <source>Queued</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionDispatched" datatype="html">
+        <source>Sent</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionRunning" datatype="html">
+        <source>Running</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionSucceeded" datatype="html">
+        <source>Succeeded</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionFailed" datatype="html">
+        <source>Failed</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionTimedOut" datatype="html">
+        <source>Timed out</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionExpired" datatype="html">
+        <source>Expired</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionCanceled" datatype="html">
+        <source>Canceled</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeProvisioning" datatype="html">
+        <source>Provisioning script</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAddonProvision" datatype="html">
+        <source>Add-on setup</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAddonDeprovision" datatype="html">
+        <source>Add-on removal</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeStackUpdate" datatype="html">
+        <source>Stack update</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeConfigChange" datatype="html">
+        <source>Configuration change</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeContainerManager" datatype="html">
+        <source>Container Manager</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeDockerSetup" datatype="html">
+        <source>Docker setup</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeMetrics" datatype="html">
+        <source>Metrics script</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAgentUpdate" datatype="html">
+        <source>Agent update</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-connection" datatype="html">
+        <source>Connection</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-version" datatype="html">
+        <source>Agent version</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-updateAvailable" datatype="html">
+        <source>Version <x id="VERSION" equiv-text="detail.latestVersion"/> is available</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-lastSeen" datatype="html">
+        <source>Last seen</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-enrolled" datatype="html">
+        <source>Enrolled</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-keyRotated" datatype="html">
+        <source>Identity key rotated</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-listener" datatype="html">
+        <source>Listener</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-listenerOk" datatype="html">
+        <source>Reachable at last check</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-listenerFailed" datatype="html">
+        <source>Not reachable at last check</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-listenerFingerprint" datatype="html">
+        <source>Listener certificate</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-actionsFailed" datatype="html">
+        <source>The operations could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-hostname" datatype="html">
+        <source>Hostname</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-os" datatype="html">
+        <source>Operating system</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-kernel" datatype="html">
+        <source>Kernel</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-arch" datatype="html">
+        <source>Architecture</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-runtime" datatype="html">
+        <source>Node.js</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-loadFailed" datatype="html">
+        <source>The node agent status could not be loaded.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-probeOk" datatype="html">
+        <source>The listener answered and proved the node identity.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-probeFailed" datatype="html">
+        <source>The listener is not reachable: <x id="REASON" equiv-text="result.reason ?? &apos;&apos;"/></source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-updateQueued" datatype="html">
+        <source>The update was queued. The agent restarts with the new version.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-installOk" datatype="html">
+        <source>The agent was installed and enrolls in a moment.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-installFailed" datatype="html">
+        <source>The installer ended with exit code <x id="CODE" equiv-text="result.exitCode ?? &apos;–&apos;"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-revoked" datatype="html">
+        <source>The agent was revoked. Operations use SSH again.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-operationFailed" datatype="html">
+        <source>The operation failed.</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDelivery" datatype="html">
+        <source> Script delivery </source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptFetchedAt" datatype="html">
+        <source> Payload fetched </source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptAcknowledgedAt" datatype="html">
+        <source> Payload acknowledged </source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryAgentRemote" datatype="html">
+        <source>Node agent (installer remote)</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryAgentInline" datatype="html">
+        <source>Node agent (installer inline)</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryRemote" datatype="html">
+        <source>Remote</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryInline" datatype="html">
+        <source>Inline</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryAwaitingFetch" datatype="html">
+        <source>Awaiting fetch</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryFetched" datatype="html">
+        <source>Fetched</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryAcknowledged" datatype="html">
+        <source>Acknowledged</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryExpired" datatype="html">
+        <source>Expired</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_SCRIPT_REMOTE_DELIVERY" datatype="html">
+        <source>Remote script delivery</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_SCRIPT_REMOTE_DELIVERY" datatype="html">
+        <source>Providers that support it receive a small bootstrap script that fetches the full script from the public API URL.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_SCRIPT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>Script availability (minutes)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_SCRIPT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>How long a new server can fetch its script; it is removed earlier once the server confirmed it.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_DELIVERY" datatype="html">
+        <source>Node agent delivery</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_DELIVERY" datatype="html">
+        <source>New servers of supporting providers get the Decabill node agent; it receives the scripts and later operations over an encrypted connection instead of cloud-init and SSH.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES" datatype="html">
+        <source>Node agent enrollment (minutes)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES" datatype="html">
+        <source>How long a new server can register its agent with the one-time token.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_KEY_ROTATION_DAYS" datatype="html">
+        <source>Node agent key rotation (days)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_KEY_ROTATION_DAYS" datatype="html">
+        <source>Agents replace their identity key after this many days.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS" datatype="html">
+        <source>Node agent offline after (seconds)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS" datatype="html">
+        <source>An agent that was not heard from for this long counts as offline; operations then use SSH.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_HEARTBEAT_SECONDS" datatype="html">
+        <source>Node agent heartbeat (seconds)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_HEARTBEAT_SECONDS" datatype="html">
+        <source>How often connected agents report that they are alive.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_METRICS_SECONDS" datatype="html">
+        <source>Node agent metrics (seconds)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_METRICS_SECONDS" datatype="html">
+        <source>How often agents report host metrics (CPU, memory, disk, load, network).</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_METRICS_RETENTION_DAYS" datatype="html">
+        <source>Node agent metrics retention (days)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_METRICS_RETENTION_DAYS" datatype="html">
+        <source>Host metrics reported by agents are deleted after this many days.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_ACTION_TTL_HOURS" datatype="html">
+        <source>Node agent operation expiry (hours)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_ACTION_TTL_HOURS" datatype="html">
+        <source>Queued operations that no agent picked up within this time expire.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_LISTEN_PORT" datatype="html">
+        <source>Node agent listener port</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_LISTEN_PORT" datatype="html">
+        <source>TCP port of the agent&apos;s own TLS listener on the server (default 17443).</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_SOCKET_URL" datatype="html">
+        <source>Node agent connection URL</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_SOCKET_URL" datatype="html">
+        <source>https URL agents connect to; empty: the origin of the public API URL.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>Script cleanup: interval</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often expired scripts are removed (e.g. 300000 or 5m).</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL" datatype="html">
+        <source>Node agents: maintenance interval</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often expired enrollments and operations are cleaned up and offline agents are reported (e.g. 60000 or 1m).</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-nodes-label" datatype="html">
+        <source>Node agents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-nodes-description" datatype="html">
+        <source>Node agent status and operations of services (admin: install, update, revoke)</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-label" datatype="html">
+        <source>Node agent enrolled</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-description" datatype="html">
+        <source>The node agent of a service registered with its one-time token.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-label" datatype="html">
+        <source>Node agent back online</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-description" datatype="html">
+        <source>A node agent that was reported offline connected again.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-label" datatype="html">
+        <source>Node agent offline</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-description" datatype="html">
+        <source>A node agent was not heard from within the offline threshold.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-label" datatype="html">
+        <source>Node agent key rotated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-description" datatype="html">
+        <source>A node agent replaced its identity key.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-label" datatype="html">
+        <source>Node agent revoked</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-description" datatype="html">
+        <source>A node agent was revoked (by an administrator or when its service was removed).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-label" datatype="html">
+        <source>Node operation failed</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-description" datatype="html">
+        <source>A script or update run by a node agent failed, timed out or expired.</source>
+        </trans-unit>
+      <trans-unit id="featureNodeAgent-historyAria" datatype="html">
+        <source>Recent operations of the node agent</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-searchOperations" datatype="html">
+        <source>Search operations</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colStatus" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colPurpose" datatype="html">
+        <source>Operation</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colMode" datatype="html">
+        <source>Mode</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-modeDurable" datatype="html">
+        <source>Durable</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-modeInteractive" datatype="html">
+        <source>Interactive</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colExitCode" datatype="html">
+        <source>Exit code</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colCreated" datatype="html">
+        <source>Queued</source>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-noOutput" datatype="html">
+        <source> No output. </source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -3,8 +3,8 @@ import axios, { AxiosError } from 'axios';
 
 import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.types';
 import { SshExecutorService } from '../../services/ssh-executor.service';
-import { resolvePlainTextUserData } from '../../utils/cloud-init/user-data.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
+import { resolvePlainTextUserData } from '../../utils/scripts/user-data.utils';
 import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
 import {

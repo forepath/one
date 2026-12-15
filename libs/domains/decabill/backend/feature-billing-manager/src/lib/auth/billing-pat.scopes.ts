@@ -40,6 +40,10 @@ export const BILLING_PAT_SCOPES = [
   'dns:read',
   'dns:write',
   'dns:admin',
+  // Node agents: read = agent status and action history of the caller's services (no script output), admin = every
+  // agent, script output, install / update / probe / revoke
+  'nodes:read',
+  'nodes:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

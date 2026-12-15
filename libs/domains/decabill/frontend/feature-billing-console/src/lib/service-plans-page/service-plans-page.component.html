@@ -739,8 +739,8 @@
           i18n-title="@@featureServicePlans-provisioningOptions"
         >
           <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-provisioningOptionsHelp">
-            Choose which integrated stacks and cloud-init configs customers may pick when ordering this plan. No
-            provisioning creates a bare server without a preinstalled software stack.
+            Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning
+            creates a bare server without a preinstalled software stack.
           </p>
           @if (
             serviceEnumIncludes(
@@ -815,7 +815,7 @@
               label="No provisioning (bare server)"
             />
           }
-          @for (cfg of cloudInitConfigs$ | async; track cfg.id) {
+          @for (cfg of scripts$ | async; track cfg.id) {
             <fpc-form-check
               class="mb-2"
               [checkId]="'createProvisioningCustom_' + cfg.id"
@@ -828,8 +828,8 @@
         </fpc-item-card>
       }
       @if (getProviderSchema(data.serviceTypes, data.providerDetails, createForm.serviceTypeId, 'create'); as schema) {
-        @if (cloudInitConfigs$ | async; as cloudInitConfigs) {
-          @if (hasProductDefaultsSection('create', schema, cloudInitConfigs)) {
+        @if (scripts$ | async; as scripts) {
+          @if (hasProductDefaultsSection('create', schema, scripts)) {
             <fpc-item-card
               class="d-block mb-3"
               title="Product defaults"
@@ -860,7 +860,7 @@
                 (hidden.bs.collapse)="createProductDefaultsExpanded.set(false)"
               >
                 <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-productDefaultsHelp">
-                  Defaults for integrated stacks and cloud-init environment variables required by the selected customer
+                  Defaults for integrated stacks and script environment variables required by the selected customer
                   options.
                 </p>
                 @for (key of getProductProviderConfigKeysForForm('create', schema); track key) {
@@ -979,7 +979,7 @@
                     </div>
                   }
                 }
-                @for (field of getProductCustomEnvFields('create', cloudInitConfigs); track field.key) {
+                @for (field of getProductCustomEnvFields('create', scripts); track field.key) {
                   <div class="mb-3 border rounded p-3">
                     <fpc-form-field [forId]="'createProductEnv_' + field.key" [label]="field.label">
                       <span fpcFormFieldHint>{{ field.configName }}</span>
@@ -1818,14 +1818,14 @@
           i18n-title="@@featureServicePlans-provisioningOptions"
         >
           <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-provisioningOptionsHelp">
-            Choose which integrated stacks and cloud-init configs customers may pick when ordering this plan. No
-            provisioning creates a bare server without a preinstalled software stack.
+            Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning
+            creates a bare server without a preinstalled software stack.
           </p>
           @if (editStaleCustomConfigIds.length > 0) {
             <fpc-alert class="py-2 small mb-3" variant="warning"
               ><span i18n="@@featureServicePlans-inactiveCustomConfigWarning"
-                >This plan referenced inactive cloud-init configs. They were removed from provisioning options. Save to
-                apply the change.</span
+                >This plan referenced inactive scripts. They were removed from provisioning options. Save to apply the
+                change.</span
               ></fpc-alert
             >
           }
@@ -1902,7 +1902,7 @@
               label="No provisioning (bare server)"
             />
           }
-          @for (cfg of cloudInitConfigs$ | async; track cfg.id) {
+          @for (cfg of scripts$ | async; track cfg.id) {
             <fpc-form-check
               class="mb-2"
               [checkId]="'editProvisioningCustom_' + cfg.id"
@@ -1918,8 +1918,8 @@
         editingPlan && getProviderSchema(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit');
         as schema
       ) {
-        @if (cloudInitConfigs$ | async; as cloudInitConfigs) {
-          @if (hasProductDefaultsSection('edit', schema, cloudInitConfigs)) {
+        @if (scripts$ | async; as scripts) {
+          @if (hasProductDefaultsSection('edit', schema, scripts)) {
             <fpc-item-card
               class="d-block mb-3"
               title="Product defaults"
@@ -1950,7 +1950,7 @@
                 (hidden.bs.collapse)="editProductDefaultsExpanded.set(false)"
               >
                 <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-productDefaultsHelp">
-                  Defaults for integrated stacks and cloud-init environment variables required by the selected customer
+                  Defaults for integrated stacks and script environment variables required by the selected customer
                   options.
                 </p>
                 @for (key of getProductProviderConfigKeysForForm('edit', schema); track key) {
@@ -2069,7 +2069,7 @@
                     </div>
                   }
                 }
-                @for (field of getProductCustomEnvFields('edit', cloudInitConfigs); track field.key) {
+                @for (field of getProductCustomEnvFields('edit', scripts); track field.key) {
                   <div class="mb-3 border rounded p-3">
                     <fpc-form-field [forId]="'editProductEnv_' + field.key" [label]="field.label">
                       <span fpcFormFieldHint>{{ field.configName }}</span>

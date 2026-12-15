@@ -66,7 +66,7 @@ Die Container teilen sich ein festgelegtes Anwendungsverzeichnis auf dem Host (m
 
 ### Server ohne Bereitstellung
 
-Tarife können auch die Option **keine Bereitstellung** anbieten (`service: none`). Der Server wird dann ohne Produkt-Stack und ohne CloudInit-Konfiguration angelegt. Seine User-Data setzen nur die SSH-Grundabsicherung: den generierten Plattformschlüssel in den `authorized_keys` von root, deaktivierte Passwort-Authentifizierung und eine auf Schlüssel beschränkte Root-Anmeldung. Diese Einstellungen stehen im Drop-in `00-decabill-hardening.conf` und überschreiben damit Drop-ins des Images wie `50-cloud-init.conf`. Kunden zeigen den Zugangsschlüssel wie gewohnt auf der Serviceseite an. CloudInit-Skripte von Add-ons werden weiterhin angehängt. Der Update-Job überspringt diese Elemente. Siehe [CloudInit-Konfigurationen](./cloud-init-configs.md#verknüpfung-mit-tarifen).
+Tarife können auch die Option **keine Bereitstellung** anbieten (`service: none`). Der Server wird dann ohne Produkt-Stack und ohne Skript angelegt. Seine User-Data setzen nur die SSH-Grundabsicherung: den generierten Plattformschlüssel in den `authorized_keys` von root, deaktivierte Passwort-Authentifizierung und eine auf Schlüssel beschränkte Root-Anmeldung. Diese Einstellungen stehen im Drop-in `00-decabill-hardening.conf` und überschreiben damit Drop-ins des Images wie `50-cloud-init.conf`. Kunden zeigen den Zugangsschlüssel wie gewohnt auf der Serviceseite an. Script-Skripte von Add-ons werden weiterhin angehängt. Der Update-Job überspringt diese Elemente. Siehe [Skripte](./scripts.md#verknüpfung-mit-tarifen).
 
 OpenSearch läuft bei `agenstra-controller` und `decabill-billing` mit einem Knoten, ist nur an das Compose-Netzwerk gebunden (ohne Host-Port) und erhält während cloud-init die Einstellung `vm.max_map_count=262144`. Bereits bereitgestellte Hosts übernehmen dies nicht allein durch ein Image-Pull; stellen Sie den Host neu bereit oder ersetzen Sie seine Compose-Datei.
 
@@ -84,9 +84,9 @@ Beide Schritte sind optional und lassen die Bereitstellung nie fehlschlagen. Bei
 **Abruf der User-Data:** Generierte Skripte können die User-Data-Grenzen der Anbieter überschreiten. Anbieter mit `supportsRemoteUserData` (Hetzner Cloud und DigitalOcean, deren Server standardmäßig eine öffentliche Netzwerkschnittstelle haben) erhalten deshalb statt des vollständigen Skripts ein kleines Startskript fester Größe, sobald `BILLING_PUBLIC_API_URL` gesetzt ist:
 
 1. Bei der Bereitstellung speichert Decabill das vollständige Skript (User-Data des Stacks inklusive angehängter Add-on-Skripte) verschlüsselt als Payload. Zusätzlich erzeugt es ein einmaliges Bootstrap-Token, von dem nur der SHA-256-Hash gespeichert wird.
-2. Beim ersten Start ruft das Startskript die Payload ausschließlich per HTTPS über `GET {BILLING_PUBLIC_API_URL}/public/cloud-init/payloads/{id}` ab. Das Token sendet es im Header `X-Decabill-Bootstrap-Token`, den Mandanten in `X-Tenant`. Solange das Netzwerk noch nicht bereit ist, wiederholt es den Abruf etwa zehn Minuten lang.
+2. Beim ersten Start ruft das Startskript die Payload ausschließlich per HTTPS über `GET {BILLING_PUBLIC_API_URL}/public/scripts/payloads/{id}` ab (Startskripte von vor der Umbenennung in „Skripte“ nutzen `/public/cloud-init/payloads/{id}`, das als veralteter Alias weiter bedient wird). Das Token sendet es im Header `X-Decabill-Bootstrap-Token`, den Mandanten in `X-Tenant`. Solange das Netzwerk noch nicht bereit ist, wiederholt es den Abruf etwa zehn Minuten lang.
 3. Das Startskript prüft die SHA-256-Prüfsumme der Payload, die im Startskript eingebettet ist, und bestätigt den Empfang (`POST …/ack`). Die Bestätigung löscht Payload und Token auf dem Server. Anschließend führt das Startskript die Payload aus tmpfs (`/run/decabill-bootstrap`) aus und löscht sie danach. Der Exit-Code der Payload wird zum Exit-Code des Startskripts.
-4. Ohne Bestätigung kann die Payload höchstens 5-mal abgerufen werden. Sie läuft nach `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES` ab (Standard 60), und der Job `cloud-init-payload-cleanup.coordinator` löscht sie. Payloads werden außerdem gelöscht, wenn die Bereitstellung scheitert, bevor ein Server existiert, und wenn der Service entfernt wird.
+4. Ohne Bestätigung kann die Payload höchstens 5-mal abgerufen werden. Sie läuft nach `BILLING_SCRIPT_PAYLOAD_TTL_MINUTES` ab (Standard 60), und der Job `script-payload-cleanup.coordinator` löscht sie. Payloads werden außerdem gelöscht, wenn die Bereitstellung scheitert, bevor ein Server existiert, und wenn der Service entfernt wird.
 
 Jede Ablehnung (unbekannte ID, falsches Token, abgelaufen, Grenze erreicht, bereits bestätigt) antwortet mit `404`, und die Routen sind auf 60 Anfragen pro Minute und Client begrenzt. Hinter einem Reverse Proxy setzen Sie `TRUST_PROXY`, damit die Grenze je Server gilt und nicht für die Adresse des Proxys. Administratoren sehen Bereitstellungsart und Status (Abruf ausstehend, abgerufen, bestätigt, abgelaufen) in den Servicedetails. Bei Abruf enthalten die beim Anbieter gespeicherten User-Data und die Instanz-Metadaten nur das Startskript, nicht die generierten Geheimnisse.
 
@@ -94,7 +94,7 @@ Das vollständige Skript bleibt wie bisher in den User-Data des Anbieters, wenn 
 
 - Der Anbieter ist nicht entsprechend gekennzeichnet.
 - `BILLING_PUBLIC_API_URL` ist leer oder nicht `https:`.
-- `BILLING_CLOUD_INIT_REMOTE_DELIVERY` ist `false`.
+- `BILLING_SCRIPT_REMOTE_DELIVERY` ist `false`.
 - Die User-Data sind kein ausführbares Skript, etwa ein `#cloud-config`-User-Data-Template.
 
 **Grenzen für User-Data (direkte Übermittlung):** Decabill übermittelt User-Data an Hetzner Cloud als Klartext, da Hetzner den übermittelten `user_data`-String auf 32768 Zeichen begrenzt und base64 ein Drittel hinzufügen würde. Hetzner-User-Data über dieser Grenze werden vor dem Anlegen des Servers abgelehnt. User-Data bei DigitalOcean sind auf 64 KiB begrenzt. Bei Abruf gelten diese Grenzen nur für das Startskript (etwa 1,5 KiB).
@@ -103,13 +103,15 @@ Früher bereitgestellte Hosts erhalten neue Isolations-Runtimes mit dem nächste
 
 Betreiber wählen Serviceart und Image-Tags über die Konfiguration von Servicetyp und Tarif; der Update-Scheduler lädt regelmäßig die neuesten getaggten Images.
 
+**Auslieferung über den Node-Agent:** Ist `BILLING_NODE_AGENT_DELIVERY` aktiv, erhalten Anbieter mit `supportsNodeAgent` (Hetzner Cloud und DigitalOcean) nur den Agent-Installer (selbst inline oder über das Startskript). Das erzeugte Skript wird zum ersten eingeplanten Vorgang des Agents, der Exit-Code und Ausgabe zurückmeldet (`node_action.failed` bei Fehlern). Siehe [Node-Agent](./node-agent.md).
+
 ## Benutzerdefinierte Serviceart
 
-Tarife können `providerConfigDefaults.service` auf `custom` setzen und auf die ID einer CloudInit-Konfiguration verweisen. Dieser Weg stellt einen einzelnen Docker-Service bereit, der durch eine Admin-Vorlage definiert ist, statt der mitgelieferten Stacks agenstra-controller, agenstra-manager oder decabill-billing.
+Tarife können `providerConfigDefaults.service` auf `custom` setzen und auf die ID einer Skript verweisen. Dieser Weg stellt einen einzelnen Docker-Service bereit, der durch eine Admin-Vorlage definiert ist, statt der mitgelieferten Stacks agenstra-controller, agenstra-manager oder decabill-billing.
 
 Benutzerdefiniertes cloud-init installiert Docker und startet einen Compose-Service mit aufgelösten Umgebungsvariablen. Es installiert weder Nginx noch Certbot noch die mitgelieferten PostgreSQL- und Produkt-Container. Der Update-Scheduler für Abonnementpositionen überspringt benutzerdefinierte Positionen.
 
-Metadaten der Umgebungsvariablen, die Admin-Oberfläche und das Verhalten des Bestellformulars beschreibt **[CloudInit-Konfigurationen](./cloud-init-configs.md)**.
+Metadaten der Umgebungsvariablen, die Admin-Oberfläche und das Verhalten des Bestellformulars beschreibt **[Skripte](./scripts.md)**.
 
 ## TLS und DNS
 

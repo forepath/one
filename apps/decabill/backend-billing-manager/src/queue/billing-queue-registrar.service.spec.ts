@@ -50,6 +50,21 @@ describe('BillingQueueRegistrarService', () => {
     );
   });
 
+  it('removes the scheduler of the renamed cloud-init payload cleanup', async () => {
+    const service = new BillingQueueRegistrarService(queue);
+
+    await service.onModuleInit();
+
+    expect(removeRepeatableCoordinatorJob).toHaveBeenCalledWith(
+      queue,
+      'cloud-init-payload-cleanup.coordinator',
+      expect.stringContaining('cloud-init-payload-cleanup'),
+    );
+    expect(registerRepeatableCoordinatorJob).toHaveBeenCalledWith(
+      expect.objectContaining({ name: BillingJobName.SCRIPT_PAYLOAD_CLEANUP_COORDINATOR }),
+    );
+  });
+
   it('does nothing when shouldRegisterRepeatableJobs is false', async () => {
     (shouldRegisterRepeatableJobs as jest.Mock).mockReturnValue(false);
     const service = new BillingQueueRegistrarService(queue);

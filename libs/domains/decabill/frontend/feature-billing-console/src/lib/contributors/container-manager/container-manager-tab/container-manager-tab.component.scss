@@ -1,3 +1,5 @@
+@use '../../../shared/log-output/log-tokens' as tokens;
+
 :host {
   display: flex;
   flex-direction: column;
@@ -189,40 +191,7 @@
   min-height: 1lh;
 }
 
-.container-manager-tab__log--timestamp,
-.container-manager-tab__log--debug {
-  color: var(--bs-secondary-color);
-}
-
-.container-manager-tab__log--error,
-.container-manager-tab__log--status-server {
-  color: var(--bs-danger-text-emphasis);
-  font-weight: 600;
-}
-
-.container-manager-tab__log--warn,
-.container-manager-tab__log--status-client {
-  color: var(--bs-warning-text-emphasis);
-  font-weight: 600;
-}
-
-.container-manager-tab__log--info,
-.container-manager-tab__log--method {
-  color: var(--bs-info-text-emphasis);
-}
-
-.container-manager-tab__log--status-ok {
-  color: var(--bs-success-text-emphasis);
-}
-
-.container-manager-tab__log--status-redirect,
-.container-manager-tab__log--ip {
-  color: var(--bs-primary-text-emphasis);
-}
-
-.container-manager-tab__log--string {
-  color: var(--bs-emphasis-color);
-}
+@include tokens.log-token-colors('.container-manager-tab__log');
 
 // Compose editor: the actions stick to the bottom of the scrolling area like a modal footer (panel footer = divider).
 .container-manager-tab__compose-editor ::ng-deep .fpc-panel__footer {

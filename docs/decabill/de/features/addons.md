@@ -6,7 +6,7 @@ Modulare Erweiterungen pro Mandant, die sich Tarifen zuordnen lassen, deren Bere
 
 ## Übersicht
 
-Add-ons werden ähnlich verwaltet wie [CloudInit-Konfigurationen](./cloud-init-configs.md): ein gemeinsamer Katalog mit CRUD, aus dem Sie in Tarifen unter **Vom Kunden wählbare Optionen** auswählen. Kunden wählen erlaubte Add-ons im Assistenten **Tarif bestellen** (Schritt 1). Konfigurationsfelder der Add-ons erscheinen im Schritt „Konfiguration“. Preise, Rechnungen, Bereitstellung und Rückbau berücksichtigen die ausgewählten Add-ons.
+Add-ons werden ähnlich verwaltet wie [Skripte](./scripts.md): ein gemeinsamer Katalog mit CRUD, aus dem Sie in Tarifen unter **Vom Kunden wählbare Optionen** auswählen. Kunden wählen erlaubte Add-ons im Assistenten **Tarif bestellen** (Schritt 1). Konfigurationsfelder der Add-ons erscheinen im Schritt „Konfiguration“. Preise, Rechnungen, Bereitstellung und Rückbau berücksichtigen die ausgewählten Add-ons.
 
 ## Freigabe durch den Provider (`supportsAddons`)
 
@@ -26,14 +26,14 @@ Ist `supportsAddons` für den Servicetyp-Provider eines Tarifs `false`, gilt:
 
 ## Implementierungstypen
 
-| Typ                 | Verhalten                                                                                                                                                                                           |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module`            | Node-Submodul, geladen über `DYNAMIC_ADDON_MODULES`; muss `provision` / `teardown` implementieren und kann `configFields` sowie optional ein `nestModule` für HTTP deklarieren                      |
-| `cloud_init_script` | Skriptvorlage, die bei der Bereitstellung interpoliert und danach an die primären Cloud-init-User-Data angehängt wird; ein optionales Metrikskript liefert [Service-Metriken](./service-metrics.md) |
+| Typ      | Verhalten                                                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module` | Node-Submodul, geladen über `DYNAMIC_ADDON_MODULES`; muss `provision` / `teardown` implementieren und kann `configFields` sowie optional ein `nestModule` für HTTP deklarieren                      |
+| `script` | Skriptvorlage, die bei der Bereitstellung interpoliert und danach an die primären Cloud-init-User-Data angehängt wird; ein optionales Metrikskript liefert [Service-Metriken](./service-metrics.md) |
 
 ## Konfiguration
 
-Die Add-on-Konfiguration entspricht den [Umgebungsvariablen von CloudInit](./cloud-init-configs.md) (Skript-Add-ons) bzw. den vom Provider deklarierten Feldern (Modul-Add-ons). Secrets verwenden denselben AES-256-GCM-Transformer für JSON-Spalten wie die CloudInit-Standardwerte und die Provider-Standardwerte von Servicetypen.
+Die Add-on-Konfiguration entspricht den [Umgebungsvariablen von script](./scripts.md) (Skript-Add-ons) bzw. den vom Provider deklarierten Feldern (Modul-Add-ons). Secrets verwenden denselben AES-256-GCM-Transformer für JSON-Spalten wie die script-Standardwerte und die Provider-Standardwerte von Servicetypen.
 
 ### Schema (`configSchema.environmentVariables`)
 
@@ -44,10 +44,10 @@ Jedes Feld kann Folgendes festlegen:
 - `useRandomDefault` (+ Länge ≥ 21, optional Sonderzeichen): Der Server erzeugt einen Wert, wenn das Feld nach dem Zusammenführen noch leer ist
 - `hasDefault`: berechnet aus statischem Standardwert oder Zufalls-Flag (Werte werden Kunden nie offengelegt)
 
-| Typ                 | Wer die Feldliste verwaltet                                                                                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cloud_init_script` | Admins bearbeiten die Zeilen der Umgebungsvariablen auf der Seite **Add-ons**                                                                                                               |
-| `module`            | `configFields` des registrierten Moduls; wird beim Anlegen und Ändern in `configSchema` übernommen (Admins bearbeiten die Liste nicht frei). Fehlt das Modul beim Schreiben, wird abgelehnt |
+| Typ      | Wer die Feldliste verwaltet                                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `script` | Admins bearbeiten die Zeilen der Umgebungsvariablen auf der Seite **Add-ons**                                                                                                               |
+| `module` | `configFields` des registrierten Moduls; wird beim Anlegen und Ändern in `configSchema` übernommen (Admins bearbeiten die Liste nicht frei). Fehlt das Modul beim Schreiben, wird abgelehnt |
 
 Verschlüsselte `configDefaultValues` speichern statische Standardwerte der Admins (partielle Updates führen zusammen, leere Werte löschen). Listenantworten lassen entschlüsselte Standardwerte weg; GET nach ID liefert sie zum Bearbeiten.
 
@@ -62,7 +62,7 @@ Die aufgelöste Zuordnung wird verschlüsselt in `billing_subscription_addons.co
 
 ### Einbindung
 
-- **Skripte:** `scriptTemplate` wird mit `{{env.KEY}}` interpoliert (derselbe Helfer wie bei benutzerdefiniertem CloudInit) und anschließend angehängt.
+- **Skripte:** `scriptTemplate` wird mit `{{env.KEY}}` interpoliert (derselbe Helfer wie bei benutzerdefiniertem script) und anschließend angehängt.
 - **Module:** `configSnapshot` wird über `AddonLifecycleContext` an `provision` / `teardown` übergeben.
 
 ## Preise
@@ -82,7 +82,7 @@ Gespeichert in `providerConfigDefaults`:
 | `allowedAddonIds`   | UUID-Array der vom Kunden wählbaren Katalog-Add-ons                                 |
 | `mandatoryAddonIds` | UUID-Teilmenge von `allowedAddonIds`; immer aktiviert (kann nicht abgewählt werden) |
 
-Löschen oder Deaktivieren eines Katalog-Add-ons ist gesperrt, solange aktive Tarife darauf verweisen, Add-on-Zeilen von Abonnements noch darauf verweisen (einschließlich inaktiver Historie) oder es Unter-Add-on eines anderen Add-ons, einer CloudInit-Konfiguration oder eines integrierten Stacks ist (siehe [Unter-Add-ons](#unter-add-ons)).
+Löschen oder Deaktivieren eines Katalog-Add-ons ist gesperrt, solange aktive Tarife darauf verweisen, Add-on-Zeilen von Abonnements noch darauf verweisen (einschließlich inaktiver Historie) oder es Unter-Add-on eines anderen Add-ons, einer Skript oder eines integrierten Stacks ist (siehe [Unter-Add-ons](#unter-add-ons)).
 
 `GET /service-plans/{id}/addons` liefert jede Option mit `mandatory: true|false`, damit die Oberfläche von **Tarif bestellen** Pflicht-Add-ons sperren kann, sowie mit ihren wirksamen `childAddons` (`{ addonId, mandatory }`). Auch Pflicht-Unter-Add-ons der erlaubten Add-ons und der Bereitstellungsoptionen des Tarifs werden aufgeführt; Einträge, die der Tarif selbst nicht erlaubt, tragen `onlyAsChild: true` und sind nur zusammen mit ihrem übergeordneten Element bestellbar.
 
@@ -100,7 +100,7 @@ Tarife, die mindestens eine **integrierte** Bereitstellungsoption (Docker-Host) 
 
 ## Unter-Add-ons
 
-Katalog-Add-ons, CloudInit-Konfigurationen und integrierte Stacks können weitere Katalog-Add-ons als **Unter-Add-ons** enthalten. Wer das übergeordnete Element wählt, wählt seine Unter-Add-ons mit:
+Katalog-Add-ons, Skripte und integrierte Stacks können weitere Katalog-Add-ons als **Unter-Add-ons** enthalten. Wer das übergeordnete Element wählt, wählt seine Unter-Add-ons mit:
 
 | Art           | Verhalten                                                                                                                   |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -109,17 +109,17 @@ Katalog-Add-ons, CloudInit-Konfigurationen und integrierte Stacks können weiter
 
 ### Wo Unter-Add-ons gepflegt werden
 
-| Übergeordnet            | Gespeichert in                                                                  | Bearbeitet über                                                       |
-| ----------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Katalog-Add-on          | `childAddonIds` / `mandatoryChildAddonIds` am Add-on                            | `POST /addons`, `POST /addons/{id}`                                   |
-| CloudInit-Konfiguration | `childAddonIds` / `mandatoryChildAddonIds` an der Konfiguration                 | `POST /cloud-init-configs`, `POST /cloud-init-configs/{id}`           |
-| Integrierter Stack      | Mandanteneinstellungen je Stack-Schlüssel (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
+| Übergeordnet       | Gespeichert in                                                                  | Bearbeitet über                                                       |
+| ------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Katalog-Add-on     | `childAddonIds` / `mandatoryChildAddonIds` am Add-on                            | `POST /addons`, `POST /addons/{id}`                                   |
+| Skript             | `childAddonIds` / `mandatoryChildAddonIds` an der Konfiguration                 | `POST /scripts`, `POST /scripts/{id}`                                 |
+| Integrierter Stack | Mandanteneinstellungen je Stack-Schlüssel (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
 
 `mandatoryChildAddonIds` muss eine Teilmenge von `childAddonIds` sein. Unter-Add-ons müssen aktive Katalog-Add-ons des Mandanten sein. Die Validierung lehnt (400) Selbstbezüge, Zyklen, eine Verschachtelung tiefer als **5** Ebenen und mehr als **50** direkte Unter-Add-ons ab. Werden beim Ändern beide Listen weggelassen, bleiben die gespeicherten Unter-Add-ons erhalten.
 
 Code-Module können Unter-Add-ons über den Schlüssel des Katalog-Add-ons deklarieren (`childAddons: [{ addonKey, mandatory }]`, siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#unter-add-ons)):
 
-- **Add-on-Module** (`DYNAMIC_ADDON_MODULES`) und **CloudInit-Module** (`DYNAMIC_CLOUD_INIT_MODULES`): Deklarierte Unter-Add-ons kommen zu den gespeicherten hinzu und werden gesperrt angezeigt (`declaredChildAddons` in den Admin-Antworten). Admins können weitere Unter-Add-ons ergänzen.
+- **Add-on-Module** (`DYNAMIC_ADDON_MODULES`) und **Skript-Module** (`DYNAMIC_SCRIPT_MODULES`): Deklarierte Unter-Add-ons kommen zu den gespeicherten hinzu und werden gesperrt angezeigt (`declaredChildAddons` in den Admin-Antworten). Admins können weitere Unter-Add-ons ergänzen.
 - **Externe integrierte Stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): Eine Deklaration ersetzt die Mandanteneinstellungen; die Unter-Add-ons des Stacks sind dann schreibgeschützt (`editable: false`). Hauseigene Stacks und externe Stacks ohne Deklaration bleiben bearbeitbar.
 
 Deklarierte Schlüssel werden zur Laufzeit je Mandant aufgelöst; Schlüssel ohne aktives Katalog-Add-on werden mit einer Warnung übersprungen. Taucht dasselbe Unter-Add-on in mehreren Listen auf, gewinnt „verpflichtend“.
@@ -139,7 +139,7 @@ Kunden sehen Unter-Add-ons im Assistenten **Tarif bestellen** direkt unter ihrem
 
 ### Löschen und Deaktivieren
 
-Ein Add-on lässt sich nicht löschen oder deaktivieren, solange es Unter-Add-on eines anderen Add-ons, einer CloudInit-Konfiguration oder eines integrierten Stacks ist (400 mit den übergeordneten Elementen). Zuerst die Verknüpfung entfernen.
+Ein Add-on lässt sich nicht löschen oder deaktivieren, solange es Unter-Add-on eines anderen Add-ons, einer Skript oder eines integrierten Stacks ist (400 mit den übergeordneten Elementen). Zuerst die Verknüpfung entfernen.
 
 ### Webhooks und Berechtigungen
 
@@ -209,7 +209,7 @@ Zu den Ereignissen `addon.*`, einschließlich `addon.collection_failed` (nur Web
 - [DNS Manager](./dns-manager.md) Add-on für DNS-Zonen und Service-Tab
 - [Servicedetails](./service-details.md) Tabs und Erweiterungs-Registry
 - [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` und `configFields`
-- [CloudInit-Konfigurationen](./cloud-init-configs.md) Muster für Umgebungsvariablen und zufällige Standardwerte
+- [Skripte](./scripts.md) Muster für Umgebungsvariablen und zufällige Standardwerte
 - [Servicetypen und Tarife](./service-types-and-plans.md) Zuordnung von Add-ons zu Tarifen im Katalog
 - [Abonnements](./subscriptions.md) Lebenszyklus von Add-ons bei Abonnementbestellungen
 - [Nutzungszähler](./usage-meters.md) Zählerzuordnungen bei Add-ons und abgegrenzte Nutzungsabrechnung

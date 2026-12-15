@@ -2,6 +2,7 @@ import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
+import { withLegacyScriptKeys } from '../utils/legacy-script-keys.utils';
 
 export enum BackorderStatus {
   PENDING = 'pending',
@@ -32,7 +33,7 @@ export class BackorderEntity {
     type: 'text',
     name: 'requested_config_snapshot',
     nullable: true,
-    transformer: createJsonAes256GcmTransformer(),
+    transformer: withLegacyScriptKeys(createJsonAes256GcmTransformer()),
   })
   requestedConfigSnapshot!: Record<string, unknown>;
 

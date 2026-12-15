@@ -92,7 +92,7 @@ const SEARCH_FIELD_COLUMNS: Partial<
     description: (a) => `${a}.description`,
     id: (a) => `CAST(${a}.id AS text)`,
   },
-  'cloud-init-configs': {
+  scripts: {
     key: (a) => `${a}.key`,
     name: (a) => `${a}.name`,
     description: (a) => `${a}.description`,

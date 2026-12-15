@@ -4,9 +4,9 @@ import type { ContributorJobDefinition, RegisteredContributorJob } from '../util
 import { sanitizeContributorJobDefinition } from '../utils/contributor-job.types';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 @Injectable()
 export class ContributorJobRegistryService {
@@ -15,12 +15,12 @@ export class ContributorJobRegistryService {
   constructor(
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
-    private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
+    private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly providerModuleRegistry: ProviderModuleRegistryService,
   ) {}
 
   /**
-   * Flatten and validate jobs from provider, addon, integrated-stack, and CloudInit code modules.
+   * Flatten and validate jobs from provider, addon, integrated-stack, and script code modules.
    * Call after builtin + `DYNAMIC_*` registration.
    */
   rebuild(): void {
@@ -30,7 +30,7 @@ export class ContributorJobRegistryService {
     this.appendJobs(next, seen, 'provider', this.providerModuleRegistry.list());
     this.appendJobs(next, seen, 'addon', this.addonModuleRegistry.list());
     this.appendJobs(next, seen, 'integrated', this.integratedStackRegistry.list());
-    this.appendJobs(next, seen, 'cloud-init', this.cloudInitModuleRegistry.list());
+    this.appendJobs(next, seen, 'script', this.scriptModuleRegistry.list());
 
     this.jobs = next;
   }

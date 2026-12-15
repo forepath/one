@@ -1,6 +1,6 @@
 import type {
   AddonResponse,
-  CloudInitConfigResponse,
+  ScriptResponse,
   IntegratedStackChildAddons,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 
@@ -24,9 +24,9 @@ describe('plan addon children', () => {
   ];
   const sources: PlanChildAddonSources = {
     addons,
-    cloudInitConfigs: [
+    scripts: [
       { id: 'cfg', name: 'Setup', childAddonIds: ['opt', 'c'], mandatoryChildAddonIds: ['c'] },
-    ] as unknown as CloudInitConfigResponse[],
+    ] as unknown as ScriptResponse[],
     integratedStacks: [
       {
         key: 'agenstra-controller',

@@ -79,7 +79,7 @@ Each tenant has independent:
 - Subscriptions and subscription items
 - Invoices and open positions
 - Service types and service plans
-- CloudInit config templates
+- Script templates
 - Backorders
 - Projects (scoped via assigned user's `tenant_id`; customers see only their assigned projects)
 

@@ -28,7 +28,7 @@ import {
   providerLocationCatalogFromList,
   type AddonRequirement,
   type ChildAddonLink,
-  type CloudInitConfigOrderField,
+  type ScriptOrderField,
   type OrderProvisioningOption,
   type PlanAddonOptionDto,
   type PricingPreviewResponse,
@@ -149,7 +149,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   provisioningOptionsLoading = false;
   provisioningOptionsError = false;
 
-  customOrderFields: CloudInitConfigOrderField[] = [];
+  customOrderFields: ScriptOrderField[] = [];
   customEnv: Record<string, string> = {};
   customOrderFieldsLoading = false;
   customOrderFieldsError = false;
@@ -168,7 +168,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   private pricingRequestId = 0;
   private serverTypesRequestId = 0;
   private locationRequestId = 0;
-  /** Custom env values of a stored line, applied once the order fields of its CloudInit config are loaded. */
+  /** Custom env values of a stored line, applied once the order fields of its script are loaded. */
   private pendingCustomEnv: Record<string, string> | null = null;
 
   ngOnInit(): void {
@@ -442,13 +442,13 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     return (this.integratedConfig.git.setupMode ?? 'clone') === 'clone';
   }
 
-  isSecretOrderField(field: CloudInitConfigOrderField): boolean {
+  isSecretOrderField(field: ScriptOrderField): boolean {
     const key = field.key.toLowerCase();
 
     return key.includes('password') || key.includes('secret') || key.includes('token');
   }
 
-  showFieldDescription(field: CloudInitConfigOrderField): boolean {
+  showFieldDescription(field: ScriptOrderField): boolean {
     const description = field.description?.trim();
 
     if (!description) {
@@ -612,7 +612,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       this.provisioningLocation = config['location'];
     }
 
-    // Stored lines carry the server's snapshot (`service` / `cloudInitConfigId`), not always the option key.
+    // Stored lines carry the server's snapshot (`service` / `scriptId`), not always the option key.
     this.provisioningOptionKey = provisioningOptionKeyFromConfig(config);
   }
 
@@ -872,9 +872,9 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (option.type === 'custom' && option.cloudInitConfigId?.trim()) {
+    if (option.type === 'custom' && option.scriptId?.trim()) {
       this.integratedConfig = { ...this.integratedConfig, service: 'custom' };
-      this.loadCustomOrderFields(option.cloudInitConfigId.trim());
+      this.loadCustomOrderFields(option.scriptId.trim());
 
       return;
     }
@@ -915,7 +915,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     this.customOrderFieldsLoading = true;
     this.customOrderFieldsError = false;
 
-    this.servicePlansService.getCloudInitOrderFields(planId, configId).subscribe({
+    this.servicePlansService.getScriptOrderFields(planId, configId).subscribe({
       next: (fields) => {
         if (requestId !== this.customFieldsRequestId) {
           return;

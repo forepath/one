@@ -154,7 +154,7 @@ sequenceDiagram
 
 Enthält ein Tarif Infrastruktur, stellt der Manager einen Cloud-Server bereit und hinterlegt die Verbindungsdaten an der Abonnementposition.
 
-Bei **benutzerdefinierten** Plänen lädt der Manager die verknüpfte CloudInit-Konfiguration, führt `requestedConfig.env` mit den entschlüsselten Standardwerten der Administration zusammen und übergibt das Ergebnis an den Builder für benutzerdefiniertes cloud-init, bevor er den Provider aufruft. Siehe **[CloudInit-Konfigurationen](../features/cloud-init-configs.md)**.
+Bei **benutzerdefinierten** Plänen lädt der Manager die verknüpfte Skript, führt `requestedConfig.env` mit den entschlüsselten Standardwerten der Administration zusammen und übergibt das Ergebnis an den Builder für benutzerdefiniertes cloud-init, bevor er den Provider aufruft. Siehe **[Skripte](../features/scripts.md)**.
 
 ```mermaid
 sequenceDiagram

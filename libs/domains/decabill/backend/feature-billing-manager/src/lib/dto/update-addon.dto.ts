@@ -24,7 +24,7 @@ import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
 
-const IMPLEMENTATION_TYPES: AddonImplementationType[] = ['module', 'cloud_init_script'];
+const IMPLEMENTATION_TYPES: AddonImplementationType[] = ['module', 'script'];
 /** Add-ons always bill per recurring interval (`once` is a plan-only interval). */
 const INTERVAL_TYPES = [...RECURRING_BILLING_INTERVAL_TYPES];
 

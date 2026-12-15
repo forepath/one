@@ -19,7 +19,7 @@ Diese Seite behandelt ausschließlich die Registries des **Decabill Billing Mana
 | `DYNAMIC_BILLING_PROVIDER_MODULES`  | optional     | Provider-Module zur Laufzeit (`collectMeters`, optional `provision` / Lebenszyklus- / Katalog-Hooks, `jobs`, `migrations`, optional `nestModule`), getrennt von reinen Metadaten-Plugins                                                                                         |
 | `DYNAMIC_ADDON_MODULES`             | optional     | Lebenszyklusmodule für Addons (`provision` / `teardown` / optional `collectMeters`, `configFields`, `meters`, `serviceTabs`, `childAddons`, `jobs`, `migrations`, `nestModule`)                                                                                                  |
 | `DYNAMIC_INTEGRATED_STACK_MODULES`  | optional     | Module für integrierte Stacks (`buildUserData` / `buildUpdateCommand` / `serviceTabs` / `childAddons` / `jobs` / `migrations` / optional `nestModule`)                                                                                                                           |
-| `DYNAMIC_CLOUD_INIT_MODULES`        | optional     | Code-Module für CloudInit-Konfigurationen, zugeordnet über den `key` der Vorlage (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                     |
+| `DYNAMIC_SCRIPT_MODULES`            | optional     | Code-Module für Skripte, zugeordnet über den `key` der Vorlage (`serviceTabs`, `childAddons`, `jobs`, `migrations`, optional `nestModule`)                                                                                                                                       |
 | `DYNAMIC_POSTAL_PROVIDERS`          | optional     | Postdienstleister (`PostalProvider`: `sendLetter`, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten Pingen; Auswahl pro Mandant über `BILLING_DEFAULT_POSTAL_PROVIDER`, siehe [Postversand](./postal-delivery.md#eigene-dienstleister)                                |
 | `DYNAMIC_COLLECTION_PROVIDERS`      | optional     | Inkasso-Provider (`CollectionProvider`: `submitCase`, optional Zurückziehen / direkte Zahlung, Webhook-Signatur und Event-Zuordnung) neben dem eingebauten `manual`; Auswahl pro Mandant über `BILLING_DEFAULT_COLLECTION_PROVIDER`, siehe [Inkasso-Provider](#inkasso-provider) |
 | `DYNAMIC_DNS_PROVIDERS`             | optional     | DNS-Provider (`DnsProvider`: Zonen und Einträge) neben dem eingebauten Cloudflare; Auswahl pro Mandant über `BILLING_DEFAULT_DNS_PROVIDER`, siehe [DNS-Provider](#dns-provider)                                                                                                  |
@@ -40,16 +40,16 @@ Optionale Metadaten für austauschbare Provider an einem Servicetyp:
 
 Siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md), [Add-ons](./addons.md) und [Konfigurationsänderung von Abonnements](./subscription-config-change.md). Betreiber, die dynamische Provider ausliefern, müssen die Flags für den Servertypwechsel explizit setzen; die eingebauten Provider Hetzner und DigitalOcean registrieren bereits beide.
 
-Addon-Module können `configFields` deklarieren (Metadaten für Umgebungsvariablen im CloudInit-Stil). Decabill speichert diese Liste beim Anlegen und Aktualisieren im `configSchema` des Katalog-Addons; Administratoren setzen nur verschlüsselte Standardwerte. Bei der Bestellung werden die `addonConfigs` des Kunden mit den Standardwerten und zufällig erzeugten Werten in `configSnapshot` für `provision` / `teardown` zusammengeführt.
+Addon-Module können `configFields` deklarieren (Metadaten für Umgebungsvariablen im script-Stil). Decabill speichert diese Liste beim Anlegen und Aktualisieren im `configSchema` des Katalog-Addons; Administratoren setzen nur verschlüsselte Standardwerte. Bei der Bestellung werden die `addonConfigs` des Kunden mit den Standardwerten und zufällig erzeugten Werten in `configSnapshot` für `provision` / `teardown` zusammengeführt.
 
 ### Unter-Add-ons
 
-Addon-Module (`BillingAddonModule`), CloudInit-Module (`CloudInitConfigModule`) und Module für integrierte Stacks (`IntegratedStackModule`) können `childAddons?: DeclaredChildAddon[]` mit `{ addonKey: string; mandatory?: boolean }` deklarieren. Die Schlüssel sind Schlüssel von Katalog-Add-ons des Mandanten und werden zur Laufzeit aufgelöst; Schlüssel ohne aktives Katalog-Add-on werden mit einer Warnung übersprungen, doppelte Schlüssel zusammengeführt („verpflichtend“ gewinnt).
+Addon-Module (`BillingAddonModule`), Skript-Module (`ScriptModule`) und Module für integrierte Stacks (`IntegratedStackModule`) können `childAddons?: DeclaredChildAddon[]` mit `{ addonKey: string; mandatory?: boolean }` deklarieren. Die Schlüssel sind Schlüssel von Katalog-Add-ons des Mandanten und werden zur Laufzeit aufgelöst; Schlüssel ohne aktives Katalog-Add-on werden mit einer Warnung übersprungen, doppelte Schlüssel zusammengeführt („verpflichtend“ gewinnt).
 
 | Modul                                               | Wirkung einer Deklaration                                                                                       |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Addon-Modul (`DYNAMIC_ADDON_MODULES`)               | Ergänzt die am Katalog-Add-on gespeicherten Unter-Add-ons; gesperrt angezeigt, Admins können weitere hinzufügen |
-| CloudInit-Modul (`DYNAMIC_CLOUD_INIT_MODULES`)      | Ergänzt die an der CloudInit-Konfiguration mit demselben `key` gespeicherten Unter-Add-ons; gesperrt angezeigt  |
+| Script-Modul (`DYNAMIC_SCRIPT_MODULES`)             | Ergänzt die an der Skript mit demselben `key` gespeicherten Unter-Add-ons; gesperrt angezeigt                   |
 | Externer Stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Ersetzt die Mandanteneinstellungen des Stacks; seine Unter-Add-ons sind schreibgeschützt (`editable: false`)    |
 
 Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen sie in den Mandanteneinstellungen. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
@@ -63,7 +63,7 @@ Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen si
 
 ### Contributor-Jobs und Plugin-Migrationen
 
-**Code-Module** für Addons, integrierte Stacks, CloudInit und **Provider** können Folgendes deklarieren:
+**Code-Module** für Addons, integrierte Stacks, Skripte und **Provider** können Folgendes deklarieren:
 
 - `jobs?: ContributorJobDefinition[]`: regelmäßige Arbeit im Worker (`key` als Slug, `intervalMs` 15 s bis 24 h, optional `isEnabled`, `run({ tenantId, now, source, sourceKey })`). Doppelte Kombinationen `(source, sourceKey, key)` und reservierte Schlüssel (`coordinator`, `unit`) werden bei der Registrierung abgelehnt.
 - `migrations?: Array<new () => MigrationInterface>`: zusätzliches SQL, das bei `QUEUE_ROLE=api|all` **nach** den TypeORM-Migrationen des Hosts ausgeführt wird. Die Einträge landen in der TypeORM-Tabelle `migrations` als `plugin__{source}__{sourceKey}__{ClassName}`. Bei Fehlern wird abgebrochen; SQL wird nie protokolliert.
@@ -72,9 +72,9 @@ Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen si
 
 ### Contributor-Nest-Module (`nestModule`)
 
-**Code-Pakete** für Addons, integrierte Stacks, CloudInit und **Provider** können außerdem eine Nest-`@Module`-Klasse als **`nestModule`** exportieren, dazu **`contributorKey`** (oder einen Umgebungsalias wie `acme-ops=@pkg`). API und Worker laden diese Klassen **vor** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`), sodass sich Controller und `@WebSocketGateway()`-Provider wie eigener Code registrieren.
+**Code-Pakete** für Addons, integrierte Stacks, Skripte und **Provider** können außerdem eine Nest-`@Module`-Klasse als **`nestModule`** exportieren, dazu **`contributorKey`** (oder einen Umgebungsalias wie `acme-ops=@pkg`). API und Worker laden diese Klassen **vor** `NestFactory.create` (`AppModule.register` / `BillingModule.withContributors`), sodass sich Controller und `@WebSocketGateway()`-Provider wie eigener Code registrieren.
 
-Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean) und **integrierten Stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) sind Contributor-Nest-Module. Provider registrieren Metadaten und Laufzeit-Hooks in `onModuleInit`; Stacks registrieren `IntegratedStackModule` mit **`buildUserData`**. `ProvisioningDispatchService` und `CloudInitDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
+Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean) und **integrierten Stacks** (Agenstra Controller, Agenstra Manager, Decabill Billing) sind Contributor-Nest-Module. Provider registrieren Metadaten und Laufzeit-Hooks in `onModuleInit`; Stacks registrieren `IntegratedStackModule` mit **`buildUserData`**. `ProvisioningDispatchService` und `ScriptDispatchService` lösen registrierte Module zur Laufzeit über ID bzw. Schlüssel auf; fehlende Hooks führen zur Ablehnung. Pakete der Betreiber in `DYNAMIC_BILLING_PROVIDER_MODULES` / `DYNAMIC_INTEGRATED_STACK_MODULES` können auf dieselbe Weise vollständige Produkte ausliefern (`createProvider` mit Hooks, optional `nestModule`).
 
 **Hooks für Sperren.** Provider-Module können `suspendServer(serverId, credentials)` implementieren, das einen JSON-serialisierbaren `ProviderSuspensionState` ohne Secrets zurückgibt (bei Servern `{ wasRunning, previousStatus }`), sowie `unsuspendServer(serverId, state, credentials)`, das diesen Zustand wiederherstellt. Beide sind erforderlich: Provider ohne diese Hooks erhalten reine Decabill-Sperren (Kundenaktionen werden blockiert, beim Provider ändert sich nichts). `createPowerStateSuspensionHooks({ getServerInfo, stopServer, startServer })` aus `@forepath/decabill/backend` erzeugt das Paar aus Ausschalten und Wiederherstellen, das die eingebauten Module für Hetzner und DigitalOcean verwenden. Siehe [Servicedetails](./service-details.md#sperrung).
 
@@ -82,7 +82,7 @@ Die eigenen **Bereitstellungs-Provider** (Hetzner, DigitalOcean) und **integrier
 
 - `subscriptions/:subscriptionId/items/:itemId/{sourceKey}`
 - `admin/billing/subscriptions/:subscriptionId/items/:itemId/{sourceKey}`
-- `contributor/{source}/{sourceKey}`, wobei `{source}` `addon`, `integrated`, `cloud-init` oder `provider` ist
+- `contributor/{source}/{sourceKey}`, wobei `{source}` `addon`, `integrated`, `script` oder `provider` ist
 - `admin/billing/contributor/{source}/{sourceKey}`
 
 Doppelte Kombinationen `(source, sourceKey)` oder doppelte Controller-Pfade werden bei der Registrierung abgelehnt. Plugin-Routen werden **nicht** automatisch in die eigene `openapi.yaml` übernommen. Der globale `TenantUserGuard` gilt weiterhin; Plugin-Controller müssen `@RequireScopes` und Decorators für die Admin-Rolle deklarieren.
@@ -167,7 +167,7 @@ Externe Pakete müssen eines der folgenden Elemente exportieren:
 }
 ```
 
-Contributor-Pakete (Addons / Stacks / CloudInit) können zusätzlich **`nestModule`** (eine Nest-`@Module`-Klasse) und **`contributorKey`** exportieren. `createProvider` ist nicht erforderlich, wenn das Paket nur HTTP ausliefert.
+Contributor-Pakete (Addons / Stacks / script) können zusätzlich **`nestModule`** (eine Nest-`@Module`-Klasse) und **`contributorKey`** exportieren. `createProvider` ist nicht erforderlich, wenn das Paket nur HTTP ausliefert.
 
 Metadaten-Pakete für die Billing-Oberfläche exportieren ein **`providerMetadata`**-Array, das mit dem Provider-Registry-Service kompatibel ist.
 

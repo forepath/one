@@ -1,7 +1,10 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException, Optional } from '@nestjs/common';
 
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type { SubscriptionItemEntity } from '../entities/subscription-item.entity';
+import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
+import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
+import { nodeAgentChartsFromSamples } from '../node-agents/utils/node-agent-metrics.utils';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -15,7 +18,13 @@ import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-a
 
 import type { AddonMetricSampleEntity } from './addon-metric-sample.entity';
 import { AddonMetricSamplesRepository } from './addon-metric-samples.repository';
-import type { MetricChart, MetricRange, ServiceMetricsResponse, ServiceMetricsSource } from './service-metrics.types';
+import type {
+  MetricChart,
+  MetricQuery,
+  MetricRange,
+  ServiceMetricsResponse,
+  ServiceMetricsSource,
+} from './service-metrics.types';
 import { buildMetricQuery, METRICS_SOURCE_UNAVAILABLE, sanitizeMetricCharts } from './service-metrics.utils';
 
 const SOURCE_TIMEOUT_MS = 20_000;
@@ -98,6 +107,8 @@ export class ServiceMetricsService {
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonModules: AddonModuleRegistryService,
     private readonly samplesRepository: AddonMetricSamplesRepository,
+    @Optional() private readonly nodeAgentSamples?: NodeAgentMetricSamplesRepository,
+    @Optional() private readonly nodeAgents?: NodeAgentsRepository,
   ) {}
 
   async getMetrics(
@@ -113,6 +124,10 @@ export class ServiceMetricsService {
 
     if (providerSource) sources.push(providerSource);
 
+    const hostSource = await this.nodeAgentSource(item.id, query, actor.asAdmin === true);
+
+    if (hostSource) sources.push(hostSource);
+
     for (const row of addons) {
       const source = await this.addonSource(row, item, query, actor.asAdmin === true);
 
@@ -120,6 +135,35 @@ export class ServiceMetricsService {
     }
 
     return { range, from: query.from.toISOString(), to: query.to.toISOString(), sources };
+  }
+
+  /** Host metrics reported by the node agent (only for services that have an enrolled agent). */
+  private async nodeAgentSource(
+    itemId: string,
+    query: MetricQuery,
+    asAdmin: boolean,
+  ): Promise<ServiceMetricsSource | null> {
+    if (!this.nodeAgents || !this.nodeAgentSamples) return null;
+
+    const title = 'Node agent';
+
+    try {
+      const agent = await this.nodeAgents.findForItem(itemId);
+
+      if (!agent || agent.status !== 'enrolled') return null;
+
+      const samples = await this.nodeAgentSamples.findInRange(itemId, query.from, query.to);
+
+      return {
+        sourceType: 'node-agent',
+        sourceKey: 'node-agent',
+        title,
+        status: 'ok',
+        charts: nodeAgentChartsFromSamples(samples),
+      };
+    } catch (error) {
+      return this.unavailable('node-agent', 'node-agent', title, error, asAdmin);
+    }
   }
 
   private async assertAccess(
@@ -233,7 +277,7 @@ export class ServiceMetricsService {
         return { sourceType: 'addon', sourceKey, title, status: 'ok', charts };
       }
 
-      if (addon.implementationType === 'cloud_init_script' && addon.metricsScriptTemplate?.trim()) {
+      if (addon.implementationType === 'script' && addon.metricsScriptTemplate?.trim()) {
         const samples = await this.samplesRepository.findInWindow(row.id, query.from, query.to);
 
         return { sourceType: 'addon', sourceKey, title, status: 'ok', charts: chartsFromSamples(samples) };

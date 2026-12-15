@@ -1,4 +1,8 @@
-import { ContributorMigrationService, loadContributorNestModulesFromEnv } from '@forepath/decabill/backend';
+import {
+  applyLegacyEnvAliases,
+  ContributorMigrationService,
+  loadContributorNestModulesFromEnv,
+} from '@forepath/decabill/backend';
 import { configureTrustProxy, createOriginAllowlistMiddleware, getMtlsHttpsOptions } from '@forepath/identity/backend';
 import { assertProductionEncryptionKeyOrExit } from '@forepath/shared/backend';
 import {
@@ -62,6 +66,11 @@ export async function bootstrap(): Promise<void> {
 
   assertProductionEncryptionKeyOrExit(new Logger('EncryptionKey'));
   assertProductionWebhookEscapeHatchesDisabled(new Logger('WebhookSafety'));
+
+  // "Cloud-Init configs" became "Scripts": legacy variable names still apply (before overrides and plugins load).
+  for (const legacyKey of applyLegacyEnvAliases(process.env)) {
+    appLogger.warn(`Environment variable ${legacyKey} is deprecated; use its Script equivalent instead`, 'LegacyEnv');
+  }
 
   await preloadBillingSettingsOverrides();
 

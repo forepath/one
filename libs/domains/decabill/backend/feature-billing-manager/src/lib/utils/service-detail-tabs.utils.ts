@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
-/** Shared service-detail tab contribution used by addons, integrated stacks, and CloudInit. */
+/** Shared service-detail tab contribution used by addons, integrated stacks, and script. */
 export interface ServiceTabDefinition {
   /** Stable tab id (also used in routes / frontend registry). */
   readonly id: string;
@@ -15,29 +15,29 @@ export interface ServiceTabDefinition {
   readonly isVisible?: (ctx: { subscriptionId: string; itemId: string }) => boolean;
 }
 
-/** Persisted CloudInit config tab metadata (no functions; admin CRUD only). */
-export interface CloudInitConfigServiceTabDefinition {
+/** Persisted script tab metadata (no functions; admin CRUD only). */
+export interface ScriptServiceTabDefinition {
   id: string;
   label: string;
   order: number;
 }
 
-export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'cloud-init';
+export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'script';
 
 export interface ResolvedServiceDetailTab {
   id: string;
   label: string;
   order: number;
-  /** Contributor key: addon moduleKey, integrated service id, or cloud-init config key; null for Details. */
+  /** Contributor key: addon moduleKey, integrated service id, or script key; null for Details. */
   moduleKey: string | null;
   source: ServiceDetailTabSource;
 }
 
 const TAB_ID_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
-const MAX_CLOUD_INIT_SERVICE_TABS = 20;
+const MAX_SCRIPT_SERVICE_TABS = 20;
 /**
- * Tab ids owned by the host; CloudInit declarative tabs must not collide. Tabs of add-on modules are listed before
- * CloudInit tabs, so a colliding CloudInit tab is skipped (first wins).
+ * Tab ids owned by the host; script declarative tabs must not collide. Tabs of add-on modules are listed before
+ * script tabs, so a colliding script tab is skipped (first wins).
  */
 const RESERVED_SERVICE_TAB_IDS = new Set(['details']);
 
@@ -81,21 +81,19 @@ export function sortResolvedServiceTabs(tabs: ResolvedServiceDetailTab[]): Resol
 }
 
 /**
- * Validates and normalizes declarative CloudInit service tab metadata for persistence.
+ * Validates and normalizes declarative script service tab metadata for persistence.
  */
-export function sanitizeCloudInitServiceTabs(
-  raw: CloudInitConfigServiceTabDefinition[] | undefined,
-): CloudInitConfigServiceTabDefinition[] {
+export function sanitizeScriptServiceTabs(raw: ScriptServiceTabDefinition[] | undefined): ScriptServiceTabDefinition[] {
   if (!raw?.length) {
     return [];
   }
 
-  if (raw.length > MAX_CLOUD_INIT_SERVICE_TABS) {
-    throw new BadRequestException(`CloudInit configs may declare at most ${MAX_CLOUD_INIT_SERVICE_TABS} service tabs`);
+  if (raw.length > MAX_SCRIPT_SERVICE_TABS) {
+    throw new BadRequestException(`scripts may declare at most ${MAX_SCRIPT_SERVICE_TABS} service tabs`);
   }
 
   const seen = new Set<string>();
-  const result: CloudInitConfigServiceTabDefinition[] = [];
+  const result: ScriptServiceTabDefinition[] = [];
 
   for (const entry of raw) {
     const id = typeof entry?.id === 'string' ? entry.id.trim() : '';

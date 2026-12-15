@@ -1,0 +1,6 @@
+<pre
+  class="log-output mb-0"
+  [class.log-output--error]="tone() === 'error'"
+  tabindex="0"
+  [attr.aria-label]="ariaLabel()"
+>@for (line of lines(); track $index) {<span class="log-output__line">@for (token of line; track $index) {<span [class]="'log-output__token--' + token.kind">{{ token.text }}</span>}</span>}</pre>

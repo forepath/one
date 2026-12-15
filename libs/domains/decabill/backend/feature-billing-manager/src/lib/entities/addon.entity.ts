@@ -3,7 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, Updat
 
 import { BillingIntervalType } from './service-plan.entity';
 
-export type AddonImplementationType = 'module' | 'cloud_init_script';
+export type AddonImplementationType = 'module' | 'script';
 
 @Entity('billing_addons')
 @Unique('uq_billing_addons_tenant_key', ['tenantId', 'key'])
@@ -30,19 +30,19 @@ export class AddonEntity {
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'module_key' })
   moduleKey?: string | null;
 
-  /** Script appended after primary cloud-init user-data when implementationType is cloud_init_script. */
+  /** Script appended after primary cloud-init user-data when implementationType is script. */
   @Column({ type: 'text', nullable: true, name: 'script_template' })
   scriptTemplate?: string | null;
 
   /**
-   * Optional reverse script run over SSH when removing a cloud_init_script addon mid-life.
+   * Optional reverse script run over SSH when removing a script addon mid-life.
    * Empty / null = status-only teardown (no remote undo).
    */
   @Column({ type: 'text', nullable: true, name: 'deprovision_script_template' })
   deprovisionScriptTemplate?: string | null;
 
   /**
-   * Optional metrics script (cloud_init_script addons) run over SSH on a schedule: prints the standard metrics JSON
+   * Optional metrics script (script addons) run over SSH on a schedule: prints the standard metrics JSON
    * (`{"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}`); samples are stored and charted.
    */
   @Column({ type: 'text', nullable: true, name: 'metrics_script_template' })

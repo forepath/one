@@ -2,16 +2,16 @@ import { randomBytes } from 'crypto';
 
 import { buildGvisorHostScript, buildGvisorInstallScript } from '@forepath/shared/backend/util-container-runtime';
 
-import { buildCertbotBootstrapScript } from '../../utils/cloud-init/certbot-bootstrap.script';
-import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/cloud-init/compose-service.utils';
-import { formatEnvLines, shellSingleQuote } from '../../utils/cloud-init/env.utils';
-import { buildNginxComposeService } from '../../utils/cloud-init/nginx-compose.utils';
+import { buildCertbotBootstrapScript } from '../../utils/scripts/certbot-bootstrap.script';
+import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/scripts/compose-service.utils';
+import { formatEnvLines, shellSingleQuote } from '../../utils/scripts/env.utils';
+import { buildNginxComposeService } from '../../utils/scripts/nginx-compose.utils';
 import {
   POSTGRES_COMPOSE_DEPENDS_ON,
   buildPostgresBackendEnvLines,
   buildPostgresComposeService,
-} from '../../utils/cloud-init/postgres-compose.utils';
-import { buildSshdHardeningScript } from '../../utils/cloud-init/ssh-hardening.utils';
+} from '../../utils/scripts/postgres-compose.utils';
+import { buildSshdHardeningScript } from '../../utils/scripts/ssh-hardening.utils';
 import {
   assertManagerOidcConfig,
   buildOidcEnvLines,
@@ -24,7 +24,7 @@ import {
 /** Docker bridge shared by the manager and its agent workers (compose `name:` keeps it unprefixed). */
 export const AGENT_MANAGER_NETWORK = 'agent-manager-network';
 
-export interface AgentManagerCloudInitConfig {
+export interface AgentManagerProvisioningConfig {
   ssh: {
     publicKey: string;
   };
@@ -90,18 +90,18 @@ export interface AgentManagerCloudInitConfig {
 }
 
 /**
- * Builds AgentManagerCloudInitConfig from effectiveConfig (plan defaults + requestedConfig) and hostname.
+ * Builds AgentManagerProvisioningConfig from effectiveConfig (plan defaults + requestedConfig) and hostname.
  * Generates random encryptionKey and jwtSecret. Manager supports only 'api-key' and 'oidc': any other
  * authenticationMethod (e.g. 'users', 'saml') is coerced to 'api-key'.
  * Does not read disableSignup or provisioning tokens (hetznerApiToken, digitaloceanApiToken).
  *
  * @param baseDomain - Base domain for FQDN (e.g. spirde.com). Defaults to spirde.com.
  */
-export function buildAgentManagerCloudInitConfigFromRequest(
+export function buildAgentManagerScriptFromRequest(
   effectiveConfig: Record<string, unknown>,
   hostname: string,
   baseDomain = 'spirde.com',
-): AgentManagerCloudInitConfig {
+): AgentManagerProvisioningConfig {
   const encryptionKey = randomBytes(32).toString('base64');
   const jwtSecret = randomBytes(32).toString('hex');
   const contextTokenSecret = randomBytes(32).toString('base64url');
@@ -165,7 +165,7 @@ export function buildAgentManagerCloudInitConfigFromRequest(
   };
 }
 
-export function buildAgentManagerCloudInitUserData(config: AgentManagerCloudInitConfig): string {
+export function buildAgentManagerProvisioningScript(config: AgentManagerProvisioningConfig): string {
   const backendEnv = formatEnvLines([
     `HOST: ${config.backend?.host ?? '0.0.0.0'}`,
     `PORT: ${config.backend?.port ?? '3000'}`,

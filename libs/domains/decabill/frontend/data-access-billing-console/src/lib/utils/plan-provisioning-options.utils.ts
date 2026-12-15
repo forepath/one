@@ -60,7 +60,7 @@ export function encodeProvisioningOptionKey(option: PlanProvisioningOption): str
     return `integrated:${option.service}`;
   }
 
-  return `custom:${option.cloudInitConfigId}`;
+  return `custom:${option.scriptId}`;
 }
 
 export function parseProvisioningOptionKey(key: string): PlanProvisioningOption | null {
@@ -81,9 +81,9 @@ export function parseProvisioningOptionKey(key: string): PlanProvisioningOption 
   }
 
   if (trimmed.startsWith('custom:')) {
-    const cloudInitConfigId = trimmed.slice('custom:'.length).trim();
+    const scriptId = trimmed.slice('custom:'.length).trim();
 
-    return cloudInitConfigId ? { type: 'custom', cloudInitConfigId } : null;
+    return scriptId ? { type: 'custom', scriptId } : null;
   }
 
   return null;
@@ -91,7 +91,7 @@ export function parseProvisioningOptionKey(key: string): PlanProvisioningOption 
 
 /**
  * Option key of a stored order config (offer line, cart line): the explicit `provisioningOptionKey` when present,
- * else derived from the persisted `service` / `cloudInitConfigId` snapshot the server stores. Empty when unknown.
+ * else derived from the persisted `service` / `scriptId` snapshot the server stores. Empty when unknown.
  */
 export function provisioningOptionKeyFromConfig(config: Record<string, unknown> | null | undefined): string {
   const explicit = config?.['provisioningOptionKey'];
@@ -111,7 +111,7 @@ export function provisioningOptionKeyFromConfig(config: Record<string, unknown> 
   }
 
   if (service === 'custom') {
-    const configId = config?.['cloudInitConfigId'];
+    const configId = config?.['scriptId'];
 
     return typeof configId === 'string' && configId.trim() ? `custom:${configId.trim()}` : '';
   }
@@ -140,12 +140,8 @@ function parseProvisioningOptionEntry(value: unknown): PlanProvisioningOption | 
     }
   }
 
-  if (
-    entry['type'] === 'custom' &&
-    typeof entry['cloudInitConfigId'] === 'string' &&
-    entry['cloudInitConfigId'].trim()
-  ) {
-    return { type: 'custom', cloudInitConfigId: entry['cloudInitConfigId'].trim() };
+  if (entry['type'] === 'custom' && typeof entry['scriptId'] === 'string' && entry['scriptId'].trim()) {
+    return { type: 'custom', scriptId: entry['scriptId'].trim() };
   }
 
   return null;
@@ -189,21 +185,21 @@ export function parsePlanProvisioningOptions(
 
 function collectLegacyCustomProvisioningOptionKeys(providerConfigDefaults: Record<string, unknown>): string[] {
   const keys: string[] = [];
-  const legacyIds = providerConfigDefaults['cloudInitConfigIds'];
+  const legacyIds = providerConfigDefaults['scriptIds'];
 
   if (Array.isArray(legacyIds)) {
     for (const id of legacyIds) {
       if (typeof id === 'string' && id.trim()) {
-        keys.push(encodeProvisioningOptionKey({ type: 'custom', cloudInitConfigId: id.trim() }));
+        keys.push(encodeProvisioningOptionKey({ type: 'custom', scriptId: id.trim() }));
       }
     }
   }
 
   if (providerConfigDefaults['service'] === 'custom') {
-    const cloudInitConfigId = providerConfigDefaults['cloudInitConfigId'];
+    const scriptId = providerConfigDefaults['scriptId'];
 
-    if (typeof cloudInitConfigId === 'string' && cloudInitConfigId.trim()) {
-      keys.push(encodeProvisioningOptionKey({ type: 'custom', cloudInitConfigId: cloudInitConfigId.trim() }));
+    if (typeof scriptId === 'string' && scriptId.trim()) {
+      keys.push(encodeProvisioningOptionKey({ type: 'custom', scriptId: scriptId.trim() }));
     }
   }
 

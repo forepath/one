@@ -10,23 +10,17 @@ import { ServiceTypesRepository } from '../../repositories/service-types.reposit
 import { AddonChildrenService } from '../../services/addon-children.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
-import { CloudInitConfigService } from '../../services/cloud-init-config.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { PricingService } from '../../services/pricing.service';
 import { ProviderCatalogDispatchService } from '../../services/provider-catalog-dispatch.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
 import { ProviderServerTypesService } from '../../services/provider-server-types.service';
+import { ScriptService } from '../../services/script.service';
 import { SubscriptionCurrencyPricingService } from '../../services/subscription-currency-pricing.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { assertAddonConfigsMatchSelection } from '../../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
-import { normalizeCloudInitService } from '../../utils/cloud-init/cloud-init-dispatch.utils';
-import { CloudInitServiceType } from '../../utils/cloud-init/integrated-provisioning-service';
-import {
-  applyResolvedProvisioningSelectionToConfig,
-  resolveOrderProvisioningSelection,
-} from '../../utils/cloud-init/plan-provisioning-options.utils';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
 import { roundCurrencyAmount } from '../../utils/currency-amount.util';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
@@ -54,6 +48,12 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../../utils/provider-server-type.utils';
+import { ProvisioningServiceType } from '../../utils/scripts/integrated-provisioning-service';
+import {
+  applyResolvedProvisioningSelectionToConfig,
+  resolveOrderProvisioningSelection,
+} from '../../utils/scripts/plan-provisioning-options.utils';
+import { normalizeProvisioningService } from '../../utils/scripts/script-dispatch.utils';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   resolvePeriodTotalPrice,
@@ -109,7 +109,7 @@ export class SubscriptionOrderPreparationService {
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly addonService: AddonService,
     private readonly availabilityService: AvailabilityService,
-    private readonly cloudInitConfigService: CloudInitConfigService,
+    private readonly scriptService: ScriptService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
     private readonly taxCalculationService: TaxCalculationService,
@@ -422,10 +422,10 @@ export class SubscriptionOrderPreparationService {
       }
     }
 
-    const service = normalizeCloudInitService(effectiveConfig.service as string | undefined);
+    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
 
     if (
-      service === CloudInitServiceType.AgenstraManager &&
+      service === ProvisioningServiceType.AgenstraManager &&
       (effectiveConfig.authenticationMethod as string) === 'users'
     ) {
       effectiveConfig.authenticationMethod = 'api-key';
@@ -435,17 +435,17 @@ export class SubscriptionOrderPreparationService {
     assertProvisionedAuthenticationConfig(service, effectiveConfig);
 
     if (service === 'custom') {
-      const cloudInitConfigId = effectiveConfig.cloudInitConfigId as string | undefined;
+      const scriptId = effectiveConfig.scriptId as string | undefined;
 
-      if (!cloudInitConfigId?.trim()) {
-        throw new BadRequestException('cloudInitConfigId is required when service is custom');
+      if (!scriptId?.trim()) {
+        throw new BadRequestException('scriptId is required when service is custom');
       }
 
-      const customTemplate = await this.cloudInitConfigService.findByIdForProvisioning(cloudInitConfigId.trim());
+      const customTemplate = await this.scriptService.findByIdForProvisioning(scriptId.trim());
       const requestedEnv = (sanitizedRequested?.['env'] ?? effectiveConfig['env']) as
         | Record<string, unknown>
         | undefined;
-      const resolvedCustomEnv = this.cloudInitConfigService.resolveEnvironmentVariables(customTemplate, requestedEnv);
+      const resolvedCustomEnv = this.scriptService.resolveEnvironmentVariables(customTemplate, requestedEnv);
 
       effectiveConfig.env = resolvedCustomEnv;
     }

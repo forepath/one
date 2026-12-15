@@ -295,8 +295,23 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   g('provisioning', 'LETS_ENCRYPT_EMAIL', 'email'),
   g('provisioning', 'BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS', 'integer', { min: 1000, defaultValue: '120000' }),
   g('provisioning', 'BILLING_PUBLIC_API_URL', 'url', { httpsOnly: true }),
-  g('provisioning', 'BILLING_CLOUD_INIT_REMOTE_DELIVERY', 'boolean', { defaultValue: 'true' }),
-  g('provisioning', 'BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES', 'integer', { min: 5, max: 1440, defaultValue: '60' }),
+  g('provisioning', 'BILLING_SCRIPT_REMOTE_DELIVERY', 'boolean', { defaultValue: 'true' }),
+  g('provisioning', 'BILLING_SCRIPT_PAYLOAD_TTL_MINUTES', 'integer', { min: 5, max: 1440, defaultValue: '60' }),
+  // Node agent (agent delivery for providers flagged supportsNodeAgent; see docs features/node-agent.md)
+  g('provisioning', 'BILLING_NODE_AGENT_DELIVERY', 'boolean', { defaultValue: 'true' }),
+  g('provisioning', 'BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES', 'integer', {
+    min: 10,
+    max: 2880,
+    defaultValue: '120',
+  }),
+  g('provisioning', 'BILLING_NODE_AGENT_KEY_ROTATION_DAYS', 'integer', { min: 1, max: 90, defaultValue: '7' }),
+  g('provisioning', 'BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS', 'integer', { min: 30, max: 3600, defaultValue: '90' }),
+  g('provisioning', 'BILLING_NODE_AGENT_HEARTBEAT_SECONDS', 'integer', { min: 10, max: 300, defaultValue: '30' }),
+  g('provisioning', 'BILLING_NODE_AGENT_METRICS_SECONDS', 'integer', { min: 60, max: 3600, defaultValue: '300' }),
+  g('provisioning', 'BILLING_NODE_AGENT_METRICS_RETENTION_DAYS', 'integer', { min: 1, max: 365, defaultValue: '30' }),
+  g('provisioning', 'BILLING_NODE_AGENT_ACTION_TTL_HOURS', 'integer', { min: 1, max: 720, defaultValue: '24' }),
+  g('provisioning', 'BILLING_NODE_AGENT_LISTEN_PORT', 'integer', { min: 1024, max: 65535, defaultValue: '17443' }),
+  g('provisioning', 'BILLING_NODE_AGENT_SOCKET_URL', 'url', { httpsOnly: true }),
 
   // Providers (credentials and provider-specific options; grouped per provider). Plugin providers add their own
   // settings to these categories at startup (ProviderSettingsService).
@@ -372,7 +387,8 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   interval('CONFIG_CHANGE_SCHEDULER_INTERVAL', '30000'),
   batch('CONFIG_CHANGE_SCHEDULER_BATCH_SIZE'),
   g('background_jobs', 'CONFIG_CHANGE_PROCESSING_TIMEOUT_MS', 'integer', { min: 60000, defaultValue: '900000' }),
-  interval('CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', '300000'),
+  interval('SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', '300000'),
+  interval('NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL', '60000'),
   interval('BILLING_ADDON_METRICS_COLLECT_INTERVAL', '300000'),
   g('background_jobs', 'BILLING_ADDON_METRICS_RETENTION_DAYS', 'integer', { min: 1, max: 365, defaultValue: '30' }),
   interval('REMINDER_SCHEDULER_INTERVAL', '3600000'),

@@ -40,7 +40,7 @@ Mid-life add/remove uses the same catalog as order-time addons. See [Addons](./a
 - Existing active addon **configuration cannot be edited** in this flow
 - Removing an addon clears its `configSnapshot` (secrets nuked)
 - Re-adding later creates a new row with fresh config
-- Cloud-init removals run optional `deprovisionScriptTemplate` over SSH; empty template = status-only
+- Script add-on removals run optional `deprovisionScriptTemplate` over SSH; empty template = status-only
 
 ### Child addons
 
@@ -50,7 +50,7 @@ Mid-life add/remove uses the same catalog as order-time addons. See [Addons](./a
 - **Remove:** removing an addon also removes its mandatory children (transitively) unless the plan (`mandatoryAddonIds`), the subscription's provisioning option or another addon that stays active still requires them.
 - **Required addons:** removing an addon that is still required (plan-mandatory, mandatory child of the provisioning option or of an addon that stays active) is rejected with `400` and code `CONFIG_CHANGE_ADDON_REQUIRED`.
 
-The eligibility response carries `provisioningChildAddons` (`{ addonId, mandatory }`), the child addons of the subscription's CloudInit config or integrated stack, so the UI can lock the mandatory ones.
+The eligibility response carries `provisioningChildAddons` (`{ addonId, mandatory }`), the child addons of the subscription's script or integrated stack, so the UI can lock the mandatory ones.
 
 ## UI
 
@@ -122,13 +122,13 @@ Tune on **scheduler** and **worker** (same env as the API). Full table: [Environ
 | `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`  | `100`    | Max pending + reclaim candidates claimed per coordinator tick            |
 | `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS` | `900000` | Stuck `processing` reclaim threshold (15m); second timeout fails the row |
 
-Related addon SSH timeout (mid-life cloud-init provision/deprovision): `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS` (default `120000`). See [Addons](./addons.md).
+Related addon SSH timeout (mid-life script provision/deprovision): `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS` (default `120000`). See [Addons](./addons.md).
 
 Job names: `subscription-config-change.coordinator` / `subscription-config-change.unit`, see [Background jobs](../deployment/background-jobs.md).
 
 ### Empty deprovision script = status-only
 
-For `cloud_init_script` addons, leave `deprovisionScriptTemplate` empty (or unset) when mid-life removal should **not** run remote undo. The worker still marks the subscription addon `inactive` and clears `configSnapshot`. Modules always use `teardown` when present.
+For `script` addons, leave `deprovisionScriptTemplate` empty (or unset) when mid-life removal should **not** run remote undo. The worker still marks the subscription addon `inactive` and clears `configSnapshot`. Modules always use `teardown` when present.
 
 Operators who need real remote cleanup must set a reverse script (or module teardown) before offering mid-life remove in production.
 

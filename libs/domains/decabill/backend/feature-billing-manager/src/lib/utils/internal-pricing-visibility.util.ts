@@ -22,7 +22,7 @@ export function canViewInternalPricing(req: RequestWithUser | undefined): boolea
 
 /**
  * Keys of a plan's `providerConfigDefaults` the customer order UI reads (preselected server type and location). Every
- * other key (provisioning options, cloud-init config ids, addon lists, provider specific settings) is admin-only.
+ * other key (provisioning options, script ids, addon lists, provider specific settings) is admin-only.
  */
 export const CUSTOMER_VISIBLE_PROVIDER_CONFIG_DEFAULT_KEYS = [
   'serverType',

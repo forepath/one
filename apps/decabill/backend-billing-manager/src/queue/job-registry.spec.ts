@@ -13,9 +13,7 @@ describe('billing job-registry', () => {
     expect(jobs.map((job) => job.name)).toContain(BillingJobName.WEBHOOK_DELIVERY_RETENTION_COORDINATOR);
     expect(jobs.map((job) => job.name)).toContain(BillingJobName.INVOICE_AUTO_PAYMENT_COORDINATOR);
     expect(jobs.map((job) => job.name)).toContain(BillingJobName.SUBSCRIPTION_INSTANT_CANCEL_COORDINATOR);
-    expect(jobs.find((job) => job.name === BillingJobName.CLOUD_INIT_PAYLOAD_CLEANUP_COORDINATOR)?.everyMs).toBe(
-      300_000,
-    );
+    expect(jobs.find((job) => job.name === BillingJobName.SCRIPT_PAYLOAD_CLEANUP_COORDINATOR)?.everyMs).toBe(300_000);
 
     delete process.env.BILLING_DATEV_EXPORT_ENABLED;
     const withDatev = getBillingRepeatableJobs();

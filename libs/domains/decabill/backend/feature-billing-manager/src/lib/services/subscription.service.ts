@@ -27,10 +27,10 @@ import { describeShortages } from '../shop/services/inventory-reservation.servic
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
-import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
+import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 import {
   buildBackorderRequestedConfigSnapshot,
   ignoreProviderPriceUnavailable,
@@ -47,9 +47,6 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { CloudInitConfigService } from './cloud-init-config.service';
-import { CloudInitDeliveryService } from './cloud-init-delivery.service';
-import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { HostnameReservationService } from './hostname-reservation.service';
@@ -61,6 +58,9 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { ScriptDeliveryService } from './script-delivery.service';
+import { ScriptDispatchService } from './script-dispatch.service';
+import { ScriptService } from './script.service';
 import { SshExecutorService } from './ssh-executor.service';
 import { SubscriptionBackorderedException } from './subscription-backordered.exception';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
@@ -96,7 +96,7 @@ export class SubscriptionService {
     private readonly hostnameReservationService: HostnameReservationService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
     private readonly customerProfilesService: CustomerProfilesService,
-    private readonly cloudInitConfigService: CloudInitConfigService,
+    private readonly scriptService: ScriptService,
     private readonly addonService: AddonService,
     private readonly addonLifecycleService: AddonLifecycleService,
     private readonly providerServerTypesService: ProviderServerTypesService,
@@ -114,13 +114,13 @@ export class SubscriptionService {
     private readonly sshExecutor: SshExecutorService,
     private readonly meterBillingService: MeterBillingService,
     private readonly billingSearchIndexService: BillingSearchIndexService,
-    private readonly cloudInitDispatchService: CloudInitDispatchService,
+    private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly subscriptionOrderPreparationService: SubscriptionOrderPreparationService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
-    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
+    @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
   ) {}
 
   async createSubscription(
@@ -589,15 +589,15 @@ export class SubscriptionService {
     }
 
     const serverType = effectiveConfig.serverType as string;
-    const service = normalizeCloudInitService(effectiveConfig.service as string | undefined);
+    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
     let customTemplate;
     let resolvedCustomEnv: Record<string, string> | undefined;
 
     if (service === 'custom') {
-      const cloudInitConfigId = (effectiveConfig.cloudInitConfigId as string | undefined)?.trim();
+      const scriptId = (effectiveConfig.scriptId as string | undefined)?.trim();
 
-      if (cloudInitConfigId) {
-        customTemplate = await this.cloudInitConfigService.findByIdForProvisioning(cloudInitConfigId);
+      if (scriptId) {
+        customTemplate = await this.scriptService.findByIdForProvisioning(scriptId);
         resolvedCustomEnv = effectiveConfig.env as Record<string, string> | undefined;
       }
     }
@@ -616,7 +616,7 @@ export class SubscriptionService {
       await this.subscriptionItemsRepository.updateSshPrivateKey(itemId, privateKey);
       effectiveConfig.sshPublicKey = publicKey;
       const baseDomain = dnsTarget.baseDomain;
-      let userData = this.cloudInitDispatchService.buildUserData({
+      let userData = this.scriptDispatchService.buildUserData({
         service: effectiveConfig.service as string | undefined,
         effectiveConfig,
         hostname,
@@ -625,12 +625,12 @@ export class SubscriptionService {
         resolvedCustomEnv,
       });
       const subscriptionAddons = await this.addonLifecycleService.listForSubscription(subscription.id);
-      const scripts = this.addonLifecycleService.collectInterpolatedCloudInitScripts(subscriptionAddons);
+      const scripts = this.addonLifecycleService.collectInterpolatedScripts(subscriptionAddons);
 
       userData = this.addonLifecycleService.appendScriptsToUserData(userData, scripts);
       // Compatible providers get a small bootstrap stub fetching the full script; all others keep it inline.
       userData =
-        (await this.cloudInitDeliveryService?.prepareUserData({ provider, subscriptionItemId: itemId, userData })) ??
+        (await this.scriptDeliveryService?.prepareUserData({ provider, subscriptionItemId: itemId, userData })) ??
         userData;
 
       const provisioned = await this.provisioningDispatchService.provision(
@@ -757,7 +757,7 @@ export class SubscriptionService {
 
       // No server was provisioned: roll back the half-created order so no dangling active
       // subscription remains, matching the out-of-stock path (only a backorder is left behind).
-      await this.cloudInitDeliveryService?.wipeForItem(itemId);
+      await this.scriptDeliveryService?.wipeForItem(itemId);
 
       try {
         await this.subscriptionItemsRepository.delete(itemId);

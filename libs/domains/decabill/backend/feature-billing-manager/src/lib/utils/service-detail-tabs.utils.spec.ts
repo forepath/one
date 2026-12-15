@@ -1,7 +1,7 @@
 import {
   appendServiceTabs,
   createDetailsTab,
-  sanitizeCloudInitServiceTabs,
+  sanitizeScriptServiceTabs,
   sortResolvedServiceTabs,
 } from './service-detail-tabs.utils';
 
@@ -58,30 +58,30 @@ describe('service-detail-tabs.utils', () => {
     });
   });
 
-  describe('sanitizeCloudInitServiceTabs', () => {
+  describe('sanitizeScriptServiceTabs', () => {
     it('returns empty array for undefined or empty input', () => {
-      expect(sanitizeCloudInitServiceTabs(undefined)).toEqual([]);
-      expect(sanitizeCloudInitServiceTabs([])).toEqual([]);
+      expect(sanitizeScriptServiceTabs(undefined)).toEqual([]);
+      expect(sanitizeScriptServiceTabs([])).toEqual([]);
     });
 
     it('normalizes valid tabs', () => {
-      expect(sanitizeCloudInitServiceTabs([{ id: ' my-tab ', label: ' My Tab ', order: 20.7 }])).toEqual([
+      expect(sanitizeScriptServiceTabs([{ id: ' my-tab ', label: ' My Tab ', order: 20.7 }])).toEqual([
         { id: 'my-tab', label: 'My Tab', order: 20 },
       ]);
     });
 
     it('rejects reserved details id', () => {
-      expect(() => sanitizeCloudInitServiceTabs([{ id: 'details', label: 'X', order: 1 }])).toThrow(
+      expect(() => sanitizeScriptServiceTabs([{ id: 'details', label: 'X', order: 1 }])).toThrow(
         /reserved id "details"/,
       );
     });
 
     it('rejects invalid slug ids and duplicates', () => {
-      expect(() => sanitizeCloudInitServiceTabs([{ id: 'Bad_Id', label: 'X', order: 1 }])).toThrow(
+      expect(() => sanitizeScriptServiceTabs([{ id: 'Bad_Id', label: 'X', order: 1 }])).toThrow(
         /Invalid service tab id/,
       );
       expect(() =>
-        sanitizeCloudInitServiceTabs([
+        sanitizeScriptServiceTabs([
           { id: 'a', label: 'A', order: 1 },
           { id: 'a', label: 'B', order: 2 },
         ]),

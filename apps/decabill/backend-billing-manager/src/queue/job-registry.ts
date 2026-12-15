@@ -30,8 +30,9 @@ export const BillingJobName = {
   SUBSCRIPTION_PROVISIONING_UNIT: 'subscription-provisioning.unit',
   SUBSCRIPTION_CONFIG_CHANGE_COORDINATOR: 'subscription-config-change.coordinator',
   SUBSCRIPTION_CONFIG_CHANGE_UNIT: 'subscription-config-change.unit',
-  CLOUD_INIT_PAYLOAD_CLEANUP_COORDINATOR: 'cloud-init-payload-cleanup.coordinator',
+  SCRIPT_PAYLOAD_CLEANUP_COORDINATOR: 'script-payload-cleanup.coordinator',
   ADDON_METRICS_COLLECT_COORDINATOR: 'addon-metrics-collect.coordinator',
+  NODE_AGENT_MAINTENANCE_COORDINATOR: 'node-agent-maintenance.coordinator',
   INVOICE_OVERDUE_COORDINATOR: 'invoice-overdue.coordinator',
   INVOICE_OVERDUE_UNIT: 'invoice-overdue.unit',
   OPEN_POSITION_INVOICE_COORDINATOR: 'open-position-invoice.coordinator',
@@ -151,6 +152,15 @@ function parseBooleanEnv(envKey: string, fallback: boolean): boolean {
 }
 
 /** Repeatable coordinator jobs registered on scheduler role startup. */
+/**
+ * Repeatable coordinators that were renamed: their old schedulers are removed on startup so they do not keep firing
+ * under a job name the processor no longer knows.
+ */
+export const RENAMED_BILLING_REPEATABLE_JOBS: ReadonlyArray<{ name: string; coordinatorKey: string }> = [
+  // "Cloud-Init configs" became "Scripts".
+  { name: 'cloud-init-payload-cleanup.coordinator', coordinatorKey: 'cloud-init-payload-cleanup' },
+];
+
 export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
   const jobs: BillingRepeatableJobDefinition[] = [
     {
@@ -184,16 +194,23 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
       everyMs: parseIntervalMs('CONFIG_CHANGE_SCHEDULER_INTERVAL', 30_000),
     },
     {
-      // Remote cloud-init payloads: wipes content and token of expired payloads (all tenants).
-      name: BillingJobName.CLOUD_INIT_PAYLOAD_CLEANUP_COORDINATOR,
-      coordinatorJobId: buildCoordinatorJobId('cloud-init-payload-cleanup'),
-      everyMs: parseIntervalMs('CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', 300_000),
+      // Remote script payloads (cloud-init stub delivery): wipes content and token of expired payloads (all tenants).
+      name: BillingJobName.SCRIPT_PAYLOAD_CLEANUP_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('script-payload-cleanup'),
+      everyMs: parseIntervalMs('SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL', 300_000),
     },
     {
       // Script add-on metrics: runs the metrics scripts over SSH, stores the samples, deletes samples past retention.
       name: BillingJobName.ADDON_METRICS_COLLECT_COORDINATOR,
       coordinatorJobId: buildCoordinatorJobId('addon-metrics-collect'),
       everyMs: parseIntervalMs('BILLING_ADDON_METRICS_COLLECT_INTERVAL', 300_000),
+    },
+    {
+      // Node agents: expires enrollments and stale actions, reports agents that went offline, purges history and host
+      // metric samples past retention (all tenants).
+      name: BillingJobName.NODE_AGENT_MAINTENANCE_COORDINATOR,
+      coordinatorJobId: buildCoordinatorJobId('node-agent-maintenance'),
+      everyMs: parseIntervalMs('NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL', 60_000),
     },
     {
       name: BillingJobName.INVOICE_OVERDUE_COORDINATOR,

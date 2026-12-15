@@ -2,14 +2,14 @@ import {
   MAX_CHILD_ADDON_DEPTH,
   type AddonResponse,
   type ChildAddonLink,
-  type CloudInitConfigResponse,
+  type ScriptResponse,
   type IntegratedStackChildAddons,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 
 /** Catalog data the plan editor resolves child addons from. */
 export interface PlanChildAddonSources {
   addons: AddonResponse[];
-  cloudInitConfigs: CloudInitConfigResponse[];
+  scripts: ScriptResponse[];
   integratedStacks: IntegratedStackChildAddons[];
 }
 
@@ -55,12 +55,12 @@ export function childAddonLinksOf(holder: ChildAddonHolder | null | undefined): 
   return [...links.values()];
 }
 
-/** Children of a plan provisioning option (`custom:<cloudInitConfigId>` or `integrated:<stack key>`). */
+/** Children of a plan provisioning option (`custom:<scriptId>` or `integrated:<stack key>`). */
 export function provisioningOptionChildLinks(optionKey: string, sources: PlanChildAddonSources): ChildAddonLink[] {
   if (optionKey.startsWith('custom:')) {
     const configId = optionKey.slice('custom:'.length).trim();
 
-    return childAddonLinksOf(sources.cloudInitConfigs.find((config) => config.id === configId));
+    return childAddonLinksOf(sources.scripts.find((config) => config.id === configId));
   }
 
   if (optionKey.startsWith('integrated:')) {

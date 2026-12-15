@@ -19,24 +19,25 @@ import {
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
+import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
-import { CloudInitConfigsRepository } from '../repositories/cloud-init-configs.repository';
+import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
-import {
-  CloudInitServiceType,
-  canonicalizeIntegratedProvisioningService,
-} from '../utils/cloud-init/integrated-provisioning-service';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ServerInfo } from '../utils/provisioning.utils';
 import {
+  ProvisioningServiceType,
+  canonicalizeIntegratedProvisioningService,
+} from '../utils/scripts/integrated-provisioning-service';
+import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
+import {
   appendServiceTabs,
   createDetailsTab,
-  sanitizeCloudInitServiceTabs,
+  sanitizeScriptServiceTabs,
   sortResolvedServiceTabs,
   type ResolvedServiceDetailTab,
 } from '../utils/service-detail-tabs.utils';
@@ -50,14 +51,14 @@ import {
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { CloudInitDeliveryService } from './cloud-init-delivery.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { ScriptDeliveryService } from './script-delivery.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 import { SUSPENDED_SERVICE_MESSAGE, ServiceSuspensionService } from './service-suspension.service';
 import { SubscriptionService } from './subscription.service';
 
-const CLOUD_INIT_CONFIG_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SCRIPT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class SubscriptionItemServerService {
@@ -75,10 +76,11 @@ export class SubscriptionItemServerService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
-    private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
-    private readonly cloudInitConfigsRepository: CloudInitConfigsRepository,
+    private readonly scriptModuleRegistry: ScriptModuleRegistryService,
+    private readonly scriptsRepository: ScriptsRepository,
     private readonly serviceSuspension: ServiceSuspensionService,
-    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
+    @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
+    @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
   ) {}
 
   /**
@@ -342,9 +344,15 @@ export class SubscriptionItemServerService {
         suspensionSupported: itemProvider ? this.provisioningDispatchService.supportsSuspension(itemProvider) : false,
       };
 
-      if (this.cloudInitDeliveryService) {
-        response.cloudInitDelivery = await this.cloudInitDeliveryService.getDeliveryStatus(item.id);
+      if (this.scriptDeliveryService) {
+        response.scriptDelivery = await this.scriptDeliveryService.getDeliveryStatus(item.id);
       }
+    }
+
+    const nodeAgent = await this.nodeAgentAdmin?.summaryForItem(item.id).catch(() => null);
+
+    if (nodeAgent) {
+      response.nodeAgent = nodeAgent;
     }
 
     const hostname = item.hostname;
@@ -354,8 +362,9 @@ export class SubscriptionItemServerService {
       ? mapServerInfoSnapshotToResponse(item.serverInfoSnapshot, hostname, hostnameFqdn)
       : undefined;
 
-    // Cached snapshots often omit geography; refresh from the provider before config fallback.
-    if (!serverInfo || !serverInfoHasGeography(serverInfo.metadata)) {
+    // Cached snapshots often omit geography, and a snapshot taken while the server was still starting carries a
+    // transitional status ("initializing"): refresh from the provider (and the snapshot) until it settled.
+    if (!serverInfo || !serverInfoHasGeography(serverInfo.metadata) || !isSettledServerStatus(serverInfo.status)) {
       try {
         const liveInfo = await this.fetchLiveServerInfo(item);
 
@@ -609,7 +618,7 @@ export class SubscriptionItemServerService {
   }
 
   /**
-   * Merges tabs from the item's integrated stack or custom CloudInit config (entity + code module).
+   * Merges tabs from the item's integrated stack or custom script (entity + code module).
    */
   private async appendProvisioningContributorTabs(
     tabs: ResolvedServiceDetailTab[],
@@ -620,21 +629,21 @@ export class SubscriptionItemServerService {
       return;
     }
 
-    const service = normalizeCloudInitService(item.configSnapshot?.['service'] as string | undefined);
+    const service = normalizeProvisioningService(item.configSnapshot?.['service'] as string | undefined);
 
-    if (service === CloudInitServiceType.None) {
+    if (service === ProvisioningServiceType.None) {
       return;
     }
 
-    if (service === CloudInitServiceType.Custom) {
-      const rawConfigId = item.configSnapshot?.['cloudInitConfigId'];
-      const cloudInitConfigId = typeof rawConfigId === 'string' ? rawConfigId.trim() : '';
+    if (service === ProvisioningServiceType.Custom) {
+      const rawConfigId = item.configSnapshot?.['scriptId'];
+      const scriptId = typeof rawConfigId === 'string' ? rawConfigId.trim() : '';
 
-      if (!cloudInitConfigId || !CLOUD_INIT_CONFIG_ID_PATTERN.test(cloudInitConfigId)) {
+      if (!scriptId || !SCRIPT_ID_PATTERN.test(scriptId)) {
         return;
       }
 
-      const config = await this.cloudInitConfigsRepository.findById(cloudInitConfigId);
+      const config = await this.scriptsRepository.findById(scriptId);
 
       if (!config) {
         return;
@@ -643,21 +652,21 @@ export class SubscriptionItemServerService {
       let declarativeTabs = config.serviceTabs ?? [];
 
       try {
-        declarativeTabs = sanitizeCloudInitServiceTabs(declarativeTabs);
+        declarativeTabs = sanitizeScriptServiceTabs(declarativeTabs);
       } catch (error: unknown) {
         const message = error instanceof Error ? error.message : String(error);
 
         this.logger.warn(
-          `Ignoring invalid CloudInit serviceTabs on config ${config.id} while building item detail: ${message}`,
+          `Ignoring invalid script serviceTabs on config ${config.id} while building item detail: ${message}`,
         );
         declarativeTabs = [];
       }
 
-      appendServiceTabs(tabs, declarativeTabs, 'cloud-init', config.key, ctx);
+      appendServiceTabs(tabs, declarativeTabs, 'script', config.key, ctx);
 
-      const codeModule = this.cloudInitModuleRegistry.get(config.key);
+      const codeModule = this.scriptModuleRegistry.get(config.key);
 
-      appendServiceTabs(tabs, codeModule?.serviceTabs, 'cloud-init', config.key, ctx);
+      appendServiceTabs(tabs, codeModule?.serviceTabs, 'script', config.key, ctx);
 
       return;
     }
@@ -667,4 +676,14 @@ export class SubscriptionItemServerService {
 
     appendServiceTabs(tabs, stackModule?.serviceTabs, 'integrated', integratedKey, ctx);
   }
+}
+
+/**
+ * Provider server statuses that do not change on their own (Hetzner: running / off; DigitalOcean: active / off /
+ * archive). Anything else (initializing, starting, stopping, migrating, …) is refreshed from the provider.
+ */
+const SETTLED_SERVER_STATUSES = new Set(['running', 'off', 'stopped', 'active', 'archive']);
+
+export function isSettledServerStatus(status: string | null | undefined): boolean {
+  return typeof status === 'string' && SETTLED_SERVER_STATUSES.has(status.trim().toLowerCase());
 }

@@ -2,7 +2,7 @@ import {
   IntegratedProvisioningService,
   allIntegratedProvisioningServices,
   canonicalizeIntegratedProvisioningService,
-} from './cloud-init/integrated-provisioning-service';
+} from './scripts/integrated-provisioning-service';
 
 export type ProviderConfigFieldScope = 'server' | 'product' | 'internal';
 export type IntegratedProductService = IntegratedProvisioningService;
@@ -17,7 +17,7 @@ export interface ConfigSchemaPropertyDefinition {
   properties?: Record<string, unknown>;
 }
 
-const INTERNAL_PROVIDER_KEYS = new Set(['service', 'cloudInitConfigId', 'cloudInitConfigIds', 'provisioningOptions']);
+const INTERNAL_PROVIDER_KEYS = new Set(['service', 'scriptId', 'scriptIds', 'provisioningOptions']);
 const ALL_INTEGRATED_PRODUCT_SERVICES = allIntegratedProvisioningServices();
 
 export function getProviderConfigFieldScope(

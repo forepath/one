@@ -98,7 +98,7 @@ Graph samples are **not** collected when the tab or stats-history endpoint is op
 
 The three settings are declared by the add-on module and appear under **Administration → Settings → Providers → Add-ons → Container Manager**.
 
-Eligibility (fail closed): live subscription status, `provisioningStatus === active`, provider reference, literal public IPv4/IPv6, SSH key, and an **active** `container-manager` module add-on. Custom CloudInit hosts are included only when that add-on is on the subscription.
+Eligibility (fail closed): live subscription status, `provisioningStatus === active`, provider reference, literal public IPv4/IPv6, SSH key, and an **active** `container-manager` module add-on. Custom script hosts are included only when that add-on is on the subscription.
 
 `GET .../stats-history` reads cached samples. Without `range` it returns the latest 60 samples; with `range=1h|24h|7d|30d` it returns averages (CPU, memory) and maxima (counters) in buckets of `max(60 s, window / 180)`. The container details poll it about every 30s and show it in a **Monitoring** panel with the same 1 hour / 24 hours / 7 days / 30 days selector as the Details tab (default 1 hour).
 
@@ -112,6 +112,10 @@ On-demand REST calls run as `root` on port 22 using the provisioning SSH key and
 4. On collection failure, return a generic client error and publish `addon.collection_failed`
 
 The worker collect-stats path reuses the same `ps` + `stats --no-stream` parsing, writes samples, and publishes the same webhook on SSH failure. Script output and private keys are never included in webhook payloads or customer-facing messages.
+
+## Node agent
+
+When the service has a connected [node agent](./node-agent.md), every Container Manager command (listings, logs, compose files, actions, the Docker setup) runs through the agent's end-to-end encrypted connection instead of SSH; the server then needs no inbound SSH. Without a connected agent the commands use SSH as described above.
 
 ## Security
 

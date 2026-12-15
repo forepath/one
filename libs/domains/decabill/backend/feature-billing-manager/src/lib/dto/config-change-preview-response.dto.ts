@@ -18,7 +18,7 @@ export class ConfigChangeEligibilityDto {
   availableAddonIds!: string[];
   activeAddonIds!: string[];
   /**
-   * Child addons of the subscription's provisioning option (CloudInit config or integrated stack); mandatory ones
+   * Child addons of the subscription's provisioning option (script or integrated stack); mandatory ones
    * cannot be removed.
    */
   provisioningChildAddons!: ChildAddonLinkDto[];

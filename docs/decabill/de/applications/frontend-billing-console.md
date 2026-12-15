@@ -18,7 +18,7 @@ Diese Anwendung bietet:
 - **Bestellungen** Angebotene Tarife durchsuchen und bestellen, Lebenszyklus von Abonnements verwalten
 - **Rechnungen** Zweispaltige Kundenansicht (offen/überfällig und Rechnungsverlauf), Details, Download und Weiterleitung zum Stripe-Checkout
 - **Kundenprofil** Abrechnungsdaten, die vor einer Bestellung erforderlich sind
-- **Administration** Servicetypen, CloudInit-Konfigurationen, Tarife, Abrechnungskennzahlen, manuelle Rechnungen, Abrechnungsprofile (nur für Administratoren)
+- **Administration** Servicetypen, Skripte, Tarife, Abrechnungskennzahlen, manuelle Rechnungen, Abrechnungsprofile (nur für Administratoren)
 - **Identity-Oberfläche** Anmeldung, Registrierung, Zurücksetzen des Passworts, Bestätigung der E-Mail-Adresse, Benutzerverwaltung
 - **Echtzeitstatus** Socket.IO-Abonnement auf der Übersichtsseite
 - **Projekte** Liste der zugewiesenen Projekte, Board mit Lesezugriff und Kommentare zu Tickets
@@ -74,7 +74,7 @@ Die Rücksprung-URLs von Stripe führen in der Regel zu `/invoices?payment=succe
 | Pfad                                                             | Komponente                | Beschreibung                                                          |
 | ---------------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------- |
 | `/administration/service-types`                                  | ServiceTypesPage          | Katalog der Provider und Servicetypen                                 |
-| `/administration/cloud-init-configs`                             | CloudInitConfigsPage      | Vorlagen für CloudInit-Konfigurationen                                |
+| `/administration/scripts`                                        | ScriptsPage               | Vorlagen für Skripte                                                  |
 | `/administration/service-plans`                                  | ServicePlansPage          | Bepreiste Pläne und Hervorhebungen für die Bestellung                 |
 | `/administration/billing`                                        | AdminBillingPage          | Kennzahlen, „Jetzt abrechnen“, Listen offen/überfällig                |
 | `/administration/customer-profiles`                              | AdminCustomerProfilesPage | CRUD für Abrechnungsprofile von Kunden                                |

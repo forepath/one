@@ -3,8 +3,8 @@ import type { ServerInfoResponseDto } from '../dto/server-info-response.dto';
 import type { SubscriptionItemResponseDto } from '../dto/subscription-item-response.dto';
 import type { ProvisioningStatus } from '../entities/subscription-item.entity';
 
-import { normalizeCloudInitService } from './cloud-init/cloud-init-dispatch.utils';
 import type { ServerInfo } from './provisioning.utils';
+import { normalizeProvisioningService } from './scripts/script-dispatch.utils';
 
 export function mapSubscriptionItemToResponse(item: {
   id: string;
@@ -22,7 +22,7 @@ export function mapSubscriptionItemToResponse(item: {
 }): SubscriptionItemResponseDto {
   const hasServiceType = item.serviceTypeId != null;
   const service = hasServiceType
-    ? normalizeCloudInitService(item.configSnapshot?.service as string | undefined)
+    ? normalizeProvisioningService(item.configSnapshot?.service as string | undefined)
     : undefined;
 
   return {

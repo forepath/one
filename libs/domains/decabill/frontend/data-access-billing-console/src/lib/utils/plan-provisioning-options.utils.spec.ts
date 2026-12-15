@@ -29,7 +29,7 @@ describe('planProvisioningOptionsUtils', () => {
     expect(encodeProvisioningOptionKey({ type: 'integrated', service: 'agenstra-controller' })).toBe(
       'integrated:agenstra-controller',
     );
-    expect(encodeProvisioningOptionKey({ type: 'custom', cloudInitConfigId: 'cfg-1' })).toBe('custom:cfg-1');
+    expect(encodeProvisioningOptionKey({ type: 'custom', scriptId: 'cfg-1' })).toBe('custom:cfg-1');
   });
 
   it('parses plan defaults with provisioningOptions only', () => {
@@ -37,30 +37,30 @@ describe('planProvisioningOptionsUtils', () => {
       parsePlanProvisioningOptions({
         provisioningOptions: [
           { type: 'integrated', service: 'agenstra-manager' },
-          { type: 'custom', cloudInitConfigId: 'cfg-1' },
+          { type: 'custom', scriptId: 'cfg-1' },
         ],
       }),
     ).toEqual([
       { type: 'integrated', service: 'agenstra-manager' },
-      { type: 'custom', cloudInitConfigId: 'cfg-1' },
+      { type: 'custom', scriptId: 'cfg-1' },
     ]);
     expect(
       parsePlanProvisioningOptions({
         service: 'custom',
-        cloudInitConfigId: 'cfg-legacy',
+        scriptId: 'cfg-legacy',
       }),
     ).toEqual([]);
   });
 
   it('builds keys from defaults and round-trips selected keys', () => {
     const defaults = {
-      provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'cfg-legacy' }],
+      provisioningOptions: [{ type: 'custom', scriptId: 'cfg-legacy' }],
     };
 
     expect(planProvisioningOptionKeysFromDefaults(defaults)).toEqual(['custom:cfg-legacy']);
     expect(buildProvisioningOptionsFromKeys(['integrated:agenstra-controller', 'custom:cfg-1'])).toEqual([
       { type: 'integrated', service: 'agenstra-controller' },
-      { type: 'custom', cloudInitConfigId: 'cfg-1' },
+      { type: 'custom', scriptId: 'cfg-1' },
     ]);
   });
 
@@ -72,7 +72,7 @@ describe('planProvisioningOptionsUtils', () => {
     expect(planProvisioningOptionKeysFromDefaults({ service: 'controller' })).toEqual([
       'integrated:agenstra-controller',
     ]);
-    expect(planProvisioningOptionKeysFromDefaults({ service: 'custom', cloudInitConfigId: 'cfg-legacy' })).toEqual([
+    expect(planProvisioningOptionKeysFromDefaults({ service: 'custom', scriptId: 'cfg-legacy' })).toEqual([
       'custom:cfg-legacy',
     ]);
     expect(planProvisioningOptionKeysFromDefaults({ region: 'fsn1' })).toEqual(['integrated:agenstra-controller']);
@@ -99,7 +99,7 @@ describe('planProvisioningOptionsUtils', () => {
     expect(parseProvisioningOptionKey('integrated:invalid')).toBeNull();
     expect(buildProvisioningOptionsFromKeys(['integrated:agenstra-controller', 'bad-key', 'custom:cfg-1'])).toEqual([
       { type: 'integrated', service: 'agenstra-controller' },
-      { type: 'custom', cloudInitConfigId: 'cfg-1' },
+      { type: 'custom', scriptId: 'cfg-1' },
     ]);
   });
 
@@ -126,7 +126,7 @@ describe('provisioningOptionKeyFromConfig', () => {
   });
 
   it('derives the key from the stored snapshot', () => {
-    expect(provisioningOptionKeyFromConfig({ service: 'custom', cloudInitConfigId: 'cfg-1' })).toBe('custom:cfg-1');
+    expect(provisioningOptionKeyFromConfig({ service: 'custom', scriptId: 'cfg-1' })).toBe('custom:cfg-1');
     expect(provisioningOptionKeyFromConfig({ service: 'none' })).toBe('none');
     expect(provisioningOptionKeyFromConfig({ service: 'agenstra-manager' })).toBe('integrated:agenstra-manager');
     expect(provisioningOptionKeyFromConfig({ service: 'controller' })).toBe('integrated:agenstra-controller');

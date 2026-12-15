@@ -33,7 +33,7 @@ describe('ContainerManagerCatalogService', () => {
   it('creates the catalog addon when missing, and skips custom-only plans', async () => {
     addonsRepository.findByKey.mockResolvedValue(null);
 
-    await service.ensureForPlan({ provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'c' }] });
+    await service.ensureForPlan({ provisioningOptions: [{ type: 'custom', scriptId: 'c' }] });
     expect(addonsRepository.create).not.toHaveBeenCalled();
 
     await service.ensureForPlan({ provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }] });
