@@ -165,11 +165,10 @@ export class AddonsController {
       description: dto.description?.trim() || undefined,
       implementationType: dto.implementationType,
       moduleKey: dto.implementationType === 'module' ? dto.moduleKey?.trim() || null : null,
-      scriptTemplate: dto.implementationType === 'cloud_init_script' ? dto.scriptTemplate?.trim() || null : null,
+      scriptTemplate: dto.implementationType === 'script' ? dto.scriptTemplate?.trim() || null : null,
       deprovisionScriptTemplate:
-        dto.implementationType === 'cloud_init_script' ? dto.deprovisionScriptTemplate?.trim() || null : null,
-      metricsScriptTemplate:
-        dto.implementationType === 'cloud_init_script' ? dto.metricsScriptTemplate?.trim() || null : null,
+        dto.implementationType === 'script' ? dto.deprovisionScriptTemplate?.trim() || null : null,
+      metricsScriptTemplate: dto.implementationType === 'script' ? dto.metricsScriptTemplate?.trim() || null : null,
       configSchema: { ...sanitized.configSchema } as Record<string, unknown>,
       configDefaultValues:
         Object.keys(sanitized.configDefaultValues).length > 0 ? sanitized.configDefaultValues : undefined,
@@ -216,19 +215,19 @@ export class AddonsController {
     updatePayload.implementationType = validated.implementationType;
     updatePayload.moduleKey = validated.implementationType === 'module' ? validated.moduleKey?.trim() || null : null;
     updatePayload.scriptTemplate =
-      validated.implementationType === 'cloud_init_script' ? validated.scriptTemplate?.trim() || null : null;
+      validated.implementationType === 'script' ? validated.scriptTemplate?.trim() || null : null;
 
     const mergedDeprovisionScriptTemplate =
       dto.deprovisionScriptTemplate !== undefined ? dto.deprovisionScriptTemplate : existing.deprovisionScriptTemplate;
 
     updatePayload.deprovisionScriptTemplate =
-      validated.implementationType === 'cloud_init_script' ? mergedDeprovisionScriptTemplate?.trim() || null : null;
+      validated.implementationType === 'script' ? mergedDeprovisionScriptTemplate?.trim() || null : null;
 
     const mergedMetricsScriptTemplate =
       dto.metricsScriptTemplate !== undefined ? dto.metricsScriptTemplate : existing.metricsScriptTemplate;
 
     updatePayload.metricsScriptTemplate =
-      validated.implementationType === 'cloud_init_script' ? mergedMetricsScriptTemplate?.trim() || null : null;
+      validated.implementationType === 'script' ? mergedMetricsScriptTemplate?.trim() || null : null;
 
     if (
       dto.configSchema !== undefined ||
@@ -362,7 +361,7 @@ export class AddonsController {
     scriptTemplate: string | null | undefined,
     envKeys: string[],
   ): void {
-    if (implementationType !== 'cloud_init_script' || !scriptTemplate?.trim()) {
+    if (implementationType !== 'script' || !scriptTemplate?.trim()) {
       return;
     }
 

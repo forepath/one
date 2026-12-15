@@ -386,16 +386,38 @@ DNS-Zonen einschließlich der Hostnamen-Zone verwalten Sie unter **Administratio
 
 Die SSH-Sicherheitslage bei der Bereitstellung ist im akzeptierten Risiko **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates)** dokumentiert.
 
-#### Abruf von Cloud-Init-Skripten
+#### Abruf von Skripten
 
-| Variable                                        | Standard | Zweck                                                                                                                                                                                                             |
-| ----------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BILLING_PUBLIC_API_URL`                        | leer     | Öffentliche `https:`-Basis-URL der Billing-API inklusive globalem Präfix (z. B. `https://billing.example.com/api`). Neue Server von Anbietern mit `supportsRemoteUserData` rufen ihr Cloud-Init-Skript darüber ab |
-| `BILLING_CLOUD_INIT_REMOTE_DELIVERY`            | `true`   | `false` belässt jedes Cloud-Init-Skript in den User-Data des Anbieters                                                                                                                                            |
-| `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES`        | `60`     | Wie lange eine Payload abgerufen werden kann (5 bis 1440); bestätigte Payloads werden früher gelöscht                                                                                                             |
-| `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | `300000` | Intervall des Koordinators, der abgelaufene Payloads löscht                                                                                                                                                       |
+| Variable                                    | Standard | Zweck                                                                                                                                                                                                  |
+| ------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BILLING_PUBLIC_API_URL`                    | leer     | Öffentliche `https:`-Basis-URL der Billing-API inklusive globalem Präfix (z. B. `https://billing.example.com/api`). Neue Server von Anbietern mit `supportsRemoteUserData` rufen ihr Skript darüber ab |
+| `BILLING_SCRIPT_REMOTE_DELIVERY`            | `true`   | `false` belässt jedes Skript in den User-Data des Anbieters                                                                                                                                            |
+| `BILLING_SCRIPT_PAYLOAD_TTL_MINUTES`        | `60`     | Wie lange eine Payload abgerufen werden kann (5 bis 1440); bestätigte Payloads werden früher gelöscht                                                                                                  |
+| `SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | `300000` | Intervall des Koordinators, der abgelaufene Payloads löscht                                                                                                                                            |
+
+Die früheren Namen `BILLING_CLOUD_INIT_REMOTE_DELIVERY`, `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES` und `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` (vor der Umbenennung von „Cloud-Init-Konfigurationen“ in „Skripte“) gelten weiter, solange der neue Name nicht gesetzt ist; der Billing Manager protokolliert beim Start eine Warnung. In der Console gespeicherte Überschreibungen unter den alten Namen werden migriert. `DYNAMIC_CLOUD_INIT_MODULES` wird ebenso in `DYNAMIC_SCRIPT_MODULES` übernommen.
 
 Ist `BILLING_PUBLIC_API_URL` leer, bleiben alle Skripte wie bisher in den User-Data. Siehe [Server-Bereitstellung](../features/server-provisioning.md) (Abruf der User-Data).
+
+#### Node-Agent
+
+| Variable                                    | Standard             | Zweck                                                                                                                                                        |
+| ------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BILLING_NODE_AGENT_DELIVERY`               | `true`               | Neue Server von Anbietern mit `supportsNodeAgent` erhalten den Node-Agent; er führt die Skripte und spätere Vorgänge aus (benötigt `BILLING_PUBLIC_API_URL`) |
+| `BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES` | `120`                | Gültigkeit des einmaligen Enrollment-Tokens (10 bis 2880)                                                                                                    |
+| `BILLING_NODE_AGENT_KEY_ROTATION_DAYS`      | `7`                  | Intervall der Rotation des Identitätsschlüssels                                                                                                              |
+| `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`  | `90`                 | Stille, nach der ein Agent als offline gilt (Vorgänge nutzen dann SSH)                                                                                       |
+| `BILLING_NODE_AGENT_HEARTBEAT_SECONDS`      | `30`                 | Heartbeat-Intervall                                                                                                                                          |
+| `BILLING_NODE_AGENT_METRICS_SECONDS`        | `300`                | Intervall der Host-Metriken                                                                                                                                  |
+| `BILLING_NODE_AGENT_METRICS_RETENTION_DAYS` | `30`                 | Aufbewahrung der Host-Metriken                                                                                                                               |
+| `BILLING_NODE_AGENT_ACTION_TTL_HOURS`       | `24`                 | Verfall eingeplanter Vorgänge, die kein Agent abgeholt hat                                                                                                   |
+| `BILLING_NODE_AGENT_LISTEN_PORT`            | `17443`              | Port des eigenen TLS-Listeners des Agents                                                                                                                    |
+| `BILLING_NODE_AGENT_SOCKET_URL`             | leer                 | https-URL, mit der sich Agents verbinden (Standard: Ursprung von `BILLING_PUBLIC_API_URL` + `/socket/node-agents`)                                           |
+| `NODE_AGENT_WEBSOCKET_NAMESPACE`            | `socket/node-agents` | Socket.IO-Namespace der Agents (Neustart erforderlich)                                                                                                       |
+| `NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL` | `60000`              | Intervall des Wartungs-Coordinators der Node-Agents                                                                                                          |
+| `BILLING_NODE_AGENT_BUNDLE_PATH`            | Image-Layout         | Pfad zu `agent.cjs` (nur Entwicklung; das Image liefert `/app/node-agent/agent.cjs`)                                                                         |
+
+Siehe [Node-Agent](../features/node-agent.md).
 
 ### Scheduler-Intervalle (BullMQ-Koordinatoren)
 

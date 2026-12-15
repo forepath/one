@@ -371,6 +371,30 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-dns_zone-record-updated-label:DNS record updated`,
       description: $localize`:@@webhookEvent-dns_zone-record-updated-description:A DNS record was changed through the DNS Manager.`,
     },
+    'node_agent.enrolled': {
+      label: $localize`:@@webhookEvent-node_agent-enrolled-label:Node agent enrolled`,
+      description: $localize`:@@webhookEvent-node_agent-enrolled-description:The node agent of a service registered with its one-time token.`,
+    },
+    'node_agent.online': {
+      label: $localize`:@@webhookEvent-node_agent-online-label:Node agent back online`,
+      description: $localize`:@@webhookEvent-node_agent-online-description:A node agent that was reported offline connected again.`,
+    },
+    'node_agent.offline': {
+      label: $localize`:@@webhookEvent-node_agent-offline-label:Node agent offline`,
+      description: $localize`:@@webhookEvent-node_agent-offline-description:A node agent was not heard from within the offline threshold.`,
+    },
+    'node_agent.key_rotated': {
+      label: $localize`:@@webhookEvent-node_agent-key_rotated-label:Node agent key rotated`,
+      description: $localize`:@@webhookEvent-node_agent-key_rotated-description:A node agent replaced its identity key.`,
+    },
+    'node_agent.revoked': {
+      label: $localize`:@@webhookEvent-node_agent-revoked-label:Node agent revoked`,
+      description: $localize`:@@webhookEvent-node_agent-revoked-description:A node agent was revoked (by an administrator or when its service was removed).`,
+    },
+    'node_action.failed': {
+      label: $localize`:@@webhookEvent-node_action-failed-label:Node operation failed`,
+      description: $localize`:@@webhookEvent-node_action-failed-description:A script or update run by a node agent failed, timed out or expired.`,
+    },
     'dns_zone.updated': {
       label: $localize`:@@webhookEvent-dns_zone-updated-label:DNS zone updated`,
       description: $localize`:@@webhookEvent-dns_zone-updated-description:The settings or plan offers of a DNS zone were changed.`,

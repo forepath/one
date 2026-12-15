@@ -1,5 +1,5 @@
 import {
-  HOST_CLOUD_INIT_COMPATIBILITY_GROUP,
+  HOST_PROVISIONING_COMPATIBILITY_GROUP,
   allowedProvidersEqual,
   assertProviderAllowed,
   assertProvidersCompatible,
@@ -18,8 +18,8 @@ describe('provider-selection.utils', () => {
   describe('resolveCompatibilityGroup', () => {
     it('uses configured group when present', () => {
       expect(
-        resolveCompatibilityGroup({ id: 'hetzner', compatibilityGroup: HOST_CLOUD_INIT_COMPATIBILITY_GROUP }),
-      ).toBe(HOST_CLOUD_INIT_COMPATIBILITY_GROUP);
+        resolveCompatibilityGroup({ id: 'hetzner', compatibilityGroup: HOST_PROVISIONING_COMPATIBILITY_GROUP }),
+      ).toBe(HOST_PROVISIONING_COMPATIBILITY_GROUP);
     });
 
     it('falls back to self scope when group missing', () => {
@@ -32,8 +32,8 @@ describe('provider-selection.utils', () => {
     it('matches same group', () => {
       expect(
         providersAreCompatible(
-          { id: 'hetzner', compatibilityGroup: HOST_CLOUD_INIT_COMPATIBILITY_GROUP },
-          { id: 'digital-ocean', compatibilityGroup: HOST_CLOUD_INIT_COMPATIBILITY_GROUP },
+          { id: 'hetzner', compatibilityGroup: HOST_PROVISIONING_COMPATIBILITY_GROUP },
+          { id: 'digital-ocean', compatibilityGroup: HOST_PROVISIONING_COMPATIBILITY_GROUP },
         ),
       ).toBe(true);
     });
@@ -163,7 +163,7 @@ describe('provider-selection.utils', () => {
   describe('assertProvidersCompatible', () => {
     const lookup = (id: string) => {
       if (id === 'hetzner' || id === 'digital-ocean') {
-        return { id, compatibilityGroup: HOST_CLOUD_INIT_COMPATIBILITY_GROUP };
+        return { id, compatibilityGroup: HOST_PROVISIONING_COMPATIBILITY_GROUP };
       }
 
       if (id === 'other') {

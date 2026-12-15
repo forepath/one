@@ -616,11 +616,11 @@ export class BillingConsoleContainerComponent implements OnInit {
         label: $localize`:@@featureContainer-serviceTypes:Providers`,
       },
       {
-        routerLink: ['/administration/cloud-init-configs'],
-        activePaths: ['/administration/cloud-init-configs'],
+        routerLink: ['/administration/scripts'],
+        activePaths: ['/administration/scripts'],
         icon: 'bi-sliders',
-        title: $localize`:@@featureContainer-cloudInitConfigsTitle:Configs`,
-        label: $localize`:@@featureContainer-cloudInitConfigs:Configs`,
+        title: $localize`:@@featureContainer-scriptsTitle:Scripts`,
+        label: $localize`:@@featureContainer-scripts:Scripts`,
       },
       {
         routerLink: ['/administration/addons'],
@@ -903,7 +903,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         items: pick(
           '/administration/service-plans',
           '/administration/service-types',
-          '/administration/cloud-init-configs',
+          '/administration/scripts',
           '/administration/addons',
           '/administration/meters',
         ),

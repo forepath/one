@@ -47,11 +47,11 @@ describe('PlanOrderConfiguratorComponent (stored lines)', () => {
     {
       optionKey: 'custom:cfg-x',
       type: 'custom',
-      cloudInitConfigId: 'cfg-x',
+      scriptId: 'cfg-x',
       label: 'With X',
       childAddons: [{ addonId: 'x', mandatory: true }],
     },
-    { optionKey: 'custom:cfg-plain', type: 'custom', cloudInitConfigId: 'cfg-plain', label: 'Plain', childAddons: [] },
+    { optionKey: 'custom:cfg-plain', type: 'custom', scriptId: 'cfg-plain', label: 'Plain', childAddons: [] },
   ];
   const addons = [
     addon('a', {
@@ -96,7 +96,7 @@ describe('PlanOrderConfiguratorComponent (stored lines)', () => {
     servicePlansService = {
       getOrderAddons: jest.fn(() => of(addons)),
       getOrderProvisioningOptions: jest.fn(() => of(options)),
-      getCloudInitOrderFields: jest.fn(() =>
+      getScriptOrderFields: jest.fn(() =>
         of([{ key: 'APP_NAME', label: 'App name', required: false, hasDefault: false }]),
       ),
     };
@@ -147,10 +147,10 @@ describe('PlanOrderConfiguratorComponent (stored lines)', () => {
   });
 
   it('restores the provisioning choice from the server snapshot of a stored offer line', () => {
-    // Stored offer lines carry the effective config (`service` / `cloudInitConfigId`), not the option key.
+    // Stored offer lines carry the effective config (`service` / `scriptId`), not the option key.
     const line = {
       ...storedLine(),
-      requestedConfig: { service: 'custom', cloudInitConfigId: 'cfg-plain', env: { APP_NAME: 'stored-app' } },
+      requestedConfig: { service: 'custom', scriptId: 'cfg-plain', env: { APP_NAME: 'stored-app' } },
     };
 
     component = create(line);

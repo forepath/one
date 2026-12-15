@@ -26,13 +26,13 @@ import { CatalogPriceTargetType } from '../constants/catalog-price.constants';
 import { fromApiServiceTypeId, isNoneServiceTypeId, toApiServiceTypeId } from '../constants/service-type-id.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { PlanAddonOptionDto } from '../dto/addon-response.dto';
-import { CloudInitConfigOrderFieldDto } from '../dto/cloud-init-config-response.dto';
 import { CreateServicePlanDto } from '../dto/create-service-plan.dto';
 import type { CustomerPricedAttachedMeterDto } from '../dto/customer-pricing.dto';
 import { mapDocumentTermsToResponse, mapEffectiveDocumentTermsToResponse } from '../dto/document-terms.dto';
 import { AttachedMeterResponseDto } from '../dto/meter-response.dto';
 import { AttachMeterDto, UpdateAttachedMeterDto } from '../dto/meter.dto';
 import { OrderProvisioningOptionDto } from '../dto/order-provisioning-option.dto';
+import { ScriptOrderFieldDto } from '../dto/script-response.dto';
 import { ServicePlanInventoryArticleDto } from '../dto/service-plan-inventory-article.dto';
 import { ServicePlanResponseDto } from '../dto/service-plan-response.dto';
 import { UpdateServicePlanDto } from '../dto/update-service-plan.dto';
@@ -63,12 +63,12 @@ import {
   type CatalogPriceViews,
 } from '../services/catalog-price-views.service';
 import { CatalogPricesService } from '../services/catalog-prices.service';
-import { CloudInitConfigService } from '../services/cloud-init-config.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
+import { ScriptService } from '../services/script.service';
 import { WithdrawalPolicyService } from '../services/withdrawal-policy.service';
 import { OrderHandling, ServicePlanArticleMode } from '../shop/constants/shop.constants';
 import { ServicePlanImagesService } from '../shop/services/service-plan-images.service';
@@ -76,10 +76,6 @@ import { planShipsGoods } from '../shop/services/shop-catalog.service';
 import { expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import type { RequestWithUser } from '../utils/billing-access.utils';
-import {
-  normalizePlanProviderConfigDefaults,
-  resolvePlanProvisioningOptions,
-} from '../utils/cloud-init/plan-provisioning-options.utils';
 import {
   documentTermsLayerFromFields,
   hasDeliveryTermsInput,
@@ -108,6 +104,10 @@ import {
   effectiveSchemaSupportsServerTypeSelection,
   normalizeAllowedServerTypes,
 } from '../utils/provider-server-type.utils';
+import {
+  normalizePlanProviderConfigDefaults,
+  resolvePlanProvisioningOptions,
+} from '../utils/scripts/plan-provisioning-options.utils';
 
 @Controller('service-plans')
 export class ServicePlansController {
@@ -117,7 +117,7 @@ export class ServicePlansController {
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly providerRegistry: ProviderRegistryService,
-    private readonly cloudInitConfigService: CloudInitConfigService,
+    private readonly scriptService: ScriptService,
     private readonly addonService: AddonService,
     private readonly meterService: MeterService,
     private readonly addonsRepository: AddonsRepository,
@@ -194,7 +194,7 @@ export class ServicePlansController {
       return [];
     }
 
-    return this.cloudInitConfigService.buildOrderProvisioningOptions(row.providerConfigDefaults ?? {});
+    return this.scriptService.buildOrderProvisioningOptions(row.providerConfigDefaults ?? {});
   }
 
   @RequireScopes('catalog:read')
@@ -350,18 +350,18 @@ export class ServicePlansController {
   }
 
   @RequireScopes('catalog:read')
-  @Get(':id/cloud-init-configs/:configId/order-fields')
-  async getCloudInitOrderFields(
+  @Get(':id/scripts/:scriptId/order-fields')
+  async getScriptOrderFields(
     @Param('id', new ParseUUIDPipe({ version: '4' })) planId: string,
-    @Param('configId', new ParseUUIDPipe({ version: '4' })) configId: string,
-  ): Promise<CloudInitConfigOrderFieldDto[]> {
+    @Param('scriptId', new ParseUUIDPipe({ version: '4' })) scriptId: string,
+  ): Promise<ScriptOrderFieldDto[]> {
     const plan = await this.servicePlansRepository.findByIdOrThrow(planId);
 
     if (!plan.serviceTypeId) {
       return [];
     }
 
-    return this.cloudInitConfigService.getOrderFieldsForPlan(planId, configId);
+    return this.scriptService.getOrderFieldsForPlan(planId, scriptId);
   }
 
   @RequireScopes('catalog:read')
@@ -423,7 +423,7 @@ export class ServicePlansController {
         );
 
     if (!isNone && dbServiceTypeId) {
-      await this.cloudInitConfigService.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
+      await this.scriptService.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
         dbServiceTypeId,
         parsePlanAllowedAddonIds(normalizedDefaults),
@@ -625,7 +625,7 @@ export class ServicePlansController {
       const normalizedDefaultsRaw = normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
       const normalizedDefaults = await this.preparePlanDefaults(normalizedDefaultsRaw);
 
-      await this.cloudInitConfigService.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
+      await this.scriptService.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
         existing.serviceTypeId,
         parsePlanAllowedAddonIds(normalizedDefaults),

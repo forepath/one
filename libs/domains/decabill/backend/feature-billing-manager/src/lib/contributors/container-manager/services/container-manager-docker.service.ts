@@ -4,11 +4,9 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import type { AddonLifecycleContext } from '../../../services/addon-module-registry.service';
-import { SshExecutorService } from '../../../services/ssh-executor.service';
+import { NodeExecutionService } from '../../../services/node-execution.service';
 import { DOCKER_ENSURE_SCRIPT, isDockerReadyOutput } from '../utils/container-manager-docker.utils';
 
-const SSH_PORT = 22;
-const SSH_USER = 'root';
 /** Cloud-init of a fresh server plus a Docker install can take a while. */
 const REACHABLE_TIMEOUT_MS = 10 * 60_000;
 const INSTALL_TIMEOUT_MS = 20 * 60_000;
@@ -26,7 +24,7 @@ export class ContainerManagerDockerService {
 
   constructor(
     private readonly items: SubscriptionItemsRepository,
-    private readonly sshExecutor: SshExecutorService,
+    private readonly nodeExecution: NodeExecutionService,
   ) {}
 
   isInstalling(itemId: string): boolean {
@@ -68,18 +66,30 @@ export class ContainerManagerDockerService {
     }
 
     const item = await this.items.findByIdAndSubscriptionId(ctx.subscriptionItemId, ctx.subscriptionId);
-    const snapshot = item?.serverInfoSnapshot;
-    const host = snapshot && typeof snapshot['publicIp'] === 'string' ? snapshot['publicIp'].trim() : '';
 
-    if (!item?.sshPrivateKey || !host || isIP(host) === 0) {
-      throw new Error('Docker check needs the service public IP and SSH access, which are not available yet');
+    if (!item) {
+      throw new Error('Docker check needs the service, which is not available yet');
     }
 
-    await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: REACHABLE_TIMEOUT_MS });
-    const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, item.sshPrivateKey, DOCKER_ENSURE_SCRIPT, {
-      commandTimeoutMs: INSTALL_TIMEOUT_MS,
-      subscriptionItemId: item.id,
-    });
+    const options = { purpose: 'docker-setup', mode: 'durable' as const, timeoutMs: INSTALL_TIMEOUT_MS };
+    let result;
+
+    if (await this.nodeExecution.usesAgent(item)) {
+      result = await this.nodeExecution.exec(item, DOCKER_ENSURE_SCRIPT, options);
+    } else {
+      const snapshot = item.serverInfoSnapshot;
+      const host = snapshot && typeof snapshot['publicIp'] === 'string' ? snapshot['publicIp'].trim() : '';
+
+      if (!item.sshPrivateKey || !host || isIP(host) === 0) {
+        throw new Error('Docker check needs the service public IP and SSH access, which are not available yet');
+      }
+
+      result = await this.nodeExecution.exec(item, DOCKER_ENSURE_SCRIPT, {
+        ...options,
+        sshHost: host,
+        waitForSshMs: REACHABLE_TIMEOUT_MS,
+      });
+    }
 
     if (result.code !== 0 || !isDockerReadyOutput(result.stdout)) {
       throw new Error(`Docker could not be installed on the host (exit ${result.code})`);

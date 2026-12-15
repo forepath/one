@@ -286,7 +286,7 @@ describe('AddonService', () => {
       service.validateCreatePayload({
         key: 'x',
         name: 'X',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho hi',
         basePrice: '-5',
         priceIntervalType: BillingIntervalType.MONTH,
@@ -298,7 +298,7 @@ describe('AddonService', () => {
       service.validateCreatePayload({
         key: 'x',
         name: 'X',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '   ',
       } as never),
     ).toThrow(BadRequestException);
@@ -319,7 +319,7 @@ describe('AddonService', () => {
       service.validateCreatePayload({
         key: 'x',
         name: 'X',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho hi',
         basePrice: '5',
       } as never),
@@ -329,7 +329,7 @@ describe('AddonService', () => {
       service.validateCreatePayload({
         key: 'x',
         name: 'X',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho hi',
         basePrice: '5',
         priceIntervalType: BillingIntervalType.MONTH,
@@ -341,7 +341,7 @@ describe('AddonService', () => {
       service.validateCreatePayload({
         key: 'x',
         name: 'X',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho hi',
         basePrice: '5',
         priceIntervalType: BillingIntervalType.MONTH,
@@ -353,7 +353,7 @@ describe('AddonService', () => {
 
   it('validateUpdatePayload merges existing values and validates pricing', () => {
     const existing = {
-      implementationType: 'cloud_init_script',
+      implementationType: 'script',
       moduleKey: null,
       scriptTemplate: '#!/bin/bash\necho hi',
       basePrice: '5',
@@ -363,7 +363,7 @@ describe('AddonService', () => {
     } as never;
 
     expect(service.validateUpdatePayload(existing, { name: 'Renamed' })).toEqual({
-      implementationType: 'cloud_init_script',
+      implementationType: 'script',
       moduleKey: null,
       scriptTemplate: '#!/bin/bash\necho hi',
     });
@@ -415,7 +415,7 @@ describe('AddonService', () => {
       configDefaultValues: { REGION: 'eu' },
     } as never;
     const result = service.resolveConfigForWrite({
-      implementationType: 'cloud_init_script',
+      implementationType: 'script',
       existing,
     });
 
@@ -476,12 +476,12 @@ describe('AddonService', () => {
     expect(servicePlansRepository.findAll).toHaveBeenCalledTimes(2);
   });
 
-  it('validateCreatePayload accepts a valid cloud_init_script payload', () => {
+  it('validateCreatePayload accepts a valid script payload', () => {
     expect(() =>
       service.validateCreatePayload({
         key: 'x',
         name: 'X',
-        implementationType: 'cloud_init_script',
+        implementationType: 'script',
         scriptTemplate: '#!/bin/bash\necho hi',
         basePrice: '0',
       } as never),

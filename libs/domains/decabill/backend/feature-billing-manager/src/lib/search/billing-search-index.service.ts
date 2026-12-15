@@ -6,13 +6,13 @@ import { Repository } from 'typeorm';
 
 import { AddonEntity } from '../entities/addon.entity';
 import { BackorderEntity } from '../entities/backorder.entity';
-import { CloudInitConfigEntity } from '../entities/cloud-init-config.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { DatevExportEntity } from '../entities/datev-export.entity';
 import { EmployeeProfileEntity } from '../entities/employee-profile.entity';
 import { InvoiceEntity } from '../entities/invoice.entity';
 import { MeterEntity } from '../entities/meter.entity';
 import { PromotionEntity } from '../entities/promotion.entity';
+import { ScriptEntity } from '../entities/script.entity';
 import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { ServiceTypeEntity } from '../entities/service-type.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
@@ -26,7 +26,7 @@ import { getRequiredTenantId } from '../utils/tenant-query.utils';
 import {
   mapAddonToSearchDocument,
   mapBackorderToSearchDocument,
-  mapCloudInitConfigToSearchDocument,
+  mapScriptToSearchDocument,
   mapCustomerProfileToSearchDocument,
   mapEmployeeProfileToSearchDocument,
   mapDatevExportToSearchDocument,
@@ -82,8 +82,8 @@ export class BillingSearchIndexService {
     private readonly metersRepository: Repository<MeterEntity>,
     @InjectRepository(AddonEntity)
     private readonly addonsRepository: Repository<AddonEntity>,
-    @InjectRepository(CloudInitConfigEntity)
-    private readonly cloudInitConfigsRepository: Repository<CloudInitConfigEntity>,
+    @InjectRepository(ScriptEntity)
+    private readonly scriptsRepository: Repository<ScriptEntity>,
     @InjectRepository(DatevExportEntity)
     private readonly datevExportsRepository: Repository<DatevExportEntity>,
     @InjectRepository(ProjectTimeEntryEntity)
@@ -327,15 +327,15 @@ export class BillingSearchIndexService {
             take: limit,
           })
         ).map((row) => mapAddonToSearchDocument(row));
-      case 'cloud-init-configs':
+      case 'scripts':
         return (
-          await this.cloudInitConfigsRepository.find({
+          await this.scriptsRepository.find({
             where: { tenantId },
             order: { createdAt: 'ASC' },
             skip: offset,
             take: limit,
           })
-        ).map((row) => mapCloudInitConfigToSearchDocument(row));
+        ).map((row) => mapScriptToSearchDocument(row));
       case 'datev-exports':
         return (
           await this.datevExportsRepository.find({

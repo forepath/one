@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { IntegratedProvisioningService } from '../../utils/cloud-init/integrated-provisioning-service';
+import { IntegratedProvisioningService } from '../../utils/scripts/integrated-provisioning-service';
 
 /**
  * Provisioning helpers for the external authentication methods (`oidc`, `saml`) of provisioned products.

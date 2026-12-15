@@ -52,7 +52,7 @@ Service types may set **`disallowStatutoryWithdrawal`** (admin checkbox in the b
 
 ### Provider defaults (platform credentials)
 
-Each service type can override **platform** environment variables used by the billing manager when calling Hetzner or DigitalOcean APIs (create/delete/start/stop servers, availability checks, admin server-type listing). This is separate from **Product defaults** on service plans (`providerConfigDefaults`), which configure values baked into customer VM cloud-init templates (including nested `hetznerApiToken` / `digitaloceanApiToken` for agent nested provisioning).
+Each service type can override **platform** environment variables used by the billing manager when calling Hetzner or DigitalOcean APIs (create/delete/start/stop servers, availability checks, admin server-type listing). This is separate from **Product defaults** on service plans (`providerConfigDefaults`), which configure values baked into customer VM script (including nested `hetznerApiToken` / `digitaloceanApiToken` for agent nested provisioning).
 
 | Layer             | Where configured                        | Examples                                      | Purpose                                                |
 | ----------------- | --------------------------------------- | --------------------------------------------- | ------------------------------------------------------ |
@@ -131,7 +131,7 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 - **Admin commercial migrate** on plan update, optional request field `migrateExistingSubscriptions` (not stored). When true **and** `basePrice`, `marginPercent`, `marginFixed`, or `taxCategory` actually change, a `plan-price-migrate.unit` job migrates eligible subscriptions with the same settlement, withdrawal restart, and consolidated price-change email as nightly recalc. Unchecked updates affect new orders only.
 - Base price, margin, and computed customer total
 - `providerConfigDefaults` merged with customer `requestedConfig` on order (empty for null-`serviceTypeId` plans)
-- For provisioning plans, customers choose from `provisioningOptions` (integrated `agenstra-controller`/`agenstra-manager`/`decabill-billing`, custom CloudInit configs, and/or `none` for a bare server without a provisioning process). The three stages—**providers** (Hetzner/DigitalOcean contributor modules), **integrated stacks** (controller/manager/billing contributor modules), and **addons** (Container Manager + catalog)—share the same contributor registration pattern; custom CloudInit configs remain admin jsonb templates. Admins configure these exclusively via **Customer-selectable options** checkboxes in the plan editor; **Product defaults** fields are scoped to the checked options only. New plans default to every integrated stack present in the provider `service` enum (Agenstra Controller, Agenstra Manager, and Decabill Billing when enabled). Existing legacy plans are reconciled by migration `1772000000000_CloudInitAndPlanProvisioningConsolidated`. Integrated service ids were renamed from `controller`/`manager` to `agenstra-controller`/`agenstra-manager` by migration `1775500000000_RenameIntegratedProvisioningServiceIds` (runtime parsers still accept the legacy aliases).
+- For provisioning plans, customers choose from `provisioningOptions` (integrated `agenstra-controller`/`agenstra-manager`/`decabill-billing`, custom scripts, and/or `none` for a bare server without a provisioning process). The three stages—**providers** (Hetzner/DigitalOcean contributor modules), **integrated stacks** (controller/manager/billing contributor modules), and **addons** (Container Manager + catalog)—share the same contributor registration pattern; custom scripts remain admin jsonb templates. Admins configure these exclusively via **Customer-selectable options** checkboxes in the plan editor; **Product defaults** fields are scoped to the checked options only. New plans default to every integrated stack present in the provider `service` enum (Agenstra Controller, Agenstra Manager, and Decabill Billing when enabled). Existing legacy plans are reconciled by migration `1772000000000_CloudInitAndPlanProvisioningConsolidated`. Integrated service ids were renamed from `controller`/`manager` to `agenstra-controller`/`agenstra-manager` by migration `1775500000000_RenameIntegratedProvisioningServiceIds` (runtime parsers still accept the legacy aliases).
 - **Addons** are offered via `allowedAddonIds` / `mandatoryAddonIds` (see [Addons: Plan linkage](./addons.md#plan-linkage)). Ticking an addon or provisioning option in the plan editor also ticks its [child addons](./addons.md#child-addons); optional children can be unticked, mandatory ones stay locked. On save, mandatory children of allowed addons and of every provisioning option are added to `allowedAddonIds`. No addon is forced onto plans with integrated stacks anymore (Container Manager included); existing plans keep their stored lists. At order time, mandatory children are always added and implicitly allowed, even when the plan was saved before the child link existed.
 - `billing_day_of_month` for subscription period alignment
 - **Payment and delivery terms** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optional per-plan overrides of the `BILLING_DEFAULT_*` terms, applied to the plan's subscription invoices and frozen on issue. `ServicePlanResponse.effectiveDocumentTerms` and the public offering expose the resolved terms. See [Payment and delivery terms](./document-terms.md).
@@ -144,7 +144,7 @@ No dedicated webhook events are emitted for plan CRUD or for “non-provision fu
 
 `isActive: false` takes a plan out of the customer catalog: `GET /service-plans` lists only active plans for customers (admins, managers and the static API key see all) and `GET /service-plans/{id}` answers `404` to customers for a deactivated plan. Self-service orders (`POST /subscriptions`) and customer backorder retries reject a deactivated plan (`400`). Offers may still use deactivated plans on purpose (the offer editor lists every plan, e.g. retired or private plans for one customer), so accepting such an offer creates the subscription. Existing subscriptions are not affected.
 
-Customers receive only the preselection keys of `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`); provisioning options, CloudInit config ids, addon lists and other provider settings are admin-only.
+Customers receive only the preselection keys of `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`); provisioning options, script ids, addon lists and other provider settings are admin-only.
 
 ### Prices in other currencies
 
@@ -172,9 +172,9 @@ When `allowCustomerServerTypeSelection` is true **and** the effective provider s
 
 When customer server type selection is enabled, the resolved server type’s `priceMonthly` is snapshotted as `billingBasePrice` on subscription items for recurring billing and withdrawal refunds. Pricing preview follows the same rule: live catalog prices override `basePrice` only when selection is enabled. When selection is disabled, commercial pricing uses the plan’s stored `basePrice` even if `providerConfigDefaults` still contains a provisioning `serverType`.
 
-### CloudInit Configs Admin Route
+### Scripts Admin Route
 
-Operators manage templates at `/administration/cloud-init-configs` in the billing console (sidebar label **Configs**, below **Providers**). See **[CloudInit Configs](./cloud-init-configs.md)**.
+Operators manage templates at `/administration/scripts` in the billing console (sidebar label **Configs**, below **Providers**). See **[Scripts](./scripts.md)**.
 
 ## Public Catalog
 
@@ -249,7 +249,7 @@ flowchart LR
 - **[Subscriptions](./subscriptions.md)** Ordering against plans
 - **[Server Provisioning](./server-provisioning.md)** Provider provisioning behavior
 - **[Dynamic Provider Plugins](./dynamic-provider-plugins.md)** Extra providers and UI metadata
-- **[CloudInit Configs](./cloud-init-configs.md)** Custom service templates
+- **[Scripts](./scripts.md)** Custom service templates
 - **[DNS Manager](./dns-manager.md)** DNS zones and plan offers
 - **[Multi-tenancy](./multi-tenancy.md)** Tenant-scoped catalog
 

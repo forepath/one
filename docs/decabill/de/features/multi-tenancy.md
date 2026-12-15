@@ -79,7 +79,7 @@ Jeder Mandant hat eigene, unabhängige:
 - Abonnements und Abonnementpositionen
 - Rechnungen und offene Posten
 - Servicetypen und Tarife
-- CloudInit-Konfigurationsvorlagen
+- Skriptsvorlagen
 - Nachbestellungen
 - Projekte (zugeordnet über die `tenant_id` des zugewiesenen Benutzers; Kunden sehen nur ihre zugewiesenen Projekte)
 

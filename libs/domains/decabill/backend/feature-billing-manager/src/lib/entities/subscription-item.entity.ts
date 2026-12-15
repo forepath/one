@@ -9,6 +9,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { withLegacyScriptKeys } from '../utils/legacy-script-keys.utils';
+
 import { ServiceTypeEntity } from './service-type.entity';
 import { SubscriptionEntity } from './subscription.entity';
 
@@ -48,7 +50,7 @@ export class SubscriptionItemEntity {
     type: 'text',
     name: 'config_snapshot',
     nullable: true,
-    transformer: createJsonAes256GcmTransformer(),
+    transformer: withLegacyScriptKeys(createJsonAes256GcmTransformer()),
   })
   configSnapshot!: Record<string, unknown>;
 

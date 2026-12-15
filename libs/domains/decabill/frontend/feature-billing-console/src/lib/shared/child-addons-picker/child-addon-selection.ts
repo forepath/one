@@ -4,7 +4,7 @@ import type {
   ChildAddonLink,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 
-/** Admin-managed child addons of an addon, CloudInit config or integrated stack. */
+/** Admin-managed child addons of an addon, script or integrated stack. */
 export interface ChildAddonSelection {
   childAddonIds: string[];
   /** Subset of childAddonIds that cannot be deselected while the parent is selected. */

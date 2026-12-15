@@ -3,6 +3,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ServiceHostnameDnsService } from '../dns/services/service-hostname-dns.service';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { SubscriptionStatus } from '../entities/subscription.entity';
+import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -15,9 +16,9 @@ import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
-import { CloudInitDeliveryService } from './cloud-init-delivery.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { ScriptDeliveryService } from './script-delivery.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
 
 export interface TeardownOptions {
@@ -44,7 +45,8 @@ export class SubscriptionTeardownService {
     private readonly addonLifecycleService: AddonLifecycleService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
-    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
+    @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
+    @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
   ) {}
 
   /**
@@ -163,7 +165,9 @@ export class SubscriptionTeardownService {
       }
 
       // A removed service never fetches its cloud-init payload anymore (never throws).
-      await this.cloudInitDeliveryService?.wipeForItem(item.id);
+      await this.scriptDeliveryService?.wipeForItem(item.id);
+      // Its node agent is refused from now on, open operations are canceled (never throws).
+      await this.nodeAgentAdmin?.revokeForItem(item.id, 'Service removed');
 
       const provider = this.resolveItemProvider(item);
 

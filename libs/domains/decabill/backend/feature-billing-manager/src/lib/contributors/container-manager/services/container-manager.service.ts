@@ -20,8 +20,8 @@ import { SubscriptionItemsRepository } from '../../../repositories/subscription-
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
 import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
+import { NodeExecutionService, type NodeExecResult } from '../../../services/node-execution.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
-import { SshExecutorService } from '../../../services/ssh-executor.service';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
 import {
   CONTAINER_MANAGER_HISTORY_MAX_POINTS,
@@ -58,8 +58,6 @@ import { ContainerManagerDockerService } from './container-manager-docker.servic
 
 /** Length of the container ids `docker ps` prints (the stats samples are keyed by them). */
 const SHORT_CONTAINER_ID_LENGTH = 12;
-const SSH_USER = 'root';
-const SSH_PORT = 22;
 const DEFAULT_SSH_TIMEOUT_MS = 60_000;
 const DEFAULT_LOG_TAIL = 200;
 const MAX_LOG_TAIL = 500;
@@ -75,7 +73,7 @@ export class ContainerManagerService {
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
-    private readonly sshExecutor: SshExecutorService,
+    private readonly nodeExecution: NodeExecutionService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly samplesRepository: ContainerStatsSamplesRepository,
@@ -116,22 +114,9 @@ export class ContainerManagerService {
    * Callers must enforce eligibility/authz before invoking.
    */
   async collectLiveContainersForItem(item: SubscriptionItemEntity): Promise<ContainerManagerContainersResponseDto> {
-    const host = this.resolvePublicIp(item);
-    const privateKey = item.sshPrivateKey;
-
-    if (!privateKey) {
-      throw new BadRequestException('SSH access is not available for this service');
-    }
-
-    await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
-    const listRaw = await this.execDockerJson(item.id, host, privateKey, `docker ps -a --format '{{json .}}'`);
+    const listRaw = await this.execDockerJson(item, `docker ps -a --format '{{json .}}'`);
     const containersMeta = parseNdjson(listRaw);
-    const statsRaw = await this.execDockerJson(
-      item.id,
-      host,
-      privateKey,
-      `docker stats --no-stream --format '{{json .}}'`,
-    );
+    const statsRaw = await this.execDockerJson(item, `docker stats --no-stream --format '{{json .}}'`);
     const statsByName = new Map<string, Record<string, unknown>>();
 
     for (const row of parseNdjson(statsRaw)) {
@@ -196,22 +181,13 @@ export class ContainerManagerService {
     const item = await this.assertContainerManagerAccess(subscriptionId, itemId, options);
     const safeContainerId = this.assertSafeDockerContainerId(containerId);
     const tail = this.normalizeLogTail(options?.tail);
-    const host = this.resolvePublicIp(item);
-    const privateKey = item.sshPrivateKey;
 
-    if (!privateKey) {
-      throw new BadRequestException('SSH access is not available for this service');
-    }
+    // Fail early (before the try) when the host cannot be reached at all.
+    await this.assertReachable(item);
 
     try {
-      await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
       // Merge stderr into stdout so container stderr lines are included in one stream.
-      const raw = await this.execDockerJson(
-        item.id,
-        host,
-        privateKey,
-        `docker logs --timestamps --tail ${tail} ${safeContainerId} 2>&1`,
-      );
+      const raw = await this.execDockerJson(item, `docker logs --timestamps --tail ${tail} ${safeContainerId} 2>&1`);
       const { lines, truncated } = this.normalizeLogOutput(raw);
 
       return {
@@ -242,22 +218,11 @@ export class ContainerManagerService {
     options?: { userId?: string; asAdmin?: boolean },
   ): Promise<ContainerManagerResourcesResponseDto> {
     const { item } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
-    const host = this.resolvePublicIp(item);
-    const privateKey = this.requirePrivateKey(item);
+
+    await this.assertReachable(item);
 
     try {
-      await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
-      const result = await this.sshExecutor.exec(
-        host,
-        SSH_PORT,
-        SSH_USER,
-        privateKey,
-        CONTAINER_MANAGER_RESOURCES_COMMAND,
-        {
-          commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
-          subscriptionItemId: item.id,
-        },
-      );
+      const result = await this.runOnHost(item, CONTAINER_MANAGER_RESOURCES_COMMAND);
 
       if (isDockerMissing(result)) {
         throw new ConflictException({
@@ -341,14 +306,7 @@ export class ContainerManagerService {
     },
   ): Promise<ContainerManagerActionResponseDto> {
     const { item, ownerUserId } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
-    const host = this.resolvePublicIp(item);
-    const privateKey = this.requirePrivateKey(item);
-
-    await this.sshExecutor.waitUntilReachable(host, SSH_PORT, { timeoutMs: DEFAULT_SSH_TIMEOUT_MS });
-    const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, privateKey, target.command, {
-      commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
-      subscriptionItemId: item.id,
-    });
+    const result = await this.runOnHost(item, target.command);
 
     if (result.code !== 0) {
       // Docker explains refusals (resource in use, not found): pass its first line on, without host details.
@@ -373,15 +331,58 @@ export class ContainerManagerService {
     };
   }
 
-  /** Access-checked SSH target of a service (owner for audit / webhooks). Used by every Container Manager action. */
-  async resolveSshTarget(
+  /**
+   * Access-checked target of a service (owner for audit / webhooks), reachable through its node agent or over SSH.
+   * Used by every Container Manager action.
+   */
+  async resolveHostTarget(
     subscriptionId: string,
     itemId: string,
     options?: { userId?: string; asAdmin?: boolean },
-  ): Promise<{ item: SubscriptionItemEntity; ownerUserId: string; host: string; privateKey: string }> {
+  ): Promise<{ item: SubscriptionItemEntity; ownerUserId: string }> {
     const { item, ownerUserId } = await this.assertContainerManagerAccessWithOwner(subscriptionId, itemId, options);
 
-    return { item, ownerUserId, host: this.resolvePublicIp(item), privateKey: this.requirePrivateKey(item) };
+    await this.assertReachable(item);
+
+    return { item, ownerUserId };
+  }
+
+  /**
+   * Runs a command on the service's host: through its node agent when connected, otherwise over SSH (waits for sshd
+   * first, literal public IP only, as before). `input` becomes the command's stdin (data stays off the command line).
+   */
+  async runOnHost(
+    item: SubscriptionItemEntity,
+    command: string,
+    timeoutMs = DEFAULT_SSH_TIMEOUT_MS,
+    waitForSshMs = DEFAULT_SSH_TIMEOUT_MS,
+    input?: string,
+  ): Promise<NodeExecResult> {
+    const stdin = input !== undefined ? { input } : {};
+
+    if (await this.nodeExecution.usesAgent(item)) {
+      return await this.nodeExecution.exec(item, command, { purpose: 'container-manager', timeoutMs, ...stdin });
+    }
+
+    const host = this.resolvePublicIp(item);
+
+    this.requirePrivateKey(item);
+
+    return await this.nodeExecution.exec(item, command, {
+      purpose: 'container-manager',
+      timeoutMs,
+      sshHost: host,
+      waitForSshMs,
+      ...stdin,
+    });
+  }
+
+  /** Throws the client errors of an unreachable host (no agent; no SSH key or public IP). */
+  private async assertReachable(item: SubscriptionItemEntity): Promise<void> {
+    if (await this.nodeExecution.usesAgent(item)) return;
+
+    this.resolvePublicIp(item);
+    this.requirePrivateKey(item);
   }
 
   /** Audit entry `container_manager.<type>.<action>` plus the `addon.action_performed` webhook (ids only). */
@@ -419,7 +420,7 @@ export class ContainerManagerService {
     itemId: string,
     options: { userId?: string; asAdmin?: boolean; actorUserId?: string },
   ): Promise<{ started: boolean }> {
-    const { ownerUserId } = await this.resolveSshTarget(subscriptionId, itemId, options);
+    const { ownerUserId } = await this.resolveHostTarget(subscriptionId, itemId, options);
     const started =
       this.dockerService?.startEnsureDocker({ subscriptionId, subscriptionItemId: itemId }, (error) =>
         this.notifyCollectionFailed(subscriptionId, itemId, error),
@@ -577,14 +578,11 @@ export class ContainerManagerService {
     return { lines, truncated };
   }
 
-  private async execDockerJson(itemId: string, host: string, privateKey: string, command: string): Promise<string> {
-    const result = await this.sshExecutor.exec(host, SSH_PORT, SSH_USER, privateKey, command, {
-      commandTimeoutMs: DEFAULT_SSH_TIMEOUT_MS,
-      subscriptionItemId: itemId,
-    });
+  private async execDockerJson(item: SubscriptionItemEntity, command: string): Promise<string> {
+    const result = await this.runOnHost(item, command);
 
     if (result.code !== 0) {
-      this.logger.warn(`Docker command failed on ${host}: exit ${result.code}`);
+      this.logger.warn(`Docker command failed on item ${item.id} (${result.transport}): exit ${result.code}`);
       throw new Error('Docker command failed');
     }
 

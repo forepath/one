@@ -6,8 +6,8 @@ import {
   ServicePlansFacade,
   ServiceTypesFacade,
   ServiceTypesService,
-  CloudInitConfigsFacade,
-  CloudInitConfigsService,
+  ScriptsFacade,
+  ScriptsService,
   AddonsFacade,
   AdminBillingService,
   MetersFacade,
@@ -36,7 +36,7 @@ import {
   type AddonResponse,
   type AttachedMeterResponse,
   type ChildAddonLink,
-  type CloudInitConfigResponse,
+  type ScriptResponse,
   type CreateServicePlanDto,
   type IntegratedStackChildAddons,
   type MeterResponse,
@@ -222,9 +222,9 @@ export class ServicePlansPageComponent implements OnInit {
 
   private readonly plansFacade = inject(ServicePlansFacade);
   private readonly typesFacade = inject(ServiceTypesFacade);
-  private readonly cloudInitConfigsFacade = inject(CloudInitConfigsFacade);
+  private readonly scriptsFacade = inject(ScriptsFacade);
   private readonly addonsFacade = inject(AddonsFacade);
-  private readonly cloudInitConfigsService = inject(CloudInitConfigsService);
+  private readonly scriptsService = inject(ScriptsService);
   private readonly metersFacade = inject(MetersFacade);
   private readonly servicePlansService = inject(ServicePlansService);
   private readonly serviceTypesService = inject(ServiceTypesService);
@@ -249,11 +249,11 @@ export class ServicePlansPageComponent implements OnInit {
     initialValue: [] as ServiceTypeResponse[],
   });
   readonly serviceTypes$ = this.typesFacade.getServiceTypes$();
-  readonly cloudInitConfigs$ = this.cloudInitConfigsFacade.getActiveCloudInitConfigs$();
+  readonly scripts$ = this.scriptsFacade.getActiveScripts$();
   readonly activeAddons$ = this.addonsFacade.getActiveAddons$();
   private readonly activeAddonsList = toSignal(this.activeAddons$, { initialValue: [] as AddonResponse[] });
-  private readonly cloudInitConfigsList = toSignal(this.cloudInitConfigs$, {
-    initialValue: [] as CloudInitConfigResponse[],
+  private readonly scriptsList = toSignal(this.scripts$, {
+    initialValue: [] as ScriptResponse[],
   });
   /** Child addons of the integrated stacks (GET /integrated-stacks), loaded once. */
   private readonly integratedStacks = signal<IntegratedStackChildAddons[]>([]);
@@ -568,7 +568,7 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   private pruneInactiveCustomProvisioningOptionKeys(
-    configs: CloudInitConfigResponse[] | null,
+    configs: ScriptResponse[] | null,
     form: 'create' | 'edit',
   ): string[] {
     const activeIds = new Set((configs ?? []).map((cfg) => cfg.id));
@@ -755,7 +755,7 @@ export class ServicePlansPageComponent implements OnInit {
   private childAddonSources(): PlanChildAddonSources {
     return {
       addons: this.activeAddonsList() ?? [],
-      cloudInitConfigs: this.cloudInitConfigsList() ?? [],
+      scripts: this.scriptsList() ?? [],
       integratedStacks: this.integratedStacks(),
     };
   }
@@ -768,7 +768,7 @@ export class ServicePlansPageComponent implements OnInit {
     if (source.optionKey.startsWith('custom:')) {
       const configId = source.optionKey.slice('custom:'.length);
 
-      return this.cloudInitConfigsList().find((config) => config.id === configId)?.name ?? configId;
+      return this.scriptsList().find((config) => config.id === configId)?.name ?? configId;
     }
 
     const stackKey = source.optionKey.slice('integrated:'.length);
@@ -1181,9 +1181,7 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   private isProvisioningConfigKey(key: string): boolean {
-    return (
-      key === 'service' || key === 'cloudInitConfigId' || key === 'cloudInitConfigIds' || key === 'provisioningOptions'
-    );
+    return key === 'service' || key === 'scriptId' || key === 'scriptIds' || key === 'provisioningOptions';
   }
 
   planTaxRatePercent(plan: ServicePlanResponse): number {
@@ -1692,14 +1690,14 @@ export class ServicePlansPageComponent implements OnInit {
       .filter((id) => id.length > 0);
   }
 
-  getProductCustomEnvFields(form: 'create' | 'edit', configs: CloudInitConfigResponse[] | null): PlanProductEnvField[] {
+  getProductCustomEnvFields(form: 'create' | 'edit', configs: ScriptResponse[] | null): PlanProductEnvField[] {
     return collectPlanProductEnvFields(configs ?? [], this.getSelectedCustomConfigIds(form));
   }
 
   hasProductDefaultsSection(
     form: 'create' | 'edit',
     schema: ConfigSchemaProperties | null,
-    configs: CloudInitConfigResponse[] | null,
+    configs: ScriptResponse[] | null,
   ): boolean {
     return (
       this.getProductProviderConfigKeysForForm(form, schema).length > 0 ||
@@ -2850,7 +2848,7 @@ export class ServicePlansPageComponent implements OnInit {
 
   /** Child addons of the integrated stacks: ticking such a provisioning option ticks them as allowed. */
   private loadIntegratedStacks(): void {
-    this.cloudInitConfigsService
+    this.scriptsService
       .listIntegratedStacks()
       .pipe(
         take(1),
@@ -2864,7 +2862,7 @@ export class ServicePlansPageComponent implements OnInit {
     this.plansFacade.loadServicePlans();
     this.typesFacade.loadServiceTypes();
     this.typesFacade.loadProviderDetails();
-    this.cloudInitConfigsFacade.loadCloudInitConfigs();
+    this.scriptsFacade.loadScripts();
     this.addonsFacade.loadAddons();
     this.loadIntegratedStacks();
     this.metersFacade.loadMeters();
@@ -2984,11 +2982,11 @@ export class ServicePlansPageComponent implements OnInit {
       isActive: plan.isActive,
     };
     this.editInventoryArticles = servicePlanInventoryArticleRowsFromPlan(plan.inventoryArticles);
-    combineLatest([this.typesAndProviders$, this.cloudInitConfigs$])
+    combineLatest([this.typesAndProviders$, this.scripts$])
       .pipe(take(1))
-      .subscribe(([{ serviceTypes, providerDetails }, cloudInitConfigs]) => {
+      .subscribe(([{ serviceTypes, providerDetails }, scripts]) => {
         this.pruneInvalidProvisioningOptionKeys(serviceTypes, providerDetails, plan.serviceTypeId, 'edit');
-        this.editStaleCustomConfigIds = this.pruneInactiveCustomProvisioningOptionKeys(cloudInitConfigs, 'edit');
+        this.editStaleCustomConfigIds = this.pruneInactiveCustomProvisioningOptionKeys(scripts, 'edit');
 
         if (
           plan.allowCustomerProviderSelection !== true &&
@@ -3025,9 +3023,9 @@ export class ServicePlansPageComponent implements OnInit {
         this.pruneInvalidProvisioningOptionKeys(serviceTypes, providerDetails, serviceTypeId, 'create');
       }
 
-      this.cloudInitConfigs$.pipe(take(1)).subscribe((cloudInitConfigs) => {
+      this.scripts$.pipe(take(1)).subscribe((scripts) => {
         if (!isNone) {
-          this.pruneInactiveCustomProvisioningOptionKeys(cloudInitConfigs, 'create');
+          this.pruneInactiveCustomProvisioningOptionKeys(scripts, 'create');
         }
 
         const providerConfigDefaults = isNone
@@ -3093,10 +3091,8 @@ export class ServicePlansPageComponent implements OnInit {
         this.pruneInvalidProvisioningOptionKeys(serviceTypes, providerDetails, serviceTypeId, 'edit');
       }
 
-      this.cloudInitConfigs$.pipe(take(1)).subscribe((cloudInitConfigs) => {
-        this.editStaleCustomConfigIds = isNone
-          ? []
-          : this.pruneInactiveCustomProvisioningOptionKeys(cloudInitConfigs, 'edit');
+      this.scripts$.pipe(take(1)).subscribe((scripts) => {
+        this.editStaleCustomConfigIds = isNone ? [] : this.pruneInactiveCustomProvisioningOptionKeys(scripts, 'edit');
 
         const providerConfigDefaults = isNone
           ? {}

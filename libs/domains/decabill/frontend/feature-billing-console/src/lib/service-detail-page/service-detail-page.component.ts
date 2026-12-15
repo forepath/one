@@ -34,7 +34,7 @@ import {
   ServiceTypesService,
   SubscriptionItemsService,
   SubscriptionServerInfoFacade,
-  type AdminCloudInitDelivery,
+  type AdminScriptDelivery,
   type MeterHistorySeries,
   type SubscriptionMeterSummary,
   type ProviderDetail,
@@ -96,6 +96,7 @@ import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../b
 import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 
+import { NodeAgentSectionComponent } from './node-agent-section/node-agent-section.component';
 import { resolveServiceDetailAddonTabComponent } from './service-detail-addon-tab.registry';
 import {
   DETAILS_TAB_ID,
@@ -103,6 +104,8 @@ import {
   parseServiceDetailTabId,
   resolveServiceDetailTabLabel,
   sortServiceDetailTabs,
+  withBuiltInServiceTabs,
+  NODE_AGENT_TAB_ID,
 } from './service-detail-tabs';
 import { ServiceMetricsSectionComponent } from './service-metrics-section/service-metrics-section.component';
 
@@ -152,6 +155,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
   standalone: true,
   imports: [
     ServiceMetricsSectionComponent,
+    NodeAgentSectionComponent,
     FpcFormTextDirective,
     FpcBoardLaneComponent,
     FpcEmptyStateComponent,
@@ -253,7 +257,10 @@ export class ServiceDetailPageComponent implements OnInit {
     initialValue: null as SubscriptionMeterSummary[] | null,
   });
 
-  readonly sortedTabs = computed(() => sortServiceDetailTabs(this.detail()?.tabs));
+  /** Contributor tabs plus the built-in Node agent tab when the service has an agent. */
+  readonly allTabs = computed(() => withBuiltInServiceTabs(this.detail()?.tabs, !!this.detail()?.nodeAgent));
+  readonly sortedTabs = computed(() => sortServiceDetailTabs(this.allTabs()));
+  readonly isNodeAgentTabActive = computed(() => this.activeTabId() === NODE_AGENT_TAB_ID);
   readonly showServiceTabs = computed(() => this.sortedTabs().length > 1);
   readonly isDetailsTabActive = computed(() => isDetailsTab(this.activeTabId()));
   readonly tabsAriaLabel = $localize`:@@featureServiceDetail-tabsAria:Service detail tabs`;
@@ -427,7 +434,7 @@ export class ServiceDetailPageComponent implements OnInit {
           routeContext.subscriptionId &&
           routeContext.rawTab &&
           routeContext.rawTab !== routeContext.tabId &&
-          this.detail()?.tabs?.length
+          this.allTabs().length
         ) {
           void this.router.navigate(
             this.serviceTabLink(
@@ -448,7 +455,7 @@ export class ServiceDetailPageComponent implements OnInit {
       )
       .subscribe((detail) => {
         const rawTab = this.readServiceContext().rawTab;
-        const parsed = parseServiceDetailTabId(rawTab, detail.tabs);
+        const parsed = parseServiceDetailTabId(rawTab, withBuiltInServiceTabs(detail.tabs, !!detail.nodeAgent));
 
         if (rawTab && rawTab !== parsed) {
           void this.router.navigate(
@@ -539,7 +546,11 @@ export class ServiceDetailPageComponent implements OnInit {
   }
 
   tabLabel(tab: ServiceDetailTabDto): string {
-    return resolveServiceDetailTabLabel(tab, $localize`:@@featureServiceDetail-tabDetails:Details`);
+    return resolveServiceDetailTabLabel(
+      tab,
+      $localize`:@@featureServiceDetail-tabDetails:Details`,
+      $localize`:@@featureServiceDetail-tabNodeAgent:Node agent`,
+    );
   }
 
   backPath(): string {
@@ -612,28 +623,34 @@ export class ServiceDetailPageComponent implements OnInit {
     return $localize`:@@featureServiceDetail-serverStatusUpdating:Updating`;
   }
 
-  cloudInitDeliveryModeLabel(delivery: AdminCloudInitDelivery): string {
+  scriptDeliveryModeLabel(delivery: AdminScriptDelivery): string {
+    if (delivery.mode === 'agent') {
+      return delivery.installerMode === 'remote'
+        ? $localize`:@@featureServiceDetail-scriptDeliveryAgentRemote:Node agent (installer remote)`
+        : $localize`:@@featureServiceDetail-scriptDeliveryAgentInline:Node agent (installer inline)`;
+    }
+
     return delivery.mode === 'remote'
-      ? $localize`:@@featureServiceDetail-cloudInitDeliveryRemote:Remote`
-      : $localize`:@@featureServiceDetail-cloudInitDeliveryInline:Inline`;
+      ? $localize`:@@featureServiceDetail-scriptDeliveryRemote:Remote`
+      : $localize`:@@featureServiceDetail-scriptDeliveryInline:Inline`;
   }
 
-  cloudInitDeliveryStateLabel(delivery: AdminCloudInitDelivery): string | null {
+  scriptDeliveryStateLabel(delivery: AdminScriptDelivery): string | null {
     switch (delivery.state) {
       case 'awaiting_fetch':
-        return $localize`:@@featureServiceDetail-cloudInitDeliveryAwaitingFetch:Awaiting fetch`;
+        return $localize`:@@featureServiceDetail-scriptDeliveryAwaitingFetch:Awaiting fetch`;
       case 'fetched':
-        return $localize`:@@featureServiceDetail-cloudInitDeliveryFetched:Fetched`;
+        return $localize`:@@featureServiceDetail-scriptDeliveryFetched:Fetched`;
       case 'acknowledged':
-        return $localize`:@@featureServiceDetail-cloudInitDeliveryAcknowledged:Acknowledged`;
+        return $localize`:@@featureServiceDetail-scriptDeliveryAcknowledged:Acknowledged`;
       case 'expired':
-        return $localize`:@@featureServiceDetail-cloudInitDeliveryExpired:Expired`;
+        return $localize`:@@featureServiceDetail-scriptDeliveryExpired:Expired`;
       default:
         return null;
     }
   }
 
-  cloudInitDeliveryStateTone(delivery: AdminCloudInitDelivery): FpcBadgeTone {
+  scriptDeliveryStateTone(delivery: AdminScriptDelivery): FpcBadgeTone {
     switch (delivery.state) {
       case 'acknowledged':
         return 'success';
@@ -1012,7 +1029,7 @@ export class ServiceDetailPageComponent implements OnInit {
       subscriptionId,
       itemId,
       viewMode,
-      tabId: parseServiceDetailTabId(rawTab, this.detail()?.tabs),
+      tabId: parseServiceDetailTabId(rawTab, this.allTabs()),
       rawTab,
     };
   }

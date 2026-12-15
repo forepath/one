@@ -522,9 +522,9 @@
         <source>Service providers</source>
         <target>Serviceanbieter</target>
       </trans-unit>
-      <trans-unit id="featureContainer-cloudInitConfigsPage" datatype="html">
-        <source>Cloud-init configs</source>
-        <target>Cloud-init-Konfigurationen</target>
+      <trans-unit id="featureContainer-scriptsPage" datatype="html">
+        <source>Scripts</source>
+        <target>Skripte</target>
       </trans-unit>
       <trans-unit id="featureContainer-servicePlansPage" datatype="html">
         <source>Service plans</source>
@@ -955,8 +955,8 @@
         <target>Modulschlüssel</target>
       </trans-unit>
       <trans-unit id="featureAddons-scriptTemplate" datatype="html">
-        <source>Cloud-init provision script template</source>
-        <target>Cloud-init-Bereitstellungsskriptvorlage</target>
+        <source>Provision script template</source>
+        <target>Bereitstellungsskriptvorlage</target>
       </trans-unit>
       <trans-unit id="featureAddons-basePrice" datatype="html">
         <source>Base price</source>
@@ -998,9 +998,9 @@
         <source>Module</source>
         <target>Modul</target>
       </trans-unit>
-      <trans-unit id="featureAddons-cloudInitScript" datatype="html">
-        <source>Cloud-init script</source>
-        <target>Cloud-init-Skript</target>
+      <trans-unit id="featureAddons-script" datatype="html">
+        <source>Script</source>
+        <target>Skript</target>
       </trans-unit>
       <trans-unit id="featureAddons-free" datatype="html">
         <source>Free</source>
@@ -1130,95 +1130,95 @@
         <source>Plan &amp; add-ons</source>
         <target>Tarif &amp; Add-ons</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-title" datatype="html">
-        <source>Cloud-init configs</source>
-        <target>Cloud-init-Konfigurationen</target>
+      <trans-unit id="featureScripts-title" datatype="html">
+        <source>Scripts</source>
+        <target>Skripte</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-add" datatype="html">
-        <source>Add config</source>
-        <target>Konfiguration hinzufügen</target>
+      <trans-unit id="featureScripts-add" datatype="html">
+        <source>Add script</source>
+        <target>Skript hinzufügen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-searchPlaceholder" datatype="html">
-        <source>Search configs</source>
-        <target>Konfigurationen durchsuchen</target>
+      <trans-unit id="featureScripts-searchPlaceholder" datatype="html">
+        <source>Search scripts</source>
+        <target>Skripte durchsuchen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-empty" datatype="html">
-        <source>No cloud-init configs yet</source>
-        <target>Noch keine Cloud-init-Konfigurationen</target>
+      <trans-unit id="featureScripts-empty" datatype="html">
+        <source>No scripts yet</source>
+        <target>Noch keine Skripte</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-createTitle" datatype="html">
-        <source>Create cloud-init config</source>
-        <target>Cloud-init-Konfiguration erstellen</target>
+      <trans-unit id="featureScripts-createTitle" datatype="html">
+        <source>Create script</source>
+        <target>Skript erstellen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-key" datatype="html">
+      <trans-unit id="featureScripts-key" datatype="html">
         <source>Key</source>
         <target>Schlüssel</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-name" datatype="html">
+      <trans-unit id="featureScripts-name" datatype="html">
         <source>Name</source>
         <target>Name</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-description" datatype="html">
+      <trans-unit id="featureScripts-description" datatype="html">
         <source>Description</source>
         <target>Beschreibung</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-provisioningMode" datatype="html">
+      <trans-unit id="featureScripts-provisioningMode" datatype="html">
         <source>Provisioning mode</source>
         <target>Bereitstellungsmodus</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-dockerImage" datatype="html">
+      <trans-unit id="featureScripts-dockerImage" datatype="html">
         <source>Docker image</source>
         <target>Docker-Image</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-containerPort" datatype="html">
+      <trans-unit id="featureScripts-containerPort" datatype="html">
         <source>Container port</source>
         <target>Container-Port</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-hostPort" datatype="html">
+      <trans-unit id="featureScripts-hostPort" datatype="html">
         <source>Host port</source>
         <target>Host-Port</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-workDir" datatype="html">
+      <trans-unit id="featureScripts-workDir" datatype="html">
         <source>Work directory</source>
         <target>Arbeitsverzeichnis</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-active" datatype="html">
+      <trans-unit id="featureScripts-active" datatype="html">
         <source>Active</source>
         <target>Aktiv</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-envVariables" datatype="html">
+      <trans-unit id="featureScripts-envVariables" datatype="html">
         <source>Environment variables</source>
         <target>Umgebungsvariablen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-addEnvVar" datatype="html">
+      <trans-unit id="featureScripts-addEnvVar" datatype="html">
         <source>Add line</source>
         <target>Zeile hinzufügen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-loadExample" datatype="html">
+      <trans-unit id="featureScripts-loadExample" datatype="html">
         <source>Load example</source>
         <target>Beispiel laden</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-save" datatype="html">
+      <trans-unit id="featureScripts-save" datatype="html">
         <source> Save </source>
         <target> Speichern </target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-editTitle" datatype="html">
-        <source>Edit cloud-init config</source>
-        <target>Cloud-init-Konfiguration bearbeiten</target>
+      <trans-unit id="featureScripts-editTitle" datatype="html">
+        <source>Edit script</source>
+        <target>Skript bearbeiten</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-deleteTitle" datatype="html">
-        <source>Delete config</source>
-        <target>Konfiguration löschen</target>
+      <trans-unit id="featureScripts-deleteTitle" datatype="html">
+        <source>Delete script</source>
+        <target>Skript löschen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-deleteConfirm" datatype="html">
-        <source>Delete cloud-init config &quot;<x id="INTERPOLATION" equiv-text="{{ configToDelete.name }}"/>&quot;?</source>
-        <target>Cloud-init-Konfiguration &quot;<x id="INTERPOLATION" equiv-text="{{ configToDelete.name }}"/>&quot; löschen?</target>
+      <trans-unit id="featureScripts-deleteConfirm" datatype="html">
+        <source>Delete script &quot;<x id="INTERPOLATION" equiv-text="{{ configToDelete.name }}"/>&quot;?</source>
+        <target>Skript &quot;<x id="INTERPOLATION" equiv-text="{{ configToDelete.name }}"/>&quot; löschen?</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-cannotUndo" datatype="html">
+      <trans-unit id="featureScripts-cannotUndo" datatype="html">
         <source>This action cannot be undone.</source>
         <target>Diese Aktion kann nicht rückgängig gemacht werden.</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-delete" datatype="html">
+      <trans-unit id="featureScripts-delete" datatype="html">
         <source>Delete</source>
         <target>Löschen</target>
       </trans-unit>
@@ -1274,13 +1274,13 @@
         <source>Providers</source>
         <target>Anbieter</target>
       </trans-unit>
-      <trans-unit id="featureContainer-cloudInitConfigsTitle" datatype="html">
-        <source>Configs</source>
-        <target>Konfigurationen</target>
+      <trans-unit id="featureContainer-scriptsTitle" datatype="html">
+        <source>Scripts</source>
+        <target>Skripte</target>
       </trans-unit>
-      <trans-unit id="featureContainer-cloudInitConfigs" datatype="html">
-        <source>Configs</source>
-        <target>Konfigurationen</target>
+      <trans-unit id="featureContainer-scripts" datatype="html">
+        <source>Scripts</source>
+        <target>Skripte</target>
       </trans-unit>
       <trans-unit id="featureContainer-servicePlansTitle" datatype="html">
         <source>Plans</source>
@@ -1858,6 +1858,10 @@
         <source>Service detail tabs</source>
         <target>Dienst-Detailregister</target>
       </trans-unit>
+      <trans-unit id="featureServiceDetail-tabNodeAgent" datatype="html">
+        <source>Node agent</source>
+        <target state="translated">Node-Agent</target>
+      </trans-unit>
       <trans-unit id="featureServiceDetail-tabDetails" datatype="html">
         <source>Details</source>
         <target>Details</target>
@@ -2259,8 +2263,8 @@
         <target>Vom Kunden wählbare Optionen</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-provisioningOptionsHelp" datatype="html">
-        <source> Choose which integrated stacks and cloud-init configs customers may pick when ordering this plan. No provisioning creates a bare server without a preinstalled software stack. </source>
-        <target> Wählen Sie, welche integrierten Stacks und Cloud-init-Konfigurationen Kunden bei der Bestellung auswählen dürfen. Keine Bereitstellung erstellt einen Bare-Server ohne vorinstallierten Software-Stack.</target>
+        <source> Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning creates a bare server without a preinstalled software stack. </source>
+        <target> Wählen Sie, welche integrierten Stacks und Skripte Kunden bei der Bestellung auswählen dürfen. Keine Bereitstellung erstellt einen Bare-Server ohne vorinstallierten Software-Stack.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-provisioningOptionNone" datatype="html">
         <source>No provisioning (bare server)</source>
@@ -2279,8 +2283,8 @@
         <target>Anzeigen</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-productDefaultsHelp" datatype="html">
-        <source> Defaults for integrated stacks and cloud-init environment variables required by the selected customer options. </source>
-        <target> Standardwerte für integrierte Stacks und Cloud-init-Umgebungsvariablen, die dieser Tarif benötigt.</target>
+        <source> Defaults for integrated stacks and script environment variables required by the selected customer options. </source>
+        <target> Standardwerte für integrierte Stacks und Skript-Umgebungsvariablen, die dieser Tarif benötigt.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-cancelAtPeriodEnd" datatype="html">
         <source>Cancel at period end</source>
@@ -2311,8 +2315,8 @@
         <target>Serviceplan bearbeiten</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-inactiveCustomConfigWarning" datatype="html">
-        <source>This plan referenced inactive cloud-init configs. They were removed from provisioning options. Save to apply the change.</source>
-        <target>Dieser Tarif verwies auf inaktive Cloud-init-Konfigurationen. Sie wurden aus den Bereitstellungsoptionen entfernt.</target>
+        <source>This plan referenced inactive scripts. They were removed from provisioning options. Save to apply the change.</source>
+        <target>Dieser Tarif verwies auf inaktive Skripte. Sie wurden aus den Bereitstellungsoptionen entfernt.</target>
       </trans-unit>
       <trans-unit id="featureServicePlans-save" datatype="html">
         <source> Save </source>
@@ -2506,7 +2510,7 @@
         <source>Notice period</source>
         <target>Kündigungsfrist</target>
       </trans-unit>
-      <trans-unit id="featureSubscriptions-cloudInitConfig" datatype="html">
+      <trans-unit id="featureSubscriptions-script" datatype="html">
         <source>Instance configuration</source>
         <target>Instanzkonfiguration</target>
       </trans-unit>
@@ -4491,8 +4495,8 @@
         <target>Unbekannt (<x id="PH" equiv-text="status"/>)</target>
       </trans-unit>
       <trans-unit id="featureAddons-deprovisionScriptTemplate" datatype="html">
-        <source>Cloud-init deprovision script template</source>
-        <target>Cloud-init-Vorlage für Entfernungsskript</target>
+        <source>Deprovision script template</source>
+        <target>Vorlage für Entfernungsskript</target>
       </trans-unit>
       <trans-unit id="featureAddons-deprovisionScriptHint" datatype="html">
         <source>Leave empty for status-only mid-life removal (no SSH reverse script).</source>
@@ -4502,7 +4506,7 @@
         <source>Product total (net)</source>
         <target>Produktgesamtbetrag (netto)</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-create" datatype="html">
+      <trans-unit id="featureScripts-create" datatype="html">
         <source> Create </source>
         <target>Erstellen</target>
       </trans-unit>
@@ -7818,49 +7822,49 @@
         <source>Cancel <x id="count" equiv-text="this.cancelDialogCount()"/> selected subscriptions? Each remains active until the end of its current period.</source>
         <target><x id="count" equiv-text="this.cancelDialogCount()"/> ausgewählte Abonnements kündigen? Jedes bleibt bis zum Ende seiner aktuellen Periode aktiv.</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colStatus" datatype="html">
+      <trans-unit id="featureScripts-colStatus" datatype="html">
         <source>Status</source>
         <target>Status</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colName" datatype="html">
-        <source>Config</source>
-        <target>Konfiguration</target>
+      <trans-unit id="featureScripts-colName" datatype="html">
+        <source>Script</source>
+        <target>Skript</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colMode" datatype="html">
+      <trans-unit id="featureScripts-colMode" datatype="html">
         <source>Mode</source>
         <target>Modus</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colImage" datatype="html">
+      <trans-unit id="featureScripts-colImage" datatype="html">
         <source>Image</source>
         <target>Image</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-colEnvVars" datatype="html">
+      <trans-unit id="featureScripts-colEnvVars" datatype="html">
         <source>Env vars</source>
         <target>Umgebungsvariablen</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-modeSimple" datatype="html">
+      <trans-unit id="featureScripts-modeSimple" datatype="html">
         <source>Simple (single Docker image)</source>
         <target>Einfach (ein Docker-Image)</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-modeCompose" datatype="html">
+      <trans-unit id="featureScripts-modeCompose" datatype="html">
         <source>Docker Compose template</source>
         <target>Docker-Compose-Vorlage</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-modeUserData" datatype="html">
+      <trans-unit id="featureScripts-modeUserData" datatype="html">
         <source>Full cloud-init user-data</source>
         <target>Vollständige cloud-init-User-Data</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-noImage" datatype="html">
+      <trans-unit id="featureScripts-noImage" datatype="html">
         <source>No image</source>
         <target>Kein Image</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-bulkDeleteTitle" datatype="html">
-        <source>Delete configs?</source>
-        <target>Konfigurationen löschen?</target>
+      <trans-unit id="featureScripts-bulkDeleteTitle" datatype="html">
+        <source>Delete scripts?</source>
+        <target>Skripte löschen?</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-bulkDeleteMessage" datatype="html">
-        <source><x id="count" equiv-text="this.selectedConfigs().length"/> selected configs will be deleted. Configs still used by service plans are reported and left as they are.</source>
-        <target><x id="count" equiv-text="this.selectedConfigs().length"/> ausgewählte Konfigurationen werden gelöscht. Noch von Serviceplänen verwendete Konfigurationen werden gemeldet und bleiben unverändert.</target>
+      <trans-unit id="featureScripts-bulkDeleteMessage" datatype="html">
+        <source><x id="count" equiv-text="this.selectedConfigs().length"/> selected scripts will be deleted. Scripts still used by service plans are reported and left as they are.</source>
+        <target><x id="count" equiv-text="this.selectedConfigs().length"/> ausgewählte Skripte werden gelöscht. Noch von Serviceplänen verwendete Skripte werden gemeldet und bleiben unverändert.</target>
       </trans-unit>
       <trans-unit id="featureAdminProfiles-colTrust" datatype="html">
         <source>Trust</source>
@@ -28684,59 +28688,59 @@
         <source> Add-ons that are selected together with this add-on when customers order it. </source>
         <target> Add-ons, die zusammen mit diesem Add-on ausgewählt werden, wenn Kunden es bestellen. </target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacks" datatype="html">
+      <trans-unit id="featureScripts-integratedStacks" datatype="html">
         <source>Integrated stacks</source>
         <target>Integrierte Stacks</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksHelp" datatype="html">
+      <trans-unit id="featureScripts-integratedStacksHelp" datatype="html">
         <source> Add-ons that are selected together with an integrated stack when customers order it. </source>
         <target> Add-ons, die zusammen mit einem integrierten Stack ausgewählt werden, wenn Kunden ihn bestellen. </target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksReload" datatype="html">
+      <trans-unit id="featureScripts-integratedStacksReload" datatype="html">
         <source>Reload integrated stacks</source>
         <target>Integrierte Stacks neu laden</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksLoading" datatype="html">
+      <trans-unit id="featureScripts-integratedStacksLoading" datatype="html">
         <source> Loading integrated stacks... </source>
         <target> Integrierte Stacks werden geladen... </target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksEmpty" datatype="html">
+      <trans-unit id="featureScripts-integratedStacksEmpty" datatype="html">
         <source>No integrated stacks.</source>
         <target>Keine integrierten Stacks.</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackReadOnly" datatype="html">
+      <trans-unit id="featureScripts-integratedStackReadOnly" datatype="html">
         <source> The externally loaded stack module declares its child add-ons. They cannot be changed here. </source>
         <target> Das extern geladene Stack-Modul legt seine Unter-Add-ons fest. Sie können hier nicht geändert werden. </target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackNoChildren" datatype="html">
+      <trans-unit id="featureScripts-integratedStackNoChildren" datatype="html">
         <source>No child add-ons.</source>
         <target>Keine Unter-Add-ons.</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackSave" datatype="html">
+      <trans-unit id="featureScripts-integratedStackSave" datatype="html">
         <source>Save</source>
         <target>Speichern</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-childAddons" datatype="html">
+      <trans-unit id="featureScripts-childAddons" datatype="html">
         <source>Child add-ons</source>
         <target>Unter-Add-ons</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-childAddonsHelp" datatype="html">
-        <source> Add-ons that are selected together with this config when customers order it. </source>
-        <target> Add-ons, die zusammen mit dieser Konfiguration ausgewählt werden, wenn Kunden sie bestellen. </target>
+      <trans-unit id="featureScripts-childAddonsHelp" datatype="html">
+        <source> Add-ons that are selected together with this script when customers order it. </source>
+        <target> Add-ons, die zusammen mit diesem Skript ausgewählt werden, wenn Kunden es bestellen. </target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-stackDeclaredByExternalModule" datatype="html">
+      <trans-unit id="featureScripts-stackDeclaredByExternalModule" datatype="html">
         <source>Declared by the externally loaded stack module</source>
         <target>Vom extern geladenen Stack-Modul festgelegt</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStacksLoadFailed" datatype="html">
+      <trans-unit id="featureScripts-integratedStacksLoadFailed" datatype="html">
         <source>Failed to load the integrated stacks.</source>
         <target>Die integrierten Stacks konnten nicht geladen werden.</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackSaved" datatype="html">
+      <trans-unit id="featureScripts-integratedStackSaved" datatype="html">
         <source>Child add-ons of <x id="name" equiv-text="stack.displayName"/> saved.</source>
         <target>Unter-Add-ons von <x id="name" equiv-text="stack.displayName"/> gespeichert.</target>
       </trans-unit>
-      <trans-unit id="featureCloudInitConfigs-integratedStackSaveFailed" datatype="html">
+      <trans-unit id="featureScripts-integratedStackSaveFailed" datatype="html">
         <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
         <target>Die Unter-Add-ons von <x id="name" equiv-text="stack.displayName"/> konnten nicht gespeichert werden.</target>
       </trans-unit>
@@ -28772,39 +28776,39 @@
         <source>An add-on you want to remove is still required by your plan, your setup option or another add-on.</source>
         <target>Ein Add-on, das Sie entfernen möchten, wird noch von Ihrem Tarif, Ihrer Einrichtungsoption oder einem anderen Add-on benötigt.</target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDelivery" datatype="html">
-        <source> Cloud-init delivery </source>
-        <target> Cloud-Init-Bereitstellung </target>
+      <trans-unit id="featureServiceDetail-scriptDelivery" datatype="html">
+        <source> Script delivery </source>
+        <target> Skript-Bereitstellung </target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitFetchedAt" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptFetchedAt" datatype="html">
         <source> Payload fetched </source>
         <target> Skript abgerufen </target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitAcknowledgedAt" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptAcknowledgedAt" datatype="html">
         <source> Payload acknowledged </source>
         <target> Skript bestätigt </target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryRemote" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptDeliveryRemote" datatype="html">
         <source>Remote</source>
         <target>Remote</target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryInline" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptDeliveryInline" datatype="html">
         <source>Inline</source>
         <target>Inline</target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryAwaitingFetch" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptDeliveryAwaitingFetch" datatype="html">
         <source>Awaiting fetch</source>
         <target>Abruf ausstehend</target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryFetched" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptDeliveryFetched" datatype="html">
         <source>Fetched</source>
         <target>Abgerufen</target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryAcknowledged" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptDeliveryAcknowledged" datatype="html">
         <source>Acknowledged</source>
         <target>Bestätigt</target>
       </trans-unit>
-      <trans-unit id="featureServiceDetail-cloudInitDeliveryExpired" datatype="html">
+      <trans-unit id="featureServiceDetail-scriptDeliveryExpired" datatype="html">
         <source>Expired</source>
         <target>Abgelaufen</target>
       </trans-unit>
@@ -28813,32 +28817,32 @@
         <target>Öffentliche API-URL</target>
       </trans-unit>
       <trans-unit id="featureBillingSettings-description-BILLING_PUBLIC_API_URL" datatype="html">
-        <source>Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their cloud-init scripts from it; empty keeps the scripts in the provider's user data.</source>
-        <target>Öffentliche https-Basis-URL dieser API inklusive Präfix (z. B. https://billing.example.com/api). Neue Server rufen ihre Cloud-Init-Skripte darüber ab; leer belässt die Skripte in den User Data des Anbieters.</target>
+        <source>Public https base URL of this API including the prefix (e.g. https://billing.example.com/api). New servers fetch their scripts from it; empty keeps the scripts in the provider's user data.</source>
+        <target>Öffentliche https-Basis-URL dieser API inklusive Präfix (z. B. https://billing.example.com/api). Neue Server rufen ihre Skripte darüber ab; leer belässt die Skripte in den User Data des Anbieters.</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
-        <source>Remote cloud-init delivery</source>
-        <target>Cloud-Init-Bereitstellung per Abruf</target>
+      <trans-unit id="featureBillingSettings-title-BILLING_SCRIPT_REMOTE_DELIVERY" datatype="html">
+        <source>Remote script delivery</source>
+        <target>Skript-Bereitstellung per Abruf</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_REMOTE_DELIVERY" datatype="html">
-        <source>Providers that support it receive a small bootstrap script that fetches the full cloud-init script from the public API URL.</source>
-        <target>Anbieter, die es unterstützen, erhalten ein kleines Startskript, das das vollständige Cloud-Init-Skript über die öffentliche API-URL abruft.</target>
+      <trans-unit id="featureBillingSettings-description-BILLING_SCRIPT_REMOTE_DELIVERY" datatype="html">
+        <source>Providers that support it receive a small bootstrap script that fetches the full script from the public API URL.</source>
+        <target>Anbieter, die es unterstützen, erhalten ein kleines Startskript, das das vollständige Skript über die öffentliche API-URL abruft.</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-title-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
-        <source>Cloud-init script availability (minutes)</source>
-        <target>Verfügbarkeit von Cloud-Init-Skripten (Minuten)</target>
+      <trans-unit id="featureBillingSettings-title-BILLING_SCRIPT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>Script availability (minutes)</source>
+        <target>Verfügbarkeit von Skripten (Minuten)</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-description-BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES" datatype="html">
-        <source>How long a new server can fetch its cloud-init script; it is removed earlier once the server confirmed it.</source>
-        <target>Wie lange ein neuer Server sein Cloud-Init-Skript abrufen kann; es wird früher entfernt, sobald der Server es bestätigt hat.</target>
+      <trans-unit id="featureBillingSettings-description-BILLING_SCRIPT_PAYLOAD_TTL_MINUTES" datatype="html">
+        <source>How long a new server can fetch its script; it is removed earlier once the server confirmed it.</source>
+        <target>Wie lange ein neuer Server sein Skript abrufen kann; es wird früher entfernt, sobald der Server es bestätigt hat.</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-title-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
-        <source>Cloud-init script cleanup: interval</source>
-        <target>Bereinigung von Cloud-Init-Skripten: Intervall</target>
+      <trans-unit id="featureBillingSettings-title-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>Script cleanup: interval</source>
+        <target>Bereinigung von Skripten: Intervall</target>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-description-CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
-        <source>How often expired cloud-init scripts are removed (e.g. 300000 or 5m).</source>
-        <target>Wie oft abgelaufene Cloud-Init-Skripte entfernt werden (z. B. 300000 oder 5m).</target>
+      <trans-unit id="featureBillingSettings-description-SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often expired scripts are removed (e.g. 300000 or 5m).</source>
+        <target>Wie oft abgelaufene Skripte entfernt werden (z. B. 300000 oder 5m).</target>
       </trans-unit>
       <trans-unit id="featureContainer-dnsZonesPage" datatype="html">
         <source>DNS zones</source>
@@ -29851,6 +29855,446 @@
       <trans-unit id="featureServicePlans-dnsZonesSaveFailed" datatype="html">
         <source>The plan was saved, but its DNS zones could not be saved.</source>
         <target>Der Tarif wurde gespeichert, seine DNS-Zonen konnten aber nicht gespeichert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-title" datatype="html">
+        <source>Node agent</source>
+        <target state="translated">Node-Agent</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-probe" datatype="html">
+        <source>Check listener</source>
+        <target state="translated">Listener prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-update" datatype="html">
+        <source>Update agent</source>
+        <target state="translated">Agent aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-reinstall" datatype="html">
+        <source>Reinstall agent</source>
+        <target state="translated">Agent neu installieren</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-install" datatype="html">
+        <source>Install agent</source>
+        <target state="translated">Agent installieren</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-revoke" datatype="html">
+        <source>Revoke</source>
+        <target state="translated">Widerrufen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-loading" datatype="html">
+        <source>Loading node agent…</source>
+        <target state="translated">Node-Agent wird geladen…</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-statusAwaiting" datatype="html">
+        <source>Waiting for enrollment</source>
+        <target state="translated">Wartet auf Registrierung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-statusRevoked" datatype="html">
+        <source>Revoked</source>
+        <target state="translated">Widerrufen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-statusOnline" datatype="html">
+        <source>Connected</source>
+        <target state="translated">Verbunden</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-statusOffline" datatype="html">
+        <source>Offline</source>
+        <target state="translated">Offline</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-history" datatype="html">
+        <source>Recent operations</source>
+        <target state="translated">Letzte Vorgänge</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-noActions" datatype="html">
+        <source>No operations yet.</source>
+        <target state="translated">Noch keine Vorgänge.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-historyAria" datatype="html">
+        <source>Recent operations of the node agent</source>
+        <target state="translated">Letzte Vorgänge des Node-Agents</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-searchOperations" datatype="html">
+        <source>Search operations</source>
+        <target state="translated">Vorgänge durchsuchen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colStatus" datatype="html">
+        <source>Status</source>
+        <target state="translated">Status</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colPurpose" datatype="html">
+        <source>Operation</source>
+        <target state="translated">Vorgang</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colMode" datatype="html">
+        <source>Mode</source>
+        <target state="translated">Modus</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-modeDurable" datatype="html">
+        <source>Durable</source>
+        <target state="translated">Dauerhaft</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-modeInteractive" datatype="html">
+        <source>Interactive</source>
+        <target state="translated">Interaktiv</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colExitCode" datatype="html">
+        <source>Exit code</source>
+        <target state="translated">Exit-Code</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-colCreated" datatype="html">
+        <source>Queued</source>
+        <target state="translated">Eingeplant</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-noOutput" datatype="html">
+        <source> No output. </source>
+        <target state="translated"> Keine Ausgabe. </target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionsFailed" datatype="html">
+        <source>The operations could not be loaded.</source>
+        <target state="translated">Die Vorgänge konnten nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-hostname" datatype="html">
+        <source>Hostname</source>
+        <target state="translated">Hostname</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-os" datatype="html">
+        <source>Operating system</source>
+        <target state="translated">Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-kernel" datatype="html">
+        <source>Kernel</source>
+        <target state="translated">Kernel</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-arch" datatype="html">
+        <source>Architecture</source>
+        <target state="translated">Architektur</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-truncated" datatype="html">
+        <source>Output was truncated.</source>
+        <target state="translated">Die Ausgabe wurde gekürzt.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-none" datatype="html">
+        <source> This service has no node agent. Operations use SSH. </source>
+        <target state="translated"> Dieser Service hat keinen Node-Agent. Vorgänge nutzen SSH. </target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-installConfirmTitle" datatype="html">
+        <source>Install the node agent?</source>
+        <target state="translated">Node-Agent installieren?</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-installConfirmMessage" datatype="html">
+        <source>The installer runs over SSH. A new enrollment replaces the current agent of this service.</source>
+        <target state="translated">Der Installer läuft über SSH. Eine neue Registrierung ersetzt den aktuellen Agent dieses Service.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-installConfirm" datatype="html">
+        <source>Install</source>
+        <target state="translated">Installieren</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-revokeConfirmTitle" datatype="html">
+        <source>Revoke the node agent?</source>
+        <target state="translated">Node-Agent widerrufen?</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-revokeConfirmMessage" datatype="html">
+        <source>The agent is refused from now on and its open operations are canceled. Operations use SSH again.</source>
+        <target state="translated">Der Agent wird ab jetzt abgewiesen und seine offenen Vorgänge werden abgebrochen. Vorgänge nutzen wieder SSH.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-revokeConfirm" datatype="html">
+        <source>Revoke</source>
+        <target state="translated">Widerrufen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionQueued" datatype="html">
+        <source>Queued</source>
+        <target state="translated">Eingeplant</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionDispatched" datatype="html">
+        <source>Sent</source>
+        <target state="translated">Gesendet</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionRunning" datatype="html">
+        <source>Running</source>
+        <target state="translated">Läuft</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionSucceeded" datatype="html">
+        <source>Succeeded</source>
+        <target state="translated">Erfolgreich</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionFailed" datatype="html">
+        <source>Failed</source>
+        <target state="translated">Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionTimedOut" datatype="html">
+        <source>Timed out</source>
+        <target state="translated">Zeitüberschreitung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionExpired" datatype="html">
+        <source>Expired</source>
+        <target state="translated">Verfallen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-actionCanceled" datatype="html">
+        <source>Canceled</source>
+        <target state="translated">Abgebrochen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeProvisioning" datatype="html">
+        <source>Provisioning script</source>
+        <target state="translated">Bereitstellungsskript</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAddonProvision" datatype="html">
+        <source>Add-on setup</source>
+        <target state="translated">Add-on-Einrichtung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAddonDeprovision" datatype="html">
+        <source>Add-on removal</source>
+        <target state="translated">Add-on-Entfernung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeStackUpdate" datatype="html">
+        <source>Stack update</source>
+        <target state="translated">Stack-Update</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeConfigChange" datatype="html">
+        <source>Configuration change</source>
+        <target state="translated">Konfigurationsänderung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeContainerManager" datatype="html">
+        <source>Container Manager</source>
+        <target state="translated">Container Manager</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeDockerSetup" datatype="html">
+        <source>Docker setup</source>
+        <target state="translated">Docker-Einrichtung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeMetrics" datatype="html">
+        <source>Metrics script</source>
+        <target state="translated">Metrik-Skript</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAgentUpdate" datatype="html">
+        <source>Agent update</source>
+        <target state="translated">Agent-Update</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-connection" datatype="html">
+        <source>Connection</source>
+        <target state="translated">Verbindung</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-version" datatype="html">
+        <source>Agent version</source>
+        <target state="translated">Agent-Version</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-updateAvailable" datatype="html">
+        <source>Version <x id="VERSION" equiv-text="detail.latestVersion"/> is available</source>
+        <target state="translated">Version <x id="VERSION" equiv-text="detail.latestVersion"/> ist verfügbar</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-lastSeen" datatype="html">
+        <source>Last seen</source>
+        <target state="translated">Zuletzt gesehen</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-enrolled" datatype="html">
+        <source>Enrolled</source>
+        <target state="translated">Registriert</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-keyRotated" datatype="html">
+        <source>Identity key rotated</source>
+        <target state="translated">Identitätsschlüssel rotiert</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-listener" datatype="html">
+        <source>Listener</source>
+        <target state="translated">Listener</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-listenerOk" datatype="html">
+        <source>Reachable at last check</source>
+        <target state="translated">Bei der letzten Prüfung erreichbar</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-listenerFailed" datatype="html">
+        <source>Not reachable at last check</source>
+        <target state="translated">Bei der letzten Prüfung nicht erreichbar</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-listenerFingerprint" datatype="html">
+        <source>Listener certificate</source>
+        <target state="translated">Listener-Zertifikat</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-runtime" datatype="html">
+        <source>Node.js</source>
+        <target state="translated">Node.js</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-loadFailed" datatype="html">
+        <source>The node agent status could not be loaded.</source>
+        <target state="translated">Der Status des Node-Agents konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-probeOk" datatype="html">
+        <source>The listener answered and proved the node identity.</source>
+        <target state="translated">Der Listener hat geantwortet und die Identität des Servers nachgewiesen.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-probeFailed" datatype="html">
+        <source>The listener is not reachable: <x id="REASON" equiv-text="result.reason ?? &apos;&apos;"/></source>
+        <target state="translated">Der Listener ist nicht erreichbar: <x id="REASON" equiv-text="result.reason ?? &apos;&apos;"/></target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-updateQueued" datatype="html">
+        <source>The update was queued. The agent restarts with the new version.</source>
+        <target state="translated">Das Update wurde eingeplant. Der Agent startet mit der neuen Version neu.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-installOk" datatype="html">
+        <source>The agent was installed and enrolls in a moment.</source>
+        <target state="translated">Der Agent wurde installiert und registriert sich gleich.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-installFailed" datatype="html">
+        <source>The installer ended with exit code <x id="CODE" equiv-text="result.exitCode ?? &apos;–&apos;"/>.</source>
+        <target state="translated">Der Installer endete mit Exit-Code <x id="CODE" equiv-text="result.exitCode ?? &apos;–&apos;"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-revoked" datatype="html">
+        <source>The agent was revoked. Operations use SSH again.</source>
+        <target state="translated">Der Agent wurde widerrufen. Vorgänge nutzen wieder SSH.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-operationFailed" datatype="html">
+        <source>The operation failed.</source>
+        <target state="translated">Der Vorgang ist fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryAgentRemote" datatype="html">
+        <source>Node agent (installer remote)</source>
+        <target state="translated">Node-Agent (Installer remote)</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-scriptDeliveryAgentInline" datatype="html">
+        <source>Node agent (installer inline)</source>
+        <target state="translated">Node-Agent (Installer inline)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_DELIVERY" datatype="html">
+        <source>Node agent delivery</source>
+        <target state="translated">Auslieferung über den Node-Agent</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_DELIVERY" datatype="html">
+        <source>New servers of supporting providers get the Decabill node agent; it receives the scripts and later operations over an encrypted connection instead of cloud-init and SSH.</source>
+        <target state="translated">Neue Server unterstützender Anbieter erhalten den Decabill Node-Agent; er empfängt die Skripte und spätere Vorgänge über eine verschlüsselte Verbindung statt über cloud-init und SSH.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES" datatype="html">
+        <source>Node agent enrollment (minutes)</source>
+        <target state="translated">Node-Agent-Registrierung (Minuten)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES" datatype="html">
+        <source>How long a new server can register its agent with the one-time token.</source>
+        <target state="translated">Wie lange ein neuer Server seinen Agent mit dem Einmal-Token registrieren kann.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_KEY_ROTATION_DAYS" datatype="html">
+        <source>Node agent key rotation (days)</source>
+        <target state="translated">Node-Agent-Schlüsselrotation (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_KEY_ROTATION_DAYS" datatype="html">
+        <source>Agents replace their identity key after this many days.</source>
+        <target state="translated">Agents ersetzen ihren Identitätsschlüssel nach so vielen Tagen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS" datatype="html">
+        <source>Node agent offline after (seconds)</source>
+        <target state="translated">Node-Agent offline nach (Sekunden)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS" datatype="html">
+        <source>An agent that was not heard from for this long counts as offline; operations then use SSH.</source>
+        <target state="translated">Ein Agent, von dem so lange nichts kam, gilt als offline; Vorgänge nutzen dann SSH.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_HEARTBEAT_SECONDS" datatype="html">
+        <source>Node agent heartbeat (seconds)</source>
+        <target state="translated">Node-Agent-Heartbeat (Sekunden)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_HEARTBEAT_SECONDS" datatype="html">
+        <source>How often connected agents report that they are alive.</source>
+        <target state="translated">Wie oft verbundene Agents melden, dass sie erreichbar sind.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_METRICS_SECONDS" datatype="html">
+        <source>Node agent metrics (seconds)</source>
+        <target state="translated">Node-Agent-Metriken (Sekunden)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_METRICS_SECONDS" datatype="html">
+        <source>How often agents report host metrics (CPU, memory, disk, load, network).</source>
+        <target state="translated">Wie oft Agents Host-Metriken melden (CPU, Arbeitsspeicher, Datenträger, Last, Netzwerk).</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_METRICS_RETENTION_DAYS" datatype="html">
+        <source>Node agent metrics retention (days)</source>
+        <target state="translated">Aufbewahrung der Node-Agent-Metriken (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_METRICS_RETENTION_DAYS" datatype="html">
+        <source>Host metrics reported by agents are deleted after this many days.</source>
+        <target state="translated">Von Agents gemeldete Host-Metriken werden nach so vielen Tagen gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_ACTION_TTL_HOURS" datatype="html">
+        <source>Node agent operation expiry (hours)</source>
+        <target state="translated">Verfall von Node-Vorgängen (Stunden)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_ACTION_TTL_HOURS" datatype="html">
+        <source>Queued operations that no agent picked up within this time expire.</source>
+        <target state="translated">Eingeplante Vorgänge, die kein Agent in dieser Zeit abgeholt hat, verfallen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_LISTEN_PORT" datatype="html">
+        <source>Node agent listener port</source>
+        <target state="translated">Port des Node-Agent-Listeners</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_LISTEN_PORT" datatype="html">
+        <source>TCP port of the agent&apos;s own TLS listener on the server (default 17443).</source>
+        <target state="translated">TCP-Port des eigenen TLS-Listeners des Agents auf dem Server (Standard 17443).</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NODE_AGENT_SOCKET_URL" datatype="html">
+        <source>Node agent connection URL</source>
+        <target state="translated">Verbindungs-URL des Node-Agents</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NODE_AGENT_SOCKET_URL" datatype="html">
+        <source>https URL agents connect to; empty: the origin of the public API URL.</source>
+        <target state="translated">https-URL, mit der sich Agents verbinden; leer: Ursprung der öffentlichen API-URL.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL" datatype="html">
+        <source>Node agents: maintenance interval</source>
+        <target state="translated">Node-Agents: Wartungsintervall</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often expired enrollments and operations are cleaned up and offline agents are reported (e.g. 60000 or 1m).</source>
+        <target state="translated">Wie oft abgelaufene Registrierungen und Vorgänge bereinigt und offline gegangene Agents gemeldet werden (z. B. 60000 oder 1m).</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-nodes-label" datatype="html">
+        <source>Node agents</source>
+        <target state="translated">Node-Agents</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-nodes-description" datatype="html">
+        <source>Node agent status and operations of services (admin: install, update, revoke)</source>
+        <target state="translated">Status und Vorgänge der Node-Agents von Services (Admin: installieren, aktualisieren, widerrufen)</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-label" datatype="html">
+        <source>Node agent enrolled</source>
+        <target state="translated">Node-Agent registriert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-description" datatype="html">
+        <source>The node agent of a service registered with its one-time token.</source>
+        <target state="translated">Der Node-Agent eines Service hat sich mit seinem Einmal-Token registriert.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-label" datatype="html">
+        <source>Node agent back online</source>
+        <target state="translated">Node-Agent wieder online</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-description" datatype="html">
+        <source>A node agent that was reported offline connected again.</source>
+        <target state="translated">Ein als offline gemeldeter Node-Agent hat sich wieder verbunden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-label" datatype="html">
+        <source>Node agent offline</source>
+        <target state="translated">Node-Agent offline</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-description" datatype="html">
+        <source>A node agent was not heard from within the offline threshold.</source>
+        <target state="translated">Von einem Node-Agent kam innerhalb der Offline-Schwelle nichts.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-label" datatype="html">
+        <source>Node agent key rotated</source>
+        <target state="translated">Node-Agent-Schlüssel rotiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-description" datatype="html">
+        <source>A node agent replaced its identity key.</source>
+        <target state="translated">Ein Node-Agent hat seinen Identitätsschlüssel ersetzt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-label" datatype="html">
+        <source>Node agent revoked</source>
+        <target state="translated">Node-Agent widerrufen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-description" datatype="html">
+        <source>A node agent was revoked (by an administrator or when its service was removed).</source>
+        <target state="translated">Ein Node-Agent wurde widerrufen (durch einen Administrator oder beim Entfernen seines Service).</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-label" datatype="html">
+        <source>Node operation failed</source>
+        <target state="translated">Node-Vorgang fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-description" datatype="html">
+        <source>A script or update run by a node agent failed, timed out or expired.</source>
+        <target state="translated">Ein vom Node-Agent ausgeführtes Skript oder Update ist fehlgeschlagen, abgelaufen oder hat das Zeitlimit überschritten.</target>
       </trans-unit>
     </body>
   </file>

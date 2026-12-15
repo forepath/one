@@ -223,6 +223,11 @@ Beide sind auf den Mandanten des Briefs / Jobs beschränkt; `client_id` ist bei 
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: Zone oder Subdomain einem Service freigegeben, Zugriff geändert oder freigegeben. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (nur Subdomains), `access`, `origin`.
 - `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: Änderungen an Einträgen über den DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Der Inhalt von Einträgen ist nie enthalten.
 
+### Node-Agents
+
+- `node_agent.enrolled`, `node_agent.online` (wieder erreichbar nach einer Offline-Meldung), `node_agent.offline` (länger still als `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`), `node_agent.key_rotated`, `node_agent.revoked`: Lebenszyklus des Node-Agents eines Service (siehe [Node-Agent](./node-agent.md)). Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, dazu `agentVersion` (enrolled), `lastSeenAt` (offline) oder `reason` (revoked). `client_id` ist der Inhaber des Service.
+- `node_action.failed`: Ein dauerhafter Node-Vorgang (Bereitstellungsskript, Add-on-Skript, Stack-Update, Docker-Einrichtung, Agent-Update) ist fehlgeschlagen, abgelaufen oder hat das Zeitlimit überschritten. Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, `actionId`, `purpose`, `exitCode`, `error`. Skripte und ihre Ausgaben sind nie enthalten.
+
 ### Buchhaltung
 
 Beschränkt auf den Mandanten des geschriebenen Datensatzes (Datensätze ohne Mandant, etwa Kontenrahmen, Geschäftsjahre und Umsatzsteuervoranmeldungen, verwenden den Mandanten des Requests); `client_id` entfällt. Die Payloads enthalten nur IDs, Nummern, Daten, Beträge, Währungen und Status: nie Namen von Geschäftspartnern, IBANs, Verwendungszwecke, Buchungstexte, Konto- oder Anlagennamen, Dateinamen oder Fehlertexte (siehe [Buchhaltung](./accounting.md#webhooks)).

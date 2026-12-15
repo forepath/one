@@ -3,12 +3,12 @@ export const HOST_PROVIDER_CONFIG_PROPERTIES: Record<string, Record<string, unkn
   service: {
     type: 'string',
     description:
-      'Product service: agenstra-controller (full stack), agenstra-manager (agent manager only), decabill-billing (Decabill stack), custom (admin CloudInit template), or none (bare server without provisioning)',
+      'Product service: agenstra-controller (full stack), agenstra-manager (agent manager only), decabill-billing (Decabill stack), custom (admin script), or none (bare server without provisioning)',
     enum: ['agenstra-controller', 'agenstra-manager', 'decabill-billing', 'custom', 'none'],
   },
-  cloudInitConfigId: {
+  scriptId: {
     type: 'string',
-    description: 'CloudInit config template id (required when service is custom)',
+    description: 'script template id (required when service is custom)',
   },
   authenticationMethod: {
     type: 'string',

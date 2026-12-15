@@ -37,7 +37,7 @@ export * from './lib/constants/service-type-id.constants';
 
 // Services
 export * from './lib/services/service-types.service';
-export * from './lib/services/cloud-init-configs.service';
+export * from './lib/services/scripts.service';
 export * from './lib/services/addons.service';
 export * from './lib/services/meters.service';
 export * from './lib/services/service-plans.service';
@@ -71,12 +71,12 @@ export * from './lib/state/service-types/service-types.facade';
 export * from './lib/state/service-types/service-types.reducer';
 export * from './lib/state/service-types/service-types.selectors';
 
-// CloudInit Configs State
-export * from './lib/state/cloud-init-configs/cloud-init-configs.actions';
-export * from './lib/state/cloud-init-configs/cloud-init-configs.effects';
-export * from './lib/state/cloud-init-configs/cloud-init-configs.facade';
-export * from './lib/state/cloud-init-configs/cloud-init-configs.reducer';
-export * from './lib/state/cloud-init-configs/cloud-init-configs.selectors';
+// Scripts State
+export * from './lib/state/scripts/scripts.actions';
+export * from './lib/state/scripts/scripts.effects';
+export * from './lib/state/scripts/scripts.facade';
+export * from './lib/state/scripts/scripts.reducer';
+export * from './lib/state/scripts/scripts.selectors';
 
 // Addons State
 export * from './lib/state/addons/addons.actions';
@@ -378,6 +378,8 @@ export * from './lib/types/dns.types';
 export * from './lib/services/dns.service';
 export * from './lib/types/service-metrics.types';
 export * from './lib/services/service-metrics.service';
+export * from './lib/types/node-agent.types';
+export * from './lib/services/node-agents.service';
 export * from './lib/types/catalog-prices.types';
 export * from './lib/services/admin-catalog-prices.service';
 

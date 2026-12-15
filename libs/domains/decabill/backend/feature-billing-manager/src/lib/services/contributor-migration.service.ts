@@ -6,9 +6,9 @@ import { DataSource } from 'typeorm';
 import type { ContributorJobSource } from '../utils/contributor-job.types';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 export interface RegisteredPluginMigration {
   name: string;
@@ -40,7 +40,7 @@ export class ContributorMigrationService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
-    private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
+    private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly providerModuleRegistry: ProviderModuleRegistryService,
   ) {}
 
@@ -51,7 +51,7 @@ export class ContributorMigrationService {
     this.append(listed, seen, 'provider', this.providerModuleRegistry.list());
     this.append(listed, seen, 'addon', this.addonModuleRegistry.list());
     this.append(listed, seen, 'integrated', this.integratedStackRegistry.list());
-    this.append(listed, seen, 'cloud-init', this.cloudInitModuleRegistry.list());
+    this.append(listed, seen, 'script', this.scriptModuleRegistry.list());
 
     return listed;
   }

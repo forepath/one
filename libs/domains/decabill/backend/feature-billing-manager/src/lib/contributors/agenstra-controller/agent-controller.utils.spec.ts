@@ -1,13 +1,13 @@
 import { spawnSync } from 'child_process';
 
-import { SSHD_HARDENING_DROP_IN_PATH } from '../../utils/cloud-init/ssh-hardening.utils';
+import { SSHD_HARDENING_DROP_IN_PATH } from '../../utils/scripts/ssh-hardening.utils';
 
 import {
   buildAgentControllerUpdateCommand,
-  buildBillingCloudInitUserData,
-  buildCloudInitConfigFromRequest,
+  buildBillingProvisioningScript,
+  buildProvisioningConfigFromRequest,
   buildMergedClientEndpointAllowedHosts,
-  CloudInitConfig,
+  Script,
 } from './agent-controller.utils';
 
 describe('cloud-init.utils', () => {
@@ -27,9 +27,9 @@ describe('cloud-init.utils', () => {
     });
   });
 
-  describe('buildCloudInitConfigFromRequest', () => {
+  describe('buildProvisioningConfigFromRequest', () => {
     it('sets host.fqdn and cors.origin from hostname and baseDomain', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         { authenticationMethod: 'users' },
         'awesome-armadillo-abc12',
         'spirde.com',
@@ -42,14 +42,14 @@ describe('cloud-init.utils', () => {
     });
 
     it('defaults baseDomain to spirde.com when not provided', () => {
-      const config = buildCloudInitConfigFromRequest({}, 'foo');
+      const config = buildProvisioningConfigFromRequest({}, 'foo');
 
       expect(config.host.fqdn).toBe('foo.spirde.com');
     });
 
     it('generates random encryptionKey and jwtSecret', () => {
-      const config1 = buildCloudInitConfigFromRequest({}, 'host1');
-      const config2 = buildCloudInitConfigFromRequest({}, 'host2');
+      const config1 = buildProvisioningConfigFromRequest({}, 'host1');
+      const config2 = buildProvisioningConfigFromRequest({}, 'host2');
 
       expect(config1.backend.encryption.encryptionKey).toBeTruthy();
       expect(config1.backend.encryption.jwtSecret).toBeTruthy();
@@ -58,8 +58,8 @@ describe('cloud-init.utils', () => {
     });
 
     it('derives MCP OAuth public base URL from FQDN and generates a callback secret', () => {
-      const config1 = buildCloudInitConfigFromRequest({}, 'awesome-armadillo-abc12', 'spirde.com');
-      const config2 = buildCloudInitConfigFromRequest({}, 'other-host', 'spirde.com');
+      const config1 = buildProvisioningConfigFromRequest({}, 'awesome-armadillo-abc12', 'spirde.com');
+      const config2 = buildProvisioningConfigFromRequest({}, 'other-host', 'spirde.com');
 
       expect(config1.backend.mcpOAuth?.publicBaseUrl).toBe('http://awesome-armadillo-abc12.spirde.com:3100');
       expect(config1.backend.mcpOAuth?.callbackSecret).toBeTruthy();
@@ -67,7 +67,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('sets provisioning tokens from effectiveConfig when provided', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         {
           hetznerApiToken: 'secret-hetzner',
           digitaloceanApiToken: 'secret-do',
@@ -80,14 +80,14 @@ describe('cloud-init.utils', () => {
     });
 
     it('defaults provisioning tokens to empty string when not provided', () => {
-      const config = buildCloudInitConfigFromRequest({}, 'host1');
+      const config = buildProvisioningConfigFromRequest({}, 'host1');
 
       expect(config.backend.provisioning?.hetznerApiToken).toBe('');
       expect(config.backend.provisioning?.digitaloceanApiToken).toBe('');
     });
 
     it('sets ssh.publicKey from effectiveConfig.sshPublicKey when provided', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         { sshPublicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample user@host' },
         'host1',
       );
@@ -96,13 +96,13 @@ describe('cloud-init.utils', () => {
     });
 
     it('defaults ssh.publicKey to empty string when not provided', () => {
-      const config = buildCloudInitConfigFromRequest({}, 'host1');
+      const config = buildProvisioningConfigFromRequest({}, 'host1');
 
       expect(config.ssh.publicKey).toBe('');
     });
 
     it('defaults backend.clientEndpoint SSRF/TLS options for provisioned stacks', () => {
-      const config = buildCloudInitConfigFromRequest({ authenticationMethod: 'users' }, 'host1');
+      const config = buildProvisioningConfigFromRequest({ authenticationMethod: 'users' }, 'host1');
 
       expect(config.backend.clientEndpoint?.allowedHosts).toBe('*');
       expect(config.backend.clientEndpoint?.tlsRejectUnauthorized).toBe(true);
@@ -110,7 +110,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('sets backend.clientEndpoint.allowedHosts from effectiveConfig.clientEndpointAllowedHosts', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         {
           authenticationMethod: 'users',
           clientEndpointAllowedHosts: 'agent.partner.example,am.other.net',
@@ -122,13 +122,13 @@ describe('cloud-init.utils', () => {
     });
 
     it('trims clientEndpointAllowedHosts', () => {
-      const config = buildCloudInitConfigFromRequest({ clientEndpointAllowedHosts: '  example.com  ' }, 'host1');
+      const config = buildProvisioningConfigFromRequest({ clientEndpointAllowedHosts: '  example.com  ' }, 'host1');
 
       expect(config.backend.clientEndpoint?.allowedHosts).toBe('host1.spirde.com,example.com');
     });
 
     it('prefers security.clientEndpointAllowedHosts over top-level clientEndpointAllowedHosts', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         {
           clientEndpointAllowedHosts: 'top.example',
           security: { clientEndpointAllowedHosts: '  sec.example  ' },
@@ -140,13 +140,13 @@ describe('cloud-init.utils', () => {
     });
 
     it('honors explicit allow-all when requestedConfig sets *', () => {
-      const config = buildCloudInitConfigFromRequest({ clientEndpointAllowedHosts: '*' }, 'host1');
+      const config = buildProvisioningConfigFromRequest({ clientEndpointAllowedHosts: '*' }, 'host1');
 
       expect(config.backend.clientEndpoint?.allowedHosts).toBe('*');
     });
 
     it('maps security.clientEndpoint* flags into backend.clientEndpoint', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         {
           security: {
             clientEndpointAllowInsecureHttp: true,
@@ -161,9 +161,9 @@ describe('cloud-init.utils', () => {
     });
   });
 
-  describe('buildBillingCloudInitUserData', () => {
+  describe('buildBillingProvisioningScript', () => {
     it('produces nginx config with api location and agent-controller', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -197,7 +197,7 @@ describe('cloud-init.utils', () => {
           rateLimit: { enabled: false, ttl: 60, limit: 100 },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('location /api/');
@@ -228,7 +228,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('embeds MCP OAuth public base URL and callback secret in backend environment', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -266,7 +266,7 @@ describe('cloud-init.utils', () => {
           rateLimit: { enabled: false, ttl: 60, limit: 100 },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain("MCP_OAUTH_PUBLIC_BASE_URL: 'http://test.spirde.com:3100'");
@@ -274,7 +274,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('generates a compose stack with valkey, opensearch, and api/worker/scheduler split', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -302,7 +302,7 @@ describe('cloud-init.utils', () => {
           rateLimit: { enabled: false, ttl: 60, limit: 100 },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('valkey:');
@@ -333,7 +333,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('embeds custom CLIENT_ENDPOINT_ALLOWED_HOSTS in backend-agent-controller environment', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -368,7 +368,7 @@ describe('cloud-init.utils', () => {
           clientEndpoint: { allowedHosts: 'customer-am.example.com' },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain("CLIENT_ENDPOINT_TLS_REJECT_UNAUTHORIZED: 'true'");
@@ -378,7 +378,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('embeds relaxed TLS and insecure-HTTP overrides when clientEndpoint flags are set', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -417,7 +417,7 @@ describe('cloud-init.utils', () => {
           },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain("CLIENT_ENDPOINT_TLS_REJECT_UNAUTHORIZED: 'false'");
@@ -425,7 +425,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('configures certbot webroot, letsencrypt paths and renewal for fqdn', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'my-instance', fqdn: 'my-instance.example.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -453,7 +453,7 @@ describe('cloud-init.utils', () => {
           rateLimit: { enabled: false, ttl: 60, limit: 100 },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('certbot certonly --webroot');
@@ -469,7 +469,7 @@ describe('cloud-init.utils', () => {
 
     it('includes ssh.publicKey in authorized_keys in the script when set', () => {
       const key = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample user@host';
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: key },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -494,7 +494,7 @@ describe('cloud-init.utils', () => {
           rateLimit: { enabled: false, ttl: 60, limit: 100 },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('/root/.ssh/authorized_keys');
@@ -502,7 +502,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('configures OpenSSH server with sshd_config and restarts service', () => {
-      const config: CloudInitConfig = {
+      const config: Script = {
         ssh: { publicKey: '' },
         host: { hostname: 'test', fqdn: 'test.spirde.com' },
         proxy: { httpPort: 80, httpsPort: 443 },
@@ -527,7 +527,7 @@ describe('cloud-init.utils', () => {
           rateLimit: { enabled: false, ttl: 60, limit: 100 },
         },
       };
-      const b64 = buildBillingCloudInitUserData(config);
+      const b64 = buildBillingProvisioningScript(config);
       const script = Buffer.from(b64, 'base64').toString('utf-8');
 
       expect(script).toContain('/etc/ssh/sshd_config');
@@ -580,7 +580,7 @@ describe('cloud-init.utils', () => {
     const decode = (b64: string): string => Buffer.from(b64, 'base64').toString('utf-8');
 
     it('emits OIDC env and an oidc console config using the frontend client', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         {
           authenticationMethod: 'oidc',
           oidc: {
@@ -597,7 +597,7 @@ describe('cloud-init.utils', () => {
 
       expect(config.backend.authentication.authenticationMethod).toBe('oidc');
 
-      const script = decode(buildBillingCloudInitUserData(config));
+      const script = decode(buildBillingProvisioningScript(config));
 
       expect(script).toContain('AUTHENTICATION_METHOD: oidc');
       expect(script).toContain("OIDC_ISSUER: 'https://idp.example.com/realms/r'");
@@ -614,7 +614,7 @@ describe('cloud-init.utils', () => {
     });
 
     it('emits SAML env with derived SP URLs, a single-line certificate and a saml console config', () => {
-      const config = buildCloudInitConfigFromRequest(
+      const config = buildProvisioningConfigFromRequest(
         {
           authenticationMethod: 'saml',
           saml: {
@@ -626,7 +626,7 @@ describe('cloud-init.utils', () => {
         'host1',
         'example.com',
       );
-      const script = decode(buildBillingCloudInitUserData(config));
+      const script = decode(buildBillingProvisioningScript(config));
 
       expect(script).toContain('AUTHENTICATION_METHOD: saml');
       expect(script).toContain("SAML_IDP_SSO_URL: 'https://idp.example.com/sso'");
@@ -642,7 +642,7 @@ describe('cloud-init.utils', () => {
 
     it('rejects SAML without the IdP entity id (the backend would not start in production)', () => {
       expect(() =>
-        buildCloudInitConfigFromRequest(
+        buildProvisioningConfigFromRequest(
           { authenticationMethod: 'saml', saml: { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' } },
           'host1',
           'example.com',
@@ -652,7 +652,7 @@ describe('cloud-init.utils', () => {
 
     it('rejects the removed keycloak method instead of provisioning a password console', () => {
       expect(() =>
-        buildCloudInitConfigFromRequest(
+        buildProvisioningConfigFromRequest(
           { authenticationMethod: 'keycloak', keycloak: { realm: 'r' } },
           'host1',
           'example.com',

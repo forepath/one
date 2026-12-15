@@ -9,7 +9,7 @@ Library-level notes for Decabill billing manager. Product docs: [customer-provid
 - `normalizeAllowedProviders` / `resolvePrimaryProvider`
 - `resolveServiceTypeAllowedProviders` / `resolvePlanAllowedProviders`
 - `resolveEffectiveProvider` / `stripProviderFromRequestedConfig` / `assertProviderAllowed`
-- `assertProvidersCompatible` / `providersAreCompatible` / `HOST_CLOUD_INIT_COMPATIBILITY_GROUP`
+- `assertProvidersCompatible` / `providersAreCompatible` / `HOST_PROVISIONING_COMPATIBILITY_GROUP`
 
 ## Persistence
 

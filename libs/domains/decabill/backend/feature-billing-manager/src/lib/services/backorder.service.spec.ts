@@ -373,7 +373,7 @@ describe('BackorderService cloud-init delivery', () => {
     getServerInfo: jest.fn().mockResolvedValue({ publicIp: '1.2.3.4' }),
     ensurePublicIpForDns: jest.fn().mockResolvedValue('1.2.3.4'),
   };
-  const cloudInitDeliveryService = {
+  const scriptDeliveryService = {
     prepareUserData: jest.fn().mockResolvedValue('stub-user-data'),
     wipeForItem: jest.fn().mockResolvedValue(undefined),
   };
@@ -415,7 +415,7 @@ describe('BackorderService cloud-init delivery', () => {
     undefined,
     undefined,
     undefined,
-    cloudInitDeliveryService as never,
+    scriptDeliveryService as never,
   );
 
   beforeEach(() => {
@@ -429,7 +429,7 @@ describe('BackorderService cloud-init delivery', () => {
 
     await service.retry('bo-1');
 
-    expect(cloudInitDeliveryService.prepareUserData).toHaveBeenCalledWith({
+    expect(scriptDeliveryService.prepareUserData).toHaveBeenCalledWith({
       provider: 'hetzner',
       subscriptionItemId: 'item-1',
       userData: 'built-user-data',
@@ -439,14 +439,14 @@ describe('BackorderService cloud-init delivery', () => {
       expect.objectContaining({ userData: 'stub-user-data' }),
       expect.anything(),
     );
-    expect(cloudInitDeliveryService.wipeForItem).not.toHaveBeenCalled();
+    expect(scriptDeliveryService.wipeForItem).not.toHaveBeenCalled();
   });
 
   it('wipes the payload when the provider rejects the server', async () => {
     provisioningDispatchService.provision.mockRejectedValue(new Error('provider exploded'));
 
     await expect(service.retry('bo-1')).rejects.toThrow('provider exploded');
-    expect(cloudInitDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
+    expect(scriptDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
   });
 
   it('keeps the payload when the server exists and a later step fails', async () => {
@@ -454,6 +454,6 @@ describe('BackorderService cloud-init delivery', () => {
     provisioningDispatchService.getServerInfo.mockRejectedValueOnce(new Error('post-provision failure'));
 
     await expect(service.retry('bo-1')).rejects.toThrow('post-provision failure');
-    expect(cloudInitDeliveryService.wipeForItem).not.toHaveBeenCalled();
+    expect(scriptDeliveryService.wipeForItem).not.toHaveBeenCalled();
   });
 });

@@ -3,8 +3,8 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
 import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.types';
-import { resolvePlainTextUserData } from '../../utils/cloud-init/user-data.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
+import { resolvePlainTextUserData } from '../../utils/scripts/user-data.utils';
 import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
 import { HETZNER_METRIC_TYPES, mapHetznerMetrics, type HetznerTimeSeries } from './hetzner-metrics';

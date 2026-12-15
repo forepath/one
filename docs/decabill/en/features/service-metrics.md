@@ -79,7 +79,7 @@ A `BillingAddonModule` may implement `getMetrics(ctx, query)`, where `ctx` is th
 
 ### Script add-ons
 
-A catalog add-on of type `cloud_init_script` may carry a **metrics script** (`metricsScriptTemplate`, at most 64 KiB) in **Administration → Add-ons**. Config variables are interpolated as in the provisioning script.
+A catalog add-on of type `script` may carry a **metrics script** (`metricsScriptTemplate`, at most 64 KiB) in **Administration → Add-ons**. Config variables are interpolated as in the provisioning script.
 
 The `addon-metrics-collect.coordinator` job runs the script on each active, provisioned and not suspended server of the add-on, over SSH as `root` (30 second timeout, at most 200 add-ons per tenant and run). The script prints one JSON object to stdout:
 
@@ -97,6 +97,10 @@ The `addon-metrics-collect.coordinator` job runs the script on each active, prov
 ```
 
 Each `value` becomes one sample at the collection time. A non-zero exit code or invalid output stores nothing. Samples older than the retention are deleted on every run.
+
+## Node agent metrics
+
+Services with an enrolled [node agent](./node-agent.md) get the source **Node agent**: CPU, memory, disk usage of `/`, load average and network throughput, reported by the agent every `BILLING_NODE_AGENT_METRICS_SECONDS` and kept for `BILLING_NODE_AGENT_METRICS_RETENTION_DAYS` (default 30). Metrics scripts of script add-ons run through the agent when it is connected and over SSH otherwise.
 
 ## Settings
 

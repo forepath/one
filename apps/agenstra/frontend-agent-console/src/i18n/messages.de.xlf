@@ -16684,6 +16684,62 @@
         <source>The status and nameservers of a DNS zone were refreshed from the provider.</source>
         <target state="translated">Status und Nameserver einer DNS-Zone wurden beim Anbieter abgefragt.</target>
         </trans-unit>
+      <trans-unit id="identityPatScope-nodes-label" datatype="html">
+        <source>Node agents</source>
+        <target state="translated">Node-Agents</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-nodes-description" datatype="html">
+        <source>Node agent status and operations of services (admin: install, update, revoke)</source>
+        <target state="translated">Status und Vorgänge der Node-Agents von Services (Admin: installieren, aktualisieren, widerrufen)</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-label" datatype="html">
+        <source>Node agent enrolled</source>
+        <target state="translated">Node-Agent registriert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-enrolled-description" datatype="html">
+        <source>The node agent of a service registered with its one-time token.</source>
+        <target state="translated">Der Node-Agent eines Service hat sich mit seinem Einmal-Token registriert.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-label" datatype="html">
+        <source>Node agent back online</source>
+        <target state="translated">Node-Agent wieder online</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-online-description" datatype="html">
+        <source>A node agent that was reported offline connected again.</source>
+        <target state="translated">Ein als offline gemeldeter Node-Agent hat sich wieder verbunden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-label" datatype="html">
+        <source>Node agent offline</source>
+        <target state="translated">Node-Agent offline</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-offline-description" datatype="html">
+        <source>A node agent was not heard from within the offline threshold.</source>
+        <target state="translated">Von einem Node-Agent kam innerhalb der Offline-Schwelle nichts.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-label" datatype="html">
+        <source>Node agent key rotated</source>
+        <target state="translated">Node-Agent-Schlüssel rotiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-key_rotated-description" datatype="html">
+        <source>A node agent replaced its identity key.</source>
+        <target state="translated">Ein Node-Agent hat seinen Identitätsschlüssel ersetzt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-label" datatype="html">
+        <source>Node agent revoked</source>
+        <target state="translated">Node-Agent widerrufen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_agent-revoked-description" datatype="html">
+        <source>A node agent was revoked (by an administrator or when its service was removed).</source>
+        <target state="translated">Ein Node-Agent wurde widerrufen (durch einen Administrator oder beim Entfernen seines Service).</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-label" datatype="html">
+        <source>Node operation failed</source>
+        <target state="translated">Node-Vorgang fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-node_action-failed-description" datatype="html">
+        <source>A script or update run by a node agent failed, timed out or expired.</source>
+        <target state="translated">Ein vom Node-Agent ausgeführtes Skript oder Update ist fehlgeschlagen, abgelaufen oder hat das Zeitlimit überschritten.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

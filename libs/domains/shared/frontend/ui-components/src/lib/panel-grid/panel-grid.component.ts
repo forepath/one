@@ -16,6 +16,7 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input }
     class: 'fpc-panel-grid',
     '[class.fpc-panel-grid--bordered]': 'bordered()',
     '[class.fpc-panel-grid--fill]': 'fill()',
+    '[class.fpc-panel-grid--fixed-rows]': 'rowHeight() !== null',
     '[style.--fpc-panel-grid-columns]': 'resolvedColumns()',
     '[style.--fpc-panel-grid-row-height]': 'rowHeight()',
   },

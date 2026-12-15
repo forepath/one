@@ -45,7 +45,8 @@ Vom Scheduler aus `getBillingRepeatableJobs()` registriert:
 | `subscription-instant-cancel.coordinator` | `INSTANT_CANCEL_SCHEDULER_INTERVAL`             | 60 s                    |
 | `subscription-provisioning.coordinator`   | `PROVISIONING_SCHEDULER_INTERVAL`               | 30 s                    |
 | `subscription-config-change.coordinator`  | `CONFIG_CHANGE_SCHEDULER_INTERVAL`              | 30 s                    |
-| `cloud-init-payload-cleanup.coordinator`  | `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | 5 min                   |
+| `script-payload-cleanup.coordinator`      | `SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL`     | 5 min                   |
+| `node-agent-maintenance.coordinator`      | `NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL`     | 1 min                   |
 | `invoice-overdue.coordinator`             | `INVOICE_OVERDUE_SCHEDULER_INTERVAL`            | 24 h                    |
 | `dunning.coordinator`                     | `DUNNING_SCHEDULER_INTERVAL`                    | 1 h                     |
 | `invoice-auto-payment.coordinator`        | `INVOICE_AUTO_PAYMENT_SCHEDULER_INTERVAL`       | 60 s                    |

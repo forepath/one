@@ -14,12 +14,6 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
-import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
-import { CloudInitServiceType } from '../utils/cloud-init/integrated-provisioning-service';
-import {
-  applyResolvedProvisioningSelectionToConfig,
-  resolveOrderProvisioningSelection,
-} from '../utils/cloud-init/plan-provisioning-options.utils';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 import { getProvisioningCredentials, normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import {
@@ -44,6 +38,12 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../utils/provider-server-type.utils';
+import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
+import {
+  applyResolvedProvisioningSelectionToConfig,
+  resolveOrderProvisioningSelection,
+} from '../utils/scripts/plan-provisioning-options.utils';
+import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 import {
   BILLING_BASE_PRICE_CONFIG_KEY,
   ignoreProviderPriceUnavailable,
@@ -55,9 +55,6 @@ import { resolvePeriodTotalPriceInCurrency } from '../utils/subscription-period-
 
 import { AvailabilityService } from './availability.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
-import { CloudInitConfigService } from './cloud-init-config.service';
-import { CloudInitDeliveryService } from './cloud-init-delivery.service';
-import { CloudInitDispatchService } from './cloud-init-dispatch.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -66,6 +63,9 @@ import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.serv
 import { ProviderRegistryService } from './provider-registry.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
+import { ScriptDeliveryService } from './script-delivery.service';
+import { ScriptDispatchService } from './script-dispatch.service';
+import { ScriptService } from './script.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
 import { SubscriptionPeriodChargeService } from './subscription-period-charge.service';
 import { TaxCalculationService } from './tax-calculation.service';
@@ -85,20 +85,20 @@ export class BackorderService {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly hostnameReservationService: HostnameReservationService,
     private readonly serviceHostnameDnsService: ServiceHostnameDnsService,
-    private readonly cloudInitConfigService: CloudInitConfigService,
+    private readonly scriptService: ScriptService,
     private readonly providerServerTypesService: ProviderServerTypesService,
     private readonly pricingService: PricingService,
     private readonly taxCalculationService: TaxCalculationService,
     private readonly invoiceTaxContextService: InvoiceTaxContextService,
     private readonly subscriptionPeriodChargeService: SubscriptionPeriodChargeService,
-    private readonly cloudInitDispatchService: CloudInitDispatchService,
+    private readonly scriptDispatchService: ScriptDispatchService,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     private readonly providerRegistry: ProviderRegistryService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
-    @Optional() private readonly cloudInitDeliveryService?: CloudInitDeliveryService,
+    @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
   ) {}
 
   async create(data: {
@@ -324,10 +324,10 @@ export class BackorderService {
       throw new BadRequestException(validationErrors.join('; '));
     }
 
-    const service = normalizeCloudInitService(effectiveConfig.service as string | undefined);
+    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
 
     if (
-      service === CloudInitServiceType.AgenstraManager &&
+      service === ProvisioningServiceType.AgenstraManager &&
       (effectiveConfig.authenticationMethod as string) === 'users'
     ) {
       effectiveConfig.authenticationMethod = 'api-key';
@@ -337,18 +337,18 @@ export class BackorderService {
     let resolvedCustomEnv: Record<string, string> | undefined;
 
     if (service === 'custom') {
-      const cloudInitConfigId = effectiveConfig.cloudInitConfigId as string | undefined;
+      const scriptId = effectiveConfig.scriptId as string | undefined;
 
-      if (!cloudInitConfigId?.trim()) {
-        throw new BadRequestException('cloudInitConfigId is required when service is custom');
+      if (!scriptId?.trim()) {
+        throw new BadRequestException('scriptId is required when service is custom');
       }
 
-      customTemplate = await this.cloudInitConfigService.findByIdForProvisioning(cloudInitConfigId.trim());
+      customTemplate = await this.scriptService.findByIdForProvisioning(scriptId.trim());
       const requestedEnv = (sanitizedSnapshot?.['env'] ?? effectiveConfig['env']) as
         | Record<string, unknown>
         | undefined;
 
-      resolvedCustomEnv = this.cloudInitConfigService.resolveEnvironmentVariables(customTemplate, requestedEnv);
+      resolvedCustomEnv = this.scriptService.resolveEnvironmentVariables(customTemplate, requestedEnv);
       effectiveConfig.env = resolvedCustomEnv;
     }
 
@@ -479,7 +479,7 @@ export class BackorderService {
         await this.subscriptionItemsRepository.updateSshPrivateKey(baseItem.id, privateKey);
         effectiveConfig.sshPublicKey = publicKey;
         const baseDomain = dnsTarget.baseDomain;
-        const builtUserData = this.cloudInitDispatchService.buildUserData({
+        const builtUserData = this.scriptDispatchService.buildUserData({
           service: effectiveConfig.service as string | undefined,
           effectiveConfig,
           hostname,
@@ -489,7 +489,7 @@ export class BackorderService {
         });
         // Compatible providers get a small bootstrap stub fetching the full script; all others keep it inline.
         const userData =
-          (await this.cloudInitDeliveryService?.prepareUserData({
+          (await this.scriptDeliveryService?.prepareUserData({
             provider,
             subscriptionItemId: baseItem.id,
             userData: builtUserData,
@@ -547,7 +547,7 @@ export class BackorderService {
 
         // Without a server nobody may fetch the payload of this attempt (a retry stores a new one).
         if (!provisionedServerId) {
-          await this.cloudInitDeliveryService?.wipeForItem(baseItem.id);
+          await this.scriptDeliveryService?.wipeForItem(baseItem.id);
         }
 
         // The backorder is retried later: release the goods this attempt reserved (never throws).

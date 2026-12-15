@@ -8,7 +8,7 @@ import type {
   AttachedMeterResponse,
   AttachMeterDto,
   CreateServicePlanDto,
-  CloudInitConfigOrderField,
+  ScriptOrderField,
   ListParams,
   OrderProvisioningOption,
   PlanAddonOptionDto,
@@ -108,10 +108,8 @@ export class ServicePlansService {
     return this.http.get<PlanAddonOptionDto[]>(`${this.apiUrl}/service-plans/${planId}/addons`, { params });
   }
 
-  getCloudInitOrderFields(planId: string, configId: string): Observable<CloudInitConfigOrderField[]> {
-    return this.http.get<CloudInitConfigOrderField[]>(
-      `${this.apiUrl}/service-plans/${planId}/cloud-init-configs/${configId}/order-fields`,
-    );
+  getScriptOrderFields(planId: string, scriptId: string): Observable<ScriptOrderField[]> {
+    return this.http.get<ScriptOrderField[]>(`${this.apiUrl}/service-plans/${planId}/scripts/${scriptId}/order-fields`);
   }
 
   /**

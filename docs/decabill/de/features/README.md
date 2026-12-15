@@ -36,7 +36,8 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **Server-Bereitstellung** Bereitstellung gebündelter Produkt-Stacks per Cloud-init für geeignete Tarife
 - **[DNS Manager](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS Manager für Einträge der Kunden
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
-- **CloudInit-Konfigurationen** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
+- **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
+- **Skripte** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
 - **Projekte** Arbeitsverfolgung für zugeordnete Kunden mit CRUD für Admins und abrechenbarer Zeit
 - **Projekt-Board** Live-Ticket-Board mit Swimlanes und WebSocket-Updates
 - **[Buchhaltung](./accounting.md)** Doppelte Buchführung nach nationalem Standard, Import und Abgleich von Bank- und Zahlungsanbieter-Auszügen, Umsatzsteuer-Voranmeldungen, Abschlüsse, Anlagen, Exporte für DATEV / GoBD / FEC / SAF-T
@@ -396,13 +397,24 @@ Standarddiagramme eines Services im Abschnitt Monitoring des Tabs Details.
 - Add-on-Diagramme aus Modul-Add-ons (`getMetrics`) und aus Metrikskripten per SSH
 - Zeiträume 1 Stunde, 24 Stunden, 7 Tage und 30 Tage; Werte standardmäßig 30 Tage aufbewahrt
 
-### [CloudInit-Konfigurationen](./cloud-init-configs.md)
+### [Node-Agent](./node-agent.md)
+
+Ein kleiner Decabill-Dienst auf bereitgestellten Servern, der Skripte und Node-Vorgänge von der Billing-API erhält.
+
+**Wichtigste Funktionen**:
+
+- Dritter Auslieferungsweg neben Inline- und Remote-cloud-init, automatisch gewählt (`BILLING_NODE_AGENT_DELIVERY`, Anbieter mit `supportsNodeAgent`)
+- Einmalige Registrierung, signierte Verbindungen, Ende-zu-Ende verschlüsselte Sitzungen, Schlüsselrotation und Widerruf
+- Container Manager, Add-on-Skripte, Metrik-Skripte und Stack-Updates nutzen den Agent, wenn er verbunden ist, sonst SSH
+- Host-Metriken im Monitoring; Scopes `nodes:read` / `nodes:admin`; Webhooks `node_agent.*` und `node_action.failed`
+
+### [Skripte](./scripts.md)
 
 Von Admins gepflegte Docker-Bereitstellungsvorlagen für die Serviceart `custom` bei Bereitstellungstarifen.
 
 **Wichtigste Funktionen**:
 
-- Wiederverwendbare CloudInit-Vorlagen mit Docker-Image, Ports und Arbeitsverzeichnis
+- Wiederverwendbare Skript-Vorlagen mit Docker-Image, Ports und Arbeitsverzeichnis
 - Metadaten pro Variable und verschlüsselte Standardwerte durch Admins
 - Felder im Bestellformular für Kunden, gesteuert über `showInOrderForm`
 - Compose-Bereitstellung eines einzelnen Dienstes ohne Nginx oder Let's Encrypt in v1
@@ -457,7 +469,7 @@ graph TB
     BA[Abrechnungsverwaltung]
     BO["Nachbestellungen"]
     SP[Server-Bereitstellung]
-    CIC[CloudInit-Konfigurationen]
+    CIC[Skripte]
     DASH[Dashboard und Serversteuerung]
     RT[Echtzeitstatus]
     DP[Dynamische Provider-Plugins]

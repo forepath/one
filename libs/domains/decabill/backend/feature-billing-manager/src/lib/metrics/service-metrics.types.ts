@@ -41,7 +41,7 @@ export interface MetricQuery {
   stepSeconds: number;
 }
 
-export type MetricSourceType = 'provider' | 'addon';
+export type MetricSourceType = 'provider' | 'addon' | 'node-agent';
 
 /** Charts of one source as returned by the API; `unavailable` sources carry a client-safe reason instead of data. */
 export interface ServiceMetricsSource {

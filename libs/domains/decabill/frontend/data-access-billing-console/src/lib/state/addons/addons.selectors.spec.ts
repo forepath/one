@@ -30,7 +30,7 @@ describe('addonsSelectors', () => {
     id: '2',
     key: 'b',
     name: 'Inactive',
-    implementationType: 'cloud_init_script' as const,
+    implementationType: 'script' as const,
     scriptTemplate: 'echo hi',
     configSchema: {},
     compatibleProviders: [],

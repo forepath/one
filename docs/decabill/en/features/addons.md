@@ -6,11 +6,11 @@ Tenant-scoped modular extensions that can be attached to service plans whose pro
 
 ## Overview
 
-Addons are administered similarly to [CloudInit configs](./cloud-init-configs.md): a shared catalog with CRUD, then selected on plans under **Customer-selectable options**. Customers can pick allowed addons in the Order Plan wizard (Step 1). Addon configuration fields appear on the Configuration step. Pricing, invoices, provisioning, and teardown all account for selected addons.
+Addons are administered similarly to [scripts](./scripts.md): a shared catalog with CRUD, then selected on plans under **Customer-selectable options**. Customers can pick allowed addons in the Order Plan wizard (Step 1). Addon configuration fields appear on the Configuration step. Pricing, invoices, provisioning, and teardown all account for selected addons.
 
 ## Provider gate (`supportsAddons`)
 
-Some future providers may lack hook points (module lifecycle or cloud-init script append). Capability is declared on provider metadata:
+Some future providers may lack hook points (module lifecycle or script append). Capability is declared on provider metadata:
 
 | Provider                                            | Default                                |
 | --------------------------------------------------- | -------------------------------------- |
@@ -26,14 +26,14 @@ When `supportsAddons` is false for a plan's service-type provider:
 
 ## Implementation types
 
-| Type                | Behavior                                                                                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module`            | Node submodule loaded via `DYNAMIC_ADDON_MODULES`; must implement `provision` / `teardown` and may declare `configFields` and optional `nestModule` HTTP                      |
-| `cloud_init_script` | Script template interpolated then appended after the primary cloud-init user-data at provision time; an optional metrics script feeds [Service metrics](./service-metrics.md) |
+| Type     | Behavior                                                                                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module` | Node submodule loaded via `DYNAMIC_ADDON_MODULES`; must implement `provision` / `teardown` and may declare `configFields` and optional `nestModule` HTTP                      |
+| `script` | Script template interpolated then appended after the primary cloud-init user-data at provision time; an optional metrics script feeds [Service metrics](./service-metrics.md) |
 
 ## Configuration
 
-Addon config mirrors [CloudInit environment variables](./cloud-init-configs.md) (script addons) and provider-declared fields (module addons). Secrets use the same AES-256-GCM JSON column transformer as CloudInit defaults and service-type provider defaults.
+Addon config mirrors [script environment variables](./scripts.md) (script addons) and provider-declared fields (module addons). Secrets use the same AES-256-GCM JSON column transformer as script defaults and service-type provider defaults.
 
 ### Schema (`configSchema.environmentVariables`)
 
@@ -44,10 +44,10 @@ Each field may define:
 - `useRandomDefault` (+ length ≥ 21, optional special chars), server generates when still empty after merge
 - `hasDefault`, computed from static default or random flag (never expose values to customers)
 
-| Type                | Who owns the field list                                                                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cloud_init_script` | Admin edits env-var rows in the Add-ons page                                                                                                                   |
-| `module`            | Registered module’s `configFields`; snapped into `configSchema` on create/update (admin does not free-edit the list). Missing module at write time is rejected |
+| Type     | Who owns the field list                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `script` | Admin edits env-var rows in the Add-ons page                                                                                                                   |
+| `module` | Registered module’s `configFields`; snapped into `configSchema` on create/update (admin does not free-edit the list). Missing module at write time is rejected |
 
 Encrypted `configDefaultValues` store admin static defaults (partial update merges / empty clears). List responses omit decrypted defaults; GET by id returns them for editing.
 
@@ -62,7 +62,7 @@ Resolved map is stored encrypted on `billing_subscription_addons.configSnapshot`
 
 ### Injection
 
-- **Scripts:** `scriptTemplate` is interpolated with `{{env.KEY}}` (same helper as custom CloudInit), then appended.
+- **Scripts:** `scriptTemplate` is interpolated with `{{env.KEY}}` (same helper as custom script), then appended.
 - **Modules:** `configSnapshot` is passed on `AddonLifecycleContext` to `provision` / `teardown`.
 
 ## Pricing
@@ -82,7 +82,7 @@ Stored in `providerConfigDefaults`:
 | `allowedAddonIds`   | UUID array of customer-selectable catalog addons                          |
 | `mandatoryAddonIds` | UUID subset of `allowedAddonIds`; always activated (cannot be deselected) |
 
-Delete/deactivate of a catalog addon is blocked while active plans reference it, while any subscription addon rows still reference it (including inactive history), or while it is a child addon of another addon, a CloudInit config or an integrated stack (see [Child addons](#child-addons)).
+Delete/deactivate of a catalog addon is blocked while active plans reference it, while any subscription addon rows still reference it (including inactive history), or while it is a child addon of another addon, a script or an integrated stack (see [Child addons](#child-addons)).
 
 `GET /service-plans/{id}/addons` returns each option with `mandatory: true|false` so the Order Plan UI can lock required addons, plus its effective `childAddons` (`{ addonId, mandatory }`). Mandatory children of allowed addons and of the plan's provisioning options are listed as well; entries the plan does not allow itself carry `onlyAsChild: true` and can only be ordered together with their parent.
 
@@ -100,7 +100,7 @@ Plans that offer at least one **integrated** (Docker-host) provisioning option m
 
 ## Child addons
 
-Catalog addons, CloudInit configs and integrated stacks can include further catalog addons as **child addons**. Selecting the parent also selects its children:
+Catalog addons, scripts and integrated stacks can include further catalog addons as **child addons**. Selecting the parent also selects its children:
 
 | Kind      | Behavior                                                                                           |
 | --------- | -------------------------------------------------------------------------------------------------- |
@@ -112,14 +112,14 @@ Catalog addons, CloudInit configs and integrated stacks can include further cata
 | Parent           | Stored in                                                           | Edited via                                                            |
 | ---------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Catalog addon    | `childAddonIds` / `mandatoryChildAddonIds` on the addon             | `POST /addons`, `POST /addons/{id}`                                   |
-| CloudInit config | `childAddonIds` / `mandatoryChildAddonIds` on the config            | `POST /cloud-init-configs`, `POST /cloud-init-configs/{id}`           |
+| Script           | `childAddonIds` / `mandatoryChildAddonIds` on the config            | `POST /scripts`, `POST /scripts/{id}`                                 |
 | Integrated stack | Tenant settings per stack key (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
 
 `mandatoryChildAddonIds` must be a subset of `childAddonIds`. Children must be active catalog addons of the tenant. Validation rejects (400) self references, cycles, nesting deeper than **5** levels and more than **50** direct children. Omitting both lists on update keeps the stored children.
 
 Code modules can declare children by catalog addon key (`childAddons: [{ addonKey, mandatory }]`, see [Dynamic provider plugins](./dynamic-provider-plugins.md#child-addons)):
 
-- **Addon modules** (`DYNAMIC_ADDON_MODULES`) and **CloudInit modules** (`DYNAMIC_CLOUD_INIT_MODULES`): declared children are added to the stored ones and shown locked (`declaredChildAddons` in the admin responses). Admins can add further children.
+- **Addon modules** (`DYNAMIC_ADDON_MODULES`) and **Script modules** (`DYNAMIC_SCRIPT_MODULES`): declared children are added to the stored ones and shown locked (`declaredChildAddons` in the admin responses). Admins can add further children.
 - **External integrated stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): a declaration replaces the tenant settings and makes the stack's children read-only (`editable: false`). First-party stacks and external stacks without a declaration stay editable.
 
 Declared keys are resolved per tenant at runtime; keys without an active catalog addon are skipped with a warning. When the same child appears in several lists, mandatory wins.
@@ -139,7 +139,7 @@ Customers see child addons in the Order Plan wizard right below their parent; ma
 
 ### Deleting and deactivating
 
-An addon cannot be deleted or deactivated while it is a child of another addon, a CloudInit config or an integrated stack (400 naming the parents). Remove the link first.
+An addon cannot be deleted or deactivated while it is a child of another addon, a script or an integrated stack (400 naming the parents). Remove the link first.
 
 ### Webhooks and permissions
 
@@ -209,7 +209,7 @@ See [Webhooks](./webhooks.md) and [Email notifications](./email-notifications.md
 - [DNS Manager](./dns-manager.md) DNS zones addon and service tab
 - [Service details](./service-details.md) Tabs and extension registry
 - [Dynamic provider plugins](./dynamic-provider-plugins.md) `DYNAMIC_ADDON_MODULES` and `configFields`
-- [CloudInit configs](./cloud-init-configs.md) Env var and random default pattern
+- [scripts](./scripts.md) Env var and random default pattern
 - [Service types and plans](./service-types-and-plans.md) Catalog attachment of addons to plans
 - [Subscriptions](./subscriptions.md) Addon lifecycle on subscription orders
 - [Usage meters](./usage-meters.md) Meter attachments on addons and scoped usage billing

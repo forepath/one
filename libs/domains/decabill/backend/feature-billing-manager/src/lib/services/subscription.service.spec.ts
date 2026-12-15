@@ -8,8 +8,8 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
-import { normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
 import { validateConfigSchema } from '../utils/config-validation.utils';
+import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
 import { AddonChildrenService } from './addon-children.service';
 import { AddonModuleRegistryService } from './addon-module-registry.service';
@@ -17,11 +17,11 @@ import { AvailabilityService } from './availability.service';
 import { BackorderService } from './backorder.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { CancellationPolicyService } from './cancellation-policy.service';
-import { CloudInitConfigService } from './cloud-init-config.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { PricingService } from './pricing.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
+import { ScriptService } from './script.service';
 import { SubscriptionService } from './subscription.service';
 import { WithdrawalPolicyService } from './withdrawal-policy.service';
 import { WithdrawalRefundService } from './withdrawal-refund.service';
@@ -30,8 +30,8 @@ jest.mock('../utils/config-validation.utils', () => ({
   validateConfigSchema: jest.fn().mockReturnValue([]),
 }));
 
-jest.mock('../utils/cloud-init/cloud-init-dispatch.utils', () => ({
-  normalizeCloudInitService: jest.fn().mockImplementation((service?: string) => {
+jest.mock('../utils/scripts/script-dispatch.utils', () => ({
+  normalizeProvisioningService: jest.fn().mockImplementation((service?: string) => {
     if (service === 'agenstra-manager' || service === 'custom') {
       return service;
     }
@@ -113,10 +113,10 @@ describe('SubscriptionService', () => {
     getByUserId: jest.fn().mockResolvedValue(completeProfile),
     isProfileComplete: jest.fn().mockReturnValue(true),
   } as unknown as CustomerProfilesService;
-  const cloudInitConfigService = {
+  const scriptService = {
     findByIdForProvisioning: jest.fn(),
     resolveEnvironmentVariables: jest.fn(),
-  } as unknown as CloudInitConfigService;
+  } as unknown as ScriptService;
   const providerServerTypesService = {
     getServerTypes: jest.fn().mockResolvedValue([{ id: 'cx23', name: 'CX23', priceMonthly: 4.51 }]),
   } as any;
@@ -192,8 +192,8 @@ describe('SubscriptionService', () => {
   const addonLifecycleService = {
     createPendingSubscriptionAddons: jest.fn().mockResolvedValue([]),
     listForSubscription: jest.fn().mockResolvedValue([]),
-    collectCloudInitScripts: jest.fn().mockReturnValue([]),
-    collectInterpolatedCloudInitScripts: jest.fn().mockReturnValue([]),
+    collectScripts: jest.fn().mockReturnValue([]),
+    collectInterpolatedScripts: jest.fn().mockReturnValue([]),
     appendScriptsToUserData: jest.fn((userData: string) => userData),
     activateAfterProvisioning: jest.fn().mockResolvedValue(undefined),
     teardownForSubscription: jest.fn(),
@@ -202,7 +202,7 @@ describe('SubscriptionService', () => {
     waitUntilReachable: jest.fn().mockResolvedValue(undefined),
     exec: jest.fn().mockResolvedValue({ stdout: '', stderr: '', code: 0 }),
   };
-  const cloudInitDispatchService = {
+  const scriptDispatchService = {
     buildUserData: jest.fn().mockReturnValue('mock-user-data'),
   };
   const providerRegistry = { getProvider: jest.fn().mockReturnValue(undefined) } as never;
@@ -212,7 +212,7 @@ describe('SubscriptionService', () => {
     typesRepository,
     addonService as never,
     availabilityService,
-    cloudInitConfigService,
+    scriptService,
     providerServerTypesService,
     pricingService,
     taxCalculationService,
@@ -224,11 +224,11 @@ describe('SubscriptionService', () => {
       { findById: jest.fn().mockResolvedValue(null) } as never,
       { findByStackKey: jest.fn().mockResolvedValue(null), findAll: jest.fn().mockResolvedValue([]) } as never,
       new AddonModuleRegistryService(),
-      new CloudInitModuleRegistryService(),
+      new ScriptModuleRegistryService(),
       new IntegratedStackRegistryService(),
     ),
   );
-  const cloudInitDeliveryService = {
+  const scriptDeliveryService = {
     prepareUserData: jest.fn(async ({ userData }: { userData: string }) => userData),
     wipeForItem: jest.fn().mockResolvedValue(undefined),
   };
@@ -247,7 +247,7 @@ describe('SubscriptionService', () => {
     hostnameReservationService,
     serviceHostnameDnsService,
     customerProfilesService,
-    cloudInitConfigService,
+    scriptService,
     addonService as never,
     addonLifecycleService as never,
     providerServerTypesService,
@@ -265,18 +265,18 @@ describe('SubscriptionService', () => {
     sshExecutor as never,
     { buildSubscriptionMeterSummaries: jest.fn().mockResolvedValue([]) } as never,
     { scheduleUpsert: jest.fn(), scheduleDelete: jest.fn() } as never,
-    cloudInitDispatchService as never,
+    scriptDispatchService as never,
     providerRegistry,
     subscriptionOrderPreparationService,
     undefined,
     undefined,
     undefined,
-    cloudInitDeliveryService as never,
+    scriptDeliveryService as never,
   );
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (normalizeCloudInitService as jest.Mock).mockImplementation((service?: string) => {
+    (normalizeProvisioningService as jest.Mock).mockImplementation((service?: string) => {
       if (service === 'agenstra-manager' || service === 'custom') {
         return service;
       }
@@ -295,7 +295,7 @@ describe('SubscriptionService', () => {
       status: SubscriptionStatus.ACTIVE,
     });
     (validateConfigSchema as jest.Mock).mockReturnValue([]);
-    cloudInitDispatchService.buildUserData.mockReturnValue('mock-user-data');
+    scriptDispatchService.buildUserData.mockReturnValue('mock-user-data');
     hostnameReservationService.reserveHostname.mockResolvedValue('awesome-armadillo-abc12');
     provisioningService.getServerInfo.mockResolvedValue({ publicIp: '1.2.3.4' });
     provisioningService.ensurePublicIpForDns.mockImplementation(
@@ -526,7 +526,7 @@ describe('SubscriptionService', () => {
     );
     // The provider-side key is the same key the user data installs (and the customer can reveal).
     const provisionConfig = (provisioningService.provision as jest.Mock).mock.calls[0][1];
-    const userDataParams = (cloudInitDispatchService.buildUserData as jest.Mock).mock.calls[0][0];
+    const userDataParams = (scriptDispatchService.buildUserData as jest.Mock).mock.calls[0][0];
 
     expect(provisionConfig.sshPublicKey).toBe(userDataParams.effectiveConfig.sshPublicKey);
     expect(serviceHostnameDnsService.createHostnameRecord).toHaveBeenCalledWith(
@@ -550,7 +550,7 @@ describe('SubscriptionService', () => {
     );
     expect(itemsRepository.updateSshPrivateKey).toHaveBeenCalledWith('item-1', expect.any(String));
     expect((itemsRepository.updateSshPrivateKey as jest.Mock).mock.calls[0][1].length).toBeGreaterThan(0);
-    expect(cloudInitDispatchService.buildUserData).toHaveBeenCalledWith(
+    expect(scriptDispatchService.buildUserData).toHaveBeenCalledWith(
       expect.objectContaining({
         service: 'agenstra-controller',
         hostname: 'awesome-armadillo-abc12',
@@ -598,7 +598,7 @@ describe('SubscriptionService', () => {
     await provisionCreatedItem();
 
     expect(itemsRepository.updateSshPrivateKey).toHaveBeenCalledWith('item-1', expect.any(String));
-    expect(cloudInitDispatchService.buildUserData).toHaveBeenCalledWith(
+    expect(scriptDispatchService.buildUserData).toHaveBeenCalledWith(
       expect.objectContaining({
         service: 'agenstra-manager',
         hostname: 'awesome-armadillo-abc12',
@@ -616,7 +616,7 @@ describe('SubscriptionService', () => {
     );
   });
 
-  it('provisions a bare server without CloudInit config when the plan has no provisioning process', async () => {
+  it('provisions a bare server without script when the plan has no provisioning process', async () => {
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
       isActive: true,
       id: 'plan-1',
@@ -650,7 +650,7 @@ describe('SubscriptionService', () => {
     // A customer trying to steer the plan to an integrated stack or custom template is ignored.
     await service.createSubscription('user-1', 'plan-1', {
       service: 'agenstra-controller',
-      cloudInitConfigId: 'cfg-evil',
+      scriptId: 'cfg-evil',
     });
     await provisionCreatedItem();
 
@@ -661,12 +661,12 @@ describe('SubscriptionService', () => {
     );
     expect(itemsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        configSnapshot: expect.not.objectContaining({ cloudInitConfigId: expect.anything() }),
+        configSnapshot: expect.not.objectContaining({ scriptId: expect.anything() }),
       }),
     );
-    expect(cloudInitConfigService.findByIdForProvisioning).not.toHaveBeenCalled();
+    expect(scriptService.findByIdForProvisioning).not.toHaveBeenCalled();
     expect(itemsRepository.updateSshPrivateKey).toHaveBeenCalledWith('item-1', expect.any(String));
-    expect(cloudInitDispatchService.buildUserData).toHaveBeenCalledWith(
+    expect(scriptDispatchService.buildUserData).toHaveBeenCalledWith(
       expect.objectContaining({
         service: 'none',
         customTemplate: undefined,
@@ -707,11 +707,11 @@ describe('SubscriptionService', () => {
     expect(itemsRepository.create).not.toHaveBeenCalled();
   });
 
-  it('resolves custom CloudInit config and env when service is custom', async () => {
+  it('resolves custom script and env when service is custom', async () => {
     const customTemplate = { id: 'cfg-1', isActive: true };
 
-    (cloudInitConfigService.findByIdForProvisioning as jest.Mock).mockResolvedValue(customTemplate);
-    (cloudInitConfigService.resolveEnvironmentVariables as jest.Mock).mockReturnValue({ API_KEY: 'resolved' });
+    (scriptService.findByIdForProvisioning as jest.Mock).mockResolvedValue(customTemplate);
+    (scriptService.resolveEnvironmentVariables as jest.Mock).mockReturnValue({ API_KEY: 'resolved' });
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
       isActive: true,
       id: 'plan-1',
@@ -719,7 +719,7 @@ describe('SubscriptionService', () => {
       billingIntervalType: BillingIntervalType.DAY,
       billingIntervalValue: 1,
       providerConfigDefaults: {
-        provisioningOptions: [{ type: 'custom', cloudInitConfigId: 'cfg-1' }],
+        provisioningOptions: [{ type: 'custom', scriptId: 'cfg-1' }],
         region: 'fsn1',
         serverType: 'cx23',
       },
@@ -744,9 +744,9 @@ describe('SubscriptionService', () => {
     await service.createSubscription('user-1', 'plan-1', { env: { API_KEY: 'customer' } });
     await provisionCreatedItem();
 
-    expect(cloudInitConfigService.findByIdForProvisioning).toHaveBeenCalledWith('cfg-1');
-    expect(cloudInitConfigService.resolveEnvironmentVariables).toHaveBeenCalled();
-    expect(cloudInitDispatchService.buildUserData).toHaveBeenCalledWith(
+    expect(scriptService.findByIdForProvisioning).toHaveBeenCalledWith('cfg-1');
+    expect(scriptService.resolveEnvironmentVariables).toHaveBeenCalled();
+    expect(scriptDispatchService.buildUserData).toHaveBeenCalledWith(
       expect.objectContaining({
         service: 'custom',
         customTemplate,
@@ -758,8 +758,8 @@ describe('SubscriptionService', () => {
   it('resolves custom config from provisioningOptionKey when plan offers multiple options', async () => {
     const customTemplate = { id: 'cfg-2', isActive: true };
 
-    (cloudInitConfigService.findByIdForProvisioning as jest.Mock).mockResolvedValue(customTemplate);
-    (cloudInitConfigService.resolveEnvironmentVariables as jest.Mock).mockReturnValue({ API_KEY: 'resolved' });
+    (scriptService.findByIdForProvisioning as jest.Mock).mockResolvedValue(customTemplate);
+    (scriptService.resolveEnvironmentVariables as jest.Mock).mockReturnValue({ API_KEY: 'resolved' });
     plansRepository.findByIdOrThrow = jest.fn().mockResolvedValue({
       isActive: true,
       id: 'plan-1',
@@ -771,7 +771,7 @@ describe('SubscriptionService', () => {
         serverType: 'cx23',
         provisioningOptions: [
           { type: 'integrated', service: 'agenstra-controller' },
-          { type: 'custom', cloudInitConfigId: 'cfg-2' },
+          { type: 'custom', scriptId: 'cfg-2' },
         ],
       },
     });
@@ -797,7 +797,7 @@ describe('SubscriptionService', () => {
       env: { API_KEY: 'customer' },
     });
 
-    expect(cloudInitConfigService.findByIdForProvisioning).toHaveBeenCalledWith('cfg-2');
+    expect(scriptService.findByIdForProvisioning).toHaveBeenCalledWith('cfg-2');
   });
 
   it('orders legacy manager-only plans using requested service without provisioningOptionKey', async () => {
@@ -829,7 +829,7 @@ describe('SubscriptionService', () => {
     await service.createSubscription('user-1', 'plan-1', { service: 'agenstra-manager', region: 'fsn1' });
     await provisionCreatedItem();
 
-    expect(cloudInitDispatchService.buildUserData).toHaveBeenCalledWith(
+    expect(scriptDispatchService.buildUserData).toHaveBeenCalledWith(
       expect.objectContaining({ service: 'agenstra-manager' }),
     );
   });
@@ -844,7 +844,7 @@ describe('SubscriptionService', () => {
       providerConfigDefaults: {
         provisioningOptions: [
           { type: 'integrated', service: 'agenstra-controller' },
-          { type: 'custom', cloudInitConfigId: 'cfg-1' },
+          { type: 'custom', scriptId: 'cfg-1' },
         ],
       },
     });
@@ -1002,12 +1002,12 @@ describe('SubscriptionService', () => {
     (availabilityService.checkAvailability as jest.Mock).mockResolvedValue({ isAvailable: true });
     (provisioningService.provision as jest.Mock).mockResolvedValue({ serverId: 'srv-1' });
     addonLifecycleService.appendScriptsToUserData.mockImplementationOnce((userData: string) => `${userData}+addons`);
-    cloudInitDeliveryService.prepareUserData.mockResolvedValueOnce('stub-user-data');
+    scriptDeliveryService.prepareUserData.mockResolvedValueOnce('stub-user-data');
 
     await service.createSubscription('user-1', 'plan-1', { region: 'fsn1' }, true);
     await provisionCreatedItem({ provider: 'hetzner', autoBackorder: true });
 
-    expect(cloudInitDeliveryService.prepareUserData).toHaveBeenCalledWith({
+    expect(scriptDeliveryService.prepareUserData).toHaveBeenCalledWith({
       provider: 'hetzner',
       subscriptionItemId: 'item-1',
       userData: 'mock-user-data+addons',
@@ -1017,7 +1017,7 @@ describe('SubscriptionService', () => {
       expect.objectContaining({ userData: 'stub-user-data' }),
       {},
     );
-    expect(cloudInitDeliveryService.wipeForItem).not.toHaveBeenCalled();
+    expect(scriptDeliveryService.wipeForItem).not.toHaveBeenCalled();
   });
 
   it('wipes the cloud-init payload when provisioning fails before a server exists', async () => {
@@ -1043,7 +1043,7 @@ describe('SubscriptionService', () => {
     await service.createSubscription('user-1', 'plan-1', { region: 'fsn1' }, false);
     await provisionCreatedItem({ provider: 'hetzner' });
 
-    expect(cloudInitDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
+    expect(scriptDeliveryService.wipeForItem).toHaveBeenCalledWith('item-1');
     expect(itemsRepository.delete).toHaveBeenCalledWith('item-1');
   });
 

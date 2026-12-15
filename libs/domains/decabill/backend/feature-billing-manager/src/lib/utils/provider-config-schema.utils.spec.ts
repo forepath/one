@@ -1,10 +1,10 @@
-import { IntegratedProvisioningService } from './cloud-init/integrated-provisioning-service';
 import {
   applyProviderConfigFieldScopes,
   getProductProviderConfigKeys,
   getProviderConfigFieldScope,
   getServerProviderConfigKeys,
 } from './provider-config-schema.utils';
+import { IntegratedProvisioningService } from './scripts/integrated-provisioning-service';
 
 describe('providerConfigSchemaUtils', () => {
   describe('applyProviderConfigFieldScopes', () => {

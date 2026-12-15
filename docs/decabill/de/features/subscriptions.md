@@ -110,11 +110,11 @@ Ist `allowCustomerServerTypeSelection` am Tarif true, können Kunden `serverType
 
 ### Benutzerdefinierte Tarife
 
-Setzt der Tarif `providerConfigDefaults.service` auf `custom`, übergeben Kunden Umgebungsvariablen in `requestedConfig.env` als String-Map. Die Billing Console lädt die Bestellfelder über `GET /service-plans/{planId}/cloud-init-configs/{configId}/order-fields` (nur für Konfigurationen, die im gewählten Tarif angeboten werden) und zeigt nur Variablen mit `showInOrderForm` an.
+Setzt der Tarif `providerConfigDefaults.service` auf `custom`, übergeben Kunden Umgebungsvariablen in `requestedConfig.env` als String-Map. Die Billing Console lädt die Bestellfelder über `GET /service-plans/{planId}/scripts/{configId}/order-fields` (nur für Konfigurationen, die im gewählten Tarif angeboten werden) und zeigt nur Variablen mit `showInOrderForm` an.
 
 Das Backend führt die Kundenwerte mit den entschlüsselten Admin-Standardwerten zusammen. Variablen ohne Standardwert und ohne Kundenwert führen bei der Bestellung zu einem Validierungsfehler. Die Authentifizierungsfelder von Agenstra Controller und Agenstra Manager werden bei benutzerdefinierten Tarifen nicht verwendet.
 
-Siehe **[CloudInit-Konfigurationen](./cloud-init-configs.md)**.
+Siehe **[Skripte](./scripts.md)**.
 
 ## Kündigen und fortsetzen
 
@@ -205,7 +205,7 @@ Admins können eine bereitgestellte Position sperren (`POST /admin/billing/subsc
 
 ### Automatische Stack-Updates
 
-Der Scheduler **subscription-item-update** aktualisiert die gebündelten Docker-Stacks von agenstra-controller und agenstra-manager nach Zeitplan. **Abonnementpositionen mit benutzerdefinierter CloudInit-Konfiguration sind** von diesem Job **ausgenommen**; siehe [CloudInit-Konfigurationen](./cloud-init-configs.md#automatische-image-updates).
+Der Scheduler **subscription-item-update** aktualisiert die gebündelten Docker-Stacks von agenstra-controller und agenstra-manager nach Zeitplan. **Abonnementpositionen mit benutzerdefinierter Skript sind** von diesem Job **ausgenommen**; siehe [Skripte](./scripts.md#automatische-image-updates).
 
 ## Nutzungsdatensätze
 

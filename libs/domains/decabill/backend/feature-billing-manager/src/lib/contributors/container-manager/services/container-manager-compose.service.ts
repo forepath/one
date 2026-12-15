@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { SshExecutorService } from '../../../services/ssh-executor.service';
+import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import type { ContainerManagerComposeSaveDto } from '../dto/container-manager-compose.dto';
 import type { ContainerManagerActionResponseDto, ContainerManagerComposeFilesDto } from '../dto/container-manager.dto';
 import { ContainerComposeProjectsRepository } from '../repositories/container-compose-projects.repository';
@@ -23,8 +23,6 @@ import { parseJsonArray } from '../utils/container-manager-resources.utils';
 
 import { ContainerManagerService } from './container-manager.service';
 
-const SSH_PORT = 22;
-const SSH_USER = 'root';
 const READ_TIMEOUT_MS = 60_000;
 /** Pulls and image downloads can take a while. */
 const DEPLOY_TIMEOUT_MS = 10 * 60_000;
@@ -34,14 +32,13 @@ type Actor = { userId?: string; asAdmin?: boolean; actorUserId?: string };
 
 /**
  * Compose projects of a service: read, create (`/opt/compose/<name>`), update and redeploy (validate, optional pull,
- * `up -d`) and remove (`down`, volumes optional). Files are written over SSH; the last applied compose file and `.env`
+ * `up -d`) and remove (`down`, volumes optional). Files are written through the node agent or over SSH; the last applied compose file and `.env`
  * are stored encrypted. Every change is audited and published as `addon.action_performed` (no file contents).
  */
 @Injectable()
 export class ContainerManagerComposeService {
   constructor(
     private readonly containerManager: ContainerManagerService,
-    private readonly sshExecutor: SshExecutorService,
     private readonly projects: ContainerComposeProjectsRepository,
   ) {}
 
@@ -51,7 +48,7 @@ export class ContainerManagerComposeService {
     name: string,
     actor: Actor,
   ): Promise<ContainerManagerComposeFilesDto> {
-    const target = await this.containerManager.resolveSshTarget(subscriptionId, itemId, actor);
+    const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
     const location = await this.locate(target, this.assertName(name));
     const raw = await this.run(target, composeReadScript(location), READ_TIMEOUT_MS, 'read the compose files');
     const files = parseComposeReadOutput(raw.stdout);
@@ -77,7 +74,7 @@ export class ContainerManagerComposeService {
   ): Promise<ContainerManagerActionResponseDto> {
     const name = this.assertName(input.name);
     const files = this.assertFiles(input);
-    const target = await this.containerManager.resolveSshTarget(subscriptionId, itemId, actor);
+    const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
 
     if (await this.findLocation(target, name)) {
       throw new ConflictException(`A compose project named ${name} already exists on this host`);
@@ -108,7 +105,7 @@ export class ContainerManagerComposeService {
     actor: Actor,
   ): Promise<ContainerManagerActionResponseDto> {
     const files = this.assertFiles(input);
-    const target = await this.containerManager.resolveSshTarget(subscriptionId, itemId, actor);
+    const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
     const location = await this.locate(target, this.assertName(name));
 
     if (location.configFiles.length !== 1) {
@@ -137,7 +134,7 @@ export class ContainerManagerComposeService {
     options: ComposeDeployOptions,
     actor: Actor,
   ): Promise<ContainerManagerActionResponseDto> {
-    const target = await this.containerManager.resolveSshTarget(subscriptionId, itemId, actor);
+    const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
     const location = await this.locate(target, this.assertName(name));
 
     await this.deploy(target, location, { ...options, forceRecreate: true }, undefined, 'redeploy');
@@ -153,7 +150,7 @@ export class ContainerManagerComposeService {
     options: { volumes?: boolean },
     actor: Actor,
   ): Promise<ContainerManagerActionResponseDto> {
-    const target = await this.containerManager.resolveSshTarget(subscriptionId, itemId, actor);
+    const target = await this.containerManager.resolveHostTarget(subscriptionId, itemId, actor);
     const location = await this.locate(target, this.assertName(name));
     const stored = await this.projects.findByItemAndName(itemId, location.name);
     const result = await this.run(
@@ -175,7 +172,7 @@ export class ContainerManagerComposeService {
   // ---- Internals ----
 
   private async deploy(
-    target: { item: { id: string }; host: string; privateKey: string },
+    target: { item: SubscriptionItemEntity },
     location: ComposeLocation,
     options: ComposeDeployOptions,
     files: { composeYaml: string; env: string } | undefined,
@@ -199,10 +196,7 @@ export class ContainerManagerComposeService {
     }
   }
 
-  private async locate(
-    target: { item: { id: string }; host: string; privateKey: string },
-    name: string,
-  ): Promise<ComposeLocation> {
+  private async locate(target: { item: SubscriptionItemEntity }, name: string): Promise<ComposeLocation> {
     const location = await this.findLocation(target, name);
 
     if (!location) {
@@ -212,10 +206,7 @@ export class ContainerManagerComposeService {
     return location;
   }
 
-  private async findLocation(
-    target: { item: { id: string }; host: string; privateKey: string },
-    name: string,
-  ): Promise<ComposeLocation | null> {
+  private async findLocation(target: { item: SubscriptionItemEntity }, name: string): Promise<ComposeLocation | null> {
     const result = await this.run(
       target,
       `docker compose ls -a --format json`,
@@ -237,22 +228,18 @@ export class ContainerManagerComposeService {
   }
 
   private async run(
-    target: { item: { id: string }; host: string; privateKey: string },
+    target: { item: SubscriptionItemEntity },
     command: string,
     timeoutMs: number,
     what: string,
     input?: string,
   ) {
-    await this.sshExecutor.waitUntilReachable(target.host, SSH_PORT, { timeoutMs: READ_TIMEOUT_MS });
-
     try {
-      return await this.sshExecutor.exec(target.host, SSH_PORT, SSH_USER, target.privateKey, command, {
-        commandTimeoutMs: timeoutMs,
-        subscriptionItemId: target.item.id,
-        ...(input !== undefined ? { input } : {}),
-      });
+      // Node agent when connected, otherwise SSH (waits for sshd up to the read timeout, as before). `input` goes to
+      // the command's stdin on both.
+      return await this.containerManager.runOnHost(target.item, command, timeoutMs, READ_TIMEOUT_MS, input);
     } catch {
-      throw new BadRequestException(`Could not ${what} over SSH`);
+      throw new BadRequestException(`Could not ${what} on the server`);
     }
   }
 

@@ -8,7 +8,6 @@ import { ServiceTypesRepository } from '../repositories/service-types.repository
 import { AddonChildrenService } from '../services/addon-children.service';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { AddonService } from '../services/addon.service';
-import { CloudInitModuleRegistryService } from '../services/cloud-init-module-registry.service';
 import { CurrencyPricingService } from '../services/currency-pricing.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { CustomerCurrencyService } from '../services/customer-currency.service';
@@ -17,6 +16,7 @@ import { InvoiceTaxContextService } from '../services/invoice-tax-context.servic
 import { PlanPricingPreviewService } from '../services/plan-pricing-preview.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
+import { ScriptModuleRegistryService } from '../services/script-module-registry.service';
 import { TaxCalculationService } from '../services/tax-calculation.service';
 import { TaxPreviewService } from '../services/tax-preview.service';
 import { TaxRateConfigService } from '../services/tax-rate-config.service';
@@ -109,7 +109,7 @@ describe('PricingController', () => {
             { findById: jest.fn().mockResolvedValue(null) } as never,
             { findByStackKey: jest.fn().mockResolvedValue(null), findAll: jest.fn().mockResolvedValue([]) } as never,
             new AddonModuleRegistryService(),
-            new CloudInitModuleRegistryService(),
+            new ScriptModuleRegistryService(),
             new IntegratedStackRegistryService(),
           ),
         },

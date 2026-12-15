@@ -114,7 +114,7 @@ export function isSensitiveConfigFieldKey(key: string): boolean {
   );
 }
 
-const INTERNAL_PROVIDER_KEYS = new Set(['service', 'cloudInitConfigId', 'cloudInitConfigIds', 'provisioningOptions']);
+const INTERNAL_PROVIDER_KEYS = new Set(['service', 'scriptId', 'scriptIds', 'provisioningOptions']);
 
 export function getProviderConfigFieldScope(
   key: string,

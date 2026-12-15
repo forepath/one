@@ -1,10 +1,10 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 import { AddonModuleRegistryService, type BillingAddonModule } from './addon-module-registry.service';
-import { CloudInitModuleRegistryService } from './cloud-init-module-registry.service';
 import { buildPluginMigrationName, ContributorMigrationService } from './contributor-migration.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderModuleRegistryService } from './provider-module-registry.service';
+import { ScriptModuleRegistryService } from './script-module-registry.service';
 
 class SamplePluginMigration implements MigrationInterface {
   async up(queryRunner: QueryRunner): Promise<void> {
@@ -29,7 +29,7 @@ describe('ContributorMigrationService', () => {
     const providers = new ProviderModuleRegistryService();
     const addons = new AddonModuleRegistryService();
     const stacks = new IntegratedStackRegistryService();
-    const cloudInit = new CloudInitModuleRegistryService();
+    const scripts = new ScriptModuleRegistryService();
 
     addons.register(createAddon([SamplePluginMigration]));
 
@@ -51,7 +51,7 @@ describe('ContributorMigrationService', () => {
     const dataSource = {
       createQueryRunner: jest.fn(() => queryRunner),
     };
-    const service = new ContributorMigrationService(dataSource as never, addons, stacks, cloudInit, providers);
+    const service = new ContributorMigrationService(dataSource as never, addons, stacks, scripts, providers);
 
     return { service, query, queryRunner };
   }
@@ -90,7 +90,7 @@ describe('ContributorMigrationService', () => {
     const providers = new ProviderModuleRegistryService();
     const addons = new AddonModuleRegistryService();
     const stacks = new IntegratedStackRegistryService();
-    const cloudInit = new CloudInitModuleRegistryService();
+    const scripts = new ScriptModuleRegistryService();
 
     class FailingMigration implements MigrationInterface {
       async up(): Promise<void> {
@@ -116,7 +116,7 @@ describe('ContributorMigrationService', () => {
       { createQueryRunner: () => queryRunner } as never,
       addons,
       stacks,
-      cloudInit,
+      scripts,
       providers,
     );
 

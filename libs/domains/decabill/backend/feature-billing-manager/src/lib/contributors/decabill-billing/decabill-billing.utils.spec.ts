@@ -1,16 +1,16 @@
-import { SSHD_HARDENING_DROP_IN_PATH } from '../../utils/cloud-init/ssh-hardening.utils';
+import { SSHD_HARDENING_DROP_IN_PATH } from '../../utils/scripts/ssh-hardening.utils';
 
 import {
   DECABILL_BILLING_STACK_DIR,
-  buildDecabillBillingCloudInitConfigFromRequest,
-  buildDecabillBillingCloudInitUserData,
+  buildDecabillBillingScriptFromRequest,
+  buildDecabillBillingProvisioningScript,
   buildDecabillBillingUpdateCommand,
 } from './decabill-billing.utils';
 
 describe('decabill-billing.utils', () => {
-  describe('buildDecabillBillingCloudInitConfigFromRequest', () => {
+  describe('buildDecabillBillingScriptFromRequest', () => {
     it('sets host.fqdn, cors, and billingFrontendUrl from hostname and baseDomain', () => {
-      const config = buildDecabillBillingCloudInitConfigFromRequest(
+      const config = buildDecabillBillingScriptFromRequest(
         { authenticationMethod: 'users' },
         'awesome-armadillo-abc12',
         'spirde.com',
@@ -26,8 +26,8 @@ describe('decabill-billing.utils', () => {
     });
 
     it('generates random encryptionKey, jwtSecret, fileSigningSecret, and database password', () => {
-      const config1 = buildDecabillBillingCloudInitConfigFromRequest({}, 'host1');
-      const config2 = buildDecabillBillingCloudInitConfigFromRequest({}, 'host2');
+      const config1 = buildDecabillBillingScriptFromRequest({}, 'host1');
+      const config2 = buildDecabillBillingScriptFromRequest({}, 'host2');
 
       expect(config1.backend.encryption.encryptionKey).toBeTruthy();
       expect(config1.backend.encryption.jwtSecret).toBeTruthy();
@@ -40,7 +40,7 @@ describe('decabill-billing.utils', () => {
     });
 
     it('sets provisioning tokens from effectiveConfig when provided', () => {
-      const config = buildDecabillBillingCloudInitConfigFromRequest(
+      const config = buildDecabillBillingScriptFromRequest(
         {
           hetznerApiToken: 'secret-hetzner',
           digitaloceanApiToken: 'secret-do',
@@ -53,20 +53,20 @@ describe('decabill-billing.utils', () => {
     });
 
     it('defaults ssh.publicKey to empty string when not provided', () => {
-      const config = buildDecabillBillingCloudInitConfigFromRequest({}, 'host1');
+      const config = buildDecabillBillingScriptFromRequest({}, 'host1');
 
       expect(config.ssh.publicKey).toBe('');
     });
   });
 
-  describe('buildDecabillBillingCloudInitUserData', () => {
+  describe('buildDecabillBillingProvisioningScript', () => {
     it('returns base64-encoded user data that decodes to a bash script with Decabill images', () => {
-      const config = buildDecabillBillingCloudInitConfigFromRequest(
+      const config = buildDecabillBillingScriptFromRequest(
         { authenticationMethod: 'users', sshPublicKey: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIexample' },
         'host1',
         'example.com',
       );
-      const encoded = buildDecabillBillingCloudInitUserData(config);
+      const encoded = buildDecabillBillingProvisioningScript(config);
       const script = Buffer.from(encoded, 'base64').toString('utf8');
 
       expect(script).toContain('#!/bin/bash');
@@ -130,7 +130,7 @@ describe('decabill-billing.utils', () => {
     const decode = (b64: string): string => Buffer.from(b64, 'base64').toString('utf-8');
 
     it('emits OIDC env and an oidc console config using the frontend client', () => {
-      const config = buildDecabillBillingCloudInitConfigFromRequest(
+      const config = buildDecabillBillingScriptFromRequest(
         {
           authenticationMethod: 'oidc',
           oidc: {
@@ -147,7 +147,7 @@ describe('decabill-billing.utils', () => {
 
       expect(config.backend.authentication.authenticationMethod).toBe('oidc');
 
-      const script = decode(buildDecabillBillingCloudInitUserData(config));
+      const script = decode(buildDecabillBillingProvisioningScript(config));
 
       expect(script).toContain('AUTHENTICATION_METHOD: oidc');
       expect(script).toContain("OIDC_ISSUER: 'https://idp.example.com/realms/r'");
@@ -164,7 +164,7 @@ describe('decabill-billing.utils', () => {
     });
 
     it('emits SAML env with derived SP URLs, a single-line certificate and a saml console config', () => {
-      const config = buildDecabillBillingCloudInitConfigFromRequest(
+      const config = buildDecabillBillingScriptFromRequest(
         {
           authenticationMethod: 'saml',
           saml: {
@@ -176,7 +176,7 @@ describe('decabill-billing.utils', () => {
         'host1',
         'example.com',
       );
-      const script = decode(buildDecabillBillingCloudInitUserData(config));
+      const script = decode(buildDecabillBillingProvisioningScript(config));
 
       expect(script).toContain('AUTHENTICATION_METHOD: saml');
       expect(script).toContain("SAML_IDP_SSO_URL: 'https://idp.example.com/sso'");
@@ -192,7 +192,7 @@ describe('decabill-billing.utils', () => {
 
     it('rejects SAML without the IdP entity id (the backend would not start in production)', () => {
       expect(() =>
-        buildDecabillBillingCloudInitConfigFromRequest(
+        buildDecabillBillingScriptFromRequest(
           { authenticationMethod: 'saml', saml: { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' } },
           'host1',
           'example.com',
@@ -202,7 +202,7 @@ describe('decabill-billing.utils', () => {
 
     it('rejects the removed keycloak method instead of provisioning a password console', () => {
       expect(() =>
-        buildDecabillBillingCloudInitConfigFromRequest(
+        buildDecabillBillingScriptFromRequest(
           { authenticationMethod: 'keycloak', keycloak: { realm: 'r' } },
           'host1',
           'example.com',

@@ -14,7 +14,7 @@ interface ChildAddonRow {
 }
 
 /**
- * Child addon picker of an addon, CloudInit config or integrated stack: one "include" check per addon and, once
+ * Child addon picker of an addon, script or integrated stack: one "include" check per addon and, once
  * included, a "Mandatory" check. Unticking include also clears mandatory, ticking mandatory also includes. Children
  * declared by a code module are shown ticked and disabled and never part of the emitted selection.
  */

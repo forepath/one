@@ -1,0 +1,39 @@
+{
+  "name": "decabill-backend-node-agent",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/decabill/backend-node-agent/src",
+  "projectType": "application",
+  "tags": ["domain:decabill", "type:app", "scope:backend"],
+  "targets": {
+    "build": {
+      "defaultConfiguration": "production",
+      "configurations": {
+        "development": {},
+        "production": {}
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@nx/js:node",
+      "defaultConfiguration": "development",
+      "dependsOn": ["build"],
+      "options": {
+        "buildTarget": "decabill-backend-node-agent:build",
+        "runBuildTargetDependencies": false
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "decabill-backend-node-agent:build:development"
+        },
+        "production": {
+          "buildTarget": "decabill-backend-node-agent:build:production"
+        }
+      }
+    },
+    "test": {
+      "options": {
+        "passWithNoTests": true
+      }
+    }
+  }
+}

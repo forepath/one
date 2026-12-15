@@ -7,7 +7,7 @@ import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { BillingTenantService } from '../services/billing-tenant.service';
-import { SshExecutorService } from '../services/ssh-executor.service';
+import { NodeExecutionService } from '../services/node-execution.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
 import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
 
@@ -15,8 +15,6 @@ import { AddonMetricSamplesRepository } from './addon-metric-samples.repository'
 import type { MetricChart } from './service-metrics.types';
 import { sanitizeMetricCharts } from './service-metrics.utils';
 
-const SSH_PORT = 22;
-const SSH_USER = 'root';
 const DEFAULT_RETENTION_DAYS = 30;
 const SCRIPT_TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_CHARS = 65_536;
@@ -61,7 +59,7 @@ export function parseMetricsScriptOutput(stdout: string, collectedAt: Date): Met
 }
 
 /**
- * Runs the metrics scripts of active script add-ons over SSH (scheduled, all tenants) and stores the samples; deletes
+ * Runs the metrics scripts of active script add-ons (node agent, otherwise SSH) (scheduled, all tenants) and stores the samples; deletes
  * samples older than the retention (`BILLING_ADDON_METRICS_RETENTION_DAYS`, default 30).
  */
 @Injectable()
@@ -73,7 +71,7 @@ export class AddonMetricsCollectorService {
     private readonly subscriptionAddons: Repository<SubscriptionAddonEntity>,
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly samplesRepository: AddonMetricSamplesRepository,
-    private readonly sshExecutor: SshExecutorService,
+    private readonly nodeExecution: NodeExecutionService,
     @Optional() private readonly tenants?: BillingTenantService,
   ) {}
 
@@ -101,7 +99,7 @@ export class AddonMetricsCollectorService {
       .innerJoin('users', 'user', 'user.id = sub.user_id')
       .where('user.tenant_id = :tenantId', { tenantId })
       .andWhere('sa.status = :status', { status: 'active' })
-      .andWhere("addon.implementation_type = 'cloud_init_script'")
+      .andWhere("addon.implementation_type = 'script'")
       .andWhere("coalesce(addon.metrics_script_template, '') <> ''")
       .andWhere('sub.status IN (:...statuses)', { statuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
       .orderBy('sa.created_at', 'ASC')
@@ -123,14 +121,11 @@ export class AddonMetricsCollectorService {
     const items = await this.subscriptionItemsRepository.findBySubscription(row.subscriptionId);
 
     for (const item of items) {
-      const host = item.serverInfoSnapshot?.['publicIp'];
-
+      // Reachable through a connected node agent, or over SSH (key and public IP known).
       if (
         item.provisioningStatus !== ProvisioningStatus.ACTIVE ||
         item.suspendedAt ||
-        !item.sshPrivateKey ||
-        typeof host !== 'string' ||
-        !host.trim()
+        !(await this.nodeExecution.canExecute(item))
       ) {
         continue;
       }
@@ -147,9 +142,9 @@ export class AddonMetricsCollectorService {
         parseAddonConfigFields(addon.configSchema).map((field) => field.key),
       );
       const collectedAt = new Date();
-      const result = await this.sshExecutor.exec(host.trim(), SSH_PORT, SSH_USER, item.sshPrivateKey, script, {
-        commandTimeoutMs: SCRIPT_TIMEOUT_MS,
-        subscriptionItemId: item.id,
+      const result = await this.nodeExecution.exec(item, script, {
+        purpose: 'addon-metrics',
+        timeoutMs: SCRIPT_TIMEOUT_MS,
       });
 
       if (result.code !== 0) {

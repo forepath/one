@@ -1,0 +1,98 @@
+import type { HostMetricsSnapshot } from '@forepath/decabill/shared/util-node-agent-protocol';
+
+import type { MetricChart, MetricSeries } from '../../metrics/service-metrics.types';
+
+interface Sample {
+  collectedAt: Date;
+  metrics: HostMetricsSnapshot;
+}
+
+function series(
+  key: string,
+  label: string,
+  samples: Sample[],
+  pick: (m: HostMetricsSnapshot) => number | undefined,
+): MetricSeries {
+  const points: Array<[number, number]> = [];
+
+  for (const sample of samples) {
+    const value = pick(sample.metrics);
+
+    if (typeof value === 'number' && Number.isFinite(value)) points.push([sample.collectedAt.getTime(), value]);
+  }
+
+  return { key, label, points };
+}
+
+/** Byte rates from cumulative counters; counter resets (reboots) produce no point. */
+function rateSeries(
+  key: string,
+  label: string,
+  samples: Sample[],
+  pick: (m: HostMetricsSnapshot) => number | undefined,
+): MetricSeries {
+  const points: Array<[number, number]> = [];
+
+  for (let i = 1; i < samples.length; i++) {
+    const previous = pick(samples[i - 1].metrics);
+    const current = pick(samples[i].metrics);
+    const seconds = (samples[i].collectedAt.getTime() - samples[i - 1].collectedAt.getTime()) / 1000;
+
+    if (previous === undefined || current === undefined || seconds <= 0 || current < previous) continue;
+
+    points.push([samples[i].collectedAt.getTime(), (current - previous) / seconds]);
+  }
+
+  return { key, label, points };
+}
+
+/**
+ * Standard charts of the "Node agent" Monitoring source: CPU, memory, disk, load and network rates. Charts
+ * without any point are left out.
+ */
+export function nodeAgentChartsFromSamples(samples: Sample[]): MetricChart[] {
+  const charts: MetricChart[] = [
+    { key: 'cpu', title: 'CPU', unit: 'percent', series: [series('usage', 'Usage', samples, (m) => m.cpuPercent)] },
+    {
+      key: 'memory',
+      title: 'Memory',
+      unit: 'bytes',
+      series: [
+        series('used', 'Used', samples, (m) => m.memoryUsedBytes),
+        series('total', 'Total', samples, (m) => m.memoryTotalBytes),
+      ],
+    },
+    {
+      key: 'disk',
+      title: 'Disk (/)',
+      unit: 'bytes',
+      series: [
+        series('used', 'Used', samples, (m) => m.diskUsedBytes),
+        series('total', 'Total', samples, (m) => m.diskTotalBytes),
+      ],
+    },
+    {
+      key: 'load',
+      title: 'Load average',
+      unit: 'load',
+      series: [
+        series('load1', '1 min', samples, (m) => m.load1),
+        series('load5', '5 min', samples, (m) => m.load5),
+        series('load15', '15 min', samples, (m) => m.load15),
+      ],
+    },
+    {
+      key: 'network',
+      title: 'Network',
+      unit: 'bytes_per_second',
+      series: [
+        rateSeries('rx', 'Received', samples, (m) => m.networkRxBytes),
+        rateSeries('tx', 'Sent', samples, (m) => m.networkTxBytes),
+      ],
+    },
+  ];
+
+  return charts
+    .map((chart) => ({ ...chart, series: chart.series.filter((s) => s.points.length > 0) }))
+    .filter((chart) => chart.series.length > 0);
+}

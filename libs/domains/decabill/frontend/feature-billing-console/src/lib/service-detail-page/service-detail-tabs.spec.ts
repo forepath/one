@@ -21,3 +21,31 @@ describe('service detail contributor UI host merge', () => {
     expect(resolveServiceDetailTabLabel({ id: 'acme-ops', label: 'Acme Ops' }, 'Details')).toBe('Acme Ops');
   });
 });
+
+describe('withBuiltInServiceTabs', () => {
+  it('adds the Node agent tab only for services with an agent, after the contributor tabs', async () => {
+    const { withBuiltInServiceTabs, sortServiceDetailTabs, parseServiceDetailTabId, NODE_AGENT_TAB_ID } = await import(
+      './service-detail-tabs'
+    );
+    const tabs = [
+      { id: 'details', label: 'Details', order: 0, moduleKey: null, source: 'details' as const },
+      {
+        id: 'container-manager',
+        label: 'Container Manager',
+        order: 100,
+        moduleKey: 'container-manager',
+        source: 'addon' as const,
+      },
+    ];
+
+    expect(withBuiltInServiceTabs(tabs, false).map((t) => t.id)).toEqual(['details', 'container-manager']);
+    expect(sortServiceDetailTabs(withBuiltInServiceTabs(tabs, true)).map((t) => t.id)).toEqual([
+      'details',
+      'container-manager',
+      NODE_AGENT_TAB_ID,
+    ]);
+    expect(withBuiltInServiceTabs(null, true).map((t) => t.id)).toEqual(['details', NODE_AGENT_TAB_ID]);
+    expect(parseServiceDetailTabId('node-agent', withBuiltInServiceTabs(tabs, true))).toBe(NODE_AGENT_TAB_ID);
+    expect(parseServiceDetailTabId('node-agent', withBuiltInServiceTabs(tabs, false))).toBe('details');
+  });
+});

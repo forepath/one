@@ -11,18 +11,22 @@ describe('ContainerManagerComposeService', () => {
   let service: ContainerManagerComposeService;
 
   beforeEach(() => {
+    ssh = { exec: jest.fn() };
     containerManager = {
-      resolveSshTarget: jest.fn().mockResolvedValue(target),
+      resolveHostTarget: jest.fn().mockResolvedValue(target),
+      // The host runner (node agent or SSH) is ContainerManagerService's; here it forwards to one exec mock.
+      runOnHost: jest.fn((_item: unknown, command: string, _timeoutMs?: number, _waitMs?: number, input?: string) =>
+        ssh['exec'](target.host, 22, 'root', target.privateKey, command, input !== undefined ? { input } : {}),
+      ),
       recordAction: jest.fn().mockResolvedValue(undefined),
     };
-    ssh = { waitUntilReachable: jest.fn().mockResolvedValue(undefined), exec: jest.fn() };
     projects = {
       findByItemAndName: jest.fn().mockResolvedValue(null),
       upsert: jest.fn().mockResolvedValue(undefined),
       markDeployed: jest.fn(),
       delete: jest.fn(),
     };
-    service = new ContainerManagerComposeService(containerManager as never, ssh as never, projects as never);
+    service = new ContainerManagerComposeService(containerManager as never, projects as never);
   });
 
   const commands = () => ssh['exec'].mock.calls.map((call) => call[4] as string);

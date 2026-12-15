@@ -1,3 +1,5 @@
+import type { NodeAgentSummaryDto } from '../node-agents/dto/node-agent.dto';
+
 import type { ServerInfoResponseDto } from './server-info-response.dto';
 
 /**
@@ -14,7 +16,7 @@ export interface SubscriptionItemResponseDto {
   hostname?: string;
   /** Customer-defined label; null when unset. */
   displayName: string | null;
-  /** Product service from config snapshot: agenstra-controller, agenstra-manager, decabill-billing, or custom CloudInit template. Defaults to agenstra-controller. */
+  /** Product service from config snapshot: agenstra-controller, agenstra-manager, decabill-billing, or custom script. Defaults to agenstra-controller. */
   service?: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing' | 'custom' | 'none';
   /** True after the customer has revealed the provisioning SSH private key at least once. */
   sshAccessGranted: boolean;
@@ -39,9 +41,14 @@ export interface AdminSuspensionDetailsDto {
 }
 
 /** How the cloud-init user data reached the server (admin detail only). */
-export interface AdminCloudInitDeliveryDto {
-  /** `remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user data. */
-  mode: 'remote' | 'inline';
+export interface AdminScriptDeliveryDto {
+  /**
+   * `remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user
+   * data; `agent`: the node agent runs the script (the provider received the agent installer).
+   */
+  mode: 'remote' | 'inline' | 'agent';
+  /** Agent mode only: how the installer reached the server (`remote` stub or `inline`). */
+  installerMode: 'remote' | 'inline' | null;
   /** Remote only: `awaiting_fetch`, `fetched` (not acknowledged yet), `acknowledged` (verified and wiped) or `expired`. */
   state: 'awaiting_fetch' | 'fetched' | 'acknowledged' | 'expired' | null;
   fetchCount: number;
@@ -51,7 +58,7 @@ export interface AdminCloudInitDeliveryDto {
 }
 
 /** Who contributed a service-detail tab. */
-export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'cloud-init';
+export type ServiceDetailTabSource = 'details' | 'addon' | 'integrated' | 'script';
 
 /** Built-in Details tab plus contributor-registered tabs for the service details page. */
 export interface ServiceDetailTabDto {
@@ -59,7 +66,7 @@ export interface ServiceDetailTabDto {
   label: string;
   order: number;
   /**
-   * Contributor key: addon moduleKey, integrated service id, or CloudInit config key;
+   * Contributor key: addon moduleKey, integrated service id, or script key;
    * null for the built-in Details tab.
    */
   moduleKey: string | null;
@@ -81,7 +88,7 @@ export interface SubscriptionItemDetailResponseDto extends SubscriptionItemRespo
   serverInfo?: ServerInfoResponseDto;
   /**
    * Always includes the Details tab; additional tabs come from active module addons,
-   * the item's integrated stack, and/or the active CloudInit config.
+   * the item's integrated stack, and/or the active script.
    */
   tabs: ServiceDetailTabDto[];
   /** Active (and pending) subscription addons relevant to the UI. */
@@ -91,7 +98,9 @@ export interface SubscriptionItemDetailResponseDto extends SubscriptionItemRespo
   /** Admin detail only. */
   suspension?: AdminSuspensionDetailsDto;
   /** Admin detail only. */
-  cloudInitDelivery?: AdminCloudInitDeliveryDto;
+  scriptDelivery?: AdminScriptDeliveryDto;
+  /** Node agent of the service (customers and admins); absent without agent. */
+  nodeAgent?: NodeAgentSummaryDto;
 }
 
 /** One-time SSH private key response. Never log this payload. */

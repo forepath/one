@@ -217,6 +217,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-dns-label:DNS`,
       description: $localize`:@@identityPatScope-dns-description:DNS zones and records (DNS Manager add-on, zone administration)`,
     },
+    nodes: {
+      label: $localize`:@@identityPatScope-nodes-label:Node agents`,
+      description: $localize`:@@identityPatScope-nodes-description:Node agent status and operations of services (admin: install, update, revoke)`,
+    },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,
       description: $localize`:@@identityPatScope-cost_centers-description:Cost centers, budgets, journal and allocations`,

@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-import { CloudInitConfigOrderFieldDto } from '../dto/cloud-init-config-response.dto';
 import { CreateAddonDto } from '../dto/create-addon.dto';
+import { ScriptOrderFieldDto } from '../dto/script-response.dto';
 import { UpdateAddonDto } from '../dto/update-addon.dto';
 import { AddonEntity, AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
@@ -156,7 +156,7 @@ export class AddonService {
     return sanitizeAddonConfigFields(fieldDefs, mergedDefaults);
   }
 
-  getOrderFieldsForAddon(addon: AddonEntity): CloudInitConfigOrderFieldDto[] {
+  getOrderFieldsForAddon(addon: AddonEntity): ScriptOrderFieldDto[] {
     return getAddonOrderFields(parseAddonConfigFields(addon.configSchema) as never);
   }
 
@@ -417,9 +417,9 @@ export class AddonService {
       }
     }
 
-    if (implementationType === 'cloud_init_script') {
+    if (implementationType === 'script') {
       if (!scriptTemplate?.trim()) {
-        throw new BadRequestException('Script template is required for cloud_init_script addons');
+        throw new BadRequestException('Script template is required for script addons');
       }
     }
   }

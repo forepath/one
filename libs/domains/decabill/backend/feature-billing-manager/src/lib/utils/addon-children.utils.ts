@@ -1,9 +1,9 @@
 /**
- * Child addons: catalog addons, CloudInit configs and integrated stacks may include further addons.
+ * Child addons: catalog addons, scripts and integrated stacks may include further addons.
  * - childAddonIds: string[] of addon UUIDs selected together with the parent
  * - mandatoryChildAddonIds: string[] (subset of childAddonIds) that cannot be deselected while the parent is selected
  *
- * Code modules (DYNAMIC_ADDON_MODULES, DYNAMIC_CLOUD_INIT_MODULES, DYNAMIC_INTEGRATED_STACK_MODULES) declare children
+ * Code modules (DYNAMIC_ADDON_MODULES, DYNAMIC_SCRIPT_MODULES, DYNAMIC_INTEGRATED_STACK_MODULES) declare children
  * by addon key (`DeclaredChildAddon`), resolved per tenant at runtime.
  */
 
@@ -132,7 +132,7 @@ export type ChildAddonGraphError =
 /**
  * Validates a parent's direct children against the existing graph: no self reference, no cycle back to the parent,
  * nesting at most MAX_CHILD_ADDON_DEPTH, at most MAX_CHILD_ADDONS direct children.
- * `parentAddonId` is null for non-addon parents (CloudInit configs, integrated stacks), which cannot be part of a cycle.
+ * `parentAddonId` is null for non-addon parents (scripts, integrated stacks), which cannot be part of a cycle.
  */
 export function findChildAddonGraphError(
   parentAddonId: string | null,

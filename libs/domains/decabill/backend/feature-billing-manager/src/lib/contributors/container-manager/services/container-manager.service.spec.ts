@@ -1,5 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
+import { NodeExecutionService } from '../../../services/node-execution.service';
+
 import { ContainerManagerService } from './container-manager.service';
 
 describe('ContainerManagerService', () => {
@@ -38,7 +40,7 @@ describe('ContainerManagerService', () => {
     subscriptionItemsRepository as never,
     subscriptionAddonsRepository as never,
     servicePlansRepository as never,
-    sshExecutor as never,
+    new NodeExecutionService(sshExecutor as never),
     addonModuleRegistry as never,
     billingNotificationPublisher as never,
     samplesRepository as never,

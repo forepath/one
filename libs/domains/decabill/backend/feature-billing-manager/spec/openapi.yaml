@@ -260,20 +260,78 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /public/cloud-init/payloads/{payloadId}:
+  /public/node-agent/enroll:
+    post:
+      tags: [Node Agents]
+      summary: Enroll a node agent (one-time token)
+      description: |
+        Called once by the agent on a newly installed server. The one-time token travels in the
+        `X-Decabill-Enrollment-Token` header (only its SHA-256 hash is stored), the tenant in `X-Tenant`. The body
+        carries the agent's Ed25519 identity public key and a signature over the enrollment transcript made with that
+        key (proof of possession, timestamp within 5 minutes). Every refusal (unknown, spent or expired token, invalid
+        proof, unsupported protocol) answers 404. Rate limited to 30 requests per minute and client.
+      operationId: enrollNodeAgent
+      security: []
+      parameters:
+        - name: X-Decabill-Enrollment-Token
+          in: header
+          required: true
+          schema: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodeAgentEnrollmentRequest'
+      responses:
+        '200':
+          description: Enrolled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentEnrollmentResponse'
+        '404':
+          description: Enrollment refused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+  /public/node-agent/bundle:
     get:
-      summary: Fetch a remote cloud-init payload (bootstrap token)
+      tags: [Node Agents]
+      summary: Download the node agent bundle
+      description: |
+        The agent bundle (`agent.cjs`) shipped with this API release. Installers verify it against the SHA-256 they
+        embed; self-updates against the checksum announced over the encrypted agent session. Response headers carry
+        `X-Decabill-Node-Agent-Sha256` and `X-Decabill-Node-Agent-Version`. 404 when the deployment ships no bundle.
+      operationId: downloadNodeAgentBundle
+      security: []
+      responses:
+        '200':
+          description: Agent bundle
+          content:
+            application/javascript:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: No bundle in this deployment
+  /public/scripts/payloads/{payloadId}:
+    get:
+      summary: Fetch a remote script payload (bootstrap token)
       description: |
         Called by the bootstrap stub on a newly provisioned server (providers with `supportsRemoteUserData`, when
         `BILLING_PUBLIC_API_URL` is set). Returns the full cloud-init user data as plain text. The token is sent in the
         `X-Decabill-Bootstrap-Token` header (only its SHA-256 hash is stored), the tenant in `X-Tenant`.
-        A payload can be fetched at most 5 times until it expires (`BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES`, default 60)
+        A payload can be fetched at most 5 times until it expires (`BILLING_SCRIPT_PAYLOAD_TTL_MINUTES`, default 60)
         or is acknowledged. Every refusal (unknown id, wrong token, expired, limit reached, acknowledged) answers 404.
-      operationId: fetchCloudInitPayload
+      operationId: fetchScriptPayload
       security: []
       parameters:
-        - $ref: '#/components/parameters/CloudInitPayloadId'
-        - $ref: '#/components/parameters/CloudInitBootstrapToken'
+        - $ref: '#/components/parameters/ScriptPayloadId'
+        - $ref: '#/components/parameters/ScriptBootstrapToken'
       responses:
         '200':
           description: Cloud-init user data (not cacheable)
@@ -288,21 +346,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
-          description: Rate limit of the cloud-init payload routes exceeded (60 requests per minute and client)
+          description: Rate limit of the script payload routes exceeded (60 requests per minute and client)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /public/cloud-init/payloads/{payloadId}/ack:
+  /public/scripts/payloads/{payloadId}/ack:
     post:
-      summary: Acknowledge a fetched cloud-init payload (bootstrap token)
+      summary: Acknowledge a fetched script payload (bootstrap token)
       description: |
         Called by the bootstrap stub after the payload's SHA-256 checksum matched. Wipes the stored payload and its token.
-      operationId: acknowledgeCloudInitPayload
+      operationId: acknowledgeScriptPayload
       security: []
       parameters:
-        - $ref: '#/components/parameters/CloudInitPayloadId'
-        - $ref: '#/components/parameters/CloudInitBootstrapToken'
+        - $ref: '#/components/parameters/ScriptPayloadId'
+        - $ref: '#/components/parameters/ScriptBootstrapToken'
       responses:
         '204':
           description: Payload acknowledged and wiped
@@ -313,7 +371,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
-          description: Rate limit of the cloud-init payload routes exceeded (60 requests per minute and client)
+          description: Rate limit of the script payload routes exceeded (60 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/cloud-init/payloads/{payloadId}:
+    get:
+      summary: Fetch a remote script payload (legacy path, deprecated)
+      description: |
+        Path used by bootstrap stubs generated before "Cloud-Init configs" were renamed to "Scripts". Behaves exactly
+        like `GET /public/scripts/payloads/{payloadId}` so servers booting during an upgrade keep working; will be
+        removed in a later release.
+      operationId: fetchScriptPayloadLegacy
+      deprecated: true
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ScriptPayloadId'
+        - $ref: '#/components/parameters/ScriptBootstrapToken'
+      responses:
+        '200':
+          description: Cloud-init user data (not cacheable)
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: Payload not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the script payload routes exceeded (60 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/cloud-init/payloads/{payloadId}/ack:
+    post:
+      summary: Acknowledge a fetched script payload (legacy path, deprecated)
+      description: |
+        Legacy path of `POST /public/scripts/payloads/{payloadId}/ack` (stubs generated before the rename to "Scripts").
+      operationId: acknowledgeScriptPayloadLegacy
+      deprecated: true
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ScriptPayloadId'
+        - $ref: '#/components/parameters/ScriptBootstrapToken'
+      responses:
+        '204':
+          description: Payload acknowledged and wiped
+        '404':
+          description: Payload not available (never fetched, wrong token, expired or already acknowledged)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the script payload routes exceeded (60 requests per minute and client)
           content:
             application/json:
               schema:
@@ -802,15 +918,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /service-plans/{id}/cloud-init-configs/{configId}/order-fields:
+  /service-plans/{id}/scripts/{scriptId}/order-fields:
     get:
-      summary: Get order form fields for a CloudInit config on a service plan
-      operationId: getServicePlanCloudInitOrderFields
+      summary: Get order form fields for a script on a service plan
+      operationId: getServicePlanScriptOrderFields
       security:
         - bearerAuth: [catalog:read]
       parameters:
         - $ref: '#/components/parameters/ServicePlanId'
-        - name: configId
+        - name: scriptId
           in: path
           required: true
           schema: { type: string, format: uuid }
@@ -822,7 +938,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/CloudInitConfigOrderField'
+                  $ref: '#/components/schemas/ScriptOrderField'
         '401':
           description: Unauthorized
           content:
@@ -830,7 +946,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Service plan or CloudInit config not found for this plan
+          description: Service plan or script not found for this plan
           content:
             application/json:
               schema:
@@ -946,7 +1062,7 @@ paths:
     get:
       summary: List provisioning options offered when ordering a plan
       description: >
-        Integrated product stacks and admin-defined cloud-init templates selectable for the plan.
+        Integrated product stacks and admin-defined script selectable for the plan.
         Empty when the plan has no service type. Each option carries its effective `childAddons` (stored and
         module-declared); mandatory children are added to the order whenever the option is chosen.
       operationId: listServicePlanOrderProvisioningOptions
@@ -968,10 +1084,10 @@ paths:
                   $ref: '#/components/schemas/OrderProvisioningOption'
         '404':
           description: Service plan not found
-  /cloud-init-configs:
+  /scripts:
     get:
-      summary: List CloudInit configs (admin only)
-      operationId: listCloudInitConfigs
+      summary: List scripts (admin only)
+      operationId: listScripts
       security:
         - bearerAuth: [catalog:admin]
       parameters:
@@ -980,13 +1096,13 @@ paths:
         - $ref: '#/components/parameters/Search'
       responses:
         '200':
-          description: CloudInit configs (default values masked in list)
+          description: scripts (default values masked in list)
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/CloudInitConfigResponse'
+                  $ref: '#/components/schemas/ScriptResponse'
         '401':
           description: Unauthorized
           content:
@@ -1000,8 +1116,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
-      summary: Create CloudInit config (admin only)
-      operationId: createCloudInitConfig
+      summary: Create script (admin only)
+      operationId: createScript
       security:
         - bearerAuth: [catalog:admin]
       requestBody:
@@ -1009,14 +1125,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateCloudInitConfigDto'
+              $ref: '#/components/schemas/CreateScriptDto'
       responses:
         '201':
-          description: CloudInit config created
+          description: script created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CloudInitConfigResponse'
+                $ref: '#/components/schemas/ScriptResponse'
         '400':
           description: Validation error
           content:
@@ -1035,10 +1151,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-  /cloud-init-configs/{id}:
+  /scripts/{id}:
     get:
-      summary: Get CloudInit config (admin only)
-      operationId: getCloudInitConfig
+      summary: Get script (admin only)
+      operationId: getScript
       security:
         - bearerAuth: [catalog:admin]
       parameters:
@@ -1048,11 +1164,11 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
-          description: CloudInit config including decrypted default values
+          description: script including decrypted default values
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CloudInitConfigResponse'
+                $ref: '#/components/schemas/ScriptResponse'
         '401':
           description: Unauthorized
           content:
@@ -1066,14 +1182,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: CloudInit config not found
+          description: script not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
-      summary: Update CloudInit config (admin only)
-      operationId: updateCloudInitConfig
+      summary: Update script (admin only)
+      operationId: updateScript
       security:
         - bearerAuth: [catalog:admin]
       parameters:
@@ -1086,14 +1202,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateCloudInitConfigDto'
+              $ref: '#/components/schemas/UpdateScriptDto'
       responses:
         '200':
-          description: CloudInit config updated
+          description: script updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CloudInitConfigResponse'
+                $ref: '#/components/schemas/ScriptResponse'
         '400':
           description: Validation error
           content:
@@ -1113,14 +1229,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: CloudInit config not found
+          description: script not found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
     delete:
-      summary: Delete CloudInit config (admin only)
-      operationId: deleteCloudInitConfig
+      summary: Delete script (admin only)
+      operationId: deleteScript
       security:
         - bearerAuth: [catalog:admin]
       parameters:
@@ -1130,7 +1246,7 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '204':
-          description: CloudInit config deleted
+          description: script deleted
         '401':
           description: Unauthorized
           content:
@@ -1144,7 +1260,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: CloudInit config not found
+          description: script not found
           content:
             application/json:
               schema:
@@ -1484,7 +1600,7 @@ paths:
           description: Addon deleted
         '400':
           description: >-
-            Addon is still referenced (by a plan, a subscription, or as child addon of an addon, CloudInit config or
+            Addon is still referenced (by a plan, a subscription, or as child addon of an addon, script or
             integrated stack)
           content:
             application/json:
@@ -3961,6 +4077,78 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/node-agent:
+    get:
+      tags: [Node Agents]
+      summary: Node agent of an own service
+      description: |
+        Status, version and action history (status, purpose, exit code; no script output) of the node agent of a
+        service the caller owns. PAT callers need `nodes:read`. 404 when the service has no agent.
+      operationId: getNodeAgent
+      security:
+        - bearerAuth: [nodes:read]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Node agent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentDetail'
+        '401':
+          description: Unauthorized
+        '403':
+          description: PAT without `nodes:read`
+        '404':
+          description: Subscription, item or node agent not found
+  /subscriptions/{subscriptionId}/items/{itemId}/node-agent/actions:
+    get:
+      tags: [Node Agents]
+      summary: Operation history of the node agent of an own service (no output)
+      operationId: listNodeAgentActions
+      security:
+        - bearerAuth: [nodes:read]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: q
+          in: query
+          required: false
+          description: Search in operation (purpose), status, kind and exit code. Script output is encrypted at rest and not searchable.
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: One page of operations, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeActionPage'
+        '401':
+          description: Unauthorized
+        '403':
+          description: PAT without `nodes:read`
+        '404':
+          description: Subscription, item or node agent not found
   /subscriptions/{subscriptionId}/items/{itemId}:
     get:
       summary: Get subscription item detail
@@ -8676,6 +8864,234 @@ paths:
           description: Not an admin / manager, or a PAT without the required scope
         '404':
           description: Subscription or item not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent:
+    get:
+      tags: [Node Agents]
+      summary: Node agent of a service with action history and output (admin)
+      description: |
+        Requires ADMIN or MANAGER role. PAT callers need `nodes:admin`. Includes host facts and the registered listener; the
+        operation history is paged separately (`.../node-agent/actions`).
+      operationId: adminGetNodeAgent
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Node agent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentDetail'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `nodes:admin`
+        '404':
+          description: Subscription, item or node agent not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent/actions:
+    get:
+      tags: [Node Agents]
+      summary: Operation history of a node agent with output (admin)
+      operationId: adminListNodeAgentActions
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: q
+          in: query
+          required: false
+          description: Search in operation (purpose), status, kind and exit code. Script output is encrypted at rest and not searchable.
+          schema: { type: string, maxLength: 200 }
+      responses:
+        '200':
+          description: One page of operations, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeActionPage'
+        '401':
+          description: Unauthorized
+        '403':
+          description: PAT without `nodes:admin`
+        '404':
+          description: Subscription, item or node agent not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent/revoke:
+    post:
+      tags: [Node Agents]
+      summary: Revoke the node agent of a service (admin)
+      description: |
+        The agent is refused from now on, its open actions are canceled and a connected agent stops itself. Operations use SSH again. Sends `node_agent.revoked`.
+      operationId: adminRevokeNodeAgent
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Revoked agent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentSummary'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `nodes:admin`
+        '404':
+          description: Subscription, item or node agent not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent/install:
+    post:
+      tags: [Node Agents]
+      summary: Install or reinstall the node agent over SSH (admin)
+      description: |
+        Creates a new one-time enrollment (replacing the current agent of the service) and runs the installer over SSH. Needs `BILLING_PUBLIC_API_URL` (https), the agent bundle and SSH access to the server (400 / 409 otherwise).
+      operationId: adminInstallNodeAgent
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Installer finished (see exitCode)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentInstallResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `nodes:admin`
+        '404':
+          description: Subscription, item or node agent not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent/probe:
+    post:
+      tags: [Node Agents]
+      summary: Check the TLS listener of the node agent (admin)
+      description: |
+        Connects to the listener port the agent registered, requires the pinned certificate fingerprint and an answer signed with the node identity key.
+      operationId: adminProbeNodeAgent
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Probe result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentProbeResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `nodes:admin`
+        '404':
+          description: Subscription, item or node agent not found
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/node-agent/update:
+    post:
+      tags: [Node Agents]
+      summary: Update the node agent to the bundle of this API (admin)
+      description: |
+        Queues a durable `agent.update` action; the agent downloads the bundle from this API, verifies the checksum and restarts.
+      operationId: adminUpdateNodeAgent
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Update queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentActionQueuedResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `nodes:admin`
+        '404':
+          description: Subscription, item or node agent not found
+  /admin/billing/node-agents:
+    get:
+      tags: [Node Agents]
+      summary: List node agents of the tenant (admin)
+      description: Requires ADMIN or MANAGER role. PAT callers need `nodes:admin`.
+      operationId: adminListNodeAgents
+      security:
+        - bearerAuth: [nodes:admin]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [awaiting_enrollment, enrolled, revoked]
+        - name: page
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: Node agents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeAgentListResponse'
+        '400':
+          description: Invalid status
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `nodes:admin`
   /admin/billing/subscriptions/{subscriptionId}/meters:
     get:
       tags: [Admin Billing]
@@ -22455,7 +22871,7 @@ components:
         ISO 4217 code of the prices (known codes only, case-insensitive). Default: the tenant default customer currency
         (`BILLING_DEFAULT_CURRENCY`, EUR when unset). Prices are the explicit catalog prices in the currency, otherwise
         the EUR price at the ECB rate; offerings without either are flagged with `priceUnavailable`.
-    CloudInitPayloadId:
+    ScriptPayloadId:
       in: path
       name: payloadId
       required: true
@@ -22463,7 +22879,7 @@ components:
         type: string
         format: uuid
       description: Remote cloud-init payload id (embedded in the bootstrap stub)
-    CloudInitBootstrapToken:
+    ScriptBootstrapToken:
       in: header
       name: X-Decabill-Bootstrap-Token
       required: true
@@ -23275,16 +23691,16 @@ components:
           type: string
           enum: [integrated, custom, none]
           description: |
-            `integrated` (first-party stack), `custom` (admin CloudInit template), or `none`
+            `integrated` (first-party stack), `custom` (admin script), or `none`
             (bare server without a provisioning process; option key `none`).
         service:
           type: string
           enum: [agenstra-controller, agenstra-manager, decabill-billing]
           description: Integrated stack (type `integrated` only)
-        cloudInitConfigId:
+        scriptId:
           type: string
           format: uuid
-          description: Cloud-init template (type `custom` only)
+          description: Script (type `custom` only)
         label:
           type: string
         description:
@@ -23300,7 +23716,7 @@ components:
     ChildAddonLink:
       type: object
       required: [addonId, mandatory]
-      description: Child addon of an addon, CloudInit config, integrated stack or provisioning option.
+      description: Child addon of an addon, script, integrated stack or provisioning option.
       properties:
         addonId: { type: string, format: uuid }
         mandatory:
@@ -24064,6 +24480,11 @@ components:
             When true, new servers of this provider fetch their cloud-init user data from the public billing API through a
             small bootstrap stub (no provider user data size limit). Omitted or false keeps the full script in the
             provider's user data (fail closed).
+        supportsNodeAgent:
+          type: boolean
+          description: |
+            When true, new servers of this provider can run the Decabill node agent (installed through the user data);
+            used when `BILLING_NODE_AGENT_DELIVERY` is on. Omitted or false keeps cloud-init delivery (fail closed).
         meters:
           type: array
           description: |
@@ -24656,9 +25077,9 @@ components:
           description: |
             Provider defaults merged with customer requestedConfig on order.
             Provisioning-enabled plans store customer-selectable stacks in provisioningOptions
-            (integrated agenstra-controller/agenstra-manager/decabill-billing, custom CloudInit config ids,
+            (integrated agenstra-controller/agenstra-manager/decabill-billing, custom script ids,
             and/or `{ type: none }` for a bare server without a provisioning process).
-            Legacy service and cloudInitConfigId keys are derived at persistence time only for single-option plans.
+            Legacy service and scriptId keys are derived at persistence time only for single-option plans.
         orderingHighlights:
           type: array
           maxItems: 50
@@ -24987,7 +25408,7 @@ components:
           type: string
           description: |
             Customer choice when the plan offers multiple provisioningOptions entries
-            (for example integrated:agenstra-controller, custom:<cloud-init-config-uuid> or none).
+            (for example integrated:agenstra-controller, custom:<script-uuid> or none).
             Required when the plan has more than one option; omitted when the plan has exactly one option.
         service:
           type: string
@@ -25337,7 +25758,7 @@ components:
         provisioningChildAddons:
           type: array
           description: >-
-            Child addons of the subscription's provisioning option (CloudInit config or integrated stack); mandatory
+            Child addons of the subscription's provisioning option (script or integrated stack); mandatory
             ones cannot be removed.
           items:
             $ref: '#/components/schemas/ChildAddonLink'
@@ -25484,7 +25905,7 @@ components:
               description: Cached or live server info when the item is active and provisioned
             tabs:
               type: array
-              description: Built-in Details tab plus tabs from active module addons, the item's integrated stack, and/or the active CloudInit config
+              description: Built-in Details tab plus tabs from active module addons, the item's integrated stack, and/or the active script
               items:
                 $ref: '#/components/schemas/ServiceDetailTab'
             activeAddons:
@@ -25503,9 +25924,12 @@ components:
             suspension:
               $ref: '#/components/schemas/AdminSuspensionDetails'
               description: Admin detail only (`GET /admin/billing/subscriptions/{subscriptionId}/items/{itemId}`)
-            cloudInitDelivery:
-              $ref: '#/components/schemas/AdminCloudInitDelivery'
+            scriptDelivery:
+              $ref: '#/components/schemas/AdminScriptDelivery'
               description: Admin detail only (`GET /admin/billing/subscriptions/{subscriptionId}/items/{itemId}`)
+            nodeAgent:
+              $ref: '#/components/schemas/NodeAgentSummary'
+              description: Node agent of the service (absent without agent)
     SuspendServiceDto:
       type: object
       properties:
@@ -25522,14 +25946,201 @@ components:
         providerApplied:
           type: boolean
           description: Whether the provider powered the service off / on (false when the provider has no suspension hooks, or nothing changed)
-    AdminCloudInitDelivery:
+    NodeAgentSummary:
       type: object
-      required: [mode, state, fetchCount, fetchedAt, acknowledgedAt, expiresAt]
+      required:
+        [
+          id,
+          status,
+          online,
+          agentVersion,
+          latestVersion,
+          enrolledAt,
+          lastSeenAt,
+          identityRotatedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid, description: Node id of the agent }
+        status: { type: string, enum: [awaiting_enrollment, enrolled, revoked] }
+        online:
+          {
+            type: boolean,
+            description: 'Enrolled, connected and heard from within BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS',
+          }
+        agentVersion: { type: string, nullable: true }
+        latestVersion:
+          {
+            type: string,
+            nullable: true,
+            description: Release of the bundle this API ships,
+          }
+        enrolledAt: { type: string, format: date-time, nullable: true }
+        lastSeenAt: { type: string, format: date-time, nullable: true }
+        identityRotatedAt: { type: string, format: date-time, nullable: true }
+    NodeAction:
+      type: object
+      required:
+        [
+          id,
+          kind,
+          mode,
+          purpose,
+          status,
+          createdAt,
+          dispatchedAt,
+          startedAt,
+          finishedAt,
+          exitCode,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [exec, agent.update] }
+        mode: { type: string, enum: [durable, interactive] }
+        purpose:
+          type: string
+          description: e.g. provisioning-script, addon-provision, addon-deprovision, stack-update, container-manager, docker-setup, addon-metrics, agent-update
+        status:
+          {
+            type: string,
+            enum:
+              [
+                queued,
+                dispatched,
+                running,
+                succeeded,
+                failed,
+                timed_out,
+                expired,
+                canceled,
+              ],
+          }
+        createdAt: { type: string, format: date-time }
+        dispatchedAt: { type: string, format: date-time, nullable: true }
+        startedAt: { type: string, format: date-time, nullable: true }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        exitCode: { type: integer, nullable: true }
+        error: { type: string, nullable: true, description: Admin only }
+        stdout: { type: string, description: Admin only (capped) }
+        stderr: { type: string, description: Admin only (capped) }
+        truncated: { type: boolean, description: Admin only }
+    NodeAgentDetail:
+      allOf:
+        - $ref: '#/components/schemas/NodeAgentSummary'
+        - type: object
+          properties:
+            hostFacts:
+              {
+                type: object,
+                additionalProperties: true,
+                nullable: true,
+                description: Admin only,
+              }
+            listener:
+              type: object
+              description: Admin only
+              properties:
+                port: { type: integer, nullable: true }
+                certificateFingerprint: { type: string, nullable: true }
+                lastProbeAt: { type: string, format: date-time, nullable: true }
+                lastProbeOk: { type: boolean, nullable: true }
+            previousKeyPending:
+              {
+                type: boolean,
+                description: 'Admin only: a rotated key was not used yet',
+              }
+    NodeActionPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/NodeAction' }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    NodeAgentListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/NodeAgentSummary'
+              - type: object
+                properties:
+                  subscriptionItemId: { type: string, format: uuid }
+                  hostname: { type: string, nullable: true }
+        total: { type: integer }
+    NodeAgentProbeResponse:
+      type: object
+      required: [reachable, checkedAt]
+      properties:
+        reachable: { type: boolean }
+        checkedAt: { type: string, format: date-time }
+        reason: { type: string }
+    NodeAgentInstallResponse:
+      type: object
+      required: [nodeAgentId, transport, exitCode]
+      properties:
+        nodeAgentId: { type: string, format: uuid }
+        transport: { type: string, enum: [ssh] }
+        exitCode: { type: integer, nullable: true }
+    NodeAgentActionQueuedResponse:
+      type: object
+      required: [actionId]
+      properties:
+        actionId: { type: string, format: uuid }
+    NodeAgentEnrollmentRequest:
+      type: object
+      required: [identityPublicKey, agentVersion, protocolVersion, ts, proof]
+      properties:
+        identityPublicKey:
+          {
+            type: string,
+            description: 'Raw Ed25519 public key, base64url (43 chars)',
+          }
+        agentVersion: { type: string }
+        protocolVersion: { type: integer }
+        ts: { type: integer, description: Unix epoch milliseconds }
+        proof:
+          {
+            type: string,
+            description: 'Ed25519 signature (base64url) over the enrollment transcript',
+          }
+    NodeAgentEnrollmentResponse:
+      type: object
+      required: [nodeId, tenantId, serverPublicKey]
+      properties:
+        nodeId: { type: string, format: uuid }
+        tenantId: { type: string }
+        serverPublicKey:
+          {
+            type: string,
+            description: 'Tenant node agent signing key (raw Ed25519, base64url); must match the pinned fingerprint',
+          }
+    AdminScriptDelivery:
+      type: object
+      required:
+        [
+          mode,
+          installerMode,
+          state,
+          fetchCount,
+          fetchedAt,
+          acknowledgedAt,
+          expiresAt,
+        ]
       properties:
         mode:
           type: string
+          enum: [remote, inline, agent]
+          description: "`remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user data; `agent`: the node agent runs the script (the provider received the agent installer)"
+        installerMode:
+          type: string
           enum: [remote, inline]
-          description: "`remote`: bootstrap stub fetching the payload from the billing API; `inline`: full script in the provider's user data"
+          nullable: true
+          description: Agent mode only, how the installer reached the server
         state:
           type: string
           enum: [awaiting_fetch, fetched, acknowledged, expired]
@@ -25566,10 +26177,10 @@ components:
         moduleKey:
           type: string
           nullable: true
-          description: Contributor key (addon moduleKey, integrated service id, or CloudInit config key); null for the built-in Details tab
+          description: Contributor key (addon moduleKey, integrated service id, or script key); null for the built-in Details tab
         source:
           type: string
-          enum: [details, addon, integrated, cloud-init]
+          enum: [details, addon, integrated, script]
           description: Contributor kind that registered the tab
     ActiveSubscriptionAddonSummary:
       type: object
@@ -26367,14 +26978,14 @@ components:
         key: { type: string }
         name: { type: string }
         description: { type: string, nullable: true }
-        implementationType: { type: string, enum: [module, cloud_init_script] }
+        implementationType: { type: string, enum: [module, script] }
         moduleKey: { type: string, nullable: true }
         scriptTemplate: { type: string, nullable: true }
         deprovisionScriptTemplate: { type: string, nullable: true }
         metricsScriptTemplate:
           type: string
           nullable: true
-          description: 'Optional (cloud_init_script): run over SSH on a schedule; prints {"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}'
+          description: 'Optional (script): run over SSH on a schedule; prints {"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}'
         configSchema: { type: object }
         defaultValues: { type: object, additionalProperties: { type: string } }
         compatibleProviders:
@@ -26445,7 +27056,7 @@ components:
         key: { type: string }
         name: { type: string }
         description: { type: string, nullable: true }
-        implementationType: { type: string, enum: [module, cloud_init_script] }
+        implementationType: { type: string, enum: [module, script] }
         basePrice: { type: string, nullable: true }
         priceIntervalType:
           { type: string, enum: [hour, day, month, year], nullable: true }
@@ -26463,7 +27074,7 @@ components:
         orderFields:
           type: array
           items:
-            $ref: '#/components/schemas/CloudInitConfigOrderField'
+            $ref: '#/components/schemas/ScriptOrderField'
         meters:
           type: array
           items:
@@ -26497,7 +27108,7 @@ components:
         key: { type: string }
         name: { type: string }
         description: { type: string }
-        implementationType: { type: string, enum: [module, cloud_init_script] }
+        implementationType: { type: string, enum: [module, script] }
         moduleKey: { type: string }
         scriptTemplate: { type: string }
         deprovisionScriptTemplate: { type: string }
@@ -26544,14 +27155,14 @@ components:
       properties:
         name: { type: string }
         description: { type: string }
-        implementationType: { type: string, enum: [module, cloud_init_script] }
+        implementationType: { type: string, enum: [module, script] }
         moduleKey: { type: string, nullable: true }
         scriptTemplate: { type: string, nullable: true }
         deprovisionScriptTemplate: { type: string, nullable: true }
         metricsScriptTemplate:
           type: string
           nullable: true
-          description: 'Optional (cloud_init_script): run over SSH on a schedule; prints {"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}'
+          description: 'Optional (script): run over SSH on a schedule; prints {"charts":[{"key","title","unit","series":[{"key","label","value"}]}]}'
         configSchema: { type: object }
         defaultValues: { type: object, additionalProperties: { type: string } }
         compatibleProviders:
@@ -29993,7 +30604,7 @@ components:
         sources:
           type: array
           items: { type: string }
-    CloudInitConfigEnvVariableDefinition:
+    ScriptEnvVariableDefinition:
       type: object
       required: [key, label, showInOrderForm, hasDefault]
       properties:
@@ -30023,7 +30634,7 @@ components:
             type: boolean,
             description: Include special characters in generated random defaults.,
           }
-    CloudInitConfigResponse:
+    ScriptResponse:
       type: object
       properties:
         id: { type: string, format: uuid }
@@ -30042,12 +30653,12 @@ components:
         environmentVariables:
           type: array
           items:
-            $ref: '#/components/schemas/CloudInitConfigEnvVariableDefinition'
+            $ref: '#/components/schemas/ScriptEnvVariableDefinition'
         serviceTabs:
           type: array
           description: Declarative service-detail tabs for items provisioned with this template
           items:
-            $ref: '#/components/schemas/CloudInitConfigServiceTabDefinition'
+            $ref: '#/components/schemas/ScriptServiceTabDefinition'
         defaultValues:
           type: object
           additionalProperties: { type: string }
@@ -30063,14 +30674,14 @@ components:
         declaredChildAddons:
           type: array
           description: >-
-            Children declared by the template's code module (DYNAMIC_CLOUD_INIT_MODULES, matched by key) (read-only, resolved by addon key; inactive or unknown keys are left
+            Children declared by the template's code module (DYNAMIC_SCRIPT_MODULES, matched by key) (read-only, resolved by addon key; inactive or unknown keys are left
             out). They are merged with the stored children; mandatory wins.
           items:
             $ref: '#/components/schemas/ChildAddonLink'
         isActive: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
-    CloudInitConfigServiceTabDefinition:
+    ScriptServiceTabDefinition:
       type: object
       required: [id, label, order]
       properties:
@@ -30083,7 +30694,7 @@ components:
             type: integer,
             description: Sort order relative to Details (0) and other tabs,
           }
-    CloudInitConfigOrderField:
+    ScriptOrderField:
       type: object
       required: [key, label, required, hasDefault]
       properties:
@@ -30100,7 +30711,7 @@ components:
             type: boolean,
             description: True when the admin configured a static or server-generated default. The value is not exposed to customers.,
           }
-    CreateCloudInitConfigDto:
+    CreateScriptDto:
       type: object
       required: [key, name]
       properties:
@@ -30129,7 +30740,7 @@ components:
         serviceTabs:
           type: array
           items:
-            $ref: '#/components/schemas/CloudInitConfigServiceTabDefinition'
+            $ref: '#/components/schemas/ScriptServiceTabDefinition'
         defaultValues:
           type: object
           additionalProperties: { type: string }
@@ -31149,7 +31760,7 @@ components:
         total: { type: integer }
         limit: { type: integer }
         offset: { type: integer }
-    UpdateCloudInitConfigDto:
+    UpdateScriptDto:
       type: object
       properties:
         name: { type: string }
@@ -31166,11 +31777,11 @@ components:
         environmentVariables:
           type: array
           items:
-            $ref: '#/components/schemas/CloudInitConfigEnvVariableDefinition'
+            $ref: '#/components/schemas/ScriptEnvVariableDefinition'
         serviceTabs:
           type: array
           items:
-            $ref: '#/components/schemas/CloudInitConfigServiceTabDefinition'
+            $ref: '#/components/schemas/ScriptServiceTabDefinition'
         defaultValues:
           type: object
           additionalProperties: { type: string }
@@ -31903,6 +32514,12 @@ components:
         - project.deleted
         - milestone.created
         - milestone.updated
+        - node_action.failed
+        - node_agent.enrolled
+        - node_agent.key_rotated
+        - node_agent.offline
+        - node_agent.online
+        - node_agent.revoked
         - milestone.deleted
         - time_entry.created
         - time_entry.updated

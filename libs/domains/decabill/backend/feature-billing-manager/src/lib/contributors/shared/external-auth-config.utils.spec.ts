@@ -1,4 +1,4 @@
-import { formatEnvLines } from '../../utils/cloud-init/env.utils';
+import { formatEnvLines } from '../../utils/scripts/env.utils';
 
 import {
   assertConsoleOidcConfig,

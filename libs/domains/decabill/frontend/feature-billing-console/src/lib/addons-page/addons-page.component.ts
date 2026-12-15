@@ -201,7 +201,7 @@ export class AddonsPageComponent implements OnInit {
   readonly updating$ = this.facade.getAddonsUpdating$();
   readonly deleting$ = this.facade.getAddonsDeleting$();
   readonly error$ = this.facade.getAddonsError$();
-  readonly implementationTypes: AddonImplementationType[] = ['module', 'cloud_init_script'];
+  readonly implementationTypes: AddonImplementationType[] = ['module', 'script'];
   readonly intervalTypes: BillingIntervalType[] = ['hour', 'day', 'month', 'year'];
   readonly minRandomDefaultLength = MIN_RANDOM_DEFAULT_LENGTH;
   readonly scriptEnvHint = $localize`:@@featureAddons-scriptEnvHint:Use {{env.KEY}} placeholders in the script for configured environment variables.`;
@@ -334,7 +334,7 @@ export class AddonsPageComponent implements OnInit {
       .pipe(take(1))
       .subscribe((detail) => {
         const envFields = this.parseEnvFields(detail.configSchema);
-        const isScript = detail.implementationType === 'cloud_init_script';
+        const isScript = detail.implementationType === 'script';
 
         this.editForm = {
           id: detail.id,
@@ -773,9 +773,7 @@ export class AddonsPageComponent implements OnInit {
   }
 
   implementationTypeLabel(type: AddonImplementationType): string {
-    return type === 'module'
-      ? $localize`:@@featureAddons-module:Module`
-      : $localize`:@@featureAddons-cloudInitScript:Cloud-init script`;
+    return type === 'module' ? $localize`:@@featureAddons-module:Module` : $localize`:@@featureAddons-script:Script`;
   }
 
   /** Formats the add-on price for the list: in the add-on's base currency (non-EUR add-ons), else in EUR. */
@@ -928,11 +926,10 @@ export class AddonsPageComponent implements OnInit {
       description: form.description.trim() || undefined,
       implementationType: form.implementationType,
       moduleKey: form.implementationType === 'module' ? form.moduleKey.trim() : undefined,
-      scriptTemplate: form.implementationType === 'cloud_init_script' ? form.scriptTemplate.trim() : undefined,
+      scriptTemplate: form.implementationType === 'script' ? form.scriptTemplate.trim() : undefined,
       deprovisionScriptTemplate:
-        form.implementationType === 'cloud_init_script' ? form.deprovisionScriptTemplate.trim() : undefined,
-      metricsScriptTemplate:
-        form.implementationType === 'cloud_init_script' ? form.metricsScriptTemplate.trim() : undefined,
+        form.implementationType === 'script' ? form.deprovisionScriptTemplate.trim() : undefined,
+      metricsScriptTemplate: form.implementationType === 'script' ? form.metricsScriptTemplate.trim() : undefined,
       compatibleProviders: [...form.compatibleProviders],
       basePrice: price || undefined,
       baseCurrency: this.addonBaseCurrency(form),
@@ -975,7 +972,7 @@ export class AddonsPageComponent implements OnInit {
   }
 
   private applyConfigPayload(dto: CreateAddonDto, form: AddonForm): void {
-    if (form.implementationType === 'cloud_init_script') {
+    if (form.implementationType === 'script') {
       const { environmentVariables, defaultValues } = this.buildEnvPayload(form.environmentVariableRows);
       const configSchema: AddonConfigSchemaInput = { environmentVariables };
 

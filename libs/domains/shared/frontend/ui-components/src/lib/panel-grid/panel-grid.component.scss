@@ -45,3 +45,21 @@
   border-top: var(--bs-border-width) solid var(--bs-border-color);
   border-left: var(--bs-border-width) solid var(--bs-border-color);
 }
+
+// Incomplete last row (odd number of half-width charts, …): an empty filler in the last column of that row draws the
+// same top / left hairlines, so the column divider runs through the whole grid (`grid-column: auto / -1` places it in
+// the last column of the next free row position). When the last row is full it lands on a row of its own, collapsed
+// to zero height by the negative margin. Covers one missing cell (two-column chart grids); fill and fixed-row grids keep
+// their own row sizing (an extra row would take space there).
+.fpc-panel-grid__grid::after {
+  content: '';
+  grid-column: auto / -1;
+  margin-bottom: calc(-1 * var(--bs-border-width));
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  border-left: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+:host(.fpc-panel-grid--fill) .fpc-panel-grid__grid::after,
+:host(.fpc-panel-grid--fixed-rows) .fpc-panel-grid__grid::after {
+  display: none;
+}

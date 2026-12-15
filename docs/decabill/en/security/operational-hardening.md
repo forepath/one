@@ -100,7 +100,7 @@ When enabled, `/admin/queues` uses HTTP Basic auth and bypasses API HybridAuthGu
 
 ## Provisioning SSH
 
-Cloud-init templates may configure root SSH for first-boot automation. See **DR-001** in **[Accepted risks](./accepted-risks.md)**.
+Script may configure root SSH for first-boot automation. See **DR-001** in **[Accepted risks](./accepted-risks.md)**.
 
 ## Related documentation
 

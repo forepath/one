@@ -2,7 +2,7 @@
 
 # Service details
 
-Customer and admin views for a provisioned subscription item (cloud service instance), including live status, displayable server metadata, optional rename, suspension, usage-meter history charts, and contributor-registered tabs from addons, integrated stacks, and CloudInit configs (for example Container Manager).
+Customer and admin views for a provisioned subscription item (cloud service instance), including live status, displayable server metadata, optional rename, suspension, usage-meter history charts, and contributor-registered tabs from addons, integrated stacks, and scripts (for example Container Manager).
 
 ## Routes
 
@@ -46,7 +46,7 @@ Inline rename follows the project-ticket pattern: click the title → input → 
 Customer: `GET /subscriptions/{subscriptionId}/items/{itemId}` returns the item plus:
 
 - displayable `serverInfo` (IPs, hostname/FQDN, status, metadata)
-- `tabs` — always includes the built-in Details tab (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); additional tabs come from active module addons, the item's integrated stack, and/or the active CloudInit config
+- `tabs` — always includes the built-in Details tab (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); additional tabs come from active module addons, the item's integrated stack, and/or the active script
 - `activeAddons` — active/pending subscription addon summaries for the UI
 - optional `containerManager` summary (`containerCount`, `healthyCount`, `lastCollectedAt`) when Container Manager is active
 
@@ -93,13 +93,13 @@ Suspended services are listed in the action center (`decabill.subscriptions.serv
 
 Three contributor kinds can register service-detail tabs:
 
-| Source               | Registration                                                                                                                          | When applied                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **Addon**            | `BillingAddonModule.serviceTabs` (builtins / `DYNAMIC_ADDON_MODULES`)                                                                 | Subscription addon is `active` and `implementationType === module` |
-| **Integrated stack** | `IntegratedStackModule.serviceTabs` (first-party contributor Nest modules / `DYNAMIC_INTEGRATED_STACK_MODULES`)                       | Item `configSnapshot.service` is an integrated stack id            |
-| **CloudInit**        | Config entity `serviceTabs` jsonb **and/or** `CloudInitConfigModule.serviceTabs` (`DYNAMIC_CLOUD_INIT_MODULES` keyed by config `key`) | Item service is `custom` and `cloudInitConfigId` resolves          |
+| Source               | Registration                                                                                                             | When applied                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| **Addon**            | `BillingAddonModule.serviceTabs` (builtins / `DYNAMIC_ADDON_MODULES`)                                                    | Subscription addon is `active` and `implementationType === module` |
+| **Integrated stack** | `IntegratedStackModule.serviceTabs` (first-party contributor Nest modules / `DYNAMIC_INTEGRATED_STACK_MODULES`)          | Item `configSnapshot.service` is an integrated stack id            |
+| **Script**           | Config entity `serviceTabs` jsonb **and/or** `ScriptModule.serviceTabs` (`DYNAMIC_SCRIPT_MODULES` keyed by config `key`) | Item service is `custom` and `scriptId` resolves                   |
 
-Each tab carries `id`, `label`, `order`, `moduleKey` (contributor key), and `source` (`details` \| `addon` \| `integrated` \| `cloud-init`). Duplicate tab ids are skipped (first wins). Optional `isVisible` hooks apply for code modules only.
+Each tab carries `id`, `label`, `order`, `moduleKey` (contributor key), and `source` (`details` \| `addon` \| `integrated` \| `script`). Duplicate tab ids are skipped (first wins). Optional `isVisible` hooks apply for code modules only.
 
 Frontend mapping:
 
@@ -124,11 +124,11 @@ When the `dns-manager` module addon is active, the detail page exposes tab `dns-
 
 ## Contributor jobs
 
-The same code modules that register `serviceTabs` may also register `jobs` (`ContributorJobDefinition`: slug `key`, `intervalMs` clamped 15s–24h, optional `isEnabled`, `run(ctx)`). Declarative CloudInit `serviceTabs` jsonb cannot carry functions — jobs attach only to `BillingAddonModule`, `IntegratedStackModule`, and `CloudInitConfigModule`.
+The same code modules that register `serviceTabs` may also register `jobs` (`ContributorJobDefinition`: slug `key`, `intervalMs` clamped 15s–24h, optional `isEnabled`, `run(ctx)`). Declarative script `serviceTabs` jsonb cannot carry functions — jobs attach only to `BillingAddonModule`, `IntegratedStackModule`, and `ScriptModule`.
 
 `contributor-collect.coordinator` (default every 30s) fans out per-tenant `contributor-collect.unit` jobs. Each unit runs due contributor jobs for that tenant, isolating failures. Run timestamps live in `billing_contributor_job_runs`. See [Dynamic provider plugins](./dynamic-provider-plugins.md).
 
-First-party integrated stacks currently declare no extra tabs; product-specific stack UIs ship as compile-time `ContributorUiModule` entries (empty today) or via `DYNAMIC_INTEGRATED_STACK_MODULES`. CloudInit declarative tabs are stored on the template and editable via the CloudInit admin API (see [CloudInit Configs](./cloud-init-configs.md)).
+First-party integrated stacks currently declare no extra tabs; product-specific stack UIs ship as compile-time `ContributorUiModule` entries (empty today) or via `DYNAMIC_INTEGRATED_STACK_MODULES`. Script declarative tabs are stored on the template and editable via the script admin API (see [Scripts](./scripts.md)).
 
 ## Meter history
 

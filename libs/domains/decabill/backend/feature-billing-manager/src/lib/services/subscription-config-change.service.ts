@@ -66,8 +66,8 @@ interface ConfigChangeContext {
   provider?: string;
   providerDefaults?: Record<string, string>;
   currentServerType?: string;
-  /** Provisioning option of the subscription's server item (`service` / `cloudInitConfigId` of its snapshot). */
-  provisioning?: { service: string; cloudInitConfigId?: string } | null;
+  /** Provisioning option of the subscription's server item (`service` / `scriptId` of its snapshot). */
+  provisioning?: { service: string; scriptId?: string } | null;
 }
 
 interface ResolvedConfigChange {
@@ -223,18 +223,16 @@ export class SubscriptionConfigChangeService {
     };
   }
 
-  private resolveProvisioning(items: SubscriptionItemEntity[]): { service: string; cloudInitConfigId?: string } | null {
+  private resolveProvisioning(items: SubscriptionItemEntity[]): { service: string; scriptId?: string } | null {
     for (const item of items) {
       const service = item.configSnapshot?.['service'];
 
       if (typeof service === 'string' && service.trim()) {
-        const cloudInitConfigId = item.configSnapshot?.['cloudInitConfigId'];
+        const scriptId = item.configSnapshot?.['scriptId'];
 
         return {
           service: service.trim(),
-          ...(typeof cloudInitConfigId === 'string' && cloudInitConfigId.trim()
-            ? { cloudInitConfigId: cloudInitConfigId.trim() }
-            : {}),
+          ...(typeof scriptId === 'string' && scriptId.trim() ? { scriptId: scriptId.trim() } : {}),
         };
       }
     }

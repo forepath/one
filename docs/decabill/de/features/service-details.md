@@ -2,7 +2,7 @@
 
 # Servicedetails
 
-Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (Cloud-Service-Instanz), mit Live-Status, anzeigbaren Server-Metadaten, optionaler Umbenennung, Sperrung, Verlaufsdiagrammen der Nutzungszähler und von Contributors registrierten Tabs aus Add-ons, integrierten Stacks und CloudInit-Konfigurationen (zum Beispiel Container Manager).
+Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (Cloud-Service-Instanz), mit Live-Status, anzeigbaren Server-Metadaten, optionaler Umbenennung, Sperrung, Verlaufsdiagrammen der Nutzungszähler und von Contributors registrierten Tabs aus Add-ons, integrierten Stacks und Skripte (zum Beispiel Container Manager).
 
 ## Routen
 
@@ -46,7 +46,7 @@ Das Umbenennen direkt im Titel folgt dem Muster der Projekt-Tickets: Titel ankli
 Kunde: `GET /subscriptions/{subscriptionId}/items/{itemId}` liefert das Element und zusätzlich:
 
 - anzeigbare `serverInfo` (IP-Adressen, Hostname/FQDN, Status, Metadaten)
-- `tabs` — enthält immer den eingebauten Tab „Details“ (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); weitere Tabs stammen aus aktiven Modul-Add-ons, dem integrierten Stack des Elements und/oder der aktiven CloudInit-Konfiguration
+- `tabs` — enthält immer den eingebauten Tab „Details“ (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); weitere Tabs stammen aus aktiven Modul-Add-ons, dem integrierten Stack des Elements und/oder der aktiven Skript
 - `activeAddons` — Zusammenfassungen aktiver bzw. ausstehender Abonnement-Add-ons für die Oberfläche
 - optional eine Zusammenfassung `containerManager` (`containerCount`, `healthyCount`, `lastCollectedAt`), wenn Container Manager aktiv ist
 
@@ -93,13 +93,13 @@ Gesperrte Services erscheinen in der Aufgabenzentrale (`decabill.subscriptions.s
 
 Drei Arten von Contributors können Tabs für die Servicedetails registrieren:
 
-| Quelle                 | Registrierung                                                                                                                                                                    | Wann angewendet                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Add-on**             | `BillingAddonModule.serviceTabs` (eingebaut / `DYNAMIC_ADDON_MODULES`)                                                                                                           | Das Abonnement-Add-on ist `active` und `implementationType === module`             |
-| **Integrierter Stack** | `IntegratedStackModule.serviceTabs` (eigene Contributor-Nest-Module / `DYNAMIC_INTEGRATED_STACK_MODULES`)                                                                        | `configSnapshot.service` des Elements ist die ID eines integrierten Stacks         |
-| **CloudInit**          | jsonb-Feld `serviceTabs` der Konfigurationsentität **und/oder** `CloudInitConfigModule.serviceTabs` (`DYNAMIC_CLOUD_INIT_MODULES` mit dem `key` der Konfiguration als Schlüssel) | Der Service des Elements ist `custom`, und `cloudInitConfigId` lässt sich auflösen |
+| Quelle                 | Registrierung                                                                                                                                                       | Wann angewendet                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Add-on**             | `BillingAddonModule.serviceTabs` (eingebaut / `DYNAMIC_ADDON_MODULES`)                                                                                              | Das Abonnement-Add-on ist `active` und `implementationType === module`     |
+| **Integrierter Stack** | `IntegratedStackModule.serviceTabs` (eigene Contributor-Nest-Module / `DYNAMIC_INTEGRATED_STACK_MODULES`)                                                           | `configSnapshot.service` des Elements ist die ID eines integrierten Stacks |
+| **Script**             | jsonb-Feld `serviceTabs` der Konfigurationsentität **und/oder** `ScriptModule.serviceTabs` (`DYNAMIC_SCRIPT_MODULES` mit dem `key` der Konfiguration als Schlüssel) | Der Service des Elements ist `custom`, und `scriptId` lässt sich auflösen  |
 
-Jeder Tab enthält `id`, `label`, `order`, `moduleKey` (Contributor-Schlüssel) und `source` (`details` \| `addon` \| `integrated` \| `cloud-init`). Doppelte Tab-IDs werden übersprungen (der erste gewinnt). Optionale `isVisible`-Hooks gelten nur für Code-Module.
+Jeder Tab enthält `id`, `label`, `order`, `moduleKey` (Contributor-Schlüssel) und `source` (`details` \| `addon` \| `integrated` \| `script`). Doppelte Tab-IDs werden übersprungen (der erste gewinnt). Optionale `isVisible`-Hooks gelten nur für Code-Module.
 
 Zuordnung im Frontend:
 
@@ -124,11 +124,11 @@ Ist das Modul-Add-on `dns-manager` aktiv, zeigt die Detailseite den Tab `dns-man
 
 ## Contributor-Jobs
 
-Dieselben Code-Module, die `serviceTabs` registrieren, können auch `jobs` registrieren (`ContributorJobDefinition`: Slug `key`, `intervalMs` begrenzt auf 15 s bis 24 h, optional `isEnabled`, `run(ctx)`). Das deklarative jsonb-Feld `serviceTabs` von CloudInit kann keine Funktionen enthalten — Jobs hängen nur an `BillingAddonModule`, `IntegratedStackModule` und `CloudInitConfigModule`.
+Dieselben Code-Module, die `serviceTabs` registrieren, können auch `jobs` registrieren (`ContributorJobDefinition`: Slug `key`, `intervalMs` begrenzt auf 15 s bis 24 h, optional `isEnabled`, `run(ctx)`). Das deklarative jsonb-Feld `serviceTabs` von script kann keine Funktionen enthalten — Jobs hängen nur an `BillingAddonModule`, `IntegratedStackModule` und `ScriptModule`.
 
 `contributor-collect.coordinator` (standardmäßig alle 30 s) verteilt die Arbeit auf `contributor-collect.unit`-Jobs pro Mandant. Jede Einheit führt die fälligen Contributor-Jobs dieses Mandanten aus und isoliert dabei Fehler. Die Zeitstempel der Läufe liegen in `billing_contributor_job_runs`. Siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md).
 
-Die eigenen integrierten Stacks deklarieren derzeit keine zusätzlichen Tabs; produktspezifische Stack-Oberflächen werden als `ContributorUiModule`-Einträge zur Kompilierzeit ausgeliefert (derzeit leer) oder über `DYNAMIC_INTEGRATED_STACK_MODULES`. Deklarative CloudInit-Tabs werden an der Vorlage gespeichert und lassen sich über die CloudInit-Admin-API bearbeiten (siehe [CloudInit-Konfigurationen](./cloud-init-configs.md)).
+Die eigenen integrierten Stacks deklarieren derzeit keine zusätzlichen Tabs; produktspezifische Stack-Oberflächen werden als `ContributorUiModule`-Einträge zur Kompilierzeit ausgeliefert (derzeit leer) oder über `DYNAMIC_INTEGRATED_STACK_MODULES`. Deklarative script-Tabs werden an der Vorlage gespeichert und lassen sich über die script-Admin-API bearbeiten (siehe [Skripte](./scripts.md)).
 
 ## Zählerverlauf
 

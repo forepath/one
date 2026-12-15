@@ -2,28 +2,28 @@ import { randomBytes } from 'crypto';
 
 import { parseAllowedHosts } from '@forepath/shared/shared/util-network-address';
 
-import { buildCertbotBootstrapScript } from '../../utils/cloud-init/certbot-bootstrap.script';
-import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/cloud-init/compose-service.utils';
-import { formatEnvLines as formatEnv, shellSingleQuote } from '../../utils/cloud-init/env.utils';
-import { buildNginxComposeService } from '../../utils/cloud-init/nginx-compose.utils';
+import { buildCertbotBootstrapScript } from '../../utils/scripts/certbot-bootstrap.script';
+import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/scripts/compose-service.utils';
+import { formatEnvLines as formatEnv, shellSingleQuote } from '../../utils/scripts/env.utils';
+import { buildNginxComposeService } from '../../utils/scripts/nginx-compose.utils';
 import {
   OPENSEARCH_COMPOSE_DEPENDS_ON,
   buildOpenSearchBackendEnvLines,
   buildOpenSearchComposeService,
   buildOpenSearchHostSysctlScript,
-} from '../../utils/cloud-init/opensearch-compose.utils';
+} from '../../utils/scripts/opensearch-compose.utils';
 import {
   POSTGRES_COMPOSE_DEPENDS_ON,
   POSTGRES_PGVECTOR_COMPOSE_IMAGE,
   buildPostgresBackendEnvLines,
   buildPostgresComposeService,
-} from '../../utils/cloud-init/postgres-compose.utils';
-import { buildSshdHardeningScript } from '../../utils/cloud-init/ssh-hardening.utils';
+} from '../../utils/scripts/postgres-compose.utils';
+import { buildSshdHardeningScript } from '../../utils/scripts/ssh-hardening.utils';
 import {
   VALKEY_COMPOSE_DEPENDS_ON,
   buildValkeyBackendEnvLines,
   buildValkeyComposeService,
-} from '../../utils/cloud-init/valkey-compose.utils';
+} from '../../utils/scripts/valkey-compose.utils';
 import {
   assertConsoleOidcConfig,
   assertConsoleSamlConfig,
@@ -39,7 +39,7 @@ import {
   type ProvisionedSamlConfig,
 } from '../shared/external-auth-config.utils';
 
-export interface AgentControllerCloudInitConfig {
+export interface AgentControllerProvisioningConfig {
   ssh: {
     publicKey: string;
   };
@@ -184,15 +184,15 @@ function resolveClientEndpointProvisioningOptions(
 }
 
 /**
- * Builds a full CloudInitConfig from effectiveConfig (plan defaults + requestedConfig) and hostname.
+ * Builds a full Script from effectiveConfig (plan defaults + requestedConfig) and hostname.
  * Generates random encryptionKey and jwtSecret. SMTP and auth options come from effectiveConfig with defaults.
  * @param baseDomain - Base domain for FQDN (e.g. spirde.com). Defaults to spirde.com.
  */
-export function buildAgentControllerCloudInitConfigFromRequest(
+export function buildAgentControllerScriptFromRequest(
   effectiveConfig: Record<string, unknown>,
   hostname: string,
   baseDomain = 'spirde.com',
-): AgentControllerCloudInitConfig {
+): AgentControllerProvisioningConfig {
   const encryptionKey = randomBytes(32).toString('base64');
   const jwtSecret = randomBytes(32).toString('hex');
   const mcpOAuthCallbackSecret = randomBytes(32).toString('hex');
@@ -266,7 +266,7 @@ export function buildAgentControllerCloudInitConfigFromRequest(
   };
 }
 
-export function buildAgentControllerCloudInitUserData(config: AgentControllerCloudInitConfig): string {
+export function buildAgentControllerProvisioningScript(config: AgentControllerProvisioningConfig): string {
   const backendEnvBaseLines = [
     // Backend web server configuration
     `HOST: ${config.backend?.host ?? '0.0.0.0'}`,
@@ -796,7 +796,7 @@ export function buildAgentControllerUpdateCommand(): string {
 }
 
 export {
-  buildAgentControllerCloudInitUserData as buildBillingCloudInitUserData,
-  buildAgentControllerCloudInitConfigFromRequest as buildCloudInitConfigFromRequest,
+  buildAgentControllerProvisioningScript as buildBillingProvisioningScript,
+  buildAgentControllerScriptFromRequest as buildProvisioningConfigFromRequest,
 };
-export type CloudInitConfig = AgentControllerCloudInitConfig;
+export type Script = AgentControllerProvisioningConfig;

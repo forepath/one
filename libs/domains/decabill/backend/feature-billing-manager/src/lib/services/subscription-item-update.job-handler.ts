@@ -1,17 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
-import { CloudInitServiceType, normalizeCloudInitService } from '../utils/cloud-init/cloud-init-dispatch.utils';
-import { canonicalizeIntegratedProvisioningService } from '../utils/cloud-init/integrated-provisioning-service';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
+import { canonicalizeIntegratedProvisioningService } from '../utils/scripts/integrated-provisioning-service';
+import { ProvisioningServiceType, normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
+import { NodeExecutionService } from './node-execution.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
-import { SshExecutorService } from './ssh-executor.service';
-
-const SSH_USER = 'root';
-const SSH_PORT = 22;
 
 @Injectable()
 export class SubscriptionItemUpdateJobHandler {
@@ -20,7 +17,7 @@ export class SubscriptionItemUpdateJobHandler {
   constructor(
     private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
     private readonly provisioningDispatchService: ProvisioningDispatchService,
-    private readonly sshExecutor: SshExecutorService,
+    private readonly nodeExecution: NodeExecutionService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
   ) {}
 
@@ -39,33 +36,44 @@ export class SubscriptionItemUpdateJobHandler {
 
     const provider = resolveItemProvider(item);
 
-    if (!provider || !item.providerReference || !item.sshPrivateKey) {
+    if (!provider || !item.providerReference) {
       return;
     }
 
-    const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
-    const serverInfo = await this.provisioningDispatchService.getServerInfo(
-      provider,
-      item.providerReference,
-      credentials,
-    );
+    // A connected node agent runs the update; otherwise SSH with the provider's current public IP (as before).
+    let sshHost: string | undefined;
 
-    if (!serverInfo?.publicIp) {
-      this.logger.warn(`No public IP for item ${item.id}, skipping update`);
+    if (!(await this.nodeExecution.usesAgent(item))) {
+      if (!item.sshPrivateKey) {
+        return;
+      }
 
-      return;
+      const credentials = getProvisioningCredentials(provider, item.serviceType?.providerDefaults);
+      const serverInfo = await this.provisioningDispatchService.getServerInfo(
+        provider,
+        item.providerReference,
+        credentials,
+      );
+
+      if (!serverInfo?.publicIp) {
+        this.logger.warn(`No public IP for item ${item.id}, skipping update`);
+
+        return;
+      }
+
+      sshHost = serverInfo.publicIp;
     }
 
     const rawService = item.configSnapshot?.service as string | undefined;
-    const service = normalizeCloudInitService(rawService);
+    const service = normalizeProvisioningService(rawService);
 
-    if (service === CloudInitServiceType.Custom) {
+    if (service === ProvisioningServiceType.Custom) {
       this.logger.log(`Skipping update for custom subscription item ${item.id}`);
 
       return;
     }
 
-    if (service === CloudInitServiceType.None) {
+    if (service === ProvisioningServiceType.None) {
       this.logger.log(`Skipping update for bare server subscription item ${item.id}`);
 
       return;
@@ -81,9 +89,7 @@ export class SubscriptionItemUpdateJobHandler {
     }
 
     const command = stack.buildUpdateCommand();
-    const result = await this.sshExecutor.exec(serverInfo.publicIp, SSH_PORT, SSH_USER, item.sshPrivateKey, command, {
-      subscriptionItemId: item.id,
-    });
+    const result = await this.nodeExecution.exec(item, command, { purpose: 'stack-update', mode: 'durable', sshHost });
 
     if (result.code !== 0) {
       this.logger.error(

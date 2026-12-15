@@ -121,7 +121,6 @@ import { AdminSupplierProfilesController } from './controllers/admin-supplier-pr
 import { AdminUsageController } from './controllers/admin-usage.controller';
 import { AvailabilityController } from './controllers/availability.controller';
 import { BackordersController } from './controllers/backorders.controller';
-import { CloudInitConfigsController } from './controllers/cloud-init-configs.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
 import { CustomerProfilesController } from './controllers/customer-profiles.controller';
 import { EmployeeProfileController } from './controllers/employee-profile.controller';
@@ -132,10 +131,11 @@ import { PaymentsWebhookController } from './controllers/payments-webhook.contro
 import { PostalWebhookController } from './controllers/postal-webhook.controller';
 import { PricingController } from './controllers/pricing.controller';
 import { PromotionsController } from './controllers/promotions.controller';
-import { PublicCloudInitPayloadsController } from './controllers/public-cloud-init-payloads.controller';
 import { PublicExchangeRatesController } from './controllers/public-exchange-rates.controller';
+import { PublicScriptPayloadsController } from './controllers/public-script-payloads.controller';
 import { PublicServicePlanOfferingsController } from './controllers/public-service-plan-offerings.controller';
 import { PublicWithdrawalController } from './controllers/public-withdrawal.controller';
+import { ScriptsController } from './controllers/scripts.controller';
 import { ServicePlansController } from './controllers/service-plans.controller';
 import { ServiceTypesController } from './controllers/service-types.controller';
 import { SubscriptionItemsController } from './controllers/subscription-items.controller';
@@ -214,8 +214,6 @@ import { BackorderEntity } from './entities/backorder.entity';
 import { BillingAuditLogEntity } from './entities/billing-audit-log.entity';
 import { BillingSettingsOverrideEntity } from './entities/billing-settings-override.entity';
 import { CatalogPriceEntity } from './entities/catalog-price.entity';
-import { CloudInitConfigEntity } from './entities/cloud-init-config.entity';
-import { CloudInitPayloadEntity } from './entities/cloud-init-payload.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
 import { CustomerNumberSequenceEntity } from './entities/customer-number-sequence.entity';
 import { CustomerProfileEntity } from './entities/customer-profile.entity';
@@ -244,6 +242,8 @@ import { PromotionEntity } from './entities/promotion.entity';
 import { ProviderPriceSnapshotEntity } from './entities/provider-price-snapshot.entity';
 import { PublicWithdrawalRequestEntity } from './entities/public-withdrawal-request.entity';
 import { ReservedHostnameEntity } from './entities/reserved-hostname.entity';
+import { ScriptPayloadEntity } from './entities/script-payload.entity';
+import { ScriptEntity } from './entities/script.entity';
 import { ServicePlanMeterEntity } from './entities/service-plan-meter.entity';
 import { ServicePlanEntity } from './entities/service-plan.entity';
 import { ServiceTypeMeterEntity } from './entities/service-type-meter.entity';
@@ -313,6 +313,29 @@ import { billingActionCenterModule } from './modules/billing-action-center.modul
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
 import { BillingIdentityNotificationBridgeModule } from './modules/billing-identity-notification-bridge.module';
 import { BillingUpdatesModule } from './modules/billing-updates.module';
+import { AdminNodeAgentsController, NodeAgentController } from './node-agents/controllers/node-agents.controller';
+import { PublicNodeAgentController } from './node-agents/controllers/public-node-agent.controller';
+import { NodeActionEntity } from './node-agents/entities/node-action.entity';
+import { NodeAgentMetricSampleEntity } from './node-agents/entities/node-agent-metric-sample.entity';
+import { NodeAgentServerKeyEntity } from './node-agents/entities/node-agent-server-key.entity';
+import { NodeAgentEntity } from './node-agents/entities/node-agent.entity';
+import { NodeAgentGateway } from './node-agents/node-agent.gateway';
+import { NodeActionsRepository } from './node-agents/repositories/node-actions.repository';
+import {
+  NodeAgentMetricSamplesRepository,
+  NodeAgentServerKeysRepository,
+} from './node-agents/repositories/node-agent-misc.repositories';
+import { NodeAgentsRepository } from './node-agents/repositories/node-agents.repository';
+import { NodeActionsService } from './node-agents/services/node-actions.service';
+import { NodeAgentAdminService } from './node-agents/services/node-agent-admin.service';
+import { NodeAgentBundleService } from './node-agents/services/node-agent-bundle.service';
+import { NodeAgentBusService } from './node-agents/services/node-agent-bus.service';
+import { NodeAgentEnrollmentService } from './node-agents/services/node-agent-enrollment.service';
+import { NodeAgentInstallerService } from './node-agents/services/node-agent-installer.service';
+import { NodeAgentMaintenanceJobHandler } from './node-agents/services/node-agent-maintenance.job-handler';
+import { NodeAgentServerKeyService } from './node-agents/services/node-agent-server-key.service';
+import { NodeAgentSessionsService } from './node-agents/services/node-agent-sessions.service';
+import { NodeAgentTransportService } from './node-agents/services/node-agent-transport.service';
 import { AdminOffersController } from './offers/controllers/admin-offers.controller';
 import { OffersController } from './offers/controllers/offers.controller';
 import { OfferLineItemEntity } from './offers/entities/offer-line-item.entity';
@@ -395,8 +418,6 @@ import { BackordersRepository } from './repositories/backorders.repository';
 import { BillingAuditLogsRepository } from './repositories/billing-audit-logs.repository';
 import { BillingSettingsOverridesRepository } from './repositories/billing-settings-overrides.repository';
 import { CatalogPricesRepository } from './repositories/catalog-prices.repository';
-import { CloudInitConfigsRepository } from './repositories/cloud-init-configs.repository';
-import { CloudInitPayloadsRepository } from './repositories/cloud-init-payloads.repository';
 import { ContributorJobRunsRepository } from './repositories/contributor-job-runs.repository';
 import { CustomerNumberSequencesRepository } from './repositories/customer-number-sequences.repository';
 import { CustomerProfilesRepository } from './repositories/customer-profiles.repository';
@@ -424,6 +445,8 @@ import { PromotionsRepository } from './repositories/promotions.repository';
 import { ProviderPriceSnapshotsRepository } from './repositories/provider-price-snapshots.repository';
 import { PublicWithdrawalRequestsRepository } from './repositories/public-withdrawal-requests.repository';
 import { ReservedHostnamesRepository } from './repositories/reserved-hostnames.repository';
+import { ScriptPayloadsRepository } from './repositories/script-payloads.repository';
+import { ScriptsRepository } from './repositories/scripts.repository';
 import { ServicePlanMetersRepository } from './repositories/service-plan-meters.repository';
 import { ServicePlansRepository } from './repositories/service-plans.repository';
 import { ServiceTypeMetersRepository } from './repositories/service-type-meters.repository';
@@ -469,11 +492,6 @@ import { BillingTenantService } from './services/billing-tenant.service';
 import { CancellationPolicyService } from './services/cancellation-policy.service';
 import { CatalogPriceViewsService } from './services/catalog-price-views.service';
 import { CatalogPricesService } from './services/catalog-prices.service';
-import { CloudInitConfigService } from './services/cloud-init-config.service';
-import { CloudInitDeliveryService } from './services/cloud-init-delivery.service';
-import { CloudInitDispatchService } from './services/cloud-init-dispatch.service';
-import { CloudInitModuleRegistryService } from './services/cloud-init-module-registry.service';
-import type { CloudInitConfigModule } from './services/cloud-init-module-registry.service';
 import { ContributorCollectJobHandler } from './services/contributor-collect.job-handler';
 import { ContributorJobRegistryService } from './services/contributor-job-registry.service';
 import { ContributorMigrationService } from './services/contributor-migration.service';
@@ -542,6 +560,11 @@ import { ProviderServerTypesService } from './services/provider-server-types.ser
 import { ProviderSettingsService } from './services/provider-settings.service';
 import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
+import { ScriptDeliveryService } from './services/script-delivery.service';
+import { ScriptDispatchService } from './services/script-dispatch.service';
+import type { ScriptModule } from './services/script-module-registry.service';
+import { ScriptModuleRegistryService } from './services/script-module-registry.service';
+import { ScriptService } from './services/script.service';
 import { ServicePlanPriceRecalcService } from './services/service-plan-price-recalc.service';
 import { ServiceSuspensionService } from './services/service-suspension.service';
 import { SshHostKeyPinService } from './services/ssh-host-key-pin.service';
@@ -675,6 +698,10 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingSearchModule,
     TypeOrmModule.forFeature([
       AddonMetricSampleEntity,
+      NodeAgentEntity,
+      NodeAgentServerKeyEntity,
+      NodeActionEntity,
+      NodeAgentMetricSampleEntity,
       DnsZoneEntity,
       DnsZoneGrantEntity,
       DnsLabelHoldEntity,
@@ -683,9 +710,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ServicePlanEntity,
       ServicePlanMeterEntity,
       ServiceTypeMeterEntity,
-      CloudInitConfigEntity,
+      ScriptEntity,
       IntegratedStackSettingsEntity,
-      CloudInitPayloadEntity,
+      ScriptPayloadEntity,
       ContributorJobRunEntity,
       AddonEntity,
       AddonMeterEntity,
@@ -799,6 +826,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
   ],
   controllers: [
     ServiceMetricsController,
+    PublicNodeAgentController,
+    NodeAgentController,
+    AdminNodeAgentsController,
     AdminServiceMetricsController,
     AdminDnsZonesController,
     DnsManagerController,
@@ -819,14 +849,14 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminVehicleTelematicsController,
     ProjectTripsController,
     ServiceTypesController,
-    CloudInitConfigsController,
+    ScriptsController,
     IntegratedStacksController,
     AddonsController,
     MetersController,
     PublicExchangeRatesController,
     PublicServicePlanOfferingsController,
     PublicWithdrawalController,
-    PublicCloudInitPayloadsController,
+    PublicScriptPayloadsController,
     ServicePlansController,
     AvailabilityController,
     SubscriptionItemsController,
@@ -914,15 +944,15 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     WithdrawalRefundService,
     SubscriptionTeardownService,
     SubscriptionPeriodChargeService,
-    CloudInitConfigService,
+    ScriptService,
     AddonService,
     AddonChildrenService,
     MeterService,
     MeterBillingService,
     AddonLifecycleService,
-    CloudInitDispatchService,
-    CloudInitDeliveryService,
-    CloudInitModuleRegistryService,
+    ScriptDispatchService,
+    ScriptDeliveryService,
+    ScriptModuleRegistryService,
     ContributorJobRegistryService,
     ContributorMigrationService,
     ContributorCollectJobHandler,
@@ -961,6 +991,21 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     DnsZonesService,
     ServiceHostnameDnsService,
     DnsManagerService,
+    NodeAgentsRepository,
+    NodeActionsRepository,
+    NodeAgentServerKeysRepository,
+    NodeAgentMetricSamplesRepository,
+    NodeAgentBusService,
+    NodeAgentServerKeyService,
+    NodeAgentBundleService,
+    NodeAgentEnrollmentService,
+    NodeAgentInstallerService,
+    NodeActionsService,
+    NodeAgentSessionsService,
+    NodeAgentTransportService,
+    NodeAgentAdminService,
+    NodeAgentMaintenanceJobHandler,
+    NodeAgentGateway,
     ProviderSettingsService,
     AddonMetricSamplesRepository,
     AddonMetricsCollectorService,
@@ -1393,9 +1438,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     OpenPositionsRepository,
     UsersBillingDayRepository,
     ProviderPriceSnapshotsRepository,
-    CloudInitConfigsRepository,
+    ScriptsRepository,
     IntegratedStackSettingsRepository,
-    CloudInitPayloadsRepository,
+    ScriptPayloadsRepository,
     ContributorJobRunsRepository,
     AddonsRepository,
     AddonMetersRepository,
@@ -1457,7 +1502,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     },
   ],
   exports: [
-    CloudInitDeliveryService,
+    ScriptDeliveryService,
+    NodeAgentMaintenanceJobHandler,
+    NodeAgentAdminService,
+    NodeAgentInstallerService,
+    NodeActionsService,
     VehicleRemindersService,
     ProjectCostValuationService,
     ProjectStatisticsService,
@@ -1587,7 +1636,7 @@ export class BillingModule implements OnModuleInit {
     private readonly internalBillingTrustScoreProvider: InternalBillingTrustScoreProvider,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
-    private readonly cloudInitModuleRegistry: CloudInitModuleRegistryService,
+    private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly contributorJobRegistry: ContributorJobRegistryService,
     private readonly dnsManagerService: DnsManagerService,
   ) {}
@@ -1625,12 +1674,12 @@ export class BillingModule implements OnModuleInit {
       loggerContext: 'IntegratedStackRegistryService',
     });
 
-    await registerDynamicProviders<CloudInitConfigModule>({
-      envKey: 'DYNAMIC_CLOUD_INIT_MODULES',
+    await registerDynamicProviders<ScriptModule>({
+      envKey: 'DYNAMIC_SCRIPT_MODULES',
       criticality: 'optional',
-      register: (module) => this.cloudInitModuleRegistry.register(module),
+      register: (module) => this.scriptModuleRegistry.register(module),
       dynamicLoader: this.dynamicLoader,
-      loggerContext: 'CloudInitModuleRegistryService',
+      loggerContext: 'ScriptModuleRegistryService',
     });
 
     this.addonModuleRegistry.register(createDnsManagerAddonModule(this.dnsManagerService));

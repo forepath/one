@@ -26,38 +26,39 @@
         message="No metrics are available for this service."
       />
     }
-    @for (source of response.sources; track source.sourceType + source.sourceKey) {
-      <div class="service-metrics__source" [attr.data-testid]="'service-metrics-source-' + source.sourceKey">
+    <!-- Sources without charts (unavailable / no data yet) as notes; all charts of all sources form one grid. -->
+    @for (source of notes(); track source.sourceType + source.sourceKey) {
+      <p
+        class="service-metrics__note small text-body-secondary mb-0"
+        [attr.data-testid]="'service-metrics-source-' + source.sourceKey"
+      >
+        <span class="fw-semibold">{{ source.title }}:</span>
         @if (source.status === 'unavailable') {
-          <p class="service-metrics__note small text-body-secondary mb-0">
-            <span class="fw-semibold">{{ source.title }}:</span> {{ source.reason }}
-          </p>
-        } @else if (source.charts.length === 0) {
-          <p class="service-metrics__note small text-body-secondary mb-0">
-            <span class="fw-semibold">{{ source.title }}:</span>
-            <span i18n="@@featureServiceMetrics-noData"> No data for this time range yet. </span>
-          </p>
+          {{ source.reason }}
         } @else {
-          <fpc-panel-grid [columns]="2">
-            @for (chart of charts(source); track chart.key; let i = $index) {
-              <fpc-panel [title]="chart.title" [span]="chartSpan(source, i)">
-                <apx-chart
-                  [series]="chart.series"
-                  [chart]="chart.chart"
-                  [colors]="chart.colors"
-                  [stroke]="chart.stroke"
-                  [dataLabels]="chart.dataLabels"
-                  [xaxis]="chart.xaxis"
-                  [yaxis]="chart.yaxis"
-                  [tooltip]="chart.tooltip"
-                  [legend]="chart.legend"
-                  [responsive]="responsive"
-                ></apx-chart>
-              </fpc-panel>
-            }
-          </fpc-panel-grid>
+          <span i18n="@@featureServiceMetrics-noData"> No data for this time range yet. </span>
         }
-      </div>
+      </p>
+    }
+    @if (gridCharts().length > 0) {
+      <fpc-panel-grid [columns]="2">
+        @for (chart of gridCharts(); track chart.trackKey) {
+          <fpc-panel [title]="chart.title" [attr.data-testid]="'service-metrics-chart-' + chart.trackKey">
+            <apx-chart
+              [series]="chart.series"
+              [chart]="chart.chart"
+              [colors]="chart.colors"
+              [stroke]="chart.stroke"
+              [dataLabels]="chart.dataLabels"
+              [xaxis]="chart.xaxis"
+              [yaxis]="chart.yaxis"
+              [tooltip]="chart.tooltip"
+              [legend]="chart.legend"
+              [responsive]="responsive"
+            ></apx-chart>
+          </fpc-panel>
+        }
+      </fpc-panel-grid>
     }
   }
 </fpc-panel>

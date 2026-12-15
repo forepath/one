@@ -154,7 +154,7 @@ Admin **bill-now** follows a similar coordinator and unit pattern outside the no
 
 When a service plan includes infrastructure, the manager provisions a cloud server and records connection details on the subscription item.
 
-For **custom** plans, the manager loads the linked CloudInit config, merges `requestedConfig.env` with decrypted admin defaults, and passes the result to the custom cloud-init builder before calling the provider. See **[CloudInit Configs](../features/cloud-init-configs.md)**.
+For **custom** plans, the manager loads the linked script, merges `requestedConfig.env` with decrypted admin defaults, and passes the result to the custom cloud-init builder before calling the provider. See **[Scripts](../features/scripts.md)**.
 
 ```mermaid
 sequenceDiagram

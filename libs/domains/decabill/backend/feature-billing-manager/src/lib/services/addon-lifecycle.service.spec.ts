@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
+import { NodeExecutionService } from './node-execution.service';
 
 describe('AddonLifecycleService', () => {
   const subscriptionAddonsRepository = {
@@ -37,13 +38,13 @@ describe('AddonLifecycleService', () => {
     billingEmailPublisher as never,
     addonsRepository as never,
     provisioningService as never,
-    sshExecutor as never,
+    new NodeExecutionService(sshExecutor as never),
   );
   const scriptAddon = {
     id: 'a-1',
     key: 'script',
     name: 'Script',
-    implementationType: 'cloud_init_script',
+    implementationType: 'script',
     scriptTemplate: 'install {{env.API_KEY}}',
     deprovisionScriptTemplate: 'remove {{env.API_KEY}}',
     configSchema: {
@@ -66,7 +67,7 @@ describe('AddonLifecycleService', () => {
     subscriptionAddonsRepository.save.mockImplementation(async (row: unknown) => row);
   });
 
-  it('appends cloud-init scripts after primary user-data', () => {
+  it('appends scripts after primary user-data', () => {
     const result = service.appendScriptsToUserData('#!/bin/bash\necho base', ['echo addon']);
 
     expect(result).toContain('echo base');
@@ -74,11 +75,11 @@ describe('AddonLifecycleService', () => {
     expect(result).toContain('echo addon');
   });
 
-  it('collects only cloud_init_script templates', () => {
+  it('collects only script templates', () => {
     expect(
-      service.collectCloudInitScripts([
+      service.collectScripts([
         { implementationType: 'module', scriptTemplate: 'nope' } as never,
-        { implementationType: 'cloud_init_script', scriptTemplate: '  #!/bin/bash\n  ' } as never,
+        { implementationType: 'script', scriptTemplate: '  #!/bin/bash\n  ' } as never,
       ]),
     ).toEqual(['#!/bin/bash']);
   });
@@ -95,7 +96,7 @@ describe('AddonLifecycleService', () => {
       billingEmailPublisher as never,
       addonsRepository as never,
       provisioningService as never,
-      sshExecutor as never,
+      new NodeExecutionService(sshExecutor as never),
       pricing as never,
     );
     const addon = { id: 'a-9', name: 'Backup', basePrice: '5' } as never;
@@ -149,11 +150,11 @@ describe('AddonLifecycleService', () => {
   });
 
   it('interpolates addon scripts from config snapshots', () => {
-    const scripts = service.collectInterpolatedCloudInitScripts([
+    const scripts = service.collectInterpolatedScripts([
       {
         configSnapshot: { API_KEY: 'secret' },
         addon: {
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           scriptTemplate: 'export K={{env.API_KEY}}',
           configSchema: {
             environmentVariables: [{ key: 'API_KEY', label: 'Key', showInOrderForm: false, hasDefault: true }],
@@ -265,12 +266,12 @@ describe('AddonLifecycleService', () => {
     expect(subscriptionAddonsRepository.save).not.toHaveBeenCalled();
   });
 
-  it('activates cloud_init_script addons without calling module registry', async () => {
+  it('activates script addons without calling module registry', async () => {
     subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([
       {
         id: 'sa-1',
         status: 'pending',
-        addon: { id: 'a-1', key: 'script', name: 'Script', implementationType: 'cloud_init_script' },
+        addon: { id: 'a-1', key: 'script', name: 'Script', implementationType: 'script' },
       },
     ]);
     subscriptionAddonsRepository.save.mockImplementation(async (row: { status: string }) => row);
@@ -342,11 +343,11 @@ describe('AddonLifecycleService', () => {
   });
 
   it('stringifies non-string config snapshot values when interpolating scripts', () => {
-    const scripts = service.collectInterpolatedCloudInitScripts([
+    const scripts = service.collectInterpolatedScripts([
       {
         configSnapshot: { PORT: 8080, FLAG: true, SKIP: null },
         addon: {
-          implementationType: 'cloud_init_script',
+          implementationType: 'script',
           scriptTemplate: 'port={{env.PORT}} flag={{env.FLAG}}',
           configSchema: {
             environmentVariables: [

@@ -36,7 +36,8 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Server Provisioning** Cloud-init deployment of bundled product stacks for eligible plans
 - **[DNS Manager](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS Manager add-on for customer records
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
-- **CloudInit Configs** Admin-managed Docker templates for the custom service kind
+- **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
+- **Scripts** Admin-managed Docker templates for the custom service kind
 - **Projects** Customer-assigned work tracking with admin CRUD and billable time
 - **Project Board** Live ticket board with swimlanes and WebSocket updates
 - **[Accounting](./accounting.md)** Double-entry books per national standard, bank / processor statement import and reconciliation, VAT returns, statements, assets, DATEV / GoBD / FEC / SAF-T exports
@@ -396,13 +397,24 @@ Standard charts of a service in the Monitoring section of its Details tab.
 - Add-on charts from module add-ons (`getMetrics`) and from metrics scripts run over SSH
 - Ranges 1 hour, 24 hours, 7 days and 30 days; samples kept 30 days by default
 
-### [CloudInit Configs](./cloud-init-configs.md)
+### [Node agent](./node-agent.md)
+
+A small Decabill service on provisioned servers that receives scripts and node operations from the billing API.
+
+**Key Capabilities**:
+
+- Third delivery mode next to inline and remote cloud-init, chosen automatically (`BILLING_NODE_AGENT_DELIVERY`, providers with `supportsNodeAgent`)
+- One-time enrollment, signed connects, end-to-end encrypted sessions, identity key rotation and revocation
+- Container Manager, add-on scripts, metrics scripts and stack updates use the agent when connected and SSH otherwise
+- Host metrics in the Monitoring section; `nodes:read` / `nodes:admin` scopes; `node_agent.*` and `node_action.failed` webhooks
+
+### [Scripts](./scripts.md)
 
 Admin-managed Docker deployment templates for the `custom` service kind on provisioning plans.
 
 **Key Capabilities**:
 
-- Reusable CloudInit templates with Docker image, ports, and work directory
+- Reusable script with Docker image, ports, and work directory
 - Per-variable metadata and encrypted admin defaults
 - Customer order form fields driven by `showInOrderForm`
 - Single-service compose provisioning without Nginx or Let's Encrypt in v1
@@ -457,7 +469,7 @@ graph TB
     BA[Billing Administration]
     BO[Backorders]
     SP[Server Provisioning]
-    CIC[CloudInit Configs]
+    CIC[Scripts]
     DASH[Dashboard and Server Control]
     RT[Real-time Status]
     DP[Dynamic Provider Plugins]

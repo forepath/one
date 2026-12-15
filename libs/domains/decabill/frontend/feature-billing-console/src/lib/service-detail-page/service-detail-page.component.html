@@ -311,26 +311,26 @@
                     <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
                     <dd class="col-sm-9 text-break">{{ detailValue.hostname }}</dd>
                   }
-                  @if (isAdminView() && detailValue.cloudInitDelivery; as delivery) {
-                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-cloudInitDelivery">
-                      Cloud-init delivery
+                  @if (isAdminView() && detailValue.scriptDelivery; as delivery) {
+                    <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptDelivery">
+                      Script delivery
                     </dt>
                     <dd class="col-sm-9">
-                      <span class="d-inline-flex flex-nowrap gap-1" data-testid="service-cloud-init-delivery">
-                        <fpc-badge tone="neutral">{{ cloudInitDeliveryModeLabel(delivery) }}</fpc-badge>
-                        @if (cloudInitDeliveryStateLabel(delivery); as stateLabel) {
-                          <fpc-badge [tone]="cloudInitDeliveryStateTone(delivery)">{{ stateLabel }}</fpc-badge>
+                      <span class="d-inline-flex flex-nowrap gap-1" data-testid="service-script-delivery">
+                        <fpc-badge tone="neutral">{{ scriptDeliveryModeLabel(delivery) }}</fpc-badge>
+                        @if (scriptDeliveryStateLabel(delivery); as stateLabel) {
+                          <fpc-badge [tone]="scriptDeliveryStateTone(delivery)">{{ stateLabel }}</fpc-badge>
                         }
                       </span>
                     </dd>
                     @if (formatDeliveryTimestamp(delivery.fetchedAt); as fetchedAt) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-cloudInitFetchedAt">
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptFetchedAt">
                         Payload fetched
                       </dt>
                       <dd class="col-sm-9">{{ fetchedAt }}</dd>
                     }
                     @if (formatDeliveryTimestamp(delivery.acknowledgedAt); as acknowledgedAt) {
-                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-cloudInitAcknowledgedAt">
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-scriptAcknowledgedAt">
                         Payload acknowledged
                       </dt>
                       <dd class="col-sm-9">{{ acknowledgedAt }}</dd>
@@ -449,6 +449,10 @@
           </div>
         }
       </div>
+    </div>
+  } @else if (isNodeAgentTabActive() && detail()?.nodeAgent) {
+    <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">
+      <framework-node-agent-section [subscriptionId]="subscriptionId" [itemId]="itemId" [adminMode]="isAdminView()" />
     </div>
   } @else if (addonTabComponent(); as addonCmp) {
     <div class="service-detail-page__body flex-grow-1 min-h-0 d-flex flex-column">

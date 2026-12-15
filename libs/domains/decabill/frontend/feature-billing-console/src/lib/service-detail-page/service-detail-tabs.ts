@@ -1,10 +1,37 @@
 import type { ServiceDetailTabDto } from '@forepath/decabill/frontend/data-access-billing-console';
 
 export const DETAILS_TAB_ID = 'details';
+/** Built-in tab of services with a node agent (status, listener, operations). */
+export const NODE_AGENT_TAB_ID = 'node-agent';
+/** After the contributor tabs: the agent is plumbing, the product tabs come first. */
+const NODE_AGENT_TAB_ORDER = 10_000;
 
-export function resolveServiceDetailTabLabel(tab: { id: string; label: string }, detailsLabel: string): string {
+/** Tabs of a service incl. the built-in Node agent tab (only when the service has an agent). */
+export function withBuiltInServiceTabs(
+  tabs: ServiceDetailTabDto[] | null | undefined,
+  hasNodeAgent: boolean,
+): ServiceDetailTabDto[] {
+  const base = tabs?.length ? tabs : [createDefaultDetailsTab()];
+
+  if (!hasNodeAgent || base.some((tab) => tab.id === NODE_AGENT_TAB_ID)) return base;
+
+  return [
+    ...base,
+    { id: NODE_AGENT_TAB_ID, label: 'Node agent', order: NODE_AGENT_TAB_ORDER, moduleKey: null, source: 'details' },
+  ];
+}
+
+export function resolveServiceDetailTabLabel(
+  tab: { id: string; label: string },
+  detailsLabel: string,
+  nodeAgentLabel = 'Node agent',
+): string {
   if (tab.id === DETAILS_TAB_ID) {
     return detailsLabel;
+  }
+
+  if (tab.id === NODE_AGENT_TAB_ID) {
+    return nodeAgentLabel;
   }
 
   return tab.label;

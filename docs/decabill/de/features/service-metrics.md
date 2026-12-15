@@ -79,7 +79,7 @@ Ein `BillingAddonModule` kann `getMetrics(ctx, query)` implementieren; `ctx` ist
 
 ### Skript-Add-ons
 
-Ein Katalog-Add-on vom Typ `cloud_init_script` kann unter **Administration → Add-ons** ein **Metrikskript** (`metricsScriptTemplate`, höchstens 64 KiB) haben. Konfigurationsvariablen werden wie im Bereitstellungsskript eingesetzt.
+Ein Katalog-Add-on vom Typ `script` kann unter **Administration → Add-ons** ein **Metrikskript** (`metricsScriptTemplate`, höchstens 64 KiB) haben. Konfigurationsvariablen werden wie im Bereitstellungsskript eingesetzt.
 
 Der Job `addon-metrics-collect.coordinator` führt das Skript auf jedem aktiven, bereitgestellten und nicht gesperrten Server des Add-ons per SSH als `root` aus (30 Sekunden Timeout, höchstens 200 Add-ons pro Mandant und Lauf). Das Skript gibt ein JSON-Objekt auf stdout aus:
 
@@ -97,6 +97,10 @@ Der Job `addon-metrics-collect.coordinator` führt das Skript auf jedem aktiven,
 ```
 
 Jeder `value` wird ein Messwert zum Erfassungszeitpunkt. Ein Exit-Code ungleich null oder eine ungültige Ausgabe speichert nichts. Werte, die älter als die Aufbewahrungsdauer sind, werden bei jedem Lauf gelöscht.
+
+## Metriken des Node-Agents
+
+Services mit registriertem [Node-Agent](./node-agent.md) erhalten die Quelle **Node-Agent**: CPU, Arbeitsspeicher, Belegung von `/`, Load Average und Netzwerkdurchsatz, gemeldet alle `BILLING_NODE_AGENT_METRICS_SECONDS` und `BILLING_NODE_AGENT_METRICS_RETENTION_DAYS` Tage aufbewahrt (Standard 30). Metrik-Skripte von Skript-Add-ons laufen über den Agent, wenn er verbunden ist, sonst über SSH.
 
 ## Einstellungen
 

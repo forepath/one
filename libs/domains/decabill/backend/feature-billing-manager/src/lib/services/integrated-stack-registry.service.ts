@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { MigrationInterface } from 'typeorm';
 
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
-import type { IntegratedProvisioningService } from '../utils/cloud-init/integrated-provisioning-service';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
+import type { IntegratedProvisioningService } from '../utils/scripts/integrated-provisioning-service';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
 /** Inputs for an integrated stack to build cloud-init user-data at provision time. */

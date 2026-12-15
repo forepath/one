@@ -386,16 +386,38 @@ Per-service-type overrides for `HETZNER_API_TOKEN` and `DIGITALOCEAN_API_TOKEN` 
 
 Provisioning SSH posture is documented under accepted risk **[DR-001](../security/accepted-risks.md#dr-001-provisioning-ssh-cloud-init-templates)**.
 
-#### Remote cloud-init delivery
+#### Remote script delivery (cloud-init)
 
-| Variable                                        | Default  | Purpose                                                                                                                                                                                                        |
-| ----------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BILLING_PUBLIC_API_URL`                        | empty    | Public `https:` base URL of the billing API including the global prefix (e.g. `https://billing.example.com/api`). New servers of providers with `supportsRemoteUserData` fetch their cloud-init script from it |
-| `BILLING_CLOUD_INIT_REMOTE_DELIVERY`            | `true`   | `false` keeps every cloud-init script in the provider's user data                                                                                                                                              |
-| `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES`        | `60`     | How long a payload can be fetched (5 to 1440); acknowledged payloads are wiped earlier                                                                                                                         |
-| `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | `300000` | Interval of the coordinator that wipes expired payloads                                                                                                                                                        |
+| Variable                                    | Default  | Purpose                                                                                                                                                                                             |
+| ------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_PUBLIC_API_URL`                    | empty    | Public `https:` base URL of the billing API including the global prefix (e.g. `https://billing.example.com/api`). New servers of providers with `supportsRemoteUserData` fetch their script from it |
+| `BILLING_SCRIPT_REMOTE_DELIVERY`            | `true`   | `false` keeps every script in the provider's user data                                                                                                                                              |
+| `BILLING_SCRIPT_PAYLOAD_TTL_MINUTES`        | `60`     | How long a payload can be fetched (5 to 1440); acknowledged payloads are wiped earlier                                                                                                              |
+| `SCRIPT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` | `300000` | Interval of the coordinator that wipes expired payloads                                                                                                                                             |
+
+The former names `BILLING_CLOUD_INIT_REMOTE_DELIVERY`, `BILLING_CLOUD_INIT_PAYLOAD_TTL_MINUTES` and `CLOUD_INIT_PAYLOAD_CLEANUP_SCHEDULER_INTERVAL` (before "Cloud-Init configs" became "Scripts") still apply while the new name is unset; the billing manager logs a deprecation warning at startup. Console overrides stored under the old names are migrated. `DYNAMIC_CLOUD_INIT_MODULES` is merged into `DYNAMIC_SCRIPT_MODULES` the same way.
 
 With `BILLING_PUBLIC_API_URL` empty, every script stays inline as before. See [Server Provisioning](../features/server-provisioning.md) (remote user data delivery).
+
+#### Node agent
+
+| Variable                                    | Default              | Purpose                                                                                                                                         |
+| ------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BILLING_NODE_AGENT_DELIVERY`               | `true`               | New servers of providers with `supportsNodeAgent` get the node agent; it runs the scripts and later operations (needs `BILLING_PUBLIC_API_URL`) |
+| `BILLING_NODE_AGENT_ENROLLMENT_TTL_MINUTES` | `120`                | Validity of the one-time enrollment token (10 to 2880)                                                                                          |
+| `BILLING_NODE_AGENT_KEY_ROTATION_DAYS`      | `7`                  | Identity key rotation interval of agents                                                                                                        |
+| `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`  | `90`                 | Silence after which an agent counts as offline (operations fall back to SSH)                                                                    |
+| `BILLING_NODE_AGENT_HEARTBEAT_SECONDS`      | `30`                 | Heartbeat interval                                                                                                                              |
+| `BILLING_NODE_AGENT_METRICS_SECONDS`        | `300`                | Host metrics interval                                                                                                                           |
+| `BILLING_NODE_AGENT_METRICS_RETENTION_DAYS` | `30`                 | Retention of host metric samples                                                                                                                |
+| `BILLING_NODE_AGENT_ACTION_TTL_HOURS`       | `24`                 | Expiry of queued actions no agent picked up                                                                                                     |
+| `BILLING_NODE_AGENT_LISTEN_PORT`            | `17443`              | Port of the agent's own TLS listener                                                                                                            |
+| `BILLING_NODE_AGENT_SOCKET_URL`             | empty                | https URL agents connect to (default: origin of `BILLING_PUBLIC_API_URL` + `/socket/node-agents`)                                               |
+| `NODE_AGENT_WEBSOCKET_NAMESPACE`            | `socket/node-agents` | Socket.IO namespace of the agents (restart required)                                                                                            |
+| `NODE_AGENT_MAINTENANCE_SCHEDULER_INTERVAL` | `60000`              | Interval of the node agent maintenance coordinator                                                                                              |
+| `BILLING_NODE_AGENT_BUNDLE_PATH`            | image layout         | Path of `agent.cjs` (development only; the image ships `/app/node-agent/agent.cjs`)                                                             |
+
+See [Node agent](../features/node-agent.md).
 
 ### Scheduler Intervals (BullMQ Coordinators)
 

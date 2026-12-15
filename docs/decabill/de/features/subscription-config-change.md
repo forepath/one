@@ -40,7 +40,7 @@ Das Hinzufügen und Entfernen während der Laufzeit nutzt denselben Katalog wie 
 - Die **Konfiguration** bestehender aktiver Add-ons **lässt sich** in diesem Ablauf **nicht bearbeiten**
 - Beim Entfernen eines Add-ons wird sein `configSnapshot` geleert (Secrets werden gelöscht)
 - Wird es später erneut hinzugefügt, entsteht eine neue Zeile mit frischer Konfiguration
-- Beim Entfernen von Cloud-Init-Add-ons läuft optional `deprovisionScriptTemplate` über SSH; eine leere Vorlage ändert nur den Status
+- Beim Entfernen von Skript-Add-ons läuft optional `deprovisionScriptTemplate` über SSH; eine leere Vorlage ändert nur den Status
 
 ### Unter-Add-ons
 
@@ -50,7 +50,7 @@ Das Hinzufügen und Entfernen während der Laufzeit nutzt denselben Katalog wie 
 - **Entfernen:** Beim Entfernen eines Add-ons werden auch seine Pflicht-Unter-Add-ons (auch verschachtelte) entfernt, sofern weder der Tarif (`mandatoryAddonIds`) noch die Bereitstellungsoption des Abonnements noch ein weiterhin aktives Add-on sie benötigt.
 - **Benötigte Add-ons:** Das Entfernen eines noch benötigten Add-ons (Pflicht im Tarif, Pflicht-Unter-Add-on der Bereitstellungsoption oder eines weiterhin aktiven Add-ons) wird mit `400` und dem Code `CONFIG_CHANGE_ADDON_REQUIRED` abgelehnt.
 
-Die Antwort zur Berechtigung enthält `provisioningChildAddons` (`{ addonId, mandatory }`), also die Unter-Add-ons der CloudInit-Konfiguration oder des integrierten Stacks des Abonnements, damit die Oberfläche die verpflichtenden sperren kann.
+Die Antwort zur Berechtigung enthält `provisioningChildAddons` (`{ addonId, mandatory }`), also die Unter-Add-ons der Skript oder des integrierten Stacks des Abonnements, damit die Oberfläche die verpflichtenden sperren kann.
 
 ## UI
 
@@ -122,13 +122,13 @@ Anpassen auf **Scheduler** und **Worker** (dieselbe Umgebung wie die API). Volls
 | `CONFIG_CHANGE_SCHEDULER_BATCH_SIZE`  | `100`    | Maximale Anzahl ausstehender und zurückzuholender Kandidaten pro Koordinator-Durchlauf                         |
 | `CONFIG_CHANGE_PROCESSING_TIMEOUT_MS` | `900000` | Schwelle zum Zurückholen hängender `processing`-Zeilen (15m); ein zweiter Timeout lässt die Zeile fehlschlagen |
 
-Zugehöriger SSH-Timeout für Add-ons (Cloud-Init-Bereitstellung/-Rückbau während der Laufzeit): `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS` (Standard `120000`). Siehe [Add-ons](./addons.md).
+Zugehöriger SSH-Timeout für Add-ons (Skript-Bereitstellung/-Rückbau während der Laufzeit): `BILLING_ADDON_SSH_COMMAND_TIMEOUT_MS` (Standard `120000`). Siehe [Add-ons](./addons.md).
 
 Job-Namen: `subscription-config-change.coordinator` / `subscription-config-change.unit`, siehe [Hintergrund-Jobs](../deployment/background-jobs.md).
 
 ### Leeres Rückbau-Skript = nur Status
 
-Lassen Sie bei `cloud_init_script`-Add-ons `deprovisionScriptTemplate` leer (oder nicht gesetzt), wenn beim Entfernen während der Laufzeit **kein** entferntes Rückgängigmachen laufen soll. Der Worker setzt das Abonnement-Add-on trotzdem auf `inactive` und leert `configSnapshot`. Module verwenden immer `teardown`, sofern vorhanden.
+Lassen Sie bei `script`-Add-ons `deprovisionScriptTemplate` leer (oder nicht gesetzt), wenn beim Entfernen während der Laufzeit **kein** entferntes Rückgängigmachen laufen soll. Der Worker setzt das Abonnement-Add-on trotzdem auf `inactive` und leert `configSnapshot`. Module verwenden immer `teardown`, sofern vorhanden.
 
 Betreiber, die eine echte Bereinigung auf dem Zielsystem benötigen, müssen ein Umkehrskript (oder einen Modul-Rückbau) hinterlegen, bevor sie das Entfernen während der Laufzeit in Produktion anbieten.
 

@@ -3,8 +3,8 @@ import {
   AddonsFacade,
   AdminBillingService,
   AdminDnsZonesService,
-  CloudInitConfigsFacade,
-  CloudInitConfigsService,
+  ScriptsFacade,
+  ScriptsService,
   MetersFacade,
   ServicePlansFacade,
   ServicePlansService,
@@ -50,7 +50,7 @@ const catalogAddons = [
   { id: 'child-optional', key: 'child-optional', name: 'Child optional', compatibleProviders: [] },
   { id: 'grandchild', key: 'grandchild', name: 'Grandchild', compatibleProviders: [] },
 ];
-const cloudInitConfigs = [
+const scripts = [
   {
     id: 'cfg1',
     name: 'Setup',
@@ -112,11 +112,11 @@ describe('ServicePlansPageComponent (data list)', () => {
           useValue: facadeStub({ getServiceTypes$: jest.fn(() => of([{ id: 'st1', name: 'Docker host' }])) }),
         },
         {
-          provide: CloudInitConfigsFacade,
-          useValue: facadeStub({ getActiveCloudInitConfigs$: jest.fn(() => of(cloudInitConfigs)) }),
+          provide: ScriptsFacade,
+          useValue: facadeStub({ getActiveScripts$: jest.fn(() => of(scripts)) }),
         },
         {
-          provide: CloudInitConfigsService,
+          provide: ScriptsService,
           useValue: facadeStub({ listIntegratedStacks: jest.fn(() => of(integratedStacks)) }),
         },
         {
@@ -280,7 +280,7 @@ describe('ServicePlansPageComponent (data list)', () => {
       expect(component.isAddonMandatory('create', 'child-optional')).toBe(true);
     });
 
-    it('ticking a CloudInit option ticks its children and locks the mandatory ones while ticked', () => {
+    it('ticking a script option ticks its children and locks the mandatory ones while ticked', () => {
       component.toggleProvisioningOption('create', 'custom:cfg1', true);
 
       expect(component.isAddonSelected('create', 'child-optional')).toBe(true);
