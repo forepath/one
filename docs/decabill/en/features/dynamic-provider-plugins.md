@@ -259,7 +259,7 @@ Besides `provision` / `teardown`, an add-on module (`BillingAddonModule`, `DYNAM
 | `jobs`                   | Periodic worker jobs (contributor collect)                                                                                             |
 | `getMetrics`             | Standard metric charts for the Monitoring section                                                                                      |
 | `settings`               | Console settings under **Administration → Settings → Providers → Add-ons**, grouped by `displayName` (same rules as provider settings) |
-| `onPlanSaved(ctx)`       | Called when a service plan is saved (e.g. to make sure the module's catalog add-on exists); must not change the plan                   |
+| `onPlanSaved(ctx)`       | Called when a service plan is saved (e.g. to react to the plan's add-on lists); must not change the plan                               |
 | `getServiceSummary(ctx)` | Small JSON summary embedded in the item detail as `addonSummaries[moduleKey]`; cached values only, no remote calls                     |
 
 Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). The first-party Container Manager is built this way (see [Container Manager](./container-manager.md)).

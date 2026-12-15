@@ -259,7 +259,7 @@ Neben `provision` / `teardown` kann ein Add-on-Modul (`BillingAddonModule`, `DYN
 | `jobs`                   | Wiederkehrende Worker-Jobs (Contributor-Erfassung)                                                                                                         |
 | `getMetrics`             | Standarddiagramme für den Abschnitt Monitoring                                                                                                             |
 | `settings`               | Konsolen-Einstellungen unter **Administration → Einstellungen → Anbieter → Add-ons**, gruppiert nach `displayName` (Regeln wie bei Provider-Einstellungen) |
-| `onPlanSaved(ctx)`       | Wird beim Speichern eines Tarifs aufgerufen (z. B. damit das Katalog-Add-on des Moduls existiert); darf den Tarif nicht ändern                             |
+| `onPlanSaved(ctx)`       | Wird beim Speichern eines Tarifs aufgerufen (z. B. um auf die Add-on-Listen des Tarifs zu reagieren); darf den Tarif nicht ändern                          |
 | `getServiceSummary(ctx)` | Kleine JSON-Zusammenfassung in den Positionsdetails als `addonSummaries[moduleKey]`; nur zwischengespeicherte Werte, keine Fernaufrufe                     |
 
 Konsolen-Module (`ContributorUiModule`) bringen die Tab-Komponente, ihren NgRx-Store und die übersetzten Bezeichnungen ihrer Einstellungen (`settingLabels`) mit. Der eigene Container Manager ist so aufgebaut (siehe [Container Manager](./container-manager.md)).

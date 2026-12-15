@@ -4,7 +4,6 @@ import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types
 import { CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
 import { CONTAINER_MANAGER_SETTINGS } from './constants/container-manager.settings';
 import type { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
-import type { ContainerManagerCatalogService } from './services/container-manager-catalog.service';
 import type { ContainerManagerCollectService } from './services/container-manager-collect.service';
 import type { ContainerManagerDockerService } from './services/container-manager-docker.service';
 
@@ -18,14 +17,13 @@ const DEFAULT_COLLECT_INTERVAL_MS = 60_000;
 export interface ContainerManagerModuleDeps {
   collectService?: ContainerManagerCollectService;
   summariesRepository?: ContainerStatsSummariesRepository;
-  catalogService?: ContainerManagerCatalogService;
   dockerService?: ContainerManagerDockerService;
   /** Reports a failed Docker setup (Container Manager collection failure webhook). */
   onDockerFailure?: (subscriptionId: string, itemId: string, error: unknown) => Promise<void>;
 }
 
 export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {}): BillingAddonModule[] {
-  const { collectService, summariesRepository, catalogService, dockerService, onDockerFailure } = deps;
+  const { collectService, summariesRepository, dockerService, onDockerFailure } = deps;
 
   return [
     {
@@ -58,13 +56,6 @@ export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {})
       async teardown(): Promise<void> {
         // No remote teardown; diagnostics are read-only.
       },
-      ...(catalogService
-        ? {
-            async onPlanSaved(ctx) {
-              await catalogService.ensureForPlan(ctx.providerConfigDefaults);
-            },
-          }
-        : {}),
       ...(summariesRepository
         ? {
             async getServiceSummary(ctx) {

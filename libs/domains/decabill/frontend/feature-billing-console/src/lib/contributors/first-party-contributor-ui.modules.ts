@@ -4,7 +4,7 @@ import { containerManagerContributorUi } from './container-manager/container-man
 import type { ContributorUiModule } from './contributor-ui.types';
 import { decabillBillingContributorUi } from './decabill-billing.contributor-ui';
 import { digitalOceanContributorUi } from './digital-ocean.contributor-ui';
-import { dnsManagerContributorUi } from './dns-manager.contributor-ui';
+import { dnsManagerContributorUi } from './dns-manager/dns-manager.contributor-ui';
 import { hetznerContributorUi } from './hetzner.contributor-ui';
 
 /** Compile-time first-party contributor UI. Unknown Angular bundles cannot be loaded at runtime. */

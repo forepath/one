@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { LessThanOrEqual, MoreThan, Repository } from 'typeorm';
 
-import { getRequiredTenantId } from '../../utils/tenant-query.utils';
+import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { DnsLabelHoldEntity } from '../entities/dns-label-hold.entity';
 
 /** Holds on generated subdomain labels of the current tenant (every query is tenant-filtered). */

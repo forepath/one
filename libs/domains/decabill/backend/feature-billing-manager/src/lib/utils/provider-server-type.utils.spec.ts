@@ -7,7 +7,7 @@ import {
   resolveDefaultServerTypeForProvider,
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
-} from '../utils/provider-server-type.utils';
+} from './provider-server-type.utils';
 
 describe('provider-server-type.utils', () => {
   const schemaWithServerType = { basePriceFromField: 'serverType', properties: {} };

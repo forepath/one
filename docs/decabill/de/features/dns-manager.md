@@ -80,12 +80,17 @@ Die Bereitstellung (Sofortbestellungen und [Nachbestellungen](./backorders.md)) 
 | Aspekt         | Details                                                                                                  |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
 | Modulschlüssel | `dns-manager`                                                                                            |
-| Typ            | `module` (hauseigenes Add-on-Modul)                                                                      |
+| Typ            | `module` (hauseigener Contributor; auch über `DYNAMIC_ADDON_MODULES` ladbar)                             |
 | Service-Tab    | `id: dns-manager`, Bezeichnung `DNS Manager`, `order: 110`                                               |
 | Aktivierung    | Legt pro Tarifangebot im Modus `generated` eine generierte Subdomain an (im Rahmen des Subdomain-Limits) |
 | Deaktivierung  | Gibt Subdomains frei (alle Einträge darunter werden gelöscht) und löst Kundenzonen vom Service           |
 
-Um es anzubieten, legen Sie ein Katalog-Add-on mit dem Implementierungstyp **module** und dem Modulschlüssel `dns-manager` an und hängen es wie jedes andere Add-on an Tarife (siehe [Add-ons](./addons.md)).
+Um es anzubieten, legen Sie ein Katalog-Add-on mit dem Implementierungstyp **module** und dem Modulschlüssel `dns-manager` an und hängen es wie jedes andere Add-on an Tarife (siehe [Add-ons](./addons.md)). Decabill legt dieses Katalog-Add-on nie selbst an und aktiviert es nicht (wie beim [Container Manager](./container-manager.md)).
+
+Das Add-on ist ein **eigenständiger hauseigener Contributor**, aufgebaut wie der Container Manager:
+
+- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` mit den DNS-Manager-Controllern für Kunden und Admins, dem DNS-Manager-Service, den Label-Reservierungen und der Definition des Add-on-Moduls. Plattform-DNS bleibt im Kern (`dns/`): Provider, Zonen, Zonenangebote der Tarife, Zonenfreigaben und Service-Hostnamen. Die DNS-Provider-Registry ist ein gemeinsamer Host-Singleton.
+- **Konsole** (`contributors/dns-manager`): das Modul `dnsManagerContributorUi` mit Service-Tab, HTTP-Service, Typen und Konstanten.
 
 ### Konfiguration
 

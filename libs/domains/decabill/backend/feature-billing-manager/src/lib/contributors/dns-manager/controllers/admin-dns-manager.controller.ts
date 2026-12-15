@@ -13,8 +13,8 @@ import {
   Req,
 } from '@nestjs/common';
 
-import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import { AddDnsCustomerZoneDto, CreateDnsGrantDto, DnsRecordDto, UpdateDnsGrantDto } from '../dto/dns.dto';
+import { ensureAdmin, getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
+import { AddDnsCustomerZoneDto, CreateDnsGrantDto, DnsRecordDto, UpdateDnsGrantDto } from '../dto/dns-manager.dto';
 import {
   DnsManagerService,
   type DnsGrantView,

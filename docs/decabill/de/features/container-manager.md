@@ -6,7 +6,7 @@ Eigenes Decabill-Add-on-Modul, das auf der Seite [Servicedetails](./service-deta
 
 Container Manager ist ein **in sich geschlossener eigener Contributor**:
 
-- **Backend** (`contributors/container-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Metriken, Einstellungen, `onPlanSaved`, `getServiceSummary`).
+- **Backend** (`contributors/container-manager`): Nest-Modul mit Controllern, Services, Entities, Repositories, Einstellungen und der Definition des Add-on-Moduls. Der Rest von Decabill kennt nur die allgemeinen Hooks der Add-on-Module (Service-Tabs, Jobs, Metriken, Einstellungen, `getServiceSummary`).
 - **Konsole** (`contributors/container-manager`): das Modul `containerManagerContributorUi` mit Service-Tab, NgRx-Store, HTTP-Service, Typen und den Bezeichnungen seiner Einstellungen.
 
 ## Übersicht
@@ -18,9 +18,9 @@ Container Manager ist ein **in sich geschlossener eigener Contributor**:
 | Typ              | `module` (eigener Contributor; auch über `DYNAMIC_ADDON_MODULES` ladbar)                     |
 | Service-Tab      | `id: container-manager`, Bezeichnung `Container Manager`, `order: 100`                       |
 | Bereitstellung   | `provision` / `teardown` tun nichts (Docker ist auf dem integrierten Host bereits vorhanden) |
-| Preise           | Der Katalog-Seed verwendet standardmäßig einen kostenlosen monatlichen Grundpreis (`0`)      |
+| Preise           | Legt der Admin am Katalog-Add-on fest, wie bei jedem anderen Add-on                          |
 
-Container Manager wird Tarifen **nicht** aufgezwungen. Beim Speichern eines Tarifs mit integrierter Bereitstellung stellt der Hook `onPlanSaved` des Moduls nur sicher, dass das Katalog-Add-on existiert; Admins bieten es wie jedes andere Add-on an, in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons)).
+Container Manager wird nie automatisch eingeschaltet, genau wie der [DNS Manager](./dns-manager.md). Um ihn anzubieten, legen Sie ein Katalog-Add-on mit Implementierungstyp **Modul** und Modulschlüssel `container-manager` an und hängen es wie jedes andere Add-on an: in den Add-on-Listen des Tarifs (auf Wunsch verpflichtend) oder als Unter-Add-on des integrierten Stacks (siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons)). Decabill legt dieses Katalog-Add-on weder an noch aktiviert es erneut; ein deaktiviertes bleibt deaktiviert. Von früheren Versionen angelegte Katalog-Add-ons bleiben unverändert.
 
 ## Der Tab
 

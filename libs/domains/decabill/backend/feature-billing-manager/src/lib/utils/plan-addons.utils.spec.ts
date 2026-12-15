@@ -3,7 +3,6 @@ import {
   mergeOrderAddonIds,
   parsePlanAllowedAddonIds,
   parsePlanMandatoryAddonIds,
-  planHasIntegratedProvisioning,
   planHasMandatoryAddonId,
   reconcilePlanAddonIdLists,
   withPlanAllowedAddonIds,
@@ -58,19 +57,7 @@ describe('plan-addons.utils', () => {
     ).toEqual(['optional']);
   });
 
-  it('detects integrated provisioning and ensures addon id lists', () => {
-    expect(
-      planHasIntegratedProvisioning({
-        provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }],
-      }),
-    ).toBe(true);
-
-    expect(
-      planHasIntegratedProvisioning({
-        provisioningOptions: [{ type: 'custom', scriptId: 'cfg-1' }],
-      }),
-    ).toBe(false);
-
+  it('ensures addon id lists', () => {
     const next = ensureAddonIdInPlanLists({}, 'cm-1', { mandatory: true });
 
     expect(parsePlanAllowedAddonIds(next)).toEqual(['cm-1']);

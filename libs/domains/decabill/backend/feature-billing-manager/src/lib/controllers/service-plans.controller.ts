@@ -148,9 +148,9 @@ export class ServicePlansController {
   ) {}
 
   /**
-   * Plan defaults as persisted: reconciled addon lists (add-on modules may react through `onPlanSaved`, e.g. to make
-   * sure their catalog add-on exists) and mandatory child addons of allowed addons and provisioning options added to
-   * the allowed list.
+   * Plan defaults as persisted: reconciled addon lists (add-on modules may react through `onPlanSaved`; first-party
+   * modules never create or activate catalog add-ons) and mandatory child addons of allowed addons and provisioning
+   * options added to the allowed list.
    */
   private async preparePlanDefaults(
     normalizedDefaultsRaw: Record<string, unknown> | undefined,

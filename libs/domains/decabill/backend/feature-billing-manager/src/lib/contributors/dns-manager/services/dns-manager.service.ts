@@ -7,44 +7,22 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
-import type { SubscriptionAddonEntity } from '../../entities/subscription-addon.entity';
-import type { SubscriptionEntity } from '../../entities/subscription.entity';
-import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
-import { ReservedHostnamesRepository } from '../../repositories/reserved-hostnames.repository';
-import { SubscriptionAddonsRepository } from '../../repositories/subscription-addons.repository';
-import { SubscriptionItemsRepository } from '../../repositories/subscription-items.repository';
-import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
-import { AddonModuleRegistryService } from '../../services/addon-module-registry.service';
-import { SUSPENDED_SERVICE_MESSAGE } from '../../services/service-suspension.service';
-import { generateHostnameCandidate } from '../../utils/hostname-generator.utils';
-import { isLiveAccessibleSubscriptionStatus } from '../../utils/subscription-live-access.utils';
 import {
-  DEFAULT_DNS_GRANT_ACCESS,
-  DEFAULT_DNS_RECORD_QUOTA,
-  DEFAULT_DNS_SUBDOMAIN_LIMIT,
   DNS_GRANT_ACCESS_MODES,
-  DNS_MANAGER_CONFIG_ALLOW_CUSTOMER_ZONES,
-  DNS_MANAGER_CONFIG_DEFAULT_ACCESS,
-  DNS_MANAGER_CONFIG_RECORD_QUOTA,
-  DNS_MANAGER_CONFIG_SUBDOMAIN_LIMIT,
-  DNS_MANAGER_MODULE_KEY,
   DNS_RECORD_TTL_AUTO,
   DNS_SUBDOMAIN_FORBIDDEN_RECORD_TYPES,
-  MAX_DNS_CUSTOMER_ZONES_PER_SERVICE,
-  MAX_DNS_RECORD_QUOTA,
-  MAX_DNS_SUBDOMAIN_LIMIT,
   type DnsGrantAccess,
   type DnsLabelMode,
   type DnsRecordType,
-} from '../constants/dns.constants';
-import type { DnsZoneGrantEntity } from '../entities/dns-zone-grant.entity';
-import type { DnsZoneEntity } from '../entities/dns-zone.entity';
-import type { DnsProvider, DnsProviderRecord } from '../providers/dns-provider.interface';
-import { DnsLabelHoldsRepository } from '../repositories/dns-label-holds.repository';
-import { DnsZoneGrantsRepository } from '../repositories/dns-zone-grants.repository';
-import { DnsZonesRepository } from '../repositories/dns-zones.repository';
-import { ServicePlanDnsZonesRepository } from '../repositories/service-plan-dns-zones.repository';
-import { toDnsHttpException } from '../utils/dns-errors.utils';
+} from '../../../dns/constants/dns.constants';
+import type { DnsZoneGrantEntity } from '../../../dns/entities/dns-zone-grant.entity';
+import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
+import type { DnsProvider, DnsProviderRecord } from '../../../dns/providers/dns-provider.interface';
+import { DnsZoneGrantsRepository } from '../../../dns/repositories/dns-zone-grants.repository';
+import { DnsZonesRepository } from '../../../dns/repositories/dns-zones.repository';
+import { ServicePlanDnsZonesRepository } from '../../../dns/repositories/service-plan-dns-zones.repository';
+import { DnsZonesService } from '../../../dns/services/dns-zones.service';
+import { toDnsHttpException } from '../../../dns/utils/dns-errors.utils';
 import {
   isDnsRecordType,
   isValidDnsTtl,
@@ -54,9 +32,32 @@ import {
   resolveRecordName,
   toRelativeRecordName,
   validateCustomSubdomainLabel,
-} from '../utils/dns-name.utils';
-
-import { DnsZonesService } from './dns-zones.service';
+} from '../../../dns/utils/dns-name.utils';
+import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
+import type { SubscriptionEntity } from '../../../entities/subscription.entity';
+import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
+import { ReservedHostnamesRepository } from '../../../repositories/reserved-hostnames.repository';
+import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
+import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
+import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
+import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
+import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
+import { generateHostnameCandidate } from '../../../utils/hostname-generator.utils';
+import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
+import {
+  DEFAULT_DNS_GRANT_ACCESS,
+  DEFAULT_DNS_RECORD_QUOTA,
+  DEFAULT_DNS_SUBDOMAIN_LIMIT,
+  DNS_MANAGER_CONFIG_ALLOW_CUSTOMER_ZONES,
+  DNS_MANAGER_CONFIG_DEFAULT_ACCESS,
+  DNS_MANAGER_CONFIG_RECORD_QUOTA,
+  DNS_MANAGER_CONFIG_SUBDOMAIN_LIMIT,
+  DNS_MANAGER_MODULE_KEY,
+  MAX_DNS_CUSTOMER_ZONES_PER_SERVICE,
+  MAX_DNS_RECORD_QUOTA,
+  MAX_DNS_SUBDOMAIN_LIMIT,
+} from '../constants/dns-manager.constants';
+import { DnsLabelHoldsRepository } from '../repositories/dns-label-holds.repository';
 
 const MAX_LABEL_ATTEMPTS = 50;
 

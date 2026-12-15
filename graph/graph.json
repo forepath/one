@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T18:38:48.669Z",
+  "generatedAt": "2026-12-15T20:10:39.163Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -8176,6 +8176,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/dns-manager/dns-manager.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/dns-manager/dns-manager.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-feature-billing-console"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/guards/accounting-enabled.guard.ts",
       "type": "guard",
       "attrs": {
@@ -9313,15 +9322,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-catalog.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-catalog.service.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-collect.service.ts",
       "type": "service",
       "attrs": {
@@ -9389,6 +9389,69 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digitalocean-provisioning.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/admin-dns-manager.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/admin-dns-manager.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/dns-manager.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/dns-manager.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dto/dns-manager.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dto/dns-manager.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/entities/dns-label-hold.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/entities/dns-label-hold.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -9916,15 +9979,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-manager.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-manager.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-zones.controller.ts",
       "type": "controller",
       "attrs": {
@@ -9934,28 +9988,10 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/dns-manager.controller.ts",
-      "type": "controller",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/dns-manager.controller.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/dto/dns.dto.ts",
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/dto/dns.dto.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/entities/dns-label-hold.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/entities/dns-label-hold.entity.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -9997,15 +10033,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-label-holds.repository.ts",
-      "type": "repository",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-label-holds.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zone-grants.repository.ts",
       "type": "repository",
       "attrs": {
@@ -10028,15 +10055,6 @@
       "type": "repository",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/service-plan-dns-zones.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "type": "service",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -69170,6 +69188,11 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/dns-manager/dns-manager.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/guards/accounting-enabled.guard.ts",
       "type": "contains"
     },
@@ -69775,11 +69798,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-catalog.service.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-collect.service.ts",
       "type": "contains"
     },
@@ -69816,6 +69834,41 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digitalocean-provisioning.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/admin-dns-manager.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/dns-manager.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dto/dns-manager.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/entities/dns-label-hold.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
       "type": "contains"
     },
     {
@@ -70110,27 +70163,12 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-manager.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-zones.controller.ts",
       "type": "contains"
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/dns-manager.controller.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/dto/dns.dto.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/entities/dns-label-hold.entity.ts",
       "type": "contains"
     },
     {
@@ -70155,11 +70193,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-label-holds.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zone-grants.repository.ts",
       "type": "contains"
     },
@@ -70171,11 +70204,6 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/service-plan-dns-zones.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
       "type": "contains"
     },
     {
@@ -128854,11 +128882,6 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-catalog.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-collect.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
       "type": "injects"
@@ -128961,6 +128984,66 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digitalocean-provisioning.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/ssh-executor.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/admin-dns-manager.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/dns-manager.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zones.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zone-grants.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/service-plan-dns-zones.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/reserved-hostnames.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
       "type": "injects"
     },
     {
@@ -129714,68 +129797,8 @@
       "type": "injects"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-manager.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "type": "injects"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-zones.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/dns-manager.controller.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zones.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zone-grants.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/service-plan-dns-zones.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/reserved-hostnames.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-label-holds.repository.ts",
       "type": "injects"
     },
     {
@@ -137905,16 +137928,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/dns-manager.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/controllers/admin-dns-manager.controller.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/accounting/controllers/admin-accounting-setup.controller.ts",
       "type": "provides"
     },
@@ -138485,11 +138498,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-label-holds.repository.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/service-plan-dns-zones.repository.ts",
       "type": "provides"
     },
@@ -138511,11 +138519,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/service-hostname-dns.service.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-manager.service.ts",
       "type": "provides"
     },
     {
@@ -140114,6 +140117,11 @@
       "type": "provides"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "type": "provides"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
       "type": "provides"
@@ -140141,6 +140149,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/node-execution.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "type": "provides"
     },
     {
@@ -140224,11 +140237,6 @@
       "type": "provides"
     },
     {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/container-manager.contributor.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager-catalog.service.ts",
-      "type": "provides"
-    },
-    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digital-ocean.contributor.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digitalocean-provisioning.service.ts",
       "type": "provides"
@@ -140236,6 +140244,76 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digital-ocean.contributor.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/digital-ocean/digital-ocean-catalog.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/dns-manager.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/controllers/admin-dns-manager.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-addons.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/reserved-hostnames.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zones.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/dns-zone-grants.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/repositories/service-plan-dns-zones.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/repositories/dns-label-holds.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dns/services/dns-zones.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/dns-manager.contributor.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/dns-manager/services/dns-manager.service.ts",
       "type": "provides"
     },
     {
@@ -156681,6 +156759,11 @@
     {
       "from": "concept:decabill-first-party-module-container-manager",
       "to": "api:HTTP:POST:/addons",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-first-party-module-dns-manager",
+      "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
     {

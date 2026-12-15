@@ -106,7 +106,7 @@ When the effective provider (from customer selection or plan pin) is incompatibl
 
 ### Integrated stacks and Container Manager
 
-Plans that offer at least one **integrated** (Docker-host) provisioning option make sure the first-party **Container Manager** catalog addon (`key` / `moduleKey`: `container-manager`) exists in the tenant catalog. It is **not** added to the plan automatically: admins decide whether to offer it, either in the plan's addon lists or as a child addon of the integrated stack (see [Child addons](#child-addons)). Existing plans keep their stored addon lists, so plans saved while the old automatic rule applied still list Container Manager as allowed and mandatory until an admin changes them. See [Container Manager](./container-manager.md).
+The first-party **Container Manager** module (`moduleKey`: `container-manager`) is never switched on automatically, like the DNS Manager: admins create a catalog addon with implementation type `module` and that module key, and nothing creates, re-activates or attaches it on its own. Admins decide whether to offer it, either in the plan's addon lists or as a child addon of the integrated stack (see [Child addons](#child-addons)). Existing plans keep their stored addon lists, so plans saved while the old automatic rule applied still list Container Manager as allowed and mandatory until an admin changes them. See [Container Manager](./container-manager.md).
 
 ## Child addons
 
@@ -161,7 +161,7 @@ Builtin first-party contributor module (`ContainerManagerContributorModule` + co
 
 ## First-party module: DNS Manager
 
-Builtin addon module `dns-manager` (no catalog seed: create a catalog addon with implementation type `module` and module key `dns-manager`). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS Manager](./dns-manager.md).
+Builtin first-party contributor module (`DnsManagerContributorModule` + compile-time UI module), registered like the Container Manager; module key `dns-manager` (no catalog seed: create a catalog addon with implementation type `module` and module key `dns-manager`). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS Manager](./dns-manager.md).
 
 ## Order and lifecycle
 

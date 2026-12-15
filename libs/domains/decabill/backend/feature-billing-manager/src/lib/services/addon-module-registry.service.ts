@@ -78,8 +78,9 @@ export interface BillingAddonModule {
    */
   readonly settings?: readonly ProviderSettingDefinition[];
   /**
-   * Called after a service plan's defaults were prepared for saving (create / update), e.g. to make sure the module's
-   * catalog add-on exists for plans it can serve. Must not change the defaults.
+   * Called after a service plan's defaults were prepared for saving (create / update), for modules that react to plan
+   * changes. Must not change the defaults. First-party modules do not use it: their catalog add-ons are created by
+   * admins (never switched on automatically).
    */
   onPlanSaved?(ctx: AddonPlanContext): Promise<void>;
   /**

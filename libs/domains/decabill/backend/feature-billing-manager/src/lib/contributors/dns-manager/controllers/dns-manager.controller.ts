@@ -14,8 +14,13 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
-import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import { AddDnsCustomerZoneDto, ClaimDnsSubdomainDto, DnsRecordDto, SuggestDnsSubdomainDto } from '../dto/dns.dto';
+import { getAuthenticatedUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
+import {
+  AddDnsCustomerZoneDto,
+  ClaimDnsSubdomainDto,
+  DnsRecordDto,
+  SuggestDnsSubdomainDto,
+} from '../dto/dns-manager.dto';
 import {
   DnsManagerService,
   type DnsGrantView,

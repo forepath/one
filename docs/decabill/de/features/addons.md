@@ -106,7 +106,7 @@ Ist der wirksame Provider (aus der Auswahl des Kunden oder der Festlegung im Tar
 
 ### Integrierte Stacks und Container Manager
 
-Tarife, die mindestens eine **integrierte** Bereitstellungsoption (Docker-Host) anbieten, stellen sicher, dass das hauseigene Katalog-Add-on **Container Manager** (`key` / `moduleKey`: `container-manager`) im Katalog des Mandanten existiert. Es wird dem Tarif **nicht** automatisch hinzugefügt: Admins entscheiden, ob sie es anbieten, entweder in den Add-on-Listen des Tarifs oder als Unter-Add-on des integrierten Stacks (siehe [Unter-Add-ons](#unter-add-ons)). Bestehende Tarife behalten ihre gespeicherten Add-on-Listen; Tarife, die unter der früheren automatischen Regel gespeichert wurden, führen Container Manager also weiterhin als erlaubt und verpflichtend, bis ein Admin sie ändert. Siehe [Container Manager](./container-manager.md).
+Das hauseigene Modul **Container Manager** (`moduleKey`: `container-manager`) wird nie automatisch eingeschaltet, genau wie der DNS Manager: Admins legen ein Katalog-Add-on mit Implementierungstyp `module` und diesem Modulschlüssel an; nichts legt es selbst an, aktiviert es erneut oder hängt es an. Admins entscheiden, ob sie es anbieten, entweder in den Add-on-Listen des Tarifs oder als Unter-Add-on des integrierten Stacks (siehe [Unter-Add-ons](#unter-add-ons)). Bestehende Tarife behalten ihre gespeicherten Add-on-Listen; Tarife, die unter der früheren automatischen Regel gespeichert wurden, führen Container Manager also weiterhin als erlaubt und verpflichtend, bis ein Admin sie ändert. Siehe [Container Manager](./container-manager.md).
 
 ## Unter-Add-ons
 
@@ -161,7 +161,7 @@ Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` 
 
 ## Hauseigenes Modul: DNS Manager
 
-Integriertes Add-on-Modul `dns-manager` (ohne Katalog-Seed: Legen Sie ein Katalog-Add-on mit dem Implementierungstyp `module` und dem Modulschlüssel `dns-manager` an). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS Manager](./dns-manager.md).
+Hauseigenes Contributor-Modul (`DnsManagerContributorModule` + UI-Modul zur Compile-Zeit), registriert wie der Container Manager; Modulschlüssel `dns-manager` (ohne Katalog-Seed: Legen Sie ein Katalog-Add-on mit dem Implementierungstyp `module` und dem Modulschlüssel `dns-manager` an). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS Manager](./dns-manager.md).
 
 ## Bestellung und Lebenszyklus
 

@@ -1,8 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
-import { SubscriptionEntity } from '../../entities/subscription.entity';
-
-import { DnsZoneEntity } from './dns-zone.entity';
+import { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
+import { SubscriptionEntity } from '../../../entities/subscription.entity';
 
 /**
  * Short hold on a generated subdomain label: "Generate" in the DNS tab picks a free label and keeps it for one service

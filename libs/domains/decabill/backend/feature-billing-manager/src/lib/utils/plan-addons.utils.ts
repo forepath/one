@@ -4,8 +4,6 @@
  * - mandatoryAddonIds: string[] of UUIDs (subset of allowed; always activated)
  */
 
-import { resolvePlanProvisioningOptions } from './scripts/plan-provisioning-options.utils';
-
 function parseUuidIdArray(providerConfigDefaults: Record<string, unknown> | undefined, key: string): string[] {
   if (!providerConfigDefaults) {
     return [];
@@ -117,11 +115,6 @@ export function planHasMandatoryAddonId(
   addonId: string,
 ): boolean {
   return parsePlanMandatoryAddonIds(providerConfigDefaults).includes(addonId);
-}
-
-/** True when the plan offers at least one integrated (Docker-host) stack option. */
-export function planHasIntegratedProvisioning(providerConfigDefaults: Record<string, unknown> | undefined): boolean {
-  return resolvePlanProvisioningOptions(providerConfigDefaults).some((option) => option.type === 'integrated');
 }
 
 /**

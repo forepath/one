@@ -3,11 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 
-import { AdminDnsZonesService, DnsManagerService, normalizeDnsError } from './dns.service';
+import { AdminDnsZonesService, normalizeDnsError } from './dns.service';
 
 describe('DNS services', () => {
   let zones: AdminDnsZonesService;
-  let manager: DnsManagerService;
   let http: HttpTestingController;
 
   beforeEach(() => {
@@ -19,7 +18,6 @@ describe('DNS services', () => {
       ],
     });
     zones = TestBed.inject(AdminDnsZonesService);
-    manager = TestBed.inject(DnsManagerService);
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -68,19 +66,6 @@ describe('DNS services', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ offers: [{ zoneId: 'z1', labelMode: 'generated' }] });
     req.flush([]);
-  });
-
-  it('switches between customer and admin paths', () => {
-    manager.overview('s1', 'i1').subscribe();
-    http.expectOne('http://api/subscriptions/s1/items/i1/dns-manager').flush({});
-
-    manager.listRecords('s1', 'i1', 'g1', true).subscribe();
-    http.expectOne('http://api/admin/billing/subscriptions/s1/items/i1/dns-manager/grants/g1/records').flush([]);
-  });
-
-  it('encodes record ids', () => {
-    manager.deleteRecord('s1', 'i1', 'g1', 'a/b').subscribe();
-    http.expectOne('http://api/subscriptions/s1/items/i1/dns-manager/grants/g1/records/a%2Fb').flush(null);
   });
 
   it('normalizes API errors', () => {

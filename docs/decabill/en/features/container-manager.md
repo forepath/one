@@ -6,7 +6,7 @@ First-party Decabill add-on module that shows every Docker resource of a service
 
 Container Manager is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/container-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `onPlanSaved`, `getServiceSummary`).
+- **Backend** (`contributors/container-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `getServiceSummary`).
 - **Console** (`contributors/container-manager`): the `containerManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
 
 ## Overview
@@ -18,9 +18,9 @@ Container Manager is a **self-contained first-party contributor**:
 | Type         | `module` (first-party contributor; also loadable via `DYNAMIC_ADDON_MODULES`) |
 | Service tab  | `id: container-manager`, label `Container Manager`, `order: 100`              |
 | Provisioning | `provision` / `teardown` are no-ops (Docker already on integrated host)       |
-| Pricing      | Catalog seed uses free monthly base price (`0`) by default                    |
+| Pricing      | Set by the admin on the catalog add-on, like any other add-on                 |
 
-Container Manager is **not** forced onto plans. When a plan with integrated provisioning is saved, the module's `onPlanSaved` hook only makes sure the catalog add-on exists; admins offer it like any other add-on, in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)).
+Container Manager is never switched on automatically, like the [DNS Manager](./dns-manager.md). To offer it, create a catalog add-on with implementation type **module** and module key `container-manager`, then attach it like any other add-on: in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)). Decabill neither creates nor re-activates that catalog add-on; a deactivated one stays deactivated. Catalog add-ons created by earlier versions stay as they are.
 
 ## The tab
 
