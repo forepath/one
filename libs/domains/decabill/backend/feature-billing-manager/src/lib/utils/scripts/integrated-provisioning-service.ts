@@ -1,111 +1,101 @@
 /**
- * Integrated product stacks offered as plan provisioning options.
- * String values are persisted in plan defaults and subscription item snapshots.
- */
-export enum IntegratedProvisioningService {
-  AgenstraController = 'agenstra-controller',
-  AgenstraManager = 'agenstra-manager',
-  DecabillBilling = 'decabill-billing',
-}
-
-/**
- * Cloud-init dispatch target: integrated stacks, admin-defined custom templates, or a bare server
- * without a product stack (`none`).
+ * Provisioning service ids persisted in plan defaults and subscription item snapshots (`service`).
+ *
+ * Besides `custom` (admin script) and `none` (bare server) every value is the key of an integrated stack. Stacks are
+ * self-contained contributors (first-party contributor modules and DYNAMIC_INTEGRATED_STACK_MODULES) registered in
+ * IntegratedStackRegistryService: core code never lists them. The helpers here only check the key syntax and map
+ * legacy aliases the stacks declare (`legacyKeys`); whether a stack exists is decided by the registry.
  */
 export enum ProvisioningServiceType {
-  AgenstraController = IntegratedProvisioningService.AgenstraController,
-  AgenstraManager = IntegratedProvisioningService.AgenstraManager,
-  DecabillBilling = IntegratedProvisioningService.DecabillBilling,
   Custom = 'custom',
   None = 'none',
 }
 
-const INTEGRATED_SERVICE_VALUES = new Set<string>(Object.values(IntegratedProvisioningService));
-/** Legacy ids accepted only when reading/parsing pre-rename data or clients. */
-const LEGACY_INTEGRATED_SERVICE_ALIASES: Record<string, IntegratedProvisioningService> = {
-  controller: IntegratedProvisioningService.AgenstraController,
-  manager: IntegratedProvisioningService.AgenstraManager,
-};
-const LEGACY_TO_CANONICAL: Record<string, string> = {
-  controller: IntegratedProvisioningService.AgenstraController,
-  manager: IntegratedProvisioningService.AgenstraManager,
-};
-const CANONICAL_TO_LEGACY: Record<string, string> = {
-  [IntegratedProvisioningService.AgenstraController]: 'controller',
-  [IntegratedProvisioningService.AgenstraManager]: 'manager',
-};
+/** Integrated stack key or one of the non-stack provisioning types. */
+export type ProvisioningService = string;
 
-export function isIntegratedProvisioningService(value: string): value is IntegratedProvisioningService {
-  return INTEGRATED_SERVICE_VALUES.has(value);
+/** Key syntax of an integrated stack (same as contributor source keys). */
+export const INTEGRATED_STACK_KEY_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+
+const RESERVED_SERVICE_IDS = new Set<string>([ProvisioningServiceType.Custom, ProvisioningServiceType.None]);
+/** Legacy alias -> stack key, filled from the stacks' `legacyKeys` when they register. */
+const legacyAliases = new Map<string, string>();
+/** Stack implied by legacy plans and items that have no `service` (declared with `legacyDefault`). */
+let legacyDefaultStackKey: string | null = null;
+
+/**
+ * Records the legacy aliases of a stack (and whether it is the legacy default). Called by
+ * IntegratedStackRegistryService.register; aliases never shadow a registered key.
+ */
+export function registerIntegratedStackKeyAliases(
+  key: string,
+  options: { legacyKeys?: readonly string[]; legacyDefault?: boolean } = {},
+): void {
+  for (const alias of options.legacyKeys ?? []) {
+    const trimmed = alias?.trim();
+
+    if (trimmed && trimmed !== key && INTEGRATED_STACK_KEY_PATTERN.test(trimmed)) {
+      legacyAliases.set(trimmed, key);
+    }
+  }
+
+  if (options.legacyDefault) {
+    legacyDefaultStackKey = key;
+  }
+}
+
+/** Test helper: forgets every registered alias and the legacy default. */
+export function resetIntegratedStackKeyAliases(): void {
+  legacyAliases.clear();
+  legacyDefaultStackKey = null;
+}
+
+/** Stack used for legacy data without a `service` (null when no stack declared `legacyDefault`). */
+export function legacyDefaultIntegratedStackKey(): string | null {
+  return legacyDefaultStackKey;
+}
+
+/** True when the value is syntactically an integrated stack key (not `custom` / `none`). */
+export function isIntegratedStackKey(value: string | null | undefined): value is string {
+  return typeof value === 'string' && INTEGRATED_STACK_KEY_PATTERN.test(value) && !RESERVED_SERVICE_IDS.has(value);
 }
 
 /**
- * Maps a stored or requested service id to a canonical integrated service, including legacy aliases.
+ * Maps a stored or requested integrated service id to its stack key (legacy aliases resolved). Returns null for
+ * `custom`, `none` and values that are no valid stack key. Does not check that the stack is registered.
  */
-export function canonicalizeIntegratedProvisioningService(value: string): IntegratedProvisioningService | null {
-  const trimmed = value?.trim();
+export function canonicalizeIntegratedProvisioningService(value: string | null | undefined): string | null {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
 
   if (!trimmed) {
     return null;
   }
 
-  if (isIntegratedProvisioningService(trimmed)) {
-    return trimmed;
-  }
+  const aliased = legacyAliases.get(trimmed) ?? trimmed;
 
-  return LEGACY_INTEGRATED_SERVICE_ALIASES[trimmed] ?? null;
+  return isIntegratedStackKey(aliased) ? aliased : null;
 }
 
 /**
- * Maps a stored or requested cloud-init service id (integrated, custom, none, or legacy) to the enum.
- * Unknown values default to agenstra-controller for backward compatibility.
+ * Maps a stored or requested service id (integrated, custom, none or legacy alias) for read paths. A missing value is
+ * legacy data and means the legacy default stack. Invalid values return '' (no stack matches).
  */
-export function canonicalizeProvisioningService(value: string | undefined): ProvisioningServiceType {
-  if (value === ProvisioningServiceType.Custom || value === 'custom') {
+export function canonicalizeProvisioningService(value: string | null | undefined): ProvisioningService {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+
+  if (trimmed === ProvisioningServiceType.Custom) {
     return ProvisioningServiceType.Custom;
   }
 
-  if (value === ProvisioningServiceType.None) {
+  if (trimmed === ProvisioningServiceType.None) {
     return ProvisioningServiceType.None;
   }
 
-  const integrated = value ? canonicalizeIntegratedProvisioningService(value) : null;
-
-  if (integrated === IntegratedProvisioningService.AgenstraManager) {
-    return ProvisioningServiceType.AgenstraManager;
+  if (!trimmed) {
+    return legacyDefaultStackKey ?? '';
   }
 
-  if (integrated === IntegratedProvisioningService.DecabillBilling) {
-    return ProvisioningServiceType.DecabillBilling;
-  }
-
-  return ProvisioningServiceType.AgenstraController;
-}
-
-export function allIntegratedProvisioningServices(): IntegratedProvisioningService[] {
-  return Object.values(IntegratedProvisioningService);
-}
-
-export function integratedProvisioningServiceLabel(service: IntegratedProvisioningService): string {
-  switch (service) {
-    case IntegratedProvisioningService.AgenstraManager:
-      return 'Agenstra Manager';
-    case IntegratedProvisioningService.DecabillBilling:
-      return 'Decabill Billing';
-    default:
-      return 'Agenstra Controller';
-  }
-}
-
-export function integratedProvisioningServiceDescription(service: IntegratedProvisioningService): string {
-  switch (service) {
-    case IntegratedProvisioningService.AgenstraManager:
-      return 'Runs the agent manager only.';
-    case IntegratedProvisioningService.DecabillBilling:
-      return 'Runs the Decabill billing manager and console stack.';
-    default:
-      return 'Runs the full agent controller stack.';
-  }
+  return canonicalizeIntegratedProvisioningService(trimmed) ?? '';
 }
 
 export function noProvisioningOptionLabel(): string {
@@ -114,83 +104,4 @@ export function noProvisioningOptionLabel(): string {
 
 export function noProvisioningOptionDescription(): string {
   return 'Bare server without a preinstalled software stack. Access it with the SSH key from the service page.';
-}
-
-function rewriteServiceId(value: unknown, map: Record<string, string>): string | undefined {
-  if (typeof value !== 'string') {
-    return undefined;
-  }
-
-  return map[value];
-}
-
-function rewriteProvisioningOptionKey(value: unknown, map: Record<string, string>): string | undefined {
-  if (typeof value !== 'string' || !value.startsWith('integrated:')) {
-    return undefined;
-  }
-
-  const rawService = value.slice('integrated:'.length);
-  const rewritten = map[rawService];
-
-  return rewritten ? `integrated:${rewritten}` : undefined;
-}
-
-/**
- * Rewrites legacy or canonical integrated service ids inside a config/defaults object.
- * Used by the data migration (and reversible down path).
- */
-export function rewriteIntegratedServiceIdsInConfig(
-  config: Record<string, unknown>,
-  direction: 'toCanonical' | 'toLegacy',
-): { changed: boolean; config: Record<string, unknown> } {
-  const map = direction === 'toCanonical' ? LEGACY_TO_CANONICAL : CANONICAL_TO_LEGACY;
-  let changed = false;
-  const next: Record<string, unknown> = { ...config };
-  const rewrittenService = rewriteServiceId(next['service'], map);
-
-  if (rewrittenService) {
-    next['service'] = rewrittenService;
-    changed = true;
-  }
-
-  const rewrittenKey = rewriteProvisioningOptionKey(next['provisioningOptionKey'], map);
-
-  if (rewrittenKey) {
-    next['provisioningOptionKey'] = rewrittenKey;
-    changed = true;
-  }
-
-  const rawOptions = next['provisioningOptions'];
-
-  if (Array.isArray(rawOptions)) {
-    let optionsChanged = false;
-    const rewrittenOptions = rawOptions.map((entry) => {
-      if (!entry || typeof entry !== 'object') {
-        return entry;
-      }
-
-      const option = entry as Record<string, unknown>;
-
-      if (option['type'] !== 'integrated') {
-        return entry;
-      }
-
-      const rewritten = rewriteServiceId(option['service'], map);
-
-      if (!rewritten) {
-        return entry;
-      }
-
-      optionsChanged = true;
-
-      return { ...option, service: rewritten };
-    });
-
-    if (optionsChanged) {
-      next['provisioningOptions'] = rewrittenOptions;
-      changed = true;
-    }
-  }
-
-  return { changed, config: next };
 }

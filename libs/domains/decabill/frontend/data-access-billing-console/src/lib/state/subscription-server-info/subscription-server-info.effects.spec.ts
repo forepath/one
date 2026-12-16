@@ -115,8 +115,26 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: {},
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: {},
+          serviceStackBySubscriptionId: {},
         }),
       );
+      done();
+    });
+  });
+
+  it('should track the integrated stack label and console link of the active item', (done) => {
+    const store = createMockStore([mockSubscription]);
+
+    subscriptionItemsService.listSubscriptionItems.mockReturnValue(
+      of([{ ...mockItem, serviceLabel: ' AI Platform ', serviceCapabilities: { consoleLink: true } }]),
+    );
+    subscriptionItemsService.getServerInfo.mockReturnValue(of(mockServerInfo));
+    actions$ = of(loadOverviewServerInfo());
+
+    loadOverviewServerInfoEffect(actions$, store as never, subscriptionItemsService).subscribe((result) => {
+      expect((result as { serviceStackBySubscriptionId?: unknown }).serviceStackBySubscriptionId).toEqual({
+        'sub-1': { label: 'AI Platform', consoleLink: true },
+      });
       done();
     });
   });
@@ -139,6 +157,7 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: { 'sub-1': null },
+          serviceStackBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).toHaveBeenCalledWith('sub-1');
@@ -166,6 +185,7 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: { 'sub-1': null },
+          serviceStackBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).toHaveBeenCalledWith('sub-1');
@@ -190,6 +210,7 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: {},
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: {},
+          serviceStackBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).not.toHaveBeenCalled();
@@ -216,6 +237,7 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: { 'sub-1': null },
+          serviceStackBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.getServerInfo).not.toHaveBeenCalled();
@@ -242,6 +264,7 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: { 'sub-1': null },
+          serviceStackBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.getServerInfo).not.toHaveBeenCalled();
@@ -285,6 +308,7 @@ describe('Subscription Server Info Effects', () => {
           serviceTypeNameBySubscriptionId: { 'sub-1': 'Hetzner' },
           displayNameBySubscriptionId: {},
           suspensionCauseBySubscriptionId: { 'sub-1': null },
+          serviceStackBySubscriptionId: {},
         }),
       );
       expect(subscriptionItemsService.listSubscriptionItems).toHaveBeenCalledTimes(1);

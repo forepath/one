@@ -1,8 +1,4 @@
-import type {
-  AddonResponse,
-  ScriptResponse,
-  IntegratedStackChildAddons,
-} from '@forepath/decabill/frontend/data-access-billing-console';
+import type { AddonResponse, ScriptResponse } from '@forepath/decabill/frontend/data-access-billing-console';
 
 import {
   childAddonClosure,
@@ -29,15 +25,16 @@ describe('plan addon children', () => {
     ] as unknown as ScriptResponse[],
     integratedStacks: [
       {
+        id: 'int-1',
         key: 'agenstra-controller',
-        displayName: 'Agenstra Controller',
-        external: false,
-        editable: true,
+        name: 'Agenstra Controller',
+        integrated: true,
+        moduleKey: 'agenstra-controller',
         childAddonIds: [],
         mandatoryChildAddonIds: [],
         declaredChildAddons: [{ addonId: 'b', mandatory: true, declared: true }],
       },
-    ] as IntegratedStackChildAddons[],
+    ] as unknown as ScriptResponse[],
   };
 
   it('merges stored and declared children', () => {

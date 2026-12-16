@@ -3,7 +3,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
-import { canonicalizeIntegratedProvisioningService } from '../utils/scripts/integrated-provisioning-service';
 import { ProvisioningServiceType, normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
@@ -79,8 +78,8 @@ export class SubscriptionItemUpdateJobHandler {
       return;
     }
 
-    const stackKey = canonicalizeIntegratedProvisioningService(rawService ?? '');
-    const stack = stackKey ? this.integratedStackRegistry.get(stackKey) : undefined;
+    // Any registered stack (first-party and DYNAMIC_INTEGRATED_STACK_MODULES); legacy aliases resolved.
+    const stack = this.integratedStackRegistry.resolve(rawService);
 
     if (!stack?.buildUpdateCommand) {
       this.logger.warn(`Skipping update; integrated stack is not updatable for item ${item.id}`);

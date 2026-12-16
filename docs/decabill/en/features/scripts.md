@@ -2,7 +2,7 @@
 
 # Scripts
 
-Admin-managed scripts for the `custom` service kind on provisioning-enabled service plans. Scripts reach a new server through cloud-init (inline user data or remote delivery, see [Server Provisioning](./server-provisioning.md)).
+Admin-managed scripts for the `custom` service kind on provisioning-enabled service plans, in one catalog with the **integrated scripts** of the integrated stacks (see [Integrated scripts](#integrated-scripts)). Scripts reach a new server through cloud-init (inline user data or remote delivery, see [Server Provisioning](./server-provisioning.md)).
 
 > **Renamed from "Cloud-Init configs".** The admin API moved from `/cloud-init-configs` to `/scripts`, order and plan configs use `scriptId` / `scriptIds` instead of `cloudInitConfigId` / `cloudInitConfigIds`, the add-on implementation type `cloud_init_script` is now `script`, and the service tab source `cloud-init` is now `script`. Stored data is migrated on upgrade (encrypted order snapshots are upgraded when read). Legacy environment variable names and `DYNAMIC_CLOUD_INIT_MODULES` are still read (see [Environment Configuration](../deployment/environment-configuration.md#remote-script-delivery-cloud-init)), and the console redirects `/administration/cloud-init-configs` to `/administration/scripts`.
 
@@ -20,17 +20,30 @@ The billing console attaches `X-Tenant` from `billing.tenantId` on every API cal
 
 ## Overview
 
-Scripts let operators define reusable provisioning templates without shipping a new product bundle. Each template supports three provisioning modes:
+Scripts let operators define reusable provisioning templates without shipping a new product bundle. Each template supports three provisioning modes, plus `module` for integrated scripts:
 
-| Mode                 | Description                                                          |
-| -------------------- | -------------------------------------------------------------------- |
-| `simple`             | Single Docker image with generated compose file (default)            |
-| `compose-template`   | Custom Docker Compose YAML with placeholder interpolation            |
-| `user-data-template` | Full cloud-init user-data bash script with placeholder interpolation |
+| Mode                 | Description                                                                            |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `simple`             | Single Docker image with generated compose file (default)                              |
+| `compose-template`   | Custom Docker Compose YAML with placeholder interpolation                              |
+| `user-data-template` | Full cloud-init user-data bash script with placeholder interpolation                   |
+| `module`             | Integrated script: the user data comes from the integrated stack's code (not settable) |
 
 Templates also define host paths, port mapping, and an ordered list of environment variables. Service plans reference a template by id when `providerConfigDefaults.service` is set to `custom`.
 
 The billing manager merges customer input with encrypted admin defaults at order time and generates cloud-init user data based on the selected provisioning mode.
+
+## Integrated scripts
+
+Integrated stacks (Agenstra Controller, Agenstra Manager, Decabill Billing and stacks loaded from `DYNAMIC_INTEGRATED_STACK_MODULES`, see [Dynamic provider plugins](./dynamic-provider-plugins.md)) are self-contained contributors. Decabill keeps one **integrated script** per registered stack in every tenant, so stacks and admin scripts form one list:
+
+- It is created on startup when missing (`script.created`) and has provisioning mode `module`, `integrated: true` and the stack key as `moduleKey`. If the stack key is taken by an admin script, the integrated script gets the key `<stack key>-integrated`.
+- It is always active and cannot be deleted. Its provisioning, OS compatibility, product fields (`productConfigFields`) and declared child addons come from the stack and are read-only; changing them (or deactivating) is rejected with 400.
+- **Name**, **description** and **child addons** stay editable. The name and description are what customers see for the option in the order form and on the service page.
+- Plans offer it as `integrated:<moduleKey>` (not `custom:<id>`); an integrated script can never be used as a `custom` option.
+- When a stack is no longer loaded (an external module was removed), its integrated script stays in the list with `moduleAvailable: false`. Plans can no longer offer it and orders with it are rejected with 400.
+
+The child addon settings of the former `billing_integrated_stack_settings` table were moved into these rows on upgrade.
 
 ## Template Placeholders
 
@@ -90,8 +103,12 @@ The billing console plan editor shows **Provider default config** for base serve
 | GET    | `/scripts/{id}`                         | Admin | Get config with decrypted defaults                      |
 | POST   | `/scripts/{id}`                         | Admin | Update config                                           |
 | DELETE | `/scripts/{id}`                         | Admin | Delete config (blocked when referenced by active plans) |
-| GET    | `/integrated-stacks`                    | Admin | List integrated stacks with their child addons          |
-| PUT    | `/integrated-stacks/{key}/child-addons` | Admin | Replace the child addons of an integrated stack         |
+| GET    | `/integrated-stacks`                    | Admin | Deprecated: integrated stacks with their child addons   |
+| PUT    | `/integrated-stacks/{key}/child-addons` | Admin | Deprecated: replace the child addons of a stack         |
+
+`GET /scripts` returns admin scripts and integrated scripts. Integrated scripts accept only `name`, `description`, `childAddonIds` and `mandatoryChildAddonIds` on `POST /scripts/{id}`. The `/integrated-stacks` endpoints read and write the same data and stay for existing API clients.
+
+Changes publish the webhooks `script.created`, `script.updated` and `script.deleted` (ids and metadata only, never templates or environment variables; see [Webhooks](./webhooks.md)).
 
 Customer order fields are loaded via `GET /service-plans/{planId}/scripts/{configId}/order-fields` (plan-scoped; see Customer Order Flow).
 
@@ -102,7 +119,7 @@ Schema details are in the [API Reference](../api-reference/README.md).
 Scripts and integrated stacks can include catalog addons as **child addons** (`childAddonIds`, `mandatoryChildAddonIds` as a subset). When a customer chooses the provisioning option, mandatory children are always added to the order (even if the plan does not list them) and optional children are preselected if the plan allows them. Children must be active catalog addons; at most 50 direct children and 5 levels of nesting are accepted.
 
 - **Scripts:** the lists are sent on `POST /scripts` and `POST /scripts/{id}` (omitting both keeps the stored lists). A script code module (`DYNAMIC_SCRIPT_MODULES`, matched by `key`) may declare further children; they are returned as `declaredChildAddons`, added to the stored ones and cannot be removed by admins.
-- **Integrated stacks:** child addons are tenant settings per stack key (`GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons`, scope `catalog:admin`, admins and managers). An external stack from `DYNAMIC_INTEGRATED_STACK_MODULES` that declares `childAddons` is read-only (`editable: false`).
+- **Integrated scripts:** child addons are stored on the integrated script of the stack (`POST /scripts/{id}`, or the deprecated `PUT /integrated-stacks/{key}/child-addons`; scope `catalog:admin`, admins and managers). An external stack from `DYNAMIC_INTEGRATED_STACK_MODULES` that declares `childAddons` is read-only (`childAddonsEditable: false`); its declared children are returned as `declaredChildAddons`.
 
 `GET /service-plans/{id}/order-provisioning-options` returns each option with its effective `childAddons`. See [Addons: Child addons](./addons.md#child-addons).
 
@@ -112,13 +129,15 @@ Each script has `compatibleOsImages` (`POST /scripts`, `POST /scripts/{id}`, `Sc
 
 - Orders with the script only offer images that match; combined with the addons of the order, no matching image means 400.
 - Narrowing the list is rejected with 400 when an active plan offering the script would be left without a usable image.
-- The built-in provisioning (integrated stacks and bare servers) works on `ubuntu>=22.04`. Integrated stacks report their list read-only in `GET /integrated-stacks`; `GET /service-plans/{id}/order-provisioning-options` returns `compatibleOsImages` per option.
+- The built-in provisioning (integrated stacks and bare servers) works on `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`. Integrated scripts report the list of their stack read-only in `GET /scripts`; `GET /service-plans/{id}/order-provisioning-options` returns `compatibleOsImages` per option.
 
 See [Customer operating system selection](./customer-os-image-selection.md).
 
 ## Admin UI
 
-The **Configs** page lives under Administration in the billing console, directly below **Providers** (`/administration/scripts`). Operators can create, edit, and delete templates and manage environment variables with the same add, reorder, and remove interaction used for ordering highlights on service plans.
+The **Scripts** page lives under Administration in the billing console, directly below **Providers** (`/administration/scripts`). It is one list of admin scripts and integrated scripts. Operators can create, edit, and delete templates and manage environment variables with the same add, reorder, and remove interaction used for ordering highlights on service plans.
+
+Integrated scripts show the mode **Module (integrated)**. They have no Delete action and bulk Activate, Deactivate and Delete skip them. Their edit dialog shows a hint, the stack's operating systems read-only and only the name, description and child addons as editable fields (child addons are read-only when an external stack declares them). A stack that is no longer loaded is marked as not available.
 
 Compose and user-data templates are edited in Monaco-based code editors (YAML and shell syntax) that follow the Decabill Bootstrap theme in light and dark mode.
 
@@ -162,11 +181,11 @@ The mandatory child addons of the chosen option are added to the order server-si
 
 ## Provisioning
 
-Custom cloud-init is built by `custom-configuration.utils`. Integrated stacks (Agenstra Controller, Agenstra Manager, Decabill Billing) are first-party **contributor modules**: each owns its user-data builder and registers with `IntegratedStackRegistryService` at Nest init. `ScriptDispatchService` sends `custom` templates through the jsonb path and integrated keys through the registry. Unknown integrated keys fail closed (no silent fallback to agenstra-controller).
+Custom cloud-init is built by `custom-configuration.utils`. Integrated stacks (Agenstra Controller, Agenstra Manager, Decabill Billing) are first-party **contributor modules**: each owns its user-data builder and registers with `IntegratedStackRegistryService` at Nest init. `ScriptDispatchService` sends `custom` templates through the jsonb path and integrated keys through the registry. Any registered stack is dispatched, including stacks from `DYNAMIC_INTEGRATED_STACK_MODULES`; unknown integrated keys fail closed (no silent fallback to agenstra-controller).
 
 On providers with `supportsRemoteUserData` (Hetzner, DigitalOcean), the built user data reaches the server through a bootstrap stub that fetches it from the billing API, so template size is no longer bound by the provider's user data limit. User-data templates must then start with a shebang (`#!`); other formats (for example `#cloud-config`) stay inline. See [Server Provisioning](./server-provisioning.md) (remote user data delivery).
 
-Integrated service ids are `agenstra-controller` and `agenstra-manager` (option keys `integrated:agenstra-controller` / `integrated:agenstra-manager`). Legacy `controller` / `manager` values are accepted when reading older plan defaults, service-type schemas, or client requests; persisted data (including `billing_service_types.config_schema` enums/`productServices`) is rewritten by migration `1775500000000_RenameIntegratedProvisioningServiceIds`.
+Integrated service ids are `agenstra-controller` and `agenstra-manager` (option keys `integrated:agenstra-controller` / `integrated:agenstra-manager`). Legacy `controller` / `manager` values are accepted when reading older plan defaults, service-type schemas, or client requests (declared by the stacks as `legacyKeys`); persisted data (including `billing_service_types.config_schema` enums/`productServices`) is rewritten by migration `1775500000000_RenameIntegratedProvisioningServiceIds`.
 
 ### Automated image updates
 

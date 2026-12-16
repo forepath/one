@@ -215,7 +215,8 @@ export class AddonsController {
     }
 
     if (dto.description !== undefined) {
-      updatePayload.description = dto.description.trim() || undefined;
+      // null clears the column (TypeORM's save() skips undefined properties).
+      updatePayload.description = dto.description.trim() || null;
     }
 
     updatePayload.implementationType = validated.implementationType;

@@ -16,8 +16,15 @@ export interface SubscriptionItemResponseDto {
   hostname?: string;
   /** Customer-defined label; null when unset. */
   displayName: string | null;
-  /** Product service from config snapshot: agenstra-controller, agenstra-manager, decabill-billing, or custom script. Defaults to agenstra-controller. */
-  service?: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing' | 'custom' | 'none';
+  /**
+   * Provisioning service from the config snapshot: the key of the integrated stack (e.g. agenstra-controller,
+   * agenstra-manager, decabill-billing or an externally loaded stack), `custom` (admin script) or `none` (bare server).
+   */
+  service?: string;
+  /** Display name of the integrated stack (absent for custom scripts, bare servers and stacks no longer loaded). */
+  serviceLabel?: string;
+  /** Features of the integrated stack the console offers on the service page. */
+  serviceCapabilities?: { consoleLink: boolean };
   /** True after the customer has revealed the provisioning SSH private key at least once. */
   sshAccessGranted: boolean;
   /**

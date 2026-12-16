@@ -350,8 +350,12 @@ agenstra_gvisor_install() {
       rm -rf "$workdir"; agenstra_gvisor_log "Checksum mismatch; skipping gVisor"; return 1
     fi
     # The release archive is bzip2 compressed; minimal cloud images ship without bzip2.
-    if ! command -v bzip2 >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
-      agenstra_apt_install bzip2 || true
+    if ! command -v bzip2 >/dev/null 2>&1; then
+      if command -v apt-get >/dev/null 2>&1; then
+        agenstra_apt_install bzip2 || true
+      elif command -v dnf >/dev/null 2>&1; then
+        dnf -y -q install bzip2 >/dev/null 2>&1 || true
+      fi
     fi
     # Extract into a staging directory and move it into place only when complete.
     staging="$(mktemp -d "$AGENSTRA_GVISOR_PREFIX/.staging-XXXXXX")"

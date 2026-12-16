@@ -25,7 +25,7 @@ Scripts, addons and integrated stacks carry `compatibleOsImages: string[]`. Each
 - An image is compatible when it matches **at least one** entry. An **empty list means every image**.
 - Grammar: `^[a-z0-9.*?-]+$` (id or glob) or `<distribution>(>=|<=|>|<|=)<version>`.
 - Entries are trimmed, lower-cased and deduplicated; at most **32** entries of **64** characters. Invalid entries return 400 on create/update.
-- Built-in provisioning (option `none` = bare server, and the integrated stacks `agenstra-controller`, `agenstra-manager`, `decabill-billing`) is compatible with **`ubuntu>=22.04`** (`BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES`, code-declared and read-only). External integrated stack modules may declare `compatibleOsImages`; omitted means every image.
+- Built-in provisioning (option `none` = bare server, and the integrated stacks `agenstra-controller`, `agenstra-manager`, `decabill-billing`) is compatible with `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9` (`BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES`, code-declared and read-only). External integrated stack modules may declare `compatibleOsImages`; omitted means every image.
 
 ## Service plan fields
 

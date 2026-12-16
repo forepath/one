@@ -7,13 +7,13 @@ import {
   ServiceTypesFacade,
   ServiceTypesService,
   ScriptsFacade,
-  ScriptsService,
   AddonsFacade,
   AdminBillingService,
   MetersFacade,
   ServicePlansService,
   NO_PROVISIONING_OPTION_KEY,
   buildProvisioningOptionsFromKeys,
+  canonicalizeIntegratedProvisioningService,
   collectPlanProductEnvFields,
   formatServerTypeOption,
   formatServerTypeIdLabel,
@@ -30,7 +30,6 @@ import {
   planProvisioningOptionKeysFromDefaults,
   computeLineTotalsFromRate,
   rateForTaxCategory,
-  type IntegratedProductService,
   type PlanProductEnvField,
   type BillingIntervalType,
   type AddonResponse,
@@ -38,7 +37,6 @@ import {
   type ChildAddonLink,
   type ScriptResponse,
   type CreateServicePlanDto,
-  type IntegratedStackChildAddons,
   type MeterResponse,
   type ProviderDetail,
   type ProviderLocation,
@@ -174,7 +172,6 @@ interface ConfigSchemaProperty {
   enum?: (string | number)[];
   visible?: boolean;
   scope?: 'server' | 'product' | 'internal';
-  productServices?: IntegratedProductService[];
   properties?: Record<string, ConfigSchemaProperty>;
 }
 /** Schema properties object: key -> property definition. */
@@ -237,7 +234,6 @@ export class ServicePlansPageComponent implements OnInit {
   private readonly typesFacade = inject(ServiceTypesFacade);
   private readonly scriptsFacade = inject(ScriptsFacade);
   private readonly addonsFacade = inject(AddonsFacade);
-  private readonly scriptsService = inject(ScriptsService);
   private readonly metersFacade = inject(MetersFacade);
   private readonly servicePlansService = inject(ServicePlansService);
   private readonly serviceTypesService = inject(ServiceTypesService);
@@ -258,20 +254,28 @@ export class ServicePlansPageComponent implements OnInit {
   readonly showProductDefaultsLabel = $localize`:@@featureServicePlans-showProductDefaults:Show`;
   readonly hideProductDefaultsLabel = $localize`:@@featureServicePlans-hideProductDefaults:Hide`;
   readonly noneServiceTypeLabel = $localize`:@@featureServicePlans-noneType:None (no deployment)`;
+  /** Suffix of an integrated stack that is no longer loaded (shown only while a plan still offers it). */
+  readonly notAvailableSuffix = $localize`:@@featureServicePlans-stackNotAvailable: (not available)`;
   readonly searchQuery$ = toObservable(this.searchQuery);
   readonly servicePlans = toSignal(this.plansFacade.getServicePlans$(), { initialValue: [] as ServicePlanResponse[] });
   private readonly serviceTypesList = toSignal(this.typesFacade.getServiceTypes$(), {
     initialValue: [] as ServiceTypeResponse[],
   });
   readonly serviceTypes$ = this.typesFacade.getServiceTypes$();
-  readonly scripts$ = this.scriptsFacade.getActiveScripts$();
+  /** Active scripts of the catalog: admin scripts and integrated scripts (one per integrated stack). */
+  private readonly catalogScripts$ = this.scriptsFacade.getActiveScripts$();
+  /** Admin scripts, offered as `custom:<id>` options. */
+  readonly scripts$ = this.catalogScripts$.pipe(map((scripts) => scripts.filter((script) => !script.integrated)));
   readonly activeAddons$ = this.addonsFacade.getActiveAddons$();
   private readonly activeAddonsList = toSignal(this.activeAddons$, { initialValue: [] as AddonResponse[] });
   private readonly scriptsList = toSignal(this.scripts$, {
     initialValue: [] as ScriptResponse[],
   });
-  /** Child addons of the integrated stacks (GET /integrated-stacks), loaded once. */
-  private readonly integratedStacks = signal<IntegratedStackChildAddons[]>([]);
+  private readonly catalogScriptsList = toSignal(this.catalogScripts$, { initialValue: [] as ScriptResponse[] });
+  /** Integrated scripts (one per integrated stack, offered as `integrated:<moduleKey>`). */
+  readonly integratedStacks = computed(() =>
+    this.catalogScriptsList().filter((script) => script.integrated === true && !!script.moduleKey),
+  );
   readonly activeMeters$ = this.metersFacade.getActiveMeters$();
   /** Combined service types + provider details for template (single async). */
   readonly typesAndProviders$ = combineLatest([
@@ -531,16 +535,14 @@ export class ServicePlansPageComponent implements OnInit {
 
     target.clear();
 
-    if (this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'agenstra-controller', form)) {
-      target.add('integrated:agenstra-controller');
-    }
-
-    if (this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'agenstra-manager', form)) {
-      target.add('integrated:agenstra-manager');
-    }
-
-    if (this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'decabill-billing', form)) {
-      target.add('integrated:decabill-billing');
+    // New plans offer every available integrated stack the provider accepts.
+    for (const stack of this.integratedStacks()) {
+      if (
+        stack.moduleAvailable !== false &&
+        this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, stack.moduleKey as string, form)
+      ) {
+        target.add(`integrated:${stack.moduleKey}`);
+      }
     }
 
     this.tickProvisioningOptionChildren(form, [...target]);
@@ -556,22 +558,14 @@ export class ServicePlansPageComponent implements OnInit {
 
     for (const optionKey of [...target]) {
       if (
-        optionKey === 'integrated:agenstra-controller' &&
-        !this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'agenstra-controller', form)
-      ) {
-        target.delete(optionKey);
-      }
-
-      if (
-        optionKey === 'integrated:agenstra-manager' &&
-        !this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'agenstra-manager', form)
-      ) {
-        target.delete(optionKey);
-      }
-
-      if (
-        optionKey === 'integrated:decabill-billing' &&
-        !this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, 'decabill-billing', form)
+        optionKey.startsWith('integrated:') &&
+        !this.serviceEnumIncludes(
+          serviceTypes,
+          providerDetails,
+          serviceTypeId,
+          optionKey.slice('integrated:'.length),
+          form,
+        )
       ) {
         target.delete(optionKey);
       }
@@ -624,15 +618,12 @@ export class ServicePlansPageComponent implements OnInit {
       return false;
     }
 
+    // The provider schema's `service` enum lists the registered stacks plus custom and none (served live).
     return serviceEnum.some(
       (value) =>
-        value === 'agenstra-controller' ||
-        value === 'agenstra-manager' ||
-        value === 'decabill-billing' ||
-        value === 'controller' ||
-        value === 'manager' ||
         value === 'custom' ||
-        value === NO_PROVISIONING_OPTION_KEY,
+        value === NO_PROVISIONING_OPTION_KEY ||
+        (typeof value === 'string' && canonicalizeIntegratedProvisioningService(value) !== null),
     );
   }
 
@@ -650,20 +641,7 @@ export class ServicePlansPageComponent implements OnInit {
       return false;
     }
 
-    if (serviceEnum.includes(value)) {
-      return true;
-    }
-
-    // Accept legacy schema enums until provider rows are updated.
-    if (value === 'agenstra-controller') {
-      return serviceEnum.includes('controller');
-    }
-
-    if (value === 'agenstra-manager') {
-      return serviceEnum.includes('manager');
-    }
-
-    return false;
+    return serviceEnum.includes(value);
   }
 
   isProvisioningOptionSelected(form: 'create' | 'edit', optionKey: string): boolean {
@@ -791,7 +769,7 @@ export class ServicePlansPageComponent implements OnInit {
 
     const stackKey = source.optionKey.slice('integrated:'.length);
 
-    return this.integratedStacks().find((stack) => stack.key === stackKey)?.displayName ?? stackKey;
+    return this.integratedStacks().find((stack) => stack.moduleKey === stackKey)?.name ?? stackKey;
   }
 
   /** Ticking provisioning options ticks their children (transitively) as allowed. */
@@ -1675,31 +1653,24 @@ export class ServicePlansPageComponent implements OnInit {
     return getProductProviderConfigKeys(
       schema,
       this.getProviderConfigKeys(schema),
-      this.getSelectedIntegratedServices(form),
+      this.getSelectedProductConfigFields(form),
     );
   }
 
-  getSelectedIntegratedServices(form: 'create' | 'edit'): IntegratedProductService[] {
+  /** Product config fields the selected integrated stacks read (union of what the stacks declare). */
+  getSelectedProductConfigFields(form: 'create' | 'edit'): string[] {
     const optionKeys = form === 'create' ? this.createProvisioningOptionKeys : this.editProvisioningOptionKeys;
-    const services: IntegratedProductService[] = [];
+    const fields = new Set<string>();
 
-    if (optionKeys.has('integrated:agenstra-controller')) {
-      services.push('agenstra-controller');
+    for (const stack of this.integratedStacks()) {
+      if (optionKeys.has(`integrated:${stack.moduleKey}`)) {
+        for (const field of stack.productConfigFields ?? []) {
+          fields.add(field);
+        }
+      }
     }
 
-    if (optionKeys.has('integrated:agenstra-manager')) {
-      services.push('agenstra-manager');
-    }
-
-    if (optionKeys.has('integrated:decabill-billing')) {
-      services.push('decabill-billing');
-    }
-
-    if (services.length > 0) {
-      return services;
-    }
-
-    return [];
+    return [...fields];
   }
 
   getSelectedCustomConfigIds(form: 'create' | 'edit'): string[] {
@@ -3087,25 +3058,12 @@ export class ServicePlansPageComponent implements OnInit {
     };
   }
 
-  /** Child addons of the integrated stacks: ticking such a provisioning option ticks them as allowed. */
-  private loadIntegratedStacks(): void {
-    this.scriptsService
-      .listIntegratedStacks()
-      .pipe(
-        take(1),
-        catchError(() => of([] as IntegratedStackChildAddons[])),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((stacks) => this.integratedStacks.set(stacks ?? []));
-  }
-
   ngOnInit(): void {
     this.plansFacade.loadServicePlans();
     this.typesFacade.loadServiceTypes();
     this.typesFacade.loadProviderDetails();
     this.scriptsFacade.loadScripts();
     this.addonsFacade.loadAddons();
-    this.loadIntegratedStacks();
     this.metersFacade.loadMeters();
     this.refreshIssuerTaxRates();
     this.refreshDocumentTermsDefaults();

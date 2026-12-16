@@ -4,14 +4,7 @@ import type { Environment } from '@forepath/decabill/frontend/util-configuration
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
-import type {
-  ScriptResponse,
-  CreateScriptDto,
-  IntegratedStackChildAddons,
-  ListParams,
-  UpdateChildAddonsDto,
-  UpdateScriptDto,
-} from '../types/billing.types';
+import type { ScriptResponse, CreateScriptDto, ListParams, UpdateScriptDto } from '../types/billing.types';
 
 @Injectable({
   providedIn: 'root',
@@ -56,17 +49,5 @@ export class ScriptsService {
 
   deleteScript(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/scripts/${id}`);
-  }
-
-  /** Integrated stacks with their child addons (admin). */
-  listIntegratedStacks(): Observable<IntegratedStackChildAddons[]> {
-    return this.http.get<IntegratedStackChildAddons[]>(`${this.apiUrl}/integrated-stacks`);
-  }
-
-  updateIntegratedStackChildAddons(key: string, dto: UpdateChildAddonsDto): Observable<IntegratedStackChildAddons> {
-    return this.http.put<IntegratedStackChildAddons>(
-      `${this.apiUrl}/integrated-stacks/${encodeURIComponent(key)}/child-addons`,
-      dto,
-    );
   }
 }

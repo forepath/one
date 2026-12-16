@@ -22,7 +22,6 @@ import {
   type ScriptResponse,
   type ScriptProvisioningMode,
   type CreateScriptDto,
-  type IntegratedStackChildAddons,
   type UpdateScriptDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
@@ -100,6 +99,17 @@ type ScriptEditForm = UpdateScriptDto & {
   declaredChildAddons: ChildAddonLink[];
   /** Free-form "Compatible operating systems" input (empty = every image). */
   compatibleOsImagesText: string;
+  /**
+   * Integrated script of an integrated stack (provisioning mode `module`): only name, description and (editable stacks)
+   * child addons can be changed; everything else comes from the stack.
+   */
+  integrated: boolean;
+  /** False when the integrated stack is no longer loaded. */
+  moduleAvailable: boolean;
+  /** False when an external stack declares its child addons in code. */
+  childAddonsEditable: boolean;
+  /** Operating systems the integrated stack declares (read-only). */
+  moduleOsImages: string[];
 };
 
 const DEFAULT_COMPOSE_TEMPLATE = `services:
@@ -120,15 +130,23 @@ log() {
 
 log "Provisioning {{HOSTNAME}} ({{FQDN}})"
 
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y openssh-server ca-certificates curl
+# Ubuntu / Debian (apt) or Rocky Linux / AlmaLinux / CentOS Stream (dnf)
+if command -v apt-get > /dev/null 2>&1; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    apt-get install -y openssh-server ca-certificates curl
+    curl -fsSL https://get.docker.com | sh
+else
+    dnf -y install openssh-server ca-certificates curl
+    curl -fsSL https://download.docker.com/linux/centos/docker-ce.repo -o /etc/yum.repos.d/docker-ce.repo
+    dnf -y install docker-ce docker-ce-cli containerd.io docker-compose-plugin
+fi
 
 mkdir -p /root/.ssh
 echo "{{SSH_PUBLIC_KEY}}" > /root/.ssh/authorized_keys
 chmod 600 /root/.ssh/authorized_keys
+command -v restorecon > /dev/null 2>&1 && restorecon -R /root/.ssh || true
 
-curl -fsSL https://get.docker.com | sh
 systemctl enable docker
 systemctl start docker
 
@@ -149,6 +167,10 @@ docker compose up -d
 
 log "Provisioning completed"
 `;
+/** Mode of integrated scripts (user data from the integrated stack); not selectable. */
+const MODULE_MODE_LABEL = $localize`:@@featureScripts-modeModule:Module`;
+const INTEGRATED_LABEL = $localize`:@@featureScripts-integrated:integrated`;
+const NOT_AVAILABLE_LABEL = $localize`:@@featureScripts-moduleNotAvailable:not available`;
 const PROVISIONING_MODE_OPTIONS: Array<{ value: ScriptProvisioningMode; label: string }> = [
   { value: 'simple', label: $localize`:@@featureScripts-modeSimple:Simple (single Docker image)` },
   { value: 'compose-template', label: $localize`:@@featureScripts-modeCompose:Docker Compose template` },
@@ -210,16 +232,10 @@ export class ScriptsPageComponent implements OnInit {
 
   readonly declaredByModuleHint = CHILD_ADDON_DECLARED_BY_MODULE;
   readonly integratedStacksDeclaredHint = $localize`:@@featureScripts-stackDeclaredByExternalModule:Declared by the externally loaded stack module`;
+  readonly moduleModeLabel = MODULE_MODE_LABEL;
 
   /** Active catalog addons offered as child addons. */
   readonly activeAddons = toSignal(this.addonsFacade.getActiveAddons$(), { initialValue: [] as AddonResponse[] });
-  readonly integratedStacks = signal<IntegratedStackChildAddons[]>([]);
-  /** Edited child addon selection per integrated stack key. */
-  readonly integratedStackSelections = signal<Record<string, ChildAddonSelection>>({});
-  readonly integratedStacksLoading = signal(false);
-  readonly integratedStacksError = signal<string | null>(null);
-  readonly savingIntegratedStackKey = signal<string | null>(null);
-  readonly integratedStackResult = signal<DbBulkResult | null>(null);
 
   readonly searchQuery = signal('');
   readonly searchQuery$ = toObservable(this.searchQuery);
@@ -261,7 +277,7 @@ export class ScriptsPageComponent implements OnInit {
     {
       id: 'mode',
       label: $localize`:@@featureScripts-colMode:Mode`,
-      value: (config) => this.provisioningModeLabel(config.provisioningMode ?? 'simple'),
+      value: (config) => this.scriptModeLabel(config),
       priority: 1,
     },
     {
@@ -298,13 +314,17 @@ export class ScriptsPageComponent implements OnInit {
 
     return this.scripts().filter((config) => ids.has(config.id));
   });
+  /** Selected admin scripts: integrated scripts are always active and cannot be deleted, so bulk actions skip them. */
+  readonly selectedRemovableConfigs = computed(() => this.selectedConfigs().filter((config) => !config.integrated));
   readonly bulkDeleteMessage = computed(
     () =>
-      $localize`:@@featureScripts-bulkDeleteMessage:${this.selectedConfigs().length}:count: selected scripts will be deleted. Scripts still used by service plans are reported and left as they are.`,
+      $localize`:@@featureScripts-bulkDeleteMessage:${this.selectedRemovableConfigs().length}:count: selected scripts will be deleted. Scripts still used by service plans are reported and left as they are.`,
   );
-  readonly rowMenu = (): FpcMenuItem[] => [
+  readonly rowMenu = (config: ScriptResponse): FpcMenuItem[] => [
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
-    { id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true },
+    ...(config.integrated
+      ? []
+      : [{ id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true }]),
     dbCopyIdItem(),
   ];
 
@@ -315,7 +335,6 @@ export class ScriptsPageComponent implements OnInit {
   ngOnInit(): void {
     this.facade.loadScripts();
     this.addonsFacade.loadAddons();
-    this.loadIntegratedStacks();
     this.registerModalCloseWatchers();
 
     this.searchQuery$
@@ -345,7 +364,8 @@ export class ScriptsPageComponent implements OnInit {
           id: detail.id,
           name: detail.name,
           description: detail.description ?? '',
-          provisioningMode: detail.provisioningMode ?? 'simple',
+          // Integrated scripts keep their `module` mode (not editable, never sent).
+          provisioningMode: detail.provisioningMode === 'module' ? undefined : (detail.provisioningMode ?? 'simple'),
           dockerImage: detail.dockerImage ?? '',
           containerPort: detail.containerPort,
           hostPort: detail.hostPort,
@@ -356,6 +376,10 @@ export class ScriptsPageComponent implements OnInit {
           childAddons: childAddonSelectionOf(detail),
           declaredChildAddons: [...(detail.declaredChildAddons ?? [])],
           compatibleOsImagesText: osImagePatternsToInput(detail.compatibleOsImages),
+          integrated: detail.integrated === true,
+          moduleAvailable: detail.moduleAvailable !== false,
+          childAddonsEditable: detail.childAddonsEditable !== false,
+          moduleOsImages: detail.integrated ? [...(detail.compatibleOsImages ?? [])] : [],
           environmentVariableRows: (detail.environmentVariables ?? []).map((row) => ({
             key: row.key,
             label: row.label,
@@ -388,9 +412,9 @@ export class ScriptsPageComponent implements OnInit {
     else if (action === 'copy-id') fpcCopyText(config.id);
   }
 
-  /** Bulk Activate / Deactivate: one `updateScript` per config whose state changes (same call as Edit). */
+  /** Bulk Activate / Deactivate: one `updateScript` per admin script whose state changes (same call as Edit). */
   async setActiveSelected(isActive: boolean): Promise<void> {
-    const configs = this.selectedConfigs().filter((config) => config.isActive !== isActive);
+    const configs = this.selectedRemovableConfigs().filter((config) => config.isActive !== isActive);
 
     if (configs.length === 0) return;
 
@@ -401,9 +425,9 @@ export class ScriptsPageComponent implements OnInit {
     this.finishBulk(dbBulkSummary(result, (config) => config.name));
   }
 
-  /** Bulk Delete: one `deleteScript` per config. */
+  /** Bulk Delete: one `deleteScript` per admin script (integrated scripts cannot be deleted). */
   async deleteSelected(): Promise<void> {
-    const configs = this.selectedConfigs();
+    const configs = this.selectedRemovableConfigs();
 
     if (configs.length === 0) return;
 
@@ -468,7 +492,33 @@ export class ScriptsPageComponent implements OnInit {
     setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
   }
 
+  /** Mode column: "Module (integrated)" for integrated scripts (plus "not available" when the stack is gone). */
+  scriptModeLabel(config: ScriptResponse): string {
+    if (config.integrated) {
+      const notes = config.moduleAvailable === false ? `${INTEGRATED_LABEL}, ${NOT_AVAILABLE_LABEL}` : INTEGRATED_LABEL;
+
+      return `${MODULE_MODE_LABEL} (${notes})`;
+    }
+
+    return this.provisioningModeLabel(config.provisioningMode ?? 'simple');
+  }
+
+  /** Addons the child addon picker offers: only the declared ones when the stack declares its children in code. */
+  editChildAddonOptions(): AddonResponse[] {
+    if (!this.editForm.integrated || this.editForm.childAddonsEditable) {
+      return this.activeAddons();
+    }
+
+    const declaredIds = new Set(this.editForm.declaredChildAddons.map((link) => link.addonId));
+
+    return this.activeAddons().filter((addon) => declaredIds.has(addon.id));
+  }
+
   configSummaryLabel(config: ScriptResponse): string {
+    if (config.integrated) {
+      return '';
+    }
+
     if (config.provisioningMode === 'user-data-template' || config.provisioningMode === 'compose-template') {
       return '';
     }
@@ -560,6 +610,23 @@ export class ScriptsPageComponent implements OnInit {
   onSubmitEdit(): void {
     if (!this.editForm.id || !this.isEditFormValid()) return;
 
+    if (this.editForm.integrated) {
+      // Integrated scripts: only name, description and child addons; the rest is defined by the stack (API rejects it).
+      const childAddons = this.editForm.childAddonsEditable
+        ? childAddonSelectionPayload(this.editForm.childAddons, this.editForm.declaredChildAddons)
+        : null;
+
+      this.facade.updateScript(this.editForm.id, {
+        name: this.editForm.name?.trim(),
+        description: this.editForm.description ?? '',
+        ...(childAddons
+          ? { childAddonIds: childAddons.childAddonIds, mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds }
+          : {}),
+      });
+
+      return;
+    }
+
     const { environmentVariables, defaultValues } = this.buildEnvPayload(this.editForm.environmentVariableRows);
     const childAddons = childAddonSelectionPayload(this.editForm.childAddons, this.editForm.declaredChildAddons);
 
@@ -582,113 +649,8 @@ export class ScriptsPageComponent implements OnInit {
     });
   }
 
-  /** Reloads the integrated stacks with their child addons (resets unsaved selections). */
-  loadIntegratedStacks(): void {
-    this.integratedStacksLoading.set(true);
-    this.integratedStacksError.set(null);
-    this.scriptsService
-      .listIntegratedStacks()
-      .pipe(take(1))
-      .subscribe({
-        next: (stacks) => {
-          this.integratedStacks.set(stacks ?? []);
-          this.integratedStackSelections.set(
-            Object.fromEntries((stacks ?? []).map((stack) => [stack.key, childAddonSelectionOf(stack)])),
-          );
-          this.integratedStacksLoading.set(false);
-        },
-        error: (error: unknown) => {
-          this.integratedStacksError.set(
-            this.httpErrorMessage(
-              error,
-              $localize`:@@featureScripts-integratedStacksLoadFailed:Failed to load the integrated stacks.`,
-            ),
-          );
-          this.integratedStacksLoading.set(false);
-        },
-      });
-  }
-
-  integratedStackSelection(key: string): ChildAddonSelection {
-    return this.integratedStackSelections()[key] ?? emptyChildAddonSelection();
-  }
-
-  setIntegratedStackSelection(key: string, selection: ChildAddonSelection): void {
-    this.integratedStackSelections.update((current) => ({ ...current, [key]: selection }));
-  }
-
-  /** Addons shown for a stack: all active ones when editable, only the declared ones otherwise. */
-  integratedStackAddons(stack: IntegratedStackChildAddons): AddonResponse[] {
-    if (stack.editable) {
-      return this.activeAddons();
-    }
-
-    const declaredIds = new Set(stack.declaredChildAddons.map((link) => link.addonId));
-
-    return this.activeAddons().filter((addon) => declaredIds.has(addon.id));
-  }
-
-  saveIntegratedStack(stack: IntegratedStackChildAddons): void {
-    if (!stack.editable || this.savingIntegratedStackKey() !== null) return;
-
-    const payload = childAddonSelectionPayload(this.integratedStackSelection(stack.key), stack.declaredChildAddons);
-
-    this.savingIntegratedStackKey.set(stack.key);
-    this.integratedStackResult.set(null);
-    this.scriptsService
-      .updateIntegratedStackChildAddons(stack.key, payload)
-      .pipe(take(1))
-      .subscribe({
-        next: (updated) => {
-          const next = updated ?? { ...stack, ...payload };
-
-          this.integratedStacks.update((stacks) => stacks.map((entry) => (entry.key === next.key ? next : entry)));
-          this.setIntegratedStackSelection(next.key, childAddonSelectionOf(next));
-          this.savingIntegratedStackKey.set(null);
-          this.integratedStackResult.set({
-            tone: 'success',
-            message: $localize`:@@featureScripts-integratedStackSaved:Child add-ons of ${stack.displayName}:name: saved.`,
-          });
-        },
-        error: (error: unknown) => {
-          this.savingIntegratedStackKey.set(null);
-          this.integratedStackResult.set({
-            tone: 'danger',
-            message: this.httpErrorMessage(
-              error,
-              $localize`:@@featureScripts-integratedStackSaveFailed:Failed to save the child add-ons of ${stack.displayName}:name:.`,
-            ),
-          });
-        },
-      });
-  }
-
-  private httpErrorMessage(error: unknown, fallback: string): string {
-    if (error && typeof error === 'object' && 'error' in error) {
-      const body = (error as { error?: unknown }).error;
-
-      if (typeof body === 'string' && body.trim()) {
-        return body.trim();
-      }
-
-      if (body && typeof body === 'object' && 'message' in body) {
-        const message = (body as { message?: unknown }).message;
-
-        if (typeof message === 'string' && message.trim()) {
-          return message.trim();
-        }
-
-        if (Array.isArray(message) && message.length > 0) {
-          return message.map(String).join(', ');
-        }
-      }
-    }
-
-    return fallback;
-  }
-
   confirmDelete(): void {
-    if (!this.configToDelete) return;
+    if (!this.configToDelete || this.configToDelete.integrated) return;
 
     this.facade.deleteScript(this.configToDelete.id);
   }
@@ -783,6 +745,10 @@ export class ScriptsPageComponent implements OnInit {
       childAddons: emptyChildAddonSelection(),
       declaredChildAddons: [],
       compatibleOsImagesText: '',
+      integrated: false,
+      moduleAvailable: true,
+      childAddonsEditable: true,
+      moduleOsImages: [],
     };
   }
 
@@ -805,6 +771,10 @@ export class ScriptsPageComponent implements OnInit {
   }
 
   private isEditFormValid(): boolean {
+    if (this.editForm.integrated) {
+      return Boolean(this.editForm.name?.trim());
+    }
+
     const mode = this.editForm.provisioningMode ?? 'simple';
 
     if (osImagePatternsInputError(this.editForm.compatibleOsImagesText) !== null) {

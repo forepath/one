@@ -1,12 +1,12 @@
-import { canonicalizeProvisioningService, ProvisioningServiceType } from './integrated-provisioning-service';
+import { canonicalizeProvisioningService, type ProvisioningService } from './integrated-provisioning-service';
 
 export { ProvisioningServiceType } from './integrated-provisioning-service';
 
 /**
- * Maps stored or requested service ids (including legacy aliases) for read paths.
- * Unknown values default to agenstra-controller. Provisioning must use ScriptDispatchService
- * instead, which fails closed for unknown integrated keys.
+ * Maps stored or requested service ids (including legacy aliases) for read paths: `custom`, `none` or a stack key.
+ * A missing value means the legacy default stack. Whether the stack is registered is up to the caller
+ * (IntegratedStackRegistryService.resolve); provisioning goes through ScriptDispatchService, which fails closed.
  */
-export function normalizeProvisioningService(service: string | undefined): ProvisioningServiceType {
+export function normalizeProvisioningService(service: string | undefined): ProvisioningService {
   return canonicalizeProvisioningService(service);
 }

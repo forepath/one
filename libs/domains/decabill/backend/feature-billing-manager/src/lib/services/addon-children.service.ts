@@ -4,7 +4,6 @@ import { AddonEntity } from '../entities/addon.entity';
 import { ScriptEntity } from '../entities/script.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
-import { IntegratedStackSettingsRepository } from '../repositories/integrated-stack-settings.repository';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import {
   childAddonLinksFromLists,
@@ -28,7 +27,6 @@ import {
   withPlanAllowedAddonIds,
 } from '../utils/plan-addons.utils';
 import {
-  canonicalizeIntegratedProvisioningService,
   NO_PROVISIONING_OPTION_KEY,
   resolveOrderProvisioningSelection,
   resolvePlanProvisioningOptions,
@@ -74,7 +72,6 @@ export class AddonChildrenService {
   constructor(
     private readonly addonsRepository: AddonsRepository,
     private readonly scriptsRepository: ScriptsRepository,
-    private readonly integratedStackSettingsRepository: IntegratedStackSettingsRepository,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
@@ -138,11 +135,23 @@ export class AddonChildrenService {
     );
   }
 
-  /** External stacks that declare children in code are read-only; all other stacks use tenant settings. */
+  /**
+   * External stacks that declare children in code are read-only; all other stacks use the child addons of their
+   * integrated script (billing_scripts row with provisioning mode `module`).
+   */
   isIntegratedStackEditable(stackKey: string): boolean {
     const module = this.integratedStackRegistry.get(stackKey);
 
     return !(this.integratedStackRegistry.isExternal(stackKey) && (module?.childAddons?.length ?? 0) > 0);
+  }
+
+  /** Children an integrated stack declares in code (resolved to active tenant addons). */
+  async declaredChildLinksForIntegratedStack(stackKey: string): Promise<ChildAddonLink[]> {
+    const module = this.integratedStackRegistry.get(stackKey);
+
+    return module?.childAddons?.length
+      ? await this.resolveDeclaredChildAddons(module.childAddons, `Integrated stack "${stackKey}"`)
+      : [];
   }
 
   async childLinksForIntegratedStack(stackKey: string): Promise<ChildAddonLink[]> {
@@ -155,7 +164,7 @@ export class AddonChildrenService {
       return declared;
     }
 
-    const settings = await this.integratedStackSettingsRepository.findByStackKey(stackKey);
+    const settings = await this.integratedScriptOf(stackKey);
 
     return mergeChildAddonLinks(
       settings ? childAddonLinksFromLists(settings.childAddonIds, settings.mandatoryChildAddonIds) : [],
@@ -163,9 +172,18 @@ export class AddonChildrenService {
     );
   }
 
+  /** The integrated script of a stack in the current tenant (null until the catalog registered it). */
+  async integratedScriptOf(stackKey: string): Promise<ScriptEntity | null> {
+    const rows = await this.scriptsRepository.findByModuleKey(stackKey);
+
+    return rows.find((row) => row.isIntegrated) ?? null;
+  }
+
   async listIntegratedStacks(): Promise<IntegratedStackChildAddonsView[]> {
     const settingsByKey = new Map(
-      (await this.integratedStackSettingsRepository.findAll()).map((row) => [row.stackKey, row]),
+      (await this.scriptsRepository.findIntegrated())
+        .filter((row) => !!row.moduleKey)
+        .map((row) => [row.moduleKey as string, row]),
     );
     const views: IntegratedStackChildAddonsView[] = [];
 
@@ -208,8 +226,13 @@ export class AddonChildrenService {
     }
 
     const lists = await this.validateChildAddonLists(null, childAddonIds, mandatoryChildAddonIds);
+    const script = await this.integratedScriptOf(stackKey);
 
-    await this.integratedStackSettingsRepository.upsertChildAddons(stackKey, lists);
+    if (!script) {
+      throw new BadRequestException(`Integrated stack "${stackKey}" has no integrated script yet`);
+    }
+
+    await this.scriptsRepository.update(script.id, lists);
 
     const view = (await this.listIntegratedStacks()).find((entry) => entry.key === stackKey);
 
@@ -248,9 +271,9 @@ export class AddonChildrenService {
         : [];
     }
 
-    const integrated = canonicalizeIntegratedProvisioningService(selection.service);
+    const stack = this.integratedStackRegistry.resolve(selection.service);
 
-    return await this.childLinksForIntegratedStack(integrated ?? selection.service);
+    return await this.childLinksForIntegratedStack(stack?.key ?? selection.service);
   }
 
   /**
@@ -436,12 +459,13 @@ export class AddonChildrenService {
   /** Blocks deleting/deactivating an addon while an addon, script or stack lists it as a child. */
   async assertNotReferencedAsChild(addonId: string): Promise<void> {
     const parentAddons = await this.addonsRepository.findParentsOfChildAddon(addonId);
+    // Integrated scripts (stacks) are script rows, so this covers integrated stacks too.
     const parentConfigs = await this.scriptsRepository.findParentsOfChildAddon(addonId);
-    const parentStacks = await this.integratedStackSettingsRepository.findParentsOfChildAddon(addonId);
     const references = [
       ...parentAddons.filter((row) => row.id !== addonId).map((row) => `addon "${row.key}"`),
-      ...parentConfigs.map((row) => `script "${row.key}"`),
-      ...parentStacks.map((row) => `integrated stack "${row.stackKey}"`),
+      ...parentConfigs.map((row) =>
+        row.isIntegrated ? `integrated stack "${row.moduleKey ?? row.key}"` : `script "${row.key}"`,
+      ),
     ];
 
     if (references.length > 0) {

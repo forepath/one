@@ -56,6 +56,7 @@ describe('SubscriptionItemServerService', () => {
   const integratedStackRegistry = {
     get: jest.fn(),
     has: jest.fn(),
+    resolve: jest.fn(),
     list: jest.fn().mockReturnValue([]),
   };
   const scriptModuleRegistry = {
@@ -110,6 +111,7 @@ describe('SubscriptionItemServerService', () => {
     });
     subscriptionAddonsRepository.findActiveBySubscriptionId.mockResolvedValue([]);
     integratedStackRegistry.get.mockReturnValue(undefined);
+    integratedStackRegistry.resolve.mockReturnValue(undefined);
     scriptModuleRegistry.get.mockReturnValue(undefined);
     scriptsRepository.findById.mockResolvedValue(null);
   });
@@ -241,9 +243,10 @@ describe('SubscriptionItemServerService', () => {
 
     it('merges integrated stack tabs into item detail', async () => {
       subscriptionItemsRepository.findByIdAndSubscriptionId.mockResolvedValue(activeItem);
-      integratedStackRegistry.get.mockReturnValue({
+      integratedStackRegistry.resolve.mockReturnValue({
         key: 'agenstra-controller',
         displayName: 'Agenstra Controller',
+        capabilities: { consoleLink: true },
         serviceTabs: [{ id: 'controller-ops', label: 'Controller', order: 40 }],
       });
 
@@ -259,7 +262,10 @@ describe('SubscriptionItemServerService', () => {
           source: 'integrated',
         },
       ]);
-      expect(integratedStackRegistry.get).toHaveBeenCalledWith('agenstra-controller');
+      expect(integratedStackRegistry.resolve).toHaveBeenCalledWith('agenstra-controller');
+      expect(detail).toEqual(
+        expect.objectContaining({ serviceLabel: 'Agenstra Controller', serviceCapabilities: { consoleLink: true } }),
+      );
     });
 
     it('merges script entity and code-module tabs for custom items', async () => {

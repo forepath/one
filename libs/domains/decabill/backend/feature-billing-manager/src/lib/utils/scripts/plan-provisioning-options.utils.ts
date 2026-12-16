@@ -1,31 +1,29 @@
 import {
-  IntegratedProvisioningService,
-  allIntegratedProvisioningServices,
   canonicalizeIntegratedProvisioningService,
-  isIntegratedProvisioningService,
+  legacyDefaultIntegratedStackKey,
 } from './integrated-provisioning-service';
 
-export { IntegratedProvisioningService, ProvisioningServiceType } from './integrated-provisioning-service';
+export { ProvisioningServiceType } from './integrated-provisioning-service';
 
 /**
  * `none` provisions a bare server: no integrated stack and no admin script.
  * Only the platform access key (and addon scripts) are delivered as user data.
+ * `integrated` names a stack by key (IntegratedStackRegistryService); parsing only checks the key syntax, callers check
+ * that the stack is registered.
  */
 export type PlanProvisioningOption =
-  | { type: 'integrated'; service: IntegratedProvisioningService }
+  | { type: 'integrated'; service: string }
   | { type: 'custom'; scriptId: string }
   | { type: 'none' };
 
 export interface ResolvedOrderProvisioningSelection {
-  service: IntegratedProvisioningService | 'custom' | 'none';
+  /** Integrated stack key, `custom` or `none`. */
+  service: string;
   scriptId?: string;
 }
 
 /** Option key and persisted service id for plans that provision a bare server. */
 export const NO_PROVISIONING_OPTION_KEY = 'none';
-
-export const DEFAULT_INTEGRATED_PROVISIONING_OPTIONS: PlanProvisioningOption[] =
-  allIntegratedProvisioningServices().map((service) => ({ type: 'integrated' as const, service }));
 
 export function encodeProvisioningOptionKey(option: PlanProvisioningOption): string {
   if (option.type === 'none') {
@@ -185,7 +183,10 @@ function inferLegacyPlanProvisioningOptions(
     return [];
   }
 
-  return [{ type: 'integrated', service: IntegratedProvisioningService.AgenstraController }];
+  // Plans from before provisioning options without any service provisioned the legacy default stack.
+  const legacyDefault = legacyDefaultIntegratedStackKey();
+
+  return legacyDefault ? [{ type: 'integrated', service: legacyDefault }] : [];
 }
 
 /**
@@ -228,20 +229,6 @@ function collectLegacyCustomProvisioningOptions(
   return dedupeOptions(options);
 }
 
-/**
- * One-time migration helper for legacy service plans without explicit provisioningOptions.
- */
-function hasBothIntegratedOptions(options: PlanProvisioningOption[]): boolean {
-  const integrated = options.filter(
-    (option): option is Extract<PlanProvisioningOption, { type: 'integrated' }> => option.type === 'integrated',
-  );
-
-  return (
-    integrated.some((option) => option.service === IntegratedProvisioningService.AgenstraController) &&
-    integrated.some((option) => option.service === IntegratedProvisioningService.AgenstraManager)
-  );
-}
-
 function applyProvisioningOptionsToDefaults(
   providerConfigDefaults: Record<string, unknown>,
   options: PlanProvisioningOption[],
@@ -281,77 +268,6 @@ function applyProvisioningOptionsToDefaults(
   }
 
   return normalized;
-}
-
-/**
- * Corrects rows touched by the initial dual-option backfill when legacy metadata still
- * implies a single integrated or custom-only plan.
- *
- * Migration-only helper: it must never run on normal admin saves, otherwise it would
- * collapse legitimate multi-option selections (e.g. agenstra-controller + agenstra-manager) down to one.
- */
-export function correctOverBackfilledProvisioningOptions(
-  providerConfigDefaults: Record<string, unknown> | undefined,
-): Record<string, unknown> | undefined {
-  if (!providerConfigDefaults) {
-    return undefined;
-  }
-
-  const options = parsePlanProvisioningOptions(providerConfigDefaults);
-
-  if (options.length === 0) {
-    return undefined;
-  }
-
-  const legacyService = providerConfigDefaults['service'];
-  const customOptions = options.filter(
-    (option): option is Extract<PlanProvisioningOption, { type: 'custom' }> => option.type === 'custom',
-  );
-  const bothIntegrated = hasBothIntegratedOptions(options);
-
-  if (bothIntegrated && customOptions.length > 0) {
-    return applyProvisioningOptionsToDefaults(
-      { ...providerConfigDefaults, provisioningOptions: customOptions },
-      customOptions,
-    );
-  }
-
-  if (bothIntegrated && customOptions.length === 0 && options.length === 2) {
-    const resolvedService: IntegratedProvisioningService =
-      typeof legacyService === 'string'
-        ? (canonicalizeIntegratedProvisioningService(legacyService) ?? IntegratedProvisioningService.AgenstraController)
-        : IntegratedProvisioningService.AgenstraController;
-    const singleOption: PlanProvisioningOption[] = [{ type: 'integrated', service: resolvedService }];
-
-    return applyProvisioningOptionsToDefaults(
-      { ...providerConfigDefaults, provisioningOptions: singleOption },
-      singleOption,
-    );
-  }
-
-  return undefined;
-}
-
-export function migrateLegacyPlanProviderConfigDefaults(
-  providerConfigDefaults: Record<string, unknown> | undefined,
-): Record<string, unknown> | undefined {
-  if (!providerConfigDefaults) {
-    return undefined;
-  }
-
-  const existing = parsePlanProvisioningOptions(providerConfigDefaults);
-
-  if (existing.length > 0) {
-    return providerConfigDefaults;
-  }
-
-  const options = inferLegacyPlanProvisioningOptions(providerConfigDefaults);
-
-  if (options.length === 0) {
-    return providerConfigDefaults;
-  }
-
-  return applyProvisioningOptionsToDefaults({ ...providerConfigDefaults, provisioningOptions: options }, options);
 }
 
 /**
@@ -520,4 +436,4 @@ export function applyResolvedProvisioningSelectionToConfig(
   }
 }
 
-export { isIntegratedProvisioningService, canonicalizeIntegratedProvisioningService };
+export { canonicalizeIntegratedProvisioningService };

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T20:33:19.491Z",
+  "generatedAt": "2026-12-16T09:20:57.428Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -8158,10 +8158,10 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller.contributor-ui.ts",
+      "id": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller/agenstra-controller.contributor-ui.ts",
       "type": "controller",
       "attrs": {
-        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller.contributor-ui.ts",
+        "path": "libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller/agenstra-controller.contributor-ui.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-feature-billing-console"
       }
@@ -9191,6 +9191,15 @@
       "type": "controller",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/agenstra-controller/agenstra-controller.contributor.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/agenstra-controller/agenstra-controller.stack.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/agenstra-controller/agenstra-controller.stack.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -11140,15 +11149,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/integrated-stack-settings.entity.ts",
-      "type": "entity",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/integrated-stack-settings.entity.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/invoice-credit-document.entity.ts",
       "type": "entity",
       "attrs": {
@@ -12913,15 +12913,6 @@
       }
     },
     {
-      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
-      "type": "repository",
-      "attrs": {
-        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
-        "languageOrKind": "ts",
-        "projectName": "decabill-backend-feature-billing-manager"
-      }
-    },
-    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoice-credit-documents.repository.ts",
       "type": "repository",
       "attrs": {
@@ -13781,6 +13772,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -36479,6 +36479,33 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:script.created",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "script.created",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:script.deleted",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "script.deleted",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:script.updated",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "script.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:service_plan.allowed_os_images_changed",
       "type": "webhook-event",
       "attrs": {
@@ -52839,6 +52866,16 @@
       }
     },
     {
+      "id": "concept:decabill-module-f-r-integrierte-stacks",
+      "type": "concept",
+      "attrs": {
+        "title": "Module für integrierte Stacks",
+        "docPath": "docs/decabill/de/features/dynamic-provider-plugins.md",
+        "sectionAnchor": "module-f-r-integrierte-stacks",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-billing-provider-metadaten",
       "type": "concept",
       "attrs": {
@@ -54285,6 +54322,16 @@
         "title": "Produktstandards im Tarif",
         "docPath": "docs/decabill/de/features/scripts.md",
         "sectionAnchor": "produktstandards-im-tarif",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-integrierte-skripte",
+      "type": "concept",
+      "attrs": {
+        "title": "Integrierte Skripte",
+        "docPath": "docs/decabill/de/features/scripts.md",
+        "sectionAnchor": "integrierte-skripte",
         "domain": "decabill"
       }
     },
@@ -59369,6 +59416,16 @@
       }
     },
     {
+      "id": "concept:decabill-integrated-stack-modules",
+      "type": "concept",
+      "attrs": {
+        "title": "Integrated stack modules",
+        "docPath": "docs/decabill/en/features/dynamic-provider-plugins.md",
+        "sectionAnchor": "integrated-stack-modules",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-billing-provider-metadata",
       "type": "concept",
       "attrs": {
@@ -60625,6 +60682,16 @@
         "title": "Scripts",
         "docPath": "docs/decabill/en/features/scripts.md",
         "sectionAnchor": "scripts",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-integrated-scripts",
+      "type": "concept",
+      "attrs": {
+        "title": "Integrated scripts",
+        "docPath": "docs/decabill/en/features/scripts.md",
+        "sectionAnchor": "integrated-scripts",
         "domain": "decabill"
       }
     },
@@ -69207,7 +69274,7 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
-      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller.contributor-ui.ts",
+      "to": "file:libs/domains/decabill/frontend/feature-billing-console/src/lib/contributors/agenstra-controller/agenstra-controller.contributor-ui.ts",
       "type": "contains"
     },
     {
@@ -69753,6 +69820,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/agenstra-controller/agenstra-controller.contributor.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/agenstra-controller/agenstra-controller.stack.ts",
       "type": "contains"
     },
     {
@@ -70837,11 +70909,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/integrated-stack-settings.entity.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/entities/invoice-credit-document.entity.ts",
       "type": "contains"
     },
@@ -71822,11 +71889,6 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
-      "type": "contains"
-    },
-    {
-      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoice-credit-documents.repository.ts",
       "type": "contains"
     },
@@ -72303,6 +72365,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
       "type": "contains"
     },
     {
@@ -82438,6 +82505,21 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:promotion.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:script.created",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:script.deleted",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:script.updated",
       "type": "contains"
     },
     {
@@ -94277,6 +94359,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/dynamic-provider-plugins.md",
+      "to": "concept:decabill-module-f-r-integrierte-stacks",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/dynamic-provider-plugins.md",
       "to": "concept:decabill-billing-provider-metadaten",
       "type": "contains"
     },
@@ -95303,6 +95390,11 @@
     {
       "from": "file:docs/decabill/de/features/scripts.md",
       "to": "concept:decabill-produktstandards-im-tarif",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/scripts.md",
+      "to": "concept:decabill-integrierte-skripte",
       "type": "contains"
     },
     {
@@ -99312,6 +99404,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/dynamic-provider-plugins.md",
+      "to": "concept:decabill-integrated-stack-modules",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/dynamic-provider-plugins.md",
       "to": "concept:decabill-billing-provider-metadata",
       "type": "contains"
     },
@@ -100318,6 +100415,11 @@
     {
       "from": "file:docs/decabill/en/features/scripts.md",
       "to": "concept:decabill-overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/scripts.md",
+      "to": "concept:decabill-integrated-scripts",
       "type": "contains"
     },
     {
@@ -129606,6 +129708,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/scripts.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-plans.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
       "type": "injects"
@@ -129748,6 +129855,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/service-types.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
       "type": "injects"
     },
     {
@@ -131276,6 +131388,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/subscription-order-preparation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/postal-providers/postal-letter-document.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-pdf-html-renderer.service.ts",
       "type": "injects"
@@ -131792,11 +131909,6 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-children.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-module-registry.service.ts",
       "type": "injects"
     },
@@ -132168,6 +132280,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/os-image-selection.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/backorder.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
       "type": "injects"
     },
     {
@@ -132792,6 +132909,21 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-addon-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-tenant.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/scripts.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-tenant.service.ts",
       "type": "injects"
     },
@@ -133566,6 +133698,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-pricing-preview.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/pricing.service.ts",
       "type": "injects"
@@ -134321,6 +134458,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-item-server.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-item-update.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
       "type": "injects"
@@ -134648,6 +134790,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script-delivery.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-stack-registry.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
       "type": "injects"
     },
     {
@@ -138732,6 +138884,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/plan-os-image-validation.service.ts",
       "type": "provides"
     },
@@ -139918,11 +140075,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/scripts.repository.ts",
-      "type": "provides"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/integrated-stack-settings.repository.ts",
       "type": "provides"
     },
     {
@@ -141933,16 +142085,6 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/scripts.service.ts",
       "to": "api:HTTP:DELETE:/scripts/{id}",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/scripts.service.ts",
-      "to": "api:HTTP:GET:/integrated-stacks",
-      "type": "calls"
-    },
-    {
-      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/scripts.service.ts",
-      "to": "api:HTTP:PUT:/integrated-stacks/{key}/child-addons",
       "type": "calls"
     },
     {
@@ -151972,7 +152114,12 @@
     },
     {
       "from": "concept:decabill-registries",
-      "to": "api:HTTP:GET:/integrated-stacks",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-registries",
+      "to": "api:HTTP:POST:/scripts",
       "type": "documents"
     },
     {
@@ -151998,6 +152145,16 @@
     {
       "from": "concept:decabill-aufl-sungsreihenfolge",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-module-f-r-integrierte-stacks",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-module-f-r-integrierte-stacks",
+      "to": "api:HTTP:POST:/scripts",
       "type": "documents"
     },
     {
@@ -153356,6 +153513,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-integrierte-skripte",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrierte-skripte",
+      "to": "api:HTTP:POST:/scripts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-kompatible-betriebssysteme",
       "to": "api:HTTP:GET:/service-plans",
       "type": "documents"
@@ -153408,11 +153575,6 @@
     {
       "from": "concept:decabill-kompatible-betriebssysteme",
       "to": "api:HTTP:DELETE:/scripts/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-kompatible-betriebssysteme",
-      "to": "api:HTTP:GET:/integrated-stacks",
       "type": "documents"
     },
     {
@@ -154018,6 +154180,11 @@
     {
       "from": "concept:decabill-tarife",
       "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-tarife",
+      "to": "api:HTTP:GET:/service-types/providers",
       "type": "documents"
     },
     {
@@ -158336,6 +158503,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-integrated-stack-modules",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrated-stack-modules",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrated-stack-modules",
+      "to": "api:HTTP:POST:/scripts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-billing-provider-metadata",
       "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
@@ -159486,6 +159668,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-integrated-scripts",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrated-scripts",
+      "to": "api:HTTP:GET:/scripts",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-integrated-scripts",
+      "to": "api:HTTP:POST:/scripts",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-template-placeholders",
       "to": "api:HTTP:GET:/scripts",
       "type": "documents"
@@ -159583,11 +159780,6 @@
     {
       "from": "concept:decabill-operating-system-compatibility",
       "to": "api:HTTP:DELETE:/scripts/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-operating-system-compatibility",
-      "to": "api:HTTP:GET:/integrated-stacks",
       "type": "documents"
     },
     {
@@ -160062,12 +160254,22 @@
     },
     {
       "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
     },
     {
       "from": "concept:decabill-service-plans",
       "to": "api:HTTP:POST:/service-types",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-service-plans",
+      "to": "api:HTTP:GET:/service-types/providers",
       "type": "documents"
     },
     {
@@ -171881,6 +172083,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-module-f-r-integrierte-stacks",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-billing-provider-metadaten",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -172602,6 +172809,11 @@
     },
     {
       "from": "concept:decabill-produktstandards-im-tarif",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-integrierte-skripte",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -175146,6 +175358,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-integrated-stack-modules",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-billing-provider-metadata",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -175772,6 +175989,11 @@
     },
     {
       "from": "concept:decabill-scripts",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-integrated-scripts",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

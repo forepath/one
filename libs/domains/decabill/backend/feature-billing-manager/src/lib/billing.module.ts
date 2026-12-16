@@ -218,7 +218,6 @@ import { DatevExportEntity } from './entities/datev-export.entity';
 import { DocumentSettlementEntity } from './entities/document-settlement.entity';
 import { EmployeeNumberSequenceEntity } from './entities/employee-number-sequence.entity';
 import { EmployeeProfileEntity } from './entities/employee-profile.entity';
-import { IntegratedStackSettingsEntity } from './entities/integrated-stack-settings.entity';
 import { InvoiceCreditDocumentEntity } from './entities/invoice-credit-document.entity';
 import { InvoiceLineItemEntity } from './entities/invoice-line-item.entity';
 import { InvoiceNumberSequenceEntity } from './entities/invoice-number-sequence.entity';
@@ -421,7 +420,6 @@ import { DatevDebtorAccountsRepository } from './repositories/datev-debtor-accou
 import { DatevExportRepository } from './repositories/datev-export.repository';
 import { EmployeeNumberSequencesRepository } from './repositories/employee-number-sequences.repository';
 import { EmployeeProfilesRepository } from './repositories/employee-profiles.repository';
-import { IntegratedStackSettingsRepository } from './repositories/integrated-stack-settings.repository';
 import { InvoiceCreditDocumentsRepository } from './repositories/invoice-credit-documents.repository';
 import { InvoiceLineItemsRepository } from './repositories/invoice-line-items.repository';
 import { InvoiceNumberSequencesRepository } from './repositories/invoice-number-sequences.repository';
@@ -518,6 +516,7 @@ import { EurLimitService } from './services/eur-limit.service';
 import { ExchangeRatesService } from './services/exchange-rates.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
 import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
+import { IntegratedScriptCatalogService } from './services/integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './services/integrated-stack-registry.service';
 import type { IntegratedStackModule } from './services/integrated-stack-registry.service';
 import { InvoiceAdminService } from './services/invoice-admin.service';
@@ -709,7 +708,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ServicePlanMeterEntity,
       ServiceTypeMeterEntity,
       ScriptEntity,
-      IntegratedStackSettingsEntity,
       ScriptPayloadEntity,
       ContributorJobRunEntity,
       AddonEntity,
@@ -1014,6 +1012,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProviderLocationsService,
     OsImageSelectionService,
     IntegratedAddonCatalogService,
+    IntegratedScriptCatalogService,
     PlanOsImageValidationService,
     TaxRateConfigService,
     TaxTreatmentService,
@@ -1435,7 +1434,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     UsersBillingDayRepository,
     ProviderPriceSnapshotsRepository,
     ScriptsRepository,
-    IntegratedStackSettingsRepository,
     ScriptPayloadsRepository,
     ContributorJobRunsRepository,
     AddonsRepository,

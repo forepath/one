@@ -16,6 +16,11 @@ import { describeShortages } from '../shop/services/inventory-reservation.servic
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { validateConfigSchema } from '../utils/config-validation.utils';
 import {
+  applyIntegratedStackOrderHooks,
+  canonicalizeOrderServiceInConfig,
+  provisioningServiceAllowlist,
+} from '../utils/integrated-stack-order.utils';
+import {
   OS_IMAGE_CONFIG_KEY,
   OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
   readRequestedOsImage,
@@ -46,7 +51,6 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../utils/provider-server-type.utils';
-import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
@@ -65,6 +69,7 @@ import { AvailabilityService } from './availability.service';
 import { BillingScheduleService, scheduleColumns } from './billing-schedule.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { HostnameReservationService } from './hostname-reservation.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 import { PricingService } from './pricing.service';
@@ -109,6 +114,7 @@ export class BackorderService {
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
+    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
   ) {}
 
   async create(data: {
@@ -335,21 +341,25 @@ export class BackorderService {
 
     const schemaForValidation =
       (provider ? this.providerRegistry.getProvider(provider)?.configSchema : undefined) ?? serviceType.configSchema;
-    const validationErrors = validateConfigSchema(schemaForValidation, effectiveConfig);
+
+    canonicalizeOrderServiceInConfig(effectiveConfig);
+
+    const validationErrors = validateConfigSchema(schemaForValidation, effectiveConfig, {
+      enumOverrides: this.integratedStackRegistry
+        ? { service: provisioningServiceAllowlist(this.integratedStackRegistry) }
+        : undefined,
+    });
 
     if (validationErrors.length > 0) {
       throw new BadRequestException(validationErrors.join('; '));
     }
 
-    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
-
-    if (
-      service === ProvisioningServiceType.AgenstraManager &&
-      (effectiveConfig.authenticationMethod as string) === 'users'
-    ) {
-      effectiveConfig.authenticationMethod = 'api-key';
+    // Stack order hooks (config normalization; the checks already ran when the order was placed).
+    if (this.integratedStackRegistry) {
+      applyIntegratedStackOrderHooks(this.integratedStackRegistry, effectiveConfig, { assert: false });
     }
 
+    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
     let customTemplate;
     let resolvedCustomEnv: Record<string, string> | undefined;
 

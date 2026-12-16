@@ -9,10 +9,7 @@ import {
   buildCustomConfigurationScriptFromRequest,
   buildCustomConfigurationProvisioningScript,
 } from '../utils/scripts/custom-configuration.utils';
-import {
-  ProvisioningServiceType,
-  canonicalizeIntegratedProvisioningService,
-} from '../utils/scripts/integrated-provisioning-service';
+import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 
@@ -28,7 +25,7 @@ export interface BuildProvisioningUserDataParams {
 /**
  * Builds cloud-init user-data for custom jsonb templates, registered integrated stacks, or bare servers
  * (`none`: SSH access baseline only, no product stack).
- * Unknown integrated keys fail closed (no silent fallback to agenstra-controller).
+ * Unknown integrated keys fail closed (no silent fallback to another stack).
  */
 @Injectable()
 export class ScriptDispatchService {
@@ -59,16 +56,15 @@ export class ScriptDispatchService {
       );
     }
 
-    const stackKey = canonicalizeIntegratedProvisioningService(trimmed ?? '');
+    // Any registered stack (first-party contributors and DYNAMIC_INTEGRATED_STACK_MODULES); legacy aliases resolved.
+    const stack = this.integratedStackRegistry.resolve(trimmed);
 
-    if (!stackKey) {
+    if (!stack) {
       throw new Error('Unknown integrated script stack');
     }
 
-    const stack = this.integratedStackRegistry.get(stackKey);
-
-    if (!stack?.buildUserData) {
-      throw new Error(`Integrated script stack is not provisionable: ${stackKey}`);
+    if (!stack.buildUserData) {
+      throw new Error(`Integrated script stack is not provisionable: ${stack.key}`);
     }
 
     return stack.buildUserData({ hostname, baseDomain, effectiveConfig });

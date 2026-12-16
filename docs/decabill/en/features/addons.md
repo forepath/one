@@ -129,18 +129,18 @@ Catalog addons, scripts and integrated stacks can include further catalog addons
 
 ### Where children are configured
 
-| Parent           | Stored in                                                           | Edited via                                                            |
-| ---------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Catalog addon    | `childAddonIds` / `mandatoryChildAddonIds` on the addon             | `POST /addons`, `POST /addons/{id}`                                   |
-| Script           | `childAddonIds` / `mandatoryChildAddonIds` on the config            | `POST /scripts`, `POST /scripts/{id}`                                 |
-| Integrated stack | Tenant settings per stack key (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
+| Parent           | Stored in                                                                   | Edited via                                                                     |
+| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Catalog addon    | `childAddonIds` / `mandatoryChildAddonIds` on the addon                     | `POST /addons`, `POST /addons/{id}`                                            |
+| Script           | `childAddonIds` / `mandatoryChildAddonIds` on the config                    | `POST /scripts`, `POST /scripts/{id}`                                          |
+| Integrated stack | `childAddonIds` / `mandatoryChildAddonIds` on the stack's integrated script | `POST /scripts/{id}` (deprecated: `PUT /integrated-stacks/{key}/child-addons`) |
 
 `mandatoryChildAddonIds` must be a subset of `childAddonIds`. Children must be active catalog addons of the tenant. Validation rejects (400) self references, cycles, nesting deeper than **5** levels and more than **50** direct children. Omitting both lists on update keeps the stored children.
 
 Code modules can declare children by catalog addon key (`childAddons: [{ addonKey, mandatory }]`, see [Dynamic provider plugins](./dynamic-provider-plugins.md#child-addons)):
 
 - **Addon modules** (`DYNAMIC_ADDON_MODULES`) and **Script modules** (`DYNAMIC_SCRIPT_MODULES`): declared children are added to the stored ones and shown locked (`declaredChildAddons` in the admin responses). Admins can add further children.
-- **External integrated stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): a declaration replaces the tenant settings and makes the stack's children read-only (`editable: false`). First-party stacks and external stacks without a declaration stay editable.
+- **External integrated stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): a declaration replaces the children of the stack's integrated script and makes them read-only (`childAddonsEditable: false`). First-party stacks and external stacks without a declaration stay editable.
 
 Declared keys are resolved per tenant at runtime; keys without an active catalog addon are skipped with a warning. When the same child appears in several lists, mandatory wins.
 
@@ -206,8 +206,8 @@ Ops checklist for mid-life addon remove and related env knobs: [Subscription Con
 | GET/POST        | `/addons/{id}/meters`                   | List / attach usage meters                            |
 | POST/DELETE     | `/addons/{id}/meters/{meterId}`         | Update override / detach                              |
 | GET             | `/addons/modules`                       | Registered modules + declared meters and child addons |
-| GET             | `/integrated-stacks`                    | Integrated stacks with their child addons             |
-| PUT             | `/integrated-stacks/{key}/child-addons` | Replace the child addons of an integrated stack       |
+| GET             | `/integrated-stacks`                    | Deprecated: integrated stacks with their child addons |
+| PUT             | `/integrated-stacks/{key}/child-addons` | Deprecated: use `POST /scripts/{id}` instead          |
 
 Addon responses embed attached meters (optional unit-price and included-usage overrides). Module addons sync declared meters as required (`source=module`) on create/update; required meters cannot be detached. See [Usage meters](./usage-meters.md).
 

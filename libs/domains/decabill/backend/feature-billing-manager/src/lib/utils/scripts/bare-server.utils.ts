@@ -1,5 +1,4 @@
-import { shellSingleQuote } from './env.utils';
-import { buildSshdHardeningScript } from './ssh-hardening.utils';
+import { buildHostPackageManagerScript, buildHostSshAccessScript } from './host-bootstrap.utils';
 
 export interface BareServerProvisioningConfig {
   ssh: {
@@ -33,17 +32,6 @@ export function buildBareServerProvisioningScript(config: BareServerProvisioning
     throw new Error('Bare server provisioning requires an SSH public key');
   }
 
-  const sshConfig = `
-Include /etc/ssh/sshd_config.d/*.conf
-PermitRootLogin prohibit-password
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-UsePAM yes
-X11Forwarding no
-PrintMotd no
-AcceptEnv LANG LC_*
-Subsystem       sftp    /usr/lib/openssh/sftp-server
-`;
   const script = `#!/bin/bash
 set -euo pipefail
 
@@ -66,30 +54,18 @@ for i in {1..10}; do
     sleep 1
 done
 
-export DEBIAN_FRONTEND=noninteractive
+${buildHostPackageManagerScript()}
+
 log "Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
+pkg_update
+pkg_upgrade
 
-log "Installing openssh server..."
-apt-get install -y openssh-server ssh
-
-log "Adding SSH public key..."
-mkdir -p /root/.ssh
-chmod 700 /root/.ssh
-printf '%s\\n' ${shellSingleQuote(publicKey)} > /root/.ssh/authorized_keys
-chmod 600 /root/.ssh/authorized_keys
-
-log "Configuring SSH server..."
-cat > /etc/ssh/sshd_config <<'EOF'
-${sshConfig}
-EOF
-${buildSshdHardeningScript()}
-service ssh restart
-
-log "Setting SSH password permanently..."
-chage -d 1 -m 0 -M 99999 -I -1 -E -1 root
-
+${buildHostSshAccessScript({
+  publicKey,
+  permitRootLogin: 'prohibit-password',
+  x11Forwarding: false,
+  neverExpireRootPassword: true,
+})}
 log "Bare server provisioning completed"
 `;
 

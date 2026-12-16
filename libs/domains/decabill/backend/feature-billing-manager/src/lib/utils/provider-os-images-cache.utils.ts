@@ -18,13 +18,19 @@ export function readProviderOsImagesCacheTtlSeconds(env: NodeJS.ProcessEnv = pro
 }
 
 /**
+ * Version of the cached catalog format. Bump it when the mapping to canonical ids changes, so catalogs cached with the
+ * old ids are not served until they expire (v2: DigitalOcean ids from slugs, `rockylinux` / `almalinux` aliases).
+ */
+export const PROVIDER_OS_IMAGES_CACHE_VERSION = 'v2';
+
+/**
  * Cache key per provider. OS image catalogs only list the provider's public system / distribution images, which are
  * the same for every account, so the key carries no credential scope (and no derivative of the API token).
  */
 export function buildProviderOsImagesCacheKey(keyPrefix: string, providerId: string): string {
   const prefix = keyPrefix.trim() || 'agenstra';
 
-  return `${prefix}:provider-os-images:${providerId}`;
+  return `${prefix}:provider-os-images:${PROVIDER_OS_IMAGES_CACHE_VERSION}:${providerId}`;
 }
 
 /** Static fallback catalogs (provider API errors) are cached briefly so an outage does not stick for a day. */

@@ -46,7 +46,7 @@ export function provisioningOptionOsImagePatterns(
 
   if (optionKey.startsWith('integrated:')) {
     const stackKey = optionKey.slice('integrated:'.length).trim();
-    const stack = sources.integratedStacks.find((entry) => entry.key === stackKey);
+    const stack = sources.integratedStacks.find((entry) => entry.moduleKey === stackKey);
 
     return stack?.compatibleOsImages
       ? normalizeOsImagePatterns(stack.compatibleOsImages)

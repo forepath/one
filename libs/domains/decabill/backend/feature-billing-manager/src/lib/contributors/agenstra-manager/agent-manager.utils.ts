@@ -4,14 +4,14 @@ import { buildGvisorHostScript, buildGvisorInstallScript } from '@forepath/share
 
 import { buildCertbotBootstrapScript } from '../../utils/scripts/certbot-bootstrap.script';
 import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/scripts/compose-service.utils';
-import { formatEnvLines, shellSingleQuote } from '../../utils/scripts/env.utils';
+import { formatEnvLines } from '../../utils/scripts/env.utils';
+import { buildHostStackBaseScript } from '../../utils/scripts/host-bootstrap.utils';
 import { buildNginxComposeService } from '../../utils/scripts/nginx-compose.utils';
 import {
   POSTGRES_COMPOSE_DEPENDS_ON,
   buildPostgresBackendEnvLines,
   buildPostgresComposeService,
 } from '../../utils/scripts/postgres-compose.utils';
-import { buildSshdHardeningScript } from '../../utils/scripts/ssh-hardening.utils';
 import {
   assertManagerOidcConfig,
   buildOidcEnvLines,
@@ -368,17 +368,6 @@ server {
     }
 }
 `;
-  const sshConfig = `
-Include /etc/ssh/sshd_config.d/*.conf
-PermitRootLogin yes
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-UsePAM yes
-X11Forwarding yes
-PrintMotd no
-AcceptEnv LANG LC_*
-Subsystem       sftp    /usr/lib/openssh/sftp-server
-`;
   const script = `#!/bin/bash
 set -euo pipefail
 
@@ -402,65 +391,7 @@ for i in {1..10}; do
     sleep 1
 done
 
-export DEBIAN_FRONTEND=noninteractive
-log "Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
-
-# Install openssh server
-log "Installing openssh server..."
-apt-get install -y openssh-server ssh
-
-# Add SSH public key
-log "Adding SSH public key..."
-mkdir -p /root/.ssh
-printf '%s\\n' ${shellSingleQuote(config.ssh?.publicKey ?? '')} > /root/.ssh/authorized_keys
-chmod 600 /root/.ssh/authorized_keys
-
-# Configure SSH server
-log "Configuring SSH server..."
-cat > /etc/ssh/sshd_config <<'EOF'
-${sshConfig}
-EOF
-${buildSshdHardeningScript()}
-service ssh restart
-
-# Set SSH password permanently
-log "Setting SSH password permanently..."
-chage -d 1 -m 0 -M 99999 -I -1 -E -1 root
-
-# Install Docker using the convenience script
-# Official method: https://docs.docker.com/engine/install/ubuntu/#install-using-the-convenience-script
-log "Installing prerequisites for Docker installation..."
-apt-get update -qq
-apt-get install -y ca-certificates curl
-
-log "Installing Docker using convenience script..."
-curl -fsSL https://get.docker.com -o get-docker.sh
-sh ./get-docker.sh
-rm -f get-docker.sh
-
-log "Starting Docker service..."
-systemctl enable docker
-systemctl start docker
-
-log "Waiting for Docker to be ready..."
-for i in {1..30}; do
-    if docker info > /dev/null 2>&1; then
-        log "Docker is ready"
-        break
-    fi
-    if [ $i -eq 30 ]; then
-        log "ERROR: Docker failed to start after 30 attempts"
-        exit 1
-    fi
-    sleep 2
-done
-
-if ! docker info > /dev/null 2>&1; then
-    log "ERROR: Docker is not working properly"
-    exit 1
-fi
+${buildHostStackBaseScript({ publicKey: config.ssh?.publicKey ?? '' })}
 
 ${buildGvisorInstallScript()}
 

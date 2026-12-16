@@ -842,59 +842,27 @@
             Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning
             creates a bare server without a preinstalled software stack.
           </p>
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              createForm.serviceTypeId,
-              'agenstra-controller',
-              'create'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="createProvisioningController"
-              [checked]="isProvisioningOptionSelected('create', 'integrated:agenstra-controller')"
-              (checkedChange)="toggleProvisioningOption('create', 'integrated:agenstra-controller', $event)"
-              [disabled]="(creating$ | async) === true"
-              label="Agenstra Controller"
-            />
-          }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              createForm.serviceTypeId,
-              'agenstra-manager',
-              'create'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="createProvisioningManager"
-              [checked]="isProvisioningOptionSelected('create', 'integrated:agenstra-manager')"
-              (checkedChange)="toggleProvisioningOption('create', 'integrated:agenstra-manager', $event)"
-              [disabled]="(creating$ | async) === true"
-              label="Agenstra Manager"
-            />
-          }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              createForm.serviceTypeId,
-              'decabill-billing',
-              'create'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="createProvisioningDecabill"
-              [checked]="isProvisioningOptionSelected('create', 'integrated:decabill-billing')"
-              (checkedChange)="toggleProvisioningOption('create', 'integrated:decabill-billing', $event)"
-              [disabled]="(creating$ | async) === true"
-              label="Decabill Billing"
-            />
+          @for (stack of integratedStacks(); track stack.id) {
+            @if (
+              serviceEnumIncludes(
+                data.serviceTypes,
+                data.providerDetails,
+                createForm.serviceTypeId,
+                stack.moduleKey ?? '',
+                'create'
+              ) &&
+              (stack.moduleAvailable !== false ||
+                isProvisioningOptionSelected('create', 'integrated:' + stack.moduleKey))
+            ) {
+              <fpc-form-check
+                class="mb-2"
+                [checkId]="'createProvisioningIntegrated_' + stack.moduleKey"
+                [checked]="isProvisioningOptionSelected('create', 'integrated:' + stack.moduleKey)"
+                (checkedChange)="toggleProvisioningOption('create', 'integrated:' + stack.moduleKey, $event)"
+                [disabled]="(creating$ | async) === true"
+                [label]="stack.moduleAvailable === false ? stack.name + notAvailableSuffix : stack.name"
+              />
+            }
           }
           @if (
             serviceEnumIncludes(
@@ -2029,59 +1997,26 @@
               ></fpc-alert
             >
           }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              editingPlan.serviceTypeId,
-              'agenstra-controller',
-              'edit'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="editProvisioningController"
-              [checked]="isProvisioningOptionSelected('edit', 'integrated:agenstra-controller')"
-              (checkedChange)="toggleProvisioningOption('edit', 'integrated:agenstra-controller', $event)"
-              [disabled]="(updating$ | async) === true"
-              label="Agenstra Controller"
-            />
-          }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              editingPlan.serviceTypeId,
-              'agenstra-manager',
-              'edit'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="editProvisioningManager"
-              [checked]="isProvisioningOptionSelected('edit', 'integrated:agenstra-manager')"
-              (checkedChange)="toggleProvisioningOption('edit', 'integrated:agenstra-manager', $event)"
-              [disabled]="(updating$ | async) === true"
-              label="Agenstra Manager"
-            />
-          }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              editingPlan.serviceTypeId,
-              'decabill-billing',
-              'edit'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="editProvisioningDecabill"
-              [checked]="isProvisioningOptionSelected('edit', 'integrated:decabill-billing')"
-              (checkedChange)="toggleProvisioningOption('edit', 'integrated:decabill-billing', $event)"
-              [disabled]="(updating$ | async) === true"
-              label="Decabill Billing"
-            />
+          @for (stack of integratedStacks(); track stack.id) {
+            @if (
+              serviceEnumIncludes(
+                data.serviceTypes,
+                data.providerDetails,
+                editingPlan.serviceTypeId,
+                stack.moduleKey ?? '',
+                'edit'
+              ) &&
+              (stack.moduleAvailable !== false || isProvisioningOptionSelected('edit', 'integrated:' + stack.moduleKey))
+            ) {
+              <fpc-form-check
+                class="mb-2"
+                [checkId]="'editProvisioningIntegrated_' + stack.moduleKey"
+                [checked]="isProvisioningOptionSelected('edit', 'integrated:' + stack.moduleKey)"
+                (checkedChange)="toggleProvisioningOption('edit', 'integrated:' + stack.moduleKey, $event)"
+                [disabled]="(updating$ | async) === true"
+                [label]="stack.moduleAvailable === false ? stack.name + notAvailableSuffix : stack.name"
+              />
+            }
           }
           @if (
             serviceEnumIncludes(

@@ -3,8 +3,7 @@ export const HOST_PROVIDER_CONFIG_PROPERTIES: Record<string, Record<string, unkn
   service: {
     type: 'string',
     description:
-      'Product service: agenstra-controller (full stack), agenstra-manager (agent manager only), decabill-billing (Decabill stack), custom (admin script), or none (bare server without provisioning)',
-    enum: ['agenstra-controller', 'agenstra-manager', 'decabill-billing', 'custom', 'none'],
+      'Provisioning service: the key of a registered integrated stack (e.g. agenstra-controller, agenstra-manager, decabill-billing or an externally loaded stack), custom (admin script) or none (bare server without provisioning). Checked against the registered stacks.',
   },
   scriptId: {
     type: 'string',
@@ -13,7 +12,7 @@ export const HOST_PROVIDER_CONFIG_PROPERTIES: Record<string, Record<string, unkn
   authenticationMethod: {
     type: 'string',
     description:
-      'Authentication method: users, api-key, oidc or saml (agenstra-manager supports api-key and oidc only; anything else falls back to api-key)',
+      'Authentication method: users, api-key, oidc or saml (each stack declares what it supports; agenstra-manager supports api-key and oidc only, users becomes api-key)',
     enum: ['users', 'api-key', 'oidc', 'saml'],
   },
   staticApiKey: {

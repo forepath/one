@@ -1,3 +1,5 @@
+import { buildHostCertbotDependenciesScript, buildHostCertbotRenewalScript } from './host-bootstrap.utils';
+
 interface CertbotBootstrapScriptOptions {
   stackName: string;
   stackDir: string;
@@ -16,8 +18,7 @@ export function buildCertbotBootstrapScript(options: CertbotBootstrapScriptOptio
   return `
 # Install dependencies for Certbot (pip-based installation, per official docs)
 log "Installing dependencies for Certbot..."
-apt-get install -y python3 python3-dev python3-venv libaugeas-dev gcc openssl
-apt-get remove -y certbot || true
+${buildHostCertbotDependenciesScript()}
 
 log "Installing Certbot in Python virtual environment..."
 python3 -m venv /opt/certbot
@@ -71,8 +72,9 @@ else
 fi
 
 log "Configuring automatic Certbot renewal..."
-if ! grep -q "certbot renew -q --deploy-hook 'docker exec ${nginxContainerName} nginx -s reload'" /etc/crontab; then
-    echo "0 0,12 * * * root /opt/certbot/bin/python -c 'import random; import time; time.sleep(random.random() * 3600)' && certbot renew -q --deploy-hook 'docker exec ${nginxContainerName} nginx -s reload'" >> /etc/crontab
-fi
+${buildHostCertbotRenewalScript({
+  unitName: `${stackName}-certbot`,
+  deployHook: `docker exec ${nginxContainerName} nginx -s reload`,
+})}
 `;
 }

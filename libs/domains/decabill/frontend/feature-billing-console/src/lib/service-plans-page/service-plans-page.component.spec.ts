@@ -12,7 +12,7 @@ import {
   ServiceTypesService,
   type ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { firstValueFrom, of, throwError } from 'rxjs';
 
 import { ServicePlansPageComponent } from './service-plans-page.component';
 
@@ -58,14 +58,30 @@ const scripts = [
     mandatoryChildAddonIds: ['grandchild'],
   },
 ];
+/** Integrated scripts (one per integrated stack) are part of the scripts list. */
 const integratedStacks = [
   {
+    id: 'int-controller',
     key: 'agenstra-controller',
-    displayName: 'Agenstra Controller',
-    external: false,
-    editable: true,
+    name: 'Agenstra Controller',
+    integrated: true,
+    moduleKey: 'agenstra-controller',
+    moduleAvailable: true,
+    productConfigFields: ['authenticationMethod', 'disableSignup'],
     childAddonIds: ['cm1'],
     mandatoryChildAddonIds: ['cm1'],
+    declaredChildAddons: [],
+  },
+  {
+    id: 'int-manager',
+    key: 'agenstra-manager',
+    name: 'Agenstra Manager',
+    integrated: true,
+    moduleKey: 'agenstra-manager',
+    moduleAvailable: true,
+    productConfigFields: ['authenticationMethod', 'git'],
+    childAddonIds: [],
+    mandatoryChildAddonIds: [],
     declaredChildAddons: [],
   },
 ];
@@ -113,11 +129,11 @@ describe('ServicePlansPageComponent (data list)', () => {
         },
         {
           provide: ScriptsFacade,
-          useValue: facadeStub({ getActiveScripts$: jest.fn(() => of(scripts)) }),
+          useValue: facadeStub({ getActiveScripts$: jest.fn(() => of([...scripts, ...integratedStacks])) }),
         },
         {
           provide: ScriptsService,
-          useValue: facadeStub({ listIntegratedStacks: jest.fn(() => of(integratedStacks)) }),
+          useValue: facadeStub({}),
         },
         {
           provide: AddonsFacade,
@@ -205,12 +221,14 @@ describe('ServicePlansPageComponent (data list)', () => {
     jest.spyOn(component, 'supportsProvisioningOptionsSelection').mockReturnValue(true);
     jest
       .spyOn(component, 'serviceEnumIncludes')
-      .mockImplementation((_types, _details, _id, value) => value === 'agenstra-controller');
+      .mockImplementation((_types, _details, _id, value) => value === 'agenstra-manager');
     component.createForm.serviceTypeId = 'st1';
 
     component.onCreateServiceTypeIdChange([], []);
 
-    expect(component.isProvisioningOptionSelected('create', 'integrated:agenstra-controller')).toBe(true);
+    // Every stack the provider accepts is pre-selected; the manager stack has no child addons.
+    expect(component.isProvisioningOptionSelected('create', 'integrated:agenstra-manager')).toBe(true);
+    expect(component.isProvisioningOptionSelected('create', 'integrated:agenstra-controller')).toBe(false);
     expect(component.isAddonSelected('create', 'cm1')).toBe(false);
     expect(component.isAddonMandatory('create', 'cm1')).toBe(false);
     expect(component.isAddonMandatoryLocked('create', 'cm1')).toBe(false);
@@ -223,6 +241,26 @@ describe('ServicePlansPageComponent (data list)', () => {
     component.toggleAddon('create', 'cm1', false);
     expect(component.isAddonSelected('create', 'cm1')).toBe(false);
     expect(component.createForm.providerConfigDefaults?.['allowedAddonIds']).toBeUndefined();
+  });
+
+  it('offers integrated scripts as integrated options (never as custom) with the fields their stacks declare', async () => {
+    const custom = await firstValueFrom(component.scripts$);
+
+    expect(custom.map((script) => script.id)).toEqual(['cfg1']);
+    expect(component.integratedStacks().map((stack) => stack.moduleKey)).toEqual([
+      'agenstra-controller',
+      'agenstra-manager',
+    ]);
+
+    component.toggleProvisioningOption('create', 'integrated:agenstra-manager', true);
+    expect(component.getSelectedProductConfigFields('create')).toEqual(['authenticationMethod', 'git']);
+
+    component.toggleProvisioningOption('create', 'integrated:agenstra-controller', true);
+    expect(component.getSelectedProductConfigFields('create').sort()).toEqual([
+      'authenticationMethod',
+      'disableSignup',
+      'git',
+    ]);
   });
 
   describe('child addons', () => {
@@ -294,8 +332,7 @@ describe('ServicePlansPageComponent (data list)', () => {
       expect(component.isAddonSelected('create', 'grandchild')).toBe(true);
     });
 
-    it('ticking an integrated stack ticks its children from GET /integrated-stacks', () => {
-      component['loadIntegratedStacks']();
+    it('ticking an integrated stack ticks the children of its integrated script', () => {
       component.toggleProvisioningOption('create', 'integrated:agenstra-controller', true);
 
       expect(component.isAddonSelected('create', 'cm1')).toBe(true);
@@ -331,14 +368,15 @@ describe('ServicePlansPageComponent (data list)', () => {
     });
     const providers = jest.spyOn(component, 'osImageProviders').mockReturnValue(['hetzner']);
 
-    component.osImageCatalogs.catalogs.set({ hetzner: [image('ubuntu-26.04'), image('debian-12')] });
+    // Fedora is outside the built-in provisioning list.
+    component.osImageCatalogs.catalogs.set({ hetzner: [image('ubuntu-26.04'), image('fedora-44')] });
     component.createForm.serviceTypeId = 'st1';
     component.createForm.name = 'OS plan';
     component.createProvisioningOptionKeys = new Set(['none']);
 
     expect(component.allowedOsImageMultiOptions('create').map((option) => [option.value, option.disabled])).toEqual([
       ['ubuntu-26.04', undefined],
-      ['debian-12', true],
+      ['fedora-44', true],
     ]);
     expect(component.defaultOsImageOptions('create', 'hetzner').map((option) => option.disabled)).toEqual([
       false,
@@ -353,7 +391,7 @@ describe('ServicePlansPageComponent (data list)', () => {
       osImageByProvider: { gone: 'debian-12' },
     };
     expect(component.isDefaultOsImageInvalid('create', 'hetzner', 'ubuntu-26.04')).toBe(false);
-    expect(component.isDefaultOsImageInvalid('create', 'hetzner', 'debian-12')).toBe(true);
+    expect(component.isDefaultOsImageInvalid('create', 'hetzner', 'fedora-44')).toBe(true);
 
     component.onSubmitCreate();
 

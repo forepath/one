@@ -32,7 +32,7 @@ describe('bare-server.utils', () => {
       /^[^]*PasswordAuthentication no\nKbdInteractiveAuthentication no\nSSHD_HARDENING_EOF/,
     );
     expect(script.indexOf('sshd -t')).toBeGreaterThan(dropIn);
-    expect(script.indexOf('service ssh restart')).toBeGreaterThan(script.indexOf('sshd -t'));
+    expect(script.indexOf('systemctl restart ssh')).toBeGreaterThan(script.indexOf('sshd -t'));
   });
 
   it('quotes the key so shell metacharacters and line breaks cannot inject commands', () => {

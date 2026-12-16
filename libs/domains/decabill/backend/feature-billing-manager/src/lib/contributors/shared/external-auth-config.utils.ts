@@ -1,7 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { IntegratedProvisioningService } from '../../utils/scripts/integrated-provisioning-service';
-
 /**
  * Provisioning helpers for the external authentication methods (`oidc`, `saml`) of provisioned products.
  * Turn requested config into typed settings, backend env lines and the console runtime auth config.
@@ -217,33 +215,22 @@ export function assertConsoleSamlConfig(method: string | undefined, saml: Provis
 }
 
 /**
- * Order-time check of the identity provider settings of an integrated stack. Applies the same rules as provisioning,
- * so an order whose stack could not start is rejected before it is placed.
+ * Order-time check of the identity provider settings of a stack with the console rules (users, api-key, oidc, saml).
+ * Applies the same rules as provisioning, so an order whose stack could not start is rejected before it is placed.
  */
-export function assertProvisionedAuthenticationConfig(
-  service: string | undefined,
-  effectiveConfig: Record<string, unknown>,
-): void {
-  switch (service) {
-    case IntegratedProvisioningService.AgenstraController:
+export function assertConsoleAuthenticationConfig(effectiveConfig: Record<string, unknown>): void {
+  const method = resolveConsoleAuthenticationMethod(effectiveConfig.authenticationMethod);
 
-    case IntegratedProvisioningService.DecabillBilling: {
-      const method = resolveConsoleAuthenticationMethod(effectiveConfig.authenticationMethod);
+  assertConsoleOidcConfig(method, readProvisionedOidcConfig(effectiveConfig.oidc));
+  assertConsoleSamlConfig(method, readProvisionedSamlConfig(effectiveConfig.saml));
+}
 
-      assertConsoleOidcConfig(method, readProvisionedOidcConfig(effectiveConfig.oidc));
-      assertConsoleSamlConfig(method, readProvisionedSamlConfig(effectiveConfig.saml));
-      break;
-    }
-
-    case IntegratedProvisioningService.AgenstraManager:
-      assertManagerOidcConfig(
-        resolveManagerAuthenticationMethod(effectiveConfig.authenticationMethod),
-        readProvisionedOidcConfig(effectiveConfig.oidc),
-      );
-      break;
-    default:
-      break;
-  }
+/** Order-time check of the identity provider settings of a stack with the manager rules (api-key, oidc). */
+export function assertManagerAuthenticationConfig(effectiveConfig: Record<string, unknown>): void {
+  assertManagerOidcConfig(
+    resolveManagerAuthenticationMethod(effectiveConfig.authenticationMethod),
+    readProvisionedOidcConfig(effectiveConfig.oidc),
+  );
 }
 
 /**

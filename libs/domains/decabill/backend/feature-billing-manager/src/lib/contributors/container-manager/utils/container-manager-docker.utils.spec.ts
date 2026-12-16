@@ -7,8 +7,13 @@ describe('container manager docker setup', () => {
     expect(lines.findIndex((line) => line.includes('cloud-init status --wait'))).toBeLessThan(
       lines.findIndex((line) => line.includes('command -v docker')),
     );
-    expect(DOCKER_ENSURE_SCRIPT).toContain('if ! command -v docker >/dev/null 2>&1; then');
+    expect(DOCKER_ENSURE_SCRIPT).toContain(
+      'if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then',
+    );
+    // apt images: Docker's convenience script; Enterprise Linux: the Docker CE repository.
     expect(DOCKER_ENSURE_SCRIPT).toContain('https://get.docker.com');
+    expect(DOCKER_ENSURE_SCRIPT).toContain('https://download.docker.com/linux/centos/docker-ce.repo');
+    expect(DOCKER_ENSURE_SCRIPT).toContain('HOST_PKG=dnf');
     expect(DOCKER_ENSURE_SCRIPT).toContain('docker compose version');
     expect(lines.at(-1)).toBe('echo DOCKER_READY');
   });

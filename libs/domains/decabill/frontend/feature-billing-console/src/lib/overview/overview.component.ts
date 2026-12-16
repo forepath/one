@@ -26,7 +26,6 @@ import {
   type ServerInfoResponse,
   type SubscriptionResponse,
   type SubscriptionWithServerInfo,
-  integratedProvisioningServiceLabel,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
@@ -197,7 +196,7 @@ export class OverviewComponent implements OnInit {
     {
       id: 'service',
       label: $localize`:@@featureOverview-colService:Service`,
-      value: (item) => this.serviceTypeLabel(item.service),
+      value: (item) => this.serviceTypeLabel(item),
       priority: 1,
     },
     {
@@ -272,7 +271,7 @@ export class OverviewComponent implements OnInit {
         dividerBefore: true,
       });
 
-      if (item.service === 'agenstra-controller' || item.service === 'decabill-billing') {
+      if (item.consoleLink) {
         menu.push({
           id: 'console',
           label: DB_DL_CONSOLE,
@@ -377,20 +376,17 @@ export class OverviewComponent implements OnInit {
     });
   }
 
-  serviceTypeLabel(service: SubscriptionWithServerInfo['service']): string {
-    if (service === 'agenstra-manager' || service === 'agenstra-controller' || service === 'decabill-billing') {
-      return integratedProvisioningServiceLabel(service);
-    }
-
-    if (service === 'custom') {
+  /** Kind of the service: the integrated stack's name, a custom application or a plain server. */
+  serviceTypeLabel(item: Pick<SubscriptionWithServerInfo, 'service' | 'serviceLabel'>): string {
+    if (item.service === 'custom') {
       return $localize`:@@featureOverview-customService:Custom application`;
     }
 
-    if (service === 'none') {
+    if (item.service === 'none') {
       return $localize`:@@featureOverview-bareServerService:Server`;
     }
 
-    return integratedProvisioningServiceLabel('agenstra-controller');
+    return item.serviceLabel?.trim() || item.service;
   }
 
   serverStatusLabel(serverInfo: ServerInfoResponse): string {

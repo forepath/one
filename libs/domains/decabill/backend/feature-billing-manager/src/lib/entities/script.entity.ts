@@ -3,7 +3,14 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, Updat
 
 import type { ScriptServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
-export type ScriptProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
+/** Modes of admin-defined scripts (create / update through the API). */
+export type AdminScriptProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
+
+/**
+ * `module`: integrated script backed by a registered integrated stack (`moduleKey`); its user data comes from the stack
+ * code. Only IntegratedScriptCatalogService creates such rows.
+ */
+export type ScriptProvisioningMode = AdminScriptProvisioningMode | 'module';
 
 /** Ordered env var metadata for a script template (defaults stored separately, encrypted). */
 export interface ScriptEnvVariableDefinition {
@@ -38,7 +45,7 @@ export class ScriptEntity {
   provisioningMode!: ScriptProvisioningMode;
 
   @Column({ type: 'text', nullable: true, name: 'description' })
-  description?: string;
+  description?: string | null;
 
   @Column({ type: 'varchar', length: 512, name: 'docker_image', nullable: true })
   dockerImage?: string | null;
@@ -90,6 +97,18 @@ export class ScriptEntity {
 
   @Column({ type: 'boolean', name: 'is_active', default: true })
   isActive!: boolean;
+
+  /**
+   * Integrated script (provisioning mode `module`): Decabill keeps one row per registered integrated stack in every
+   * tenant. It stays active, cannot be deleted and its identity and provisioning are defined by the stack code; name,
+   * description and child addons stay admin-editable.
+   */
+  @Column({ type: 'boolean', name: 'is_integrated', default: false })
+  isIntegrated!: boolean;
+
+  /** Key of the integrated stack behind an integrated script (null for admin scripts). */
+  @Column({ type: 'varchar', length: 100, name: 'module_key', nullable: true })
+  moduleKey?: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

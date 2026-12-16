@@ -11333,6 +11333,24 @@
       <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
         <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-script-created-label" datatype="html">
+        <source>Script created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-created-description" datatype="html">
+        <source>Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-label" datatype="html">
+        <source>Script deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-description" datatype="html">
+        <source>Sent when an admin script is deleted from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-label" datatype="html">
+        <source>Script updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-description" datatype="html">
+        <source>Sent when the settings of a script are changed.</source>
+        </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         </trans-unit>

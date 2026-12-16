@@ -33,6 +33,7 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
+import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { MeterService } from '../services/meter.service';
 import { OsImageSelectionService } from '../services/os-image-selection.service';
 import { PricingService } from '../services/pricing.service';
@@ -40,6 +41,7 @@ import { ProviderLocationsService } from '../services/provider-locations.service
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ProviderServerTypesService } from '../services/provider-server-types.service';
 import type { RequestWithUser } from '../utils/billing-access.utils';
+import { withProvisioningServiceEnum } from '../utils/integrated-stack-order.utils';
 import { canViewInternalPricing } from '../utils/internal-pricing-visibility.util';
 import { isPostgresForeignKeyViolation } from '../utils/postgres-foreign-key-violation.util';
 import {
@@ -70,6 +72,7 @@ export class ServiceTypesController {
     private readonly pricingService: PricingService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
+    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
   ) {}
 
   /**
@@ -226,7 +229,11 @@ export class ServiceTypesController {
   @RequireScopes('catalog:read')
   @Get('providers')
   async getProviders(): Promise<ProviderDetailDto[]> {
-    return this.providerRegistry.getProviders();
+    const providers = this.providerRegistry.getProviders();
+    const stacks = this.integratedStackRegistry;
+
+    // The `service` enum lists the registered stacks (first-party and DYNAMIC_INTEGRATED_STACK_MODULES) live.
+    return stacks ? providers.map((provider) => withProvisioningServiceEnum(provider, stacks)) : providers;
   }
 
   @RequireScopes('catalog:read')

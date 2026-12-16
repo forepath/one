@@ -6,6 +6,7 @@ import type {
   ProvisioningStatus,
   ServerInfoResponse,
   ServiceSuspensionCause,
+  TrackedServiceStack,
 } from '../../types/billing.types';
 
 export const loadOverviewServerInfo = createAction('[Subscription Server Info] Load Overview Server Info');
@@ -27,6 +28,8 @@ export const loadOverviewServerInfoSuccess = createAction(
     displayNameBySubscriptionId?: Record<string, string | null>;
     /** Suspension cause per subscription id for the tracked item (null: not suspended). */
     suspensionCauseBySubscriptionId?: Record<string, ServiceSuspensionCause | null>;
+    /** Integrated stack label and service page features per subscription id (integrated stacks only). */
+    serviceStackBySubscriptionId?: Record<string, TrackedServiceStack>;
   }>(),
 );
 

@@ -21,6 +21,7 @@ import type { CustomerProfileEntity } from '../entities/customer-profile.entity'
 import type { DatevExportEntity } from '../entities/datev-export.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
+import type { ScriptEntity } from '../entities/script.entity';
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -731,6 +732,26 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       implementationType: addon.implementationType ?? null,
       isActive: addon.isActive ?? null,
       billingIntervalType: addon.priceIntervalType ?? null,
+    });
+  }
+
+  /**
+   * Catalog script CRUD (admin scripts and integrated scripts of the integrated stacks); never templates, environment
+   * variables, default values or images.
+   */
+  publishScript(
+    type: 'script.created' | 'script.updated' | 'script.deleted',
+    script: Pick<ScriptEntity, 'id'> &
+      Partial<Pick<ScriptEntity, 'key' | 'name' | 'provisioningMode' | 'isActive' | 'isIntegrated' | 'moduleKey'>>,
+  ): void {
+    this.publish(type, {
+      id: script.id,
+      key: script.key ?? null,
+      name: script.name ?? null,
+      provisioningMode: script.provisioningMode ?? null,
+      isActive: script.isActive ?? null,
+      integrated: script.isIntegrated === true,
+      moduleKey: script.moduleKey ?? null,
     });
   }
 

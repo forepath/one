@@ -1,14 +1,17 @@
 import type { ScriptOrderField } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { PlanAddonOptionDto } from '@forepath/decabill/frontend/data-access-billing-console';
+import { LEGACY_DEFAULT_INTEGRATED_STACK_KEY } from '@forepath/decabill/frontend/data-access-billing-console';
 
-export type IntegratedOrderService =
-  | 'agenstra-controller'
-  | 'agenstra-manager'
-  | 'decabill-billing'
-  | 'custom'
-  | 'none';
+/** Integrated stack key (first-party or externally loaded), `custom` (admin script) or `none` (bare server). */
+export type IntegratedOrderService = string;
 
 export type IntegratedOrderAuthMethod = 'users' | 'api-key' | 'oidc' | 'saml';
+
+/** What the selected integrated stack reads: product fields and authentication methods (order provisioning option). */
+export interface IntegratedOrderStackFields {
+  productConfigFields: readonly string[];
+  authenticationMethods: readonly IntegratedOrderAuthMethod[];
+}
 
 /** OIDC settings of a provisioned instance (API resource server + console public client). */
 export interface IntegratedOrderOidcConfig {
@@ -31,16 +34,32 @@ export interface IntegratedOrderSamlConfig {
   emailAttribute: string;
 }
 
-/** Whether the product service supports the auth method (agent-manager: API key or OIDC service tokens only). */
+/** Whether the selected stack supports the auth method (as declared by the stack, e.g. manager: api-key and oidc). */
 export function isOrderAuthMethodSupported(
-  service: IntegratedOrderService,
+  stack: Pick<IntegratedOrderStackFields, 'authenticationMethods'>,
   method: IntegratedOrderAuthMethod,
 ): boolean {
-  if (service === 'agenstra-manager') {
-    return method === 'api-key' || method === 'oidc';
+  return stack.authenticationMethods.includes(method);
+}
+
+/** Whether the selected stack reads the product field (as declared by the stack). */
+export function orderStackReadsField(
+  stack: Pick<IntegratedOrderStackFields, 'productConfigFields'>,
+  field: string,
+): boolean {
+  return stack.productConfigFields.includes(field);
+}
+
+/** The auth method to keep for a stack: the current one when supported, else the stack's first supported method. */
+export function supportedOrderAuthMethod(
+  stack: Pick<IntegratedOrderStackFields, 'authenticationMethods'>,
+  current: IntegratedOrderAuthMethod,
+): IntegratedOrderAuthMethod {
+  if (stack.authenticationMethods.length === 0 || isOrderAuthMethodSupported(stack, current)) {
+    return current;
   }
 
-  return true;
+  return stack.authenticationMethods[0];
 }
 
 export function createDefaultOidcOrderConfig(): IntegratedOrderOidcConfig {
@@ -84,7 +103,7 @@ export function buildOrderAuthProviderConfig(cfg: {
   return {};
 }
 
-export interface IntegratedOrderFormConfig {
+export interface IntegratedOrderFormConfig extends IntegratedOrderStackFields {
   service: IntegratedOrderService;
   authenticationMethod: IntegratedOrderAuthMethod;
   staticApiKey: string;
@@ -108,7 +127,10 @@ export interface IntegratedOrderFormConfig {
 
 export function createDefaultIntegratedOrderConfig(): IntegratedOrderFormConfig {
   return {
-    service: 'agenstra-controller',
+    service: LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
+    // Filled from the selected order provisioning option (what the stack declares).
+    productConfigFields: [],
+    authenticationMethods: [],
     authenticationMethod: 'users',
     staticApiKey: '',
     disableSignup: false,
@@ -201,38 +223,48 @@ function buildServiceRequestedConfig(params: BuildPlanOrderRequestedConfigParams
     return requestedConfig;
   }
 
-  const requestedConfig: Record<string, unknown> = {
-    service: cfg.service,
-    authenticationMethod: cfg.authenticationMethod,
-    smtp: { ...cfg.smtp },
-  };
+  // Integrated stack: only the product fields the stack declares (order provisioning option) are sent.
+  const reads = (field: string) => orderStackReadsField(cfg, field);
+  const requestedConfig: Record<string, unknown> = { service: cfg.service };
+
+  if (reads('authenticationMethod')) {
+    requestedConfig['authenticationMethod'] = cfg.authenticationMethod;
+  }
+
+  if (reads('smtp')) {
+    requestedConfig['smtp'] = { ...cfg.smtp };
+  }
 
   attachOrderProvider(requestedConfig, params);
 
-  if (cfg.service === 'agenstra-controller' || cfg.service === 'decabill-billing') {
+  if (reads('disableSignup')) {
     requestedConfig['disableSignup'] = cfg.disableSignup;
   }
 
-  if (cfg.authenticationMethod === 'api-key' && cfg.staticApiKey.trim()) {
+  if (reads('staticApiKey') && cfg.authenticationMethod === 'api-key' && cfg.staticApiKey.trim()) {
     requestedConfig['staticApiKey'] = cfg.staticApiKey.trim();
   }
 
-  Object.assign(requestedConfig, buildOrderAuthProviderConfig(cfg));
+  const authProvider = buildOrderAuthProviderConfig(cfg);
 
-  if (cfg.service === 'agenstra-controller' || cfg.service === 'decabill-billing') {
-    if (cfg.hetznerApiToken.trim()) {
-      requestedConfig['hetznerApiToken'] = cfg.hetznerApiToken.trim();
+  for (const [field, value] of Object.entries(authProvider)) {
+    if (reads(field)) {
+      requestedConfig[field] = value;
     }
+  }
 
-    if (cfg.digitaloceanApiToken.trim()) {
-      requestedConfig['digitaloceanApiToken'] = cfg.digitaloceanApiToken.trim();
-    }
+  if (reads('hetznerApiToken') && cfg.hetznerApiToken.trim()) {
+    requestedConfig['hetznerApiToken'] = cfg.hetznerApiToken.trim();
+  }
+
+  if (reads('digitaloceanApiToken') && cfg.digitaloceanApiToken.trim()) {
+    requestedConfig['digitaloceanApiToken'] = cfg.digitaloceanApiToken.trim();
   }
 
   attachGeography(requestedConfig, params);
   attachServerType(requestedConfig, params.provisioningServerType);
 
-  if (cfg.service === 'agenstra-manager') {
+  if (reads('git')) {
     const gitSetupMode = cfg.git.setupMode ?? 'clone';
     const hasGitCloneFields =
       cfg.git.repositoryUrl.trim() !== '' ||

@@ -107,15 +107,23 @@ log() {
 
 log "Provisioning {{HOSTNAME}} ({{FQDN}})"
 
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y openssh-server ca-certificates curl
+# Ubuntu / Debian (apt) or Rocky Linux / AlmaLinux / CentOS Stream (dnf)
+if command -v apt-get > /dev/null 2>&1; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    apt-get install -y openssh-server ca-certificates curl
+    curl -fsSL https://get.docker.com | sh
+else
+    dnf -y install openssh-server ca-certificates curl
+    curl -fsSL https://download.docker.com/linux/centos/docker-ce.repo -o /etc/yum.repos.d/docker-ce.repo
+    dnf -y install docker-ce docker-ce-cli containerd.io docker-compose-plugin
+fi
 
 mkdir -p /root/.ssh
 echo "{{SSH_PUBLIC_KEY}}" > /root/.ssh/authorized_keys
 chmod 600 /root/.ssh/authorized_keys
+command -v restorecon > /dev/null 2>&1 && restorecon -R /root/.ssh || true
 
-curl -fsSL https://get.docker.com | sh
 systemctl enable docker
 systemctl start docker
 

@@ -1,0 +1,17 @@
+import type { ContributorUiModule } from '../contributor-ui.types';
+
+/**
+ * Compile-time Decabill Billing integrated stack UI (contributor `decabill-billing`). The stack itself (labels, product fields,
+ * compatibility) comes from its integrated script; extra tabs, routes, NgRx and nav ship here when added.
+ */
+export const decabillBillingContributorUi: ContributorUiModule = {
+  tabComponents: {},
+  routes: {
+    customer: [],
+    admin: [],
+  },
+  navItems: {
+    customer: [],
+    admin: [],
+  },
+};

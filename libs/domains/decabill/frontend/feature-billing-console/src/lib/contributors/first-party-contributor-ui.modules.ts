@@ -1,8 +1,8 @@
-import { agenstraControllerContributorUi } from './agenstra-controller.contributor-ui';
-import { agenstraManagerContributorUi } from './agenstra-manager.contributor-ui';
+import { agenstraControllerContributorUi } from './agenstra-controller/agenstra-controller.contributor-ui';
+import { agenstraManagerContributorUi } from './agenstra-manager/agenstra-manager.contributor-ui';
 import { containerManagerContributorUi } from './container-manager/container-manager.contributor-ui';
 import type { ContributorUiModule } from './contributor-ui.types';
-import { decabillBillingContributorUi } from './decabill-billing.contributor-ui';
+import { decabillBillingContributorUi } from './decabill-billing/decabill-billing.contributor-ui';
 import { digitalOceanContributorUi } from './digital-ocean.contributor-ui';
 import { dnsManagerContributorUi } from './dns-manager/dns-manager.contributor-ui';
 import { hetznerContributorUi } from './hetzner.contributor-ui';

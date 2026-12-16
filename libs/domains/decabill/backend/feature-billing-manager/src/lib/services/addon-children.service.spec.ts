@@ -65,7 +65,7 @@ describe('AddonChildrenService', () => {
     addonModules = new AddonModuleRegistryService();
     scriptModules = new ScriptModuleRegistryService();
     stacks = new IntegratedStackRegistryService();
-    stacks.register({ key: 'agenstra-controller', displayName: 'Agenstra Controller' });
+    stacks.register({ key: 'agenstra-controller', displayName: 'Agenstra Controller', legacyKeys: ['controller'] });
 
     const addonsRepository = {
       findByIds: jest.fn(async (ids: string[]) => ids.map((id) => addons.get(id)).filter(Boolean)),
@@ -74,33 +74,41 @@ describe('AddonChildrenService', () => {
         [...addons.values()].filter((row) => row.childAddonIds.includes(id)),
       ),
     };
+    // Integrated scripts (one row per stack) are kept in `stackSettings` by stack key.
+    const integratedRow = (row: { stackKey: string; childAddonIds: string[]; mandatoryChildAddonIds: string[] }) => ({
+      id: `script-${row.stackKey}`,
+      key: row.stackKey,
+      moduleKey: row.stackKey,
+      isIntegrated: true,
+      provisioningMode: 'module',
+      childAddonIds: row.childAddonIds,
+      mandatoryChildAddonIds: row.mandatoryChildAddonIds,
+    });
     const scriptsRepository = {
       findById: jest.fn(async (id: string) => configs.get(id) ?? null),
-      findParentsOfChildAddon: jest.fn(async (id: string) =>
-        [...configs.values()].filter((row) => row.childAddonIds.includes(id)),
-      ),
-    };
-    const integratedStackSettingsRepository = {
-      findAll: jest.fn(async () => [...stackSettings.values()]),
-      findByStackKey: jest.fn(async (key: string) => stackSettings.get(key) ?? null),
-      findParentsOfChildAddon: jest.fn(async (id: string) =>
-        [...stackSettings.values()].filter((row) => row.childAddonIds.includes(id)),
-      ),
-      upsertChildAddons: jest.fn(
-        async (stackKey: string, lists: { childAddonIds: string[]; mandatoryChildAddonIds: string[] }) => {
-          const row = { stackKey, ...lists };
+      findParentsOfChildAddon: jest.fn(async (id: string) => [
+        ...[...configs.values()].filter((row) => row.childAddonIds.includes(id)),
+        ...[...stackSettings.values()].filter((row) => row.childAddonIds.includes(id)).map(integratedRow),
+      ]),
+      findIntegrated: jest.fn(async () => [...stackSettings.values()].map(integratedRow)),
+      findByModuleKey: jest.fn(async (key: string) => {
+        const row = stackSettings.get(key);
 
-          stackSettings.set(stackKey, row);
+        return row ? [integratedRow(row)] : [];
+      }),
+      update: jest.fn(async (id: string, lists: { childAddonIds: string[]; mandatoryChildAddonIds: string[] }) => {
+        const stackKey = id.replace(/^script-/, '');
+        const row = { stackKey, ...lists };
 
-          return row;
-        },
-      ),
+        stackSettings.set(stackKey, row);
+
+        return integratedRow(row);
+      }),
     };
 
     service = new AddonChildrenService(
       addonsRepository as never,
       scriptsRepository as never,
-      integratedStackSettingsRepository as never,
       addonModules,
       scriptModules,
       stacks,
@@ -317,7 +325,13 @@ describe('AddonChildrenService', () => {
   });
 
   describe('updateIntegratedStackChildAddons', () => {
-    it('stores validated lists for a registered stack', async () => {
+    it('stores validated lists on the integrated script of a registered stack', async () => {
+      stackSettings.set('agenstra-controller', {
+        stackKey: 'agenstra-controller',
+        childAddonIds: [],
+        mandatoryChildAddonIds: [],
+      });
+
       const view = await service.updateIntegratedStackChildAddons('agenstra-controller', [CM], [CM]);
 
       expect(view.childAddonIds).toEqual([CM]);
@@ -326,6 +340,12 @@ describe('AddonChildrenService', () => {
 
     it('rejects unknown stacks', async () => {
       await expect(service.updateIntegratedStackChildAddons('nope', [], [])).rejects.toThrow(BadRequestException);
+    });
+
+    it('rejects stacks whose integrated script was not registered yet', async () => {
+      await expect(service.updateIntegratedStackChildAddons('agenstra-controller', [CM], [])).rejects.toThrow(
+        'has no integrated script yet',
+      );
     });
   });
 

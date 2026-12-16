@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 
 import type { OsImageDto } from '../dto/os-image.dto';
 
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { OsImageSelectionService, type ResolveOrderOsImageParams } from './os-image-selection.service';
 
 function image(id: string, overrides: Partial<OsImageDto> = {}): OsImageDto {
@@ -24,6 +25,8 @@ const CATALOG: OsImageDto[] = [
   image('ubuntu-26.04'),
   image('debian-12'),
   image('debian-13'),
+  // Outside the built-in provisioning (BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES).
+  image('fedora-44'),
   image('ubuntu-20.04', { deprecated: true }),
 ];
 
@@ -49,11 +52,17 @@ function createService(
       options.scripts && id in options.scripts ? { id, compatibleOsImages: options.scripts[id] } : null,
     ),
   };
-  const integratedStackRegistry = {
-    get: jest.fn((key: string) =>
-      options.stacks && key in options.stacks ? { key, compatibleOsImages: options.stacks[key] } : undefined,
-    ),
-  };
+  const integratedStackRegistry = new IntegratedStackRegistryService();
+
+  for (const [key, compatibleOsImages] of Object.entries(options.stacks ?? {})) {
+    integratedStackRegistry.register({
+      key,
+      displayName: key,
+      compatibleOsImages,
+      legacyKeys: key === 'agenstra-controller' ? ['controller'] : [],
+    });
+  }
+
   const service = new OsImageSelectionService(
     catalogDispatch as never,
     scriptsRepository as never,
@@ -288,7 +297,13 @@ describe('OsImageSelectionService', () => {
     it('returns the built-in list for none', async () => {
       const { service } = createService();
 
-      await expect(service.compatibilityForSelection({ service: 'none' })).resolves.toEqual(['ubuntu>=22.04']);
+      await expect(service.compatibilityForSelection({ service: 'none' })).resolves.toEqual([
+        'ubuntu>=22.04',
+        'debian>=12',
+        'rocky>=9',
+        'alma>=9',
+        'centos-stream>=9',
+      ]);
     });
 
     it('returns the normalized script list for custom', async () => {
@@ -312,7 +327,7 @@ describe('OsImageSelectionService', () => {
     });
 
     it('returns the registry list for integrated stacks and canonicalizes legacy aliases', async () => {
-      const { service, integratedStackRegistry } = createService({
+      const { service } = createService({
         stacks: { 'agenstra-controller': ['ubuntu>=22.04'] },
       });
 
@@ -320,7 +335,6 @@ describe('OsImageSelectionService', () => {
         'ubuntu>=22.04',
       ]);
       await expect(service.compatibilityForSelection({ service: 'controller' })).resolves.toEqual(['ubuntu>=22.04']);
-      expect(integratedStackRegistry.get).toHaveBeenLastCalledWith('agenstra-controller');
       await expect(service.compatibilityForSelection({ service: 'unknown-stack' })).resolves.toEqual([]);
     });
   });
@@ -349,10 +363,10 @@ describe('OsImageSelectionService', () => {
         service.assertPlanOsImageConfiguration({
           plan: plan(),
           providers: ['hetzner'],
-          options: [{ ...noneOption, mandatoryAddons: [{ name: 'Debian Tool', compatibleOsImages: ['debian-*'] }] }],
+          options: [{ ...noneOption, mandatoryAddons: [{ name: 'Fedora Tool', compatibleOsImages: ['fedora-*'] }] }],
         }),
       ).rejects.toThrow(
-        'No OS image on hetzner is compatible with provisioning option "none" and its mandatory add-ons (Debian Tool)',
+        'No OS image on hetzner is compatible with provisioning option "none" and its mandatory add-ons (Fedora Tool)',
       );
     });
 
@@ -389,11 +403,11 @@ describe('OsImageSelectionService', () => {
 
       await expect(
         service.assertPlanOsImageConfiguration({
-          plan: plan({ providerConfigDefaults: { osImage: 'debian-12' } }),
+          plan: plan({ providerConfigDefaults: { osImage: 'fedora-44' } }),
           providers: ['hetzner'],
           options: [noneOption],
         }),
-      ).rejects.toThrow('Default OS image "debian-12" is not compatible with any provisioning option of this plan');
+      ).rejects.toThrow('Default OS image "fedora-44" is not compatible with any provisioning option of this plan');
     });
 
     it('accepts a default that fits only some provisioning options', async () => {

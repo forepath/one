@@ -29,14 +29,14 @@ describe('provider-os-images-cache.utils', () => {
 
   describe('buildProviderOsImagesCacheKey', () => {
     it('is scoped by provider only (public catalogs, no credential material)', () => {
-      expect(buildProviderOsImagesCacheKey('decabill', 'hetzner')).toBe('decabill:provider-os-images:hetzner');
+      expect(buildProviderOsImagesCacheKey('decabill', 'hetzner')).toBe('decabill:provider-os-images:v2:hetzner');
       expect(buildProviderOsImagesCacheKey('decabill', 'digital-ocean')).not.toBe(
         buildProviderOsImagesCacheKey('decabill', 'hetzner'),
       );
     });
 
     it('defaults an empty prefix', () => {
-      expect(buildProviderOsImagesCacheKey('  ', 'hetzner')).toBe('agenstra:provider-os-images:hetzner');
+      expect(buildProviderOsImagesCacheKey('  ', 'hetzner')).toBe('agenstra:provider-os-images:v2:hetzner');
     });
   });
 

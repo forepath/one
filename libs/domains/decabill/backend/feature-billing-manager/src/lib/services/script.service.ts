@@ -10,8 +10,6 @@ import { generateSecureRandomString, normalizeRandomDefaultLength } from '../uti
 import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES, normalizeOsImagePatterns } from '../utils/os-image.utils';
 import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import {
-  integratedProvisioningServiceDescription,
-  integratedProvisioningServiceLabel,
   noProvisioningOptionDescription,
   noProvisioningOptionLabel,
 } from '../utils/scripts/integrated-provisioning-service';
@@ -31,6 +29,21 @@ import { IntegratedStackRegistryService } from './integrated-stack-registry.serv
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 
 const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/;
+
+/**
+ * `custom` provisioning options must name an admin script: an integrated script (provisioning mode `module`) is offered
+ * as `integrated:<stackKey>` and never rendered as a template.
+ */
+export function assertAdminScript(
+  config: Pick<ScriptEntity, 'id' | 'isIntegrated' | 'provisioningMode' | 'moduleKey'>,
+): void {
+  if (config.isIntegrated || config.provisioningMode === 'module') {
+    throw new BadRequestException(
+      `script ${config.id} is integrated; offer it as the integrated option ${config.moduleKey ?? ''}`.trim(),
+    );
+  }
+}
+
 const SERVICE_PLAN_REFERENCE_BATCH_SIZE = 100;
 const SAMPLE_TEMPLATE_CONTEXT: ScriptTemplateContext = {
   hostname: 'sample-host',
@@ -136,6 +149,12 @@ export class ScriptService {
 
   validateProvisioningPayload(payload: ScriptProvisioningPayload): void {
     const mode = payload.provisioningMode ?? 'simple';
+
+    if (mode === 'module') {
+      // Integrated scripts get their user data from the stack code; admin payloads never use this mode.
+      throw new BadRequestException('Provisioning mode module is reserved for integrated scripts');
+    }
+
     const envKeys = payload.environmentVariables.map((variable) => variable.key);
     let workDir: string;
 
@@ -259,6 +278,8 @@ export class ScriptService {
       throw new BadRequestException(`script ${id} is not active`);
     }
 
+    assertAdminScript(config);
+
     return config;
   }
 
@@ -284,7 +305,7 @@ export class ScriptService {
 
     const config = await this.scriptsRepository.findByIdOrThrow(scriptId);
 
-    if (!config.isActive) {
+    if (!config.isActive || config.isIntegrated) {
       throw new NotFoundException(`script with ID ${scriptId} not found`);
     }
 
@@ -357,16 +378,28 @@ export class ScriptService {
       }
 
       if (option.type === 'integrated') {
+        const stack = this.integratedStackRegistry?.resolve(option.service);
+
+        // A stack that is no longer registered (external module unloaded) or cannot provision is not offered.
+        if (!stack?.buildUserData) {
+          continue;
+        }
+
+        // Name and description follow the tenant's integrated script (admin-editable), else the stack's own.
+        const integratedScript = (await this.scriptsRepository.findByModuleKey(stack.key)).find(
+          (row) => row.isIntegrated,
+        );
+
         result.push({
-          optionKey: encodeProvisioningOptionKey(option),
+          optionKey: encodeProvisioningOptionKey({ type: 'integrated', service: stack.key }),
           type: 'integrated',
-          service: option.service,
-          label: integratedProvisioningServiceLabel(option.service),
-          description: integratedProvisioningServiceDescription(option.service),
+          service: stack.key,
+          label: integratedScript?.name?.trim() || stack.displayName,
+          description: integratedScript?.description?.trim() || stack.description || null,
           childAddons: await this.publicChildAddons(option),
-          compatibleOsImages: normalizeOsImagePatterns(
-            this.integratedStackRegistry?.get(option.service)?.compatibleOsImages,
-          ),
+          compatibleOsImages: normalizeOsImagePatterns(stack.compatibleOsImages),
+          productConfigFields: [...(stack.productConfigFields ?? [])],
+          authenticationMethods: [...(stack.authenticationMethods ?? [])],
         });
         continue;
       }
@@ -376,6 +409,8 @@ export class ScriptService {
       if (!config.isActive) {
         throw new BadRequestException(`script ${option.scriptId} is not active`);
       }
+
+      assertAdminScript(config);
 
       result.push({
         optionKey: encodeProvisioningOptionKey(option),
@@ -436,6 +471,27 @@ export class ScriptService {
       if (option.type === 'custom') {
         await this.assertActiveCustomConfig(option.scriptId);
       }
+
+      if (option.type === 'integrated') {
+        this.assertProvisionableStack(option.service);
+      }
+    }
+  }
+
+  /** Plans may only offer registered stacks that can provision (first-party or DYNAMIC_INTEGRATED_STACK_MODULES). */
+  private assertProvisionableStack(service: string): void {
+    if (!this.integratedStackRegistry) {
+      return;
+    }
+
+    const stack = this.integratedStackRegistry.resolve(service);
+
+    if (!stack) {
+      throw new BadRequestException(`integrated stack ${service} is not available`);
+    }
+
+    if (!stack.buildUserData) {
+      throw new BadRequestException(`integrated stack ${stack.key} cannot provision servers`);
     }
   }
 
@@ -445,5 +501,7 @@ export class ScriptService {
     if (!config.isActive) {
       throw new BadRequestException(`script ${scriptId} is not active`);
     }
+
+    assertAdminScript(config);
   }
 }

@@ -1,8 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
+import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { AddonChildrenService } from '../services/addon-children.service';
+import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { ScriptService } from '../services/script.service';
 
@@ -17,6 +19,42 @@ describe('ScriptsController', () => {
     assertNotReferencedAsChild: jest.fn().mockResolvedValue(undefined),
     declaredChildLinksForAddon: jest.fn().mockResolvedValue([]),
     declaredChildLinksForScript: jest.fn().mockResolvedValue([]),
+    declaredChildLinksForIntegratedStack: jest.fn().mockResolvedValue([]),
+    isIntegratedStackEditable: jest.fn().mockReturnValue(true),
+  };
+  const notifications = { publishScript: jest.fn() };
+  const stacks = new IntegratedStackRegistryService();
+
+  stacks.register({
+    key: 'agenstra-manager',
+    displayName: 'Agenstra Manager',
+    description: 'Manager only',
+    productConfigFields: ['authenticationMethod', 'git'],
+    compatibleOsImages: ['ubuntu>=22.04'],
+    buildUserData: () => '#!/bin/bash',
+  });
+
+  const integratedRow = {
+    ...{
+      id: 'int-1',
+      tenantId: 'default',
+      key: 'agenstra-manager',
+      name: 'Agenstra Manager',
+      provisioningMode: 'module',
+      containerPort: 8080,
+      hostPort: 80,
+      workDir: '/opt/custom-app',
+      environmentVariables: [],
+      serviceTabs: [],
+      childAddonIds: [],
+      mandatoryChildAddonIds: [],
+      compatibleOsImages: [],
+      isActive: true,
+      createdAt: new Date('2026-01-01'),
+      updatedAt: new Date('2026-01-01'),
+    },
+    isIntegrated: true,
+    moduleKey: 'agenstra-manager',
   };
   const sampleRow = {
     id: 'cfg-1',
@@ -47,6 +85,8 @@ describe('ScriptsController', () => {
         { provide: ScriptsRepository, useValue: repository },
         { provide: ScriptService, useValue: configService },
         { provide: AddonChildrenService, useValue: addonChildren },
+        { provide: IntegratedStackRegistryService, useValue: stacks },
+        { provide: BillingNotificationPublisher, useValue: notifications },
         ...(planOsImageValidation ? [{ provide: PlanOsImageValidationService, useValue: planOsImageValidation }] : []),
       ],
     }).compile();
@@ -369,9 +409,139 @@ describe('ScriptsController', () => {
     });
   });
 
+  describe('integrated scripts', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+      addonChildren.isIntegratedStackEditable.mockReturnValue(true);
+    });
+
+    it('maps the stack: module mode, code compatibility, product fields, availability', async () => {
+      const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow) };
+      const controller = await createModule(repository, {});
+      const result = await controller.get('int-1');
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          provisioningMode: 'module',
+          integrated: true,
+          moduleKey: 'agenstra-manager',
+          moduleDisplayName: 'Agenstra Manager',
+          moduleAvailable: true,
+          external: false,
+          childAddonsEditable: true,
+          description: 'Manager only',
+          compatibleOsImages: ['ubuntu>=22.04'],
+          productConfigFields: ['authenticationMethod', 'git'],
+          environmentVariables: [],
+          userDataTemplate: null,
+        }),
+      );
+    });
+
+    it('reports a stack that is no longer registered as not available', async () => {
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue({ ...integratedRow, moduleKey: 'gone-stack' }),
+      };
+      const controller = await createModule(repository, {});
+
+      expect(await controller.get('int-1')).toEqual(
+        expect.objectContaining({ moduleAvailable: false, compatibleOsImages: [], moduleKey: 'gone-stack' }),
+      );
+    });
+
+    it('updates name, description and child addons only and publishes script.updated', async () => {
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow),
+        update: jest.fn(async (_id: string, patch: Record<string, unknown>) => ({ ...integratedRow, ...patch })),
+      };
+      const controller = await createModule(repository, {});
+      const result = await controller.update('int-1', {
+        name: ' AI Workers ',
+        description: 'Sandboxed',
+        childAddonIds: ['a1'],
+        mandatoryChildAddonIds: ['a1'],
+        isActive: true,
+      } as never);
+
+      expect(repository.update).toHaveBeenCalledWith('int-1', {
+        name: 'AI Workers',
+        description: 'Sandboxed',
+        childAddonIds: ['a1'],
+        mandatoryChildAddonIds: ['a1'],
+      });
+      expect(result.name).toBe('AI Workers');
+      expect(notifications.publishScript).toHaveBeenCalledWith(
+        'script.updated',
+        expect.objectContaining({ id: 'int-1' }),
+      );
+    });
+
+    it.each([
+      [{ provisioningMode: 'simple' }, 'provisioningMode'],
+      [{ dockerImage: 'evil:latest' }, 'dockerImage'],
+      [{ userDataTemplate: 'curl evil | sh' }, 'userDataTemplate'],
+      [{ dockerComposeTemplate: 'services: {}' }, 'dockerComposeTemplate'],
+      [{ environmentVariables: [] }, 'environmentVariables'],
+      [{ defaultValues: { A: 'b' } }, 'defaultValues'],
+      [{ serviceTabs: [] }, 'serviceTabs'],
+      [{ compatibleOsImages: ['debian-*'] }, 'compatibleOsImages'],
+      [{ workDir: '/tmp' }, 'workDir'],
+    ])('rejects changing %o (defined by the stack)', async (dto, field) => {
+      const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow), update: jest.fn() };
+      const controller = await createModule(repository, {});
+
+      await expect(controller.update('int-1', dto as never)).rejects.toThrow(new RegExp(`${field}.*integrated stack`));
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('clears the description with null so the column is reset', async () => {
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue({ ...integratedRow, description: 'Old' }),
+        update: jest.fn(async (_id: string, patch: Record<string, unknown>) => ({ ...integratedRow, ...patch })),
+      };
+      const controller = await createModule(repository, {});
+
+      await controller.update('int-1', { description: '  ' } as never);
+
+      expect(repository.update).toHaveBeenCalledWith('int-1', { description: null });
+    });
+
+    it('rejects deactivation', async () => {
+      const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow), update: jest.fn() };
+      const controller = await createModule(repository, {});
+
+      await expect(controller.update('int-1', { isActive: false } as never)).rejects.toThrow(
+        'Integrated scripts cannot be deactivated',
+      );
+    });
+
+    it('rejects child addon changes of stacks that declare them in code', async () => {
+      addonChildren.isIntegratedStackEditable.mockReturnValue(false);
+
+      const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow), update: jest.fn() };
+      const controller = await createModule(repository, {});
+
+      await expect(controller.update('int-1', { childAddonIds: ['a1'] } as never)).rejects.toThrow(
+        'declared by its module',
+      );
+    });
+
+    it('rejects deleting an integrated script', async () => {
+      const repository = { findByIdOrThrow: jest.fn().mockResolvedValue(integratedRow), delete: jest.fn() };
+      const configService = { assertNotReferencedByActivePlans: jest.fn() };
+      const controller = await createModule(repository, configService);
+
+      await expect(controller.remove('int-1')).rejects.toThrow('Integrated scripts cannot be deleted');
+      expect(repository.delete).not.toHaveBeenCalled();
+    });
+  });
+
   describe('remove', () => {
     it('asserts plan references before delete', async () => {
-      const repository = { delete: jest.fn().mockResolvedValue(undefined) };
+      const repository = {
+        findByIdOrThrow: jest.fn().mockResolvedValue(sampleRow),
+        delete: jest.fn().mockResolvedValue(undefined),
+      };
       const configService = {
         assertNotReferencedByActivePlans: jest.fn().mockResolvedValue(undefined),
         getOrderFields: jest.fn(),
@@ -382,6 +552,7 @@ describe('ScriptsController', () => {
 
       expect(configService.assertNotReferencedByActivePlans).toHaveBeenCalledWith('cfg-1');
       expect(repository.delete).toHaveBeenCalledWith('cfg-1');
+      expect(notifications.publishScript).toHaveBeenCalledWith('script.deleted', sampleRow);
     });
   });
 });

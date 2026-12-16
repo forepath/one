@@ -63,6 +63,7 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
+import { productConfigFieldsOfRequestedConfig } from '../subscriptions/cart-plan-prefill.util';
 
 import {
   orderAddonLockHint,
@@ -85,6 +86,9 @@ import {
   buildPlanOrderRequestedConfig,
   createDefaultIntegratedOrderConfig,
   isOrderAuthMethodSupported,
+  orderStackReadsField,
+  supportedOrderAuthMethod,
+  type IntegratedOrderAuthMethod,
   type IntegratedOrderFormConfig,
 } from './plan-order-requested-config.util';
 
@@ -561,19 +565,14 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     this.syncPricingPreview();
   }
 
-  onServiceChange(value: IntegratedOrderFormConfig['service']): void {
-    this.integratedConfig = { ...this.integratedConfig, service: value };
+  /** Whether the selected integrated stack reads the product field (declared by the stack). */
+  stackReads(field: string): boolean {
+    return orderStackReadsField(this.integratedConfig, field);
+  }
 
-    if (
-      value === 'agenstra-manager' &&
-      !isOrderAuthMethodSupported('agenstra-manager', this.integratedConfig.authenticationMethod)
-    ) {
-      this.integratedConfig = { ...this.integratedConfig, authenticationMethod: 'api-key' };
-      this.authMethod.set('api-key');
-    }
-
-    this.syncLineState();
-    this.syncPricingPreview();
+  /** Whether the selected integrated stack supports the authentication method (declared by the stack). */
+  stackSupportsAuthMethod(method: IntegratedOrderAuthMethod): boolean {
+    return isOrderAuthMethodSupported(this.integratedConfig, method);
   }
 
   onAuthMethodChange(value: IntegratedOrderFormConfig['authenticationMethod']): void {
@@ -746,7 +745,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       }
     } else if (service === 'none') {
       this.integratedConfig = { ...createDefaultIntegratedOrderConfig(), service: 'none' };
-    } else if (service === 'agenstra-controller' || service === 'agenstra-manager' || service === 'decabill-billing') {
+    } else if (typeof service === 'string' && service.trim()) {
+      // Integrated stack: product fields and auth methods follow once the provisioning options are loaded.
       this.integratedConfig = this.mergeIntegratedConfigFromSnapshot(config);
     } else {
       this.integratedConfig = createDefaultIntegratedOrderConfig();
@@ -780,6 +780,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     return {
       ...defaults,
       service: config['service'] as IntegratedOrderFormConfig['service'],
+      // The fields the line was stored with, until the provisioning option loads what the stack declares.
+      productConfigFields: productConfigFieldsOfRequestedConfig(config),
       authenticationMethod:
         (config['authenticationMethod'] as IntegratedOrderFormConfig['authenticationMethod']) ??
         defaults.authenticationMethod,
@@ -1040,18 +1042,20 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     }
 
     if (option.type === 'integrated' && option.service) {
+      // What the stack reads comes from the option (declared by the stack, e.g. manager: api-key and oidc only).
+      const stack = {
+        productConfigFields: [...(option.productConfigFields ?? [])],
+        authenticationMethods: [...(option.authenticationMethods ?? [])],
+      };
+      const authenticationMethod = supportedOrderAuthMethod(stack, this.integratedConfig.authenticationMethod);
+
       this.integratedConfig = {
         ...this.integratedConfig,
+        ...stack,
         service: option.service,
+        authenticationMethod,
       };
-
-      if (
-        option.service === 'agenstra-manager' &&
-        !isOrderAuthMethodSupported('agenstra-manager', this.integratedConfig.authenticationMethod)
-      ) {
-        this.integratedConfig = { ...this.integratedConfig, authenticationMethod: 'api-key' };
-        this.authMethod.set('api-key');
-      }
+      this.authMethod.set(authenticationMethod);
 
       this.customOrderFields = [];
       this.customEnv = {};

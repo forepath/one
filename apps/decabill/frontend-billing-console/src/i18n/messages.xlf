@@ -17951,6 +17951,24 @@
       <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
         <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-script-created-label" datatype="html">
+        <source>Script created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-created-description" datatype="html">
+        <source>Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-label" datatype="html">
+        <source>Script deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-description" datatype="html">
+        <source>Sent when an admin script is deleted from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-label" datatype="html">
+        <source>Script updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-description" datatype="html">
+        <source>Sent when the settings of a script are changed.</source>
+        </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         </trans-unit>
@@ -23020,29 +23038,8 @@
       <trans-unit id="featureScripts-empty" datatype="html">
         <source>No scripts yet</source>
         </trans-unit>
-      <trans-unit id="featureScripts-integratedStacks" datatype="html">
-        <source>Integrated stacks</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksHelp" datatype="html">
-        <source> Add-ons that are selected together with an integrated stack when customers order it. </source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksReload" datatype="html">
-        <source>Reload integrated stacks</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksLoading" datatype="html">
-        <source>Loading integrated stacks...</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksEmpty" datatype="html">
-        <source>No integrated stacks.</source>
-        </trans-unit>
       <trans-unit id="featureScripts-integratedStackReadOnly" datatype="html">
         <source> The externally loaded stack module declares its child add-ons. They cannot be changed here. </source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStackNoChildren" datatype="html">
-        <source>No child add-ons.</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStackSave" datatype="html">
-        <source>Save</source>
         </trans-unit>
       <trans-unit id="featureScripts-createTitle" datatype="html">
         <source>Create script</source>
@@ -23116,6 +23113,24 @@
       <trans-unit id="featureScripts-modeCompose" datatype="html">
         <source>Docker Compose template</source>
         </trans-unit>
+      <trans-unit id="featureScripts-modeModule" datatype="html">
+        <source>Module</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integrated" datatype="html">
+        <source>integrated</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-moduleNotAvailable" datatype="html">
+        <source>not available</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedHint" datatype="html">
+        <source>This is the integrated script of an integrated stack. It is always active and cannot be deleted; provisioning and compatible operating systems come from the stack. You can change the name, the description and the child add-ons.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-integratedUnavailableHint" datatype="html">
+        <source>The integrated stack is not loaded. Plans cannot offer it until its module is loaded again.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-stackNotAvailable" datatype="html">
+        <source> (not available)</source>
+        </trans-unit>
       <trans-unit id="featureScripts-modeUserData" datatype="html">
         <source>Full cloud-init user-data</source>
         </trans-unit>
@@ -23154,15 +23169,6 @@
         </trans-unit>
       <trans-unit id="featureScripts-noImage" datatype="html">
         <source>No image</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksLoadFailed" datatype="html">
-        <source>Failed to load the integrated stacks.</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStackSaved" datatype="html">
-        <source>Child add-ons of <x id="name" equiv-text="stack.displayName"/> saved.</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStackSaveFailed" datatype="html">
-        <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
         </trans-unit>
       <trans-unit id="featureScripts-colOsImages" datatype="html">
         <source>Operating systems</source>

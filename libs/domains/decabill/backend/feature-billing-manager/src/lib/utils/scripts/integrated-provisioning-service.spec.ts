@@ -1,119 +1,90 @@
 import {
   ProvisioningServiceType,
-  IntegratedProvisioningService,
-  canonicalizeProvisioningService,
   canonicalizeIntegratedProvisioningService,
-  integratedProvisioningServiceLabel,
-  rewriteIntegratedServiceIdsInConfig,
+  canonicalizeProvisioningService,
+  isIntegratedStackKey,
+  legacyDefaultIntegratedStackKey,
+  registerIntegratedStackKeyAliases,
+  resetIntegratedStackKeyAliases,
 } from './integrated-provisioning-service';
 
 describe('integrated-provisioning-service', () => {
+  beforeEach(() => {
+    resetIntegratedStackKeyAliases();
+  });
+
+  afterAll(() => {
+    resetIntegratedStackKeyAliases();
+  });
+
+  describe('isIntegratedStackKey', () => {
+    it('accepts contributor-style keys and rejects reserved or invalid ids', () => {
+      expect(isIntegratedStackKey('agenstra-controller')).toBe(true);
+      expect(isIntegratedStackKey('my-stack2')).toBe(true);
+      expect(isIntegratedStackKey('custom')).toBe(false);
+      expect(isIntegratedStackKey('none')).toBe(false);
+      expect(isIntegratedStackKey('Bad Key')).toBe(false);
+      expect(isIntegratedStackKey('1stack')).toBe(false);
+      expect(isIntegratedStackKey(undefined)).toBe(false);
+    });
+  });
+
   describe('canonicalizeIntegratedProvisioningService', () => {
-    it('returns canonical ids unchanged', () => {
-      expect(canonicalizeIntegratedProvisioningService(IntegratedProvisioningService.AgenstraController)).toBe(
-        IntegratedProvisioningService.AgenstraController,
-      );
-      expect(canonicalizeIntegratedProvisioningService(IntegratedProvisioningService.AgenstraManager)).toBe(
-        IntegratedProvisioningService.AgenstraManager,
-      );
-      expect(canonicalizeIntegratedProvisioningService(IntegratedProvisioningService.DecabillBilling)).toBe(
-        IntegratedProvisioningService.DecabillBilling,
-      );
+    it('returns any syntactically valid key (external stacks included)', () => {
+      expect(canonicalizeIntegratedProvisioningService('agenstra-controller')).toBe('agenstra-controller');
+      expect(canonicalizeIntegratedProvisioningService(' acme-stack ')).toBe('acme-stack');
     });
 
-    it('maps legacy aliases', () => {
-      expect(canonicalizeIntegratedProvisioningService('controller')).toBe(
-        IntegratedProvisioningService.AgenstraController,
-      );
-      expect(canonicalizeIntegratedProvisioningService('manager')).toBe(IntegratedProvisioningService.AgenstraManager);
+    it('maps legacy aliases declared by stacks', () => {
+      registerIntegratedStackKeyAliases('agenstra-controller', { legacyKeys: ['controller'] });
+      registerIntegratedStackKeyAliases('agenstra-manager', { legacyKeys: ['manager'] });
+
+      expect(canonicalizeIntegratedProvisioningService('controller')).toBe('agenstra-controller');
+      expect(canonicalizeIntegratedProvisioningService('manager')).toBe('agenstra-manager');
     });
 
-    it('returns null for unknown values', () => {
+    it('ignores invalid aliases', () => {
+      registerIntegratedStackKeyAliases('agenstra-controller', { legacyKeys: ['Not Valid', 'agenstra-controller'] });
+
+      expect(canonicalizeIntegratedProvisioningService('Not Valid')).toBeNull();
+    });
+
+    it('returns null for empty, reserved and invalid values', () => {
       expect(canonicalizeIntegratedProvisioningService('')).toBeNull();
-      expect(canonicalizeIntegratedProvisioningService('other')).toBeNull();
+      expect(canonicalizeIntegratedProvisioningService('custom')).toBeNull();
+      expect(canonicalizeIntegratedProvisioningService('none')).toBeNull();
+      expect(canonicalizeIntegratedProvisioningService('a b')).toBeNull();
+      expect(canonicalizeIntegratedProvisioningService(null)).toBeNull();
     });
   });
 
   describe('canonicalizeProvisioningService', () => {
-    it('maps integrated, custom, and legacy values', () => {
-      expect(canonicalizeProvisioningService('agenstra-manager')).toBe(ProvisioningServiceType.AgenstraManager);
-      expect(canonicalizeProvisioningService('decabill-billing')).toBe(ProvisioningServiceType.DecabillBilling);
+    it('keeps custom and none', () => {
       expect(canonicalizeProvisioningService('custom')).toBe(ProvisioningServiceType.Custom);
       expect(canonicalizeProvisioningService('none')).toBe(ProvisioningServiceType.None);
-      expect(canonicalizeProvisioningService('controller')).toBe(ProvisioningServiceType.AgenstraController);
-      expect(canonicalizeProvisioningService('manager')).toBe(ProvisioningServiceType.AgenstraManager);
-      expect(canonicalizeProvisioningService(undefined)).toBe(ProvisioningServiceType.AgenstraController);
-    });
-  });
-
-  describe('integratedProvisioningServiceLabel', () => {
-    it('returns labels for all integrated services', () => {
-      expect(integratedProvisioningServiceLabel(IntegratedProvisioningService.AgenstraController)).toBe(
-        'Agenstra Controller',
-      );
-      expect(integratedProvisioningServiceLabel(IntegratedProvisioningService.AgenstraManager)).toBe(
-        'Agenstra Manager',
-      );
-      expect(integratedProvisioningServiceLabel(IntegratedProvisioningService.DecabillBilling)).toBe(
-        'Decabill Billing',
-      );
-    });
-  });
-
-  describe('rewriteIntegratedServiceIdsInConfig', () => {
-    it('rewrites service, option key, and provisioningOptions to canonical ids', () => {
-      const { changed, config } = rewriteIntegratedServiceIdsInConfig(
-        {
-          service: 'controller',
-          provisioningOptionKey: 'integrated:manager',
-          provisioningOptions: [
-            { type: 'integrated', service: 'controller' },
-            { type: 'integrated', service: 'manager' },
-            { type: 'custom', scriptId: 'cfg-1' },
-          ],
-          region: 'fsn1',
-        },
-        'toCanonical',
-      );
-
-      expect(changed).toBe(true);
-      expect(config).toEqual({
-        service: 'agenstra-controller',
-        provisioningOptionKey: 'integrated:agenstra-manager',
-        provisioningOptions: [
-          { type: 'integrated', service: 'agenstra-controller' },
-          { type: 'integrated', service: 'agenstra-manager' },
-          { type: 'custom', scriptId: 'cfg-1' },
-        ],
-        region: 'fsn1',
-      });
     });
 
-    it('is a no-op when already canonical', () => {
-      const input = {
-        service: 'agenstra-controller',
-        provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }],
-      };
-      const { changed, config } = rewriteIntegratedServiceIdsInConfig(input, 'toCanonical');
+    it('maps stack keys and aliases', () => {
+      registerIntegratedStackKeyAliases('agenstra-manager', { legacyKeys: ['manager'] });
 
-      expect(changed).toBe(false);
-      expect(config).toEqual(input);
+      expect(canonicalizeProvisioningService('decabill-billing')).toBe('decabill-billing');
+      expect(canonicalizeProvisioningService('manager')).toBe('agenstra-manager');
     });
 
-    it('rewrites canonical ids back to legacy on toLegacy', () => {
-      const { changed, config } = rewriteIntegratedServiceIdsInConfig(
-        {
-          service: 'agenstra-manager',
-          provisioningOptionKey: 'integrated:agenstra-controller',
-        },
-        'toLegacy',
-      );
+    it('maps a missing service to the legacy default stack', () => {
+      expect(canonicalizeProvisioningService(undefined)).toBe('');
 
-      expect(changed).toBe(true);
-      expect(config).toEqual({
-        service: 'manager',
-        provisioningOptionKey: 'integrated:controller',
-      });
+      registerIntegratedStackKeyAliases('agenstra-controller', { legacyDefault: true });
+
+      expect(legacyDefaultIntegratedStackKey()).toBe('agenstra-controller');
+      expect(canonicalizeProvisioningService(undefined)).toBe('agenstra-controller');
+      expect(canonicalizeProvisioningService('  ')).toBe('agenstra-controller');
+    });
+
+    it('returns an empty id for invalid values (no stack matches)', () => {
+      registerIntegratedStackKeyAliases('agenstra-controller', { legacyDefault: true });
+
+      expect(canonicalizeProvisioningService('Not A Key')).toBe('');
     });
   });
 });

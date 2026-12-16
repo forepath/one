@@ -1,5 +1,4 @@
 export type ProviderConfigFieldScope = 'server' | 'product' | 'internal';
-export type IntegratedProductService = 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing';
 
 export type ConfigSchemaPropertyType = 'string' | 'number' | 'boolean' | 'object';
 
@@ -9,7 +8,6 @@ export interface ConfigSchemaPropertyDefinition {
   enum?: unknown[];
   visible?: boolean;
   scope?: ProviderConfigFieldScope;
-  productServices?: IntegratedProductService[];
   properties?: Record<string, ConfigSchemaPropertyDefinition>;
 }
 
@@ -41,24 +39,6 @@ const CONFIG_FIELD_LABEL_OVERRIDES: Record<string, string> = {
   commitAuthorEmail: 'Commit author email',
   privateKey: 'Private key',
 };
-const LEGACY_INTEGRATED_SERVICE_ALIASES: Record<string, IntegratedProductService> = {
-  controller: 'agenstra-controller',
-  manager: 'agenstra-manager',
-};
-
-function canonicalizeIntegratedProvisioningService(value: string): IntegratedProductService | null {
-  const trimmed = value?.trim();
-
-  if (!trimmed) {
-    return null;
-  }
-
-  if (trimmed === 'agenstra-controller' || trimmed === 'agenstra-manager' || trimmed === 'decabill-billing') {
-    return trimmed;
-  }
-
-  return LEGACY_INTEGRATED_SERVICE_ALIASES[trimmed] ?? null;
-}
 
 export function getSchemaPropertyType(property: ConfigSchemaPropertyDefinition | undefined): ConfigSchemaPropertyType {
   const type = property?.type;
@@ -135,22 +115,6 @@ export function getProviderConfigFieldScope(
   return 'server';
 }
 
-export function getProductServicesForProperty(
-  property: ConfigSchemaPropertyDefinition | undefined,
-): IntegratedProductService[] {
-  const services = property?.productServices;
-
-  if (Array.isArray(services) && services.length > 0) {
-    const canonical = services
-      .map((service) => (typeof service === 'string' ? canonicalizeIntegratedProvisioningService(service) : null))
-      .filter((service): service is IntegratedProductService => service !== null);
-
-    return [...new Set(canonical)];
-  }
-
-  return ['agenstra-controller', 'agenstra-manager', 'decabill-billing'];
-}
-
 export function getServerProviderConfigKeys(
   schema: Record<string, ConfigSchemaPropertyDefinition> | null | undefined,
   keys: string[],
@@ -158,26 +122,22 @@ export function getServerProviderConfigKeys(
   return keys.filter((key) => getProviderConfigFieldScope(key, schema?.[key]) === 'server');
 }
 
+/**
+ * Product-scoped keys the selected integrated stacks read. `productConfigFields` is the union of the stacks'
+ * `productConfigFields` (integrated scripts / order provisioning options): the stacks declare which fields apply.
+ */
 export function getProductProviderConfigKeys(
   schema: Record<string, ConfigSchemaPropertyDefinition> | null | undefined,
   keys: string[],
-  selectedServices: IntegratedProductService[],
+  productConfigFields: readonly string[],
 ): string[] {
-  if (selectedServices.length === 0) {
+  if (productConfigFields.length === 0) {
     return [];
   }
 
-  return keys.filter((key) => {
-    const property = schema?.[key];
+  const fields = new Set(productConfigFields);
 
-    if (getProviderConfigFieldScope(key, property) !== 'product') {
-      return false;
-    }
-
-    const productServices = getProductServicesForProperty(property);
-
-    return selectedServices.some((service) => productServices.includes(service));
-  });
+  return keys.filter((key) => getProviderConfigFieldScope(key, schema?.[key]) === 'product' && fields.has(key));
 }
 
 export interface PlanProductEnvField {

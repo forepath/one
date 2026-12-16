@@ -9,7 +9,19 @@ export interface ConfigSchema {
   properties?: Record<string, ConfigSchemaProperty>;
 }
 
-export function validateConfigSchema(schema: ConfigSchema | undefined, config: Record<string, unknown>): string[] {
+export interface ValidateConfigSchemaOptions {
+  /**
+   * Allowed values that replace a property's schema `enum` (e.g. `service`, whose values are the registered integrated
+   * stacks plus custom and none: stored schemas keep a historic enum).
+   */
+  enumOverrides?: Record<string, readonly unknown[]>;
+}
+
+export function validateConfigSchema(
+  schema: ConfigSchema | undefined,
+  config: Record<string, unknown>,
+  options: ValidateConfigSchemaOptions = {},
+): string[] {
   if (!schema) {
     return [];
   }
@@ -44,46 +56,16 @@ export function validateConfigSchema(schema: ConfigSchema | undefined, config: R
       continue;
     }
 
-    const enumList = property.enum;
+    const enumList = options.enumOverrides?.[key] ?? property.enum;
 
     if (Array.isArray(enumList) && enumList.length > 0) {
       const value = config[key];
-      const allowed = expandConfigEnumAllowlist(key, enumList);
 
-      if (!allowed.has(value)) {
+      if (!enumList.includes(value)) {
         errors.push(`Invalid value for config field ${key}: must be one of allowed options`);
       }
     }
   }
 
   return errors;
-}
-
-/**
- * Accepts both legacy and canonical integrated service ids while schemas/migrations catch up.
- */
-function expandConfigEnumAllowlist(key: string, enumList: unknown[]): Set<unknown> {
-  const allowed = new Set(enumList);
-
-  if (key !== 'service') {
-    return allowed;
-  }
-
-  for (const entry of enumList) {
-    if (entry === 'controller' || entry === 'agenstra-controller') {
-      allowed.add('controller');
-      allowed.add('agenstra-controller');
-    }
-
-    if (entry === 'manager' || entry === 'agenstra-manager') {
-      allowed.add('manager');
-      allowed.add('agenstra-manager');
-    }
-
-    if (entry === 'decabill-billing') {
-      allowed.add('decabill-billing');
-    }
-  }
-
-  return allowed;
 }

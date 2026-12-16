@@ -36,7 +36,7 @@ import { SubscriptionService } from '../services/subscription.service';
 import { getBillingUserIdFromSocketUser } from '../utils/billing-socket-user.utils';
 import {
   canonicalizeProvisioningService,
-  ProvisioningServiceType,
+  type ProvisioningService,
 } from '../utils/scripts/integrated-provisioning-service';
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
@@ -68,7 +68,12 @@ function clampPollIntervalMs(requested: number | undefined): number {
 export interface DashboardStatusItemPayload {
   subscriptionId: string;
   itemId: string;
-  service: ProvisioningServiceType;
+  /** Integrated stack key, `custom` or `none`. */
+  service: ProvisioningService;
+  /** Display name of the integrated stack (absent for custom scripts and bare servers). */
+  serviceLabel?: string;
+  /** Service page features of the integrated stack. */
+  serviceCapabilities?: { consoleLink: boolean };
   /** User-facing service type name from the catalog. */
   serviceTypeName: string;
   /** Customer-defined label; null when unset. */
@@ -418,6 +423,8 @@ export class BillingStatusGateway implements OnGatewayInit, OnGatewayConnection,
               subscriptionId: sub.id,
               itemId: activeItem.id,
               service: canonicalizeProvisioningService(activeItem.service),
+              ...(activeItem.serviceLabel ? { serviceLabel: activeItem.serviceLabel } : {}),
+              ...(activeItem.serviceCapabilities ? { serviceCapabilities: activeItem.serviceCapabilities } : {}),
               serviceTypeName: activeItem.serviceTypeName,
               displayName: activeItem.displayName ?? null,
               name: info.name,

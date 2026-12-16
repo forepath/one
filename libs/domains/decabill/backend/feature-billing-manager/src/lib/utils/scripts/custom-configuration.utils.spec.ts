@@ -23,6 +23,7 @@ describe('custom-configuration.utils', () => {
     mandatoryChildAddonIds: [],
     compatibleOsImages: [],
     isActive: true,
+    isIntegrated: false,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -59,7 +60,7 @@ describe('custom-configuration.utils', () => {
       // sshd hardening drop-in is written and validated before sshd restarts (overrides image drop-ins).
       expect(decoded).toContain(`cat > ${SSHD_HARDENING_DROP_IN_PATH} <<'SSHD_HARDENING_EOF'`);
       expect(decoded).toContain('PasswordAuthentication no\nKbdInteractiveAuthentication no\nSSHD_HARDENING_EOF');
-      expect(decoded.indexOf('sshd -t')).toBeLessThan(decoded.indexOf('service ssh restart'));
+      expect(decoded.indexOf('sshd -t')).toBeLessThan(decoded.indexOf('systemctl restart ssh'));
       expect(decoded.indexOf(SSHD_HARDENING_DROP_IN_PATH)).toBeLessThan(decoded.indexOf('sshd -t'));
 
       expect(decoded).toContain('API_KEY');

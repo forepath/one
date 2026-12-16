@@ -17,11 +17,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-import type { ScriptProvisioningMode } from '../entities/script.entity';
+import type { AdminScriptProvisioningMode } from '../entities/script.entity';
 import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
 import { MAX_OS_IMAGE_PATTERN_LENGTH, MAX_OS_IMAGE_PATTERNS } from '../utils/os-image.utils';
 
-const PROVISIONING_MODES: ScriptProvisioningMode[] = ['simple', 'compose-template', 'user-data-template'];
+// `module` (integrated scripts) is not settable through the API.
+const PROVISIONING_MODES: AdminScriptProvisioningMode[] = ['simple', 'compose-template', 'user-data-template'];
 
 export class ScriptEnvVariableDefinitionDto {
   @IsNotEmpty({ message: 'Environment variable key is required' })
@@ -81,7 +82,7 @@ export class CreateScriptDto {
 
   @IsOptional()
   @IsIn(PROVISIONING_MODES, { message: 'Invalid provisioning mode' })
-  provisioningMode?: ScriptProvisioningMode;
+  provisioningMode?: AdminScriptProvisioningMode;
 
   @IsOptional()
   @IsString({ message: 'Docker image must be a string' })

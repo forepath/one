@@ -204,7 +204,7 @@ describe('cloud-init.utils', () => {
       // sshd hardening drop-in is written and validated before sshd restarts (overrides image drop-ins).
       expect(script).toContain(`cat > ${SSHD_HARDENING_DROP_IN_PATH} <<'SSHD_HARDENING_EOF'`);
       expect(script).toContain('PasswordAuthentication no\nKbdInteractiveAuthentication no\nSSHD_HARDENING_EOF');
-      expect(script.indexOf('sshd -t')).toBeLessThan(script.indexOf('service ssh restart'));
+      expect(script.indexOf('sshd -t')).toBeLessThan(script.indexOf('systemctl restart ssh'));
       expect(script.indexOf(SSHD_HARDENING_DROP_IN_PATH)).toBeLessThan(script.indexOf('sshd -t'));
 
       expect(script).toContain('location /socket/');
@@ -461,7 +461,9 @@ describe('cloud-init.utils', () => {
       expect(script).toContain('/.well-known/acme-challenge/');
       expect(script).toContain('/etc/letsencrypt/live/my-instance.example.com/fullchain.pem');
       expect(script).toContain('/etc/letsencrypt/live/my-instance.example.com/privkey.pem');
-      expect(script).toContain("certbot renew -q --deploy-hook 'docker exec agent-controller-nginx nginx -s reload'");
+      expect(script).toContain('/usr/local/bin/certbot renew -q --deploy-hook');
+      expect(script).toContain('docker exec agent-controller-nginx nginx -s reload');
+      expect(script).toContain('systemctl enable --now agent-controller-certbot.timer');
       expect(script).toContain('subjectAltName=DNS:my-instance.example.com');
       expect(script).toContain('CN=my-instance.example.com');
       expect(script).toContain("CLIENT_ENDPOINT_ALLOWED_HOSTS: '*'");
@@ -533,8 +535,8 @@ describe('cloud-init.utils', () => {
       expect(script).toContain('/etc/ssh/sshd_config');
       expect(script).toContain('PermitRootLogin yes');
       expect(script).toContain('PasswordAuthentication no');
-      expect(script).toContain('Configuring SSH server');
-      expect(script).toContain('service ssh restart');
+      expect(script).toContain('Configuring SSH access');
+      expect(script).toContain('systemctl restart ssh');
     });
   });
 

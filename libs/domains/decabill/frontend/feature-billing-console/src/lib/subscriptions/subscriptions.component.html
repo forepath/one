@@ -1030,336 +1030,339 @@
                                 }
                               }
                             } @else if (showIntegratedOrderConfiguration(selectedPlan)) {
-                              <fpc-form-field
-                                forId="orderAuthMethod"
-                                i18n-label="@@featureSubscriptions-authMethod"
-                                label="Authentication method"
-                                i18n-hint="@@featureSubscriptions-authMethodHelp"
-                                hint="How users authenticate to the agent instance."
-                              >
-                                <fpc-form-control
-                                  controlType="select"
-                                  controlId="orderAuthMethod"
-                                  name="authMethod"
-                                  [ngModel]="orderRequestedConfig.authenticationMethod"
-                                  (ngModelChange)="onAuthMethodChange($event)"
-                                  [disabled]="(subscriptionsCreating$ | async) === true"
+                              @if (orderStackReads('authenticationMethod')) {
+                                <fpc-form-field
+                                  forId="orderAuthMethod"
+                                  i18n-label="@@featureSubscriptions-authMethod"
+                                  label="Authentication method"
+                                  i18n-hint="@@featureSubscriptions-authMethodHelp"
+                                  hint="How users authenticate to the agent instance."
                                 >
-                                  @if (
-                                    orderRequestedConfig.service === 'agenstra-controller' ||
-                                    orderRequestedConfig.service === 'decabill-billing'
-                                  ) {
-                                    <option value="users" i18n="@@featureSubscriptions-authUsers">Users</option>
-                                  }
-                                  <option value="api-key" i18n="@@featureSubscriptions-authApiKey">API Key</option>
-                                  <option value="oidc" i18n="@@featureSubscriptions-authOidc">OpenID Connect</option>
-                                  @if (
-                                    orderRequestedConfig.service === 'agenstra-controller' ||
-                                    orderRequestedConfig.service === 'decabill-billing'
-                                  ) {
-                                    <option value="saml" i18n="@@featureSubscriptions-authSaml">SAML 2.0</option>
-                                  }
-                                </fpc-form-control>
-                              </fpc-form-field>
-                              <div>
-                                @switch (authMethod()) {
-                                  @case ('users') {
-                                    @if (
-                                      orderRequestedConfig.service === 'agenstra-controller' ||
-                                      orderRequestedConfig.service === 'decabill-billing'
-                                    ) {
-                                      <fpc-form-check
-                                        class="mb-3"
-                                        checkId="orderDisableSignup"
-                                        name="disableSignup"
-                                        [(ngModel)]="orderRequestedConfig.disableSignup"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                        i18n-label="@@featureSubscriptions-disableSignup"
-                                        label="Disable signup"
-                                      >
-                                        <span
-                                          id="orderDisableSignupHelp"
-                                          class="form-text d-block"
-                                          i18n="@@featureSubscriptions-disableSignupHelp"
+                                  <fpc-form-control
+                                    controlType="select"
+                                    controlId="orderAuthMethod"
+                                    name="authMethod"
+                                    [ngModel]="orderRequestedConfig.authenticationMethod"
+                                    (ngModelChange)="onAuthMethodChange($event)"
+                                    [disabled]="(subscriptionsCreating$ | async) === true"
+                                  >
+                                    @if (orderStackSupportsAuthMethod('users')) {
+                                      <option value="users" i18n="@@featureSubscriptions-authUsers">Users</option>
+                                    }
+                                    @if (orderStackSupportsAuthMethod('api-key')) {
+                                      <option value="api-key" i18n="@@featureSubscriptions-authApiKey">API Key</option>
+                                    }
+                                    @if (orderStackSupportsAuthMethod('oidc')) {
+                                      <option value="oidc" i18n="@@featureSubscriptions-authOidc">
+                                        OpenID Connect
+                                      </option>
+                                    }
+                                    @if (orderStackSupportsAuthMethod('saml')) {
+                                      <option value="saml" i18n="@@featureSubscriptions-authSaml">SAML 2.0</option>
+                                    }
+                                  </fpc-form-control>
+                                </fpc-form-field>
+                                <div>
+                                  @switch (authMethod()) {
+                                    @case ('users') {
+                                      @if (orderStackReads('disableSignup')) {
+                                        <fpc-form-check
+                                          class="mb-3"
+                                          checkId="orderDisableSignup"
+                                          name="disableSignup"
+                                          [(ngModel)]="orderRequestedConfig.disableSignup"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                          i18n-label="@@featureSubscriptions-disableSignup"
+                                          label="Disable signup"
                                         >
-                                          Prevents new user registration on this instance.
-                                        </span>
-                                      </fpc-form-check>
+                                          <span
+                                            id="orderDisableSignupHelp"
+                                            class="form-text d-block"
+                                            i18n="@@featureSubscriptions-disableSignupHelp"
+                                          >
+                                            Prevents new user registration on this instance.
+                                          </span>
+                                        </fpc-form-check>
+                                      }
+                                    }
+                                    @case ('api-key') {
+                                      <fpc-form-field
+                                        forId="orderStaticApiKey"
+                                        i18n-label="@@featureSubscriptions-staticApiKey"
+                                        label="Static API key"
+                                        i18n-hint="@@featureSubscriptions-staticApiKeyHelp"
+                                        hint="API key for authenticating requests. Required when using api-key authentication."
+                                      >
+                                        <fpc-form-control
+                                          inputType="password"
+                                          controlId="orderStaticApiKey"
+                                          name="staticApiKey"
+                                          [(ngModel)]="orderRequestedConfig.staticApiKey"
+                                          [placeholder]="orderSecretPlaceholder('staticApiKey')"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                    }
+                                    @case ('oidc') {
+                                      <fieldset class="mb-3">
+                                        <legend class="fs-6" i18n="@@featureSubscriptions-oidcSection">
+                                          OpenID Connect
+                                        </legend>
+                                        <fpc-form-field
+                                          forId="orderOidcIssuer"
+                                          i18n-label="@@featureSubscriptions-oidcIssuerLabel"
+                                          label="Issuer"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderOidcIssuer"
+                                            inputType="url"
+                                            name="oidcIssuer"
+                                            [(ngModel)]="orderRequestedConfig.oidc.issuer"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                            placeholder="https://idp.example.com/realms/agenstra"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderOidcClientId"
+                                          i18n-label="@@featureSubscriptions-oidcClientIdLabel"
+                                          label="Client ID (API)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderOidcClientId"
+                                            name="oidcClientId"
+                                            [(ngModel)]="orderRequestedConfig.oidc.clientId"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderOidcClientSecret"
+                                          i18n-label="@@featureSubscriptions-oidcClientSecretLabel"
+                                          label="Client secret"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderOidcClientSecret"
+                                            inputType="password"
+                                            name="oidcClientSecret"
+                                            [(ngModel)]="orderRequestedConfig.oidc.clientSecret"
+                                            [placeholder]="orderSecretPlaceholder('oidc.clientSecret')"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderOidcAudience"
+                                          i18n-label="@@featureSubscriptions-oidcAudienceLabel"
+                                          label="Audience (optional)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderOidcAudience"
+                                            name="oidcAudience"
+                                            [(ngModel)]="orderRequestedConfig.oidc.audience"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                          <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcAudienceHint"
+                                            >Required unless a separate console client ID is set (agent manager: unless
+                                            the client ID is set).</span
+                                          >
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderOidcFrontendClientId"
+                                          i18n-label="@@featureSubscriptions-oidcFrontendClientIdLabel"
+                                          label="Console client ID (optional)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderOidcFrontendClientId"
+                                            name="oidcFrontendClientId"
+                                            [(ngModel)]="orderRequestedConfig.oidc.frontendClientId"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                          <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcFrontendClientIdHint"
+                                            >Public client used by the console; defaults to the API client ID.</span
+                                          >
+                                        </fpc-form-field>
+                                      </fieldset>
+                                    }
+                                    @case ('saml') {
+                                      <fieldset class="mb-3">
+                                        <legend class="fs-6" i18n="@@featureSubscriptions-samlSection">SAML 2.0</legend>
+                                        <fpc-form-field
+                                          forId="orderSamlIdpSsoUrl"
+                                          i18n-label="@@featureSubscriptions-samlIdpSsoUrlLabel"
+                                          label="IdP sign-in URL"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderSamlIdpSsoUrl"
+                                            inputType="url"
+                                            name="samlIdpSsoUrl"
+                                            [(ngModel)]="orderRequestedConfig.saml.idpSsoUrl"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                            placeholder="https://idp.example.com/realms/agenstra/protocol/saml"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderSamlIdpCert"
+                                          i18n-label="@@featureSubscriptions-samlIdpCertLabel"
+                                          label="IdP signing certificate (PEM)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderSamlIdpCert"
+                                            controlType="textarea"
+                                            name="samlIdpCert"
+                                            [(ngModel)]="orderRequestedConfig.saml.idpCert"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderSamlIdpIssuer"
+                                          i18n-label="@@featureSubscriptions-samlIdpIssuerLabel"
+                                          label="IdP entity ID"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderSamlIdpIssuer"
+                                            name="samlIdpIssuer"
+                                            [(ngModel)]="orderRequestedConfig.saml.idpIssuer"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderSamlSpEntityId"
+                                          i18n-label="@@featureSubscriptions-samlSpEntityIdLabel"
+                                          label="SP entity ID (optional)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderSamlSpEntityId"
+                                            name="samlSpEntityId"
+                                            [(ngModel)]="orderRequestedConfig.saml.spEntityId"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                          <span fpcFormFieldHint i18n="@@featureSubscriptions-samlSpEntityIdHint"
+                                            >Defaults to the instance URL.</span
+                                          >
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderSamlNameIdFormat"
+                                          i18n-label="@@featureSubscriptions-samlNameIdFormatLabel"
+                                          label="NameID format (optional)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderSamlNameIdFormat"
+                                            name="samlNameIdFormat"
+                                            [(ngModel)]="orderRequestedConfig.saml.nameIdFormat"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                            placeholder="urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
+                                          />
+                                        </fpc-form-field>
+                                        <fpc-form-field
+                                          forId="orderSamlEmailAttribute"
+                                          i18n-label="@@featureSubscriptions-samlEmailAttributeLabel"
+                                          label="Email attribute (optional)"
+                                        >
+                                          <fpc-form-control
+                                            controlId="orderSamlEmailAttribute"
+                                            name="samlEmailAttribute"
+                                            [(ngModel)]="orderRequestedConfig.saml.emailAttribute"
+                                            [disabled]="(subscriptionsCreating$ | async) === true"
+                                          />
+                                        </fpc-form-field>
+                                      </fieldset>
                                     }
                                   }
-                                  @case ('api-key') {
-                                    <fpc-form-field
-                                      forId="orderStaticApiKey"
-                                      i18n-label="@@featureSubscriptions-staticApiKey"
-                                      label="Static API key"
-                                      i18n-hint="@@featureSubscriptions-staticApiKeyHelp"
-                                      hint="API key for authenticating requests. Required when using api-key authentication."
-                                    >
-                                      <fpc-form-control
-                                        inputType="password"
-                                        controlId="orderStaticApiKey"
-                                        name="staticApiKey"
-                                        [(ngModel)]="orderRequestedConfig.staticApiKey"
-                                        [placeholder]="orderSecretPlaceholder('staticApiKey')"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                  }
-                                  @case ('oidc') {
-                                    <fieldset class="mb-3">
-                                      <legend class="fs-6" i18n="@@featureSubscriptions-oidcSection">
-                                        OpenID Connect
-                                      </legend>
+                                </div>
+                              }
+                              @if (orderStackReads('smtp')) {
+                                <fieldset class="mb-0">
+                                  <legend class="fs-6" i18n="@@featureSubscriptions-smtpSection">
+                                    SMTP (optional)
+                                  </legend>
+                                  <div class="row g-2 mb-2">
+                                    <div class="col-md-8">
                                       <fpc-form-field
-                                        forId="orderOidcIssuer"
-                                        i18n-label="@@featureSubscriptions-oidcIssuerLabel"
-                                        label="Issuer"
+                                        class="mb-0"
+                                        forId="orderSmtpHost"
+                                        i18n-label="@@featureSubscriptions-smtpHostLabel"
+                                        label="SMTP host"
                                       >
                                         <fpc-form-control
-                                          controlId="orderOidcIssuer"
-                                          inputType="url"
-                                          name="oidcIssuer"
-                                          [(ngModel)]="orderRequestedConfig.oidc.issuer"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                          placeholder="https://idp.example.com/realms/agenstra"
-                                        />
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderOidcClientId"
-                                        i18n-label="@@featureSubscriptions-oidcClientIdLabel"
-                                        label="Client ID (API)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderOidcClientId"
-                                          name="oidcClientId"
-                                          [(ngModel)]="orderRequestedConfig.oidc.clientId"
+                                          controlId="orderSmtpHost"
+                                          name="smtpHost"
+                                          [(ngModel)]="orderRequestedConfig.smtp.host"
+                                          placeholder="mailhog"
                                           [disabled]="(subscriptionsCreating$ | async) === true"
                                         />
                                       </fpc-form-field>
+                                    </div>
+                                    <div class="col-md-4">
                                       <fpc-form-field
-                                        forId="orderOidcClientSecret"
-                                        i18n-label="@@featureSubscriptions-oidcClientSecretLabel"
-                                        label="Client secret"
+                                        class="mb-0"
+                                        forId="orderSmtpPort"
+                                        i18n-label="@@featureSubscriptions-smtpPortLabel"
+                                        label="Port"
                                       >
                                         <fpc-form-control
-                                          controlId="orderOidcClientSecret"
+                                          inputType="number"
+                                          controlId="orderSmtpPort"
+                                          name="smtpPort"
+                                          [(ngModel)]="orderRequestedConfig.smtp.port"
+                                          placeholder="1025"
+                                          [min]="1"
+                                          [max]="65535"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                    </div>
+                                  </div>
+                                  <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                      <fpc-form-field
+                                        class="mb-0"
+                                        forId="orderSmtpUser"
+                                        i18n-label="@@featureSubscriptions-smtpUserLabel"
+                                        label="Username"
+                                      >
+                                        <fpc-form-control
+                                          controlId="orderSmtpUser"
+                                          name="smtpUser"
+                                          [(ngModel)]="orderRequestedConfig.smtp.user"
+                                          [disabled]="(subscriptionsCreating$ | async) === true"
+                                        />
+                                      </fpc-form-field>
+                                    </div>
+                                    <div class="col-md-6">
+                                      <fpc-form-field
+                                        class="mb-0"
+                                        forId="orderSmtpPassword"
+                                        i18n-label="@@featureSubscriptions-smtpPasswordLabel"
+                                        label="Password"
+                                      >
+                                        <fpc-form-control
                                           inputType="password"
-                                          name="oidcClientSecret"
-                                          [(ngModel)]="orderRequestedConfig.oidc.clientSecret"
-                                          [placeholder]="orderSecretPlaceholder('oidc.clientSecret')"
+                                          controlId="orderSmtpPassword"
+                                          name="smtpPassword"
+                                          [(ngModel)]="orderRequestedConfig.smtp.password"
+                                          [placeholder]="orderSecretPlaceholder('smtp.password')"
                                           [disabled]="(subscriptionsCreating$ | async) === true"
                                         />
                                       </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderOidcAudience"
-                                        i18n-label="@@featureSubscriptions-oidcAudienceLabel"
-                                        label="Audience (optional)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderOidcAudience"
-                                          name="oidcAudience"
-                                          [(ngModel)]="orderRequestedConfig.oidc.audience"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                        <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcAudienceHint"
-                                          >Required unless a separate console client ID is set (agent manager: unless
-                                          the client ID is set).</span
-                                        >
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderOidcFrontendClientId"
-                                        i18n-label="@@featureSubscriptions-oidcFrontendClientIdLabel"
-                                        label="Console client ID (optional)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderOidcFrontendClientId"
-                                          name="oidcFrontendClientId"
-                                          [(ngModel)]="orderRequestedConfig.oidc.frontendClientId"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                        <span fpcFormFieldHint i18n="@@featureSubscriptions-oidcFrontendClientIdHint"
-                                          >Public client used by the console; defaults to the API client ID.</span
-                                        >
-                                      </fpc-form-field>
-                                    </fieldset>
-                                  }
-                                  @case ('saml') {
-                                    <fieldset class="mb-3">
-                                      <legend class="fs-6" i18n="@@featureSubscriptions-samlSection">SAML 2.0</legend>
-                                      <fpc-form-field
-                                        forId="orderSamlIdpSsoUrl"
-                                        i18n-label="@@featureSubscriptions-samlIdpSsoUrlLabel"
-                                        label="IdP sign-in URL"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderSamlIdpSsoUrl"
-                                          inputType="url"
-                                          name="samlIdpSsoUrl"
-                                          [(ngModel)]="orderRequestedConfig.saml.idpSsoUrl"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                          placeholder="https://idp.example.com/realms/agenstra/protocol/saml"
-                                        />
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderSamlIdpCert"
-                                        i18n-label="@@featureSubscriptions-samlIdpCertLabel"
-                                        label="IdP signing certificate (PEM)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderSamlIdpCert"
-                                          controlType="textarea"
-                                          name="samlIdpCert"
-                                          [(ngModel)]="orderRequestedConfig.saml.idpCert"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderSamlIdpIssuer"
-                                        i18n-label="@@featureSubscriptions-samlIdpIssuerLabel"
-                                        label="IdP entity ID"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderSamlIdpIssuer"
-                                          name="samlIdpIssuer"
-                                          [(ngModel)]="orderRequestedConfig.saml.idpIssuer"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderSamlSpEntityId"
-                                        i18n-label="@@featureSubscriptions-samlSpEntityIdLabel"
-                                        label="SP entity ID (optional)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderSamlSpEntityId"
-                                          name="samlSpEntityId"
-                                          [(ngModel)]="orderRequestedConfig.saml.spEntityId"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                        <span fpcFormFieldHint i18n="@@featureSubscriptions-samlSpEntityIdHint"
-                                          >Defaults to the instance URL.</span
-                                        >
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderSamlNameIdFormat"
-                                        i18n-label="@@featureSubscriptions-samlNameIdFormatLabel"
-                                        label="NameID format (optional)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderSamlNameIdFormat"
-                                          name="samlNameIdFormat"
-                                          [(ngModel)]="orderRequestedConfig.saml.nameIdFormat"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                          placeholder="urn:oasis:names:tc:SAML:2.0:nameid-format:persistent"
-                                        />
-                                      </fpc-form-field>
-                                      <fpc-form-field
-                                        forId="orderSamlEmailAttribute"
-                                        i18n-label="@@featureSubscriptions-samlEmailAttributeLabel"
-                                        label="Email attribute (optional)"
-                                      >
-                                        <fpc-form-control
-                                          controlId="orderSamlEmailAttribute"
-                                          name="samlEmailAttribute"
-                                          [(ngModel)]="orderRequestedConfig.saml.emailAttribute"
-                                          [disabled]="(subscriptionsCreating$ | async) === true"
-                                        />
-                                      </fpc-form-field>
-                                    </fieldset>
-                                  }
-                                }
-                              </div>
-                              <fieldset class="mb-0">
-                                <legend class="fs-6" i18n="@@featureSubscriptions-smtpSection">SMTP (optional)</legend>
-                                <div class="row g-2 mb-2">
-                                  <div class="col-md-8">
+                                    </div>
+                                  </div>
+                                  <div>
                                     <fpc-form-field
                                       class="mb-0"
-                                      forId="orderSmtpHost"
-                                      i18n-label="@@featureSubscriptions-smtpHostLabel"
-                                      label="SMTP host"
+                                      forId="orderSmtpFrom"
+                                      i18n-label="@@featureSubscriptions-smtpFromLabel"
+                                      label="Sender address"
                                     >
                                       <fpc-form-control
-                                        controlId="orderSmtpHost"
-                                        name="smtpHost"
-                                        [(ngModel)]="orderRequestedConfig.smtp.host"
-                                        placeholder="mailhog"
+                                        controlId="orderSmtpFrom"
+                                        name="smtpFrom"
+                                        [(ngModel)]="orderRequestedConfig.smtp.from"
+                                        placeholder="noreply@localhost"
                                         [disabled]="(subscriptionsCreating$ | async) === true"
                                       />
                                     </fpc-form-field>
                                   </div>
-                                  <div class="col-md-4">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderSmtpPort"
-                                      i18n-label="@@featureSubscriptions-smtpPortLabel"
-                                      label="Port"
-                                    >
-                                      <fpc-form-control
-                                        inputType="number"
-                                        controlId="orderSmtpPort"
-                                        name="smtpPort"
-                                        [(ngModel)]="orderRequestedConfig.smtp.port"
-                                        placeholder="1025"
-                                        [min]="1"
-                                        [max]="65535"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                </div>
-                                <div class="row g-2 mb-2">
-                                  <div class="col-md-6">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderSmtpUser"
-                                      i18n-label="@@featureSubscriptions-smtpUserLabel"
-                                      label="Username"
-                                    >
-                                      <fpc-form-control
-                                        controlId="orderSmtpUser"
-                                        name="smtpUser"
-                                        [(ngModel)]="orderRequestedConfig.smtp.user"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                  <div class="col-md-6">
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      forId="orderSmtpPassword"
-                                      i18n-label="@@featureSubscriptions-smtpPasswordLabel"
-                                      label="Password"
-                                    >
-                                      <fpc-form-control
-                                        inputType="password"
-                                        controlId="orderSmtpPassword"
-                                        name="smtpPassword"
-                                        [(ngModel)]="orderRequestedConfig.smtp.password"
-                                        [placeholder]="orderSecretPlaceholder('smtp.password')"
-                                        [disabled]="(subscriptionsCreating$ | async) === true"
-                                      />
-                                    </fpc-form-field>
-                                  </div>
-                                </div>
-                                <div>
-                                  <fpc-form-field
-                                    class="mb-0"
-                                    forId="orderSmtpFrom"
-                                    i18n-label="@@featureSubscriptions-smtpFromLabel"
-                                    label="Sender address"
-                                  >
-                                    <fpc-form-control
-                                      controlId="orderSmtpFrom"
-                                      name="smtpFrom"
-                                      [(ngModel)]="orderRequestedConfig.smtp.from"
-                                      placeholder="noreply@localhost"
-                                      [disabled]="(subscriptionsCreating$ | async) === true"
-                                    />
-                                  </fpc-form-field>
-                                </div>
-                              </fieldset>
-                              @if (orderRequestedConfig.service === 'agenstra-manager') {
+                                </fieldset>
+                              }
+                              @if (orderStackReads('git')) {
                                 <fieldset class="mt-3 mb-0">
                                   <legend class="fs-6" i18n="@@featureSubscriptions-gitSection">Git (optional)</legend>
                                   <p class="form-text fpc-form-text--wrap mb-2" i18n="@@featureSubscriptions-gitHelp">
@@ -1523,10 +1526,7 @@
                                   }
                                 </fieldset>
                               }
-                              @if (
-                                orderRequestedConfig.service === 'agenstra-controller' ||
-                                orderRequestedConfig.service === 'decabill-billing'
-                              ) {
+                              @if (orderStackReads('hetznerApiToken') || orderStackReads('digitaloceanApiToken')) {
                                 <fieldset class="mt-3 mb-0">
                                   <legend class="fs-6" i18n="@@featureSubscriptions-provisioningSection">
                                     Provisioning (optional)

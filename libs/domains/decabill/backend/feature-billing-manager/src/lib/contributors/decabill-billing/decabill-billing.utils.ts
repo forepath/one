@@ -1,8 +1,13 @@
 import { randomBytes } from 'crypto';
 
 import { buildCertbotBootstrapScript } from '../../utils/scripts/certbot-bootstrap.script';
-import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/scripts/compose-service.utils';
-import { formatEnvLines as formatEnv, shellSingleQuote } from '../../utils/scripts/env.utils';
+import {
+  buildComposeBridgeNetwork,
+  buildComposeNamedVolumes,
+  buildQueueRoleHealthcheck,
+} from '../../utils/scripts/compose-service.utils';
+import { formatEnvLines as formatEnv } from '../../utils/scripts/env.utils';
+import { buildHostStackBaseScript } from '../../utils/scripts/host-bootstrap.utils';
 import { buildNginxComposeService } from '../../utils/scripts/nginx-compose.utils';
 import {
   OPENSEARCH_COMPOSE_DEPENDS_ON,
@@ -15,7 +20,6 @@ import {
   buildPostgresBackendEnvLines,
   buildPostgresComposeService,
 } from '../../utils/scripts/postgres-compose.utils';
-import { buildSshdHardeningScript } from '../../utils/scripts/ssh-hardening.utils';
 import {
   VALKEY_COMPOSE_DEPENDS_ON,
   buildValkeyBackendEnvLines,
@@ -330,6 +334,7 @@ ${VALKEY_COMPOSE_DEPENDS_ON}
 ${OPENSEARCH_COMPOSE_DEPENDS_ON}
     networks:
       - decabill-billing-network
+${buildQueueRoleHealthcheck()}
     restart: unless-stopped
 
   backend-billing-manager-scheduler:
@@ -346,6 +351,7 @@ ${VALKEY_COMPOSE_DEPENDS_ON}
 ${OPENSEARCH_COMPOSE_DEPENDS_ON}
     networks:
       - decabill-billing-network
+${buildQueueRoleHealthcheck()}
     restart: unless-stopped
 
   frontend-billing-console-server:
@@ -516,17 +522,6 @@ server {
     }
 }
 `;
-  const sshConfig = `
-Include /etc/ssh/sshd_config.d/*.conf
-PermitRootLogin yes
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-UsePAM yes
-X11Forwarding yes
-PrintMotd no
-AcceptEnv LANG LC_*
-Subsystem       sftp    /usr/lib/openssh/sftp-server
-`;
   const script = `#!/bin/bash
 set -euo pipefail
 
@@ -550,59 +545,7 @@ for i in {1..10}; do
     sleep 1
 done
 
-export DEBIAN_FRONTEND=noninteractive
-log "Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
-
-log "Installing openssh server..."
-apt-get install -y openssh-server ssh
-
-log "Adding SSH public key..."
-mkdir -p /root/.ssh
-printf '%s\\n' ${shellSingleQuote(config.ssh?.publicKey ?? '')} > /root/.ssh/authorized_keys
-chmod 600 /root/.ssh/authorized_keys
-
-log "Configuring SSH server..."
-cat > /etc/ssh/sshd_config <<'EOF'
-${sshConfig}
-EOF
-${buildSshdHardeningScript()}
-service ssh restart
-
-log "Setting SSH password permanently..."
-chage -d 1 -m 0 -M 99999 -I -1 -E -1 root
-
-log "Installing prerequisites for Docker installation..."
-apt-get update -qq
-apt-get install -y ca-certificates curl
-
-log "Installing Docker using convenience script..."
-curl -fsSL https://get.docker.com -o get-docker.sh
-sh ./get-docker.sh
-rm -f get-docker.sh
-
-log "Starting Docker service..."
-systemctl enable docker
-systemctl start docker
-
-log "Waiting for Docker to be ready..."
-for i in {1..30}; do
-    if docker info > /dev/null 2>&1; then
-        log "Docker is ready"
-        break
-    fi
-    if [ $i -eq 30 ]; then
-        log "ERROR: Docker failed to start after 30 attempts"
-        exit 1
-    fi
-    sleep 2
-done
-
-if ! docker info > /dev/null 2>&1; then
-    log "ERROR: Docker is not working properly"
-    exit 1
-fi
+${buildHostStackBaseScript({ publicKey: config.ssh?.publicKey ?? '' })}
 
 log "Creating decabill-billing directory..."
 mkdir -p ${DECABILL_BILLING_STACK_DIR}

@@ -6,6 +6,13 @@ import {
 } from './digital-ocean-os-images.utils';
 
 describe('digital-ocean-os-images.utils', () => {
+  it('builds DigitalOcean slugs for canonical ids, including aliased distributions', () => {
+    expect(digitalOceanImageRefForCanonicalId('ubuntu-26.04')).toBe('ubuntu-26-04-x64');
+    expect(digitalOceanImageRefForCanonicalId('rocky-9')).toBe('rockylinux-9-x64');
+    expect(digitalOceanImageRefForCanonicalId('alma-10')).toBe('almalinux-10-x64');
+    expect(digitalOceanImageRefForCanonicalId('centos-stream-9')).toBe('centos-stream-9-x64');
+  });
+
   describe('mapDigitalOceanOsImages', () => {
     it('maps distribution images and parses versions from names', () => {
       const result = mapDigitalOceanOsImages([
@@ -48,6 +55,39 @@ describe('digital-ocean-os-images.utils', () => {
       ]);
 
       expect(image).toMatchObject({ id: 'centos-stream-9', distribution: 'centos-stream', version: '9' });
+    });
+
+    it('maps the live distribution names to the ids other providers use (slug first)', () => {
+      const result = mapDigitalOceanOsImages([
+        { slug: 'almalinux-10-x64', distribution: 'AlmaLinux', name: 'AlmaLinux 10' },
+        { slug: 'rockylinux-9-x64', distribution: 'Rocky Linux', name: '9 x64' },
+        { slug: 'centos-stream-10-x64', distribution: 'CentOS', name: '10 Stream x64' },
+        { slug: 'debian-13-x64', distribution: 'Debian', name: '13 x64' },
+        { slug: 'fedora-45-x64', distribution: 'Fedora', name: '45 x64' },
+        // Not a distribution slug: falls back to distribution + name, which has no version here.
+        { slug: 'gpu-h100x1-base', distribution: 'Ubuntu', name: 'NVIDIA AI/ML Ready Image' },
+      ]);
+
+      expect(result.map((image) => image.id)).toEqual([
+        'alma-10',
+        'rocky-9',
+        'centos-stream-10',
+        'debian-13',
+        'fedora-45',
+      ]);
+      expect(result.map((image) => image.providerImage)).toEqual([
+        'almalinux-10-x64',
+        'rockylinux-9-x64',
+        'centos-stream-10-x64',
+        'debian-13-x64',
+        'fedora-45-x64',
+      ]);
+    });
+
+    it('maps aliased distribution names when the slug has no distribution pattern', () => {
+      const [image] = mapDigitalOceanOsImages([{ slug: 'custom-rocky', distribution: 'Rocky Linux', name: '9 x64' }]);
+
+      expect(image).toMatchObject({ id: 'rocky-9', providerImage: 'custom-rocky' });
     });
 
     it('keeps the first image per canonical id', () => {

@@ -6,6 +6,7 @@ import type { AddonEntity } from '../entities/addon.entity';
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
+import { normalizeOsImagePatterns } from '../utils/os-image.utils';
 import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
 
 import {
@@ -118,7 +119,7 @@ export class IntegratedAddonCatalogService implements OnApplicationBootstrap {
         configDefaultValues:
           Object.keys(config.configDefaultValues).length > 0 ? config.configDefaultValues : undefined,
         compatibleProviders: [],
-        compatibleOsImages: [],
+        compatibleOsImages: normalizeOsImagePatterns(definition.compatibleOsImages),
         basePrice: '0',
         priceIntervalType: BillingIntervalType.MONTH,
         priceIntervalValue: 1,

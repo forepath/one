@@ -1,20 +1,24 @@
+import {
+  buildHostDockerInstallScript,
+  buildHostPackageManagerScript,
+} from '../../../utils/scripts/host-bootstrap.utils';
+
 /**
  * Makes sure Docker and the compose plugin run on a host (pure; exported for tests). Waits for cloud-init first, so it
  * never races the installs of integrated stacks (their cloud-init installs Docker itself), then installs Docker with the
- * same convenience script the stacks use when it is missing. Prints `DOCKER_READY` on success.
+ * same host toolkit the stacks use when it is missing (apt images: Docker's convenience script; Rocky, Alma and CentOS
+ * Stream: the Docker CE repository). Install output goes to /tmp/decabill-docker-install.log. Prints `DOCKER_READY` on
+ * success.
  */
 export const DOCKER_ENSURE_SCRIPT = [
   'set -e',
-  'export DEBIAN_FRONTEND=noninteractive',
   'if command -v cloud-init >/dev/null 2>&1; then cloud-init status --wait >/dev/null 2>&1 || true; fi',
-  'if ! command -v docker >/dev/null 2>&1; then',
-  '  if command -v apt-get >/dev/null 2>&1; then apt-get update -qq && apt-get install -y -qq ca-certificates curl >/dev/null; fi',
-  '  curl -fsSL https://get.docker.com -o /tmp/get-docker.sh',
-  '  sh /tmp/get-docker.sh >/tmp/decabill-docker-install.log 2>&1',
-  '  rm -f /tmp/get-docker.sh',
-  'fi',
-  'if ! docker compose version >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then',
-  '  apt-get install -y -qq docker-compose-plugin >/dev/null',
+  'log() { echo "[$(date +\'%Y-%m-%d %H:%M:%S\')] $*"; }',
+  'if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then',
+  '{',
+  buildHostPackageManagerScript(),
+  buildHostDockerInstallScript(),
+  '} >>/tmp/decabill-docker-install.log 2>&1',
   'fi',
   'systemctl enable --now docker >/dev/null 2>&1 || true',
   'for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done',

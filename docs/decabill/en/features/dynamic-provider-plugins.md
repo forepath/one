@@ -47,7 +47,7 @@ Provider modules may implement the optional hook `getOsImages(providerDefaults)`
 
 With OS selection enabled, `provision` receives `osImage` (canonical id) and `osImageProviderRef` (the catalog's `providerImage`) in its config; items without a resolved image get `ubuntu-26.04`. Map unknown references defensively and never forward free-form strings to the provider API.
 
-Integrated stack modules (`DYNAMIC_INTEGRATED_STACK_MODULES`) may declare `compatibleOsImages` (exact ids, globs such as `ubuntu-*` or version comparisons such as `ubuntu>=24.04`; omitted or empty = every image). The list is read-only for admins (`GET /integrated-stacks`) and narrows the images offered with the stack. See [Customer operating system selection](./customer-os-image-selection.md).
+Integrated stack modules (`DYNAMIC_INTEGRATED_STACK_MODULES`) may declare `compatibleOsImages` (exact ids, globs such as `ubuntu-*` or version comparisons such as `ubuntu>=24.04`; omitted or empty = every image). The list is read-only for admins (the stack's integrated script in `GET /scripts`) and narrows the images offered with the stack. See [Customer operating system selection](./customer-os-image-selection.md).
 
 Addon modules may declare `configFields` (Script-style env metadata). Decabill persists that list onto the catalog addon’s `configSchema` at create/update; admins set encrypted defaults only. At order time, customer `addonConfigs` merge with defaults and random fills into `configSnapshot` for `provision` / `teardown`.
 
@@ -59,9 +59,9 @@ Addon modules (`BillingAddonModule`), script modules (`ScriptModule`) and integr
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Addon module (`DYNAMIC_ADDON_MODULES`)              | Added to the children stored on the catalog addon; shown locked, admins can add further children |
 | Script module (`DYNAMIC_SCRIPT_MODULES`)            | Added to the children stored on the script with the same `key`; shown locked                     |
-| External stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Replaces the tenant stack settings; the stack's children are read-only (`editable: false`)       |
+| External stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Replaces the children of its integrated script; read-only (`childAddonsEditable: false`)         |
 
-First-party integrated stacks declare no children; admins configure them in the tenant settings. See [Addons: Child addons](./addons.md#child-addons).
+First-party integrated stacks declare no children; admins configure them on the stack's integrated script. See [Addons: Child addons](./addons.md#child-addons).
 
 ### Declared meters and collection
 
@@ -263,6 +263,28 @@ Besides `provision` / `teardown`, an add-on module (`BillingAddonModule`, `DYNAM
 | `getServiceSummary(ctx)` | Small JSON summary embedded in the item detail as `addonSummaries[moduleKey]`; cached values only, no remote calls                     |
 
 Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). The first-party Container Manager is built this way (see [Container Manager](./container-manager.md)).
+
+## Integrated stack modules
+
+An integrated stack (`IntegratedStackModule`, first-party contributor or `DYNAMIC_INTEGRATED_STACK_MODULES`) is self-contained: the core never lists stacks, everything stack-specific is declared by the module. Decabill keeps an integrated script per stack in every tenant (see [Scripts: Integrated scripts](./scripts.md#integrated-scripts)); plans offer it as `integrated:<key>`.
+
+| Field                         | Purpose                                                                                                                       |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `key`                         | Stack key (`^[a-z][a-z0-9-]{0,63}$`, not `custom` / `none`), stored as `service` in plans and items                           |
+| `displayName`, `description`  | Defaults for the integrated script's name and description (admins may rename it)                                              |
+| `legacyKeys`, `legacyDefault` | Former keys still found in old data; `legacyDefault` marks the stack legacy data without a `service` means (one stack only)   |
+| `productConfigFields`         | Product config fields of the provider schema the stack reads (e.g. `authenticationMethod`, `oidc`, `smtp`); shown for it only |
+| `authenticationMethods`       | Supported values of `authenticationMethod` (`users`, `api-key`, `oidc`, `saml`), offered in this order by the order form      |
+| `capabilities`                | Service page features, e.g. `consoleLink` (the stack serves a console at the service hostname)                                |
+| `prepareOrderConfig(config)`  | Normalizes the merged order config before it is stored (e.g. maps unsupported values); orders and backorders                  |
+| `assertOrderConfig(config)`   | Order-time check with the provisioning rules; throw an `HttpException` (e.g. `BadRequestException`) to reject the order       |
+| `buildUserData(ctx)`          | Cloud-init user data; stacks without it are listed but cannot be offered                                                      |
+| `buildUpdateCommand()`        | Update command run on provisioned hosts (scheduled item update)                                                               |
+| `serviceTabs`, `childAddons`  | Service-detail tabs and declared child addons                                                                                 |
+| `compatibleOsImages`          | OS images the user data works on (read-only for admins)                                                                       |
+| `jobs`, `migrations`          | Contributor jobs and plugin migrations                                                                                        |
+
+The registry (`IntegratedStackRegistryService`), the key helpers and the first-party stack factories (`createAgenstraControllerStackModule` and the others) are exported from `@forepath/decabill/backend`. Orders, plans and dispatch only accept registered stacks: an unknown or no longer loaded stack is rejected with 400 at order time, cannot be saved on a plan and fails closed at provisioning.
 
 ## Billing Provider Metadata
 

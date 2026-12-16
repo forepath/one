@@ -102,6 +102,8 @@ export interface IntegratedCatalogAddonDefinition {
   key: string;
   name: string;
   description?: string;
+  /** Compatible OS images of the created catalog add-on (admins may change them later). Omitted = every image. */
+  compatibleOsImages?: readonly string[];
 }
 
 /** Plan being saved (`providerConfigDefaults` after addon list reconciliation). */

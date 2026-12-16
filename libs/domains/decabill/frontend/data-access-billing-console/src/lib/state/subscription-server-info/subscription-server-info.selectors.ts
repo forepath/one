@@ -7,6 +7,7 @@ import type {
   ServiceSuspensionCause,
   SubscriptionResponse,
 } from '../../types/billing.types';
+import { LEGACY_DEFAULT_INTEGRATED_STACK_KEY } from '../../utils/plan-provisioning-options.utils';
 import { isLiveAccessibleSubscriptionStatus } from '../../utils/service-display-label.util';
 import { selectSubscriptionsEntities } from '../subscriptions/subscriptions.selectors';
 
@@ -16,8 +17,12 @@ export interface SubscriptionWithServerInfo {
   subscription: SubscriptionResponse;
   serverInfo?: ServerInfoResponse;
   itemId: string;
-  /** Product service from active item config. Defaults to agenstra-controller. */
+  /** Provisioning service of the active item: integrated stack key, `custom` or `none`. */
   service: ProvisioningServiceKind;
+  /** Display name of the integrated stack (absent for custom scripts, bare servers and unloaded stacks). */
+  serviceLabel?: string;
+  /** The integrated stack serves a web console at the service hostname. */
+  consoleLink: boolean;
   provisioningStatus: ProvisioningStatus;
   /** True after the customer has revealed the provisioning SSH private key at least once. */
   sshAccessGranted: boolean;
@@ -72,11 +77,17 @@ export const selectSuspensionCauseBySubscriptionId = createSelector(
   (state) => state.suspensionCauseBySubscriptionId ?? {},
 );
 
-/** Display name and suspension of the tracked items (one input of the 8-selector overview projection). */
+export const selectServiceStackBySubscriptionId = createSelector(
+  selectSubscriptionServerInfoState,
+  (state) => state.serviceStackBySubscriptionId ?? {},
+);
+
+/** Display name, suspension and stack of the tracked items (one input of the 8-selector overview projection). */
 const selectTrackedItemLabelsBySubscriptionId = createSelector(
   selectDisplayNameBySubscriptionId,
   selectSuspensionCauseBySubscriptionId,
-  (displayNames, suspensionCauses) => ({ displayNames, suspensionCauses }),
+  selectServiceStackBySubscriptionId,
+  (displayNames, suspensionCauses, stacks) => ({ displayNames, suspensionCauses, stacks }),
 );
 
 export const selectOverviewServerInfoLoading = createSelector(
@@ -127,7 +138,9 @@ export const selectSubscriptionsWithServerInfo = createSelector(
         subscription,
         serverInfo: serverInfoBySubscriptionId[subscription.id],
         itemId: activeItemIdBySubscriptionId[subscription.id],
-        service: serviceBySubscriptionId[subscription.id] ?? 'agenstra-controller',
+        service: serviceBySubscriptionId[subscription.id] ?? LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
+        serviceLabel: trackedItemLabels.stacks[subscription.id]?.label,
+        consoleLink: trackedItemLabels.stacks[subscription.id]?.consoleLink === true,
         provisioningStatus: provisioningStatusBySubscriptionId[subscription.id] ?? 'active',
         sshAccessGranted: sshAccessGrantedBySubscriptionId[subscription.id] === true,
         serviceTypeName: serviceTypeNameBySubscriptionId[subscription.id],

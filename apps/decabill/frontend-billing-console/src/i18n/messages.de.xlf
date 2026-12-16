@@ -7858,6 +7858,30 @@
         <source>Docker Compose template</source>
         <target>Docker-Compose-Vorlage</target>
       </trans-unit>
+      <trans-unit id="featureScripts-modeModule" datatype="html">
+        <source>Module</source>
+        <target>Modul</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-integrated" datatype="html">
+        <source>integrated</source>
+        <target>integriert</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-moduleNotAvailable" datatype="html">
+        <source>not available</source>
+        <target>nicht verfügbar</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-integratedHint" datatype="html">
+        <source>This is the integrated script of an integrated stack. It is always active and cannot be deleted; provisioning and compatible operating systems come from the stack. You can change the name, the description and the child add-ons.</source>
+        <target>Dies ist das integrierte Skript eines integrierten Stacks. Es ist immer aktiv und kann nicht gelöscht werden; Bereitstellung und kompatible Betriebssysteme stammen aus dem Stack. Sie können Name, Beschreibung und Unter-Add-ons ändern.</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-integratedUnavailableHint" datatype="html">
+        <source>The integrated stack is not loaded. Plans cannot offer it until its module is loaded again.</source>
+        <target>Der integrierte Stack ist nicht geladen. Tarife können ihn erst wieder anbieten, wenn sein Modul erneut geladen wird.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-stackNotAvailable" datatype="html">
+        <source> (not available)</source>
+        <target> (nicht verfügbar)</target>
+      </trans-unit>
       <trans-unit id="featureScripts-modeUserData" datatype="html">
         <source>Full cloud-init user-data</source>
         <target>Vollständige cloud-init-User-Data</target>
@@ -24094,6 +24118,30 @@
         <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
         <target>Wird gesendet, wenn die für einen Serviceplan erlaubten Betriebssystem-Images oder die Betriebssystemwahl durch Kunden geändert werden.</target>
       </trans-unit>
+      <trans-unit id="webhookEvent-script-created-label" datatype="html">
+        <source>Script created</source>
+        <target>Skript erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-created-description" datatype="html">
+        <source>Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.</source>
+        <target>Wird gesendet, wenn ein Skript zum Katalog hinzugefügt wird, auch das integrierte Skript eines neu geladenen integrierten Stacks.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-label" datatype="html">
+        <source>Script deleted</source>
+        <target>Skript gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-description" datatype="html">
+        <source>Sent when an admin script is deleted from the catalog.</source>
+        <target>Wird gesendet, wenn ein Admin-Skript aus dem Katalog gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-label" datatype="html">
+        <source>Script updated</source>
+        <target>Skript aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-description" datatype="html">
+        <source>Sent when the settings of a script are changed.</source>
+        <target>Wird gesendet, wenn die Einstellungen eines Skripts geändert werden.</target>
+      </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         <target>Erlaubte Anbieter des Serviceplans geändert</target>
@@ -28704,37 +28752,9 @@
         <source> Add-ons that are selected together with this add-on when customers order it. </source>
         <target> Add-ons, die zusammen mit diesem Add-on ausgewählt werden, wenn Kunden es bestellen. </target>
       </trans-unit>
-      <trans-unit id="featureScripts-integratedStacks" datatype="html">
-        <source>Integrated stacks</source>
-        <target>Integrierte Stacks</target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksHelp" datatype="html">
-        <source> Add-ons that are selected together with an integrated stack when customers order it. </source>
-        <target> Add-ons, die zusammen mit einem integrierten Stack ausgewählt werden, wenn Kunden ihn bestellen. </target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksReload" datatype="html">
-        <source>Reload integrated stacks</source>
-        <target>Integrierte Stacks neu laden</target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksLoading" datatype="html">
-        <source> Loading integrated stacks... </source>
-        <target> Integrierte Stacks werden geladen... </target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksEmpty" datatype="html">
-        <source>No integrated stacks.</source>
-        <target>Keine integrierten Stacks.</target>
-      </trans-unit>
       <trans-unit id="featureScripts-integratedStackReadOnly" datatype="html">
         <source> The externally loaded stack module declares its child add-ons. They cannot be changed here. </source>
         <target> Das extern geladene Stack-Modul legt seine Unter-Add-ons fest. Sie können hier nicht geändert werden. </target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStackNoChildren" datatype="html">
-        <source>No child add-ons.</source>
-        <target>Keine Unter-Add-ons.</target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStackSave" datatype="html">
-        <source>Save</source>
-        <target>Speichern</target>
       </trans-unit>
       <trans-unit id="featureScripts-childAddons" datatype="html">
         <source>Child add-ons</source>
@@ -28747,18 +28767,6 @@
       <trans-unit id="featureScripts-stackDeclaredByExternalModule" datatype="html">
         <source>Declared by the externally loaded stack module</source>
         <target>Vom extern geladenen Stack-Modul festgelegt</target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStacksLoadFailed" datatype="html">
-        <source>Failed to load the integrated stacks.</source>
-        <target>Die integrierten Stacks konnten nicht geladen werden.</target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStackSaved" datatype="html">
-        <source>Child add-ons of <x id="name" equiv-text="stack.displayName"/> saved.</source>
-        <target>Unter-Add-ons von <x id="name" equiv-text="stack.displayName"/> gespeichert.</target>
-      </trans-unit>
-      <trans-unit id="featureScripts-integratedStackSaveFailed" datatype="html">
-        <source>Failed to save the child add-ons of <x id="name" equiv-text="stack.displayName"/>.</source>
-        <target>Die Unter-Add-ons von <x id="name" equiv-text="stack.displayName"/> konnten nicht gespeichert werden.</target>
       </trans-unit>
       <trans-unit id="featureSubscriptions-addonRequiredByAddon" datatype="html">
         <source>Required by <x id="parents" equiv-text="parents"/></source>

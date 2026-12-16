@@ -46,11 +46,12 @@ Das Umbenennen direkt im Titel folgt dem Muster der Projekt-Tickets: Titel ankli
 Kunde: `GET /subscriptions/{subscriptionId}/items/{itemId}` liefert das Element und zusätzlich:
 
 - anzeigbare `serverInfo` (IP-Adressen, Hostname/FQDN, Status, Metadaten)
+- `service`, `serviceLabel`, `serviceCapabilities`: der Bereitstellungsdienst der Position (Stack-Schlüssel, `custom` oder `none`), der Anzeigename ihres integrierten Stacks (Name des integrierten Skripts im Mandanten) und die Funktionen des Stacks auf der Serviceseite (`consoleLink`); Name und Funktionen fehlen bei eigenen Skripten, Servern ohne Bereitstellung und Stacks, die nicht mehr geladen werden
 - `tabs` — enthält immer den eingebauten Tab „Details“ (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); weitere Tabs stammen aus aktiven Modul-Add-ons, dem integrierten Stack des Elements und/oder der aktiven Skript
 - `activeAddons` — Zusammenfassungen aktiver bzw. ausstehender Abonnement-Add-ons für die Oberfläche
 - optional eine Zusammenfassung `containerManager` (`containerCount`, `healthyCount`, `lastCollectedAt`), wenn Container Manager aktiv ist
 
-Die Detailansicht steht nur zur Verfügung, wenn das übergeordnete Abonnement noch live ist (`active`, `pending_cancel`, `pending_config_change` oder `pending_backorder`), `provisioningStatus === active` gilt und eine Live-Provider-Referenz existiert (`hasProviderReference` in Listen-Payloads; der Wert der Referenz wird nie zurückgegeben).
+Die Detailansicht steht nur zur Verfügung, wenn das übergeordnete Abonnement noch live ist (`active`, `pending_cancel`, `pending_config_change` oder `pending_backorder`), `provisioningStatus === active` gilt und eine Live-Provider-Referenz existiert (`hasProviderReference` in Listen-Payloads; der Wert der Referenz wird nie zurückgegeben). Endet ein Abonnement, entfernt der Abbau den Server und löscht die Referenz (`hasProviderReference: false`); `provisioningStatus` bleibt `active`, weil Abrechnung und Widerrufserstattung ihn als „wurde bereitgestellt“ nutzen.
 
 Die Admin-Gegenstücke liegen unter `/admin/billing/subscriptions/{subscriptionId}/items/...` (`subscriptions:admin`) und setzen keinen Besitz des Abonnements voraus.
 
