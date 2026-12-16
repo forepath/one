@@ -16,6 +16,7 @@ import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.s
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { buildEpcQrDataUri } from '../../utils/epc-qr.util';
 import { formatPaymentReference } from '../../utils/payment-reference.util';
 import { DUNNING_FLAT_FEE_AMOUNT, DunningInterestRule } from '../constants/dunning.constants';
@@ -426,6 +427,11 @@ export class DunningDocumentsService {
       invoiceNumber: invoice.invoiceNumber ?? invoice.id,
       invoiceDate: formatDate(invoice.issuedAt),
       invoiceDueDate: formatDate(invoice.dueDate),
+      // The customer's references of the invoice, so their payables department can assign the notice.
+      referenceCards: customerReferenceDisplayRows(invoice, {
+        profileBuyerReference: profile?.buyerReference,
+        formatDate: (isoDate) => formatDate(isoDate) ?? isoDate,
+      }),
       introText: notice.introText,
       closingText: notice.closingText,
       rows,

@@ -18,6 +18,7 @@ import { TaxCalculationService } from '../../services/tax-calculation.service';
 import type { LineItemInput } from '../../services/tax-calculation.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { formatCurrencyAmount, minBillableAmount } from '../../utils/currency-amount.util';
+import { hasCustomerReferences, pickCustomerReferences } from '../../utils/customer-reference.utils';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
@@ -204,6 +205,8 @@ export class ProjectBillingService {
       currency: lockedProject.currency,
       lineInputs,
       note: dto.note,
+      // The project's references; a project billed into a subscription keeps its own (empty: the subscription's).
+      customerReferences: hasCustomerReferences(storedProject) ? pickCustomerReferences(storedProject) : undefined,
     });
     const issued = await this.invoiceIssuanceService.issueDraft(draft.id, { skipNotification: true });
     const billedAt = new Date();

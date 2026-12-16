@@ -49,11 +49,13 @@ describe('SupplierInvoicesAdminService', () => {
   };
   const supplierInvoicePdfService = { generateAndStore: jest.fn().mockResolvedValue('generated.pdf') };
   const fileStorage = { writeSupplierInvoiceFile: jest.fn() };
+  const storedFileRegistry = { registerFromBuffer: jest.fn().mockResolvedValue({}) };
   const auditLog = { log: jest.fn() };
   const billingNotificationPublisher = {
     publishSupplierInvoiceCreated: jest.fn(),
     publishSupplierInvoiceIssued: jest.fn(),
     publishSupplierInvoiceDraft: jest.fn(),
+    publishSupplierInvoiceDocumentUploaded: jest.fn(),
   };
   const entityRepository = { update: jest.fn() };
   const manager = { getRepository: jest.fn(() => entityRepository) };
@@ -73,7 +75,7 @@ describe('SupplierInvoicesAdminService', () => {
     fileStorage as never,
     auditLog as never,
     billingNotificationPublisher as never,
-    { registerFromBuffer: jest.fn().mockResolvedValue({}) } as never,
+    storedFileRegistry as never,
     dataSource as never,
     documentSettlementService as never,
     { functionalCurrency: () => 'EUR' } as never,
@@ -191,5 +193,113 @@ describe('SupplierInvoicesAdminService', () => {
     });
 
     await expect(service.issue('inv-1', 'admin-1')).rejects.toThrow(BadRequestException);
+  });
+
+  describe('our references', () => {
+    const createDto = {
+      supplierId: 'supplier-1',
+      lineItems: [{ description: 'Line', quantity: 1, unitPriceNet: 100 }],
+    };
+
+    beforeEach(() => {
+      supplierInvoicesRepository.create.mockResolvedValue({ ...draftInvoice });
+    });
+
+    it('stores our order reference, order date and buyer reference normalized on create', async () => {
+      await service.createDraft(
+        {
+          ...createDto,
+          ourOrderReference: '  PO\n4711 ',
+          ourOrderDate: '2026-12-01',
+          buyerReference: ' 04011000-1234-56 ',
+        } as never,
+        'admin-1',
+      );
+
+      expect(supplierInvoicesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ourOrderReference: 'PO 4711',
+          ourOrderDate: '2026-12-01',
+          buyerReference: '04011000-1234-56',
+        }),
+      );
+    });
+
+    it('keeps stored references when an update omits them and records changed ones in the audit log', async () => {
+      supplierInvoicesRepository.findByIdOrThrow.mockResolvedValue({
+        ...draftInvoice,
+        ourOrderReference: 'PO-1',
+        buyerReference: 'BR-1',
+        lineItems: [],
+        supplier: {},
+      });
+
+      await service.updateDraft('inv-1', { ...createDto, ourOrderReference: 'PO-2' } as never, 'admin-1');
+
+      expect(supplierInvoicesRepository.update).toHaveBeenCalledWith(
+        'inv-1',
+        expect.objectContaining({ ourOrderReference: 'PO-2', buyerReference: 'BR-1' }),
+      );
+      expect(auditLog.log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          process: 'supplier_invoice.update',
+          context: expect.objectContaining({
+            referenceChanges: { ourOrderReference: { from: 'PO-1', to: 'PO-2' } },
+          }),
+        }),
+      );
+    });
+
+    it('checks invoice numbers per supplier', async () => {
+      await service.createDraft({ ...createDto, invoiceNumber: '1001' } as never, 'admin-1');
+
+      expect(supplierInvoicesRepository.findIdByInvoiceNumber).toHaveBeenCalledWith('1001', 'supplier-1', undefined);
+    });
+  });
+
+  describe('uploaded documents', () => {
+    const createDto = {
+      supplierId: 'supplier-1',
+      lineItems: [{ description: 'Line', quantity: 1, unitPriceNet: 100 }],
+    };
+
+    beforeEach(() => {
+      supplierInvoicesRepository.create.mockResolvedValue({ ...draftInvoice });
+    });
+
+    it('rejects content that is neither PDF nor XML, whatever the declared type', async () => {
+      await expect(
+        service.createDraft(createDto as never, 'admin-1', {
+          buffer: Buffer.from('<html><script>alert(1)</script></html>'),
+          mimetype: 'application/pdf',
+          originalname: 'invoice.pdf',
+        }),
+      ).rejects.toThrow('Unsupported document type');
+      expect(fileStorage.writeSupplierInvoiceFile).not.toHaveBeenCalled();
+    });
+
+    it('stores XML e-invoices under the detected extension even when declared as octet-stream', async () => {
+      await service.createDraft(createDto as never, 'admin-1', {
+        buffer: Buffer.from('<?xml version="1.0"?><rsm:CrossIndustryInvoice/>'),
+        mimetype: 'application/octet-stream',
+      });
+
+      expect(fileStorage.writeSupplierInvoiceFile).toHaveBeenCalledWith(
+        expect.stringMatching(/\.xml$/),
+        expect.any(Buffer),
+      );
+    });
+
+    it('accepts PDFs', async () => {
+      await service.createDraft(createDto as never, 'admin-1', {
+        buffer: Buffer.from('%PDF-1.7 test'),
+        mimetype: 'application/pdf',
+      });
+
+      expect(fileStorage.writeSupplierInvoiceFile).toHaveBeenCalledWith(
+        expect.stringMatching(/\.pdf$/),
+        expect.any(Buffer),
+      );
+    });
   });
 });

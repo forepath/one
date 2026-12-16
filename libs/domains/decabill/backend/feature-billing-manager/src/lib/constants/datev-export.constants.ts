@@ -34,6 +34,8 @@ const DATEV_BOOKING_COLUMN_NAMES = [
 export const DATEV_BOOKING_FIELD = {
   generalReversal: 17,
   documentLink: 19,
+  documentInfoType1: 20,
+  documentInfoContent1: 21,
   costCenter1: 36,
   costCenter2: 37,
   euCountryVatId: 39,
@@ -45,6 +47,8 @@ export const DATEV_BOOKING_FIELD = {
 const DATEV_EXTRA_COLUMN_NAMES: Record<number, string> = {
   17: 'Generalumkehr (GU)',
   19: 'Beleglink',
+  20: 'Beleginfo - Art 1',
+  21: 'Beleginfo - Inhalt 1',
   36: 'KOST1 - Kostenstelle',
   37: 'KOST2 - Kostenstelle',
   39: 'EU-Land u. UStID (Bestimmung)',

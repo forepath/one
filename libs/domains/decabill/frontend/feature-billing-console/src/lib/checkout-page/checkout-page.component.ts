@@ -18,6 +18,7 @@ import {
   CART_CUSTOMER_NOTE_MAX_LENGTH,
   CartFacade,
   CustomerProfileFacade,
+  type CustomerReferenceScope,
   ServicePlansFacade,
   ShopFacade,
   type CartItem,
@@ -60,6 +61,13 @@ import {
   formatCartAmount,
   type CartBadge,
 } from '../cart/cart-view.util';
+import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
+import {
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  isCustomerReferencesFormValid,
+} from '../customer-references/customer-references.util';
 import { PlanOrderTermsComponent } from '../document-terms/plan-order-terms/plan-order-terms.component';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import type {
@@ -93,6 +101,7 @@ function absoluteUrl(value: string | null | undefined): string | undefined {
   selector: 'framework-checkout-page',
   standalone: true,
   imports: [
+    CustomerReferencesFieldsComponent,
     CartArticleThumbnailComponent,
     AsyncPipe,
     DeliveryAddressLinesComponent,
@@ -150,6 +159,19 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
   readonly deliveryAddressesComplete = toSignal(this.shopFacade.deliveryAddressesComplete$, { initialValue: false });
   readonly isCustomerProfileComplete$ = this.customerProfileFacade.isCustomerProfileComplete$();
   private readonly isCustomerProfileComplete = toSignal(this.isCustomerProfileComplete$, { initialValue: false });
+  private readonly customerProfile = toSignal(this.customerProfileFacade.getCustomerProfile$(), { initialValue: null });
+  /** The customer requires an order reference on every order (a standing order reference counts). */
+  readonly orderReferenceRequired = computed(() => {
+    const profile = this.customerProfile();
+
+    return Boolean(profile?.orderReferenceRequired && !profile.standingOrderReference?.trim());
+  });
+  /** The customer's references of this checkout (saved to the cart when the section loses focus). */
+  readonly customerReferences = signal(emptyCustomerReferencesForm());
+  readonly ownReferences: CustomerReferenceScope = { kind: 'customer' };
+  readonly customerReferencesValid = computed(() =>
+    isCustomerReferencesFormValid(this.customerReferences(), this.orderReferenceRequired()),
+  );
   private readonly plans = toSignal(this.servicePlansFacade.getActiveServicePlans$(), {
     initialValue: [] as ServicePlanResponse[],
   });
@@ -213,6 +235,7 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
       this.deliveryAddressReady() &&
       this.isCustomerProfileComplete() &&
       this.acceptLegal() &&
+      this.customerReferencesValid() &&
       !this.checkingOut() &&
       !this.mutating(),
   );
@@ -250,6 +273,23 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
         }
 
         lastStoredNote = stored;
+      });
+    });
+
+    // The references follow the stored ones until the customer edits them.
+    let lastStoredReferences: string | null = null;
+
+    effect(() => {
+      const stored = customerReferencesToForm(this.cart()?.customerReferences);
+
+      untracked(() => {
+        const storedKey = JSON.stringify(stored);
+
+        if (lastStoredReferences === null || JSON.stringify(this.customerReferences()) === lastStoredReferences) {
+          this.customerReferences.set(stored);
+        }
+
+        lastStoredReferences = storedKey;
       });
     });
 
@@ -389,6 +429,18 @@ export class CheckoutPageComponent implements OnInit, OnDestroy {
     }
 
     this.cartFacade.updateCart({ customerNote: note.length > 0 ? note : null });
+  }
+
+  /** Saved when the references section loses focus (only when changed and valid). */
+  saveCustomerReferences(): void {
+    const input = customerReferencesFormToInput(this.customerReferences());
+    const stored = customerReferencesFormToInput(customerReferencesToForm(this.cart()?.customerReferences));
+
+    if (JSON.stringify(input) === JSON.stringify(stored) || !isCustomerReferencesFormValid(this.customerReferences())) {
+      return;
+    }
+
+    this.cartFacade.updateCart({ customerReferences: input });
   }
 
   // ---- Promotion code ----

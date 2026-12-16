@@ -1,6 +1,7 @@
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 
+import type { CustomerReferencesResponseDto } from './customer-reference.dto';
 import { SubscriptionMeterSummaryDto } from './meter-response.dto';
 import type { SubscriptionItemResponseDto } from './subscription-item-response.dto';
 import { WithdrawalEligibilityDto, WithdrawalResultDto } from './withdrawal-policy.dto';
@@ -26,6 +27,8 @@ export class SubscriptionResponseDto {
   deliveryAddress?: DeliveryAddressSnapshot | null;
   /** When an administrator confirmed / declined an order of a plan with confirmation handling. */
   confirmationDecidedAt?: Date | null;
+  /** The customer's references used by the subscription's future invoices; null when none. */
+  customerReferences?: CustomerReferencesResponseDto | null;
   withdrawalEligibility?: WithdrawalEligibilityDto;
   withdrawalResult?: WithdrawalResultDto;
   /** Gross plan price per billing period in `currency` (missing when it cannot be priced right now). */

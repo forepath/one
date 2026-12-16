@@ -6,6 +6,7 @@ import type { SupplierProfileFieldsDto } from '../dto/admin-supplier-profile.dto
 import type { SupplierProfileEntity } from '../entities/supplier-profile.entity';
 import { SupplierNumberSequencesRepository } from '../repositories/supplier-number-sequences.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
+import { normalizeCustomerReference } from '../utils/customer-reference.utils';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 import { normalizeVatId } from '../utils/vat-id.utils';
 
@@ -125,6 +126,10 @@ export class SupplierProfilesService {
 
     if ('vatId' in dto) {
       patch.vatId = normalizeVatId(dto.vatId as string | null | undefined);
+    }
+
+    if ('ourCustomerNumber' in dto) {
+      patch.ourCustomerNumber = normalizeCustomerReference(dto.ourCustomerNumber);
     }
 
     return patch;

@@ -257,6 +257,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
           country: full.country ?? DEFAULT_BILLING_COUNTRY_CODE,
           phone: full.phone ?? '',
           defaultExpenseAccountNumber: full.defaultExpenseAccountNumber ?? '',
+          ourCustomerNumber: full.ourCustomerNumber ?? '',
         };
         showBillingModal(this.editModalOpen);
       },
@@ -325,7 +326,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
 
   /** Default expense account: trimmed, empty cleared (`null`); omitted while accounting is off. */
   private withExpenseAccount<T extends SupplierProfileDto>(dto: T): T {
-    const next: T = { ...dto };
+    const next: T = { ...dto, ourCustomerNumber: dto.ourCustomerNumber?.trim() || null };
 
     if (!this.accountingEnabled()) {
       delete next.defaultExpenseAccountNumber;
@@ -432,6 +433,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
       country: DEFAULT_BILLING_COUNTRY_CODE,
       phone: '',
       defaultExpenseAccountNumber: '',
+      ourCustomerNumber: '',
     };
   }
 

@@ -109,6 +109,18 @@ export class SupplierInvoiceEntity {
   @Column({ type: 'boolean', name: 'has_uploaded_document', default: false })
   hasUploadedDocument!: boolean;
 
+  /** Our purchase order reference the supplier invoices against (BT-13 of their invoice). */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'our_order_reference' })
+  ourOrderReference?: string | null;
+
+  /** Date of our purchase order. */
+  @Column({ type: 'date', nullable: true, name: 'our_order_date' })
+  ourOrderDate?: string | null;
+
+  /** Buyer reference on the supplier invoice (BT-10, our reference at the supplier). */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'buyer_reference' })
+  buyerReference?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

@@ -304,6 +304,9 @@
       />
     }
   </div>
+  <fpc-item-card class="d-block mt-3" title="Customer references" i18n-title="@@featureAdminProjects-referencesTitle">
+    <framework-customer-references-fields prefix="createProjectRefs" [(value)]="createReferences" />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -507,6 +510,9 @@
       </fpc-form-control>
     </fpc-form-field>
   </div>
+  <fpc-item-card class="d-block mt-3" title="Customer references" i18n-title="@@featureAdminProjects-referencesTitle">
+    <framework-customer-references-fields prefix="editProjectRefs" [(value)]="editReferences" />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

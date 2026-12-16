@@ -1,6 +1,8 @@
 import { neutralizeSpreadsheetFormula } from '@forepath/shared/shared/util-security';
 import * as iconv from 'iconv-lite';
 
+import { DATEV_BOOKING_FIELD } from '../constants/datev-export.constants';
+
 const LINE_ENDING = '\r\n';
 /** Fallback transliteration for characters outside Windows-1252 after decomposition. */
 const GERMAN_UMLAUT_TRANSLITERATION: Readonly<Record<string, string>> = {
@@ -249,4 +251,24 @@ export function buildDatevStorageKey(
   }
 
   return `${tenantId}/${year}/${monthLabel}/${fileName}`;
+}
+
+/** Beleginfo-Art of the customer's purchase order on customer documents. */
+export const DATEV_DOCUMENT_INFO_CUSTOMER_REFERENCE = 'Kundenreferenz';
+/** Beleginfo-Art of our purchase order on supplier documents. */
+export const DATEV_DOCUMENT_INFO_ORDER_REFERENCE = 'Bestellnummer';
+
+/**
+ * Beleginfo-Art 1 / Beleginfo-Inhalt 1 (0-based booking columns 20 / 21, max. 20 / 210 characters): the document's
+ * external reference. Free text: sanitized like the booking text (quotes, Windows-1252, spreadsheet formulas).
+ */
+export function applyDatevDocumentInfo(fields: string[], type: string, value: string | null | undefined): void {
+  const content = datevFreeText(value, 210);
+
+  if (!content) {
+    return;
+  }
+
+  fields[DATEV_BOOKING_FIELD.documentInfoType1] = datevFreeText(type, 20);
+  fields[DATEV_BOOKING_FIELD.documentInfoContent1] = content;
 }

@@ -177,6 +177,10 @@ Rechnungs-PDFs enthalten den Leistungszeitraum sowie die Zahlungs- und Lieferbed
 
 Manuelle Rechnungen, Projektrechnungen und Gutschriften aus einer Admin-Stornierung können einen optionalen Freitext-Hinweis enthalten: Er wird im Abschnitt „Notes“ gedruckt und als Rechnungshinweis (BT-22) eingebettet. Siehe [Dokumentnotizen](./document-notes.md).
 
+## Kundenreferenzen
+
+Rechnungen tragen die Referenzen des Kunden (siehe [Kundenreferenzen](./customer-references.md)): aus dem angenommenen Angebot, dem Abonnement, dem Projekt, der Artikelbestellung oder der Eingabe bei manuellen Rechnungen, mit der Dauerbestellreferenz des Profils als Rückfall, und werden bei der Ausstellung eingefroren. Das PDF druckt sie als Kopfkarten; die E-Rechnung trägt die Bestellreferenz als BT-13 (sonst wie bisher die Abonnementnummer), den Vertrag als BT-12, das Projekt als BT-11 und eine dokumenteigene Käuferreferenz als BT-10. Gutschriften, Teilgutschriften und Mahnungen verwenden die Referenzen ihrer Rechnung. Offene Posten mit unterschiedlichen Referenzsätzen werden auf getrennten Rechnungen abgerechnet (je Währung und Referenzsatz). `customerReferences` steht in Rechnungslisten und -details sowie in den Payloads der `invoice.*`-Webhooks; Entwürfe manueller Rechnungen nehmen `customerReferences` bei Anlage und Änderung an.
+
 ## Nutzung auf Rechnungen
 
 Haben der Tarif oder die abrechenbaren Add-ons des Abonnements Zähler-Zuordnungen, erzeugt die Rechnungserstellung **pro Zuordnung eine eigene Zeile** (Tarif und jedes Add-on getrennt). Jede Zeile berechnet `max(0, aggregatedValue - effectiveIncludedUsage) × effectiveUnitPriceNet`. Derselbe Katalogzähler an Tarif und Add-ons wird nicht zu einer Zeile zusammengeführt. Siehe [Nutzungszähler](./usage-meters.md).

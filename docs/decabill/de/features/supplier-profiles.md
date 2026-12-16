@@ -64,6 +64,10 @@ Kreditorennummern werden erst beim monatlichen DATEV-Export vergeben (nach demse
 
 Ist der Kreditorenbereich erschöpft, sendet der Export den Webhook `datev.creditor_range_exhausted`. Wird ein neuer Kreditor vergeben, wird `supplier_creditor.allocated` ausgelöst.
 
+## Unsere Kundennummer
+
+`ourCustomerNumber` speichert unsere Kunden- bzw. Kontonummer beim Lieferanten (steht auf dessen Dokumenten); sie hilft beim Zuordnen seiner Rechnungen und unserer Zahlungen.
+
 ## Webhook-Events
 
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`

@@ -27,6 +27,7 @@ const SEGMENT_TO_SCOPE: Readonly<Record<string, FileStorageScopeType>> = {
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.costCenterExports]]: FileStorageScope.costCenterExports,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.vehicleDocuments]]: FileStorageScope.vehicleDocuments,
   [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.vehicleReports]]: FileStorageScope.vehicleReports,
+  [FILE_STORAGE_SCOPE_SEGMENTS[FileStorageScope.referenceDocuments]]: FileStorageScope.referenceDocuments,
 };
 
 /** Full scope path segments (e.g. customer/invoices). */
@@ -41,6 +42,7 @@ export const ADMIN_FILE_MANAGER_ROOT_FOLDERS = [
   'inventory',
   'accounting',
   'vehicles',
+  'reference',
 ] as const;
 
 /**
@@ -57,6 +59,7 @@ export const ADMIN_FILE_MANAGER_STRUCTURAL_CHILDREN: Readonly<Record<string, rea
   inventory: ['documents'],
   accounting: ['imports', 'receipts'],
   vehicles: ['documents', 'reports'],
+  reference: ['documents'],
   // Movement documents by type (storage keys `{type folder}/{year}/{number}.pdf`).
   'inventory/documents': ['putaways', 'transfers', 'withdrawals', 'lendings', 'lending-returns'],
 };

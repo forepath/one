@@ -6202,7 +6202,11 @@ paths:
     post:
       tags: [Offers]
       summary: Accept offer
-      description: Requires `offers:write` scope for PAT callers.
+      description: >-
+        Accepts the offer with the customer's references (optional body): given references are merged over the
+        offer's own and the profile's standing order reference and frozen onto the offer (order confirmation,
+        subscriptions, projects, invoices). 400 when an order reference is required (offer `customerReferenceRequired`
+        or profile `orderReferenceRequired`) and none results. Requires `offers:write` scope for PAT callers.
       operationId: acceptCustomerOffer
       security:
         - bearerAuth: [offers:write]
@@ -6211,6 +6215,12 @@ paths:
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptOfferDto'
       responses:
         '200':
           description: Accepted offer
@@ -10353,7 +10363,8 @@ paths:
         (`{offerNumber}-OC`) is generated and archived either way, and emailed (PDF attached) unless `notifyCustomer` is
         `false`; it is sent before the fulfillment runs. Invoices issued right away are emailed unless
         `notifyInvoices` is `false` (they can be sent later); held invoices (`invoicingMode` `delayed` / `manual`) are
-        emailed when they are issued.
+        emailed when they are issued. `customerReferences` records the customer's references given with the
+        acceptance (same merge and required-reference rule as the customer path).
       operationId: acceptAdminOffer
       security:
         - bearerAuth: [offers:admin]
@@ -23121,6 +23132,517 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /customer-references:
+    get:
+      tags: [Customer References]
+      summary: List own references
+      description: >-
+        The caller's references (purchase orders, contracts, projects, buyer references), newest first, with their documents and whether they are in use. Requires `references:read` scope for PAT callers.
+      operationId: listCustomerReferences
+      security:
+        - bearerAuth: [references:read]
+      parameters:
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/CustomerReferenceKind' }
+        - name: search
+          in: query
+          schema: { type: string }
+          description: Matches value and label (case-insensitive).
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: References
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReferenceList'
+    post:
+      tags: [Customer References]
+      summary: Register a reference
+      description: >-
+        Registers a reference; a known kind and value (case-insensitive) returns the existing entry (missing dates / label filled). Requires `references:write` scope for PAT callers.
+      operationId: createCustomerReference
+      security:
+        - bearerAuth: [references:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerReferenceDto'
+      responses:
+        '201':
+          description: Registered reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReference'
+  /customer-references/{id}:
+    get:
+      tags: [Customer References]
+      summary: Get own reference
+      description: >-
+        One of the caller's references with its documents. Requires `references:read` scope for PAT callers.
+      operationId: getCustomerReference
+      security:
+        - bearerAuth: [references:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReference'
+    patch:
+      tags: [Customer References]
+      summary: Update own reference
+      description: >-
+        Changes dates and label (the value is fixed: documents keep their snapshot). Requires `references:write` scope for PAT callers.
+      operationId: updateCustomerReference
+      security:
+        - bearerAuth: [references:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerReferenceDto'
+      responses:
+        '200':
+          description: Updated reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReference'
+    delete:
+      tags: [Customer References]
+      summary: Delete own reference
+      description: >-
+        Deletes an unused reference and its documents; 409 while the reference is used by an accepted offer, a subscription, a project, an article order or an issued invoice. Requires `references:write` scope for PAT callers.
+      operationId: deleteCustomerReference
+      security:
+        - bearerAuth: [references:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+  /customer-references/{id}/documents:
+    post:
+      tags: [Customer References]
+      summary: Upload reference document
+      description: >-
+        Uploads a document backing the reference (e.g. the signed purchase order). At most 10 documents per reference. Requires `references:write` scope for PAT callers.
+      operationId: uploadCustomerReferenceDocument
+      security:
+        - bearerAuth: [references:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReferenceDocumentUpload'
+      responses:
+        '201':
+          description: Uploaded document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceDocument'
+        '400':
+          description: No file, unsupported type (content is not PDF / PNG / JPEG / XML) or more than 10 documents
+        '413':
+          description: File larger than `BILLING_REFERENCE_DOCUMENT_MAX_BYTES`
+  /customer-references/documents/{documentId}/download:
+    get:
+      tags: [Customer References]
+      summary: Download reference document
+      description: >-
+        A document of one of the caller's references. Requires `references:read` scope for PAT callers.
+      operationId: downloadCustomerReferenceDocument
+      security:
+        - bearerAuth: [references:read]
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The file as a download (attachment, nosniff; XML and unknown types as application/octet-stream)
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /customer-references/documents/{documentId}:
+    delete:
+      tags: [Customer References]
+      summary: Delete reference document
+      description: >-
+        409 once the reference is used by a final document (archived). Requires `references:write` scope for PAT callers.
+      operationId: deleteCustomerReferenceDocument
+      security:
+        - bearerAuth: [references:write]
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+  /admin/billing/customer-references:
+    get:
+      tags: [Admin Billing]
+      summary: List a customer's references (admin)
+      description: >-
+        References of a customer of the tenant (admins and managers). Requires `references:admin` scope for PAT callers.
+      operationId: adminListCustomerReferences
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/CustomerReferenceKind' }
+        - name: search
+          in: query
+          schema: { type: string }
+          description: Matches value and label (case-insensitive).
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: References
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReferenceList'
+    post:
+      tags: [Admin Billing]
+      summary: Register a reference for a customer (admin)
+      description: >-
+        E.g. when the purchase order arrives by email or letter. Requires `references:admin` scope for PAT callers.
+      operationId: adminCreateCustomerReference
+      security:
+        - bearerAuth: [references:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateCustomerReferenceDto'
+      responses:
+        '201':
+          description: Registered reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReference'
+  /admin/billing/customer-references/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a customer reference (admin)
+      description: >-
+        A reference of the tenant with its documents. Requires `references:admin` scope for PAT callers.
+      operationId: adminGetCustomerReference
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReference'
+    patch:
+      tags: [Admin Billing]
+      summary: Update a customer reference (admin)
+      description: >-
+        Changes dates and label. Requires `references:admin` scope for PAT callers.
+      operationId: adminUpdateCustomerReference
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerReferenceDto'
+      responses:
+        '200':
+          description: Updated reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerReference'
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a customer reference (admin)
+      description: >-
+        409 while the reference is in use. Requires `references:admin` scope for PAT callers.
+      operationId: adminDeleteCustomerReference
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+  /admin/billing/customer-references/{id}/documents:
+    post:
+      tags: [Admin Billing]
+      summary: Upload a reference document (admin)
+      description: >-
+        Uploads a document backing a customer reference. Requires `references:admin` scope for PAT callers.
+      operationId: adminUploadCustomerReferenceDocument
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReferenceDocumentUpload'
+      responses:
+        '201':
+          description: Uploaded document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceDocument'
+        '400':
+          description: No file, unsupported type (content is not PDF / PNG / JPEG / XML) or more than 10 documents
+        '413':
+          description: File larger than `BILLING_REFERENCE_DOCUMENT_MAX_BYTES`
+  /admin/billing/customer-references/documents/{documentId}/download:
+    get:
+      tags: [Admin Billing]
+      summary: Download a reference document (admin)
+      description: >-
+        Any reference document of the tenant. Requires `references:admin` scope for PAT callers.
+      operationId: adminDownloadCustomerReferenceDocument
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The file as a download (attachment, nosniff; XML and unknown types as application/octet-stream)
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /admin/billing/customer-references/documents/{documentId}:
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a reference document (admin)
+      description: >-
+        409 once the reference is used by a final document (archived). Requires `references:admin` scope for PAT callers.
+      operationId: adminDeleteCustomerReferenceDocument
+      security:
+        - bearerAuth: [references:admin]
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
+  /subscriptions/{id}/references:
+    put:
+      tags: [Subscriptions]
+      summary: Change subscription references
+      description: >-
+        The caller's references for the subscription's future invoices (e.g. a new purchase order per contract year), replaced as a whole; issued invoices keep theirs. 400 for canceled subscriptions. Requires `subscriptions:write` scope for PAT callers.
+      operationId: updateSubscriptionReferences
+      security:
+        - bearerAuth: [subscriptions:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDocumentReferencesDto'
+      responses:
+        '200':
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+  /admin/billing/subscriptions/{subscriptionId}/references:
+    put:
+      tags: [Admin Billing]
+      summary: Change subscription references (admin)
+      description: >-
+        References of any subscription of the tenant for its future invoices. Requires `subscriptions:admin` scope for PAT callers.
+      operationId: adminUpdateSubscriptionReferences
+      security:
+        - bearerAuth: [subscriptions:admin]
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDocumentReferencesDto'
+      responses:
+        '200':
+          description: Updated subscription
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionResponse'
+  /admin/billing/supplier-invoices/{id}/supporting-documents:
+    get:
+      tags: [Admin Billing]
+      summary: List supporting documents of a supplier invoice (admin)
+      description: >-
+        Delivery notes, our purchase order and other documents next to the invoice document. Requires `supplier_invoices:admin` scope for PAT callers.
+      operationId: listSupplierInvoiceSupportingDocuments
+      security:
+        - bearerAuth: [supplier_invoices:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Supporting documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ReferenceDocument' }
+    post:
+      tags: [Admin Billing]
+      summary: Upload a supporting document (admin)
+      description: >-
+        PDF, PNG, JPEG or XML; at most 10 per supplier invoice. Requires `supplier_invoices:admin` scope for PAT callers.
+      operationId: uploadSupplierInvoiceSupportingDocument
+      security:
+        - bearerAuth: [supplier_invoices:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReferenceDocumentUpload'
+      responses:
+        '201':
+          description: Uploaded document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferenceDocument'
+        '400':
+          description: No file, unsupported type (content is not PDF / PNG / JPEG / XML) or more than 10 documents
+        '413':
+          description: File larger than `BILLING_REFERENCE_DOCUMENT_MAX_BYTES`
+  /admin/billing/supplier-invoices/{id}/supporting-documents/{documentId}/download:
+    get:
+      tags: [Admin Billing]
+      summary: Download a supporting document (admin)
+      description: >-
+        A supporting document of the supplier invoice. Requires `supplier_invoices:admin` scope for PAT callers.
+      operationId: downloadSupplierInvoiceSupportingDocument
+      security:
+        - bearerAuth: [supplier_invoices:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: The file as a download (attachment, nosniff; XML and unknown types as application/octet-stream)
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+  /admin/billing/supplier-invoices/{id}/supporting-documents/{documentId}:
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a supporting document (admin)
+      description: >-
+        Only while the supplier invoice is a draft (409 afterwards). Requires `supplier_invoices:admin` scope for PAT callers.
+      operationId: deleteSupplierInvoiceSupportingDocument
+      security:
+        - bearerAuth: [supplier_invoices:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: documentId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Deleted
 components:
   securitySchemes:
     bearerAuth:
@@ -25976,6 +26498,10 @@ components:
       type: object
       required: [planId]
       properties:
+        customerReferences:
+          description: "The customer's references of the order (purchase order number, ...), used by the subscription's invoices. Required order reference when the profile has `orderReferenceRequired` (and no `standingOrderReference`): 400 otherwise."
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         planId: { type: string, format: uuid }
         requestedConfig:
           $ref: '#/components/schemas/RequestedConfig'
@@ -26007,6 +26533,11 @@ components:
     SubscriptionResponse:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references used by the subscription's future invoices; null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
         id: { type: string, format: uuid }
         number: { type: string }
         planId: { type: string, format: uuid }
@@ -27730,6 +28261,13 @@ components:
     CustomerProfileDto:
       type: object
       properties:
+        standingOrderReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Standing order reference (BT-13) used on documents without an order reference of their own.
+        orderReferenceRequired:
+          type: boolean
+          description: Every order needs an order reference (offer acceptance, checkout and direct orders refuse without one).
         firstName: { type: string }
         lastName: { type: string }
         company: { type: string }
@@ -27771,6 +28309,13 @@ components:
     CustomerProfileResponse:
       type: object
       properties:
+        standingOrderReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Standing order reference (BT-13) used on documents without an order reference of their own.
+        orderReferenceRequired:
+          type: boolean
+          description: Every order needs an order reference (offer acceptance, checkout and direct orders refuse without one).
         preferredDeliveryChannel:
           type: string
           enum: [email, letter]
@@ -27886,6 +28431,11 @@ components:
     InvoiceResponse:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references ("your reference"); null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
         id: { type: string, format: uuid }
         subscriptionId: { type: string, format: uuid }
         invoiceNumber: { type: string, nullable: true }
@@ -27972,6 +28522,11 @@ components:
     InvoiceDetailResponse:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references ("your reference"); null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
         id: { type: string, format: uuid }
         subscriptionId: { type: string, format: uuid }
         invoiceNumber: { type: string, nullable: true }
@@ -30370,6 +30925,10 @@ components:
       type: object
       required: [userId, lineItems]
       properties:
+        customerReferences:
+          description: "The customer's references printed on the invoice and embedded in its e-invoice; omitted: the subscription's references."
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         userId: { type: string, format: uuid }
         subscriptionId: { type: string, format: uuid, nullable: true }
         lineItems:
@@ -30384,6 +30943,10 @@ components:
       type: object
       required: [lineItems]
       properties:
+        customerReferences:
+          description: The customer's references of the draft; omitted keeps the stored ones, an empty object removes them.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         lineItems:
           type: array
           minItems: 1
@@ -30737,6 +31300,10 @@ components:
     SupplierProfileFieldsDto:
       type: object
       properties:
+        ourCustomerNumber:
+          type: [string, 'null']
+          maxLength: 64
+          description: Our customer / account number at the supplier (used for matching payments).
         firstName: { type: string }
         lastName: { type: string }
         company: { type: string }
@@ -30897,6 +31464,18 @@ components:
       type: object
       required: [supplierId, lineItems]
       properties:
+        ourOrderReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Our purchase order reference the supplier invoices against (BT-13 of their invoice).
+        ourOrderDate:
+          type: [string, 'null']
+          format: date
+          description: Date of our purchase order.
+        buyerReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Buyer reference on the supplier invoice (BT-10, our reference at the supplier).
         supplierId: { type: string, format: uuid }
         contractNumber: { type: string }
         invoiceNumber:
@@ -30917,6 +31496,18 @@ components:
       type: object
       required: [lineItems]
       properties:
+        ourOrderReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Our purchase order reference the supplier invoices against (BT-13 of their invoice).
+        ourOrderDate:
+          type: [string, 'null']
+          format: date
+          description: Date of our purchase order.
+        buyerReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Buyer reference on the supplier invoice (BT-10, our reference at the supplier).
         contractNumber: { type: string, nullable: true }
         invoiceNumber:
           {
@@ -30993,6 +31584,18 @@ components:
     SupplierInvoiceDetailResponse:
       type: object
       properties:
+        ourOrderReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Our purchase order reference the supplier invoices against (BT-13 of their invoice).
+        ourOrderDate:
+          type: [string, 'null']
+          format: date
+          description: Date of our purchase order.
+        buyerReference:
+          type: [string, 'null']
+          maxLength: 64
+          description: Buyer reference on the supplier invoice (BT-10, our reference at the supplier).
         id: { type: string, format: uuid }
         supplierId: { type: string, format: uuid }
         supplierNumber: { type: string, nullable: true }
@@ -31049,6 +31652,18 @@ components:
     SupplierInvoiceParsePreviewResponse:
       type: object
       properties:
+        invoiceNumber:
+          type: [string, 'null']
+          description: Supplier invoice number (BT-1) of the e-invoice.
+        buyerReference:
+          type: [string, 'null']
+          description: Buyer reference (BT-10) of the e-invoice.
+        orderReference:
+          type: [string, 'null']
+          description: Purchase order reference (BT-13) of the e-invoice (our order).
+        contractReference:
+          type: [string, 'null']
+          description: Contract reference (BT-12) of the e-invoice.
         issueDate: { type: string, format: date, nullable: true }
         dueDate: { type: string, format: date, nullable: true }
         currency: { type: string, nullable: true }
@@ -31345,6 +31960,11 @@ components:
           updatedAt,
         ]
       properties:
+        customerReferences:
+          description: The customer's references used by the project's invoices; null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
         id: { type: string, format: uuid }
         userId: { type: string, format: uuid }
         name: { type: string }
@@ -31528,6 +32148,10 @@ components:
       type: object
       required: [userId, name, hourlyRateNet]
       properties:
+        customerReferences:
+          description: The customer's references printed on the project's invoices.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         userId: { type: string, format: uuid }
         name: { type: string }
         description: { type: string }
@@ -31580,6 +32204,10 @@ components:
     UpdateAdminProjectDto:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references for invoices issued from now on; omitted keeps the stored ones.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         userId: { type: string, format: uuid }
         name: { type: string }
         description: { type: string }
@@ -32620,6 +33248,13 @@ components:
       type: object
       required: [userId, lineItems]
       properties:
+        customerReferences:
+          description: "The customer's references known before acceptance (e.g. the number of their request): printed on the offer and carried to the order confirmation, the created subscriptions / projects and the invoices. The customer can add or change them when accepting."
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
+        customerReferenceRequired:
+          type: boolean
+          description: The customer must give an order reference to accept the offer. Default `false`.
         userId: { type: string, format: uuid }
         currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         expiresAt: { type: string, format: date-time }
@@ -32685,6 +33320,14 @@ components:
     AdminOfferListItemDto:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references ("your reference"); null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
+        customerReferenceRequired:
+          type: boolean
+          description: The customer must give an order reference to accept the offer.
         id: { type: string, format: uuid }
         userId: { type: string, format: uuid }
         userEmail: { type: string }
@@ -32832,6 +33475,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        customerReferences:
+          description: The customer's references given with the acceptance (e.g. their purchase order); merged over the offer's own references and the profile's standing order reference.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         notifyCustomer:
           type: boolean
           default: true
@@ -32941,6 +33588,14 @@ components:
     CustomerOfferListItemDto:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references ("your reference"); null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
+        customerReferenceRequired:
+          type: boolean
+          description: An order reference is required to accept (offer setting or the customer's profile; the detail response includes the profile setting).
         id: { type: string, format: uuid }
         offerNumber: { type: string, nullable: true }
         status:
@@ -33064,6 +33719,220 @@ components:
     UpdateAdminPromotionDto:
       allOf:
         - $ref: '#/components/schemas/CreateAdminPromotionDto'
+    CustomerReferenceKind:
+      type: string
+      enum: [order, contract, project, buyer]
+      description: >-
+        Kind of a customer reference: `order` purchase order (BT-13), `contract` (BT-12), `project` (BT-11), `buyer`
+        buyer reference (BT-10, e.g. Leitweg-ID; overrides the profile value per document).
+    CustomerReferences:
+      type: object
+      description: >-
+        The customer's references of a document ("your reference"), frozen when the document is (offer acceptance,
+        invoice issuance). Printed on PDFs and embedded in the e-invoice: `orderReference` as BT-13 (fallback: the
+        subscription / document number as before), `contractReference` BT-12, `projectReference` BT-11,
+        `buyerReference` BT-10 (overrides the profile buyer reference).
+      required:
+        [
+          orderReference,
+          orderDate,
+          contractReference,
+          projectReference,
+          buyerReference,
+        ]
+      properties:
+        orderReference: { type: [string, 'null'], maxLength: 64 }
+        orderDate:
+          {
+            type: [string, 'null'],
+            format: date,
+            description: Date of the customer's order (printed only).,
+          }
+        contractReference: { type: [string, 'null'], maxLength: 64 }
+        projectReference: { type: [string, 'null'], maxLength: 64 }
+        buyerReference: { type: [string, 'null'], maxLength: 64 }
+    CustomerReferencesInput:
+      type: object
+      additionalProperties: false
+      description: >-
+        The customer's references. Every field is optional; values are trimmed and control characters removed.
+        Endpoints that replace references clear fields given as null / empty; offer acceptance merges them over the
+        offer's own references.
+      properties:
+        orderReference:
+          {
+            type: [string, 'null'],
+            maxLength: 64,
+            description: Purchase order reference (BT-13).,
+          }
+        orderDate:
+          {
+            type: [string, 'null'],
+            pattern: '^\d{4}-\d{2}-\d{2}$',
+            description: Date of the customer's order (YYYY-MM-DD).,
+          }
+        contractReference:
+          {
+            type: [string, 'null'],
+            maxLength: 64,
+            description: Contract reference (BT-12).,
+          }
+        projectReference:
+          {
+            type: [string, 'null'],
+            maxLength: 64,
+            description: Project reference (BT-11).,
+          }
+        buyerReference:
+          {
+            type: [string, 'null'],
+            maxLength: 64,
+            description: Buyer reference (BT-10) overriding the profile value.,
+          }
+    AcceptOfferDto:
+      type: object
+      additionalProperties: false
+      properties:
+        customerReferences:
+          description: >-
+            The customer's references for the order (purchase order number, ...); merged over the references already
+            on the offer and the profile's standing order reference. Required order reference when the offer
+            (`customerReferenceRequired`) or the profile (`orderReferenceRequired`) demands one.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
+    UpdateDocumentReferencesDto:
+      type: object
+      additionalProperties: false
+      properties:
+        customerReferences:
+          description: The references as a whole (omitted or empty fields are cleared).
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
+    ReferenceDocument:
+      type: object
+      description: >-
+        Uploaded file backing a reference (signed purchase order, order e-document) or a supplier invoice (supporting
+        document). The type is detected from the content (PDF, PNG, JPEG, XML with XML declaration).
+      required:
+        [
+          id,
+          ownerType,
+          ownerId,
+          fileName,
+          contentType,
+          byteSize,
+          caption,
+          uploadedByAdmin,
+          deletable,
+          createdAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        ownerType:
+          { type: string, enum: [customer_reference, supplier_invoice] }
+        ownerId: { type: string, format: uuid }
+        fileName: { type: string }
+        contentType:
+          {
+            type: string,
+            enum: [application/pdf, image/png, image/jpeg, application/xml],
+          }
+        byteSize: { type: integer }
+        caption: { type: [string, 'null'] }
+        uploadedByAdmin: { type: boolean }
+        deletable:
+          type: boolean
+          description: >-
+            False once the reference is used by an accepted offer, a subscription, a project, an article order or an
+            issued invoice (supplier documents: once the supplier invoice left its draft); the document is archived.
+        createdAt: { type: string, format: date-time }
+    CustomerReference:
+      type: object
+      description: Registry entry of a customer reference (unique per customer, kind and value, case-insensitive).
+      required:
+        [
+          id,
+          userId,
+          kind,
+          value,
+          issuedOn,
+          validUntil,
+          label,
+          createdByAdmin,
+          inUse,
+          documents,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/CustomerReferenceKind' }
+        value: { type: string, maxLength: 64 }
+        issuedOn:
+          {
+            type: [string, 'null'],
+            format: date,
+            description: Date of the customer's document (e.g. the order).,
+          }
+        validUntil:
+          {
+            type: [string, 'null'],
+            format: date,
+            description: Last day the reference applies (informational).,
+          }
+        label: { type: [string, 'null'], maxLength: 255 }
+        createdByAdmin: { type: boolean }
+        inUse:
+          type: boolean
+          description: Used by an accepted offer, a subscription, a project, an article order or an issued invoice.
+        documents:
+          type: array
+          items: { $ref: '#/components/schemas/ReferenceDocument' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CustomerReferenceList:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CustomerReference' }
+        total: { type: integer }
+    CreateCustomerReferenceDto:
+      type: object
+      additionalProperties: false
+      required: [kind, value]
+      properties:
+        kind: { $ref: '#/components/schemas/CustomerReferenceKind' }
+        value: { type: string, minLength: 1, maxLength: 64 }
+        issuedOn: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        validUntil: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        label: { type: [string, 'null'], maxLength: 255 }
+    AdminCreateCustomerReferenceDto:
+      allOf:
+        - $ref: '#/components/schemas/CreateCustomerReferenceDto'
+        - type: object
+          required: [userId]
+          properties:
+            userId: { type: string, format: uuid }
+    UpdateCustomerReferenceDto:
+      type: object
+      additionalProperties: false
+      description: The value is fixed (documents keep their snapshot); dates and label change.
+      properties:
+        issuedOn: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        validUntil: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
+        label: { type: [string, 'null'], maxLength: 255 }
+    ReferenceDocumentUpload:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+          description: PDF, PNG, JPEG or XML (detected from the content); at most `BILLING_REFERENCE_DOCUMENT_MAX_BYTES` (default 15 MiB).
+        caption: { type: string, maxLength: 255 }
     DecabillWebhookEventType:
       type: string
       description: >-
@@ -33374,6 +34243,11 @@ components:
         - vehicle.maintenance_record.deleted
         - vehicle.licence_check.deleted
         - vehicle.licence_check.overdue
+        - customer_reference.created
+        - customer_reference.updated
+        - customer_reference.deleted
+        - reference_document.uploaded
+        - reference_document.deleted
     WebhookEventTypeResponseDto:
       type: object
       properties:
@@ -38337,6 +39211,10 @@ components:
       type: object
       required: [lines]
       properties:
+        customerReferences:
+          description: The customer's references of the order, carried to the order's invoice.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         lines:
           type: array
           minItems: 1
@@ -38394,6 +39272,11 @@ components:
     ArticleOrder:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references ("your reference"); null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
         id: { type: string, format: uuid }
         orderNumber: { type: string, example: ORD-2026-00001 }
         userId: { type: string, format: uuid }
@@ -38567,6 +39450,10 @@ components:
     UpdateCart:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references of the checkout (replaced as a whole when given); carried to the article order and every subscription of the checkout, cleared once the cart is empty.
+          allOf:
+            - $ref: '#/components/schemas/CustomerReferencesInput'
         deliveryAddressId: { type: string, format: uuid, nullable: true }
         customerNote: { type: string, maxLength: 2000, nullable: true }
     ApplyCartPromotionCode:
@@ -38738,6 +39625,11 @@ components:
     Cart:
       type: object
       properties:
+        customerReferences:
+          description: The customer's references ("your reference"); null when none.
+          oneOf:
+            - $ref: '#/components/schemas/CustomerReferences'
+            - type: 'null'
         id: { type: string, format: uuid, nullable: true }
         revision: { type: integer }
         count: { type: integer }

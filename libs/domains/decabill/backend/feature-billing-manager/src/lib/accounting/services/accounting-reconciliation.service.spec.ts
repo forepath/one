@@ -192,6 +192,58 @@ describe('AccountingReconciliationService', () => {
     }
   });
 
+  it("matches the customer's purchase order quoted in the remittance when it identifies one open invoice", async () => {
+    const withPo = {
+      ...openInvoices[1],
+      id: 'inv-po',
+      number: 'INV-2026-00050',
+      balance: '119.00',
+      order_reference: 'PO-4711-A',
+    };
+
+    openInvoices.push(withPo);
+
+    try {
+      const [best] = await service.suggest({ ...baseTx, remittance: 'Bestellung PO 4711 A' } as never);
+
+      expect(best).toEqual(
+        expect.objectContaining({
+          score: 0.85,
+          reasons: ['order reference in remittance', 'exact amount'],
+          targets: [expect.objectContaining({ id: 'inv-po' })],
+        }),
+      );
+    } finally {
+      openInvoices.pop();
+    }
+  });
+
+  it('ignores order references shared by several open invoices or shorter than five characters', async () => {
+    const shared = [
+      { ...openInvoices[1], id: 'inv-po-1', number: 'INV-2026-00051', balance: '119.00', order_reference: 'PO-9000' },
+      { ...openInvoices[1], id: 'inv-po-2', number: 'INV-2026-00052', balance: '119.00', order_reference: 'po 9000' },
+      { ...openInvoices[1], id: 'inv-po-3', number: 'INV-2026-00053', balance: '119.00', order_reference: 'PO1' },
+    ];
+
+    openInvoices.push(...shared);
+
+    try {
+      const suggestions = await service.suggest({ ...baseTx, remittance: 'PO-9000 and PO1' } as never);
+
+      expect(suggestions.filter((s) => s.reasons.includes('order reference in remittance'))).toEqual([]);
+    } finally {
+      openInvoices.splice(openInvoices.length - shared.length, shared.length);
+    }
+  });
+
+  it('selects the order reference of open supplier invoices for outgoing payments', async () => {
+    await service.suggest({ ...baseTx, amount: '-50.00' } as never);
+
+    expect(queries.find((q) => q.sql.includes('FROM billing_supplier_invoices'))?.sql).toContain(
+      's.our_order_reference AS order_reference',
+    );
+  });
+
   it('refuses to reconcile, ignore or unmatch a superseded (replaced / duplicate) line', async () => {
     txRow = { ...baseTx, matchStatus: 'superseded' };
 

@@ -1,6 +1,7 @@
 /** Persisted cart and unified checkout (customer). Mirrors the billing API's cart DTOs. */
 
 import type { BillingIntervalType } from './billing.types';
+import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type { ShopStockStatus } from './shop.types';
 
 /** Kind of a cart line: a shop article (quantity) or a configured plan (one subscription per line). */
@@ -61,6 +62,8 @@ export interface UpdateCartDto {
   /** Saved delivery address; null: the default delivery address. */
   deliveryAddressId?: string | null;
   customerNote?: string | null;
+  /** The customer's references of the checkout; replaces the stored set when given. */
+  customerReferences?: CustomerReferencesInput;
 }
 
 export interface ApplyCartPromotionCodeDto {
@@ -167,6 +170,8 @@ export interface Cart {
   count: number;
   deliveryAddressId: string | null;
   customerNote: string | null;
+  /** The customer's references carried to every order of the checkout. */
+  customerReferences?: CustomerReferences | null;
   /** A line ships goods: the checkout needs a delivery address. */
   requiresDeliveryAddress: boolean;
   items: CartItem[];

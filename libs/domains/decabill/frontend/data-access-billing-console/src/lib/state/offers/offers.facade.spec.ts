@@ -56,6 +56,13 @@ describe('OffersFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(acceptOffer({ offerId: 'offer-1' }));
   });
 
+  it('dispatches acceptOffer with the customer references', () => {
+    facade.acceptOffer('offer-1', { orderReference: 'PO-1' });
+    expect(store.dispatch).toHaveBeenCalledWith(
+      acceptOffer({ offerId: 'offer-1', customerReferences: { orderReference: 'PO-1' } }),
+    );
+  });
+
   it('delegates downloadOfferPdf to service', (done) => {
     const blob = new Blob(['pdf']);
 

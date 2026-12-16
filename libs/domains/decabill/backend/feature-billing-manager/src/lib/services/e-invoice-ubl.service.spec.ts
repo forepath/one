@@ -72,6 +72,48 @@ describe('EInvoiceUblService', () => {
     expect(xml).not.toContain('<!DOCTYPE');
   });
 
+  it('writes contract, supporting document and project references after the order reference', () => {
+    const xml = service.build(
+      EINVOICE_FORMATS[EInvoiceFormat.PEPPOL_BIS_3],
+      invoice as never,
+      lines as never,
+      issuer as never,
+      buyer as never,
+      'PO-4711',
+      period,
+      {
+        ...options,
+        contractReference: 'FRAME-2026',
+        projectReference: 'PRJ-7',
+        supportingDocuments: [{ id: 'doc-1', description: 'Signed purchase order' }],
+      },
+    );
+    const order = xml.indexOf('<cac:OrderReference>');
+    const contract = xml.indexOf('<cac:ContractDocumentReference>');
+    const supporting = xml.indexOf('<cac:AdditionalDocumentReference>');
+    const project = xml.indexOf('<cac:ProjectReference>');
+    const supplier = xml.indexOf('<cac:AccountingSupplierParty>');
+
+    expect(xml).toContain('<cbc:ID>PO-4711</cbc:ID>');
+    expect(xml).toContain('<cbc:DocumentDescription>Signed purchase order</cbc:DocumentDescription>');
+    expect(order < contract && contract < supporting && supporting < project && project < supplier).toBe(true);
+  });
+
+  it('leaves the project reference out of credit notes (not part of the UBL credit note)', () => {
+    const xml = service.build(
+      EINVOICE_FORMATS[EInvoiceFormat.PEPPOL_BIS_3],
+      invoice as never,
+      lines as never,
+      issuer as never,
+      buyer as never,
+      'PO-4711',
+      period,
+      { ...options, typeCode: '381', referencedInvoiceNumber: 'INV-1', projectReference: 'PRJ-7' },
+    );
+
+    expect(xml).not.toContain('ProjectReference');
+  });
+
   it('writes the seller contact as Name, Telephone, ElectronicMail (UBL order) when configured', () => {
     const build = (seller: Record<string, unknown>) =>
       service.build(

@@ -4,7 +4,8 @@ Dear {{recipientName}},
 
 Thank you for accepting offer {{offerNumber}}.
 
-Total amount: {{amountLabel}}
+Total amount: {{amountLabel}}{{#if customerReference}}
+Your reference: {{customerReference}}{{/if}}
 
 {{#if confirmationNumber}}Your order confirmation {{confirmationNumber}} is attached.
 

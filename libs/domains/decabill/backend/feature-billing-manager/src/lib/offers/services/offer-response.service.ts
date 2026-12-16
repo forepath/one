@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
@@ -7,7 +7,14 @@ import { mapOfferToSearchDocument } from '../../search/billing-search-document.m
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { CustomerReferencesService } from '../../services/customer-references.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
+import {
+  type CustomerReferencesPayload,
+  customerReferencesFromPayload,
+  mergeCustomerReferences,
+  toCustomerReferencesPayload,
+} from '../../utils/customer-reference.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
@@ -25,6 +32,11 @@ export interface OfferAcceptOptions {
   notifyCustomer?: boolean;
   /** Email the invoices issued right away by the acceptance (held invoices are emailed when issued). Default `true`. */
   notifyInvoices?: boolean;
+  /**
+   * The customer's references given with the acceptance (purchase order, ...): merged over the offer's own and the
+   * profile's standing order reference, then frozen onto the offer (order confirmation, fulfillment, invoices).
+   */
+  customerReferences?: CustomerReferencesPayload | null;
 }
 
 export interface OfferDeclineOptions {
@@ -53,6 +65,7 @@ export class OfferResponseService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly auditLog: BillingAuditLogService,
+    @Optional() private readonly customerReferencesService?: CustomerReferencesService,
   ) {}
 
   async accept(offer: OfferEntity, actor: OfferResponseActor, options: OfferAcceptOptions = {}): Promise<OfferEntity> {
@@ -70,14 +83,34 @@ export class OfferResponseService {
       throw new BadRequestException('Customer profile must be complete before accepting offer');
     }
 
+    // Given references first, then the offer's own, then the customer's standing order reference.
+    const references = mergeCustomerReferences(customerReferencesFromPayload(options.customerReferences), offer, {
+      customerOrderReference: profile?.standingOrderReference ?? null,
+    });
+
+    if ((offer.customerReferenceRequired || profile?.orderReferenceRequired) && !references.customerOrderReference) {
+      throw new BadRequestException('An order reference (your purchase order number) is required to accept this offer');
+    }
+
     if (
       !(await this.offersRepository.claimResponse(offer.id, {
         status: OfferStatus.ACCEPTED,
         acceptedAt: new Date(),
         acceptedByAdmin: actor.kind === 'admin',
+        ...references,
       }))
     ) {
       throw new BadRequestException(NOT_MODIFIABLE);
+    }
+
+    try {
+      await this.customerReferencesService?.registerSnapshot(offer.userId, references, {
+        userId: actor.kind === 'admin' ? actor.adminUserId : offer.userId,
+        isAdmin: actor.kind === 'admin',
+      });
+    } catch (error) {
+      // The registry is a convenience: the offer keeps its snapshot either way.
+      this.logger.warn(`Registering the references of offer ${offer.id} failed: ${(error as Error).message}`);
     }
 
     let accepted = await this.offersRepository.findByIdOrThrow(offer.id, true);
@@ -92,6 +125,7 @@ export class OfferResponseService {
       userId: offer.userId,
       context: {
         offerNumber: accepted.offerNumber,
+        customerReferences: toCustomerReferencesPayload(accepted),
         ...(actor.kind === 'admin'
           ? { adminUserId: actor.adminUserId, recordedByAdmin: true, notifyCustomer, notifyInvoices }
           : {}),

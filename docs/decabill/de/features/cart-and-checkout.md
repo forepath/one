@@ -78,6 +78,10 @@ Das Ergebnis listet jeden Bestandteil mit Status (`placed`, `awaiting_confirmati
 
 Tarifpositionen behalten ihre `requestedConfig`, einschließlich des gewählten Betriebssystems (`osImage`, siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)). Das Image wird beim Anlegen des Abonnements im Checkout mit denselben Regeln wie bei `POST /subscriptions` ermittelt und geprüft: Ist es für den Tarif und die Add-ons der Position nicht (mehr) wählbar, schlägt dieser Bestandteil fehl und bleibt mit dem Fehler im Warenkorb.
 
+### Kundenreferenzen
+
+`PUT /cart` nimmt `customerReferences` an (Bestellnummer, Bestelldatum, Vertrag, Projekt, Käuferreferenz). Der Checkout überträgt sie auf die Artikelbestellung und jedes erzeugte Abonnement und leert sie, sobald der Warenkorb leer ist. Kunden mit `orderReferenceRequired` im Profil können ohne Bestellreferenz nicht bestellen (400; eine Dauerbestellreferenz erfüllt die Pflicht). Siehe [Kundenreferenzen](./customer-references.md).
+
 ## Aktionscodes
 
 Die Kassenseite hat ein Codefeld:

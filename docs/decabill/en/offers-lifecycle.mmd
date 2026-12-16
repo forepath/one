@@ -39,11 +39,12 @@ sequenceDiagram
     CustomerAPI-->>Customer: detail + PDF
 
     alt Accept
-        Customer->>CustomerAPI: POST /:id/accept
-        CustomerAPI->>PDF: order confirmation {offerNumber}-OC (stored, eInvoice 325)
+        Customer->>CustomerAPI: POST /:id/accept { customerReferences? }
+        Note over CustomerAPI: merge references (given, offer, standing order reference), required check, freeze on offer, register
+        CustomerAPI->>PDF: order confirmation {offerNumber}-OC (stored, eInvoice 325, your reference / BT-13)
         CustomerAPI->>Email: publishOfferAcceptedConfirmation (confirmation PDF attached)
         CustomerAPI->>Search: upsert accepted offer
-        CustomerAPI->>Fulfillment: fulfill immediate lines
+        CustomerAPI->>Fulfillment: fulfill immediate lines (references carried to subscriptions, projects, invoices)
         Fulfillment->>Jobs: schedule deferred lines (scheduledAt)
         alt invoicingMode immediate
             Fulfillment->>Email: issue + email invoice
@@ -57,7 +58,7 @@ sequenceDiagram
         CustomerAPI->>Search: upsert declined offer
         CustomerAPI-->>Customer: declined offer
     else Admin records the answer (e.g. offer sent another way)
-        Admin->>AdminAPI: POST :id/accept { notifyCustomer, notifyInvoices }
+        Admin->>AdminAPI: POST :id/accept { notifyCustomer, notifyInvoices, customerReferences? }
         Note over AdminAPI: same checks + atomic claim as the customer path
         AdminAPI->>PDF: order confirmation (generated either way)
         AdminAPI->>Email: publishOfferAcceptedConfirmation (notifyCustomer)

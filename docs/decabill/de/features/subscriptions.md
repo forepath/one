@@ -232,6 +232,10 @@ Aktive Abonnements können Servertyp und Add-ons ändern, ohne den Tarif zu wech
 - `POST /availability/check` – Prüft, ob die angeforderte Konfiguration beim Provider verfügbar ist
 - `POST /availability/alternatives` – Schlägt alternative Regionen oder Servertypen vor
 
+## Kundenreferenzen
+
+Abonnements behalten die Referenzen des Kunden aus ihrer Bestellung (Checkout, angenommenes Angebot oder `customerReferences` auf `POST /subscriptions`) und drucken sie auf jeder Rechnung. `PUT /subscriptions/:id/references` (Kunde, `subscriptions:write`) und `PUT /admin/billing/subscriptions/:subscriptionId/references` (`subscriptions:admin`) ersetzen sie für die ab dann ausgestellten Rechnungen, z. B. mit einer neuen Bestellung je Vertragsjahr; ausgestellte Rechnungen behalten ihre. Siehe [Kundenreferenzen](./customer-references.md).
+
 ## API-Endpunkte
 
 | Methode | Pfad                                                             | Zweck                                                                    |

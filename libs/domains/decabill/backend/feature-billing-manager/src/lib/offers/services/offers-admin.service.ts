@@ -22,6 +22,7 @@ import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../../spooler/document-delivery.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
+import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
@@ -61,6 +62,7 @@ import {
 import {
   offerCapabilityFlags,
   offerConfirmationFields,
+  offerCustomerReferenceFields,
   offerDeliveryFields,
   offerResponseFlags,
 } from '../utils/offer-capabilities.util';
@@ -262,7 +264,11 @@ export class OffersAdminService {
     await this.requireOfferResponseService().accept(
       offer,
       { kind: 'admin', adminUserId },
-      { notifyCustomer: dto?.notifyCustomer, notifyInvoices: dto?.notifyInvoices },
+      {
+        notifyCustomer: dto?.notifyCustomer,
+        notifyInvoices: dto?.notifyInvoices,
+        customerReferences: dto?.customerReferences,
+      },
     );
 
     return await this.get(id);
@@ -539,6 +545,8 @@ export class OffersAdminService {
         ...buildOfferDraftDocumentTerms(dto),
         ...buildOfferDraftInvoicing(dto),
         note: normalizeDocumentNote(dto.note),
+        ...customerReferencesFromPayload(dto.customerReferences),
+        customerReferenceRequired: dto.customerReferenceRequired ?? false,
       },
       lineEntities,
       preparedLines: builtLines.flatMap((line) => (line.prepared ? [line.prepared] : [])),
@@ -694,6 +702,7 @@ export class OffersAdminService {
       ...offerDeliveryFields(offer),
       ...offerResponseFlags(offer),
       ...offerConfirmationFields(offer),
+      ...offerCustomerReferenceFields(offer),
     };
   }
 

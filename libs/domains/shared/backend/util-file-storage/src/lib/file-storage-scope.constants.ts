@@ -25,6 +25,8 @@ export const FileStorageScope = {
   vehicleDocuments: 'vehicleDocuments',
   /** Generated fleet documents produced through the spooler (logbooks, accident reports). */
   vehicleReports: 'vehicleReports',
+  /** Customer reference documents (signed purchase orders, order e-documents) and supplier supporting documents. */
+  referenceDocuments: 'referenceDocuments',
 } as const;
 
 export type FileStorageScope = (typeof FileStorageScope)[keyof typeof FileStorageScope];
@@ -49,6 +51,7 @@ export const FILE_STORAGE_SCOPE_SEGMENTS: Readonly<Record<FileStorageScope, stri
   [FileStorageScope.costCenterExports]: 'export/cost-centers',
   [FileStorageScope.vehicleDocuments]: 'vehicles/documents',
   [FileStorageScope.vehicleReports]: 'vehicles/reports',
+  [FileStorageScope.referenceDocuments]: 'reference/documents',
 };
 
 export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
@@ -69,6 +72,7 @@ export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
   FileStorageScope.costCenterExports,
   FileStorageScope.vehicleDocuments,
   FileStorageScope.vehicleReports,
+  FileStorageScope.referenceDocuments,
 ];
 
 /**

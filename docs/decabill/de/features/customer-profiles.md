@@ -103,6 +103,13 @@ Speicherung: Spalte `custom_data` in `billing_customer_profiles`, im Ruhezustand
 
 Webhook-Events (ohne die Werte): `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`. Siehe [Webhooks](./webhooks.md).
 
+## Bestellreferenzen
+
+- `standingOrderReference`: Dauerbestellreferenz des Kunden (z. B. eine Rahmenbestellung), als "Ihr Zeichen" (BT-13) auf Dokumenten ohne eigene Bestellreferenz.
+- `orderReferenceRequired`: Jede Bestellung braucht eine Bestellreferenz; Angebotsannahme, Checkout und direkte Bestellungen scheitern ohne (eine Dauerbestellreferenz erfüllt die Pflicht).
+
+Beide gehören zu den Profilrouten für Kunden und Administratoren. Profilantworten liefern außerdem die E-Rechnungseinstellungen `einvoiceFormat`, `buyerReference` (BT-10, z. B. Leitweg-ID) und `einvoiceEndpoint`. Siehe [Kundenreferenzen](./customer-references.md).
+
 ## Prüfablauf
 
 ```mermaid

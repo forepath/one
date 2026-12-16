@@ -1,5 +1,17 @@
-import { IsEmail, IsEnum, IsIn, IsOptional, IsString, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsIn,
+  IsOptional,
+  IsString,
+  Length,
+  Matches,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator';
 
+import { CUSTOMER_REFERENCE_MAX_LENGTH } from '../constants/customer-reference.constants';
 import { CustomerType } from '../constants/customer-type.constants';
 import {
   CUSTOMER_DELIVERY_PREFERENCES,
@@ -89,4 +101,16 @@ export class CustomerProfileDto {
   @ValidateIf((_, value) => value !== null && value !== '')
   @Matches(/^[0-9A-Z]{2,4}:[^\s]{1,128}$/, { message: 'E-invoice endpoint must be scheme:id' })
   einvoiceEndpoint?: string | null;
+
+  /** Standing order reference ("your reference" on documents without an order reference of their own). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH)
+  standingOrderReference?: string | null;
+
+  /** Every order needs an order reference (offer acceptance, checkout and direct orders refuse without one). */
+  @IsOptional()
+  @IsBoolean()
+  orderReferenceRequired?: boolean;
 }

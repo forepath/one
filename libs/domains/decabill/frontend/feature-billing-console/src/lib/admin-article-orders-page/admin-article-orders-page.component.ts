@@ -458,6 +458,15 @@ export class AdminArticleOrdersPageComponent implements OnInit {
         label: $localize`:@@featureShopAdmin-customerNote:Customer note`,
         value: order.customerNote || '—',
       },
+      ...(order.customerReferences?.orderReference
+        ? [
+            {
+              key: 'customerReference',
+              label: $localize`:@@featureCustomerReferences-orderReferenceNeutral:Order reference`,
+              value: order.customerReferences.orderReference,
+            },
+          ]
+        : []),
       ...(order.shippingNet !== null && order.shippingNet !== undefined
         ? [
             {

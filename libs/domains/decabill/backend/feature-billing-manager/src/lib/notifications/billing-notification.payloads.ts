@@ -309,7 +309,10 @@ export function toWithdrawalRequestWebhookPayload(
   };
 }
 
-/** Thin article order payload: ids, number, status, amounts and article references (no delivery address). */
+/**
+ * Thin article order payload: ids, number, status, amounts, article references and the customer's references (no
+ * delivery address). The order reference is a business identifier integrations match on (documented exception).
+ */
 export function toArticleOrderWebhookPayload(order: ArticleOrderResponseDto): Record<string, unknown> {
   return {
     id: order.id,
@@ -322,6 +325,7 @@ export function toArticleOrderWebhookPayload(order: ArticleOrderResponseDto): Re
     invoiceId: order.invoiceId,
     confirmedAt: order.confirmedAt,
     closedAt: order.closedAt,
+    customerReferences: order.customerReferences ?? null,
     lines: order.lines.map((line) => ({
       articleId: line.articleId,
       articleNumber: line.articleNumber,

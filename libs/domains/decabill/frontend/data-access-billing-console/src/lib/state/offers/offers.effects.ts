@@ -102,8 +102,8 @@ export const acceptOffer$ = createEffect(
   (actions$ = inject(Actions), offersService = inject(OffersService)) =>
     actions$.pipe(
       ofType(acceptOffer),
-      switchMap(({ offerId }) =>
-        offersService.acceptOffer(offerId).pipe(
+      switchMap(({ offerId, customerReferences }) =>
+        offersService.acceptOffer(offerId, customerReferences ? { customerReferences } : {}).pipe(
           map((offer) => acceptOfferSuccess({ offer })),
           catchError((error) => of(acceptOfferFailure({ error: normalizeError(error) }))),
         ),

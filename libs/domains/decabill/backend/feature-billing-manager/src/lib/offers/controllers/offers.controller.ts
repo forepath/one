@@ -1,6 +1,7 @@
 import { RequireScopes } from '@forepath/identity/backend';
 import {
   BadRequestException,
+  Body,
   Controller,
   Get,
   Param,
@@ -14,10 +15,11 @@ import {
 
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
-import type {
-  CustomerOfferDetailResponseDto,
-  OffersSummaryResponseDto,
-  PaginatedCustomerOffersResponseDto,
+import {
+  AcceptOfferDto,
+  type CustomerOfferDetailResponseDto,
+  type OffersSummaryResponseDto,
+  type PaginatedCustomerOffersResponseDto,
 } from '../dto/offer.dto';
 import { OffersCustomerService } from '../services/offers-customer.service';
 
@@ -149,6 +151,7 @@ export class OffersController {
   async accept(
     @Req() req: RequestWithUser,
     @Param('offerRefId', new ParseUUIDPipe({ version: '4' })) offerRefId: string,
+    @Body() dto?: AcceptOfferDto,
   ): Promise<CustomerOfferDetailResponseDto> {
     const user = getUserFromRequest(req);
 
@@ -159,7 +162,7 @@ export class OffersController {
     // Accepting creates orders; blocked while the tenant's dunning order block applies (admins can record answers).
     await this.dunningOrderGate.assertCustomerMayOrder(user.userId);
 
-    return await this.offersCustomerService.accept(user.userId, offerRefId);
+    return await this.offersCustomerService.accept(user.userId, offerRefId, dto);
   }
 
   @Post(':offerRefId/decline')

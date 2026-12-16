@@ -388,6 +388,22 @@
       </fpc-form-field>
     </div>
   </div>
+  <fpc-form-field
+    [forId]="prefix + 'OurCustomerNumber'"
+    i18n-label="@@featureAdminSupplierProfiles-ourCustomerNumber"
+    label="Our customer number (optional)"
+    i18n-hint="@@featureAdminSupplierProfiles-ourCustomerNumberHint"
+    hint="Our customer or account number at this supplier, as printed on their documents."
+  >
+    <fpc-form-control
+      [controlId]="prefix + 'OurCustomerNumber'"
+      [(ngModel)]="form.ourCustomerNumber"
+      [name]="prefix + 'OurCustomerNumber'"
+      maxLength="64"
+      autocomplete="off"
+      data-testid="supplier-our-customer-number"
+    />
+  </fpc-form-field>
   @if (accountingEnabled()) {
     <fpc-form-field
       [forId]="prefix + 'DefaultExpenseAccount'"

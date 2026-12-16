@@ -1,6 +1,8 @@
 import type { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 
+import type { CustomerReferencesResponseDto } from './customer-reference.dto';
+
 export class InvoiceResponseDto {
   id!: string;
   subscriptionId?: string;
@@ -29,6 +31,8 @@ export class InvoiceResponseDto {
   dunningLevel?: number;
   /** `active`, `paused`, `in_collection`, `closed` or null (no dunning). */
   dunningStatus?: string | null;
+  /** The customer's references ("your reference", BT-13 / BT-12 / BT-11 / BT-10); null when none. */
+  customerReferences?: CustomerReferencesResponseDto | null;
 }
 
 export class InitiatePaymentResponseDto {

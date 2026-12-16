@@ -29,9 +29,9 @@ export interface BillingSearchDocument {
 }
 
 export const BILLING_SEARCH_FIELDS: Record<BillingSearchEntityType, string[]> = {
-  subscriptions: ['number', 'status', 'planName', 'userEmail', 'userId', 'id'],
-  invoices: ['invoiceNumber', 'subscriptionNumber', 'userEmail', 'status', 'userId', 'id'],
-  projects: ['name', 'description', 'status', 'userId', 'id'],
+  subscriptions: ['number', 'customerOrderReference', 'status', 'planName', 'userEmail', 'userId', 'id'],
+  invoices: ['invoiceNumber', 'subscriptionNumber', 'customerOrderReference', 'userEmail', 'status', 'userId', 'id'],
+  projects: ['name', 'description', 'customerOrderReference', 'status', 'userId', 'id'],
   tickets: ['title', 'content', 'status', 'priority', 'projectId', 'id'],
   promotions: ['code', 'name', 'description', 'id'],
   'customer-profiles': [
@@ -57,7 +57,7 @@ export const BILLING_SEARCH_FIELDS: Record<BillingSearchEntityType, string[]> = 
   milestones: ['name', 'description', 'projectId', 'id'],
   users: ['email', 'role', 'id'],
   backorders: ['status', 'failureReason', 'userId', 'planId', 'serviceTypeId', 'id'],
-  offers: ['offerNumber', 'status', 'userEmail', 'userId', 'id'],
+  offers: ['offerNumber', 'customerOrderReference', 'status', 'userEmail', 'userId', 'id'],
 };
 
 export const BILLING_SEARCH_REINDEX_BATCH_SIZE = 100;

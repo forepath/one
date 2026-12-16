@@ -81,7 +81,9 @@ export class SupplierInvoicesRepository {
           OR LOWER(COALESCE(supplier.company, '')) LIKE :term
           OR LOWER(COALESCE(supplier.email, '')) LIKE :term
           OR LOWER(supplier.supplier_number) LIKE :term
-          OR LOWER(COALESCE(contract.contract_number, '')) LIKE :term)`,
+          OR LOWER(COALESCE(contract.contract_number, '')) LIKE :term
+          OR LOWER(COALESCE(invoice.our_order_reference, '')) LIKE :term
+          OR LOWER(COALESCE(invoice.buyer_reference, '')) LIKE :term)`,
         { term },
       );
     }
@@ -96,12 +98,14 @@ export class SupplierInvoicesRepository {
     return await this.repository.count({ where: { supplierId } });
   }
 
-  async findIdByInvoiceNumber(invoiceNumber: string, excludeId?: string): Promise<string | null> {
+  /** Invoice of the supplier with that number (numbers are the supplier's own, unique per supplier). */
+  async findIdByInvoiceNumber(invoiceNumber: string, supplierId: string, excludeId?: string): Promise<string | null> {
     const qb = this.repository
       .createQueryBuilder('invoice')
       .innerJoin('billing_supplier_profiles', 'supplierFilter', 'supplierFilter.id = invoice.supplier_id')
       .select('invoice.id', 'id')
       .where('invoice.invoice_number = :invoiceNumber', { invoiceNumber })
+      .andWhere('invoice.supplier_id = :supplierId', { supplierId })
       .andWhere('supplierFilter.tenant_id = :tenantId', { tenantId: getRequiredTenantId() });
 
     if (excludeId) {

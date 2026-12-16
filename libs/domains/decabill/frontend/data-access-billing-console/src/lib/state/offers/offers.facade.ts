@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 
 import { OffersService } from '../../services/offers.service';
+import type { CustomerReferencesInput } from '../../types/customer-references.types';
 import type {
   CustomerOfferDetailResponse,
   CustomerOfferListItem,
@@ -140,8 +141,8 @@ export class OffersFacade {
     this.store.dispatch(loadOfferDetails({ offerId, silent: options?.silent === true }));
   }
 
-  acceptOffer(offerId: string): void {
-    this.store.dispatch(acceptOffer({ offerId }));
+  acceptOffer(offerId: string, customerReferences?: CustomerReferencesInput): void {
+    this.store.dispatch(acceptOffer({ offerId, ...(customerReferences ? { customerReferences } : {}) }));
   }
 
   declineOffer(offerId: string): void {

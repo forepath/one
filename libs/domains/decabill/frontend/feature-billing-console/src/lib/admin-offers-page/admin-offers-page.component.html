@@ -420,6 +420,8 @@
   [title]="acceptConfirmTitle"
   [message]="acceptConfirmMessage()"
   [confirmLabel]="acceptLabel"
+  size="lg"
+  [busy]="acceptUploading()"
   (confirmed)="confirmAccept()"
   data-testid="admin-offers-accept-dialog"
 >
@@ -443,6 +445,20 @@
     hint="Invoices issued right away go out by email, and also by post to customers who prefer letters. Otherwise you can send them later from the invoices. Held invoices are sent when they are issued."
     data-testid="admin-offers-accept-notify-invoices"
   />
+  <hr />
+  @if (acceptError(); as message) {
+    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+  }
+  @if (pendingAccept(); as offer) {
+    <framework-customer-references-order-form
+      prefix="adminOfferAccept"
+      [requireOrderReference]="offer.customerReferenceRequired ?? false"
+      [suggestionScope]="acceptScope()"
+      [disabled]="acceptUploading()"
+      [(value)]="acceptReferences"
+      [(file)]="acceptDocument"
+    />
+  }
 </fpc-confirm-dialog>
 
 <fpc-confirm-dialog
@@ -583,6 +599,15 @@
   <fpc-item-card class="d-block mb-3" title="Invoicing" i18n-title="@@featureOfferInvoicing-title">
     <framework-offer-invoicing-fields [form]="createInvoicingForm" idPrefix="createOffer" />
   </fpc-item-card>
+  <fpc-item-card class="d-block mb-3" title="Customer references" i18n-title="@@featureAdminOffers-referencesTitle">
+    <framework-customer-references-fields prefix="createOfferRefs" [(value)]="createReferences" />
+    <fpc-form-check
+      checkId="createOfferReferenceRequired"
+      [(checked)]="createReferenceRequired"
+      i18n-label="@@featureAdminOffers-referenceRequired"
+      label="The customer must give an order reference to accept"
+    />
+  </fpc-item-card>
   <framework-admin-offer-line-editor
     #createLineEditor
     prefix="create"
@@ -647,6 +672,15 @@
     </fpc-item-card>
     <fpc-item-card class="d-block mb-3" title="Invoicing" i18n-title="@@featureOfferInvoicing-title">
       <framework-offer-invoicing-fields [form]="editInvoicingForm" idPrefix="editOffer" />
+    </fpc-item-card>
+    <fpc-item-card class="d-block mb-3" title="Customer references" i18n-title="@@featureAdminOffers-referencesTitle">
+      <framework-customer-references-fields prefix="editOfferRefs" [(value)]="editReferences" />
+      <fpc-form-check
+        checkId="editOfferReferenceRequired"
+        [(checked)]="editReferenceRequired"
+        i18n-label="@@featureAdminOffers-referenceRequired"
+        label="The customer must give an order reference to accept"
+      />
     </fpc-item-card>
     <framework-admin-offer-line-editor
       #editLineEditor
@@ -768,6 +802,8 @@
       </div>
 
       <framework-document-terms-summary [terms]="detail.effectiveDocumentTerms ?? detail" />
+
+      <framework-customer-references-summary [references]="detail.customerReferences" />
 
       <framework-document-note-summary [note]="detail.note" />
 

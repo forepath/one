@@ -19,6 +19,7 @@ import { PAYMENT_DUE_DAYS_MAX } from '../constants/document-terms.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { IsKnownCurrency } from '../utils/known-currency.validator';
 
+import { CustomerReferencesField, CustomerReferencesInputDto } from './customer-reference.dto';
 import { IsOptionalNotifyFlag } from './document-delivery.dto';
 import { IsOptionalDocumentNote } from './document-note.dto';
 import { DeliveryTermsInputDto } from './document-terms.dto';
@@ -73,6 +74,10 @@ export class CreateManualInvoiceDto {
   /** Optional document note printed on the invoice and embedded as invoice note (BT-22). */
   @IsOptionalDocumentNote()
   note?: string | null;
+
+  /** The customer's references (order / contract / project / buyer reference); omitted: the subscription's. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 export class UpdateManualInvoiceDto {
@@ -85,6 +90,10 @@ export class UpdateManualInvoiceDto {
   /** Document note; omitted keeps the stored note, null or blank removes it. */
   @IsOptionalDocumentNote()
   note?: string | null;
+
+  /** The customer's references; omitted keeps the stored ones, an empty object removes them. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 /**

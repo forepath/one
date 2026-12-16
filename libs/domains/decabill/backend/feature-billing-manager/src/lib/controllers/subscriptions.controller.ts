@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   Req,
 } from '@nestjs/common';
@@ -17,6 +18,7 @@ import { ConfigChangeEligibilityDto, ConfigChangePreviewResponseDto } from '../d
 import { ConfigChangeRequestDto } from '../dto/config-change-request.dto';
 import { ConfigChangeResponseDto } from '../dto/config-change-response.dto';
 import { CreateSubscriptionDto } from '../dto/create-subscription.dto';
+import { UpdateDocumentReferencesDto } from '../dto/customer-reference.dto';
 import { SubscriptionMeterHistoryDto } from '../dto/meter-history.dto';
 import { SubscriptionMeterSummaryDto } from '../dto/meter-response.dto';
 import { ResumeSubscriptionDto } from '../dto/resume-subscription.dto';
@@ -25,11 +27,14 @@ import { SubscriptionResponseDto } from '../dto/subscription-response.dto';
 import { SubscriptionsSummaryResponseDto } from '../dto/subscriptions-summary-response.dto';
 import { WithdrawSubscriptionDto } from '../dto/withdraw-subscription.dto';
 import { DunningOrderGateService } from '../dunning/services/dunning-order-gate.service';
+import { CustomerReferencesService } from '../services/customer-references.service';
 import { MeterBillingService } from '../services/meter-billing.service';
 import { ServiceSuspensionService } from '../services/service-suspension.service';
 import { SubscriptionConfigChangeService } from '../services/subscription-config-change.service';
+import { SubscriptionReferencesService } from '../services/subscription-references.service';
 import { SubscriptionService } from '../services/subscription.service';
 import { getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
+import { customerReferencesFromPayload } from '../utils/customer-reference.utils';
 import { parseMeterHistoryDateRange } from '../utils/meter-history-date.util';
 
 @Controller('subscriptions')
@@ -40,6 +45,8 @@ export class SubscriptionsController {
     private readonly meterBillingService: MeterBillingService,
     private readonly serviceSuspension: ServiceSuspensionService,
     private readonly dunningOrderGate: DunningOrderGateService,
+    private readonly subscriptionReferences: SubscriptionReferencesService,
+    private readonly customerReferences: CustomerReferencesService,
   ) {}
 
   /**
@@ -62,6 +69,10 @@ export class SubscriptionsController {
 
     await this.dunningOrderGate.assertCustomerMayOrder(userInfo.userId);
 
+    const customerReferences = customerReferencesFromPayload(dto.customerReferences);
+
+    await this.customerReferences.assertOrderReferenceForCustomer(userInfo.userId, customerReferences);
+
     const subscription = await this.subscriptionService.createSubscription(
       userInfo.userId,
       dto.planId,
@@ -72,6 +83,7 @@ export class SubscriptionsController {
       dto.addonIds,
       dto.addonConfigs,
       dto.deliveryAddressId,
+      customerReferences,
     );
 
     return (await this.subscriptionService.mapManyToResponses([subscription]))[0];
@@ -206,6 +218,30 @@ export class SubscriptionsController {
     const [mapped] = await this.subscriptionService.mapManyToResponses([subscription]);
 
     return { ...mapped, withdrawalResult };
+  }
+
+  /** The caller's references for the subscription's future invoices (e.g. a new purchase order number). */
+  @RequireScopes('subscriptions:write')
+  @Put(':id/references')
+  async updateReferences(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: UpdateDocumentReferencesDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<SubscriptionResponseDto> {
+    const userInfo = getUserFromRequest(req || ({} as RequestWithUser));
+
+    if (!userInfo.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    const row = await this.subscriptionReferences.update(
+      id,
+      dto.customerReferences,
+      { userId: userInfo.userId, isAdmin: false },
+      userInfo.userId,
+    );
+
+    return (await this.subscriptionService.mapManyToResponses([row]))[0];
   }
 
   @RequireScopes('subscriptions:write')

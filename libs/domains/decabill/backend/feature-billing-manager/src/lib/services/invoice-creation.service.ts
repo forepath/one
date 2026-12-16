@@ -16,6 +16,12 @@ import { UsageRecordsRepository } from '../repositories/usage-records.repository
 import { SHIPPING_ADJUSTMENT_KIND, SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
 import { calculateProratedAmount } from '../utils/billing-proration.util';
 import { formatCurrencyAmount, minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
+import {
+  type CustomerReferenceSnapshot,
+  customerReferenceGroupKey,
+  hasCustomerReferences,
+  pickCustomerReferences,
+} from '../utils/customer-reference.utils';
 import { groupOpenPositionsBySubscription } from '../utils/open-position-grouping.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
@@ -213,36 +219,35 @@ export class InvoiceCreationService {
       return undefined;
     }
 
-    const byCurrency = new Map<string, OpenPositionEntity[]>();
+    // One invoice per currency and reference set: an invoice carries exactly one order / contract / project / buyer
+    // reference of the customer (positions without references keep billing together as before).
+    const billingGroups = await this.groupPositionsForInvoices(positions);
 
-    for (const position of positions) {
-      const currency = normalizeCurrency(position.currency);
-      const list = byCurrency.get(currency) ?? [];
+    if (billingGroups.length === 1) {
+      const [group] = billingGroups;
 
-      list.push(position);
-      byCurrency.set(currency, list);
-    }
-
-    if (byCurrency.size === 1) {
-      const [[currency, currencyPositions]] = [...byCurrency.entries()];
-
-      return await this.createAccumulatedInvoiceInCurrency(userId, currencyPositions, currency);
+      return await this.createAccumulatedInvoiceInCurrency(userId, group.positions, group.currency, group.references);
     }
 
     const invoiceRefIds: string[] = [];
     let firstError: unknown;
 
-    for (const [currency, currencyPositions] of byCurrency) {
+    for (const group of billingGroups) {
       try {
-        const result = await this.createAccumulatedInvoiceInCurrency(userId, currencyPositions, currency);
+        const result = await this.createAccumulatedInvoiceInCurrency(
+          userId,
+          group.positions,
+          group.currency,
+          group.references,
+        );
 
         if (result) {
           invoiceRefIds.push(result.invoiceRefId);
         }
       } catch (error) {
-        // One currency failing (e.g. no exchange rate for a usage price) must not hold the others back.
+        // One group failing (e.g. no exchange rate for a usage price) must not hold the others back.
         this.logger.error(
-          `Failed to bill ${currency} open positions for user ${userId}: ${(error as Error).message ?? String(error)}`,
+          `Failed to bill ${group.currency} open positions for user ${userId}: ${(error as Error).message ?? String(error)}`,
         );
         firstError ??= error;
       }
@@ -259,11 +264,54 @@ export class InvoiceCreationService {
     return { invoiceRefId: invoiceRefIds[0], invoiceRefIds };
   }
 
-  /** One accumulated invoice for the positions of one currency (all amounts in `currency`). */
+  /**
+   * Billing groups of open positions: per currency and customer reference set. A position's references are its own
+   * (e.g. an accepted offer's one-off lines), else its subscription's current references (recurring charges).
+   */
+  private async groupPositionsForInvoices(
+    positions: OpenPositionEntity[],
+  ): Promise<
+    Array<{ currency: string; references: Required<CustomerReferenceSnapshot>; positions: OpenPositionEntity[] }>
+  > {
+    const subscriptionReferences = new Map<string, Required<CustomerReferenceSnapshot>>();
+    const groups = new Map<
+      string,
+      { currency: string; references: Required<CustomerReferenceSnapshot>; positions: OpenPositionEntity[] }
+    >();
+
+    for (const position of positions) {
+      let references = pickCustomerReferences(position);
+
+      if (!hasCustomerReferences(references)) {
+        let subscriptionRefs = subscriptionReferences.get(position.subscriptionId);
+
+        if (!subscriptionRefs) {
+          subscriptionRefs = pickCustomerReferences(
+            await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId),
+          );
+          subscriptionReferences.set(position.subscriptionId, subscriptionRefs);
+        }
+
+        references = subscriptionRefs;
+      }
+
+      const currency = normalizeCurrency(position.currency);
+      const key = `${currency}\u0001${customerReferenceGroupKey(references)}`;
+      const group = groups.get(key) ?? { currency, references, positions: [] };
+
+      group.positions.push(position);
+      groups.set(key, group);
+    }
+
+    return [...groups.values()];
+  }
+
+  /** One accumulated invoice for the positions of one currency and reference set (all amounts in `currency`). */
   private async createAccumulatedInvoiceInCurrency(
     userId: string,
     positions: OpenPositionEntity[],
     currency: string,
+    customerReferences?: Required<CustomerReferenceSnapshot>,
   ): Promise<{ invoiceRefId: string } | undefined> {
     const minBillable = minBillableAmount(currency);
     const adjustmentPositions = positions.filter((position) => this.parseAdjustmentNet(position) != null);
@@ -385,6 +433,8 @@ export class InvoiceCreationService {
       lineInputs,
       promotionApplications,
       redemptionUpdates,
+      // The group's references (never the primary subscription's alone, which may differ for other groups).
+      customerReferences: customerReferences ?? null,
     });
     const positionIds = [
       ...billableGroups.flatMap(({ group }) => group.positions.map((position) => position.id)),
@@ -800,6 +850,8 @@ export class InvoiceCreationService {
     lineInputs: LineItemInput[];
     promotionApplications: InvoicePromotionApplicationDraft[];
     redemptionUpdates: PromotionRedemptionUpdate[];
+    /** Omitted: the subscription's references (single subscription invoices). */
+    customerReferences?: CustomerReferenceSnapshot | null;
   }): Promise<{ invoiceRefId: string; invoiceNumber?: string }> {
     const rollback = await this.promotionApplicationService.commitRedemptionUpdatesWithRollback(
       params.redemptionUpdates,
@@ -812,6 +864,7 @@ export class InvoiceCreationService {
         ...(params.currency && params.currency !== DEFAULT_CURRENCY ? { currency: params.currency } : {}),
         lineInputs: params.lineInputs,
         promotionApplications: params.promotionApplications,
+        ...(params.customerReferences !== undefined ? { customerReferences: params.customerReferences } : {}),
       });
     } catch (error) {
       await this.promotionApplicationService.rollbackRedemptionUpdates(rollback);

@@ -20,6 +20,11 @@ import type { DocumentDeliveryChannel } from '../../constants/document-delivery.
 import { DeliveryTermsCode } from '../../constants/document-terms.constants';
 import { TaxCategory } from '../../constants/tax-category.constants';
 import { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
+import {
+  CustomerReferencesField,
+  CustomerReferencesInputDto,
+  type CustomerReferencesResponseDto,
+} from '../../dto/customer-reference.dto';
 import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { DocumentTermsInputDto, EffectiveDocumentTermsResponseDto } from '../../dto/document-terms.dto';
@@ -185,6 +190,19 @@ export class CreateAdminOfferDto extends DocumentTermsInputDto {
    */
   @IsOptionalDocumentNote()
   note?: string | null;
+
+  /**
+   * The customer's references known before acceptance (e.g. the number of their request); printed on the offer and
+   * carried to the order confirmation, the created subscriptions / projects and the invoices. The customer can add
+   * or change them when accepting.
+   */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
+
+  /** The customer must give an order reference to accept the offer. Default `false`. */
+  @IsOptional()
+  @IsBoolean()
+  customerReferenceRequired?: boolean;
 }
 
 export class UpdateAdminOfferDto extends CreateAdminOfferDto {}
@@ -256,6 +274,10 @@ export class AdminOfferListItemDto {
   canDownloadConfirmation!: boolean;
   /** Accepted offer whose order confirmation was not sent yet: the confirmation send / send-letter actions apply. */
   canSendConfirmation!: boolean;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences!: CustomerReferencesResponseDto | null;
+  /** The customer must give an order reference to accept. */
+  customerReferenceRequired!: boolean;
 }
 
 /** Invoicing applied to an offer (stored values, else the global default). */
@@ -319,6 +341,17 @@ export class AcceptAdminOfferDto {
   /** Email the invoices the acceptance issues right away (they can be sent later otherwise). Default `true`. */
   @IsOptionalNotifyFlag('notifyInvoices')
   notifyInvoices?: boolean;
+
+  /** The customer's references given with the acceptance (e.g. their purchase order); merged over the offer's. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
+}
+
+/** `POST /offers/:id/accept` (optional body): the customer's references for the order (purchase order number, ...). */
+export class AcceptOfferDto {
+  /** Merged over the references already on the offer; required when the offer / profile demands an order reference. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 /** `POST /admin/billing/offers/:id/decline`: records the customer's decline. */
@@ -402,6 +435,10 @@ export class CustomerOfferListItemDto {
   confirmationNumber!: string | null;
   /** Accepted offers have an order confirmation to download. */
   canDownloadConfirmation!: boolean;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences!: CustomerReferencesResponseDto | null;
+  /** An order reference is required to accept (offer setting or the customer's profile). */
+  customerReferenceRequired!: boolean;
 }
 
 /** One page of the caller's own offers (`GET /offers/pending|history?limit&offset&search`). */

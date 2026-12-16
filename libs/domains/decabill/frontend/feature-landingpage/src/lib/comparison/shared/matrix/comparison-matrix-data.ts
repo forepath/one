@@ -79,7 +79,7 @@ const DECABILL_TOOLTIPS: readonly string[] = [
   $localize`:@@featureDecabillComparison-decabillT11:Stripe Checkout and webhook integration combined with pluggable payment providers so operators can keep their own PSP relationships.`,
   $localize`:@@featureDecabillComparison-decabillT12:Supports any OIDC or SAML identity provider plus built-in users and API-key based automation for agency and enterprise setups.`,
   $localize`:@@featureDecabillComparison-decabillT13:OpenAPI-described REST API for customers, subscriptions, invoices, and admin workflows enables deep integration without scraping UIs.`,
-  $localize`:@@featureDecabillComparison-decabillT14:Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.`,
+  $localize`:@@featureDecabillComparison-decabillT14:Numbered offers customers accept online turn into subscriptions, projects, and invoices that carry the customer's purchase order reference into the PDF and the e-invoice. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.`,
 ];
 const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
   whmcs: [

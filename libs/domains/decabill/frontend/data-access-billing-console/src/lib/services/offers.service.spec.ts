@@ -151,6 +151,15 @@ describe('OffersService', () => {
     req.flush(accepted);
   });
 
+  it('accepts offer with the customer references', () => {
+    service.acceptOffer('offer-1', { customerReferences: { orderReference: 'PO-1' } }).subscribe();
+
+    const req = httpMock.expectOne(`${apiUrl}/offers/offer-1/accept`);
+
+    expect(req.request.body).toEqual({ customerReferences: { orderReference: 'PO-1' } });
+    req.flush(mockListItem);
+  });
+
   it('declines offer', (done) => {
     const declined = { ...mockListItem, status: 'declined' as const };
 

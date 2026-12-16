@@ -1,6 +1,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 
 import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
+import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import type {
   PaginatedProjectsResponseDto,
   ProjectListItemDto,
@@ -194,6 +195,7 @@ export class ProjectsService {
       travelPricePerKmNet: project.travelPricePerKmNet != null ? Number(project.travelPricePerKmNet) : null,
       travelPricePerHourNet: project.travelPricePerHourNet != null ? Number(project.travelPricePerHourNet) : null,
       billingCurrency: project.billingCurrency ?? null,
+      customerReferences: toCustomerReferencesPayload(project),
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
     };

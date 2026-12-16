@@ -27,6 +27,11 @@ import { describeShortages } from '../shop/services/inventory-reservation.servic
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
+import {
+  type CustomerReferenceSnapshot,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '../utils/customer-reference.utils';
 import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
@@ -138,6 +143,7 @@ export class SubscriptionService {
     addonIds?: string[],
     addonConfigs?: Record<string, Record<string, string>>,
     deliveryAddressId?: string | null,
+    customerReferences?: CustomerReferenceSnapshot | null,
   ) {
     const prepared = await this.subscriptionOrderPreparationService.prepareForUser(
       userId,
@@ -163,6 +169,7 @@ export class SubscriptionService {
       promotionCode,
       promotionBenefitStartsAt,
       awaitConfirmation: plan.orderHandling === OrderHandling.CONFIRMATION,
+      customerReferences: pickCustomerReferences(customerReferences),
     };
 
     if (orderOptions.awaitConfirmation) {
@@ -221,6 +228,7 @@ export class SubscriptionService {
           providerErrors: { reason, stock: true },
           preferredAlternatives: {},
           deliveryAddress,
+          customerReferences: orderOptions.customerReferences,
         });
 
         throw new SubscriptionBackorderedException(reason, backorder.id);
@@ -248,8 +256,11 @@ export class SubscriptionService {
       awaitConfirmation?: boolean;
       /** Where the plan's articles ship to (default: the customer's default delivery address, if any). */
       deliveryAddress?: DeliveryAddressSnapshot | null;
+      /** The customer's references of the order (checkout / accepted offer); used by the subscription's invoices. */
+      customerReferences?: CustomerReferenceSnapshot | null;
     },
   ): Promise<SubscriptionEntity> {
+    const customerReferences = pickCustomerReferences(options?.customerReferences);
     const autoBackorder = options?.autoBackorder ?? false;
     const awaitConfirmation = options?.awaitConfirmation === true;
     const deliveryAddress = await this.resolveSubscriptionDeliveryAddress(userId, prepared.plan, options);
@@ -263,6 +274,7 @@ export class SubscriptionService {
         fixedPeriodNet: options?.fixedPeriodNet,
         awaitConfirmation,
         deliveryAddress,
+        customerReferences,
       });
     }
 
@@ -281,6 +293,7 @@ export class SubscriptionService {
           providerErrors: { reason: prepared.availability.reason },
           preferredAlternatives: prepared.availability.alternatives ?? {},
           deliveryAddress: options?.deliveryAddress ?? null,
+          customerReferences,
         });
 
         throw new SubscriptionBackorderedException(reason, backorder.id);
@@ -316,6 +329,7 @@ export class SubscriptionService {
       autoBackorder,
       ...scheduleColumns(schedule),
       deliveryAddress,
+      ...customerReferences,
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
 
@@ -395,6 +409,7 @@ export class SubscriptionService {
       fixedPeriodNet?: number;
       awaitConfirmation?: boolean;
       deliveryAddress?: DeliveryAddressSnapshot | null;
+      customerReferences?: CustomerReferenceSnapshot | null;
     } = { currency: DEFAULT_CURRENCY },
   ) {
     const plan = prepared.plan;
@@ -416,6 +431,7 @@ export class SubscriptionService {
       autoBackorder: false,
       ...scheduleColumns(schedule),
       deliveryAddress: pricing.deliveryAddress ?? null,
+      ...pickCustomerReferences(pricing.customerReferences),
       ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
     });
     const item = await this.subscriptionItemsRepository.create({
@@ -1218,6 +1234,7 @@ export class SubscriptionService {
       instantCanceledAt: subscription.instantCanceledAt,
       deliveryAddress: subscription.deliveryAddress ?? null,
       confirmationDecidedAt: subscription.confirmationDecidedAt ?? null,
+      customerReferences: toCustomerReferencesPayload(subscription),
       withdrawalEligibility: eligibility,
       withdrawalResult,
       periodTotalPrice,

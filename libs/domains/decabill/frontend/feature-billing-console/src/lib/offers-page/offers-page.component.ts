@@ -13,6 +13,8 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
+  CustomerReferencesService,
+  type CustomerReferenceScope,
   OffersFacade,
   type CustomerOfferDetailResponse,
   type CustomerOfferListItem,
@@ -45,8 +47,25 @@ import {
 import { BehaviorSubject, firstValueFrom, map, of, switchMap } from 'rxjs';
 
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import {
+  type BillingModalSwapState,
+  restoreUnderlyingBillingModal,
+  showBillingModal,
+  swapToOverlayBillingModal,
+  watchBillingMutationModalClose,
+} from '../billing-modal';
 import { canCustomerRespondToOffer, getOfferStatusBadgeTone, getOfferStatusLabel } from '../billing-status-labels';
+import { CustomerReferencesOrderFormComponent } from '../customer-references/customer-references-order-form/customer-references-order-form.component';
+import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
+import {
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasCustomerReferences,
+  isCustomerReferencesFormValid,
+  referencesErrorMessage,
+  uploadOrderReferenceDocument,
+} from '../customer-references/customer-references.util';
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { getUnnumberedOfferLabel } from '../named-label.util';
@@ -65,6 +84,8 @@ type CustomerOffersTab = 'pending' | 'history';
     FormsModule,
     DocumentTermsSummaryComponent,
     DocumentNoteSummaryComponent,
+    CustomerReferencesOrderFormComponent,
+    CustomerReferencesSummaryComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcDataTableComponent,
@@ -92,6 +113,19 @@ type CustomerOffersTab = 'pending' | 'history';
 export class OffersPageComponent implements OnInit {
   readonly previewOfferModalOpen = signal(false);
   readonly declineConfirmModalOpen = signal(false);
+  /** Accept dialog: the customer's references (purchase order) and an optional purchase order document. */
+  readonly acceptModalOpen = signal(false);
+  private readonly acceptModalSwap: BillingModalSwapState = { suspended: false };
+  readonly acceptTarget = signal<CustomerOfferDetailResponse | null>(null);
+  readonly acceptReferences = signal(emptyCustomerReferencesForm());
+  readonly acceptDocument = signal<File | null>(null);
+  readonly acceptUploading = signal(false);
+  readonly acceptError = signal<string | null>(null);
+  readonly acceptValid = computed(() =>
+    isCustomerReferencesFormValid(this.acceptReferences(), this.acceptTarget()?.customerReferenceRequired ?? false),
+  );
+  readonly ownReferences: CustomerReferenceScope = { kind: 'customer' };
+  private readonly customerReferences = inject(CustomerReferencesService);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly offersFacade = inject(OffersFacade);
@@ -262,8 +296,56 @@ export class OffersPageComponent implements OnInit {
     showBillingModal(this.previewOfferModalOpen);
   }
 
-  acceptOffer(offerId: string): void {
-    this.offersFacade.acceptOffer(offerId);
+  /** Opens the accept dialog prefilled with the references already on the offer. */
+  acceptOffer(detail: CustomerOfferDetailResponse): void {
+    this.acceptTarget.set(detail);
+    this.acceptReferences.set(customerReferencesToForm(detail.customerReferences));
+    this.acceptDocument.set(null);
+    this.acceptError.set(null);
+    // The preview steps aside while the accept dialog is open and comes back (with the result) when it closes.
+    swapToOverlayBillingModal({
+      underlyingOpen: this.previewOfferModalOpen,
+      overlayOpen: this.acceptModalOpen,
+      swapState: this.acceptModalSwap,
+    });
+  }
+
+  onAcceptModalClosed(): void {
+    restoreUnderlyingBillingModal({ underlyingOpen: this.previewOfferModalOpen, swapState: this.acceptModalSwap });
+  }
+
+  /** Stores the purchase order document (if any) first, then accepts with the given references. */
+  confirmAccept(): void {
+    const target = this.acceptTarget();
+
+    if (!target || !this.acceptValid() || this.acceptUploading()) return;
+
+    const input = customerReferencesFormToInput(this.acceptReferences());
+    const references = hasCustomerReferences(input) ? input : undefined;
+    const document = this.acceptDocument();
+    const accept = () => {
+      this.acceptModalOpen.set(false);
+      this.offersFacade.acceptOffer(target.id, references);
+    };
+
+    if (!document || !input.orderReference) {
+      accept();
+
+      return;
+    }
+
+    this.acceptUploading.set(true);
+    this.acceptError.set(null);
+    uploadOrderReferenceDocument(this.customerReferences, this.ownReferences, input, document).subscribe({
+      next: () => {
+        this.acceptUploading.set(false);
+        accept();
+      },
+      error: (error: unknown) => {
+        this.acceptUploading.set(false);
+        this.acceptError.set(referencesErrorMessage(error));
+      },
+    });
   }
 
   openDeclineConfirm(offerId: string): void {

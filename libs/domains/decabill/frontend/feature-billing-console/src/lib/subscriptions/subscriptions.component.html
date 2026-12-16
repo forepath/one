@@ -305,6 +305,9 @@
                         <div class="text-body-secondary">{{ shippingText(row) }}</div>
                       </div>
                     }
+                    @if (row.customerReferences) {
+                      <framework-customer-references-summary [references]="row.customerReferences" />
+                    }
                     @if (row.customerNote) {
                       <div>
                         <div class="fw-semibold mb-1" i18n="@@featureShop-customerNoteTitle">Your note</div>
@@ -2662,6 +2665,13 @@
         [(endpoint)]="profileForm.einvoiceEndpoint"
       />
     }
+    <h3 class="h6 mt-3" i18n="@@featureSubscriptions-orderReferencesHeading">Order references</h3>
+    <framework-standing-reference-fields
+      prefix="profile"
+      [disabled]="(customerProfileUpdating$ | async) === true"
+      [(standingOrderReference)]="profileForm.standingOrderReference"
+      [(orderReferenceRequired)]="profileForm.orderReferenceRequired"
+    />
     <framework-delivery-preference-field
       class="d-block mt-3"
       controlId="profilePreferredDelivery"
@@ -2745,6 +2755,12 @@
         </div>
       }
     }
+    <h3 class="h6 mt-4" i18n="@@featureSubscriptions-referenceRegistryHeading">Your references and documents</h3>
+    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureSubscriptions-referenceRegistryHint">
+      Purchase orders, contracts and other references you used on orders, with the documents backing them. They are
+      offered again on your next order.
+    </p>
+    <framework-customer-references-registry prefix="profileRegistry" [scope]="ownReferences" />
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
@@ -2797,3 +2813,11 @@
     }
   </fpc-form-field>
 </ng-template>
+
+<framework-subscription-references-modal
+  [(open)]="referencesModalOpen"
+  [subscriptionId]="referencesSubscription()?.id ?? null"
+  [references]="referencesSubscription()?.customerReferences"
+  [scope]="ownReferences"
+  (saved)="paging.reload()"
+/>

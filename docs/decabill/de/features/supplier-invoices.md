@@ -85,6 +85,14 @@ Positionen verwenden den Regel- oder den ermäßigten Steuersatz. Die Steuer wir
 
 Jede Position nimmt eine optionale `vehicleId` an (Tankkartenabrechnung, Reparatur, Leasing; `null` = keine), die in den Positionen der Detailansicht zurückgegeben wird. Das Fahrzeug muss zum Mandanten der Rechnung gehören (`400 Unknown vehicle`). In der [Standardkette der Kostenrechnung](./cost-accounting.md#standardkette) folgt die Kostenstelle des Fahrzeugs direkt auf eine explizite Kostenstelle der Position, und die Fuhrparkstatistik zählt die Position als Fahrzeugkosten. Tankvorgänge, die mit `supplier_invoice` bezahlt wurden, können auf die zugehörige Rechnung verweisen. Siehe [Fahrzeuge und Fahrtenbuch](./vehicles.md#buchhaltung-und-controlling).
 
+## Referenzen und Belege
+
+- `ourOrderReference` (unsere Bestellung, gegen die der Lieferant abrechnet, BT-13 seiner Rechnung), `ourOrderDate` und `buyerReference` (BT-10, unser Zeichen beim Lieferanten) bei Anlage und Änderung sowie in den Details.
+- Die Vorschau (`POST /admin/billing/supplier-invoices/parse-document`) liest aus einer E-Rechnung nach EN 16931 zusätzlich `invoiceNumber` (BT-1), `buyerReference` (BT-10), `orderReference` (BT-13) und `contractReference` (BT-12), um das Formular vorzubelegen.
+- Rechnungsnummern von Lieferanten sind je Lieferant eindeutig (zwei Lieferanten dürfen beide `1001` vergeben).
+- Belege (Lieferschein, unsere Bestellung, ...) neben dem Rechnungsdokument: `GET` / `POST /admin/billing/supplier-invoices/:id/supporting-documents`, `GET .../supporting-documents/:documentId/download`, `DELETE .../supporting-documents/:documentId` (`supplier_invoices:admin`). PDF, PNG, JPEG oder XML, am Inhalt erkannt, höchstens 10 je Rechnung; löschbar, solange die Rechnung ein Entwurf ist.
+- Der Bankabgleich ordnet ausgehende Zahlungen auch über unsere Bestellreferenz zu; DATEV exportiert sie als Beleginformation (`Beleginfo-Art 1` / `Beleginfo-Inhalt 1`).
+
 ## DATEV-Export
 
 Ausgestellte (und stornierte) Lieferantenrechnungen sind zusammen mit den Debitorenrechnungen im monatlichen DATEV-Buchungsstapel-Export enthalten. Die Buchungen verwenden die **Kreditoren-Logik** (Haben auf dem Kreditorenkonto, Aufwandskonto im Soll). Die Kreditorennummern werden je Lieferant über die [Lieferantenprofile](./supplier-profiles.md) ermittelt.

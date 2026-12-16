@@ -1,0 +1,23 @@
+<framework-customer-references-fields
+  [prefix]="prefix()"
+  [requireOrderReference]="requireOrderReference()"
+  [suggestionScope]="suggestionScope()"
+  [disabled]="disabled()"
+  [(value)]="value"
+/>
+<fpc-form-field
+  [forId]="prefix() + 'Document'"
+  i18n-label="@@featureCustomerReferences-orderDocumentLabel"
+  label="Purchase order document (optional)"
+  i18n-hint="@@featureCustomerReferences-orderDocumentHint"
+  hint="PDF, PNG, JPEG or XML. Archived with your order reference."
+>
+  <fpc-form-control
+    [controlId]="prefix() + 'Document'"
+    inputType="file"
+    [accept]="accept"
+    [disabled]="disabled() || !value().orderReference.trim()"
+    (filesChange)="file.set($event?.[0] ?? null)"
+    data-testid="customer-references-order-document"
+  />
+</fpc-form-field>

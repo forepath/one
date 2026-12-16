@@ -1,4 +1,5 @@
 import { formatDate } from '../../services/invoice-pdf-amount.util';
+import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import type { OfferEntity } from '../entities/offer.entity';
 
@@ -36,7 +37,13 @@ export function buildOfferPdfPresentation(offer: OfferEntity): OfferPdfPresentat
     issueDate,
     showExpiresAt: offer.expiresAt != null,
     expiresAt: offer.expiresAt ?? null,
+    metaCards: offerCustomerReferenceCards(offer),
   };
+}
+
+/** "Your reference" cards of an offer / order confirmation (customer references known to the document). */
+export function offerCustomerReferenceCards(offer: OfferEntity): OfferPdfMetaCard[] {
+  return customerReferenceDisplayRows(offer, { formatDate: (isoDate) => formatDate(isoDate) ?? isoDate });
 }
 
 /** Number of the order confirmation of an offer (like `{invoiceNumber}-CN` for credit notes). */
@@ -90,6 +97,7 @@ export function buildOrderConfirmationPresentation(
     metaCards: [
       { label: 'Offer', value: `${offer.offerNumber ?? offer.id}${offerDate ? ` of ${offerDate}` : ''}` },
       { label: 'Accepted on', value: acceptedLabel },
+      ...offerCustomerReferenceCards(offer),
     ],
     sections: [
       {

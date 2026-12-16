@@ -15,6 +15,7 @@ import type { DeliveryAddressSnapshot } from '../shop/constants/shop.constants';
 import { describeShortages } from '../shop/services/inventory-reservation.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { validateConfigSchema } from '../utils/config-validation.utils';
+import { type CustomerReferenceSnapshot, pickCustomerReferences } from '../utils/customer-reference.utils';
 import {
   applyIntegratedStackOrderHooks,
   canonicalizeOrderServiceInConfig,
@@ -126,6 +127,8 @@ export class BackorderService {
     preferredAlternatives?: Record<string, unknown>;
     /** Plans that ship goods: the address chosen at order time. */
     deliveryAddress?: DeliveryAddressSnapshot | null;
+    /** The customer's references of the order, carried to the subscription created once available. */
+    customerReferences?: CustomerReferenceSnapshot | null;
   }): Promise<BackorderEntity> {
     const backorder = await this.backordersRepository.create({
       userId: data.userId,
@@ -135,6 +138,7 @@ export class BackorderService {
       providerErrors: data.providerErrors ?? {},
       preferredAlternatives: data.preferredAlternatives ?? {},
       deliveryAddress: data.deliveryAddress ?? null,
+      ...pickCustomerReferences(data.customerReferences),
       status: BackorderStatus.PENDING,
     });
 
@@ -471,6 +475,7 @@ export class BackorderService {
         status: SubscriptionStatus.ACTIVE,
         ...scheduleColumns(schedule),
         ...(shipsGoods ? { deliveryAddress } : {}),
+        ...pickCustomerReferences(backorder),
         ...(currency !== DEFAULT_CURRENCY ? { currency } : {}),
       });
       const item = await this.subscriptionItemsRepository.create({

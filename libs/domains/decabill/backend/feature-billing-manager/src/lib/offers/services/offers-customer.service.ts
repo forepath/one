@@ -1,10 +1,13 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { mapEffectiveDocumentTermsToResponse } from '../../dto/document-terms.dto';
+import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
+import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type {
+  AcceptOfferDto,
   CustomerOfferDetailResponseDto,
   CustomerOfferListItemDto,
   OffersSummaryResponseDto,
@@ -29,6 +32,7 @@ export class OffersCustomerService {
     private readonly offerResponseService: OfferResponseService,
     private readonly offerConfirmationService: OfferConfirmationService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
+    @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
   ) {}
 
   async getSummary(userId: string): Promise<OffersSummaryResponseDto> {
@@ -87,6 +91,9 @@ export class OffersCustomerService {
       ...mapEffectiveDocumentTermsToResponse(this.documentTermsConfig.resolve(documentTermsLayerFromFields(offer))),
       note: offer.note ?? null,
       invoicing: this.offerInvoicingConfig.resolve(offer),
+      // The customer's profile can require an order reference on every order.
+      customerReferenceRequired:
+        offer.customerReferenceRequired || (await this.orderReferenceRequiredByProfile(userId)),
     };
   }
 
@@ -111,10 +118,14 @@ export class OffersCustomerService {
     return await this.offerConfirmationService.getPdfBuffer(offer);
   }
 
-  async accept(userId: string, offerId: string): Promise<CustomerOfferDetailResponseDto> {
+  async accept(userId: string, offerId: string, dto?: AcceptOfferDto): Promise<CustomerOfferDetailResponseDto> {
     const offer = await this.assertCustomerOffer(userId, offerId, [OfferStatus.ARCHIVED]);
 
-    await this.offerResponseService.accept(offer, { kind: 'customer' });
+    await this.offerResponseService.accept(
+      offer,
+      { kind: 'customer' },
+      { customerReferences: dto?.customerReferences },
+    );
 
     return await this.getDetail(userId, offerId);
   }
@@ -162,6 +173,12 @@ export class OffersCustomerService {
       declinedAt: offer.declinedAt?.toISOString() ?? null,
       confirmationNumber: offer.status === OfferStatus.ACCEPTED ? (offer.confirmationNumber ?? null) : null,
       canDownloadConfirmation: offer.status === OfferStatus.ACCEPTED,
+      customerReferences: toCustomerReferencesPayload(offer),
+      customerReferenceRequired: offer.customerReferenceRequired ?? false,
     };
+  }
+
+  private async orderReferenceRequiredByProfile(userId: string): Promise<boolean> {
+    return (await this.customerProfilesRepository?.findByUserId(userId))?.orderReferenceRequired ?? false;
   }
 }

@@ -61,6 +61,7 @@ export function mapSubscriptionToSearchDocument(
 ): BillingSearchDocument {
   return baseDoc('subscriptions', subscription.id, tenantId, {
     number: text(subscription.number),
+    customerOrderReference: text(subscription.customerOrderReference),
     status: text(subscription.status),
     userId: text(subscription.userId),
     planId: text(subscription.planId),
@@ -76,6 +77,7 @@ export function mapInvoiceToSearchDocument(
 ): BillingSearchDocument {
   return baseDoc('invoices', invoice.id, tenantId, {
     invoiceNumber: text(invoice.invoiceNumber),
+    customerOrderReference: text(invoice.customerOrderReference),
     status: text(invoice.status),
     userId: text(invoice.userId),
     subscriptionId: text(invoice.subscriptionId),
@@ -93,6 +95,7 @@ export function mapOfferToSearchDocument(
 ): BillingSearchDocument {
   return baseDoc('offers', offer.id, tenantId, {
     offerNumber: text(offer.offerNumber),
+    customerOrderReference: text(offer.customerOrderReference),
     status: text(offer.status),
     userId: text(offer.userId),
     userEmail: text(extras?.userEmail ?? undefined),
@@ -103,6 +106,7 @@ export function mapProjectToSearchDocument(project: ProjectEntity, tenantId: str
   return baseDoc('projects', project.id, tenantId, {
     name: text(project.name),
     description: text(project.description),
+    customerOrderReference: text(project.customerOrderReference),
     status: text(project.status),
     userId: text(project.userId),
   });

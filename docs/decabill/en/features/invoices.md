@@ -177,6 +177,10 @@ Invoice PDFs print the service period and the invoice's payment and delivery ter
 
 Manual and project invoices, and credit notes created by an admin void, can carry an optional free-text note: printed in a "Notes" section and embedded as invoice note (BT-22). See [Document notes](./document-notes.md).
 
+## Customer references
+
+Invoices carry the customer's references (see [Customer references](./customer-references.md)): taken from the accepted offer, the subscription, the project, the article order or the manual invoice input, with the profile's standing order reference as fallback, and frozen at issuance. The PDF prints them as header cards; the e-invoice carries the order reference as BT-13 (otherwise the subscription number as before), the contract as BT-12, the project as BT-11 and a per-document buyer reference as BT-10. Credit notes, partial credits and dunning notices use the references of their invoice. Open positions with different reference sets are billed on separate invoices (per currency and reference set). `customerReferences` is returned on invoice lists and details and in `invoice.*` webhook payloads; manual invoice drafts accept `customerReferences` on create and update.
+
 ## Usage on Invoices
 
 When the subscription’s plan or billable addons have meter attachments, invoice creation emits a **separate line per attachment** (plan vs each addon). Each line bills `max(0, aggregatedValue - effectiveIncludedUsage) × effectiveUnitPriceNet`. Same catalog meter on plan and addons does not merge into one line. See [Usage meters](./usage-meters.md).

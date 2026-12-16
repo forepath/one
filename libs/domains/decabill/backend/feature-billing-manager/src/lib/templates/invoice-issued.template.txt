@@ -5,6 +5,7 @@ Dear {{recipientName}},
 Your invoice {{invoiceNumber}} is now available.
 
 Total amount: {{amountLabel}}{{#if dueDateLabel}}
-Due date: {{dueDateLabel}}{{/if}}
+Due date: {{dueDateLabel}}{{/if}}{{#if customerReference}}
+Your reference: {{customerReference}}{{/if}}
 
 The invoice PDF is attached to this email. You can also view and download it from your billing account.

@@ -39,6 +39,40 @@ describe('EInvoiceInboundParseService', () => {
     expect(result.lineItems[0]?.description).toBe('Hosting');
   });
 
+  it('extracts the invoice number and the document references (BT-1, BT-10, BT-12, BT-13)', async () => {
+    const xml = sampleXml
+      .replace(
+        '<rsm:CrossIndustryInvoice xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100">',
+        `<rsm:CrossIndustryInvoice xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100">
+  <rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:cen.eu:en16931:2017</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>`,
+      )
+      .replace('<rsm:ExchangedDocument>', '<rsm:ExchangedDocument>\n  <ram:ID>RE-2026-0042</ram:ID>')
+      .replace(
+        '</rsm:SupplyChainTradeTransaction>',
+        `<ram:ApplicableHeaderTradeAgreement>
+    <ram:BuyerReference>04011000-12345-67</ram:BuyerReference>
+    <ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>PO &amp; 4711</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>
+    <ram:ContractReferencedDocument><ram:IssuerAssignedID>CTR-9</ram:IssuerAssignedID></ram:ContractReferencedDocument>
+  </ram:ApplicableHeaderTradeAgreement>
+  </rsm:SupplyChainTradeTransaction>`,
+      );
+    const result = await service.parseDocument(Buffer.from(xml, 'utf8'), 'application/xml');
+
+    expect(result.invoiceNumber).toBe('RE-2026-0042');
+    expect(result.buyerReference).toBe('04011000-12345-67');
+    expect(result.orderReference).toBe('PO & 4711');
+    expect(result.contractReference).toBe('CTR-9');
+  });
+
+  it('leaves absent document references empty', async () => {
+    const result = await service.parseDocument(Buffer.from(sampleXml, 'utf8'), 'application/xml');
+
+    expect(result.invoiceNumber).toBeNull();
+    expect(result.orderReference).toBeNull();
+    expect(result.contractReference).toBeNull();
+    expect(result.buyerReference).toBeNull();
+  });
+
   it('defaults to EUR without currencyID and normalizes known codes', async () => {
     const plain = await service.parseDocument(Buffer.from(sampleXml, 'utf8'), 'application/xml');
     const usd = await service.parseDocument(

@@ -239,6 +239,7 @@ export class ProjectDetailPageComponent implements OnInit {
   readonly isAdminView = signal(false);
   readonly trackedTimeProgressAriaLabel = $localize`:@@featureProjectDetail-trackedWorkProgressAria:Tracked work progress`;
   readonly backToProjectsLabel = $localize`:@@featureProjectDetail-backToProjects:Back to projects`;
+  readonly customerReferenceLabel = $localize`:@@featureProjectDetail-customerReference:Customer reference`;
 
   assigneeLabel(email: string): string {
     return $localize`:@@featureProjectDetail-assigneeTitle:Assignee: ${email}:email:`;

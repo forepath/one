@@ -149,6 +149,10 @@ Payment terms (payable within N days) and delivery terms (Incoterms® 2020 or cu
 
 Optional free-text notes on manual and project invoices, credit notes, and offers. Printed on PDFs and embedded as EN 16931 invoice note (BT-22).
 
+### [Customer references](./customer-references.md)
+
+The customer's own references (purchase order, contract, project, buyer reference) carried from the offer or checkout through order confirmations, subscriptions, projects and invoices into the PDFs and the e-invoice (BT-13 / BT-12 / BT-11 / BT-10), with a reusable registry and archived reference documents such as the signed purchase order.
+
 ### [Document branding](./document-branding.md)
 
 Logo and brand color on generated PDFs (invoices, credit notes, offers, effort reports, inventory movement documents), set per tenant, for all tenants, or via environment.

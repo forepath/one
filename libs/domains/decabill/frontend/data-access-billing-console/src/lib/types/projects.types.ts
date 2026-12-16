@@ -1,5 +1,6 @@
 import type { ListParams, ManualInvoiceLineItemDto } from './billing.types';
 import type { CatalogPrice } from './catalog-prices.types';
+import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 
 export type ProjectStatus = 'active' | 'archived';
 /** `hourly`: hours × rate; `capped`: hours × rate up to `priceLimitNet`; `fixed`: `priceLimitNet` is the fixed price. */
@@ -30,6 +31,8 @@ export interface ProjectResponse {
   hourlyRatePrices?: CatalogPrice[];
   travelPricePerKmPrices?: CatalogPrice[];
   travelPricePerHourPrices?: CatalogPrice[];
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -122,6 +125,8 @@ export interface CreateAdminProjectDto {
   hourlyRatePrices?: CatalogPrice[];
   travelPricePerKmPrices?: CatalogPrice[];
   travelPricePerHourPrices?: CatalogPrice[];
+  /** The customer's references (purchase order number, ...). */
+  customerReferences?: CustomerReferencesInput;
 }
 
 export interface UpdateAdminProjectDto {
@@ -141,6 +146,8 @@ export interface UpdateAdminProjectDto {
   hourlyRatePrices?: CatalogPrice[];
   travelPricePerKmPrices?: CatalogPrice[];
   travelPricePerHourPrices?: CatalogPrice[];
+  /** The customer's references (purchase order number, ...). */
+  customerReferences?: CustomerReferencesInput;
 }
 
 export interface BillProjectTimeResponse {

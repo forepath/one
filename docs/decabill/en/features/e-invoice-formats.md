@@ -31,6 +31,17 @@ When an invoice's currency (BT-5) differs from the issuer's VAT accounting curre
 - **Without a rate** at issue the document is still issued, without BT-6/BT-111 (both are optional in EN 16931), and a warning is logged. Add the rate (Accounting, exchange rates) and download the e-invoice again to get them: the standalone XML is built from the frozen invoice when downloaded, while the XML embedded in the archived PDF stays as issued.
 - Invoices in the VAT accounting currency (EUR invoices of euro-country issuers) are unchanged.
 
+## Customer references (BT-10 / BT-11 / BT-12 / BT-13)
+
+| Business term                  | Source                                                                                       | CII                                | UBL                                    |
+| ------------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------- |
+| BT-10 Buyer reference          | Document override, else the profile's `buyerReference` (XRechnung: else the order reference) | `ram:BuyerReference`               | `cbc:BuyerReference`                   |
+| BT-11 Project reference        | Document `projectReference`                                                                  | `ram:SpecifiedProcuringProject`    | `cac:ProjectReference` (invoices only) |
+| BT-12 Contract reference       | Document `contractReference`                                                                 | `ram:ContractReferencedDocument`   | `cac:ContractDocumentReference`        |
+| BT-13 Purchase order reference | Document `orderReference`, else the subscription number (offers: the document number)        | `ram:BuyerOrderReferencedDocument` | `cac:OrderReference`                   |
+
+See [Customer references](./customer-references.md).
+
 ## Related documentation
 
 - [Invoices](./invoices.md)

@@ -19,6 +19,11 @@ import {
   ValidateIf,
 } from 'class-validator';
 
+import {
+  CustomerReferencesField,
+  CustomerReferencesInputDto,
+  type CustomerReferencesResponseDto,
+} from '../../dto/customer-reference.dto';
 import type { BillingIntervalType } from '../../entities/service-plan.entity';
 import { ARTICLE_ORDER_MAX_QUANTITY_PER_LINE, type ShopStockStatus } from '../../shop/constants/shop.constants';
 import {
@@ -119,6 +124,10 @@ export class UpdateCartDto {
   @IsString()
   @MaxLength(CART_CUSTOMER_NOTE_MAX_LENGTH)
   customerNote?: string | null;
+
+  /** The customer's references of the order (purchase order number, ...); replaced as a whole when given. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 /**
@@ -261,6 +270,8 @@ export interface CartResponseDto {
   count: number;
   deliveryAddressId: string | null;
   customerNote: string | null;
+  /** The customer's references carried to every order of the checkout; null when none. */
+  customerReferences: CustomerReferencesResponseDto | null;
   /** A line ships goods: the checkout needs a delivery address. */
   requiresDeliveryAddress: boolean;
   items: CartItemResponseDto[];

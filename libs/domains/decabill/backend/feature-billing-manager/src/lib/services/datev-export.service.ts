@@ -501,9 +501,11 @@ export class DatevExportService {
           creditorRows.push(this.creditorMapper.mapCreditorRow(profile, creditorNumber));
         }
 
+        // Uploaded e-invoices may be XML: the archive keeps the stored document's extension.
+        const documentExtension = invoice.documentStorageKey?.toLowerCase().endsWith('.xml') ? 'xml' : 'pdf';
         const pdfFileName = isVoid
-          ? `${invoice.invoiceNumber ?? invoice.id}-void.pdf`
-          : `${invoice.invoiceNumber ?? invoice.id}.pdf`;
+          ? `${invoice.invoiceNumber ?? invoice.id}-void.${documentExtension}`
+          : `${invoice.invoiceNumber ?? invoice.id}.${documentExtension}`;
         const relativePath = this.documentArchiveService.buildDocumentRelativePath(
           input.scope,
           invoiceTenantId,

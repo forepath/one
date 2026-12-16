@@ -17,6 +17,17 @@
           <i class="bi bi-person me-1" aria-hidden="true"></i>{{ email }}
         </fpc-badge>
       }
+      @if (project.customerReferences?.orderReference; as orderReference) {
+        <fpc-badge
+          fpcPageHeaderContext
+          color="light"
+          size="sm"
+          [title]="customerReferenceLabel"
+          data-testid="project-detail-customer-reference"
+        >
+          <i class="bi bi-hash me-1" aria-hidden="true"></i>{{ orderReference }}
+        </fpc-badge>
+      }
       @if (project.description) {
         <i
           fpcPageHeaderContext

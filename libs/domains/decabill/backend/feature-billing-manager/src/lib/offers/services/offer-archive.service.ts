@@ -31,6 +31,7 @@ import {
   isOfferPastExpiry,
   offerCapabilityFlags,
   offerConfirmationFields,
+  offerCustomerReferenceFields,
   offerDeliveryFields,
   offerResponseFlags,
 } from '../utils/offer-capabilities.util';
@@ -378,6 +379,7 @@ export class OfferArchiveService {
       ...offerDeliveryFields(offer),
       ...offerResponseFlags(offer),
       ...offerConfirmationFields(offer),
+      ...offerCustomerReferenceFields(offer),
       subtotalNet: Number(offer.subtotalNet),
       taxTotal: Number(offer.taxTotal),
       billToOpenPositions: offer.billToOpenPositions,

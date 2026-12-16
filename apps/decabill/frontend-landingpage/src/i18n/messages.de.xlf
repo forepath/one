@@ -275,8 +275,8 @@
         <target state="translated">OpenAPI-beschriebene REST-API für Kunden, Abonnements, Rechnungen und Admin-Workflows ermöglicht tiefe Integration ohne UI-Scraping.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT14" datatype="html">
-        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.</source>
-        <target state="translated">Nummerierte Angebote, die Kunden online annehmen, werden zu Abonnements, Projekten und Rechnungen. Projekte erfassen Tickets und Zeiten und rechnen nach Stunden, mit Preisobergrenze oder zum Festpreis ab, Dienstfahrten aus dem steuerkonformen Fahrtenbuch nach Kilometern und Fahrzeit.</target>
+        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices that carry the customer&apos;s purchase order reference into the PDF and the e-invoice. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.</source>
+        <target state="translated">Nummerierte Angebote, die Kunden online annehmen, werden zu Abonnements, Projekten und Rechnungen, die die Bestellreferenz des Kunden in PDF und E-Rechnung tragen. Projekte erfassen Tickets und Zeiten und rechnen nach Stunden, mit Preisobergrenze oder zum Festpreis ab, Dienstfahrten aus dem steuerkonformen Fahrtenbuch nach Kilometern und Fahrzeit.</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-whmcsT1" datatype="html">
         <source>Optimized for classic hosting, domains, and add-ons. SaaS and project or service billing require custom products and workflows rather than a unified model.</source>
@@ -1091,8 +1091,8 @@
         <target state="translated">Angebote, die Kunden annehmen</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile1Desc" datatype="html">
-        <source> Numbered offers with frozen prices turn into subscriptions, projects, and invoices the moment a customer accepts </source>
-        <target state="translated"> Nummerierte Angebote mit festen Preisen werden zu Abonnements, Projekten und Rechnungen, sobald ein Kunde annimmt </target>
+        <source> Numbered offers with frozen prices turn into subscriptions, projects, and invoices the moment a customer accepts, with their purchase order number on every document </source>
+        <target state="translated"> Nummerierte Angebote mit festen Preisen werden zu Abonnements, Projekten und Rechnungen, sobald ein Kunde annimmt, mit seiner Bestellnummer auf jedem Dokument </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile2Title" datatype="html">
         <source> Projects with a price cap </source>

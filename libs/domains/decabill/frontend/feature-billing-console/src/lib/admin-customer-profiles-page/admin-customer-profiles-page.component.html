@@ -241,6 +241,10 @@
     </div>
   </div>
   <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  @if (editReferencesScope(); as referencesScope) {
+    <h6 class="mt-4 mb-2" i18n="@@featureAdminProfiles-referenceRegistryHeading">References and documents</h6>
+    <framework-customer-references-registry prefix="adminProfileRegistry" [scope]="referencesScope" />
+  }
   <framework-billing-currency-field
     class="d-block mt-3"
     controlId="editBillingCurrency"
@@ -504,6 +508,12 @@
     [(format)]="form.einvoiceFormat"
     [(buyerReference)]="form.buyerReference"
     [(endpoint)]="form.einvoiceEndpoint"
+  />
+  <h6 class="mt-3 mb-2" i18n="@@featureAdminProfiles-orderReferencesHeading">Order references</h6>
+  <framework-standing-reference-fields
+    [prefix]="prefix"
+    [(standingOrderReference)]="form.standingOrderReference"
+    [(orderReferenceRequired)]="form.orderReferenceRequired"
   />
   <framework-delivery-preference-field
     class="d-block mt-3"

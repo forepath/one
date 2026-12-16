@@ -202,6 +202,48 @@ describe('DatevBookingMapperService', () => {
     expect(row[19]).toBe('BEDI "belege/INV-2026-00001.pdf"');
   });
 
+  it("fills Beleginfo 1 with the customer's purchase order (formula-safe) and leaves it empty without one", () => {
+    const withReference = service.mapIssuedLineItem({
+      line: line(),
+      invoice: invoice({ customerOrderReference: '=HYPERLINK("x")' }),
+      debtorAccount: 10_001,
+      config,
+      scope: DatevExportScope.TENANT,
+    });
+    const without = service.mapIssuedLineItem({
+      line: line(),
+      invoice: invoice(),
+      debtorAccount: 10_001,
+      config,
+      scope: DatevExportScope.TENANT,
+    });
+
+    expect(withReference[20]).toBe('Kundenreferenz');
+    expect(withReference[21]).not.toMatch(/^=/);
+    expect(withReference[21]).toContain('HYPERLINK');
+    expect(without[20]).toBe('');
+    expect(without[21]).toBe('');
+  });
+
+  it('fills Beleginfo 1 with our purchase order on supplier rows', () => {
+    const row = service.mapIssuedSupplierLineItem({
+      line: line() as never,
+      invoice: {
+        id: 'sinv-1',
+        invoiceNumber: 'SINV-2026-00001',
+        issueDate: '2026-01-15',
+        createdAt: new Date('2026-01-15T12:00:00Z'),
+        ourOrderReference: 'BEST-2026-17',
+      } as never,
+      creditorAccount: 70_001,
+      config,
+      scope: DatevExportScope.TENANT,
+    });
+
+    expect(row[20]).toBe('Bestellnummer');
+    expect(row[21]).toBe('BEST-2026-17');
+  });
+
   it('maps issued supplier line item with AP polarity (H on creditor)', () => {
     const supplierLine = line();
     const supplierInvoice = {

@@ -84,6 +84,13 @@ export class AccountingJournalEntryEntity {
   @Column({ type: 'uuid', nullable: true, name: 'created_by_user_id' })
   createdByUserId?: string | null;
 
+  /**
+   * External reference of the source document (customer purchase order / our order at the supplier); exported to DATEV
+   * as document info.
+   */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'external_reference' })
+  externalReference?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

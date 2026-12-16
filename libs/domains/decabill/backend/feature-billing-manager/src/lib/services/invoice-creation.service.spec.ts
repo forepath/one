@@ -1,3 +1,5 @@
+import { EMPTY_CUSTOMER_REFERENCES } from '../utils/customer-reference.utils';
+
 import { BillingScheduleService } from './billing-schedule.service';
 import { InvoiceCreationService } from './invoice-creation.service';
 import { ProviderCatalogUnavailableException } from './provider-server-types.service';
@@ -73,9 +75,14 @@ describe('InvoiceCreationService', () => {
         }),
       } as any);
     const inventoryWithdrawalRequests = { raiseForSubscriptionPeriod: jest.fn().mockResolvedValue(undefined) };
+    // Positions without references of their own are grouped by their subscription's references.
+    const subscriptionsRepository = {
+      findByIdOrThrow: jest.fn().mockResolvedValue({}),
+      ...deps.subscriptionsRepository,
+    };
 
     return new InvoiceCreationService(
-      deps.subscriptionsRepository ?? ({} as any),
+      subscriptionsRepository as any,
       deps.plansRepository ?? ({} as any),
       deps.pricingService ?? ({} as any),
       deps.invoiceService ?? ({} as any),
@@ -534,6 +541,7 @@ describe('InvoiceCreationService', () => {
           expect.objectContaining({ description: 'Subscription 456' }),
         ]),
         promotionApplications: [],
+        customerReferences: EMPTY_CUSTOMER_REFERENCES,
       });
       expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1', 'pos-2'], 'ref-1');
     });
@@ -673,6 +681,7 @@ describe('InvoiceCreationService', () => {
         userId: 'user-1',
         lineInputs: [expect.objectContaining({ description: 'Subscription EUR', unitPriceNet: 10 })],
         promotionApplications: [],
+        customerReferences: EMPTY_CUSTOMER_REFERENCES,
       });
       expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(2, {
         subscriptionId: 'sub-usd',
@@ -683,6 +692,7 @@ describe('InvoiceCreationService', () => {
           expect.objectContaining({ description: 'Configuration change', unitPriceNet: 2.5 }),
         ],
         promotionApplications: [],
+        customerReferences: EMPTY_CUSTOMER_REFERENCES,
       });
       expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
         expect.objectContaining({ subscriptionId: 'sub-usd', currency: 'USD' }),
@@ -692,6 +702,54 @@ describe('InvoiceCreationService', () => {
       );
       expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-eur'], 'ref-eur');
       expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-usd', 'pos-usd-adj'], 'ref-usd');
+    });
+
+    it('bills positions with different customer references on separate invoices', async () => {
+      const positions = [
+        // Recurring charges take their subscription's references; one-off positions keep their own.
+        { id: 'p1', subscriptionId: 'sub-a', userId: 'user-1', billUntil: new Date('2024-02-01'), currency: 'EUR' },
+        { id: 'p2', subscriptionId: 'sub-b', userId: 'user-1', billUntil: new Date('2024-02-01'), currency: 'EUR' },
+        {
+          id: 'p3',
+          subscriptionId: 'sub-b',
+          userId: 'user-1',
+          billUntil: new Date('2024-02-01'),
+          currency: 'EUR',
+          adjustmentNet: '5',
+          customerOrderReference: 'po-a',
+        },
+        { id: 'p4', subscriptionId: 'sub-c', userId: 'user-1', billUntil: new Date('2024-02-01'), currency: 'EUR' },
+      ] as any;
+      const findByIdOrThrow = jest.fn(async (id: string) => ({
+        id,
+        customerOrderReference: id === 'sub-a' ? 'PO-A' : id === 'sub-b' ? 'PO-B' : null,
+      }));
+      const service = createService({ subscriptionsRepository: { findByIdOrThrow } });
+      const inner = jest.fn().mockImplementation(async (_user, groupPositions) => ({
+        invoiceRefId: `ref-${groupPositions.map((p: { id: string }) => p.id).join('-')}`,
+      }));
+
+      (service as any).createAccumulatedInvoiceInCurrency = inner;
+
+      await expect(service.createAccumulatedInvoice('user-1', positions)).resolves.toEqual({
+        invoiceRefId: 'ref-p1-p3',
+        invoiceRefIds: ['ref-p1-p3', 'ref-p2', 'ref-p4'],
+      });
+      expect(inner).toHaveBeenCalledWith(
+        'user-1',
+        [positions[0], positions[2]],
+        'EUR',
+        expect.objectContaining({ customerOrderReference: 'PO-A' }),
+      );
+      expect(inner).toHaveBeenCalledWith(
+        'user-1',
+        [positions[1]],
+        'EUR',
+        expect.objectContaining({ customerOrderReference: 'PO-B' }),
+      );
+      expect(inner).toHaveBeenCalledWith('user-1', [positions[3]], 'EUR', EMPTY_CUSTOMER_REFERENCES);
+      // Each subscription is looked up once.
+      expect(findByIdOrThrow).toHaveBeenCalledTimes(3);
     });
 
     it('still bills the other currencies when one currency fails', async () => {
@@ -714,8 +772,8 @@ describe('InvoiceCreationService', () => {
         invoiceRefId: 'ref-eur',
         invoiceRefIds: ['ref-eur'],
       });
-      expect(inner).toHaveBeenCalledWith('user-1', [positions[0]], 'USD');
-      expect(inner).toHaveBeenCalledWith('user-1', [positions[1]], 'EUR');
+      expect(inner).toHaveBeenCalledWith('user-1', [positions[0]], 'USD', EMPTY_CUSTOMER_REFERENCES);
+      expect(inner).toHaveBeenCalledWith('user-1', [positions[1]], 'EUR', EMPTY_CUSTOMER_REFERENCES);
 
       inner.mockReset().mockRejectedValue(new Error('boom'));
       await expect(service.createAccumulatedInvoice('user-1', positions)).rejects.toThrow('boom');

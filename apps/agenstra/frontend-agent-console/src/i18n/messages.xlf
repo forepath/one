@@ -12822,6 +12822,42 @@
       <trans-unit id="webhookEvent-offer-invoice-released-description" datatype="html">
         <source>A held invoice of an accepted offer was issued.</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-references-description" datatype="html">
+        <source>Purchase order and other references of customers and their documents</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-references-label" datatype="html">
+        <source>Customer references</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-created-description" datatype="html">
+        <source>Sent when a reference of a customer (purchase order, contract, project or buyer reference) is registered.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-created-label" datatype="html">
+        <source>Customer reference registered</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-deleted-description" datatype="html">
+        <source>Sent when an unused reference of a customer is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-deleted-label" datatype="html">
+        <source>Customer reference deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-updated-description" datatype="html">
+        <source>Sent when the date, validity or label of a customer reference changes.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-updated-label" datatype="html">
+        <source>Customer reference updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-deleted-description" datatype="html">
+        <source>Sent when a document backing a customer reference or a supplier invoice is deleted.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-deleted-label" datatype="html">
+        <source>Reference document deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-uploaded-description" datatype="html">
+        <source>Sent when a document (e.g. a signed purchase order) is uploaded for a customer reference or a supplier invoice.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-uploaded-label" datatype="html">
+        <source>Reference document uploaded</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

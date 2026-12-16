@@ -1,7 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { OffersFacade, type CustomerOfferListItem } from '@forepath/decabill/frontend/data-access-billing-console';
+import {
+  CustomerReferencesService,
+  OffersFacade,
+  type CustomerOfferDetailResponse,
+  type CustomerOfferListItem,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
 import { OffersPageComponent } from './offers-page.component';
@@ -33,9 +38,97 @@ describe('OffersPageComponent (data list)', () => {
       },
     );
     TestBed.configureTestingModule({
-      providers: [DatePipe, DecimalPipe, { provide: OffersFacade, useValue: facade }],
+      providers: [
+        DatePipe,
+        DecimalPipe,
+        { provide: OffersFacade, useValue: facade },
+        { provide: CustomerReferencesService, useValue: references },
+      ],
     });
     component = TestBed.runInInjectionContext(() => new OffersPageComponent());
+  });
+
+  let references: Record<string, jest.Mock>;
+
+  beforeAll(() => {
+    references = {
+      create: jest.fn(() => of({ id: 'r1' })),
+      uploadDocument: jest.fn(() => of({ id: 'd1' })),
+    };
+  });
+
+  const detail = (overrides: Partial<CustomerOfferDetailResponse> = {}) =>
+    ({
+      ...offer('o1'),
+      lineItems: [],
+      subtotalNet: 100,
+      taxTotal: 19,
+      customerReferences: {
+        orderReference: 'RFQ-1',
+        orderDate: null,
+        contractReference: null,
+        projectReference: null,
+        buyerReference: null,
+      },
+      ...overrides,
+    }) as CustomerOfferDetailResponse;
+
+  it('accepts through the dialog with the prefilled references', async () => {
+    component.acceptOffer(detail());
+    await Promise.resolve();
+
+    expect(component.acceptModalOpen()).toBe(true);
+    expect(component.acceptReferences().orderReference).toBe('RFQ-1');
+
+    component.acceptReferences.update((form) => ({ ...form, orderReference: 'PO-4711' }));
+    component.confirmAccept();
+
+    expect(facade['acceptOffer']).toHaveBeenCalledWith('o1', expect.objectContaining({ orderReference: 'PO-4711' }));
+    expect(component.acceptModalOpen()).toBe(false);
+  });
+
+  it('hides the preview while the accept dialog is open and restores it afterwards', () => {
+    jest.useFakeTimers();
+
+    try {
+      component.previewOfferModalOpen.set(true);
+      component.acceptOffer(detail());
+
+      expect(component.previewOfferModalOpen()).toBe(false);
+      jest.runAllTimers();
+      expect(component.acceptModalOpen()).toBe(true);
+
+      component.acceptModalOpen.set(false);
+      component.onAcceptModalClosed();
+      // queueMicrotask is faked as well.
+      jest.runAllTicks();
+      expect(component.previewOfferModalOpen()).toBe(true);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('requires an order reference when the offer demands one', () => {
+    component.acceptOffer(detail({ customerReferenceRequired: true, customerReferences: null }));
+
+    expect(component.acceptValid()).toBe(false);
+    component.confirmAccept();
+    expect(facade['acceptOffer']).not.toHaveBeenCalled();
+  });
+
+  it('stores the purchase order document before accepting', () => {
+    const file = new File(['%PDF'], 'po.pdf');
+
+    component.acceptOffer(detail());
+    component.acceptDocument.set(file);
+    component.confirmAccept();
+
+    expect(references['create']).toHaveBeenCalledWith(
+      { kind: 'customer' },
+      { kind: 'order', value: 'RFQ-1', issuedOn: null },
+    );
+    expect(references['uploadDocument']).toHaveBeenCalledWith({ kind: 'customer' }, 'r1', file);
+    expect(facade['acceptOffer']).toHaveBeenCalledWith('o1', expect.objectContaining({ orderReference: 'RFQ-1' }));
   });
 
   it('shows State + offer number, readable states, tabs instead of lanes, and no raw id column', () => {

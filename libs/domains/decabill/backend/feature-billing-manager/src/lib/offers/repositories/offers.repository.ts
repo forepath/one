@@ -8,6 +8,7 @@ import { DocumentDeliveryChannel } from '../../constants/document-delivery.const
 import { hydrateEntitiesBySearchIds } from '../../search/billing-search-hydrate.util';
 import { applyBillingSearchIlike } from '../../search/billing-search-ilike.util';
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
+import type { CustomerReferenceSnapshot } from '../../utils/customer-reference.utils';
 import { fxConvertSql, FX_TARGET_PARAM, toUnconverted } from '../../utils/fx-report.util';
 import { applyUserTenantFilter, getRequiredTenantId } from '../../utils/tenant-query.utils';
 import { OfferStatus, HISTORY_OFFER_STATUSES, PENDING_OFFER_STATUSES } from '../constants/offer-status.constants';
@@ -133,7 +134,9 @@ export class OffersRepository {
    */
   async claimResponse(
     id: string,
-    data: Pick<OfferEntity, 'status'> & Partial<Pick<OfferEntity, 'acceptedAt' | 'acceptedByAdmin' | 'declinedAt'>>,
+    data: Pick<OfferEntity, 'status'> &
+      Partial<Pick<OfferEntity, 'acceptedAt' | 'acceptedByAdmin' | 'declinedAt'>> &
+      CustomerReferenceSnapshot,
   ): Promise<boolean> {
     const result = await this.repository.update({ id, status: OfferStatus.ARCHIVED }, data);
 

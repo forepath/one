@@ -9,7 +9,15 @@ import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
 import { SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
-import { datevFreeText, formatDatevAmount, formatDatevDate, truncateDatevText } from '../utils/datev-format.util';
+import {
+  applyDatevDocumentInfo,
+  DATEV_DOCUMENT_INFO_CUSTOMER_REFERENCE,
+  DATEV_DOCUMENT_INFO_ORDER_REFERENCE,
+  datevFreeText,
+  formatDatevAmount,
+  formatDatevDate,
+  truncateDatevText,
+} from '../utils/datev-format.util';
 
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
@@ -42,6 +50,8 @@ export interface DatevBookingRowInput extends DatevRowCurrency {
   documentNumber: string;
   bookingText: string;
   documentLink?: string;
+  /** Customer purchase order (customer rows) / our purchase order (supplier rows): Beleginfo 1. */
+  externalReference?: string | null;
 }
 
 export interface DatevSupplierBookingRowInput extends DatevRowCurrency {
@@ -54,6 +64,8 @@ export interface DatevSupplierBookingRowInput extends DatevRowCurrency {
   documentNumber: string;
   bookingText: string;
   documentLink?: string;
+  /** Customer purchase order (customer rows) / our purchase order (supplier rows): Beleginfo 1. */
+  externalReference?: string | null;
 }
 
 @Injectable()
@@ -91,6 +103,7 @@ export class DatevBookingMapperService {
         params.invoice.buyerVatId,
       ),
       documentLink: params.documentLink,
+      externalReference: params.invoice.customerOrderReference,
       baseCurrency: params.baseCurrency,
       fx: params.fx,
     });
@@ -133,6 +146,7 @@ export class DatevBookingMapperService {
         params.invoice.buyerVatId,
       ),
       documentLink: params.documentLink,
+      externalReference: params.invoice.customerOrderReference,
       baseCurrency: params.baseCurrency,
       fx: params.fx,
     });
@@ -166,6 +180,7 @@ export class DatevBookingMapperService {
       documentNumber: params.credit.documentNumber,
       bookingText: this.buildBookingText(bookingText, params.scope, params.tenantSlug, params.invoice.buyerVatId),
       documentLink: params.documentLink,
+      externalReference: params.invoice.customerOrderReference,
       baseCurrency: params.baseCurrency,
       fx: params.fx,
     });
@@ -186,6 +201,8 @@ export class DatevBookingMapperService {
     if (input.documentLink) {
       fields[19] = input.documentLink;
     }
+
+    applyDatevDocumentInfo(fields, DATEV_DOCUMENT_INFO_CUSTOMER_REFERENCE, input.externalReference);
 
     return fields;
   }
@@ -225,6 +242,7 @@ export class DatevBookingMapperService {
         params.invoice.supplierVatId,
       ),
       documentLink: params.documentLink,
+      externalReference: params.invoice.ourOrderReference,
       baseCurrency: params.baseCurrency,
       fx: params.fx,
     });
@@ -266,6 +284,7 @@ export class DatevBookingMapperService {
         params.invoice.supplierVatId,
       ),
       documentLink: params.documentLink,
+      externalReference: params.invoice.ourOrderReference,
       baseCurrency: params.baseCurrency,
       fx: params.fx,
     });
@@ -286,6 +305,8 @@ export class DatevBookingMapperService {
     if (input.documentLink) {
       fields[19] = input.documentLink;
     }
+
+    applyDatevDocumentInfo(fields, DATEV_DOCUMENT_INFO_ORDER_REFERENCE, input.externalReference);
 
     return fields;
   }

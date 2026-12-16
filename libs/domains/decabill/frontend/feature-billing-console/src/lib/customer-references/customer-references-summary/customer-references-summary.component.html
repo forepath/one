@@ -1,0 +1,22 @@
+@if (rows().length > 0) {
+  @if (bare()) {
+    @for (row of rows(); track row.label) {
+      <dt class="col-sm-4">{{ row.label }}</dt>
+      <dd class="col-sm-8 text-break" data-testid="customer-references-value">{{ row.value }}</dd>
+    }
+  } @else {
+    <div class="card" data-testid="customer-references-summary">
+      <fpc-lane-header>
+        <span fpcLaneHeaderTitle>{{ heading() ?? defaultHeading }}</span>
+      </fpc-lane-header>
+      <div class="card-body">
+        <dl class="row small mb-0">
+          @for (row of rows(); track row.label) {
+            <dt class="col-sm-4">{{ row.label }}</dt>
+            <dd class="col-sm-8 text-break" data-testid="customer-references-value">{{ row.value }}</dd>
+          }
+        </dl>
+      </div>
+    </div>
+  }
+}

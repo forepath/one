@@ -3,7 +3,9 @@
 <p>Dear {{recipientName}},</p>
 <p>Thank you for accepting offer <strong>{{offerNumber}}</strong>.</p>
 <p>Total amount: <strong>{{amountLabel}}</strong></p>
-{{#if confirmationNumber}}
+{{#if customerReference}}
+<p>Your reference: <strong>{{customerReference}}</strong></p>
+{{/if}} {{#if confirmationNumber}}
 <p>Your order confirmation <strong>{{confirmationNumber}}</strong> is attached.</p>
 {{/if}}
 <p>We will process the included services according to the offer terms.</p>

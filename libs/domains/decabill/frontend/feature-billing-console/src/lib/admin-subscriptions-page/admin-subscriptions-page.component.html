@@ -465,3 +465,11 @@
   [danger]="true"
   (confirmed)="deleteSelectedEntries()"
 />
+
+<framework-subscription-references-modal
+  [(open)]="referencesModalOpen"
+  [subscriptionId]="referencesSubscription()?.id ?? null"
+  [references]="referencesSubscription()?.customerReferences"
+  [scope]="referencesScope()"
+  (saved)="paging.reload()"
+/>

@@ -1,7 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
+import { toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
+import type { AdminOfferListItemDto } from '../dto/offer.dto';
 import type { OfferEntity } from '../entities/offer.entity';
 
 /**
@@ -89,4 +91,14 @@ export function assertOfferAccepted(offer: Pick<OfferEntity, 'status'>): void {
   if (offer.status !== OfferStatus.ACCEPTED) {
     throw new BadRequestException('Only accepted offers have an order confirmation');
   }
+}
+
+/** The customer's references of an offer and whether acceptance needs an order reference (admin responses). */
+export function offerCustomerReferenceFields(
+  offer: OfferEntity,
+): Pick<AdminOfferListItemDto, 'customerReferences' | 'customerReferenceRequired'> {
+  return {
+    customerReferences: toCustomerReferencesPayload(offer),
+    customerReferenceRequired: offer.customerReferenceRequired ?? false,
+  };
 }

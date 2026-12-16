@@ -5,6 +5,7 @@ import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
 import type { PaginatedBillingAuditLogsResponse } from '../types/billing.types';
+import type { ReferenceDocument } from '../types/customer-references.types';
 import type { SpoolJob } from '../types/spooler.types';
 import type {
   AdminSupplierInvoiceListItem,
@@ -124,6 +125,39 @@ export class AdminSupplierInvoicesService {
   downloadDocument(id: string): Observable<Blob> {
     return this.spooler.spoolAndDownload(
       this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/supplier-invoices/${id}/document/spool`, {}),
+    );
+  }
+
+  /** Supporting documents (delivery note, our purchase order) of a supplier invoice. */
+  listSupportingDocuments(id: string): Observable<ReferenceDocument[]> {
+    return this.http.get<ReferenceDocument[]>(
+      `${this.apiUrl}/admin/billing/supplier-invoices/${id}/supporting-documents`,
+    );
+  }
+
+  uploadSupportingDocument(id: string, file: File, caption?: string | null): Observable<ReferenceDocument> {
+    const form = new FormData();
+
+    form.append('file', file, file.name);
+
+    if (caption?.trim()) form.append('caption', caption.trim());
+
+    return this.http.post<ReferenceDocument>(
+      `${this.apiUrl}/admin/billing/supplier-invoices/${id}/supporting-documents`,
+      form,
+    );
+  }
+
+  downloadSupportingDocument(id: string, documentId: string): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/admin/billing/supplier-invoices/${id}/supporting-documents/${documentId}/download`,
+      { responseType: 'blob' },
+    );
+  }
+
+  deleteSupportingDocument(id: string, documentId: string): Observable<void> {
+    return this.http.delete<void>(
+      `${this.apiUrl}/admin/billing/supplier-invoices/${id}/supporting-documents/${documentId}`,
     );
   }
 

@@ -3,9 +3,11 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, Res, Str
 import type { Response } from 'express';
 
 import { DunningOrderGateService } from '../../dunning/services/dunning-order-gate.service';
+import { CustomerReferencesService } from '../../services/customer-references.service';
 import { ShippingPreviewQueryDto, type ShippingPreviewDto } from '../../shipping/dto/shipping.dto';
 import { ShippingPreviewService } from '../../shipping/services/shipping-preview.service';
 import { getUserFromRequest, type RequestWithUser } from '../../utils/billing-access.utils';
+import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import {
   CreateArticleOrderDto,
   DecideArticleOrderDto,
@@ -99,6 +101,7 @@ export class ArticleOrdersController {
     private readonly orders: ArticleOrdersService,
     private readonly dunningOrderGate: DunningOrderGateService,
     private readonly withdrawal: ArticleOrderWithdrawalService,
+    private readonly customerReferences: CustomerReferencesService,
   ) {}
 
   @RequireScopes('orders:write')
@@ -107,6 +110,10 @@ export class ArticleOrdersController {
     const userId = requireUserId(req);
 
     await this.dunningOrderGate.assertCustomerMayOrder(userId);
+    await this.customerReferences.assertOrderReferenceForCustomer(
+      userId,
+      customerReferencesFromPayload(dto.customerReferences),
+    );
 
     return await this.orders.place(userId, dto);
   }

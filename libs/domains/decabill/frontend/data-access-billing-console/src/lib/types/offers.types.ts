@@ -1,4 +1,5 @@
 import type { ListParams, TaxCategory } from './billing.types';
+import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type { DeliveryTermsCode, EffectiveDocumentTerms, DocumentTermsInput } from './document-terms.types';
 import type { ProjectPricingModel } from './projects.types';
 import type { DocumentDeliveryChannel } from './spooler.types';
@@ -75,6 +76,10 @@ export interface CustomerOfferListItem {
   confirmationNumber?: string | null;
   /** Accepted offers have an order confirmation to download. */
   canDownloadConfirmation?: boolean;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
+  /** An order reference is required to accept (offer setting or the customer's profile). */
+  customerReferenceRequired?: boolean;
 }
 
 export interface OfferLineResponse {
@@ -162,6 +167,10 @@ export interface AdminOfferListItem {
   canDownloadConfirmation?: boolean;
   /** Accepted offer whose confirmation was not sent yet: send (email / letter) applies. */
   canSendConfirmation?: boolean;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
+  /** The customer must give an order reference to accept. */
+  customerReferenceRequired?: boolean;
 }
 
 /** Archive options; omitted flags default to `true` on the server. */
@@ -183,6 +192,13 @@ export interface AcceptAdminOfferDto {
   notifyCustomer?: boolean;
   /** Email the invoices issued right away by the acceptance (held invoices are emailed when issued). */
   notifyInvoices?: boolean;
+  /** The customer's references given with the acceptance (e.g. their purchase order). */
+  customerReferences?: CustomerReferencesInput;
+}
+
+/** Customer acceptance (`POST /offers/:id/accept`): references merged over the offer's own. */
+export interface AcceptOfferDto {
+  customerReferences?: CustomerReferencesInput;
 }
 
 /** Records the customer's decline; omitted flag defaults to `true` on the server. */
@@ -273,6 +289,10 @@ export interface CreateAdminOfferDto extends DocumentTermsInput {
   invoicingMode?: OfferInvoicingMode | null;
   /** Days between fulfillment and the invoice (`delayed`); null/omitted uses the global default. */
   invoiceDelayDays?: number | null;
+  /** The customer's references known before acceptance (printed on the offer). */
+  customerReferences?: CustomerReferencesInput;
+  /** The customer must give an order reference to accept. */
+  customerReferenceRequired?: boolean;
 }
 
 export type UpdateAdminOfferDto = CreateAdminOfferDto;

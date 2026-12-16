@@ -155,6 +155,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-offers-label:Offers`,
       description: $localize`:@@identityPatScope-offers-description:Offers, their documents, sending and answers`,
     },
+    references: {
+      label: $localize`:@@identityPatScope-references-label:Customer references`,
+      description: $localize`:@@identityPatScope-references-description:Purchase order and other references of customers and their documents`,
+    },
     letters: {
       label: $localize`:@@identityPatScope-letters-label:Letters`,
       description: $localize`:@@identityPatScope-letters-description:Physical letters through the postal provider (costs money)`,

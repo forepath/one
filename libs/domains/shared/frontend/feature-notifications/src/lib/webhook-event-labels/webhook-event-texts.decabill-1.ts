@@ -315,6 +315,18 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-customer_profile-updated-label:Customer profile updated`,
       description: $localize`:@@webhookEvent-customer_profile-updated-description:A customer profile was changed, for example its details, currency or VAT ID validation.`,
     },
+    'customer_reference.created': {
+      label: $localize`:@@webhookEvent-customer_reference-created-label:Customer reference registered`,
+      description: $localize`:@@webhookEvent-customer_reference-created-description:Sent when a reference of a customer (purchase order, contract, project or buyer reference) is registered.`,
+    },
+    'customer_reference.deleted': {
+      label: $localize`:@@webhookEvent-customer_reference-deleted-label:Customer reference deleted`,
+      description: $localize`:@@webhookEvent-customer_reference-deleted-description:Sent when an unused reference of a customer is deleted.`,
+    },
+    'customer_reference.updated': {
+      label: $localize`:@@webhookEvent-customer_reference-updated-label:Customer reference updated`,
+      description: $localize`:@@webhookEvent-customer_reference-updated-description:Sent when the date, validity or label of a customer reference changes.`,
+    },
     'customer_trust.level_changed': {
       label: $localize`:@@webhookEvent-customer_trust-level_changed-label:Customer trust level changed`,
       description: $localize`:@@webhookEvent-customer_trust-level_changed-description:The trust score of a customer moved to a different trust level.`,

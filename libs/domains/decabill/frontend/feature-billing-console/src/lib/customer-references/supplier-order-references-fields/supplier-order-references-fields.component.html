@@ -1,0 +1,52 @@
+<div class="row g-2">
+  <div class="col-md-5">
+    <fpc-form-field
+      [forId]="prefix() + 'OurOrderReference'"
+      i18n-label="@@featureSupplierReferences-ourOrderReference"
+      label="Our order reference"
+      i18n-hint="@@featureSupplierReferences-ourOrderReferenceHint"
+      hint="The purchase order number we gave the supplier."
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'OurOrderReference'"
+        [name]="prefix() + 'OurOrderReference'"
+        [maxLength]="maxLength"
+        autocomplete="off"
+        [ngModel]="orderReference() ?? ''"
+        (ngModelChange)="orderReference.set($event)"
+        data-testid="supplier-order-reference"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-3">
+    <fpc-form-field
+      [forId]="prefix() + 'OurOrderDate'"
+      i18n-label="@@featureSupplierReferences-ourOrderDate"
+      label="Order date"
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'OurOrderDate'"
+        [name]="prefix() + 'OurOrderDate'"
+        inputType="date"
+        [ngModel]="orderDate() ?? ''"
+        (ngModelChange)="orderDate.set($event)"
+      />
+    </fpc-form-field>
+  </div>
+  <div class="col-md-4">
+    <fpc-form-field
+      [forId]="prefix() + 'BuyerReference'"
+      i18n-label="@@featureSupplierReferences-buyerReference"
+      label="Buyer reference"
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'BuyerReference'"
+        [name]="prefix() + 'BuyerReference'"
+        [maxLength]="maxLength"
+        autocomplete="off"
+        [ngModel]="buyerReference() ?? ''"
+        (ngModelChange)="buyerReference.set($event)"
+      />
+    </fpc-form-field>
+  </div>
+</div>

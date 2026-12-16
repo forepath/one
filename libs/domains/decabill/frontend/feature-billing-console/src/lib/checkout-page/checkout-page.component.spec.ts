@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import {
+  CustomerReferencesService,
   applyCartPromotionCodeFailure,
   applyCartPromotionCodeSuccess,
   CartFacade,
@@ -143,6 +144,7 @@ describe('CheckoutPageComponent', () => {
       providers: [
         provideRouter([]),
         { provide: CartFacade, useValue: cartFacade },
+        { provide: CustomerReferencesService, useValue: { list: () => of({ items: [], total: 0 }) } },
         {
           provide: ShopFacade,
           useValue: stub({
@@ -291,6 +293,24 @@ describe('CheckoutPageComponent', () => {
 
     expect(cartFacade['updateCart']).toHaveBeenCalledWith({ deliveryAddressId: 'd1' });
     expect(cartFacade['updateCart']).toHaveBeenCalledWith({ customerNote: 'Gate 2' });
+  });
+
+  it('saves changed references on the cart (only when changed)', () => {
+    const { component } = setup();
+
+    component.saveCustomerReferences();
+    expect(cartFacade['updateCart']).not.toHaveBeenCalledWith(
+      expect.objectContaining({ customerReferences: expect.anything() }),
+    );
+
+    component.customerReferences.update((form) => ({ ...form, orderReference: ' PO-9 ' }));
+    component.saveCustomerReferences();
+
+    expect(cartFacade['updateCart']).toHaveBeenCalledWith({
+      customerReferences: expect.objectContaining({ orderReference: 'PO-9' }),
+    });
+    expect(component.orderReferenceRequired()).toBe(false);
+    expect(component.customerReferencesValid()).toBe(true);
   });
 
   it('asks which code to keep when lines carry another code', () => {

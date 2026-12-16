@@ -21,6 +21,7 @@ import {
   type CustomerTrustScoreDetail,
   type CustomerTrustScoreFactor,
   type CustomerProfileDto,
+  type CustomerReferenceScope,
   type VatIdValidationStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
@@ -59,6 +60,8 @@ import {
   getUnavailableLabel,
   getVatIdValidationStatusLabel,
 } from '../billing-status-labels';
+import { CustomerReferencesRegistryComponent } from '../customer-references/customer-references-registry/customer-references-registry.component';
+import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
@@ -79,6 +82,8 @@ import { trustState } from '../shared/table-states';
   selector: 'framework-admin-customer-profiles-page',
   standalone: true,
   imports: [
+    CustomerReferencesRegistryComponent,
+    StandingReferenceFieldsComponent,
     DeliveryPreferenceFieldComponent,
     BillingCurrencyFieldComponent,
     FpcFormTextDirective,
@@ -279,6 +284,8 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
   ];
 
   createForm: CustomerProfileDto & { userId: string } = this.emptyCreateForm();
+  /** Reference registry of the customer being edited. */
+  readonly editReferencesScope = signal<CustomerReferenceScope | null>(null);
   editForm: CustomerProfileDto & {
     id: string;
     customerNumber?: string;
@@ -386,8 +393,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
           einvoiceFormat: full.einvoiceFormat ?? null,
           buyerReference: full.buyerReference ?? '',
           einvoiceEndpoint: full.einvoiceEndpoint ?? '',
+          standingOrderReference: full.standingOrderReference ?? '',
+          orderReferenceRequired: full.orderReferenceRequired ?? false,
           preferredDeliveryChannel: full.preferredDeliveryChannel ?? 'email',
         };
+        this.editReferencesScope.set({ kind: 'admin', userId: full.userId });
         this.editCurrency = full.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
         this.editCurrencyInitial = this.editCurrency;
         this.editCurrencyChangeable = full.currencyChangeable !== false;
@@ -451,7 +461,9 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
     const { userId, ...dto } = this.createForm;
 
-    this.facade.createProfile(withOptionalCountry({ userId, ...dto, ...einvoiceSettingsPayload(dto) }));
+    this.facade.createProfile(
+      withOptionalCountry({ userId, ...dto, ...einvoiceSettingsPayload(dto), ...standingReferencePayload(dto) }),
+    );
   }
 
   submitEdit(): void {
@@ -470,7 +482,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
     // The billing currency is only sent when it was changed (and may change: nothing open).
     const currencyChanged = this.editCurrencyChangeable && this.editCurrency !== this.editCurrencyInitial;
-    const profile = withOptionalCountry({ ...dto, ...einvoiceSettingsPayload(dto) });
+    const profile = withOptionalCountry({ ...dto, ...einvoiceSettingsPayload(dto), ...standingReferencePayload(dto) });
 
     if (currencyChanged) {
       this.facade.updateProfile(id, profile, this.editCurrency);
@@ -709,4 +721,12 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       },
     });
   }
+}
+
+/** Standing order reference trimmed (blank: none) and the "reference required" flag as a boolean. */
+function standingReferencePayload(form: CustomerProfileDto): CustomerProfileDto {
+  return {
+    standingOrderReference: form.standingOrderReference?.trim() || null,
+    orderReferenceRequired: form.orderReferenceRequired === true,
+  };
 }

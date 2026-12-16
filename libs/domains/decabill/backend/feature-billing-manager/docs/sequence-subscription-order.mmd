@@ -8,7 +8,8 @@ sequenceDiagram
     participant Database
 
     %% requestedConfig includes service (controller|manager), authenticationMethod, smtp, oidc / saml, optional provisioning (controller only)
-    User->>BillingAPI: POST /subscriptions (planId, requestedConfig with service)
+    User->>BillingAPI: POST /subscriptions (planId, requestedConfig with service, customerReferences?)
+    Note over BillingAPI: profile orderReferenceRequired: 400 without order reference (standing order reference satisfies it)
     BillingAPI->>CustomerProfilesService: getByUserId(userId)
     CustomerProfilesService-->>BillingAPI: profile
 

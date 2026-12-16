@@ -232,7 +232,7 @@ describe('OffersCustomerService status guards', () => {
         process: 'offer.accept',
         message: 'Customer accepted offer',
         userId: 'user-1',
-        context: { offerNumber: 'OFF-2026-00001' },
+        context: { offerNumber: 'OFF-2026-00001', customerReferences: null },
       }),
     );
   });

@@ -45,6 +45,7 @@ import {
   fpcRunBulk,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { firstValueFrom } from 'rxjs';
@@ -58,6 +59,13 @@ import {
   formatProjectPricing,
   formatProjectUnbilledTravel,
 } from '../billing-status-labels';
+import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
+import {
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  isCustomerReferencesFormValid,
+} from '../customer-references/customer-references.util';
 import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
 import { numberInputValue, requiredNumberInput } from '../optional-number-input.util';
 import {
@@ -88,6 +96,8 @@ type AdminProjectsTab = 'statistics' | 'projects';
   selector: 'framework-admin-projects-page',
   standalone: true,
   imports: [
+    CustomerReferencesFieldsComponent,
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     RouterModule,
@@ -246,6 +256,9 @@ export class AdminProjectsPageComponent implements OnInit {
   readonly usersWithoutProject = computed(() => this.users());
 
   createForm: CreateAdminProjectDto = this.emptyCreateForm();
+  /** The customer's references printed on the project's invoices. */
+  readonly createReferences = signal(emptyCustomerReferencesForm());
+  readonly editReferences = signal(emptyCustomerReferencesForm());
   editForm: UpdateAdminProjectDto & { id: string } = { id: '', name: '', hourlyRateNet: 0, pricingModel: 'hourly' };
   /**
    * Base currency of the rates. Create: empty = the customer's billing currency (set by the server). Edit: the stored
@@ -354,6 +367,7 @@ export class AdminProjectsPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.createForm = this.emptyCreateForm();
+    this.createReferences.set(emptyCustomerReferencesForm());
     this.createTargetHoursInput = null;
     this.createTravelPricePerKmInput = null;
     this.createTravelPricePerHourInput = null;
@@ -374,6 +388,7 @@ export class AdminProjectsPageComponent implements OnInit {
           pricingModel: full.pricingModel ?? 'hourly',
           priceLimitNet: full.priceLimitNet ?? null,
         };
+        this.editReferences.set(customerReferencesToForm(full.customerReferences));
         this.editStoredCurrency = normalizeCurrency(full.currency);
         this.editCurrency = this.editStoredCurrency;
         this.editBillingCurrency = full.billingCurrency ? normalizeCurrency(full.billingCurrency) : null;
@@ -394,7 +409,14 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   submitCreate(): void {
-    if (!this.createForm.userId || !this.createForm.name.trim() || !this.isPricingValid(this.createForm)) return;
+    if (
+      !this.createForm.userId ||
+      !this.createForm.name.trim() ||
+      !this.isPricingValid(this.createForm) ||
+      !isCustomerReferencesFormValid(this.createReferences())
+    ) {
+      return;
+    }
 
     const currency = normalizeCurrency(this.createCurrency, '');
     // Rates in other currencies need a known base: without a chosen currency the server takes the customer's billing
@@ -405,6 +427,7 @@ export class AdminProjectsPageComponent implements OnInit {
       hourlyRateNet: requiredNumberInput(this.createForm.hourlyRateNet),
       ...this.normalizePricing(this.createForm),
       ...(base ? { hourlyRatePrices: catalogPricesPayload(this.createHourlyRatePrices, base) } : {}),
+      customerReferences: customerReferencesFormToInput(this.createReferences()),
     };
 
     if (currency && isKnownCurrency(currency)) {
@@ -438,7 +461,7 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   submitEdit(): void {
-    if (!this.isPricingValid(this.editForm)) return;
+    if (!this.isPricingValid(this.editForm) || !isCustomerReferencesFormValid(this.editReferences())) return;
 
     const { id, ...dto } = this.editForm;
     const locked = this.editBillingCurrency !== null;
@@ -468,6 +491,7 @@ export class AdminProjectsPageComponent implements OnInit {
         travelPricePerKmNet === null ? [] : catalogPricesPayload(this.editTravelPerKmPrices, base),
       travelPricePerHourPrices:
         travelPricePerHourNet === null ? [] : catalogPricesPayload(this.editTravelPerHourPrices, base),
+      customerReferences: customerReferencesFormToInput(this.editReferences()),
     });
   }
 

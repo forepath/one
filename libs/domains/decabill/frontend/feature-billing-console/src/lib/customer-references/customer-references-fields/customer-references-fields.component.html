@@ -1,0 +1,110 @@
+<div class="row">
+  <div class="col-md-7">
+    <fpc-form-field
+      [forId]="prefix() + 'OrderReference'"
+      i18n-label="@@featureCustomerReferences-orderReferenceLabel"
+      label="Your reference (purchase order number)"
+      [hint]="orderReferenceHint()"
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'OrderReference'"
+        [name]="prefix() + 'OrderReference'"
+        [maxLength]="maxLength"
+        [disabled]="disabled()"
+        [required]="requireOrderReference()"
+        [invalid]="orderReferenceMissing()"
+        autocomplete="off"
+        [ngModel]="value().orderReference"
+        (ngModelChange)="update('orderReference', $event)"
+        data-testid="customer-references-order"
+      />
+    </fpc-form-field>
+    @if (visibleSuggestions().length > 0 && !disabled()) {
+      <div class="d-flex flex-wrap align-items-center gap-1 mb-3 small" data-testid="customer-references-suggestions">
+        <span class="text-body-secondary me-1" i18n="@@featureCustomerReferences-recent">Recently used:</span>
+        @for (entry of visibleSuggestions(); track entry.value) {
+          <fpc-button size="sm" variant="outline-secondary" (clicked)="useSuggestion(entry)">{{
+            entry.value
+          }}</fpc-button>
+        }
+      </div>
+    }
+  </div>
+  <div class="col-md-5">
+    <fpc-form-field
+      [forId]="prefix() + 'OrderDate'"
+      i18n-label="@@featureCustomerReferences-orderDateLabel"
+      label="Order date"
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'OrderDate'"
+        [name]="prefix() + 'OrderDate'"
+        inputType="date"
+        [disabled]="disabled() || !value().orderReference.trim()"
+        [ngModel]="value().orderDate"
+        (ngModelChange)="update('orderDate', $event)"
+        data-testid="customer-references-order-date"
+      />
+    </fpc-form-field>
+  </div>
+</div>
+@if (extended()) {
+  <div class="row">
+    <div class="col-md-4">
+      <fpc-form-field
+        [forId]="prefix() + 'ContractReference'"
+        i18n-label="@@featureCustomerReferences-contractReferenceLabel"
+        label="Contract reference"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'ContractReference'"
+          [name]="prefix() + 'ContractReference'"
+          [maxLength]="maxLength"
+          [disabled]="disabled()"
+          autocomplete="off"
+          [ngModel]="value().contractReference"
+          (ngModelChange)="update('contractReference', $event)"
+          data-testid="customer-references-contract"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field
+        [forId]="prefix() + 'ProjectReference'"
+        i18n-label="@@featureCustomerReferences-projectReferenceLabel"
+        label="Project reference"
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'ProjectReference'"
+          [name]="prefix() + 'ProjectReference'"
+          [maxLength]="maxLength"
+          [disabled]="disabled()"
+          autocomplete="off"
+          [ngModel]="value().projectReference"
+          (ngModelChange)="update('projectReference', $event)"
+          data-testid="customer-references-project"
+        />
+      </fpc-form-field>
+    </div>
+    <div class="col-md-4">
+      <fpc-form-field
+        [forId]="prefix() + 'BuyerReference'"
+        i18n-label="@@featureCustomerReferences-buyerReferenceLabel"
+        label="Buyer reference / Leitweg-ID"
+        i18n-hint="@@featureCustomerReferences-buyerReferenceHint"
+        hint="Overrides the customer profile value for this document."
+      >
+        <fpc-form-control
+          [controlId]="prefix() + 'BuyerReference'"
+          [name]="prefix() + 'BuyerReference'"
+          [maxLength]="maxLength"
+          [disabled]="disabled()"
+          autocomplete="off"
+          [ngModel]="value().buyerReference"
+          (ngModelChange)="update('buyerReference', $event)"
+          data-testid="customer-references-buyer"
+        />
+      </fpc-form-field>
+    </div>
+  </div>
+}

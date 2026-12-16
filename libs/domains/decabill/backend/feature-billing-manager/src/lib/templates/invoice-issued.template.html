@@ -3,7 +3,9 @@
 <p>Dear {{recipientName}},</p>
 <p>Your invoice <strong>{{invoiceNumber}}</strong> is now available.</p>
 <p>Total amount: <strong>{{amountLabel}}</strong></p>
-{{#if dueDateLabel}}
+{{#if customerReference}}
+<p>Your reference: <strong>{{customerReference}}</strong></p>
+{{/if}} {{#if dueDateLabel}}
 <p>Due date: <strong>{{dueDateLabel}}</strong></p>
 {{/if}}
 <p>The invoice PDF is attached to this email. You can also view and download it from your billing account.</p>

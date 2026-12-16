@@ -1,6 +1,7 @@
 // Types based on OpenAPI spec for Billing Service API
 
 import type { CatalogCurrencyPrice, CatalogPrice } from './catalog-prices.types';
+import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type {
   DeliveryTermsCode,
   DocumentTerms,
@@ -923,6 +924,8 @@ export interface SubscriptionResponse {
   currency?: string;
   meters?: SubscriptionMeterSummary[];
   items?: SubscriptionItemResponse[];
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1010,6 +1013,8 @@ export interface CreateSubscriptionDto {
   promotionBenefitStartsAt?: string;
   /** Plans that ship goods: saved delivery address (default: the default delivery address). */
   deliveryAddressId?: string | null;
+  /** The customer's references (purchase order number, ...). */
+  customerReferences?: CustomerReferencesInput;
 }
 
 export interface CancelSubscriptionDto {
@@ -1332,6 +1337,10 @@ export interface CustomerProfileResponse {
   buyerReference?: string | null;
   /** Electronic address `scheme:id` (Peppol EAS code), e.g. `0088:4012345000009`. */
   einvoiceEndpoint?: string | null;
+  /** Standing order reference used on documents without an order reference of their own. */
+  standingOrderReference?: string | null;
+  /** Every order needs an order reference (offer acceptance and checkout refuse without one). */
+  orderReferenceRequired?: boolean;
   stripeCustomerId?: string | null;
   autoBillingEnabled?: boolean;
   hasPaymentMethodOnFile?: boolean;
@@ -1379,6 +1388,10 @@ export interface CustomerProfileDto {
   buyerReference?: string | null;
   /** Electronic address `scheme:id`. */
   einvoiceEndpoint?: string | null;
+  /** Standing order reference ("your reference" on documents without one of their own), max 64 characters. */
+  standingOrderReference?: string | null;
+  /** Every order needs an order reference. */
+  orderReferenceRequired?: boolean;
 }
 
 // Invoices
@@ -1424,6 +1437,8 @@ export interface InvoiceResponse {
   dunningLevel?: number;
   /** `active`, `paused`, `in_collection`, `closed` or null (no dunning). */
   dunningStatus?: string | null;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
 }
 
 export interface InvoiceLineItemResponse {
@@ -1467,6 +1482,8 @@ export interface InvoiceDetailResponse {
   deliveryTermsText?: string | null;
   /** Free-text document note printed on the PDF and embedded in the e-invoice (BT-22); null when none. */
   note?: string | null;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
   paidAt?: string | null;
   createdAt: string;
   canPay: boolean;
@@ -1906,12 +1923,16 @@ export interface CreateManualInvoiceDto {
   currency?: string;
   /** Optional document note (max 2000 characters). */
   note?: string | null;
+  /** The customer's references; omitted: the subscription's. */
+  customerReferences?: CustomerReferencesInput;
 }
 
 export interface UpdateManualInvoiceDto {
   lineItems: ManualInvoiceLineItemDto[];
   /** Omitted keeps the stored note; null or blank removes it. */
   note?: string | null;
+  /** Omitted keeps the stored references; an object replaces them. */
+  customerReferences?: CustomerReferencesInput;
 }
 
 /** Optional note printed on the credit note (void document). */

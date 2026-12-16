@@ -10,6 +10,7 @@ import {
   buildOfferDocumentOptions,
   buildPartialCreditNoteDocumentOptions,
   buildZeroBalancePromotionalInvoiceDocumentOptions,
+  withCustomerReferenceDocumentOptions,
 } from './e-invoice-document-options';
 import { EInvoiceXmlService } from './e-invoice-xml.service';
 
@@ -157,6 +158,51 @@ describe('EInvoiceXmlService', () => {
       expect(plain.match(/<ram:TaxTotalAmount/g)).toHaveLength(1);
       expect(build({ ...buildInvoiceDocumentOptions(usdInvoice), taxCurrency: undefined })).toBe(plain);
     });
+  });
+
+  it('writes contract, supporting documents and project references in the CII agreement sequence', () => {
+    const xml = service.buildEn16931Xml(
+      invoice,
+      lineItems,
+      issuer,
+      buyer,
+      'PO-4711',
+      invoicingPeriod,
+      withCustomerReferenceDocumentOptions(
+        buildInvoiceDocumentOptions(invoice),
+        { customerContractReference: 'FRAME-2026', customerProjectReference: 'PRJ <7>' },
+        [{ id: 'doc-1', description: 'Signed purchase order' }],
+      ),
+    );
+    const order = xml.indexOf('<ram:BuyerOrderReferencedDocument>');
+    const contract = xml.indexOf('<ram:ContractReferencedDocument>');
+    const supporting = xml.indexOf('<ram:AdditionalReferencedDocument>');
+    const project = xml.indexOf('<ram:SpecifiedProcuringProject>');
+    const delivery = xml.indexOf('<ram:ApplicableHeaderTradeDelivery>');
+
+    expect(xml).toContain('<ram:IssuerAssignedID>PO-4711</ram:IssuerAssignedID>');
+    expect(xml).toContain('<ram:IssuerAssignedID>FRAME-2026</ram:IssuerAssignedID>');
+    expect(xml).toContain('<ram:TypeCode>916</ram:TypeCode>');
+    expect(xml).toContain('<ram:Name>Signed purchase order</ram:Name>');
+    expect(xml).toContain('<ram:ID>PRJ &lt;7&gt;</ram:ID>');
+    expect(order).toBeGreaterThan(0);
+    expect(order < contract && contract < supporting && supporting < project && project < delivery).toBe(true);
+  });
+
+  it('writes no reference elements without customer references', () => {
+    const xml = service.buildEn16931Xml(
+      invoice,
+      lineItems,
+      issuer,
+      buyer,
+      purchaseOrderReference,
+      invoicingPeriod,
+      withCustomerReferenceDocumentOptions(buildInvoiceDocumentOptions(invoice), {}),
+    );
+
+    expect(xml).not.toContain('ContractReferencedDocument');
+    expect(xml).not.toContain('SpecifiedProcuringProject');
+    expect(xml).not.toContain('AdditionalReferencedDocument');
   });
 
   it('uses company name as buyer when set', () => {

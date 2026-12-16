@@ -8,6 +8,7 @@ import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { loadInvoicePdfTemplate } from '../templates/invoice-pdf-template.loader';
 import { resolveCountryDisplayName } from '../utils/country-display-name.util';
+import { customerReferenceDisplayRows } from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 import { buildEpcQrDataUri } from '../utils/epc-qr.util';
@@ -93,6 +94,10 @@ export class InvoicePdfTemplateService {
       issueDate: formatDate(presentation.issueDate) ?? '',
       dueDate: presentation.showDueDate ? formatDate(invoice.dueDate) : undefined,
       referencedInvoiceNumber: presentation.referencedInvoiceNumber,
+      referenceCards: customerReferenceDisplayRows(invoice, {
+        profileBuyerReference: buyer.buyerReference,
+        formatDate: (isoDate) => formatDate(isoDate) ?? isoDate,
+      }),
       showDueDate: presentation.showDueDate,
       showBalanceDue: presentation.showBalanceDue,
       statusLabel: this.formatStatusLabel(invoice.status),

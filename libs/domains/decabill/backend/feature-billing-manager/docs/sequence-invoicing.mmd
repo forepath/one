@@ -14,10 +14,10 @@ sequenceDiagram
     AdminOrSystem->>BillingAPI: POST /invoices/:subscriptionId
     BillingAPI->>Database: Fetch subscription + plan + open positions
     BillingAPI->>Database: Fetch latest usage (optional)
-    BillingAPI->>Database: Issue invoice (line items, tax, number sequence)
-    BillingAPI->>PdfService: Generate PDF + ZUGFeRD XML embed
+    BillingAPI->>Database: Issue invoice (line items, tax, number sequence, customer references of the subscription)
+    BillingAPI->>PdfService: Generate PDF + ZUGFeRD XML embed (your reference cards, BT-13 / BT-12 / BT-11 / BT-10)
     PdfService-->>BillingAPI: pdf path
     BillingAPI->>Database: Update invoice status + pdf path
     BillingAPI-->>AdminOrSystem: 200 CreateInvoiceResponse
 
-    Note over AdminOrSystem,Database: Scheduled invoice create from open positions (see sequence-open-positions-billing-day.mmd)
+    Note over AdminOrSystem,Database: Scheduled invoice create from open positions (see sequence-open-positions-billing-day.mmd); one invoice per currency and customer reference set

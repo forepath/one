@@ -3,6 +3,7 @@ import { buildUploadLimits } from '@forepath/shared/backend/util-security';
 import {
   BadRequestException,
   Body,
+  NotFoundException,
   Controller,
   Delete,
   Get,
@@ -16,15 +17,18 @@ import {
   Query,
   Req,
   Res,
+  StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
+import { ReferenceDocumentOwner, referenceDocumentMaxBytes } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { PaginatedBillingAuditLogsResponseDto } from '../dto/admin-billing.dto';
 import type { SupplierContractResponseDto } from '../dto/admin-supplier-profile.dto';
+import { UploadReferenceDocumentDto, type ReferenceDocumentResponseDto } from '../dto/customer-reference.dto';
 import {
   CreateSupplierInvoiceDto,
   IssueSupplierInvoiceDto,
@@ -37,6 +41,7 @@ import {
 } from '../dto/supplier-invoice.dto';
 import { BillingAuditLogService } from '../services/billing-audit-log.service';
 import { EInvoiceInboundParseService } from '../services/e-invoice-inbound-parse.service';
+import { ReferenceDocumentsService, type UploadedReferenceDocumentFile } from '../services/reference-documents.service';
 import { SupplierContractsService } from '../services/supplier-contracts.service';
 import {
   MAX_SUPPLIER_DOCUMENT_BYTES,
@@ -45,6 +50,8 @@ import {
 } from '../services/supplier-invoices-admin.service';
 import { SpoolDownloadService } from '../spooler/spool-download.service';
 import { mapSpoolJob, type SpoolJobResponseDto } from '../spooler/spooler.dto';
+
+import { sendReferenceDocument } from './customer-references.controller';
 
 type AdminRequest = { user?: { id?: string } };
 
@@ -65,7 +72,85 @@ export class AdminSupplierInvoicesController {
     private readonly eInvoiceInboundParseService: EInvoiceInboundParseService,
     private readonly auditLogService: BillingAuditLogService,
     private readonly spoolDownloads: SpoolDownloadService,
+    private readonly referenceDocuments: ReferenceDocumentsService,
   ) {}
+
+  /** Supporting documents of a supplier invoice (delivery note, our purchase order, ...), oldest first. */
+  @Get('supplier-invoices/:id/supporting-documents')
+  @RequireScopes('supplier_invoices:admin')
+  async listSupportingDocuments(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: AdminRequest,
+  ): Promise<ReferenceDocumentResponseDto[]> {
+    return await this.referenceDocuments.list(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, this.documentAccess(req));
+  }
+
+  @Post('supplier-invoices/:id/supporting-documents')
+  @RequireScopes('supplier_invoices:admin')
+  @UseInterceptors(FileInterceptor('file', { limits: buildUploadLimits(referenceDocumentMaxBytes()) }))
+  async uploadSupportingDocument(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @UploadedFile() file: UploadedReferenceDocumentFile,
+    @Body() dto: UploadReferenceDocumentDto,
+    @Req() req: AdminRequest,
+  ): Promise<ReferenceDocumentResponseDto> {
+    return await this.referenceDocuments.upload(
+      ReferenceDocumentOwner.SUPPLIER_INVOICE,
+      id,
+      file,
+      this.documentAccess(req),
+      dto?.caption,
+    );
+  }
+
+  @Get('supplier-invoices/:id/supporting-documents/:documentId/download')
+  @RequireScopes('supplier_invoices:admin')
+  async downloadSupportingDocument(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('documentId', new ParseUUIDPipe({ version: '4' })) documentId: string,
+    @Req() req: AdminRequest,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    await this.assertSupportingDocument(id, documentId, req);
+
+    return sendReferenceDocument(
+      res,
+      await this.referenceDocuments.download(
+        documentId,
+        this.documentAccess(req),
+        ReferenceDocumentOwner.SUPPLIER_INVOICE,
+      ),
+    );
+  }
+
+  @Delete('supplier-invoices/:id/supporting-documents/:documentId')
+  @RequireScopes('supplier_invoices:admin')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteSupportingDocument(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('documentId', new ParseUUIDPipe({ version: '4' })) documentId: string,
+    @Req() req: AdminRequest,
+  ): Promise<void> {
+    await this.assertSupportingDocument(id, documentId, req);
+    await this.referenceDocuments.delete(documentId, this.documentAccess(req), ReferenceDocumentOwner.SUPPLIER_INVOICE);
+  }
+
+  private documentAccess(req: AdminRequest): { userId: string | null; isAdmin: true } {
+    return { userId: req.user?.id ?? null, isAdmin: true };
+  }
+
+  /** The document belongs to this supplier invoice (of the current tenant); otherwise "not found". */
+  private async assertSupportingDocument(id: string, documentId: string, req: AdminRequest): Promise<void> {
+    const documents = await this.referenceDocuments.list(
+      ReferenceDocumentOwner.SUPPLIER_INVOICE,
+      id,
+      this.documentAccess(req),
+    );
+
+    if (!documents.some((document) => document.id === documentId)) {
+      throw new NotFoundException('Document not found');
+    }
+  }
 
   @Get('supplier-invoices/statistics')
   @RequireScopes('supplier_invoices:admin')

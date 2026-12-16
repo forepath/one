@@ -180,6 +180,13 @@ Payloads zu Mahnwesen und Inkasso enthalten nur Kennungen und Beträge, nie Adre
 
 `supplier_profile.custom_data_*`-Events enthalten nur `profileId` und `key` (keine Werte).
 
+### Kundenreferenzen
+
+- `customer_reference.created`, `customer_reference.updated`, `customer_reference.deleted`: Registereinträge der Referenzen eines Kunden (`customerReference`: `id`, `userId`, `kind`, `value`, `issuedOn`, `validUntil`, `createdByAdmin`)
+- `reference_document.uploaded`, `reference_document.deleted`: Dokumente zu einer Referenz oder Lieferantenrechnung (`referenceDocument`: `id`, `ownerType` `customer_reference` | `supplier_invoice`, `ownerId`, `userId`, `contentType`, `byteSize`, `uploadedByAdmin`; kein Dateiname)
+
+Die Payloads der Events `offer.*`, `invoice.*`, `subscription.*`, `project.*` und `article_order.*` enthalten `customerReferences` (`orderReference`, `orderDate`, `contractReference`, `projectReference`, `buyerReference` oder `null`). Anders als sonstiger Freitext sind Referenzwerte bewusst Teil der Payloads: Eine Bestellnummer ist das Geschäftsmerkmal, über das Integrationen (ERP, Einkauf) Dokumente zuordnen. Siehe [Kundenreferenzen](./customer-references.md).
+
 ### Identität
 
 - `user.created`, `user.updated`, `user.deleted` (gemeinsame Identitäts-Events, gleiche Namen wie bei Agenstra; `client_id` entfällt)

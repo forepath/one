@@ -207,7 +207,7 @@
         <source>OpenAPI-described REST API for customers, subscriptions, invoices, and admin workflows enables deep integration without scraping UIs.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-decabillT14" datatype="html">
-        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.</source>
+        <source>Numbered offers customers accept online turn into subscriptions, projects, and invoices that carry the customer&apos;s purchase order reference into the PDF and the e-invoice. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.</source>
         </trans-unit>
       <trans-unit id="featureDecabillComparison-whmcsT1" datatype="html">
         <source>Optimized for classic hosting, domains, and add-ons. SaaS and project or service billing require custom products and workflows rather than a unified model.</source>
@@ -837,7 +837,7 @@
         <source>Offers customers accept</source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile1Desc" datatype="html">
-        <source> Numbered offers with frozen prices turn into subscriptions, projects, and invoices the moment a customer accepts </source>
+        <source> Numbered offers with frozen prices turn into subscriptions, projects, and invoices the moment a customer accepts, with their purchase order number on every document </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-backOfficeTile2Title" datatype="html">
         <source> Projects with a price cap </source>

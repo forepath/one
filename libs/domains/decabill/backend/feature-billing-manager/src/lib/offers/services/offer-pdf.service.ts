@@ -1,10 +1,15 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
-import { buildOfferDocumentOptions, type EInvoiceDocumentOptions } from '../../services/e-invoice-document-options';
+import { CustomerReferencesService } from '../../services/customer-references.service';
+import {
+  buildOfferDocumentOptions,
+  type EInvoiceDocumentOptions,
+  withCustomerReferenceDocumentOptions,
+} from '../../services/e-invoice-document-options';
 import { EInvoiceEmbedService } from '../../services/e-invoice-embed.service';
 import { EInvoiceXmlService } from '../../services/e-invoice-xml.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
@@ -37,6 +42,7 @@ export class OfferPdfService {
     private readonly invoicePdfHtmlRendererService: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     private readonly storedFileRegistry: StoredFileRegistryService,
+    @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
 
   /**
@@ -54,15 +60,22 @@ export class OfferPdfService {
     const invoiceLines = mapOfferLinesToInvoiceLineItems(offer.id, lineItems);
     const presentation = variant?.presentation ?? buildOfferPdfPresentation(offer);
     const documentDate = variant ? presentation.issueDate : (offer.archivedAt ?? new Date());
-    const documentOptions = variant?.documentOptions ?? buildOfferDocumentOptions(offer);
+    const documentOptions = withCustomerReferenceDocumentOptions(
+      variant?.documentOptions ?? buildOfferDocumentOptions(offer),
+      offer,
+      (await this.customerReferences?.supportingDocumentsFor(offer)) ?? [],
+    );
+    // The customer's order reference (BT-13) and buyer reference override (BT-10) once known; else the document number.
+    const buyerReference = offer.buyerReference?.trim() || null;
     const xml = this.eInvoiceXmlService.buildEn16931Xml(
       invoiceDocument,
       invoiceLines,
       issuer,
       buyer,
-      presentation.documentNumber,
+      offer.customerOrderReference?.trim() || presentation.documentNumber,
       { periodStart: documentDate, periodEnd: documentDate },
       documentOptions,
+      buyerReference ? { buyerReference } : undefined,
     );
     const storageKey = variant?.storageKey ?? buildOfferPdfStorageKey(offer);
     let authenticityShortSha: string | undefined;
