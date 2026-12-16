@@ -112,7 +112,6 @@ export class DeploymentWorkflowEditorComponent {
   readonly scopeEnvironmentsLabel = $localize`:@@featureDeployments-scopeEnvironments:Selected environments`;
   readonly environmentsLabel = $localize`:@@featureDeployments-editorEnvironments:Environments`;
   readonly searchEnvironmentsLabel = $localize`:@@featureDeployments-editorSearchEnvironments:Search environments`;
-  readonly removeEnvironmentLabel = $localize`:@@featureDeployments-editorRemoveEnvironment:Remove {label}`;
   readonly noEnvironmentsLabel = $localize`:@@featureDeployments-editorNoEnvironments:No matching environments`;
   readonly agentTriggerLabel = $localize`:@@featureDeployments-editorAgentTrigger:Environments may run this pipeline`;
   readonly agentTriggerHint = $localize`:@@featureDeployments-editorAgentTriggerHint:Lets the agents of the environments trigger and cancel runs through their CI tools. Otherwise they can only read runs and logs.`;

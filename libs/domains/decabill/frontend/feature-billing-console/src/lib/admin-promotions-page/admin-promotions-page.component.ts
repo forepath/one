@@ -147,7 +147,6 @@ export class AdminPromotionsPageComponent implements OnInit {
   private readonly selectedArticleOptions = signal<FpcMultiSelectOption[]>([]);
   readonly articleOptions = computed(() => mergeArticleOptions(this.shopArticles(), this.selectedArticleOptions()));
   readonly multiSelectSearchLabel = BILLING_MULTI_SELECT_LABELS.search;
-  readonly multiSelectRemoveLabel = BILLING_MULTI_SELECT_LABELS.remove;
   readonly multiSelectEmptyLabel = BILLING_MULTI_SELECT_LABELS.empty;
 
   readonly columns: FpcTableColumn<AdminPromotionResponse>[] = [

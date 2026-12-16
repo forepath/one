@@ -87,7 +87,11 @@ import {
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcCheckPickerComponent,
+  FpcCheckPickerMemo,
+  FpcCheckPickerRowDirective,
   FpcFormCheckComponent,
+  FpcLabelComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcConfirmDialogComponent,
@@ -210,6 +214,7 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
+import { addonPickerItems, pickById } from '../shared/addon-picker-items';
 import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   dbBulkSummary,
@@ -342,6 +347,9 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    FpcCheckPickerComponent,
+    FpcCheckPickerRowDirective,
+    FpcLabelComponent,
     DeliveryAddressLinesComponent,
     EinvoiceSettingsFieldsComponent,
     DeliveryPreferenceFieldComponent,
@@ -390,6 +398,37 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   styleUrl: './subscriptions.component.scss',
 })
 export class SubscriptionsComponent implements OnInit {
+  readonly addonSearchPlaceholder = $localize`:@@featureSubscriptions-addonsSearch:Search add-ons`;
+  readonly addonNoMatchesText = $localize`:@@featureSubscriptions-addonsNoMatches:No add-ons match your search`;
+  readonly pickById = pickById;
+  private readonly addonPickerMemo = new FpcCheckPickerMemo();
+
+  orderAddonPickerItems() {
+    return this.addonPickerMemo.stable('order', addonPickerItems(this.visibleOrderAddons()));
+  }
+
+  orderAddonPickerSelectedIds(): string[] {
+    return this.addonPickerMemo.stable(
+      'order:selected',
+      this.visibleOrderAddons()
+        .filter((addon) => this.isOrderAddonSelected(addon.id))
+        .map((addon) => addon.id),
+    );
+  }
+
+  configChangeAddonPickerItems() {
+    return this.addonPickerMemo.stable('configChange', addonPickerItems(this.configChangeAddonOptions()));
+  }
+
+  configChangeAddonPickerSelectedIds(): string[] {
+    return this.addonPickerMemo.stable(
+      'configChange:selected',
+      this.configChangeAddonOptions()
+        .filter((addon) => this.isConfigChangeAddonSelected(addon.id))
+        .map((addon) => addon.id),
+    );
+  }
+
   /** Active routed tab (Orders page): from the route data, set at once on a tab change (navigation follows). */
   readonly mobilePanel = signal<CustomerPlansMobilePanel>(ordersTabFromRoute(inject(ActivatedRoute)));
   readonly orderPlanModalOpen = signal(false);

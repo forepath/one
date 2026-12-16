@@ -512,12 +512,8 @@
               (ngModelChange)="onAllowedProvidersChangeCreate($event, data.serviceTypes, data.providerDetails)"
               [disabled]="(creating$ | async) === true"
               [searchPlaceholder]="multiSelectSearchLabel"
-              [removeLabel]="multiSelectRemoveLabel"
               [emptyLabel]="multiSelectEmptyLabel"
             />
-            <span fpcFormFieldHint i18n="@@featureServicePlans-allowedProvidersHelp"
-              >The first selected provider is the default at checkout.</span
-            >
           </fpc-form-field>
         } @else {
           <fpc-form-field
@@ -617,13 +613,8 @@
                   (ngModelChange)="onAllowedOsImagesChange('create', $event)"
                   [disabled]="(creating$ | async) === true"
                   [searchPlaceholder]="multiSelectSearchLabel"
-                  [removeLabel]="multiSelectRemoveLabel"
                   [emptyLabel]="multiSelectEmptyLabel"
                 />
-                <span fpcFormFieldHint i18n="@@featureServicePlans-allowedOsImagesHelp"
-                  >Leave empty to offer every operating system compatible with the selected provisioning option and
-                  add-ons. Images no provisioning option of this plan supports are disabled.</span
-                >
               </fpc-form-field>
             }
             @if (needsPerProviderOsImageDefaults('create', data.serviceTypes, data.providerDetails)) {
@@ -707,10 +698,8 @@
                         (ngModelChange)="onAllowedServerTypesChangeCreate($event)"
                         [disabled]="(creating$ | async) === true"
                         [searchPlaceholder]="multiSelectSearchLabel"
-                        [removeLabel]="multiSelectRemoveLabel"
                         [emptyLabel]="multiSelectEmptyLabel"
                       />
-                      <div class="form-text">Server types customers may choose at checkout.</div>
                     }
                     @if (needsPerProviderServerTypeDefaults('create')) {
                       <div class="border rounded p-3 mt-2">
@@ -833,67 +822,21 @@
           'create'
         )
       ) {
-        <fpc-item-card
-          class="d-block mb-3"
-          title="Customer-selectable options"
-          i18n-title="@@featureServicePlans-provisioningOptions"
-        >
-          <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-provisioningOptionsHelp">
-            Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning
-            creates a bare server without a preinstalled software stack.
-          </p>
-          @for (stack of integratedStacks(); track stack.id) {
-            @if (
-              serviceEnumIncludes(
-                data.serviceTypes,
-                data.providerDetails,
-                createForm.serviceTypeId,
-                stack.moduleKey ?? '',
-                'create'
-              ) &&
-              (stack.moduleAvailable !== false ||
-                isProvisioningOptionSelected('create', 'integrated:' + stack.moduleKey))
-            ) {
-              <fpc-form-check
-                class="mb-2"
-                [checkId]="'createProvisioningIntegrated_' + stack.moduleKey"
-                [checked]="isProvisioningOptionSelected('create', 'integrated:' + stack.moduleKey)"
-                (checkedChange)="toggleProvisioningOption('create', 'integrated:' + stack.moduleKey, $event)"
-                [disabled]="(creating$ | async) === true"
-                [label]="stack.moduleAvailable === false ? stack.name + notAvailableSuffix : stack.name"
-              />
-            }
-          }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              createForm.serviceTypeId,
-              noProvisioningOptionKey,
-              'create'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="createProvisioningNone"
-              [checked]="isProvisioningOptionSelected('create', noProvisioningOptionKey)"
-              (checkedChange)="toggleProvisioningOption('create', noProvisioningOptionKey, $event)"
-              [disabled]="(creating$ | async) === true"
-              i18n-label="@@featureServicePlans-provisioningOptionNone"
-              label="No provisioning (bare server)"
-            />
-          }
-          @for (cfg of scripts$ | async; track cfg.id) {
-            <fpc-form-check
-              class="mb-2"
-              [checkId]="'createProvisioningCustom_' + cfg.id"
-              [checked]="isProvisioningOptionSelected('create', 'custom:' + cfg.id)"
-              (checkedChange)="toggleProvisioningOption('create', 'custom:' + cfg.id, $event)"
-              [disabled]="(creating$ | async) === true"
-              [label]="cfg.name"
-            />
-          }
-        </fpc-item-card>
+        <div class="d-block mb-3">
+          <fpc-label i18n="@@featureServicePlans-provisioningOptions">Customer-selectable options</fpc-label>
+          <fpc-check-picker
+            idPrefix="createProvisioning"
+            [items]="
+              provisioningOptionItems('create', data.serviceTypes, data.providerDetails, createForm.serviceTypeId)
+            "
+            [selected]="provisioningOptionIds('create')"
+            [disabled]="(creating$ | async) === true"
+            [searchPlaceholder]="provisioningSearchPlaceholder"
+            [noMatchesText]="provisioningNoMatches"
+            (toggled)="toggleProvisioningOption('create', $event.id, $event.checked)"
+            (selectAllChanged)="toggleProvisioningOptions('create', $event.ids, $event.checked)"
+          />
+        </div>
       }
       @if (getProviderSchema(data.serviceTypes, data.providerDetails, createForm.serviceTypeId, 'create'); as schema) {
         @if (scripts$ | async; as scripts) {
@@ -1084,53 +1027,57 @@
             as availableAddons
           ) {
             @if (availableAddons.length > 0) {
-              <fpc-item-card
-                class="d-block mb-3"
-                title="Customer-selectable add-ons"
-                i18n-title="@@featureServicePlans-addons"
-              >
-                <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-addonsHelp">
-                  Choose which add-ons customers may add when ordering this plan.
-                </p>
-                @for (addon of availableAddons; track addon.id) {
-                  <div class="mb-2">
-                    <fpc-form-check
-                      [checkId]="'createAddon_' + addon.id"
-                      [checked]="isAddonSelected('create', addon.id)"
-                      (checkedChange)="toggleAddon('create', addon.id, $event)"
-                      [disabled]="
-                        (creating$ | async) === true ||
-                        isAddonMandatory('create', addon.id) ||
-                        isAddonAllowedLocked('create', addon.id)
-                      "
-                    >
-                      <label class="form-check-label" [for]="'createAddon_' + addon.id">{{ addon.name }}</label>
-                      @if (addon.description) {
-                        <div class="form-text">{{ addon.description }}</div>
-                      }
-                      @if (addonLockHint('create', addon.id); as lockHint) {
-                        <div class="form-text">{{ lockHint }}</div>
-                      }
-                    </fpc-form-check>
-                    @if (isAddonSelected('create', addon.id)) {
+              <div class="d-block mb-3">
+                <fpc-label i18n="@@featureServicePlans-addons">Customer-selectable add-ons</fpc-label>
+                <fpc-check-picker
+                  idPrefix="createAddons"
+                  [items]="addonPickerItems('create', availableAddons)"
+                  [selected]="addonPickerSelectedIds('create', availableAddons)"
+                  [disabled]="(creating$ | async) === true"
+                  [searchPlaceholder]="addonSearchPlaceholder"
+                  [noMatchesText]="addonNoMatches"
+                  (selectAllChanged)="toggleAddons('create', $event.ids, $event.checked)"
+                >
+                  <ng-template fpcCheckPickerRow let-item>
+                    @if (addonById(availableAddons, item.id); as addon) {
                       <fpc-form-check
-                        class="ms-4 mt-1"
-                        [checkId]="'createAddonMandatory_' + addon.id"
-                        [checked]="isAddonMandatory('create', addon.id)"
-                        (checkedChange)="toggleMandatoryAddon('create', addon.id, $event)"
-                        [disabled]="(creating$ | async) === true || isAddonMandatoryLocked('create', addon.id)"
+                        [checkId]="'createAddon_' + addon.id"
+                        [checked]="isAddonSelected('create', addon.id)"
+                        (checkedChange)="toggleAddon('create', addon.id, $event)"
+                        [disabled]="
+                          (creating$ | async) === true ||
+                          isAddonMandatory('create', addon.id) ||
+                          isAddonAllowedLocked('create', addon.id)
+                        "
                       >
-                        <label class="form-check-label" [for]="'createAddonMandatory_' + addon.id">
-                          <span i18n="@@featureServicePlans-mandatoryAddon">Mandatory</span>
-                        </label>
-                        <div class="form-text" i18n="@@featureServicePlans-mandatoryAddonHelp">
-                          Customers cannot deselect this add-on when ordering.
-                        </div>
+                        <label class="form-check-label" [for]="'createAddon_' + addon.id">{{ addon.name }}</label>
+                        @if (addon.description) {
+                          <div class="form-text">{{ addon.description }}</div>
+                        }
+                        @if (addonLockHint('create', addon.id); as lockHint) {
+                          <div class="form-text">{{ lockHint }}</div>
+                        }
                       </fpc-form-check>
+                      @if (isAddonSelected('create', addon.id)) {
+                        <fpc-form-check
+                          class="ms-4 mt-1"
+                          [checkId]="'createAddonMandatory_' + addon.id"
+                          [checked]="isAddonMandatory('create', addon.id)"
+                          (checkedChange)="toggleMandatoryAddon('create', addon.id, $event)"
+                          [disabled]="(creating$ | async) === true || isAddonMandatoryLocked('create', addon.id)"
+                        >
+                          <label class="form-check-label" [for]="'createAddonMandatory_' + addon.id">
+                            <span i18n="@@featureServicePlans-mandatoryAddon">Mandatory</span>
+                          </label>
+                          <div class="form-text" i18n="@@featureServicePlans-mandatoryAddonHelp">
+                            Customers cannot deselect this add-on when ordering.
+                          </div>
+                        </fpc-form-check>
+                      }
                     }
-                  </div>
-                }
-              </fpc-item-card>
+                  </ng-template>
+                </fpc-check-picker>
+              </div>
             }
           }
         }
@@ -1657,12 +1604,8 @@
               (ngModelChange)="onAllowedProvidersChangeEdit($event, data.serviceTypes, data.providerDetails)"
               [disabled]="(updating$ | async) === true"
               [searchPlaceholder]="multiSelectSearchLabel"
-              [removeLabel]="multiSelectRemoveLabel"
               [emptyLabel]="multiSelectEmptyLabel"
             />
-            <span fpcFormFieldHint i18n="@@featureServicePlans-allowedProvidersHelp"
-              >The first selected provider is the default at checkout.</span
-            >
           </fpc-form-field>
         } @else {
           <fpc-form-field
@@ -1764,13 +1707,8 @@
                   (ngModelChange)="onAllowedOsImagesChange('edit', $event)"
                   [disabled]="(updating$ | async) === true"
                   [searchPlaceholder]="multiSelectSearchLabel"
-                  [removeLabel]="multiSelectRemoveLabel"
                   [emptyLabel]="multiSelectEmptyLabel"
                 />
-                <span fpcFormFieldHint i18n="@@featureServicePlans-allowedOsImagesHelp"
-                  >Leave empty to offer every operating system compatible with the selected provisioning option and
-                  add-ons. Images no provisioning option of this plan supports are disabled.</span
-                >
               </fpc-form-field>
             }
             @if (needsPerProviderOsImageDefaults('edit', data.serviceTypes, data.providerDetails)) {
@@ -1858,10 +1796,8 @@
                         (ngModelChange)="onAllowedServerTypesChangeEdit($event)"
                         [disabled]="(updating$ | async) === true"
                         [searchPlaceholder]="multiSelectSearchLabel"
-                        [removeLabel]="multiSelectRemoveLabel"
                         [emptyLabel]="multiSelectEmptyLabel"
                       />
-                      <div class="form-text">Server types customers may choose at checkout.</div>
                     }
                     @if (needsPerProviderServerTypeDefaults('edit')) {
                       <div class="border rounded p-3 mt-2">
@@ -1980,15 +1916,8 @@
         editingPlan &&
         supportsProvisioningOptionsSelection(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit')
       ) {
-        <fpc-item-card
-          class="d-block mb-3"
-          title="Customer-selectable options"
-          i18n-title="@@featureServicePlans-provisioningOptions"
-        >
-          <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-provisioningOptionsHelp">
-            Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning
-            creates a bare server without a preinstalled software stack.
-          </p>
+        <div class="d-block mb-3">
+          <fpc-label i18n="@@featureServicePlans-provisioningOptions">Customer-selectable options</fpc-label>
           @if (editStaleCustomConfigIds.length > 0) {
             <fpc-alert class="py-2 small mb-3" variant="warning"
               ><span i18n="@@featureServicePlans-inactiveCustomConfigWarning"
@@ -1997,57 +1926,19 @@
               ></fpc-alert
             >
           }
-          @for (stack of integratedStacks(); track stack.id) {
-            @if (
-              serviceEnumIncludes(
-                data.serviceTypes,
-                data.providerDetails,
-                editingPlan.serviceTypeId,
-                stack.moduleKey ?? '',
-                'edit'
-              ) &&
-              (stack.moduleAvailable !== false || isProvisioningOptionSelected('edit', 'integrated:' + stack.moduleKey))
-            ) {
-              <fpc-form-check
-                class="mb-2"
-                [checkId]="'editProvisioningIntegrated_' + stack.moduleKey"
-                [checked]="isProvisioningOptionSelected('edit', 'integrated:' + stack.moduleKey)"
-                (checkedChange)="toggleProvisioningOption('edit', 'integrated:' + stack.moduleKey, $event)"
-                [disabled]="(updating$ | async) === true"
-                [label]="stack.moduleAvailable === false ? stack.name + notAvailableSuffix : stack.name"
-              />
-            }
-          }
-          @if (
-            serviceEnumIncludes(
-              data.serviceTypes,
-              data.providerDetails,
-              editingPlan.serviceTypeId,
-              noProvisioningOptionKey,
-              'edit'
-            )
-          ) {
-            <fpc-form-check
-              class="mb-2"
-              checkId="editProvisioningNone"
-              [checked]="isProvisioningOptionSelected('edit', noProvisioningOptionKey)"
-              (checkedChange)="toggleProvisioningOption('edit', noProvisioningOptionKey, $event)"
-              [disabled]="(updating$ | async) === true"
-              i18n-label="@@featureServicePlans-provisioningOptionNone"
-              label="No provisioning (bare server)"
-            />
-          }
-          @for (cfg of scripts$ | async; track cfg.id) {
-            <fpc-form-check
-              class="mb-2"
-              [checkId]="'editProvisioningCustom_' + cfg.id"
-              [checked]="isProvisioningOptionSelected('edit', 'custom:' + cfg.id)"
-              (checkedChange)="toggleProvisioningOption('edit', 'custom:' + cfg.id, $event)"
-              [disabled]="(updating$ | async) === true"
-              [label]="cfg.name"
-            />
-          }
-        </fpc-item-card>
+          <fpc-check-picker
+            idPrefix="editProvisioning"
+            [items]="
+              provisioningOptionItems('edit', data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId)
+            "
+            [selected]="provisioningOptionIds('edit')"
+            [disabled]="(updating$ | async) === true"
+            [searchPlaceholder]="provisioningSearchPlaceholder"
+            [noMatchesText]="provisioningNoMatches"
+            (toggled)="toggleProvisioningOption('edit', $event.id, $event.checked)"
+            (selectAllChanged)="toggleProvisioningOptions('edit', $event.ids, $event.checked)"
+          />
+        </div>
       }
       @if (
         editingPlan && getProviderSchema(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit');
@@ -2242,53 +2133,57 @@
             as availableAddons
           ) {
             @if (availableAddons.length > 0) {
-              <fpc-item-card
-                class="d-block mb-3"
-                title="Customer-selectable add-ons"
-                i18n-title="@@featureServicePlans-addons"
-              >
-                <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-addonsHelp">
-                  Choose which add-ons customers may add when ordering this plan.
-                </p>
-                @for (addon of availableAddons; track addon.id) {
-                  <div class="mb-2">
-                    <fpc-form-check
-                      [checkId]="'editAddon_' + addon.id"
-                      [checked]="isAddonSelected('edit', addon.id)"
-                      (checkedChange)="toggleAddon('edit', addon.id, $event)"
-                      [disabled]="
-                        (updating$ | async) === true ||
-                        isAddonMandatory('edit', addon.id) ||
-                        isAddonAllowedLocked('edit', addon.id)
-                      "
-                    >
-                      <label class="form-check-label" [for]="'editAddon_' + addon.id">{{ addon.name }}</label>
-                      @if (addon.description) {
-                        <div class="form-text">{{ addon.description }}</div>
-                      }
-                      @if (addonLockHint('edit', addon.id); as lockHint) {
-                        <div class="form-text">{{ lockHint }}</div>
-                      }
-                    </fpc-form-check>
-                    @if (isAddonSelected('edit', addon.id)) {
+              <div class="d-block mb-3">
+                <fpc-label i18n="@@featureServicePlans-addons">Customer-selectable add-ons</fpc-label>
+                <fpc-check-picker
+                  idPrefix="editAddons"
+                  [items]="addonPickerItems('edit', availableAddons)"
+                  [selected]="addonPickerSelectedIds('edit', availableAddons)"
+                  [disabled]="(updating$ | async) === true"
+                  [searchPlaceholder]="addonSearchPlaceholder"
+                  [noMatchesText]="addonNoMatches"
+                  (selectAllChanged)="toggleAddons('edit', $event.ids, $event.checked)"
+                >
+                  <ng-template fpcCheckPickerRow let-item>
+                    @if (addonById(availableAddons, item.id); as addon) {
                       <fpc-form-check
-                        class="ms-4 mt-1"
-                        [checkId]="'editAddonMandatory_' + addon.id"
-                        [checked]="isAddonMandatory('edit', addon.id)"
-                        (checkedChange)="toggleMandatoryAddon('edit', addon.id, $event)"
-                        [disabled]="(updating$ | async) === true || isAddonMandatoryLocked('edit', addon.id)"
+                        [checkId]="'editAddon_' + addon.id"
+                        [checked]="isAddonSelected('edit', addon.id)"
+                        (checkedChange)="toggleAddon('edit', addon.id, $event)"
+                        [disabled]="
+                          (updating$ | async) === true ||
+                          isAddonMandatory('edit', addon.id) ||
+                          isAddonAllowedLocked('edit', addon.id)
+                        "
                       >
-                        <label class="form-check-label" [for]="'editAddonMandatory_' + addon.id">
-                          <span i18n="@@featureServicePlans-mandatoryAddon">Mandatory</span>
-                        </label>
-                        <div class="form-text" i18n="@@featureServicePlans-mandatoryAddonHelp">
-                          Customers cannot deselect this add-on when ordering.
-                        </div>
+                        <label class="form-check-label" [for]="'editAddon_' + addon.id">{{ addon.name }}</label>
+                        @if (addon.description) {
+                          <div class="form-text">{{ addon.description }}</div>
+                        }
+                        @if (addonLockHint('edit', addon.id); as lockHint) {
+                          <div class="form-text">{{ lockHint }}</div>
+                        }
                       </fpc-form-check>
+                      @if (isAddonSelected('edit', addon.id)) {
+                        <fpc-form-check
+                          class="ms-4 mt-1"
+                          [checkId]="'editAddonMandatory_' + addon.id"
+                          [checked]="isAddonMandatory('edit', addon.id)"
+                          (checkedChange)="toggleMandatoryAddon('edit', addon.id, $event)"
+                          [disabled]="(updating$ | async) === true || isAddonMandatoryLocked('edit', addon.id)"
+                        >
+                          <label class="form-check-label" [for]="'editAddonMandatory_' + addon.id">
+                            <span i18n="@@featureServicePlans-mandatoryAddon">Mandatory</span>
+                          </label>
+                          <div class="form-text" i18n="@@featureServicePlans-mandatoryAddonHelp">
+                            Customers cannot deselect this add-on when ordering.
+                          </div>
+                        </fpc-form-check>
+                      }
                     }
-                  </div>
-                }
-              </fpc-item-card>
+                  </ng-template>
+                </fpc-check-picker>
+              </div>
             }
           }
         }
@@ -2413,52 +2308,57 @@
 <!-- Platform zones customers get subdomains of (the way back of the plan offers on the DNS zones page). -->
 <ng-template #planDnsZonesSection let-mode="mode" let-disabled="disabled">
   @if (dnsZoneOffers.zones().length > 0) {
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Customer-selectable DNS zones"
-      i18n-title="@@featureServicePlans-dnsZones"
-      [attr.data-testid]="mode + '-plan-dns-zones'"
-    >
-      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-dnsZonesHelp">
-        Choose which platform zones customers of this plan may get subdomains of, and how the subdomain is named.
-      </p>
-      @for (zone of dnsZoneOffers.zones(); track zone.id) {
-        <div class="mb-2">
-          <fpc-form-check
-            [checkId]="mode + 'DnsZone_' + zone.id"
-            [checked]="dnsZoneOffers.isSelected(mode, zone.id)"
-            (checkedChange)="dnsZoneOffers.toggle(mode, zone.id, $event)"
-            [disabled]="disabled"
-          >
-            <label class="form-check-label" [for]="mode + 'DnsZone_' + zone.id">{{ zone.name }}</label>
-            @if (zone.description) {
-              <div class="form-text">{{ zone.description }}</div>
-            }
-          </fpc-form-check>
-          @if (dnsZoneOffers.isSelected(mode, zone.id)) {
-            <fpc-form-field
-              class="d-block ms-4 mt-1"
-              [forId]="mode + 'DnsZoneMode_' + zone.id"
-              i18n-label="@@featureDnsZones-labelMode"
-              label="Subdomain"
-            >
-              <fpc-form-control
-                controlType="select"
-                [controlId]="mode + 'DnsZoneMode_' + zone.id"
-                [name]="mode + 'DnsZoneMode_' + zone.id"
-                [ngModel]="dnsZoneOffers.labelMode(mode, zone.id)"
-                (ngModelChange)="dnsZoneOffers.setLabelMode(mode, zone.id, $event)"
+    <div class="d-block mb-3" [attr.data-testid]="mode + '-plan-dns-zones'">
+      <fpc-label i18n="@@featureServicePlans-dnsZones">Customer-selectable DNS zones</fpc-label>
+      <fpc-check-picker
+        [idPrefix]="mode + 'DnsZones'"
+        [items]="dnsZoneOffers.pickerItems()"
+        [selected]="mode === 'edit' ? dnsZoneOffers.selectedIds.edit() : dnsZoneOffers.selectedIds.create()"
+        [disabled]="disabled"
+        [searchPlaceholder]="dnsZoneSearchPlaceholder"
+        [noMatchesText]="dnsZoneNoMatches"
+        (selectAllChanged)="dnsZoneOffers.toggleMany(mode, $event.ids, $event.checked)"
+      >
+        <ng-template fpcCheckPickerRow let-item>
+          @if (dnsZoneOffers.zoneById(item.id); as zone) {
+            <div>
+              <fpc-form-check
+                [checkId]="mode + 'DnsZone_' + zone.id"
+                [checked]="dnsZoneOffers.isSelected(mode, zone.id)"
+                (checkedChange)="dnsZoneOffers.toggle(mode, zone.id, $event)"
                 [disabled]="disabled"
               >
-                @for (labelMode of dnsLabelModes; track labelMode) {
-                  <option [value]="labelMode">{{ dnsLabelModeLabels[labelMode] }}</option>
+                <label class="form-check-label" [for]="mode + 'DnsZone_' + zone.id">{{ zone.name }}</label>
+                @if (zone.description) {
+                  <div class="form-text">{{ zone.description }}</div>
                 }
-              </fpc-form-control>
-            </fpc-form-field>
+              </fpc-form-check>
+              @if (dnsZoneOffers.isSelected(mode, zone.id)) {
+                <fpc-form-field
+                  class="d-block ms-4 mt-1"
+                  [forId]="mode + 'DnsZoneMode_' + zone.id"
+                  i18n-label="@@featureDnsZones-labelMode"
+                  label="Subdomain"
+                >
+                  <fpc-form-control
+                    controlType="select"
+                    [controlId]="mode + 'DnsZoneMode_' + zone.id"
+                    [name]="mode + 'DnsZoneMode_' + zone.id"
+                    [ngModel]="dnsZoneOffers.labelMode(mode, zone.id)"
+                    (ngModelChange)="dnsZoneOffers.setLabelMode(mode, zone.id, $event)"
+                    [disabled]="disabled"
+                  >
+                    @for (labelMode of dnsLabelModes; track labelMode) {
+                      <option [value]="labelMode">{{ dnsLabelModeLabels[labelMode] }}</option>
+                    }
+                  </fpc-form-control>
+                </fpc-form-field>
+              }
+            </div>
           }
-        </div>
-      }
-    </fpc-item-card>
+        </ng-template>
+      </fpc-check-picker>
+    </div>
   }
 </ng-template>
 

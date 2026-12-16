@@ -153,12 +153,9 @@
               (ngModelChange)="onProvidersSelectionChange('create', $event, providers)"
               [disabled]="(creating$ | async) === true"
               [searchPlaceholder]="multiSelectSearchLabel"
-              [removeLabel]="multiSelectRemoveLabel"
               [emptyLabel]="multiSelectEmptyLabel"
+              [selectAll]="false"
             />
-            <div fpcFormFieldHint i18n="@@featureServiceTypes-providersMultiHelp">
-              Select compatible providers; the first one is primary. Choose None for no cloud provider.
-            </div>
           } @else {
             <fpc-form-control
               controlId="createProvider"
@@ -341,12 +338,9 @@
               (ngModelChange)="onProvidersSelectionChange('edit', $event, providers)"
               [disabled]="(updating$ | async) === true"
               [searchPlaceholder]="multiSelectSearchLabel"
-              [removeLabel]="multiSelectRemoveLabel"
               [emptyLabel]="multiSelectEmptyLabel"
+              [selectAll]="false"
             />
-            <div fpcFormFieldHint i18n="@@featureServiceTypes-providersMultiHelp">
-              Select compatible providers; the first one is primary. Choose None for no cloud provider.
-            </div>
           } @else {
             <fpc-form-control
               controlId="editProvider"

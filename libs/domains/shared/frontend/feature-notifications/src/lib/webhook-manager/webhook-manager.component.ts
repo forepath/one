@@ -33,7 +33,7 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
-  FpcSearchFieldComponent,
+  FpcCheckPickerComponent,
   FpcTableCellDirective,
   FpcTableRowDetailDirective,
   FPC_DEFAULT_PAGE_SIZE,
@@ -58,8 +58,8 @@ import {
   watchNotificationMutationModalClose,
 } from '../notification-modal';
 import {
-  filterWebhookEventViews,
   toWebhookEventView,
+  toWebhookEventPickerItems,
   toWebhookEventViews,
   type WebhookEventView,
 } from '../webhook-event-labels/webhook-event-labels';
@@ -114,7 +114,7 @@ const emptyForm = (): WebhookFormState => ({
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
-    FpcSearchFieldComponent,
+    FpcCheckPickerComponent,
     FpcTableCellDirective,
     FpcTableRowDetailDirective,
   ],
@@ -189,13 +189,15 @@ export class WebhookManagerComponent implements OnInit {
   readonly lastCreatedSigningSecret = toSignal(this.lastCreatedSigningSecret$, { initialValue: null as string | null });
   readonly lastTestDelivery = toSignal(this.lastTestDelivery$, { initialValue: null });
   readonly eventTypes = toSignal(this.eventTypes$, { initialValue: [] });
-  readonly eventSearch = signal('');
   /** Event types with the console's readable names (the backend description is just the type). */
   readonly eventViews = computed<WebhookEventView[]>(() =>
     toWebhookEventViews(this.eventTypes().map((eventType) => eventType.type)),
   );
-  readonly filteredEventTypes = computed(() => filterWebhookEventViews(this.eventViews(), this.eventSearch()));
+  /** Event picker entries: readable label, description and raw type (all searchable). */
+  readonly eventPickerItems = computed(() => toWebhookEventPickerItems(this.eventViews()));
   readonly eventSearchPlaceholder = $localize`:@@featureNotifications-eventSearchPlaceholder:Search events`;
+  readonly eventNoMatchesText = $localize`:@@featureNotifications-noMatchingEvents:No events match your search`;
+  readonly allEventsAriaLabel = $localize`:@@featureNotifications-allEventsAriaLabel:All events`;
   readonly clients = toSignal(
     this.clientProvider ? this.clientProvider.getClients() : of([] as NotificationAdminClientOption[]),
     {
@@ -465,7 +467,6 @@ export class WebhookManagerComponent implements OnInit {
   onAddWebhook(): void {
     this.createForm = emptyForm();
     this.facade.clearCreatedSigningSecret();
-    this.eventSearch.set('');
     showNotificationModal(this.createWebhookModalOpen);
   }
 
@@ -503,7 +504,6 @@ export class WebhookManagerComponent implements OnInit {
       authValue: '',
       clientId: endpoint.clientId ?? '',
     };
-    this.eventSearch.set('');
     showNotificationModal(this.editWebhookModalOpen);
   }
 
@@ -699,47 +699,6 @@ export class WebhookManagerComponent implements OnInit {
     } finally {
       this.bulkBusy.set(false);
     }
-  }
-
-  toggleSubscribedEvent(form: WebhookFormState, eventType: string, checked: boolean): void {
-    if (checked) {
-      form.subscribedEvents = [...new Set([...form.subscribedEvents, eventType])];
-
-      return;
-    }
-
-    form.subscribedEvents = form.subscribedEvents.filter((item) => item !== eventType);
-  }
-
-  isEventSelected(form: WebhookFormState, eventType: string): boolean {
-    return form.subscribedEvents.includes(eventType);
-  }
-
-  selectedEventCount(form: WebhookFormState): number {
-    return this.eventTypes().filter((eventType) => form.subscribedEvents.includes(eventType.type)).length;
-  }
-
-  areAllEventsSelected(form: WebhookFormState): boolean {
-    const visible = this.filteredEventTypes();
-
-    return visible.length > 0 && visible.every((eventType) => form.subscribedEvents.includes(eventType.type));
-  }
-
-  areSomeEventsSelected(form: WebhookFormState): boolean {
-    const visible = this.filteredEventTypes();
-    const count = visible.filter((eventType) => form.subscribedEvents.includes(eventType.type)).length;
-
-    return count > 0 && count < visible.length;
-  }
-
-  /** Selects or clears the event types currently shown by the search filter. */
-  toggleAllEvents(form: WebhookFormState, event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    const visible = this.filteredEventTypes().map((eventType) => eventType.type);
-
-    form.subscribedEvents = checked
-      ? [...new Set([...form.subscribedEvents, ...visible])]
-      : form.subscribedEvents.filter((item) => !visible.includes(item));
   }
 
   authValueRequired(authType: WebhookAuthType): boolean {

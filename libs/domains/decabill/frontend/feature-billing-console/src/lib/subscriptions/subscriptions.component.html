@@ -638,81 +638,90 @@
                             <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
                           </div>
                         } @else if (visibleOrderAddons().length > 0) {
-                          <fieldset class="mt-3 border rounded bg-body p-3">
-                            <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
-                            @for (addon of visibleOrderAddons(); track addon.id) {
-                              <div class="mb-2">
-                                <fpc-form-check
-                                  [checkId]="'orderAddon_' + addon.id"
-                                  [checked]="isOrderAddonSelected(addon.id)"
-                                  (checkedChange)="toggleOrderAddon(addon.id, $event)"
-                                  [disabled]="
-                                    isOrderAddonLocked(addon.id) ||
-                                    isOrderAddonOsIncompatible(addon) ||
-                                    (subscriptionsCreating$ | async) === true
-                                  "
-                                >
-                                  <label class="form-check-label w-100" [for]="'orderAddon_' + addon.id">
-                                    <span class="d-flex justify-content-between gap-3">
-                                      <span>
-                                        @if (isOrderAddonInvalid(addon.id)) {
-                                          <i
-                                            class="bi bi-exclamation-circle text-danger me-1"
-                                            aria-hidden="true"
-                                            [title]="orderInvalidAddonLabel"
-                                          ></i>
-                                          <span class="visually-hidden">{{ orderInvalidAddonLabel }}</span>
-                                        }
-                                        {{ addon.name }}
-                                        @if (addon.mandatory) {
-                                          <fpc-badge
-                                            class="ms-1"
-                                            color="secondary"
-                                            i18n="@@featureSubscriptions-mandatoryAddonBadge"
-                                            >Required</fpc-badge
-                                          >
-                                        }
+                          <div class="mt-3">
+                            <fpc-label i18n="@@featureSubscriptions-addons">Add-ons</fpc-label>
+                            <fpc-check-picker
+                              idPrefix="orderAddons"
+                              [items]="orderAddonPickerItems()"
+                              [selected]="orderAddonPickerSelectedIds()"
+                              [selectAll]="false"
+                              [searchPlaceholder]="addonSearchPlaceholder"
+                              [noMatchesText]="addonNoMatchesText"
+                            >
+                              <ng-template fpcCheckPickerRow let-item>
+                                @if (pickById(visibleOrderAddons(), item.id); as addon) {
+                                  <fpc-form-check
+                                    [checkId]="'orderAddon_' + addon.id"
+                                    [checked]="isOrderAddonSelected(addon.id)"
+                                    (checkedChange)="toggleOrderAddon(addon.id, $event)"
+                                    [disabled]="
+                                      isOrderAddonLocked(addon.id) ||
+                                      isOrderAddonOsIncompatible(addon) ||
+                                      (subscriptionsCreating$ | async) === true
+                                    "
+                                  >
+                                    <label class="form-check-label w-100" [for]="'orderAddon_' + addon.id">
+                                      <span class="d-flex justify-content-between gap-3">
+                                        <span>
+                                          @if (isOrderAddonInvalid(addon.id)) {
+                                            <i
+                                              class="bi bi-exclamation-circle text-danger me-1"
+                                              aria-hidden="true"
+                                              [title]="orderInvalidAddonLabel"
+                                            ></i>
+                                            <span class="visually-hidden">{{ orderInvalidAddonLabel }}</span>
+                                          }
+                                          {{ addon.name }}
+                                          @if (addon.mandatory) {
+                                            <fpc-badge
+                                              class="ms-1"
+                                              color="secondary"
+                                              i18n="@@featureSubscriptions-mandatoryAddonBadge"
+                                              >Required</fpc-badge
+                                            >
+                                          }
+                                        </span>
+                                        <span
+                                          class="text-nowrap"
+                                          [class.text-decoration-line-through]="isOrderAddonInvalid(addon.id)"
+                                          [class.text-body-secondary]="isOrderAddonInvalid(addon.id)"
+                                          >{{ formatOrderAddonPrice(addon) }}</span
+                                        >
                                       </span>
-                                      <span
-                                        class="text-nowrap"
-                                        [class.text-decoration-line-through]="isOrderAddonInvalid(addon.id)"
-                                        [class.text-body-secondary]="isOrderAddonInvalid(addon.id)"
-                                        >{{ formatOrderAddonPrice(addon) }}</span
-                                      >
-                                    </span>
-                                  </label>
-                                  @if (addon.description) {
-                                    <div class="form-text">{{ addon.description }}</div>
-                                  }
-                                  @if (addon.mandatory) {
-                                    <div class="form-text" i18n="@@featureSubscriptions-mandatoryAddonHint">
-                                      Included with this plan and cannot be removed.
-                                    </div>
-                                  } @else {
-                                    @if (orderAddonLockHint(addon.id); as lockHint) {
-                                      <div class="form-text">{{ lockHint }}</div>
+                                    </label>
+                                    @if (addon.description) {
+                                      <div class="form-text">{{ addon.description }}</div>
                                     }
-                                    @if (isOrderAddonOsIncompatible(addon)) {
-                                      <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
-                                        Not available: no operating system of this plan supports this add-on.
+                                    @if (addon.mandatory) {
+                                      <div class="form-text" i18n="@@featureSubscriptions-mandatoryAddonHint">
+                                        Included with this plan and cannot be removed.
                                       </div>
+                                    } @else {
+                                      @if (orderAddonLockHint(addon.id); as lockHint) {
+                                        <div class="form-text">{{ lockHint }}</div>
+                                      }
+                                      @if (isOrderAddonOsIncompatible(addon)) {
+                                        <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
+                                          Not available: no operating system of this plan supports this add-on.
+                                        </div>
+                                      }
                                     }
+                                  </fpc-form-check>
+                                  @if (addon.meters?.length) {
+                                    <ul class="list-unstyled small text-body-secondary ms-4 mb-0 mt-1">
+                                      @for (meter of addon.meters!; track meter.meterId) {
+                                        <li class="d-flex flex-wrap align-items-center gap-2">
+                                          <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
+                                          <span>{{ meterAggregatorLabel(meter.aggregator) }}</span>
+                                          <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
+                                        </li>
+                                      }
+                                    </ul>
                                   }
-                                </fpc-form-check>
-                                @if (addon.meters?.length) {
-                                  <ul class="list-unstyled small text-body-secondary ms-4 mb-0 mt-1">
-                                    @for (meter of addon.meters!; track meter.meterId) {
-                                      <li class="d-flex flex-wrap align-items-center gap-2">
-                                        <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
-                                        <span>{{ meterAggregatorLabel(meter.aggregator) }}</span>
-                                        <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
-                                      </li>
-                                    }
-                                  </ul>
                                 }
-                              </div>
-                            }
-                          </fieldset>
+                              </ng-template>
+                            </fpc-check-picker>
+                          </div>
                           @if (hasInvalidSelectedOrderAddons()) {
                             <p class="small text-danger mt-2 mb-0" i18n="@@featureSubscriptions-orderInvalidAddonsHint">
                               Some selected add-ons are not available for the chosen provider and will be omitted from
@@ -2024,108 +2033,117 @@
                           <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
                         </div>
                       } @else if (configChangeAddonOptions().length > 0) {
-                        <fieldset class="border rounded bg-body p-3">
-                          <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
-                          @for (addon of configChangeAddonOptions(); track addon.id) {
-                            <div class="mb-3">
-                              <fpc-form-check
-                                [checkId]="'configChangeAddon_' + addon.id"
-                                [checked]="isConfigChangeAddonSelected(addon.id)"
-                                (checkedChange)="toggleConfigChangeAddon(addon.id, $event)"
-                                [disabled]="configChangeSubmitting() || isConfigChangeAddonLocked(addon.id)"
-                              >
-                                <label class="form-check-label w-100" [for]="'configChangeAddon_' + addon.id">
-                                  <span class="d-flex justify-content-between gap-3">
-                                    <span>
-                                      {{ addon.name }}
-                                      @if (isConfigChangeAddonActive(addon.id)) {
-                                        <fpc-badge
-                                          variant="info"
-                                          color="secondary"
-                                          class="ms-2"
-                                          i18n="@@featureSubscriptions-configChangeAddonActive"
-                                          >Active</fpc-badge
-                                        >
-                                      }
-                                      @if (isConfigChangeAddonRemoved(addon.id)) {
-                                        <fpc-badge
-                                          variant="info"
-                                          color="danger"
-                                          class="ms-2"
-                                          i18n="@@featureSubscriptions-configChangeAddonRemoved"
-                                          >Will be removed</fpc-badge
-                                        >
-                                      }
-                                    </span>
-                                    <span class="text-nowrap">{{ formatOrderAddonPrice(addon) }}</span>
-                                  </span>
-                                </label>
-                                @if (addon.description) {
-                                  <div class="form-text">{{ addon.description }}</div>
-                                }
-                                @if (isConfigChangeAddonPlanLocked(addon.id)) {
-                                  <div class="form-text" i18n="@@featureSubscriptions-mandatoryAddonHint">
-                                    Included with this plan and cannot be removed.
-                                  </div>
-                                } @else {
-                                  @if (configChangeAddonLockHint(addon.id); as lockHint) {
-                                    <div class="form-text">{{ lockHint }}</div>
-                                  }
-                                }
-                              </fpc-form-check>
-                              @if (addon.meters?.length) {
-                                <ul class="list-unstyled small text-body-secondary ms-4 mb-0 mt-1">
-                                  @for (meter of addon.meters!; track meter.meterId) {
-                                    <li class="d-flex flex-wrap align-items-center gap-2">
-                                      <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
-                                      <span>{{ meterAggregatorLabel(meter.aggregator) }}</span>
-                                      <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
-                                    </li>
-                                  }
-                                </ul>
-                              }
-                              @if (
-                                isConfigChangeAddonActive(addon.id) &&
-                                isConfigChangeAddonSelected(addon.id) &&
-                                (addon.orderFields?.length ?? 0) > 0
-                              ) {
-                                <p
-                                  class="form-text mb-0 mt-2 ms-4"
-                                  i18n="@@featureSubscriptions-configChangeAddonConfigLocked"
+                        <div>
+                          <fpc-label i18n="@@featureSubscriptions-addons">Add-ons</fpc-label>
+                          <fpc-check-picker
+                            idPrefix="configChangeAddons"
+                            [items]="configChangeAddonPickerItems()"
+                            [selected]="configChangeAddonPickerSelectedIds()"
+                            [selectAll]="false"
+                            [searchPlaceholder]="addonSearchPlaceholder"
+                            [noMatchesText]="addonNoMatchesText"
+                          >
+                            <ng-template fpcCheckPickerRow let-item>
+                              @if (pickById(configChangeAddonOptions(), item.id); as addon) {
+                                <fpc-form-check
+                                  [checkId]="'configChangeAddon_' + addon.id"
+                                  [checked]="isConfigChangeAddonSelected(addon.id)"
+                                  (checkedChange)="toggleConfigChangeAddon(addon.id, $event)"
+                                  [disabled]="configChangeSubmitting() || isConfigChangeAddonLocked(addon.id)"
                                 >
-                                  This add-on's configuration can't be changed here.
-                                </p>
-                              }
-                              @if (showConfigChangeAddonFields(addon)) {
-                                <div class="mt-2 ms-4 d-flex flex-column gap-2">
-                                  @for (field of addon.orderFields; track field.key) {
-                                    <fpc-form-field
-                                      class="mb-0"
-                                      [forId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
-                                      [label]="field.label"
-                                      [required]="field.required"
-                                    >
-                                      <fpc-form-control
-                                        [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
-                                        [controlId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
-                                        [name]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
-                                        [required]="field.required"
-                                        [ngModel]="getConfigChangeAddonConfigValue(addon.id, field.key)"
-                                        (ngModelChange)="setConfigChangeAddonConfigValue(addon.id, field.key, $event)"
-                                        [placeholder]="field.hasDefault ? orderFieldDefaultPlaceholder : ''"
-                                        [disabled]="configChangeSubmitting()"
-                                        autocomplete="off"
-                                      />
-                                      @if (showOrderFieldDescription(field)) {
-                                        <div fpcFormFieldHint>{{ field.description }}</div>
-                                      }
-                                    </fpc-form-field>
+                                  <label class="form-check-label w-100" [for]="'configChangeAddon_' + addon.id">
+                                    <span class="d-flex justify-content-between gap-3">
+                                      <span>
+                                        {{ addon.name }}
+                                        @if (isConfigChangeAddonActive(addon.id)) {
+                                          <fpc-badge
+                                            variant="info"
+                                            color="secondary"
+                                            class="ms-2"
+                                            i18n="@@featureSubscriptions-configChangeAddonActive"
+                                            >Active</fpc-badge
+                                          >
+                                        }
+                                        @if (isConfigChangeAddonRemoved(addon.id)) {
+                                          <fpc-badge
+                                            variant="info"
+                                            color="danger"
+                                            class="ms-2"
+                                            i18n="@@featureSubscriptions-configChangeAddonRemoved"
+                                            >Will be removed</fpc-badge
+                                          >
+                                        }
+                                      </span>
+                                      <span class="text-nowrap">{{ formatOrderAddonPrice(addon) }}</span>
+                                    </span>
+                                  </label>
+                                  @if (addon.description) {
+                                    <div class="form-text">{{ addon.description }}</div>
                                   }
-                                </div>
+                                  @if (isConfigChangeAddonPlanLocked(addon.id)) {
+                                    <div class="form-text" i18n="@@featureSubscriptions-mandatoryAddonHint">
+                                      Included with this plan and cannot be removed.
+                                    </div>
+                                  } @else {
+                                    @if (configChangeAddonLockHint(addon.id); as lockHint) {
+                                      <div class="form-text">{{ lockHint }}</div>
+                                    }
+                                  }
+                                </fpc-form-check>
+                                @if (addon.meters?.length) {
+                                  <ul class="list-unstyled small text-body-secondary ms-4 mb-0 mt-1">
+                                    @for (meter of addon.meters!; track meter.meterId) {
+                                      <li class="d-flex flex-wrap align-items-center gap-2">
+                                        <fpc-badge variant="info" color="secondary">{{ meter.name }}</fpc-badge>
+                                        <span>{{ meterAggregatorLabel(meter.aggregator) }}</span>
+                                        <span class="ms-auto text-nowrap">{{ formatOrderMeterPrice(meter) }}</span>
+                                      </li>
+                                    }
+                                  </ul>
+                                }
+                                @if (
+                                  isConfigChangeAddonActive(addon.id) &&
+                                  isConfigChangeAddonSelected(addon.id) &&
+                                  (addon.orderFields?.length ?? 0) > 0
+                                ) {
+                                  <p
+                                    class="form-text mb-0 mt-2 ms-4"
+                                    i18n="@@featureSubscriptions-configChangeAddonConfigLocked"
+                                  >
+                                    This add-on's configuration can't be changed here.
+                                  </p>
+                                }
+                                @if (showConfigChangeAddonFields(addon)) {
+                                  <div class="mt-2 ms-4 d-flex flex-column gap-2">
+                                    @for (field of addon.orderFields; track field.key) {
+                                      <fpc-form-field
+                                        class="mb-0"
+                                        [forId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                        [label]="field.label"
+                                        [required]="field.required"
+                                      >
+                                        <fpc-form-control
+                                          [inputType]="isSecretOrderField(field) ? 'password' : 'text'"
+                                          [controlId]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                          [name]="'configChangeAddonConfig_' + addon.id + '_' + field.key"
+                                          [required]="field.required"
+                                          [ngModel]="getConfigChangeAddonConfigValue(addon.id, field.key)"
+                                          (ngModelChange)="setConfigChangeAddonConfigValue(addon.id, field.key, $event)"
+                                          [placeholder]="field.hasDefault ? orderFieldDefaultPlaceholder : ''"
+                                          [disabled]="configChangeSubmitting()"
+                                          autocomplete="off"
+                                        />
+                                        @if (showOrderFieldDescription(field)) {
+                                          <div fpcFormFieldHint>{{ field.description }}</div>
+                                        }
+                                      </fpc-form-field>
+                                    }
+                                  </div>
+                                }
                               }
-                            </div>
-                          }
-                        </fieldset>
+                            </ng-template>
+                          </fpc-check-picker>
+                        </div>
                       } @else {
                         <div class="text-body-secondary small" i18n="@@featureSubscriptions-configChangeNoAddons">
                           No add-ons are available for this plan.

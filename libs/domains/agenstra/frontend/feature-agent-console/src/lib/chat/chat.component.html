@@ -1333,51 +1333,17 @@
     [checked]="autoEnrichmentEnabled()"
     (checkedChange)="onAutoEnrichmentToggle($event)"
   />
-  <fpc-form-check-group
-    legendId="environmentContextLegend"
-    i18n-label="@@featureChat-environmentContextLabel"
-    label="Environment context"
-  >
-    <p class="form-text fpc-form-text--wrap mt-0 mb-2" i18n="@@featureChat-environmentContextHint">
-      Select additional environments to enrich context more specifically. The active environment is included
-      automatically.
-    </p>
-    <div class="d-flex flex-column gap-2">
-      @if (agents$ | async; as agents) {
-        @if (activeClient$ | async; as activeClient) {
-          @for (agent of agents; track agent.id) {
-            @if (agent.id !== selectedAgentId()) {
-              <fpc-form-check
-                [checkId]="'contextEnvironment-' + agent.id"
-                [ngModel]="isEnvironmentContextSelected(agent.id)"
-                (ngModelChange)="onEnvironmentContextToggle(agent.id, $event)"
-              >
-                <label class="form-check-label" [for]="'contextEnvironment-' + agent.id">
-                  {{ agent.name }}
-                  @if (isLocalGitRepository(agent, activeClient)) {
-                    <span class="text-body-secondary small ms-1">(Local repository)</span>
-                  } @else if (getAgentGitRepositoryLabel(agent, activeClient); as repo) {
-                    <span class="text-body-secondary small ms-1">({{ repo }})</span>
-                  }
-                </label>
-              </fpc-form-check>
-            }
-          }
-        } @else {
-          @for (agent of agents; track agent.id) {
-            @if (agent.id !== selectedAgentId()) {
-              <fpc-form-check
-                [checkId]="'contextEnvironment-' + agent.id"
-                [label]="agent.name"
-                [ngModel]="isEnvironmentContextSelected(agent.id)"
-                (ngModelChange)="onEnvironmentContextToggle(agent.id, $event)"
-              />
-            }
-          }
-        }
-      }
-    </div>
-  </fpc-form-check-group>
+  <div>
+    <fpc-label i18n="@@featureChat-environmentContextLabel">Environment context</fpc-label>
+    <fpc-check-picker
+      idPrefix="contextEnvironment"
+      [items]="environmentContextItems()"
+      [selected]="selectedEnvironmentContextIds()"
+      (selectedChange)="selectedEnvironmentContextIds.set($event)"
+      [searchPlaceholder]="environmentContextSearchPlaceholder"
+      [noMatchesText]="environmentContextNoMatches"
+    />
+  </div>
   <div class="mt-3">
     <fpc-form-field forId="ticketContextShaInput" label="Ticket context (SHA)">
       <fpc-typeahead-select

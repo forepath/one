@@ -151,6 +151,19 @@ export type { FpcFormControlSize, FpcFormControlType } from './lib/form-control/
 export { FpcFormFieldComponent } from './lib/form-field/form-field.component';
 export { FpcItemCardComponent } from './lib/item-card/item-card.component';
 export { FpcFormCheckComponent } from './lib/form-check/form-check.component';
+export {
+  FPC_CHECK_PICKER_LABELS,
+  FpcCheckPickerComponent,
+  FpcCheckPickerMemo,
+  FpcCheckPickerRowDirective,
+  filterFpcCheckPickerItems,
+  provideFpcCheckPickerLabels,
+} from './lib/check-picker/check-picker.component';
+export type {
+  FpcCheckPickerItem,
+  FpcCheckPickerLabels,
+  FpcCheckPickerRowContext,
+} from './lib/check-picker/check-picker.component';
 export type { FpcFormCheckType } from './lib/form-check/form-check.component';
 export { FpcFormCheckGroupComponent } from './lib/form-check-group/form-check-group.component';
 export { FpcFormSwitchComponent } from './lib/form-switch/form-switch.component';

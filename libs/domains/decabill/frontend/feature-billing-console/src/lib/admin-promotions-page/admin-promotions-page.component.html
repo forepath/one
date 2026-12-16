@@ -381,7 +381,6 @@
             [ngModel]="form.applicablePlanIds ?? []"
             (ngModelChange)="onApplicablePlansChange($event, form)"
             [searchPlaceholder]="multiSelectSearchLabel"
-            [removeLabel]="multiSelectRemoveLabel"
             [emptyLabel]="multiSelectEmptyLabel"
           />
         </fpc-form-field>
@@ -402,7 +401,6 @@
             [ngModel]="form.applicableArticleIds ?? []"
             (ngModelChange)="onApplicableArticlesChange($event, form)"
             [searchPlaceholder]="multiSelectSearchLabel"
-            [removeLabel]="multiSelectRemoveLabel"
             [emptyLabel]="multiSelectEmptyLabel"
           />
         </fpc-form-field>

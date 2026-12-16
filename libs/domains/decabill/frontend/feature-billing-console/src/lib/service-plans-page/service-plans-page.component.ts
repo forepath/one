@@ -66,6 +66,10 @@ import {
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcCheckPickerComponent,
+  FpcCheckPickerMemo,
+  FpcCheckPickerRowDirective,
+  type FpcCheckPickerItem,
   FpcFormCheckComponent,
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
@@ -79,6 +83,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   FpcItemCardComponent,
+  FpcLabelComponent,
   FpcMoneyPipe,
   FpcMultiSelectComponent,
   type FpcMultiSelectOption,
@@ -187,6 +192,9 @@ interface ServerTypeProviderGroup {
   selector: 'framework-billing-service-plans-page',
   standalone: true,
   imports: [
+    FpcLabelComponent,
+    FpcCheckPickerComponent,
+    FpcCheckPickerRowDirective,
     CatalogCurrencyPricesComponent,
     InventoryArticleImagesComponent,
     CurrencySelectComponent,
@@ -256,6 +264,13 @@ export class ServicePlansPageComponent implements OnInit {
   readonly noneServiceTypeLabel = $localize`:@@featureServicePlans-noneType:None (no deployment)`;
   /** Suffix of an integrated stack that is no longer loaded (shown only while a plan still offers it). */
   readonly notAvailableSuffix = $localize`:@@featureServicePlans-stackNotAvailable: (not available)`;
+  readonly provisioningSearchPlaceholder = $localize`:@@featureServicePlans-provisioningOptionsSearch:Search stacks and scripts`;
+  readonly provisioningNoMatches = $localize`:@@featureServicePlans-provisioningOptionsNoMatches:No options match your search`;
+  readonly addonSearchPlaceholder = $localize`:@@featureServicePlans-addonsSearch:Search add-ons`;
+  readonly addonNoMatches = $localize`:@@featureServicePlans-addonsNoMatches:No add-ons match your search`;
+  readonly dnsZoneSearchPlaceholder = $localize`:@@featureServicePlans-dnsZonesSearch:Search zones`;
+  readonly dnsZoneNoMatches = $localize`:@@featureServicePlans-dnsZonesNoMatches:No zones match your search`;
+  private readonly pickerMemo = new FpcCheckPickerMemo();
   readonly searchQuery$ = toObservable(this.searchQuery);
   readonly servicePlans = toSignal(this.plansFacade.getServicePlans$(), { initialValue: [] as ServicePlanResponse[] });
   private readonly serviceTypesList = toSignal(this.typesFacade.getServiceTypes$(), {
@@ -642,6 +657,90 @@ export class ServicePlansPageComponent implements OnInit {
     }
 
     return serviceEnum.includes(value);
+  }
+
+  /** Provisioning options of the picker: offered integrated stacks, no provisioning, then the scripts. */
+  provisioningOptionItems(
+    form: 'create' | 'edit',
+    serviceTypes: ServiceTypeResponse[] | null,
+    providerDetails: ProviderDetail[] | null,
+    serviceTypeId: string | null | undefined,
+  ): FpcCheckPickerItem[] {
+    const items: FpcCheckPickerItem[] = [];
+
+    for (const stack of this.integratedStacks()) {
+      const optionKey = `integrated:${stack.moduleKey}`;
+
+      if (
+        this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, stack.moduleKey ?? '', form) &&
+        (stack.moduleAvailable !== false || this.isProvisioningOptionSelected(form, optionKey))
+      ) {
+        items.push({
+          id: optionKey,
+          label: stack.moduleAvailable === false ? stack.name + this.notAvailableSuffix : stack.name,
+          hint: stack.description ?? null,
+          keywords: stack.moduleKey,
+        });
+      }
+    }
+
+    if (this.serviceEnumIncludes(serviceTypes, providerDetails, serviceTypeId, NO_PROVISIONING_OPTION_KEY, form)) {
+      items.push({
+        id: NO_PROVISIONING_OPTION_KEY,
+        label: $localize`:@@featureServicePlans-provisioningOptionNone:No provisioning (bare server)`,
+      });
+    }
+
+    for (const script of this.scriptsList() ?? []) {
+      items.push({ id: `custom:${script.id}`, label: script.name, hint: script.description ?? null });
+    }
+
+    return this.pickerMemo.stable(`${form}:provisioning`, items);
+  }
+
+  provisioningOptionIds(form: 'create' | 'edit'): string[] {
+    const keys = form === 'create' ? this.createProvisioningOptionKeys : this.editProvisioningOptionKeys;
+
+    return this.pickerMemo.stable(`${form}:provisioning:selected`, [...keys]);
+  }
+
+  /** Select-all of the shown provisioning options. */
+  toggleProvisioningOptions(form: 'create' | 'edit', optionKeys: readonly string[], checked: boolean): void {
+    for (const optionKey of optionKeys) {
+      this.toggleProvisioningOption(form, optionKey, checked);
+    }
+  }
+
+  /** Add-ons of the picker; mandatory and locked ones cannot be unticked (select-all skips them). */
+  addonPickerItems(form: 'create' | 'edit', addons: readonly AddonResponse[]): FpcCheckPickerItem[] {
+    return this.pickerMemo.stable(
+      `${form}:addons`,
+      addons.map((addon) => ({
+        id: addon.id,
+        label: addon.name,
+        hint: addon.description ?? null,
+        keywords: addon.key,
+        disabled: this.isAddonMandatory(form, addon.id) || this.isAddonAllowedLocked(form, addon.id),
+      })),
+    );
+  }
+
+  addonPickerSelectedIds(form: 'create' | 'edit', addons: readonly AddonResponse[]): string[] {
+    return this.pickerMemo.stable(
+      `${form}:addons:selected`,
+      addons.filter((addon) => this.isAddonSelected(form, addon.id)).map((addon) => addon.id),
+    );
+  }
+
+  /** Select-all of the shown add-ons (same rules as the single checks). */
+  toggleAddons(form: 'create' | 'edit', addonIds: readonly string[], checked: boolean): void {
+    for (const addonId of addonIds) {
+      this.toggleAddon(form, addonId, checked);
+    }
+  }
+
+  addonById(addons: readonly AddonResponse[], addonId: string): AddonResponse | undefined {
+    return addons.find((addon) => addon.id === addonId);
   }
 
   isProvisioningOptionSelected(form: 'create' | 'edit', optionKey: string): boolean {
@@ -1370,7 +1469,6 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   readonly multiSelectSearchLabel = BILLING_MULTI_SELECT_LABELS.search;
-  readonly multiSelectRemoveLabel = BILLING_MULTI_SELECT_LABELS.remove;
   readonly multiSelectEmptyLabel = BILLING_MULTI_SELECT_LABELS.empty;
 
   allowedProviderOptions(

@@ -12,6 +12,7 @@ import {
   type PersonalAccessTokenResponseDto,
   type TwoFactorStatus,
 } from '@forepath/identity/frontend';
+import { filterFpcCheckPickerItems } from '@forepath/shared/frontend/ui-components';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { IdentityTokenManagerComponent } from './token-manager.component';
@@ -121,7 +122,7 @@ describe('IdentityTokenManagerComponent', () => {
     expect(component.selectedTokenIds()).toEqual(['t-2']);
     expect(facade['load']).toHaveBeenCalledTimes(2);
   });
-  it('toggles all visible scopes of a form and keeps unrelated scopes when clearing', () => {
+  it('lets the shared picker select the shown scopes and keeps scopes the picker does not list', () => {
     const component = fixture.componentInstance;
 
     (facade['scopes$'] as BehaviorSubject<unknown>).next([
@@ -129,24 +130,25 @@ describe('IdentityTokenManagerComponent', () => {
       { scope: 'agents:write' },
       { scope: 'tickets:read' },
     ]);
+    component.createForm.scopes = ['legacy:read'];
+    component.createTokenModalOpen.set(true);
     fixture.detectChanges();
 
-    const form = { name: 'x', expiresAt: '', scopes: ['legacy:read'], currentPassword: '', code: '' };
-    const change = (checked: boolean) => ({ target: { checked } }) as unknown as Event;
+    const host: ParentNode = document;
+    const search = host.querySelector('[data-testid="create-scope-search"] input') as HTMLInputElement;
 
-    component.scopeSearch.set('agents');
-    component.toggleAllScopes(form, change(true));
-    expect(form.scopes).toEqual(['legacy:read', 'agents:read', 'agents:write']);
-    expect(component.areAllScopesSelected(form)).toBe(true);
-    expect(component.selectedScopeCount(form)).toBe(2);
+    search.value = 'agents';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (host.querySelector('#create-scope-all') as HTMLInputElement).click();
+    fixture.detectChanges();
 
-    component.scopeSearch.set('');
-    expect(component.areAllScopesSelected(form)).toBe(false);
-    expect(component.areSomeScopesSelected(form)).toBe(true);
+    expect(component.createForm.scopes).toEqual(['legacy:read', 'agents:read', 'agents:write']);
+    expect(host.querySelector('[data-testid="create-scope-count"]')?.textContent).toContain('2 of 3 selected');
 
-    component.toggleAllScopes(form, change(false));
-    expect(form.scopes).toEqual(['legacy:read']);
-    expect(component.selectedScopeCount(form)).toBe(0);
+    (host.querySelector('#create-scope-all') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(component.createForm.scopes).toEqual(['legacy:read']);
   });
 
   it('labels scopes in the picker and also finds them by their label', () => {
@@ -155,13 +157,17 @@ describe('IdentityTokenManagerComponent', () => {
     (facade['scopes$'] as BehaviorSubject<unknown>).next([{ scope: 'agent_chats:write' }, { scope: 'acme:read' }]);
     fixture.detectChanges();
 
-    expect(component.scopeOptions()).toEqual([
-      expect.objectContaining({ scope: 'agent_chats:write', title: 'Agent chats: Read and write' }),
-      expect.objectContaining({ scope: 'acme:read', title: 'acme: Read', description: null }),
+    expect(component.scopePickerItems()).toEqual([
+      expect.objectContaining({
+        id: 'agent_chats:write',
+        label: 'Agent chats: Read and write',
+        code: 'agent_chats:write',
+      }),
+      expect.objectContaining({ id: 'acme:read', label: 'acme: Read', hint: null }),
     ]);
-
-    component.scopeSearch.set('chats');
-    expect(component.filteredScopes().map((option) => option.scope)).toEqual(['agent_chats:write']);
+    expect(filterFpcCheckPickerItems(component.scopePickerItems(), 'chats').map((item) => item.id)).toEqual([
+      'agent_chats:write',
+    ]);
   });
 
   describe('step-up on edit', () => {

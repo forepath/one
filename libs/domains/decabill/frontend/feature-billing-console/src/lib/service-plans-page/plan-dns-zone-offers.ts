@@ -1,4 +1,4 @@
-import { signal, type DestroyRef } from '@angular/core';
+import { computed, signal, type DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type {
   AdminDnsZonesService,
@@ -6,6 +6,7 @@ import type {
   DnsPlanZoneOffer,
   DnsZone,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import type { FpcCheckPickerItem } from '@forepath/shared/frontend/ui-components';
 import { forkJoin, map, of } from 'rxjs';
 
 export type PlanDnsZoneOffersMode = 'create' | 'edit';
@@ -33,6 +34,15 @@ export class PlanDnsZoneOffers {
   private readonly selection = {
     create: signal<Selection>({}),
     edit: signal<Selection>({}),
+  };
+  /** Entries of the zone picker (name and description are searched). */
+  readonly pickerItems = computed<FpcCheckPickerItem[]>(() =>
+    this.zones().map((zone) => ({ id: zone.id, label: zone.name, hint: zone.description ?? null })),
+  );
+  /** Selected zone ids per dialog (stable references for the picker). */
+  readonly selectedIds = {
+    create: computed(() => Object.keys(this.selection.create())),
+    edit: computed(() => Object.keys(this.selection.edit())),
   };
   /** Edit: the plan's offers as loaded; null until loaded (saving then leaves the plan's offers untouched). */
   private loadedEdit: Selection | null = null;
@@ -103,6 +113,17 @@ export class PlanDnsZoneOffers {
 
       return next;
     });
+  }
+
+  zoneById(zoneId: string): DnsZone | undefined {
+    return this.zones().find((zone) => zone.id === zoneId);
+  }
+
+  /** Select-all of the shown zones. */
+  toggleMany(mode: PlanDnsZoneOffersMode, zoneIds: readonly string[], selected: boolean): void {
+    for (const zoneId of zoneIds) {
+      this.toggle(mode, zoneId, selected);
+    }
   }
 
   labelMode(mode: PlanDnsZoneOffersMode, zoneId: string): DnsLabelMode {

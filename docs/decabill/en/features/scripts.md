@@ -137,7 +137,7 @@ See [Customer operating system selection](./customer-os-image-selection.md).
 
 The **Scripts** page lives under Administration in the billing console, directly below **Providers** (`/administration/scripts`). It is one list of admin scripts and integrated scripts. Operators can create, edit, and delete templates and manage environment variables with the same add, reorder, and remove interaction used for ordering highlights on service plans.
 
-Integrated scripts show the mode **Module (integrated)**. They have no Delete action and bulk Activate, Deactivate and Delete skip them. Their edit dialog shows a hint, the stack's operating systems read-only and only the name, description and child addons as editable fields (child addons are read-only when an external stack declares them). A stack that is no longer loaded is marked as not available.
+Integrated scripts show the mode **Module (integrated)**. They have no Delete action and bulk Activate, Deactivate and Delete skip them. Their edit dialog shows a hint and, like integrated add-ons, the fields the stack defines as disabled controls (compatible operating systems with the matching images, provisioning mode **Module**, module key, Active); only the name, description and child addons are editable (child addons are read-only when an external stack declares them). A stack that is no longer loaded is marked as not available.
 
 Compose and user-data templates are edited in Monaco-based code editors (YAML and shell syntax) that follow the Decabill Bootstrap theme in light and dark mode.
 
@@ -157,9 +157,9 @@ Service plans can expose one or more provisioning options that customers choose 
 }
 ```
 
-The plan editor shows checkboxes for integrated stacks (Agenstra Controller, Agenstra Manager) and each active script when the provider schema supports provisioning products. Both integrated options are selected by default for new plans. Provider keys such as `serverType` and `region` continue to use the existing provider schema.
+When the provider schema supports provisioning products, the plan editor shows the searchable **Customer-selectable options** list (search, select-all for the shown entries, selected count) with the integrated stacks (Agenstra Controller, Agenstra Manager, Decabill Billing and loaded external stacks), **No provisioning (bare server)** and each active script. New plans preselect every available integrated stack. Provider keys such as `serverType` and `region` continue to use the existing provider schema.
 
-The **No provisioning (bare server)** checkbox adds `{ "type": "none" }` (option key `none`). It is offered when the provider `service` enum includes `none` (Hetzner and DigitalOcean) and is never preselected. A plan may offer only this option. Orders then create a bare server without a script (see [Server Provisioning](./server-provisioning.md#bare-servers-no-provisioning)). Customers can select `none` only on plans that offer it.
+The **No provisioning (bare server)** checkbox adds `{ "type": "none" }` (option key `none`). It is offered when the provider `service` enum includes `none` (Hetzner and DigitalOcean) and is never preselected. A plan may offer only this option. Orders then create a bare server: no preinstalled software stack and no script, only the SSH access baseline (see [Server Provisioning](./server-provisioning.md#bare-servers-no-provisioning)). Customers can select `none` only on plans that offer it.
 
 `GET /service-plans/{id}/order-provisioning-options` returns the customer-facing option list (labels, descriptions and `childAddons`) for the order modal. Ticking an option in the plan editor also ticks its child addons; optional ones can be unticked, mandatory ones stay locked and are added to the plan's allowed addons on save.
 

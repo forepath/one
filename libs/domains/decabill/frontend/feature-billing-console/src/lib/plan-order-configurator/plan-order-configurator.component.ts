@@ -43,7 +43,11 @@ import {
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
+  FpcCheckPickerComponent,
+  FpcCheckPickerMemo,
+  FpcCheckPickerRowDirective,
   FpcFormCheckComponent,
+  FpcLabelComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcSpinnerComponent,
@@ -63,6 +67,7 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
+import { addonPickerItems, pickById } from '../shared/addon-picker-items';
 import { productConfigFieldsOfRequestedConfig } from '../subscriptions/cart-plan-prefill.util';
 
 import {
@@ -96,6 +101,9 @@ import {
   selector: 'framework-plan-order-configurator',
   standalone: true,
   imports: [
+    FpcCheckPickerComponent,
+    FpcCheckPickerRowDirective,
+    FpcLabelComponent,
     CommonModule,
     FormsModule,
     FpcAlertComponent,
@@ -110,6 +118,24 @@ import {
   styleUrl: './plan-order-configurator.component.scss',
 })
 export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
+  readonly addonSearchPlaceholder = $localize`:@@featureSubscriptions-addonsSearch:Search add-ons`;
+  readonly addonNoMatchesText = $localize`:@@featureSubscriptions-addonsNoMatches:No add-ons match your search`;
+  readonly pickById = pickById;
+  private readonly addonPickerMemo = new FpcCheckPickerMemo();
+
+  addonPickerItems() {
+    return this.addonPickerMemo.stable('items', addonPickerItems(this.visibleAddons()));
+  }
+
+  addonPickerSelectedIds(): string[] {
+    return this.addonPickerMemo.stable(
+      'selected',
+      this.visibleAddons()
+        .filter((addon) => this.isAddonSelected(addon.id))
+        .map((addon) => addon.id),
+    );
+  }
+
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly servicePlansService = inject(ServicePlansService);
   private readonly serviceTypesFacade = inject(ServiceTypesFacade);

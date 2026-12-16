@@ -382,15 +382,8 @@
         </div>
       }
     </fpc-item-card>
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Child add-ons"
-      i18n-title="@@featureScripts-childAddons"
-      data-testid="create-script-child-addons"
-    >
-      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureScripts-childAddonsHelp">
-        Add-ons that are selected together with this script when customers order it.
-      </p>
+    <div class="d-block mb-3" data-testid="create-script-child-addons">
+      <fpc-label i18n="@@featureScripts-childAddons">Child add-ons</fpc-label>
       <framework-child-addons-picker
         idPrefix="createScript"
         [addons]="activeAddons()"
@@ -399,7 +392,7 @@
         [disabled]="(creating$ | async) === true"
         (selectionChange)="createForm.childAddons = $event"
       />
-    </fpc-item-card>
+    </div>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
@@ -451,32 +444,33 @@
           />
         </fpc-form-field>
       </div>
-      @if (editForm.integrated) {
-        <div class="col-12">
-          <p class="form-text fpc-form-text--wrap mb-1" data-testid="script-integrated-mode">
-            <span i18n="@@featureScripts-provisioningMode">Provisioning mode</span>: {{ moduleModeLabel }}
-          </p>
-          <p class="form-text fpc-form-text--wrap mb-0" data-testid="script-integrated-os-images">
-            <span i18n="@@featureScripts-integratedStackOsImages">Compatible operating systems:</span>
-            {{ osImagePatternsLabel(editForm.moduleOsImages) }}
-          </p>
-        </div>
-      } @else {
-        <div class="col-12">
-          <framework-os-image-patterns-field
-            controlId="editCompatibleOsImages"
-            [(text)]="editForm.compatibleOsImagesText"
-            [catalog]="osImageCatalog()"
-            [catalogLoading]="osImageCatalogLoading()"
-            [disabled]="(updating$ | async) === true"
-          />
-        </div>
-        <div class="col-12">
-          <fpc-form-field
-            forId="editProvisioningMode"
-            i18n-label="@@featureScripts-provisioningMode"
-            label="Provisioning mode"
-          >
+      <div class="col-12" data-testid="script-os-images">
+        <framework-os-image-patterns-field
+          controlId="editCompatibleOsImages"
+          [(text)]="editForm.compatibleOsImagesText"
+          [catalog]="osImageCatalog()"
+          [catalogLoading]="osImageCatalogLoading()"
+          [disabled]="(updating$ | async) === true || editForm.integrated"
+        />
+      </div>
+      <div class="col-12">
+        <fpc-form-field
+          forId="editProvisioningMode"
+          i18n-label="@@featureScripts-provisioningMode"
+          label="Provisioning mode"
+        >
+          @if (editForm.integrated) {
+            <fpc-form-control
+              controlType="select"
+              controlId="editProvisioningMode"
+              name="editProvisioningModeModule"
+              ngModel="module"
+              [disabled]="true"
+              data-testid="script-integrated-mode"
+            >
+              <option value="module">{{ moduleModeLabel }}</option>
+            </fpc-form-control>
+          } @else {
             <fpc-form-control
               controlType="select"
               controlId="editProvisioningMode"
@@ -488,8 +482,22 @@
                 <option [value]="option.value">{{ option.label }}</option>
               }
             </fpc-form-control>
+          }
+        </fpc-form-field>
+      </div>
+      @if (editForm.integrated) {
+        <div class="col-12">
+          <fpc-form-field forId="editModuleKey" i18n-label="@@featureAddons-moduleKey" label="Module key">
+            <fpc-form-control
+              controlId="editModuleKey"
+              name="editModuleKey"
+              [ngModel]="editForm.moduleKey"
+              [disabled]="true"
+              data-testid="script-integrated-module-key"
+            />
           </fpc-form-field>
         </div>
+      } @else {
         @if (isSimpleMode(editForm)) {
           <div class="col-12">
             <fpc-form-field
@@ -583,16 +591,17 @@
             <fpc-form-control controlId="editWorkDir" name="editWorkDir" [(ngModel)]="editForm.workDir" />
           </fpc-form-field>
         </div>
-        <div class="col-12">
-          <fpc-form-switch
-            switchId="editActive"
-            name="editActive"
-            [(ngModel)]="editForm.isActive"
-            i18n-label="@@featureScripts-active"
-            label="Active"
-          />
-        </div>
       }
+      <div class="col-12">
+        <fpc-form-switch
+          switchId="editActive"
+          name="editActive"
+          [(ngModel)]="editForm.isActive"
+          [disabled]="editForm.integrated"
+          i18n-label="@@featureScripts-active"
+          label="Active"
+        />
+      </div>
     </div>
 
     @if (!editForm.integrated) {
@@ -723,18 +732,10 @@
         }
       </fpc-item-card>
     }
-    <fpc-item-card
-      class="d-block mb-3"
-      [class.mt-3]="editForm.integrated"
-      title="Child add-ons"
-      i18n-title="@@featureScripts-childAddons"
-      data-testid="edit-script-child-addons"
-    >
-      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureScripts-childAddonsHelp">
-        Add-ons that are selected together with this script when customers order it.
-      </p>
+    <div class="d-block mb-3" [class.mt-3]="editForm.integrated" data-testid="edit-script-child-addons">
+      <fpc-label i18n="@@featureScripts-childAddons">Child add-ons</fpc-label>
       @if (!editForm.childAddonsEditable) {
-        <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureScripts-integratedStackReadOnly">
+        <p class="form-text fpc-form-text--wrap mt-0 mb-2" i18n="@@featureScripts-integratedStackReadOnly">
           The externally loaded stack module declares its child add-ons. They cannot be changed here.
         </p>
       }
@@ -748,7 +749,7 @@
         [disabled]="(updating$ | async) === true || !editForm.childAddonsEditable"
         (selectionChange)="editForm.childAddons = $event"
       />
-    </fpc-item-card>
+    </div>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"

@@ -8,44 +8,53 @@
         <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
       </div>
     } @else if (visibleAddons().length > 0) {
-      <fieldset class="border rounded p-3 mb-3">
-        <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
-        @for (addon of visibleAddons(); track addon.id) {
-          <div class="mb-2">
-            <fpc-form-check
-              [checkId]="fieldId('Addon_' + addon.id)"
-              [checked]="isAddonSelected(addon.id)"
-              (checkedChange)="toggleAddon(addon.id, $event)"
-              [disabled]="isAddonLocked(addon.id) || isAddonOsIncompatible(addon)"
-            >
-              <label class="form-check-label w-100" [for]="fieldId('Addon_' + addon.id)">
-                <span class="d-flex justify-content-between gap-3">
-                  <span>
-                    @if (isAddonInvalid(addon.id)) {
-                      <i class="bi bi-exclamation-circle text-danger me-1" aria-hidden="true"></i>
-                    }
-                    {{ addon.name }}
-                    @if (addon.mandatory) {
-                      <fpc-badge class="ms-1" color="secondary" i18n="@@featureSubscriptions-mandatoryAddonBadge"
-                        >Required</fpc-badge
-                      >
-                    }
+      <div class="mb-3">
+        <fpc-label i18n="@@featureSubscriptions-addons">Add-ons</fpc-label>
+        <fpc-check-picker
+          idPrefix="orderAddons"
+          [items]="addonPickerItems()"
+          [selected]="addonPickerSelectedIds()"
+          [selectAll]="false"
+          [searchPlaceholder]="addonSearchPlaceholder"
+          [noMatchesText]="addonNoMatchesText"
+        >
+          <ng-template fpcCheckPickerRow let-item>
+            @if (pickById(visibleAddons(), item.id); as addon) {
+              <fpc-form-check
+                [checkId]="fieldId('Addon_' + addon.id)"
+                [checked]="isAddonSelected(addon.id)"
+                (checkedChange)="toggleAddon(addon.id, $event)"
+                [disabled]="isAddonLocked(addon.id) || isAddonOsIncompatible(addon)"
+              >
+                <label class="form-check-label w-100" [for]="fieldId('Addon_' + addon.id)">
+                  <span class="d-flex justify-content-between gap-3">
+                    <span>
+                      @if (isAddonInvalid(addon.id)) {
+                        <i class="bi bi-exclamation-circle text-danger me-1" aria-hidden="true"></i>
+                      }
+                      {{ addon.name }}
+                      @if (addon.mandatory) {
+                        <fpc-badge class="ms-1" color="secondary" i18n="@@featureSubscriptions-mandatoryAddonBadge"
+                          >Required</fpc-badge
+                        >
+                      }
+                    </span>
+                    <span class="text-nowrap">{{ formatAddonPrice(addon) }}</span>
                   </span>
-                  <span class="text-nowrap">{{ formatAddonPrice(addon) }}</span>
-                </span>
-              </label>
-              @if (addonLockHint(addon.id); as lockHint) {
-                <div class="form-text">{{ lockHint }}</div>
-              }
-              @if (isAddonOsIncompatible(addon)) {
-                <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
-                  Not available: no operating system of this plan supports this add-on.
-                </div>
-              }
-            </fpc-form-check>
-          </div>
-        }
-      </fieldset>
+                </label>
+                @if (addonLockHint(addon.id); as lockHint) {
+                  <div class="form-text">{{ lockHint }}</div>
+                }
+                @if (isAddonOsIncompatible(addon)) {
+                  <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
+                    Not available: no operating system of this plan supports this add-on.
+                  </div>
+                }
+              </fpc-form-check>
+            }
+          </ng-template>
+        </fpc-check-picker>
+      </div>
     }
 
     @if (hasInfrastructureSection()) {

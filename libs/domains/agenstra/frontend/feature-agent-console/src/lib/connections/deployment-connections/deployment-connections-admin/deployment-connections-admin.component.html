@@ -371,7 +371,6 @@
         [value]="f.allowedClientIds"
         (valueChange)="patchForm({ allowedClientIds: [...$event] })"
         [searchPlaceholder]="searchWorkspacesLabel"
-        [removeLabel]="removeWorkspaceLabel"
         [emptyLabel]="noWorkspacesLabel"
         data-testid="deployment-connection-workspaces"
       />

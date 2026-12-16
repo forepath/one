@@ -124,7 +124,7 @@ describe('WebhookManagerComponent', () => {
     expect(service.listDeliveries).toHaveBeenLastCalledWith('w-1', { limit: 25, offset: 25 });
   });
 
-  it('toggles all visible event types, searches type and label, and keeps the counter on all events', () => {
+  it('lets the shared picker select the shown event types, searches type and label, keeps unlisted events', () => {
     const component = fixture.componentInstance;
 
     (facade['eventTypes$'] as BehaviorSubject<unknown>).next([
@@ -132,27 +132,36 @@ describe('WebhookManagerComponent', () => {
       { type: 'ticket.updated', description: 'A ticket was changed' },
       { type: 'invoice.paid', description: 'An invoice was paid' },
     ]);
+    component.createForm.subscribedEvents = ['legacy.event'];
+    component.createWebhookModalOpen.set(true);
     fixture.detectChanges();
 
-    const form = { subscribedEvents: ['legacy.event'] } as Parameters<typeof component.toggleAllEvents>[0];
-    const change = (checked: boolean) => ({ target: { checked } }) as unknown as Event;
+    const search = (value: string) => {
+      const input = document.querySelector('[data-testid="create-event-search"] input') as HTMLInputElement;
 
-    component.eventSearch.set('ticket');
-    component.toggleAllEvents(form, change(true));
-    expect(form.subscribedEvents).toEqual(['legacy.event', 'ticket.created', 'ticket.updated']);
-    expect(component.areAllEventsSelected(form)).toBe(true);
-    expect(component.selectedEventCount(form)).toBe(2);
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    const selectAll = () => document.querySelector('#create-event-all') as HTMLInputElement;
+    const count = () => document.querySelector('[data-testid="create-event-count"]')?.textContent?.trim();
 
-    component.eventSearch.set('PAID');
-    expect(component.filteredEventTypes().map((eventType) => eventType.type)).toEqual(['invoice.paid']);
-    expect(component.areAllEventsSelected(form)).toBe(false);
+    search('ticket');
+    selectAll().click();
+    fixture.detectChanges();
+    expect(component.createForm.subscribedEvents).toEqual(['legacy.event', 'ticket.created', 'ticket.updated']);
+    expect(count()).toBe('2 of 3 selected');
 
-    component.eventSearch.set('');
-    expect(component.areSomeEventsSelected(form)).toBe(true);
+    search('PAID');
+    expect(document.querySelector('[data-testid="create-event-picker"]')?.textContent).toContain('invoice.paid');
+    expect(document.querySelector('#create-event-ticket\\.created')).toBeNull();
+    expect(selectAll().checked).toBe(false);
 
-    component.toggleAllEvents(form, change(false));
-    expect(form.subscribedEvents).toEqual(['legacy.event']);
-    expect(component.selectedEventCount(form)).toBe(0);
+    search('');
+    expect(selectAll().indeterminate).toBe(true);
+    (document.querySelector('#create-event-ticket\\.created') as HTMLInputElement).click();
+    fixture.detectChanges();
+    expect(component.createForm.subscribedEvents).toEqual(['legacy.event', 'ticket.updated']);
   });
 
   it('shows readable event names with the raw type and ignores the backend description', () => {
@@ -167,8 +176,9 @@ describe('WebhookManagerComponent', () => {
     ]);
     expect(component.eventLabel('acme.widget_comment.created')).toBe('Acme widget comment created');
 
-    component.eventSearch.set('WIDGET COMMENT');
-    expect(component.filteredEventTypes().map((eventType) => eventType.type)).toEqual(['acme.widget_comment.created']);
+    expect(component.eventPickerItems()).toEqual([
+      expect.objectContaining({ id: 'acme.widget_comment.created', label: 'Acme widget comment created', hint: null }),
+    ]);
   });
 
   it('offers the signing-secret rotation in the row menu and rotates with the chosen overlap', () => {

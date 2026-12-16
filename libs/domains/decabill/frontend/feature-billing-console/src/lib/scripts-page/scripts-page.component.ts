@@ -108,8 +108,8 @@ type ScriptEditForm = UpdateScriptDto & {
   moduleAvailable: boolean;
   /** False when an external stack declares its child addons in code. */
   childAddonsEditable: boolean;
-  /** Operating systems the integrated stack declares (read-only). */
-  moduleOsImages: string[];
+  /** Key of the integrated stack (read-only). */
+  moduleKey: string;
 };
 
 const DEFAULT_COMPOSE_TEMPLATE = `services:
@@ -228,7 +228,6 @@ export class ScriptsPageComponent implements OnInit {
   readonly osImageCatalog = signal<OsImage[]>([]);
   readonly osImageCatalogLoading = signal(false);
   private osImageCatalogRequested = false;
-  readonly osImagePatternsLabel = osImagePatternsLabel;
 
   readonly declaredByModuleHint = CHILD_ADDON_DECLARED_BY_MODULE;
   readonly integratedStacksDeclaredHint = $localize`:@@featureScripts-stackDeclaredByExternalModule:Declared by the externally loaded stack module`;
@@ -379,7 +378,7 @@ export class ScriptsPageComponent implements OnInit {
           integrated: detail.integrated === true,
           moduleAvailable: detail.moduleAvailable !== false,
           childAddonsEditable: detail.childAddonsEditable !== false,
-          moduleOsImages: detail.integrated ? [...(detail.compatibleOsImages ?? [])] : [],
+          moduleKey: detail.moduleKey ?? '',
           environmentVariableRows: (detail.environmentVariables ?? []).map((row) => ({
             key: row.key,
             label: row.label,
@@ -748,7 +747,7 @@ export class ScriptsPageComponent implements OnInit {
       integrated: false,
       moduleAvailable: true,
       childAddonsEditable: true,
-      moduleOsImages: [],
+      moduleKey: '',
     };
   }
 

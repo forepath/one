@@ -92,6 +92,9 @@ import {
   FpcDropdownComponent,
   FpcDropdownItemComponent,
   FpcEmptyStateComponent,
+  FpcCheckPickerComponent,
+  FpcCheckPickerRowDirective,
+  type FpcCheckPickerItem,
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
@@ -324,6 +327,8 @@ const AUTOMATION_RUN_ICON: Record<TicketAutomationRunStatus, string> = {
     FpcDropdownComponent,
     FpcDropdownItemComponent,
     FpcEmptyStateComponent,
+    FpcCheckPickerComponent,
+    FpcCheckPickerRowDirective,
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
@@ -2608,6 +2613,45 @@ export class TicketsBoardComponent implements OnInit {
     }
 
     return this.isAutomationAgentAllowed(agentId);
+  }
+
+  /** Allowlist picker: autonomy-enabled environments; the chat environment stays locked while allowed. */
+  readonly automationAllowedAgentPickerItems = computed<FpcCheckPickerItem[]>(() =>
+    this.automationTicketAutomationAgentChoices().map((agent) => ({
+      id: agent.id,
+      label: agent.name,
+      hint: agent.agentType,
+      disabled: this.isAutomationAllowedAgentLockedToChat(agent.id),
+    })),
+  );
+  /** Context picker: every environment with its repository; the chat environment stays locked while selected. */
+  readonly automationContextEnvironmentPickerItems = computed<FpcCheckPickerItem[]>(() =>
+    this.automationAgentChoices().map((agent) => ({
+      id: agent.id,
+      label: agent.name,
+      hint: this.isAutomationContextEnvironmentLocalRepo(agent)
+        ? $localize`:@@featureTicketsBoard-automationContextLocalRepository:Local repository`
+        : this.getAutomationContextEnvironmentGitLabel(agent),
+      disabled: this.isAutomationContextEnvironmentLockedToChat(agent.id),
+    })),
+  );
+  readonly automationEnvironmentSearchPlaceholder = $localize`:@@featureTicketsBoard-automationEnvironmentSearch:Search environments`;
+  readonly automationEnvironmentNoMatches = $localize`:@@featureTicketsBoard-automationEnvironmentNoMatches:No environments match your search`;
+
+  pickAgentById<T extends { id: string }>(agents: readonly T[], agentId: string): T | undefined {
+    return agents.find((agent) => agent.id === agentId);
+  }
+
+  onAutomationAllowedAgentsToggleAll(agentIds: readonly string[], checked: boolean): void {
+    for (const agentId of agentIds) {
+      this.onAutomationAllowedAgentToggle(agentId, checked);
+    }
+  }
+
+  onAutomationContextEnvironmentsToggleAll(agentIds: readonly string[], checked: boolean): void {
+    for (const agentId of agentIds) {
+      this.onAutomationContextEnvironmentToggle(agentId, checked);
+    }
   }
 
   readonly ticketAutomationChatAgentLockTitle = $localize`:@@featureTicketsBoard-automationChatAgentLockTitle:Matches Environment for chat / AI. Change the chat environment to allow unchecking.`;

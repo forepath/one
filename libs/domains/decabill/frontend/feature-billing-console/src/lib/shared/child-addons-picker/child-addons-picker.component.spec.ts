@@ -68,6 +68,40 @@ describe('ChildAddonsPickerComponent', () => {
     ]);
   });
 
+  it('searches the add-ons and select-all includes or removes only the shown, admin-managed ones', () => {
+    const { el, fixture, host } = render();
+    const input = el.querySelector('[data-testid="testChildAddons-search"] input') as HTMLInputElement;
+    const selectAll = () => el.querySelector('#testChildAddons-all') as HTMLInputElement;
+    const search = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    const clickAll = () => {
+      selectAll().click();
+      const last = host.changes.at(-1) as ChildAddonSelection;
+
+      host.childAddonIds.set(last.childAddonIds);
+      host.mandatoryChildAddonIds.set(last.mandatoryChildAddonIds);
+      fixture.detectChanges();
+
+      return last;
+    };
+
+    expect(el.querySelector('[data-testid="testChildAddons-count"]')?.textContent).toContain('2 of 3 selected');
+
+    search('Addon b');
+    expect(el.querySelector('[data-testid="child-addon-a"]')).toBeNull();
+    expect(el.querySelector('[data-testid="child-addon-b"]')).not.toBeNull();
+    expect(clickAll()).toEqual({ childAddonIds: ['a', 'b'], mandatoryChildAddonIds: ['a'] });
+    expect(selectAll().checked).toBe(true);
+
+    search('');
+    expect(selectAll().checked).toBe(true);
+    expect(clickAll()).toEqual({ childAddonIds: [], mandatoryChildAddonIds: [] });
+    expect((el.querySelector('#testChildAddon_d') as HTMLInputElement).checked).toBe(true);
+  });
+
   it('shows an empty hint without addons', () => {
     const { el, fixture, host } = render();
 

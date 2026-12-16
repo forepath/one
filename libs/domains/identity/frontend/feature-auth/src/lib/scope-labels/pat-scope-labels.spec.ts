@@ -1,9 +1,11 @@
+import { filterFpcCheckPickerItems } from '@forepath/shared/frontend/ui-components';
+
 import {
   describePatScope,
-  filterPatScopeOptions,
   patScopeLevelLabel,
   patScopeTitle,
   toPatScopeOptions,
+  toPatScopePickerItems,
 } from './pat-scope-labels';
 
 describe('pat-scope-labels', () => {
@@ -55,10 +57,12 @@ describe('pat-scope-labels', () => {
       { scope: 'vehicle_trips:admin' },
       { scope: 'files:admin' },
     ]);
+    const items = toPatScopePickerItems(options);
+    const ids = (query: string) => filterFpcCheckPickerItems(items, query).map((item) => item.id);
 
-    expect(filterPatScopeOptions(options, 'logbook').map((option) => option.scope)).toEqual(['vehicle_trips:admin']);
-    expect(filterPatScopeOptions(options, ' AGENTS ').map((option) => option.scope)).toEqual(['agents:read']);
-    expect(filterPatScopeOptions(options, 'documents')).toEqual([]);
-    expect(filterPatScopeOptions(options, '')).toHaveLength(3);
+    expect(ids('logbook')).toEqual(['vehicle_trips:admin']);
+    expect(ids(' AGENTS ')).toEqual(['agents:read']);
+    expect(ids('documents')).toEqual([]);
+    expect(ids('')).toHaveLength(3);
   });
 });

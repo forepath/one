@@ -262,7 +262,9 @@ describe('ScriptsPageComponent (data list)', () => {
       component.openEditModal(integrated('agenstra-controller'));
 
       expect(component.editForm.integrated).toBe(true);
-      expect(component.editForm.moduleOsImages).toEqual(['ubuntu>=22.04']);
+      expect(component.editForm.moduleKey).toBe('agenstra-controller');
+      // The stack's list fills the (disabled) compatible operating systems field.
+      expect(component.editForm.compatibleOsImagesText).toBe('ubuntu>=22.04');
       expect(component.editChildAddonOptions().map((entry) => entry.id)).toEqual(['a1', 'a2', 'a3']);
 
       component.editForm.name = ' AI Platform ';

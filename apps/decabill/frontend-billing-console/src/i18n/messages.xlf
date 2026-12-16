@@ -107,6 +107,18 @@
       <trans-unit id="fpcStepStrip-next" datatype="html">
         <source>Later steps</source>
         </trans-unit>
+      <trans-unit id="fpcCheckPicker-searchPlaceholder" datatype="html">
+        <source>Search</source>
+        </trans-unit>
+      <trans-unit id="fpcCheckPicker-noMatches" datatype="html">
+        <source>No entries match your search</source>
+        </trans-unit>
+      <trans-unit id="fpcCheckPicker-selectAll" datatype="html">
+        <source>Select all shown entries</source>
+        </trans-unit>
+      <trans-unit id="fpcCheckPicker-selectedCount" datatype="html">
+        <source><x id="selected" equiv-text="selected"/> of <x id="total" equiv-text="total"/> selected</source>
+        </trans-unit>
       <trans-unit id="fpcListToolbar-filters" datatype="html">
         <source>Filters</source>
         </trans-unit>
@@ -4464,9 +4476,6 @@
       <trans-unit id="featureBillingMultiSelect-search" datatype="html">
         <source>Search options</source>
         </trans-unit>
-      <trans-unit id="featureBillingMultiSelect-remove" datatype="html">
-        <source>Remove {label}</source>
-        </trans-unit>
       <trans-unit id="featureBillingMultiSelect-empty" datatype="html">
         <source>No matches</source>
         </trans-unit>
@@ -7636,9 +7645,6 @@
       <trans-unit id="featureServicePlans-allowedProviders" datatype="html">
         <source>Allowed providers</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-allowedProvidersHelp" datatype="html">
-        <source>The first selected provider is the default at checkout.</source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-pinnedProvider" datatype="html">
         <source>Plan provider</source>
         </trans-unit>
@@ -7663,9 +7669,6 @@
       <trans-unit id="featureServicePlans-provisioningOptions" datatype="html">
         <source>Customer-selectable options</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-provisioningOptionsHelp" datatype="html">
-        <source> Choose which integrated stacks and scripts customers may pick when ordering this plan. No provisioning creates a bare server without a preinstalled software stack. </source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-provisioningOptionNone" datatype="html">
         <source>No provisioning (bare server)</source>
         </trans-unit>
@@ -7677,9 +7680,6 @@
         </trans-unit>
       <trans-unit id="featureServicePlans-addons" datatype="html">
         <source>Customer-selectable add-ons</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-addonsHelp" datatype="html">
-        <source> Choose which add-ons customers may add when ordering this plan. </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-mandatoryAddon" datatype="html">
         <source>Mandatory</source>
@@ -7869,9 +7869,6 @@
         </trans-unit>
       <trans-unit id="featureServiceTypes-loadingProviders" datatype="html">
         <source> Loading providers... </source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-providersMultiHelp" datatype="html">
-        <source> Select compatible providers; the first one is primary. Choose None for no cloud provider. </source>
         </trans-unit>
       <trans-unit id="featureServiceTypes-providerPlaceholder" datatype="html">
         <source>e.g. hetzner</source>
@@ -10069,9 +10066,6 @@
       <trans-unit id="featureAppManager-allScopesAriaLabel" datatype="html">
         <source>All scopes</source>
         </trans-unit>
-      <trans-unit id="featureAppManager-selectedScopesCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount() }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> selected</source>
-        </trans-unit>
       <trans-unit id="featureScopePicker-noMatches" datatype="html">
         <source>No scopes match your search</source>
         </trans-unit>
@@ -10924,9 +10918,6 @@
       <trans-unit id="featureTokenManager-allScopesAriaLabel" datatype="html">
         <source>All scopes</source>
         </trans-unit>
-      <trans-unit id="featureTokenManager-selectedScopesCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount(createForm) }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> selected</source>
-        </trans-unit>
       <trans-unit id="featureTokenManager-create" datatype="html">
         <source>Create</source>
         </trans-unit>
@@ -11415,9 +11406,6 @@
         </trans-unit>
       <trans-unit id="featureNotifications-allEventsAriaLabel" datatype="html">
         <source>All events</source>
-        </trans-unit>
-      <trans-unit id="featureNotifications-selectedEventsCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedEventCount(form) }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ eventTypes().length }}"/> selected</source>
         </trans-unit>
       <trans-unit id="featureNotifications-noMatchingEvents" datatype="html">
         <source>No events match your search</source>
@@ -21641,9 +21629,6 @@
       <trans-unit id="featureAddons-childAddons" datatype="html">
         <source>Child add-ons</source>
         </trans-unit>
-      <trans-unit id="featureAddons-childAddonsHelp" datatype="html">
-        <source> Add-ons that are selected together with this add-on when customers order it. </source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-addonRequiredByAddon" datatype="html">
         <source>Required by <x id="parents" equiv-text="parents"/></source>
         </trans-unit>
@@ -22939,9 +22924,6 @@
       <trans-unit id="featureServicePlans-dnsZones" datatype="html">
         <source>Customer-selectable DNS zones</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-dnsZonesHelp" datatype="html">
-        <source> Choose which platform zones customers of this plan may get subdomains of, and how the subdomain is named. </source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-dnsZonesSaveFailed" datatype="html">
         <source>The plan was saved, but its DNS zones could not be saved.</source>
         </trans-unit>
@@ -22953,9 +22935,6 @@
         </trans-unit>
       <trans-unit id="featureServicePlans-allowedOsImages" datatype="html">
         <source>Allowed operating systems</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-allowedOsImagesHelp" datatype="html">
-        <source>Leave empty to offer every operating system compatible with the selected provisioning option and add-ons. Images no provisioning option of this plan supports are disabled.</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-defaultOsImage" datatype="html">
         <source>Default operating system</source>
@@ -23083,9 +23062,6 @@
       <trans-unit id="featureScripts-childAddons" datatype="html">
         <source>Child add-ons</source>
         </trans-unit>
-      <trans-unit id="featureScripts-childAddonsHelp" datatype="html">
-        <source> Add-ons that are selected together with this script when customers order it. </source>
-        </trans-unit>
       <trans-unit id="featureScripts-create" datatype="html">
         <source> Create </source>
         </trans-unit>
@@ -23172,9 +23148,6 @@
         </trans-unit>
       <trans-unit id="featureScripts-colOsImages" datatype="html">
         <source>Operating systems</source>
-        </trans-unit>
-      <trans-unit id="featureScripts-integratedStackOsImages" datatype="html">
-        <source>Compatible operating systems:</source>
         </trans-unit>
       <trans-unit id="featureNodeAgent-title" datatype="html">
         <source>Node agent</source>
@@ -23589,6 +23562,39 @@
         </trans-unit>
       <trans-unit id="featureOsImagePatterns-tooMany" datatype="html">
         <source>Enter at most <x id="max" equiv-text="MAX_OS_IMAGE_PATTERNS"/> entries.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-addonsSearch" datatype="html">
+        <source>Search add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-addonsNoMatches" datatype="html">
+        <source>No add-ons match your search</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-provisioningOptionsSearch" datatype="html">
+        <source>Search stacks and scripts</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-provisioningOptionsNoMatches" datatype="html">
+        <source>No options match your search</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-addonsSearch" datatype="html">
+        <source>Search add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-addonsNoMatches" datatype="html">
+        <source>No add-ons match your search</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-dnsZonesSearch" datatype="html">
+        <source>Search zones</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-dnsZonesNoMatches" datatype="html">
+        <source>No zones match your search</source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-searchPlaceholder" datatype="html">
+        <source>Search add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-noMatches" datatype="html">
+        <source>No add-ons match your search</source>
+        </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-selectAll" datatype="html">
+        <source>All shown add-ons</source>
         </trans-unit>
     </body>
   </file>
