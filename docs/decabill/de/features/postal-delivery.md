@@ -2,11 +2,11 @@
 
 # Postversand
 
-Rechnungen, Gutschriften, Angebote und Mahnungen lassen sich dem Kunden als physische Briefe zusenden. Decabill erstellt ein druckfertiges PDF und übergibt es einem Postdienstleister, der es druckt, kuvertiert und verschickt. Der integrierte Dienstleister ist [Pingen](https://www.pingen.com); weitere Dienstleister lassen sich als Plugins ergänzen.
+Rechnungen, Gutschriften, Angebote, Auftragsbestätigungen und Mahnungen lassen sich dem Kunden als physische Briefe zusenden. Decabill erstellt ein druckfertiges PDF und übergibt es einem Postdienstleister, der es druckt, kuvertiert und verschickt. Der integrierte Dienstleister ist [Pingen](https://www.pingen.com); weitere Dienstleister lassen sich als Plugins ergänzen.
 
 ## Übersicht
 
-- **Als Brief senden** ist neben E-Mail und **Als versendet markieren** (außerhalb von Decabill versendet) ein dritter Versandkanal. Er gilt für Dokumente, die ohne Benachrichtigung abgeschlossen und noch nicht versendet wurden: Rechnungen, Gutschriften stornierter Rechnungen, archivierte Angebote und ohne Versand ausgestellte Mahnungen. Siehe [Rechnungen](./invoices.md#abschließen-und-senden), [Angebote](./offers.md#abschließen-und-senden) und [Mahnwesen und Inkasso](./dunning.md).
+- **Als Brief senden** ist neben E-Mail und **Als versendet markieren** (außerhalb von Decabill versendet) ein dritter Versandkanal. Er gilt für Dokumente, die ohne Benachrichtigung abgeschlossen und noch nicht versendet wurden: Rechnungen, Gutschriften stornierter Rechnungen, archivierte Angebote, noch nicht versendete Auftragsbestätigungen angenommener Angebote und ohne Versand ausgestellte Mahnungen. Siehe [Rechnungen](./invoices.md#abschließen-und-senden), [Angebote](./offers.md#abschließen-und-senden) und [Mahnwesen und Inkasso](./dunning.md).
 - Briefe laufen über den [Spooler](./spooler.md): Das Dokument gilt als versendet (`sentVia: letter`), sobald der Request zurückkehrt, und der Spool-Job übermittelt den Brief im Hintergrund.
 - Der Dienstleister meldet den Fortschritt des Briefs über signierte Webhooks. Kann der Dienstleister einen Brief nicht verarbeiten, wird das Dokument wieder freigegeben; Briefe, die Aufmerksamkeit erfordern, erscheinen in der [Aufgabenzentrale](./action-center.md).
 - Alles wird pro Mandant konfiguriert (Console **Administration → Einstellungen**: **Postversand** für die allgemeinen Optionen, **Anbieter → Post** für die Zugangsdaten des Dienstleisters), sodass jeder Mandant ein eigenes Konto beim Dienstleister nutzen kann.
@@ -29,6 +29,7 @@ Briefe kosten Geld; persönliche Zugriffstoken benötigen daher für die Endpunk
 | `POST /admin/billing/invoices/{invoiceRefId}/send-letter`             | `invoices:admin`, `letters:admin` |
 | `POST /admin/billing/invoices/{invoiceRefId}/send-credit-note-letter` | `invoices:admin`, `letters:admin` |
 | `POST /admin/billing/offers/{id}/send-letter`                         | `offers:admin`, `letters:admin`   |
+| `POST /admin/billing/offers/{id}/confirmation/send-letter`            | `offers:admin`, `letters:admin`   |
 | `POST /admin/billing/dunning/notices/{noticeId}/send-letter`          | `dunning:admin`, `letters:admin`  |
 
 ## Der Brief
@@ -67,7 +68,7 @@ Jeder übermittelte Brief wird mit der Brief-ID des Dienstleisters erfasst (`bil
 | `undeliverable`   | Zurückgesendet oder nicht zustellbar                                         | Bleibt versendet; in der Aufgabenzentrale aufgeführt                                                                            |
 | `cancelled`       | Beim Dienstleister storniert                                                 | Freigegeben: erscheint wieder als nicht versendet                                                                               |
 
-Eine Freigabe greift nur, solange das Dokument noch von diesem Brief reserviert ist: Wurde es inzwischen auf anderem Weg versendet, lässt der Brief es unberührt. Jede Statusänderung wird in das Audit-Log des Dokuments geschrieben (`postal_letter.status`, Stufe `warn` bei `action_required` und `undeliverable`); die Übermittlung wird als `postal_letter.submit` protokolliert, der Versand als `invoice.send_letter`, `invoice.void_document_send_letter`, `offer.send_letter` oder `invoice.dunning_notice_send_letter`.
+Eine Freigabe greift nur, solange das Dokument noch von diesem Brief reserviert ist: Wurde es inzwischen auf anderem Weg versendet, lässt der Brief es unberührt. Jede Statusänderung wird in das Audit-Log des Dokuments geschrieben (`postal_letter.status`, Stufe `warn` bei `action_required` und `undeliverable`); die Übermittlung wird als `postal_letter.submit` protokolliert, der Versand als `invoice.send_letter`, `invoice.void_document_send_letter`, `offer.send_letter`, `offer.confirmation_send_letter` oder `invoice.dunning_notice_send_letter`.
 
 **Fehler bei der Übermittlung.** Netzwerkfehler, Timeouts, Rate Limits und Fehler des Dienstleisters (HTTP 5xx) wiederholt der Spooler (3 Versuche). Eine Ablehnung durch den Dienstleister (z. B. ungültige Zugangsdaten oder ein Dokument, das der Dienstleister zurückweist) lässt den Spool-Job sofort mit der Begründung des Dienstleisters fehlschlagen; das Dokument wird freigegeben. Beheben Sie die Ursache und wiederholen Sie den Job auf der Spooler-Seite, oder versenden Sie das Dokument auf anderem Weg.
 
@@ -105,7 +106,7 @@ Da der Endpunkt gemeinsam genutzt wird, können mehrere Mandanten ihre Pingen-We
 
 Jedes Abrechnungsprofil hat die Einstellung **Bevorzugter Versand** (`preferredDeliveryChannel`): `email` (Standard) oder `letter` („E-Mail und Brief per Post“). Kunden legen sie in ihrem eigenen Abrechnungsprofil fest, Admins unter **Kundenprofile**. Die Auswahl wird nur angeboten, solange der Mandant einen konfigurierten Postdienstleister hat (`postalDeliveryAvailable` in der Profilantwort, `postalDelivery.available` in den Abrechnungsfähigkeiten für Admins); andernfalls wird `letter` abgelehnt, und die Option setzt eine vollständige Postanschrift voraus (auch bei jedem späteren Speichern, solange sie gewählt ist). Eine früher gesetzte Präferenz bleibt sichtbar, wenn der Dienstleister später entfernt wird; Dokumente werden dann nur noch per E-Mail versendet.
 
-Mit `letter` wird jedes Dokument, das Decabill dem Kunden per E-Mail sendet, **zusätzlich** per Post verschickt: Rechnungen bei der Ausstellung (manuell, automatische Abrechnung, „Jetzt abrechnen“, angenommene Angebote, Projektzeit), Gutschriften beim Stornieren, Angebote beim Archivieren, Mahnungen (automatisch ausgestellt oder von einem Admin freigegeben) und die E-Mail-Versendungen aus den Zeilenmenüs. Die E-Mail wird weiterhin gesendet. Der Brief ist ein ergänzender Spool-Job (`… by letter (customer preference)`):
+Mit `letter` wird jedes Dokument, das Decabill dem Kunden per E-Mail sendet, **zusätzlich** per Post verschickt: Rechnungen bei der Ausstellung (manuell, automatische Abrechnung, „Jetzt abrechnen“, angenommene Angebote, Projektzeit), Gutschriften beim Stornieren, Angebote beim Archivieren, Auftragsbestätigungen bei der Annahme, Mahnungen (automatisch ausgestellt oder von einem Admin freigegeben) und die E-Mail-Versendungen aus den Zeilenmenüs. Die E-Mail wird weiterhin gesendet. Der Brief ist ein ergänzender Spool-Job (`… by letter (customer preference)`):
 
 - Er übernimmt nie den Versandstatus des Dokuments, der zur E-Mail gehört; ein Brief, den der Dienstleister nicht verarbeiten oder zustellen kann, macht das Dokument nicht wieder unversendet, wird aber in der Aufgabenzentrale aufgeführt.
 - Dokumente, die ohne Benachrichtigung abgeschlossen wurden („Noch nicht senden“), erhalten ebenfalls keinen Brief; ein ausdrücklicher Versand **Als Brief** bleibt eine reine Briefzustellung.

@@ -18,6 +18,8 @@ export enum DeliverableDocumentType {
   OFFER = 'offer',
   /** Dunning notice (payment reminder / dunning letter) of an overdue invoice. */
   DUNNING_NOTICE = 'dunning_notice',
+  /** Order confirmation of an accepted offer (`{offerNumber}-OC`). */
+  ORDER_CONFIRMATION = 'order_confirmation',
 }
 
 export const DELIVERABLE_DOCUMENT_TYPES = Object.values(DeliverableDocumentType);

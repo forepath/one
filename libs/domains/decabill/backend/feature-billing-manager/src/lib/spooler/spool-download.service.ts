@@ -8,6 +8,8 @@ import { assertGlobalAccounting, resolveAccountingScope } from '../accounting/ut
 import type { CostCenterBookingsQueryDto } from '../cost-centers/dto/cost-center.dto';
 import { resolveCostCenterReadScope } from '../cost-centers/utils/cost-center-scope.util';
 import { OffersRepository } from '../offers/repositories/offers.repository';
+import { buildOrderConfirmationNumber } from '../offers/services/offer-pdf-presentation.util';
+import { assertOfferAccepted } from '../offers/utils/offer-capabilities.util';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { DatevExportAdminService } from '../services/datev-export-admin.service';
@@ -75,6 +77,20 @@ export class SpoolDownloadService {
     const offer = await this.offers.findByIdOrThrow(offerId);
 
     return await this.create(SpoolJobKind.OFFER_DOCUMENT, `Offer ${offer.offerNumber ?? offerId}`, { offerId }, userId);
+  }
+
+  /** Order confirmation PDF of an accepted offer (same kind as the offer PDF, `document: confirmation`). */
+  async orderConfirmationDocument(offerId: string, userId?: string): Promise<SpoolJobEntity> {
+    const offer = await this.offers.findByIdOrThrow(offerId);
+
+    assertOfferAccepted(offer);
+
+    return await this.create(
+      SpoolJobKind.OFFER_DOCUMENT,
+      `Order confirmation ${offer.confirmationNumber ?? buildOrderConfirmationNumber(offer)}`,
+      { offerId, document: 'confirmation' },
+      userId,
+    );
   }
 
   async supplierInvoiceDocument(supplierInvoiceId: string, userId?: string): Promise<SpoolJobEntity> {

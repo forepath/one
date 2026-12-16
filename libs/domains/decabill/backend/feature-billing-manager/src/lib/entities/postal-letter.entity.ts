@@ -20,7 +20,7 @@ export class PostalLetterEntity {
   @Column({ type: 'uuid', name: 'user_id' })
   userId!: string;
 
-  @Column({ type: 'varchar', length: 16, name: 'document_type' })
+  @Column({ type: 'varchar', length: 32, name: 'document_type' })
   documentType!: DeliverableDocumentType;
 
   /** Invoice id (invoices and credit notes) or offer id. */

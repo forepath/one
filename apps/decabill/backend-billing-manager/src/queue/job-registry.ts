@@ -76,6 +76,8 @@ export const BillingJobName = {
   OFFER_EXPIRATION_UNIT: 'offer-expiration.unit',
   OFFER_FULFILLMENT_COORDINATOR: 'offer-fulfillment.coordinator',
   OFFER_FULFILLMENT_UNIT: 'offer-fulfillment.unit',
+  OFFER_INVOICE_RELEASE_COORDINATOR: 'offer-invoice-release.coordinator',
+  OFFER_INVOICE_RELEASE_UNIT: 'offer-invoice-release.unit',
   SPOOLER_COORDINATOR: SpoolerJobName.COORDINATOR,
   SPOOLER_UNIT: SpoolerJobName.UNIT,
   DUNNING_COORDINATOR: DunningJobName.COORDINATOR,
@@ -375,6 +377,12 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
     name: BillingJobName.OFFER_FULFILLMENT_COORDINATOR,
     coordinatorJobId: buildCoordinatorJobId('offer-fulfillment'),
     everyMs: parseIntervalMs('OFFER_FULFILLMENT_SCHEDULER_INTERVAL', 60_000),
+  });
+
+  jobs.push({
+    name: BillingJobName.OFFER_INVOICE_RELEASE_COORDINATOR,
+    coordinatorJobId: buildCoordinatorJobId('offer-invoice-release'),
+    everyMs: parseIntervalMs('OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL', 300_000),
   });
 
   return jobs;

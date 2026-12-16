@@ -76,4 +76,13 @@ describe('OffersPageComponent (data list)', () => {
     appRef.tick();
     expect(facade['loadHistoryOffers']).toHaveBeenCalledWith({ search: undefined, page: 1, pageSize: 25 });
   });
+
+  it('offers the order confirmation of accepted offers in the row menu', () => {
+    const ids = (row: Record<string, unknown>) => component.rowMenu(row as never).map((item) => item.id);
+
+    expect(ids({ id: 'o1', status: 'accepted', canDownloadConfirmation: true })).toContain('download-confirmation');
+    expect(ids({ id: 'o2', status: 'archived', canDownloadConfirmation: false })).not.toContain(
+      'download-confirmation',
+    );
+  });
 });

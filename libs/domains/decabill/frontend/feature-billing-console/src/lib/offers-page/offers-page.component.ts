@@ -50,6 +50,7 @@ import { canCustomerRespondToOffer, getOfferStatusBadgeTone, getOfferStatusLabel
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { getUnnumberedOfferLabel } from '../named-label.util';
+import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
 import { dbBulkSummary, type DbBulkResult, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
@@ -128,10 +129,14 @@ export class OffersPageComponent implements OnInit {
       priority: 2,
     },
   ];
-  readonly rowMenu = (): FpcMenuItem[] => [
+  readonly rowMenu = (offer?: CustomerOfferListItem): FpcMenuItem[] => [
     { id: 'preview', label: DB_DL_PREVIEW, icon: 'eye' },
     { id: 'download', label: DB_DL_DOWNLOAD_PDF, icon: 'file-earmark-pdf' },
+    ...(offer?.canDownloadConfirmation
+      ? [{ id: 'download-confirmation', label: this.downloadConfirmationLabel, icon: 'file-earmark-check' }]
+      : []),
   ];
+  readonly downloadConfirmationLabel = $localize`:@@featureOffers-downloadConfirmation:Download order confirmation`;
   readonly selected = signal<readonly string[]>([]);
   readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedOffers = computed(() => {
@@ -220,6 +225,7 @@ export class OffersPageComponent implements OnInit {
   onRowAction(offer: CustomerOfferListItem, action: string): void {
     if (action === 'preview') this.openPreview(offer);
     else if (action === 'download') this.downloadOfferPdf(offer);
+    else if (action === 'download-confirmation') this.downloadConfirmationPdf(offer);
   }
 
   /** Bulk Download PDFs: one `GET /offers/:id/pdf` per selected offer, saved one by one. */
@@ -274,6 +280,29 @@ export class OffersPageComponent implements OnInit {
 
   downloadOfferPdf(offer: CustomerOfferListItem): void {
     this.downloadPdfBlob(this.offersFacade.downloadOfferPdf(offer.id), `${offer.offerNumber ?? offer.id}.pdf`);
+  }
+
+  /** Order confirmation of an accepted offer (`{offerNumber}-OC`). */
+  downloadConfirmationPdf(offer: CustomerOfferListItem): void {
+    if (!offer.canDownloadConfirmation) return;
+
+    this.downloadPdfBlob(
+      this.offersFacade.downloadConfirmationPdf(offer.id),
+      `${offer.confirmationNumber ?? `${offer.offerNumber ?? offer.id}-OC`}.pdf`,
+    );
+  }
+
+  /** Invoicing applies to one-off (standard / article) positions not billed to open positions. */
+  hasOneOffLines(detail: CustomerOfferDetailResponse): boolean {
+    const lineTypes = detail.lineItems.map((line) => line.lineType);
+    const oneOff = lineTypes.some((type) => type === 'standard' || type === 'article');
+
+    return oneOff && !(detail.billToOpenPositions && lineTypes.includes('plan_template'));
+  }
+
+  /** When the one-off positions of the offer are invoiced after acceptance. */
+  invoicingLabel(detail: CustomerOfferDetailResponse): string {
+    return formatOfferInvoicing(detail.invoicing);
   }
 
   private downloadPdfBlob(source: ReturnType<OffersFacade['downloadOfferPdf']>, filename: string): void {

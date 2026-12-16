@@ -164,4 +164,13 @@ describe('OffersService', () => {
     expect(req.request.method).toBe('POST');
     req.flush(declined);
   });
+
+  it('downloads the order confirmation of an own accepted offer', () => {
+    service.downloadConfirmationPdf('offer-1').subscribe();
+
+    const req = httpMock.expectOne((request) => request.url.endsWith('/offers/offer-1/confirmation/pdf'));
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.responseType).toBe('blob');
+  });
 });

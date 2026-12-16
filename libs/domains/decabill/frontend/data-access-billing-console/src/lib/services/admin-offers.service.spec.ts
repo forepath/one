@@ -246,4 +246,26 @@ describe('AdminOffersService', () => {
     expect(req.request.params.get('offset')).toBe('0');
     req.flush(response);
   });
+
+  it('sends the order confirmation and manages held invoices through the offer endpoints', () => {
+    service.sendConfirmation('offer-1').subscribe();
+    service.sendConfirmationLetter('offer-1').subscribe();
+    service.issueHeldInvoice('offer-1', 'inv-1', { notifyCustomer: false }).subscribe();
+    service.rescheduleHeldInvoice('offer-1', 'inv-1', { scheduledIssueAt: null }).subscribe();
+
+    expect(httpMock.expectOne(`${apiUrl}/admin/billing/offers/offer-1/confirmation/send`).request.method).toBe('POST');
+    expect(httpMock.expectOne(`${apiUrl}/admin/billing/offers/offer-1/confirmation/send-letter`).request.method).toBe(
+      'POST',
+    );
+
+    const issue = httpMock.expectOne(`${apiUrl}/admin/billing/offers/offer-1/invoices/inv-1/issue`);
+
+    expect(issue.request.method).toBe('POST');
+    expect(issue.request.body).toEqual({ notifyCustomer: false });
+
+    const reschedule = httpMock.expectOne(`${apiUrl}/admin/billing/offers/offer-1/invoices/inv-1`);
+
+    expect(reschedule.request.method).toBe('PATCH');
+    expect(reschedule.request.body).toEqual({ scheduledIssueAt: null });
+  });
 });

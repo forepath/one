@@ -31,6 +31,7 @@ import { OfferStatus } from '../constants/offer-status.constants';
 import type {
   AcceptAdminOfferDto,
   DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
   OfferArticleLineDto,
   AdminOfferDetailResponseDto,
   AdminOfferListItemDto,
@@ -41,6 +42,7 @@ import type {
   OfferProjectTemplateLineDto,
   OfferStandardLineDto,
   PaginatedAdminOffersResponseDto,
+  RescheduleHeldOfferInvoiceDto,
   RevokeAdminOfferDto,
   UpdateAdminOfferDto,
 } from '../dto/offer.dto';
@@ -56,13 +58,22 @@ import {
   mapOfferStandardLineToTaxInput,
   resolveOfferProjectTemplateLinePricing,
 } from '../utils/map-offer-line-items.util';
-import { offerCapabilityFlags, offerDeliveryFields, offerResponseFlags } from '../utils/offer-capabilities.util';
+import {
+  offerCapabilityFlags,
+  offerConfirmationFields,
+  offerDeliveryFields,
+  offerResponseFlags,
+} from '../utils/offer-capabilities.util';
 import { assertOfferCurrencySupported } from '../utils/offer-currency.util';
 import { buildOfferDraftDocumentTerms, mapAdminOfferDocumentTerms } from '../utils/offer-document-terms.util';
+import { buildOfferDraftInvoicing, mapAdminOfferInvoicing, mapHeldOfferInvoice } from '../utils/offer-invoicing.util';
 import { assertOfferRevocable } from '../utils/offer-mutability.util';
 import { assertOfferDeletable, assertOfferDraftEditable } from '../utils/offer-mutability.util';
 
 import { OfferArchiveService } from './offer-archive.service';
+import { OfferConfirmationService } from './offer-confirmation.service';
+import { OfferInvoiceReleaseService } from './offer-invoice-release.service';
+import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import { OfferResponseService } from './offer-response.service';
 import {
   SubscriptionOrderPreparationService,
@@ -90,12 +101,15 @@ export class OffersAdminService {
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
+    private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() private readonly customerProfilesRepository?: CustomerProfilesRepository,
     @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
     @Optional() private readonly offerResponseService?: OfferResponseService,
     @Optional() private readonly documentDelivery?: DocumentDeliveryService,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly offerConfirmationService?: OfferConfirmationService,
+    @Optional() private readonly offerInvoiceReleaseService?: OfferInvoiceReleaseService,
   ) {}
 
   async list(
@@ -263,6 +277,75 @@ export class OffersAdminService {
       { kind: 'admin', adminUserId },
       { notifyCustomer: dto?.notifyCustomer },
     );
+
+    return await this.get(id);
+  }
+
+  /** Order confirmation PDF of an accepted offer (rendered and stored first when missing). */
+  async readConfirmationPdf(id: string): Promise<{ buffer: Buffer; filename: string }> {
+    const offer = await this.offersRepository.findByIdOrThrow(id);
+
+    return await this.requireOfferConfirmationService().getPdfBuffer(offer);
+  }
+
+  /** Spools the email of an order confirmation that was not sent yet (e.g. acceptance recorded without notification). */
+  async sendConfirmation(id: string, adminUserId?: string): Promise<AdminOfferDetailResponseDto> {
+    return await this.spoolConfirmation(id, DocumentDeliveryChannel.EMAIL, adminUserId);
+  }
+
+  /** Spools an unsent order confirmation as a physical letter (postal provider). */
+  async sendConfirmationLetter(id: string, adminUserId?: string): Promise<AdminOfferDetailResponseDto> {
+    return await this.spoolConfirmation(id, DocumentDeliveryChannel.LETTER, adminUserId);
+  }
+
+  private async spoolConfirmation(
+    id: string,
+    channel: SpooledDeliveryChannel,
+    adminUserId?: string,
+  ): Promise<AdminOfferDetailResponseDto> {
+    if (!this.documentDelivery) {
+      throw new BadRequestException('Document delivery is not available');
+    }
+
+    const { job } = await this.documentDelivery.spoolOrderConfirmation(id, channel, adminUserId);
+
+    return { ...(await this.get(id)), spoolJobId: job.id };
+  }
+
+  /** Issues a draft invoice held for the accepted offer now (number, booking, email unless suppressed). */
+  async issueHeldInvoice(
+    id: string,
+    invoiceId: string,
+    adminUserId?: string,
+    dto?: IssueHeldOfferInvoiceDto,
+  ): Promise<AdminOfferDetailResponseDto> {
+    await this.offersRepository.findByIdOrThrow(id);
+    await this.requireOfferInvoiceReleaseService().release(invoiceId, {
+      releasedBy: 'admin',
+      adminUserId,
+      notifyCustomer: shouldNotify(dto?.notifyCustomer),
+      offerId: id,
+    });
+
+    return await this.get(id);
+  }
+
+  /** Moves the release date of a held invoice (null: hold until an admin issues it). */
+  async rescheduleHeldInvoice(
+    id: string,
+    invoiceId: string,
+    adminUserId?: string,
+    dto?: RescheduleHeldOfferInvoiceDto,
+  ): Promise<AdminOfferDetailResponseDto> {
+    await this.offersRepository.findByIdOrThrow(id);
+
+    const scheduledIssueAt = dto?.scheduledIssueAt ? new Date(dto.scheduledIssueAt) : null;
+
+    if (scheduledIssueAt && Number.isNaN(scheduledIssueAt.getTime())) {
+      throw new BadRequestException('scheduledIssueAt must be an ISO 8601 date');
+    }
+
+    await this.requireOfferInvoiceReleaseService().reschedule(id, invoiceId, scheduledIssueAt, adminUserId);
 
     return await this.get(id);
   }
@@ -454,6 +537,7 @@ export class OffersAdminService {
         expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null,
         billToOpenPositions: dto.billToOpenPositions ?? false,
         ...buildOfferDraftDocumentTerms(dto),
+        ...buildOfferDraftInvoicing(dto),
         note: normalizeDocumentNote(dto.note),
       },
       lineEntities,
@@ -609,6 +693,7 @@ export class OffersAdminService {
       ...offerCapabilityFlags(offer),
       ...offerDeliveryFields(offer),
       ...offerResponseFlags(offer),
+      ...offerConfirmationFields(offer),
     };
   }
 
@@ -625,7 +710,28 @@ export class OffersAdminService {
       taxNote: offer.taxNote ?? null,
       ...mapAdminOfferDocumentTerms(offer, this.documentTermsConfig),
       note: offer.note ?? null,
+      ...mapAdminOfferInvoicing(offer, this.offerInvoicingConfig),
+      heldInvoices:
+        offer.status === OfferStatus.ACCEPTED && this.offerInvoiceReleaseService
+          ? (await this.offerInvoiceReleaseService.listHeld(offer.id)).map(mapHeldOfferInvoice)
+          : [],
     };
+  }
+
+  private requireOfferConfirmationService(): OfferConfirmationService {
+    if (!this.offerConfirmationService) {
+      throw new Error('OfferConfirmationService is not available');
+    }
+
+    return this.offerConfirmationService;
+  }
+
+  private requireOfferInvoiceReleaseService(): OfferInvoiceReleaseService {
+    if (!this.offerInvoiceReleaseService) {
+      throw new Error('OfferInvoiceReleaseService is not available');
+    }
+
+    return this.offerInvoiceReleaseService;
   }
 
   private requireOfferResponseService(): OfferResponseService {

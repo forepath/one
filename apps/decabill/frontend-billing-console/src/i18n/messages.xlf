@@ -3325,13 +3325,13 @@
         <source>Notify the customer by email</source>
         </trans-unit>
       <trans-unit id="featureAdminOffers-acceptNotifyCustomer" datatype="html">
-        <source>Email the customer the confirmation</source>
+        <source>Send the customer the order confirmation</source>
         </trans-unit>
       <trans-unit id="featureAdminOffers-acceptNotifyInvoices" datatype="html">
-        <source>Email the resulting invoices</source>
+        <source>Send the resulting invoices</source>
         </trans-unit>
       <trans-unit id="featureAdminOffers-acceptNotifyInvoicesHint" datatype="html">
-        <source>Otherwise you can send them later from the invoices.</source>
+        <source>Invoices issued right away go out by email, and also by post to customers who prefer letters. Otherwise you can send them later from the invoices. Held invoices are sent when they are issued.</source>
         </trans-unit>
       <trans-unit id="featureAdminOffers-declineNotifyCustomer" datatype="html">
         <source>Email the customer the confirmation</source>
@@ -23595,6 +23595,162 @@
         </trans-unit>
       <trans-unit id="featureChildAddonsPicker-selectAll" datatype="html">
         <source>All shown add-ons</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-delayDaysError" datatype="html">
+        <source>Enter a whole number of days between <x id="min" equiv-text="OFFER_INVOICE_DELAY_DAYS_MIN"/> and <x id="max" equiv-text="OFFER_INVOICE_DELAY_DAYS_MAX"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeImmediate" datatype="html">
+        <source>On acceptance</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeDelayed" datatype="html">
+        <source>A number of days after fulfillment</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeManual" datatype="html">
+        <source>Held until issued manually</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-summaryDelayed" datatype="html">
+        <source>Invoiced <x id="days" equiv-text="invoicing.delayDays"/> days after fulfillment</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-summaryManual" datatype="html">
+        <source>Invoiced separately once provided</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-summaryImmediate" datatype="html">
+        <source>Invoiced on acceptance</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-mode" datatype="html">
+        <source>Invoice one-off positions</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeHint" datatype="html">
+        <source>Subscriptions and projects are billed on their own schedule.</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeDefault" datatype="html">
+        <source>Default (global setting)</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-delayDays" datatype="html">
+        <source>Days until invoiced</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-delayDaysHint" datatype="html">
+        <source>Default if empty: global setting</source>
+        </trans-unit>
+      <trans-unit id="featureOfferInvoicing-title" datatype="html">
+        <source>Invoicing</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-heldReleaseOn" datatype="html">
+        <source>Issued on <x id="date" equiv-text="this.formatDate(invoice.scheduledIssueAt)"/></source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-heldReleaseManual" datatype="html">
+        <source>Held until issued manually</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmationNotSent" datatype="html">
+        <source>Not sent yet</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmationSentLetter" datatype="html">
+        <source>Sent by letter on <x id="date" equiv-text="date"/></source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmationSentEmail" datatype="html">
+        <source>Sent by email on <x id="date" equiv-text="date"/></source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-downloadConfirmation" datatype="html">
+        <source>Download order confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-sendConfirmation" datatype="html">
+        <source>Send order confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeld" datatype="html">
+        <source>Issue now</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHeld" datatype="html">
+        <source>Change release</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-sendConfirmationTitle" datatype="html">
+        <source>Send order confirmation?</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-sendConfirmationMessage" datatype="html">
+        <source>Sends order confirmation <x id="number" equiv-text="offer.confirmationNumber ?? ''"/> to <x id="customer" equiv-text="this.customerLabel(offer)"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldTitle" datatype="html">
+        <source>Issue held invoice now?</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldMessage" datatype="html">
+        <source>The invoice for offer <x id="number" equiv-text="this.offerDisplayTitle(pending.offer)"/> is numbered, booked and becomes due now. This cannot be undone.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHeldTitle" datatype="html">
+        <source>Change release of the held invoice</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHeldMessage" datatype="html">
+        <source>The invoice is issued automatically on the chosen day, or waits until you issue it.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldNotify" datatype="html">
+        <source>Send the invoice to the customer</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHoldManually" datatype="html">
+        <source>Hold until issued manually</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleDate" datatype="html">
+        <source>Issue on</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-orderTitle" datatype="html">
+        <source>Order and invoicing</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmation" datatype="html">
+        <source>Order confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-heldInvoices" datatype="html">
+        <source>Held invoices</source>
+        </trans-unit>
+      <trans-unit id="featureOffers-orderConfirmation" datatype="html">
+        <source>Order confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-acceptNotifyCustomerHint" datatype="html">
+        <source>By email, and also by post to customers who prefer letters. The order confirmation is generated and archived in either case.</source>
+        </trans-unit>
+      <trans-unit id="featureOffers-downloadConfirmation" datatype="html">
+        <source>Download order confirmation</source>
+        </trans-unit>
+      <trans-unit id="featureAdminInvoices-issueHeldHint" datatype="html">
+        <source> This invoice was held for an accepted offer. It is issued with the offer's payment and delivery terms. </source>
+        </trans-unit>
+      <trans-unit id="featureBilling-invoiceStatusHeld" datatype="html">
+        <source>Held for offer</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_OFFER_INVOICING_MODE" datatype="html">
+        <source>Offer invoicing</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_OFFER_INVOICING_MODE" datatype="html">
+        <source>When one-off positions of accepted offers are invoiced: immediate, delayed or manual. Offers can override it.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_OFFER_INVOICE_DELAY_DAYS" datatype="html">
+        <source>Offer invoice delay (days)</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_OFFER_INVOICE_DELAY_DAYS" datatype="html">
+        <source>Days between fulfillment and the invoice for delayed offer invoicing.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-title-OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL" datatype="html">
+        <source>Held offer invoices: interval</source>
+        </trans-unit>
+      <trans-unit id="featureBillingSettings-description-OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often the coordinator runs (e.g. 300000 or 5m).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-label" datatype="html">
+        <source>Order confirmation sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-description" datatype="html">
+        <source>The order confirmation of an accepted offer was sent to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-label" datatype="html">
+        <source>Offer invoice held</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-description" datatype="html">
+        <source>The invoice of an accepted offer is held as a draft until its release date or until an admin issues it.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-label" datatype="html">
+        <source>Offer invoice issued</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-description" datatype="html">
+        <source>A held invoice of an accepted offer was issued.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldNotifyHint" datatype="html">
+        <source>By email, and also by post to customers who prefer letters.</source>
         </trans-unit>
     </body>
   </file>

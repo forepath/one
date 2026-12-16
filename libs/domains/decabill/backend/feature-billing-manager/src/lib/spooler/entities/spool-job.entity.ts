@@ -31,7 +31,7 @@ export class SpoolJobEntity {
   payload!: Record<string, unknown>;
 
   /** Document the job belongs to (sends): `invoice`, `credit_note`, `offer`. */
-  @Column({ type: 'varchar', length: 16, nullable: true, name: 'document_type' })
+  @Column({ type: 'varchar', length: 32, nullable: true, name: 'document_type' })
   documentType?: string | null;
 
   @Column({ type: 'uuid', nullable: true, name: 'document_id' })

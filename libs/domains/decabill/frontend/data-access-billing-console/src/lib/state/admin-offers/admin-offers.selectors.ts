@@ -13,6 +13,7 @@ export const selectAdminOffersArchiving = createSelector(selectAdminOffersState,
 export const selectAdminOffersSending = createSelector(selectAdminOffersState, (state) => state.sending);
 export const selectAdminOffersRevoking = createSelector(selectAdminOffersState, (state) => state.revoking);
 export const selectAdminOffersResponding = createSelector(selectAdminOffersState, (state) => state.responding);
+export const selectAdminOffersInvoicing = createSelector(selectAdminOffersState, (state) => state.invoicing);
 export const selectAdminOffersError = createSelector(selectAdminOffersState, (state) => state.error);
 
 export const selectAdminOfferStatistics = createSelector(selectAdminOffersState, (state) => state.statistics);
@@ -58,6 +59,7 @@ export const selectAdminOffersMutating = createSelector(
   selectAdminOffersSending,
   selectAdminOffersRevoking,
   selectAdminOffersResponding,
-  (creating, updating, deleting, archiving, sending, revoking, responding) =>
-    creating || updating || deleting || archiving || sending || revoking || responding,
+  selectAdminOffersInvoicing,
+  (creating, updating, deleting, archiving, sending, revoking, responding, invoicing) =>
+    creating || updating || deleting || archiving || sending || revoking || responding || invoicing,
 );

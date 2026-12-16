@@ -43,7 +43,7 @@ export interface SpoolJob {
   status: SpoolJobStatus;
   outputTarget: SpoolOutputTarget;
   title: string;
-  documentType: 'invoice' | 'credit_note' | 'offer' | null;
+  documentType: 'invoice' | 'credit_note' | 'offer' | 'dunning_notice' | 'order_confirmation' | null;
   documentId: string | null;
   attempts: number;
   error: string | null;
@@ -71,7 +71,7 @@ export interface PaginatedSpoolJobs {
 export interface SpoolJobListParams {
   status?: SpoolJobStatus;
   kind?: SpoolJobKind;
-  documentType?: 'invoice' | 'credit_note' | 'offer';
+  documentType?: 'invoice' | 'credit_note' | 'offer' | 'dunning_notice' | 'order_confirmation';
   documentId?: string;
   limit?: number;
   offset?: number;

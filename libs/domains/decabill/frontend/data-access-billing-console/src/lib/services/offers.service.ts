@@ -53,6 +53,11 @@ export class OffersService {
     return this.http.get(`${this.apiUrl}/offers/${id}/pdf`, { responseType: 'blob' });
   }
 
+  /** Order confirmation of the caller's own accepted offer. */
+  downloadConfirmationPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/offers/${id}/confirmation/pdf`, { responseType: 'blob' });
+  }
+
   acceptOffer(id: string): Observable<CustomerOfferDetailResponse> {
     return this.http.post<CustomerOfferDetailResponse>(`${this.apiUrl}/offers/${id}/accept`, {});
   }

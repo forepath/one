@@ -224,6 +224,26 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     expect(managerFacade['voidInvoice']).toHaveBeenLastCalledWith('i1', { notifyCustomer: false }, false);
   });
 
+  it('locks drafts held for an accepted offer: issue only, offer terms, not bulk-deletable', () => {
+    const held = {
+      ...invoice('h1', 'draft'),
+      offerId: 'offer-1',
+      heldForOffer: true,
+      scheduledIssueAt: '2027-01-10T00:00:00.000Z',
+    } as never;
+    const ids = (inv: never) => component.invoiceMenu(inv).map((item) => item.id);
+
+    expect(ids(held)).toEqual(['issue', 'copy-id']);
+    expect(ids(invoice('d1', 'draft') as never)).toEqual(expect.arrayContaining(['edit', 'issue', 'delete']));
+    expect(component.invoiceColumns[0].state?.(held)?.label).toBe('Held for offer');
+
+    component.onInvoiceAction(held, 'issue');
+    expect(component.issueHeldForOffer).toBe(true);
+
+    component.onInvoiceAction(invoice('d1', 'draft') as never, 'issue');
+    expect(component.issueHeldForOffer).toBe(false);
+  });
+
   it('send actions: offered for unsent documents only, confirmed through the action modal', () => {
     const managerFacade = TestBed.inject(AdminInvoiceManagerFacade) as unknown as Record<string, jest.Mock>;
     const unsent = { ...invoice('i1', 'issued'), canSend: true } as never;

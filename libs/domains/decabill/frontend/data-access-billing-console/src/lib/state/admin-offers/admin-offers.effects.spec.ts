@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, take, throwError } from 'rxjs';
 
 import { AdminOffersService } from '../../services/admin-offers.service';
 
@@ -17,6 +17,13 @@ import {
   revokeAdminOffer,
   sendAdminOffer,
   sendAdminOfferSuccess,
+  issueAdminOfferHeldInvoice,
+  rescheduleAdminOfferHeldInvoice,
+  sendAdminOfferConfirmation,
+  sendAdminOfferConfirmationFailure,
+  sendAdminOfferConfirmationSuccess,
+  updateAdminOfferHeldInvoiceFailure,
+  updateAdminOfferHeldInvoiceSuccess,
 } from './admin-offers.actions';
 import {
   acceptAdminOffer$,
@@ -25,6 +32,9 @@ import {
   loadAdminOffers$,
   revokeAdminOffer$,
   sendAdminOffer$,
+  issueAdminOfferHeldInvoice$,
+  rescheduleAdminOfferHeldInvoice$,
+  sendAdminOfferConfirmation$,
 } from './admin-offers.effects';
 
 describe('adminOffers effects', () => {
@@ -130,6 +140,73 @@ describe('adminOffers effects', () => {
         expect(action.type).toBe('[AdminOffers] Load Offers Failure');
         done();
       });
+    });
+  });
+});
+
+describe('adminOffers effects: order confirmation and held invoices', () => {
+  const detail = { id: 'offer-1', status: 'accepted' } as never;
+
+  it('sends the confirmation by email or letter', (done) => {
+    const service = {
+      sendConfirmation: jest.fn().mockReturnValue(of(detail)),
+      sendConfirmationLetter: jest.fn().mockReturnValue(of(detail)),
+    };
+
+    sendAdminOfferConfirmation$(of(sendAdminOfferConfirmation({ id: 'offer-1', channel: 'letter' })), service as never)
+      .pipe(take(1))
+      .subscribe((action) => {
+        expect(action).toEqual(sendAdminOfferConfirmationSuccess({ offer: detail }));
+        expect(service.sendConfirmationLetter).toHaveBeenCalledWith('offer-1');
+        expect(service.sendConfirmation).not.toHaveBeenCalled();
+        done();
+      });
+  });
+
+  it('reports a failed confirmation send', (done) => {
+    const service = { sendConfirmation: jest.fn().mockReturnValue(throwError(() => new Error('already sent'))) };
+
+    sendAdminOfferConfirmation$(of(sendAdminOfferConfirmation({ id: 'offer-1' })), service as never).subscribe(
+      (action) => {
+        expect(action).toEqual(sendAdminOfferConfirmationFailure({ error: 'already sent' }));
+        done();
+      },
+    );
+  });
+
+  it('issues and reschedules held invoices', (done) => {
+    const service = {
+      issueHeldInvoice: jest.fn().mockReturnValue(of(detail)),
+      rescheduleHeldInvoice: jest.fn().mockReturnValue(of(detail)),
+    };
+
+    issueAdminOfferHeldInvoice$(
+      of(issueAdminOfferHeldInvoice({ id: 'offer-1', invoiceId: 'inv-1', dto: { notifyCustomer: false } })),
+      service as never,
+    ).subscribe((action) => {
+      expect(action).toEqual(updateAdminOfferHeldInvoiceSuccess({ offer: detail }));
+      expect(service.issueHeldInvoice).toHaveBeenCalledWith('offer-1', 'inv-1', { notifyCustomer: false });
+    });
+
+    rescheduleAdminOfferHeldInvoice$(
+      of(rescheduleAdminOfferHeldInvoice({ id: 'offer-1', invoiceId: 'inv-1', dto: { scheduledIssueAt: null } })),
+      service as never,
+    ).subscribe((action) => {
+      expect(action).toEqual(updateAdminOfferHeldInvoiceSuccess({ offer: detail }));
+      expect(service.rescheduleHeldInvoice).toHaveBeenCalledWith('offer-1', 'inv-1', { scheduledIssueAt: null });
+      done();
+    });
+  });
+
+  it('reports a failed held invoice action', (done) => {
+    const service = { issueHeldInvoice: jest.fn().mockReturnValue(throwError(() => new Error('issued already'))) };
+
+    issueAdminOfferHeldInvoice$(
+      of(issueAdminOfferHeldInvoice({ id: 'offer-1', invoiceId: 'inv-1' })),
+      service as never,
+    ).subscribe((action) => {
+      expect(action).toEqual(updateAdminOfferHeldInvoiceFailure({ error: 'issued already' }));
+      done();
     });
   });
 });

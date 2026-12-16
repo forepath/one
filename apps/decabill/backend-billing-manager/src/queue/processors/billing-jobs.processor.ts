@@ -32,6 +32,7 @@ import {
   StoredFilesBackfillJobHandler,
   OfferExpirationJobHandler,
   OfferFulfillmentJobHandler,
+  OfferInvoiceReleaseJobHandler,
   SubscriptionBillingJobHandler,
   SubscriptionConfigChangeJobHandler,
   SubscriptionExpirationJobHandler,
@@ -107,6 +108,7 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly storedFilesBackfillJobHandler: StoredFilesBackfillJobHandler,
     private readonly offerExpiration: OfferExpirationJobHandler,
     private readonly offerFulfillment: OfferFulfillmentJobHandler,
+    private readonly offerInvoiceRelease: OfferInvoiceReleaseJobHandler,
     private readonly articleOrders: ArticleOrdersService,
     private readonly accountingCatchUp: AccountingCatchUpService,
     private readonly accountingFx: AccountingFxService,
@@ -236,6 +238,9 @@ export class BillingJobsProcessor extends WorkerHost {
         break;
       case BillingJobName.OFFER_FULFILLMENT_COORDINATOR:
         await this.runOfferFulfillmentCoordinator();
+        break;
+      case BillingJobName.OFFER_INVOICE_RELEASE_COORDINATOR:
+        await this.runOfferInvoiceReleaseCoordinator();
         break;
       case BillingJobName.SPOOLER_COORDINATOR:
         await this.spooler.coordinate();
@@ -377,6 +382,9 @@ export class BillingJobsProcessor extends WorkerHost {
                 (job.data as { offerId: string; lineItemId: string }).offerId,
                 (job.data as { offerId: string; lineItemId: string }).lineItemId,
               );
+              break;
+            case BillingJobName.OFFER_INVOICE_RELEASE_UNIT:
+              await this.offerInvoiceRelease.processInvoice((job.data as { invoiceId: string }).invoiceId);
               break;
             default:
               this.logger.warn(`Unknown billing job name: ${job.name}`);
@@ -1135,6 +1143,22 @@ export class BillingJobsProcessor extends WorkerHost {
           payload: { offerId, lineItemId, tenantId },
           jobIdNamespace: 'offer-fulfillment:line',
           jobIdParts: [tenantId, offerId, lineItemId],
+        });
+      }
+    });
+  }
+
+  private async runOfferInvoiceReleaseCoordinator(): Promise<void> {
+    await this.forEachConfiguredTenant(async (tenantId) => {
+      const invoiceIds = await this.offerInvoiceRelease.findDueInvoiceIds();
+
+      for (const invoiceId of invoiceIds) {
+        await this.enqueueBillingUnitJob({
+          queue: this.billingQueue,
+          jobName: BillingJobName.OFFER_INVOICE_RELEASE_UNIT,
+          payload: { invoiceId, tenantId },
+          jobIdNamespace: 'offer-invoice-release:invoice',
+          jobIdParts: [tenantId, invoiceId],
         });
       }
     });

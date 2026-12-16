@@ -9,6 +9,8 @@ import type {
   ArchiveAdminOfferDto,
   CreateAdminOfferDto,
   DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
+  RescheduleHeldOfferInvoiceDto,
   RevokeAdminOfferDto,
   UpdateAdminOfferDto,
 } from '../../types/offers.types';
@@ -23,8 +25,11 @@ import {
   loadAdminOfferAuditLogs,
   loadAdminOfferStatistics,
   loadAdminOffers,
+  issueAdminOfferHeldInvoice,
+  rescheduleAdminOfferHeldInvoice,
   revokeAdminOffer,
   sendAdminOffer,
+  sendAdminOfferConfirmation,
   markAdminOfferSent,
   updateAdminOffer,
 } from './admin-offers.actions';
@@ -47,6 +52,7 @@ import {
   selectAdminOffersTotal,
   selectAdminOffersLoading,
   selectAdminOffersMutating,
+  selectAdminOffersInvoicing,
   selectAdminOffersResponding,
   selectAdminOffersRevoking,
   selectAdminOffersSending,
@@ -67,6 +73,7 @@ export class AdminOffersFacade {
   readonly sending$ = this.store.select(selectAdminOffersSending);
   readonly revoking$ = this.store.select(selectAdminOffersRevoking);
   readonly responding$ = this.store.select(selectAdminOffersResponding);
+  readonly invoicing$ = this.store.select(selectAdminOffersInvoicing);
   readonly mutating$ = this.store.select(selectAdminOffersMutating);
   readonly error$ = this.store.select(selectAdminOffersError);
   readonly total$ = this.store.select(selectAdminOffersTotal);
@@ -146,6 +153,21 @@ export class AdminOffersFacade {
 
   revokeOffer(id: string, dto?: RevokeAdminOfferDto): void {
     this.store.dispatch(revokeAdminOffer({ id, dto }));
+  }
+
+  /** Sends the order confirmation of an accepted offer that was not sent yet (email by default, or a letter). */
+  sendOfferConfirmation(id: string, channel: SpooledDeliveryChannel = 'email'): void {
+    this.store.dispatch(sendAdminOfferConfirmation({ id, channel }));
+  }
+
+  /** Issues an invoice held for an accepted offer now. */
+  issueHeldInvoice(id: string, invoiceId: string, dto?: IssueHeldOfferInvoiceDto): void {
+    this.store.dispatch(issueAdminOfferHeldInvoice({ id, invoiceId, dto }));
+  }
+
+  /** Moves the release date of an invoice held for an accepted offer (null: hold until issued manually). */
+  rescheduleHeldInvoice(id: string, invoiceId: string, dto: RescheduleHeldOfferInvoiceDto): void {
+    this.store.dispatch(rescheduleAdminOfferHeldInvoice({ id, invoiceId, dto }));
   }
 
   /** Records the customer's acceptance given outside the system (phone, signed copy, ...). */

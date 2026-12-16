@@ -1,11 +1,13 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { InventoryWithdrawalRequestsService } from '../../inventory/services/inventory-withdrawal-requests.service';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import type { CreateAdminProjectDto } from '../../projects/dto/project.dto';
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
 import { ProjectsAdminService } from '../../projects/services/projects-admin.service';
+import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
@@ -15,6 +17,7 @@ import { SubscriptionService } from '../../services/subscription.service';
 import { openPositionCurrency } from '../../utils/currency-amount.util';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
+import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
@@ -23,7 +26,14 @@ import { OfferLineItemsRepository } from '../repositories/offer-line-items.repos
 import { OffersRepository } from '../repositories/offers.repository';
 import { offerCurrencyViolation } from '../utils/offer-currency.util';
 
+import { OfferInvoicingConfigService, type ResolvedOfferInvoicing } from './offer-invoicing-config.service';
 import { SubscriptionOrderPreparationService } from './subscription-order-preparation.service';
+
+const IMMEDIATE_INVOICING: ResolvedOfferInvoicing = { mode: OfferInvoicingMode.IMMEDIATE, delayDays: 0 };
+
+function addDays(from: Date, days: number): Date {
+  return new Date(from.getTime() + days * 86_400_000);
+}
 
 export interface FulfillAcceptedOfferOptions {
   /** Issue the invoices of this fulfillment without emailing them (they can be sent later). */
@@ -46,7 +56,9 @@ export class OfferFulfillmentService {
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
+    private readonly invoicesRepository: InvoicesRepository,
     @Optional() private readonly customerCurrencyService?: CustomerCurrencyService,
+    @Optional() private readonly offerInvoicingConfig?: OfferInvoicingConfigService,
   ) {}
 
   /** The customer's billing currency (EUR without the currency service). */
@@ -287,6 +299,15 @@ export class OfferFulfillmentService {
       });
 
       await this.offersRepository.update(offer.id, {});
+
+      const invoicing = this.offerInvoicingConfig?.resolve(offer) ?? IMMEDIATE_INVOICING;
+
+      if (invoicing.mode !== OfferInvoicingMode.IMMEDIATE) {
+        await this.holdDraft(offer, lines, draft, invoicing);
+
+        return;
+      }
+
       // The accepted offer's (frozen) payment / delivery terms carry over to its invoice.
       const issued = await this.invoiceIssuanceService.issueDraft(draft.id, {
         terms: documentTermsLayerFromFields(offer),
@@ -319,6 +340,53 @@ export class OfferFulfillmentService {
 
       throw error;
     }
+  }
+
+  /**
+   * `delayed` / `manual` invoicing: the draft stays unnumbered and unbooked, carries the offer's frozen terms and (for
+   * `delayed`) its release date; `OfferInvoiceReleaseService` issues it later. The lines count as fulfilled (the
+   * services are provided), and article withdrawals are requested right away.
+   */
+  private async holdDraft(
+    offer: OfferEntity,
+    lines: OfferLineItemEntity[],
+    draft: InvoiceEntity,
+    invoicing: ResolvedOfferInvoicing,
+  ): Promise<void> {
+    const scheduledIssueAt =
+      invoicing.mode === OfferInvoicingMode.DELAYED ? addDays(new Date(), invoicing.delayDays) : null;
+    const held = await this.invoicesRepository.update(draft.id, {
+      scheduledIssueAt,
+      paymentDueDays: offer.paymentDueDays ?? null,
+      deliveryTermsCode: offer.deliveryTermsCode ?? null,
+      deliveryTermsPlace: offer.deliveryTermsPlace ?? null,
+      deliveryTermsText: offer.deliveryTermsText ?? null,
+    });
+
+    for (const line of lines) {
+      await this.completeLine(offer, line, { resultInvoiceId: held.id });
+      this.billingNotificationPublisher.publishOfferLineFulfilled(offer, line, { resultInvoiceId: held.id });
+    }
+
+    await this.auditLog.log({
+      process: 'offer.invoice.held',
+      level: 'info',
+      message:
+        invoicing.mode === OfferInvoicingMode.DELAYED
+          ? `Held invoice of accepted offer until ${scheduledIssueAt?.toISOString()}`
+          : 'Held invoice of accepted offer until an admin issues it',
+      offerId: offer.id,
+      invoiceId: held.id,
+      userId: offer.userId,
+      context: {
+        invoicingMode: invoicing.mode,
+        scheduledIssueAt: scheduledIssueAt?.toISOString() ?? null,
+        lineIds: lines.map((line) => line.id),
+      },
+    });
+    this.billingNotificationPublisher.publishOfferInvoiceHeld(offer, held);
+
+    await this.inventoryWithdrawalRequests.raiseForOfferLines(offer, lines);
   }
 
   private async completeLine(

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T09:20:57.428Z",
+  "generatedAt": "2026-12-16T17:20:25.927Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -12274,6 +12274,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-expiration.job-handler.ts",
       "type": "job",
       "attrs": {
@@ -12296,6 +12305,33 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
+      "type": "job",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -28764,6 +28800,17 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/offers/{offerRefId}/confirmation/pdf",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/offers/{offerRefId}/confirmation/pdf",
+        "operationId": "downloadCustomerOfferConfirmationPdf",
+        "summary": "Download the order confirmation of an accepted offer",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:POST:/offers/{offerRefId}/accept",
       "type": "endpoint",
       "attrs": {
@@ -30036,6 +30083,72 @@
         "pathOrChannel": "/admin/billing/offers/{id}/pdf/spool",
         "operationId": "spoolAdminOfferPdf",
         "summary": "Spool the offer PDF (background download, admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/offers/{id}/confirmation/pdf",
+        "operationId": "downloadAdminOfferConfirmationPdf",
+        "summary": "Download the order confirmation PDF of an accepted offer (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/offers/{id}/confirmation/pdf/spool",
+        "operationId": "spoolAdminOfferConfirmationPdf",
+        "summary": "Spool the order confirmation PDF (background download, admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/offers/{id}/confirmation/send",
+        "operationId": "sendAdminOfferConfirmation",
+        "summary": "Email an unsent order confirmation (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/offers/{id}/confirmation/send-letter",
+        "operationId": "sendAdminOfferConfirmationLetter",
+        "summary": "Send an unsent order confirmation as a letter (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+        "operationId": "issueAdminOfferHeldInvoice",
+        "summary": "Issue an invoice held for an accepted offer now (admin)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/admin/billing/offers/{id}/invoices/{invoiceId}",
+        "operationId": "rescheduleAdminOfferHeldInvoice",
+        "summary": "Move the release date of a held invoice (admin)",
         "specKind": "openapi"
       }
     },
@@ -36245,6 +36358,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:offer.confirmation.sent",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "offer.confirmation.sent",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:offer.created",
       "type": "webhook-event",
       "attrs": {
@@ -36276,6 +36398,24 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "offer.expired",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:offer.invoice.held",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "offer.invoice.held",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:offer.invoice.released",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "offer.invoice.released",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -53626,6 +53766,26 @@
       }
     },
     {
+      "id": "concept:decabill-auftragsbest-tigung",
+      "type": "concept",
+      "attrs": {
+        "title": "Auftragsbestätigung",
+        "docPath": "docs/decabill/de/features/offers.md",
+        "sectionAnchor": "auftragsbest-tigung",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-abrechnung-angenommener-angebote",
+      "type": "concept",
+      "attrs": {
+        "title": "Abrechnung angenommener Angebote",
+        "docPath": "docs/decabill/de/features/offers.md",
+        "sectionAnchor": "abrechnung-angenommener-angebote",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-zeilentypen",
       "type": "concept",
       "attrs": {
@@ -60102,6 +60262,26 @@
         "title": "Lifecycle",
         "docPath": "docs/decabill/en/features/offers.md",
         "sectionAnchor": "lifecycle",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-order-confirmation",
+      "type": "concept",
+      "attrs": {
+        "title": "Order confirmation",
+        "docPath": "docs/decabill/en/features/offers.md",
+        "sectionAnchor": "order-confirmation",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-invoicing-of-accepted-offers",
+      "type": "concept",
+      "attrs": {
+        "title": "Invoicing of accepted offers",
+        "docPath": "docs/decabill/en/features/offers.md",
+        "sectionAnchor": "invoicing-of-accepted-offers",
         "domain": "decabill"
       }
     },
@@ -71534,6 +71714,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-expiration.job-handler.ts",
       "type": "contains"
     },
@@ -71545,6 +71730,21 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
       "type": "contains"
     },
     {
@@ -78839,6 +79039,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/offers/{offerRefId}/confirmation/pdf",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/offers/{offerRefId}/accept",
       "type": "contains"
     },
@@ -79415,6 +79620,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/offers/{id}/pdf/spool",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
       "type": "contains"
     },
     {
@@ -82379,6 +82614,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:offer.confirmation.sent",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:offer.created",
       "type": "contains"
     },
@@ -82395,6 +82635,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:offer.expired",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:offer.invoice.held",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:offer.invoice.released",
       "type": "contains"
     },
     {
@@ -94874,6 +95124,16 @@
     },
     {
       "from": "file:docs/decabill/de/features/offers.md",
+      "to": "concept:decabill-auftragsbest-tigung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/offers.md",
+      "to": "concept:decabill-abrechnung-angenommener-angebote",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/offers.md",
       "to": "concept:decabill-zeilentypen",
       "type": "contains"
     },
@@ -99915,6 +100175,16 @@
     {
       "from": "file:docs/decabill/en/features/offers.md",
       "to": "concept:decabill-lifecycle",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/offers.md",
+      "to": "concept:decabill-order-confirmation",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/offers.md",
+      "to": "concept:decabill-invoicing-of-accepted-offers",
       "type": "contains"
     },
     {
@@ -107179,6 +107449,66 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/{id}/audit-logs",
       "type": "implements"
     },
@@ -111564,6 +111894,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/{id}/audit-logs",
       "type": "implements"
     },
@@ -115624,6 +115984,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/{id}/audit-logs",
       "type": "implements"
     },
@@ -118025,6 +118415,36 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/offers/{id}/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
       "type": "implements"
     },
     {
@@ -121084,6 +121504,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/{id}/audit-logs",
       "type": "implements"
     },
@@ -123089,6 +123539,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/offers/{id}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/admin-offers.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/{id}/audit-logs",
       "type": "implements"
     },
@@ -123140,6 +123620,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:GET:/offers/{offerRefId}/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/controllers/offers.controller.ts",
+      "to": "api:HTTP:GET:/offers/{offerRefId}/confirmation/pdf",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/offers/{offerRefId}/confirmation/pdf",
       "type": "implements"
     },
     {
@@ -131054,6 +131544,51 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-archive.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-archive.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offer-line-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-profiles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-issuer-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-pdf.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
       "type": "injects"
     },
@@ -131129,7 +131664,42 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-currency.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/invoices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/repositories/offers.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/invoice-issuance.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/billing-audit-log.service.ts",
       "type": "injects"
     },
     {
@@ -131185,6 +131755,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-response.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-response.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
       "type": "injects"
     },
     {
@@ -131264,6 +131839,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
       "type": "injects"
     },
@@ -131285,6 +131865,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-currency-pricing.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
       "type": "injects"
     },
     {
@@ -131310,6 +131900,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-customer.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-response.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-customer.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offers-customer.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
       "type": "injects"
     },
     {
@@ -133420,6 +134020,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/manual-invoice.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/cost-centers/services/cost-center-resolver.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/manual-invoice.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
       "type": "injects"
     },
     {
@@ -135563,6 +136168,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/document-delivery.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/spooler/preferred-letter.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
       "type": "injects"
@@ -137265,6 +137875,11 @@
     {
       "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.job-handler.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:apps/decabill/backend-billing-manager/src/queue/processors/billing-jobs.processor.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
       "type": "injects"
     },
     {
@@ -139784,6 +140399,21 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-confirmation.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoicing-config.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-statistics-query.service.ts",
       "type": "provides"
     },
@@ -139795,6 +140425,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-fulfillment.job-handler.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/offers/services/offer-invoice-release.job-handler.ts",
       "type": "provides"
     },
     {
@@ -141609,6 +142244,31 @@
     },
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/pdf/spool",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/invoices/{invoiceId}/issue",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
+      "to": "api:HTTP:PATCH:/admin/billing/offers/{id}/invoices/{invoiceId}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-offers.service.ts",
       "to": "api:HTTP:GET:/admin/billing/offers/statistics",
       "type": "calls"
     },
@@ -141985,6 +142645,11 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/offers.service.ts",
       "to": "api:HTTP:GET:/offers/{offerRefId}/pdf",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/offers.service.ts",
+      "to": "api:HTTP:GET:/offers/{offerRefId}/confirmation/pdf",
       "type": "calls"
     },
     {
@@ -152909,6 +153574,16 @@
     },
     {
       "from": "concept:decabill-voraussetzungen-pro-brief",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-voraussetzungen-pro-brief",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-voraussetzungen-pro-brief",
       "to": "api:HTTP:POST:/admin/billing/invoices/{invoiceRefId}/send",
       "type": "documents"
     },
@@ -159210,6 +159885,16 @@
     {
       "from": "concept:decabill-requirements-per-letter",
       "to": "api:HTTP:POST:/admin/billing/offers/{id}/send-letter",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-requirements-per-letter",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-requirements-per-letter",
+      "to": "api:HTTP:POST:/admin/billing/offers/{id}/confirmation/send-letter",
       "type": "documents"
     },
     {
@@ -172463,6 +173148,16 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-auftragsbest-tigung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-abrechnung-angenommener-angebote",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-zeilentypen",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -175699,6 +176394,16 @@
     },
     {
       "from": "concept:decabill-lifecycle",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-order-confirmation",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-invoicing-of-accepted-offers",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

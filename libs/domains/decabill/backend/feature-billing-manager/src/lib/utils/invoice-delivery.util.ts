@@ -34,6 +34,24 @@ export function invoiceDeliveryFields(
   };
 }
 
+/**
+ * Admin-only hold state of a draft created for an accepted offer (`delayed` / `manual` invoicing): locked, issued on
+ * `scheduledIssueAt` (null: by an admin).
+ */
+export function invoiceOfferHoldFields(invoice: Pick<InvoiceEntity, 'status' | 'offerId' | 'scheduledIssueAt'>): {
+  offerId: string | null;
+  heldForOffer: boolean;
+  scheduledIssueAt: string | null;
+} {
+  const held = invoice.status === InvoiceStatus.DRAFT && Boolean(invoice.offerId);
+
+  return {
+    offerId: invoice.offerId ?? null,
+    heldForOffer: held,
+    scheduledIssueAt: held ? toIso(invoice.scheduledIssueAt) : null,
+  };
+}
+
 function toIso(value: Date | string | null | undefined): string | null {
   if (!value) return null;
 

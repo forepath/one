@@ -356,7 +356,12 @@
           <span class="meta-label">Valid until</span>
           <span class="meta-value">{{expiresAt}}</span>
         </div>
-        {{/if}} {{/if}}
+        {{/if}} {{/if}} {{#each metaCards}}
+        <div class="meta-card">
+          <span class="meta-label">{{label}}</span>
+          <span class="meta-value">{{value}}</span>
+        </div>
+        {{/each}}
       </div>
 
       <div class="addresses">
@@ -442,7 +447,14 @@
         </div>
       </div>
 
-      {{#if note}}
+      {{#each sections}}
+      <section class="payment-details box">
+        <h2 class="box-heading">{{heading}}</h2>
+        {{#each lines}}
+        <p class="address-line">{{this}}</p>
+        {{/each}}
+      </section>
+      {{/each}} {{#if note}}
       <section class="payment-details box">
         <h2 class="box-heading">Notes</h2>
         <p class="document-note">{{note}}</p>

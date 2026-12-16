@@ -231,6 +231,63 @@ describe('AdminOffersPageComponent (data list)', () => {
     expect(component.pendingDecline()).toBeNull();
   });
 
+  it('offers the order confirmation of accepted offers (download; send while unsent, after a confirm)', () => {
+    const accepted = {
+      ...offer('a2', 'accepted'),
+      confirmationNumber: 'OF-a2-OC',
+      canDownloadConfirmation: true,
+      canSendConfirmation: true,
+    };
+    const sent = { ...accepted, confirmationSentAt: '2026-12-16T00:00:00Z', canSendConfirmation: false };
+    const ids = (row: AdminOfferListItem) => component.rowMenu(row).map((item) => item.id);
+
+    expect(ids(accepted)).toEqual(expect.arrayContaining(['download-confirmation', 'send-confirmation']));
+    expect(ids(sent)).toContain('download-confirmation');
+    expect(ids(sent)).not.toContain('send-confirmation');
+    expect(ids(offer('p9', 'archived'))).not.toContain('download-confirmation');
+
+    component.onRowAction(sent, 'send-confirmation');
+    expect(component.pendingSendConfirmation()).toBeNull();
+
+    component.onRowAction(accepted, 'send-confirmation');
+    expect(component.pendingSendConfirmation()?.id).toBe('a2');
+    expect(facade['sendOfferConfirmation']).not.toHaveBeenCalled();
+
+    component.confirmSendConfirmation();
+    expect(facade['sendOfferConfirmation']).toHaveBeenCalledWith('a2', 'email');
+    expect(component.pendingSendConfirmation()).toBeNull();
+  });
+
+  it('issues and reschedules held invoices of accepted offers through the store, after a confirm', () => {
+    const detail = { ...offer('a3', 'accepted'), heldInvoices: [] } as never;
+    const held = {
+      invoiceId: 'inv-1',
+      currency: 'EUR',
+      totalGross: 119,
+      scheduledIssueAt: '2027-01-10T00:00:00.000Z',
+      createdAt: '2026-12-16T00:00:00.000Z',
+    };
+
+    component.openIssueHeldInvoiceDialog(detail, held);
+    expect(component.issueHeldNotifyCustomer).toBe(true);
+    component.issueHeldNotifyCustomer = false;
+    component.confirmIssueHeldInvoice();
+    expect(facade['issueHeldInvoice']).toHaveBeenCalledWith('a3', 'inv-1', { notifyCustomer: false });
+
+    component.openRescheduleHeldInvoiceDialog(detail, held);
+    expect(component.rescheduleHoldManually).toBe(false);
+    component.rescheduleDate.set('2027-02-01');
+    component.confirmRescheduleHeldInvoice();
+    expect(facade['rescheduleHeldInvoice']).toHaveBeenLastCalledWith('a3', 'inv-1', {
+      scheduledIssueAt: new Date('2027-02-01T00:00:00').toISOString(),
+    });
+
+    component.openRescheduleHeldInvoiceDialog(detail, { ...held, scheduledIssueAt: null });
+    expect(component.rescheduleHoldManually).toBe(true);
+    component.confirmRescheduleHeldInvoice();
+    expect(facade['rescheduleHeldInvoice']).toHaveBeenLastCalledWith('a3', 'inv-1', { scheduledIssueAt: null });
+  });
+
   it('row Revoke asks first and passes the notification choice', () => {
     component.onRowAction({ ...offer('p2', 'archived'), sentAt: null }, 'revoke');
     expect(component.revokeNotifyCustomer).toBe(false);

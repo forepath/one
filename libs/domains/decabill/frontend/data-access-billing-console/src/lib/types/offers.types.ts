@@ -10,6 +10,43 @@ export type OfferLineType = 'standard' | 'article' | 'project_template' | 'plan_
 
 export type OfferFulfillmentStatus = 'pending' | 'fulfilled' | 'failed';
 
+/**
+ * When the one-off (standard / article) lines of an accepted offer are invoiced: on acceptance, `delayDays` after
+ * fulfillment, or held until an admin issues the invoice.
+ */
+export type OfferInvoicingMode = 'immediate' | 'delayed' | 'manual';
+
+export const OFFER_INVOICING_MODES: readonly OfferInvoicingMode[] = ['immediate', 'delayed', 'manual'];
+
+export const OFFER_INVOICE_DELAY_DAYS_MIN = 1;
+export const OFFER_INVOICE_DELAY_DAYS_MAX = 365;
+
+/** Invoicing applied to an offer (stored values, else the global default). */
+export interface EffectiveOfferInvoicing {
+  mode: OfferInvoicingMode;
+  delayDays: number;
+}
+
+/** Draft invoice held for an accepted offer (`delayed` / `manual`); locked until issued. */
+export interface HeldOfferInvoice {
+  invoiceId: string;
+  currency: string;
+  totalGross: number;
+  /** Automatic release date (`delayed`); null waits for an admin. */
+  scheduledIssueAt: string | null;
+  createdAt: string;
+}
+
+/** Issues a held invoice now; the customer is emailed unless `notifyCustomer` is `false`. */
+export interface IssueHeldOfferInvoiceDto {
+  notifyCustomer?: boolean;
+}
+
+/** Moves the release date of a held invoice; null holds it until an admin issues it. */
+export interface RescheduleHeldOfferInvoiceDto {
+  scheduledIssueAt: string | null;
+}
+
 export interface PaginatedOffersResponse<T> {
   items: T[];
   total: number;
@@ -34,6 +71,10 @@ export interface CustomerOfferListItem {
   archivedAt?: string | null;
   acceptedAt?: string | null;
   declinedAt?: string | null;
+  /** Number of the order confirmation of an accepted offer (`{offerNumber}-OC`). */
+  confirmationNumber?: string | null;
+  /** Accepted offers have an order confirmation to download. */
+  canDownloadConfirmation?: boolean;
 }
 
 export interface OfferLineResponse {
@@ -74,6 +115,8 @@ export interface CustomerOfferDetailResponse extends CustomerOfferListItem {
   deliveryTermsText?: string | null;
   /** Free-text document note printed on the offer; null when none. */
   note?: string | null;
+  /** When the one-off positions are invoiced after acceptance. */
+  invoicing?: EffectiveOfferInvoicing;
 }
 
 export interface AdminOfferListItem {
@@ -107,6 +150,18 @@ export interface AdminOfferListItem {
   canAccept?: boolean;
   /** The customer could decline it (archived): an admin may record the decline. */
   canDecline?: boolean;
+  /** The acceptance was recorded by an admin (given outside the customer account). */
+  acceptedByAdmin?: boolean;
+  /** Order confirmation of an accepted offer (`{offerNumber}-OC`); null before acceptance. */
+  confirmationNumber?: string | null;
+  /** When the order confirmation was sent; null while unsent. */
+  confirmationSentAt?: string | null;
+  /** How the order confirmation was sent (email, letter); null while unsent. */
+  confirmationSentVia?: DocumentDeliveryChannel | null;
+  /** Accepted offers: the order confirmation can be downloaded. */
+  canDownloadConfirmation?: boolean;
+  /** Accepted offer whose confirmation was not sent yet: send (email / letter) applies. */
+  canSendConfirmation?: boolean;
 }
 
 /** Archive options; omitted flags default to `true` on the server. */
@@ -124,9 +179,9 @@ export interface RevokeAdminOfferDto {
 
 /** Records the customer's acceptance; omitted flags default to `true` on the server. */
 export interface AcceptAdminOfferDto {
-  /** Email the acceptance confirmation. */
+  /** Email the acceptance confirmation with the order confirmation PDF. */
   notifyCustomer?: boolean;
-  /** Email the invoices issued right away by the acceptance. */
+  /** Email the invoices issued right away by the acceptance (held invoices are emailed when issued). */
   notifyInvoices?: boolean;
 }
 
@@ -152,6 +207,13 @@ export interface AdminOfferDetailResponse extends AdminOfferListItem {
   effectiveDocumentTerms?: EffectiveDocumentTerms;
   /** Free-text document note printed on the offer; null when none. */
   note?: string | null;
+  /** Stored invoicing: overrides on drafts (null = global default), frozen values once archived. */
+  invoicingMode?: OfferInvoicingMode | null;
+  invoiceDelayDays?: number | null;
+  /** Invoicing applied on acceptance (stored values, else the global default). */
+  effectiveInvoicing?: EffectiveOfferInvoicing;
+  /** Draft invoices held for this accepted offer, oldest first. */
+  heldInvoices?: HeldOfferInvoice[];
 }
 
 export interface OfferStandardLineDto {
@@ -207,6 +269,10 @@ export interface CreateAdminOfferDto extends DocumentTermsInput {
   lineItems: OfferLineInputDto[];
   /** Optional document note printed on the offer (max 2000 characters); not carried to the resulting invoice. */
   note?: string | null;
+  /** When the one-off lines are invoiced after acceptance; null/omitted uses the global default. */
+  invoicingMode?: OfferInvoicingMode | null;
+  /** Days between fulfillment and the invoice (`delayed`); null/omitted uses the global default. */
+  invoiceDelayDays?: number | null;
 }
 
 export type UpdateAdminOfferDto = CreateAdminOfferDto;

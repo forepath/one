@@ -1478,7 +1478,17 @@
       </div>
     </div>
   } @else {
-    <framework-document-terms-fields [form]="issueTermsForm" idPrefix="issueInvoice" />
+    @if (issueHeldForOffer) {
+      <p
+        class="text-body-secondary mb-0"
+        data-testid="admin-invoice-issue-held-hint"
+        i18n="@@featureAdminInvoices-issueHeldHint"
+      >
+        This invoice was held for an accepted offer. It is issued with the offer's payment and delivery terms.
+      </p>
+    } @else {
+      <framework-document-terms-fields [form]="issueTermsForm" idPrefix="issueInvoice" />
+    }
     @if (postalAvailable()) {
       <framework-delivery-choice
         class="d-block mt-3"

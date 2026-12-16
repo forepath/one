@@ -10,6 +10,11 @@ import {
   sendAdminOffer,
   sendAdminOfferFailure,
   sendAdminOfferSuccess,
+  issueAdminOfferHeldInvoice,
+  sendAdminOfferConfirmation,
+  sendAdminOfferConfirmationSuccess,
+  updateAdminOfferHeldInvoiceFailure,
+  updateAdminOfferHeldInvoiceSuccess,
 } from './admin-offers.actions';
 import { adminOffersReducer, initialAdminOffersState } from './admin-offers.reducer';
 
@@ -114,5 +119,35 @@ describe('adminOffersReducer', () => {
     const failed = adminOffersReducer(responding, acceptAdminOfferFailure({ error: 'Offer has expired' }));
 
     expect(failed).toEqual(expect.objectContaining({ responding: false, error: 'Offer has expired' }));
+  });
+
+  it('tracks confirmation sends and held invoice actions and upserts the returned offer', () => {
+    const loaded = { ...initialAdminOffersState, offers: [offer as never] };
+    const sending = adminOffersReducer(loaded, sendAdminOfferConfirmation({ id: 'offer-1' }));
+
+    expect(sending.sending).toBe(true);
+
+    const sent = adminOffersReducer(
+      sending,
+      sendAdminOfferConfirmationSuccess({
+        offer: { ...offer, status: 'accepted', confirmationSentAt: '2026-12-16T10:00:00Z' } as never,
+      }),
+    );
+
+    expect(sent.sending).toBe(false);
+    expect(sent.offers[0]).toEqual(expect.objectContaining({ confirmationSentAt: '2026-12-16T10:00:00Z' }));
+
+    const invoicing = adminOffersReducer(sent, issueAdminOfferHeldInvoice({ id: 'offer-1', invoiceId: 'inv-1' }));
+
+    expect(invoicing.invoicing).toBe(true);
+    expect(adminOffersReducer(invoicing, updateAdminOfferHeldInvoiceFailure({ error: 'boom' }))).toEqual(
+      expect.objectContaining({ invoicing: false, error: 'boom' }),
+    );
+    expect(
+      adminOffersReducer(
+        invoicing,
+        updateAdminOfferHeldInvoiceSuccess({ offer: { ...offer, status: 'accepted', heldInvoices: [] } as never }),
+      ).invoicing,
+    ).toBe(false);
   });
 });

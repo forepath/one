@@ -8,6 +8,7 @@ describe('OfferResponseService', () => {
   const offersRepository = { findByIdOrThrow: jest.fn(), claimResponse: jest.fn() };
   const customerProfilesService = { getByUserId: jest.fn(), isProfileComplete: jest.fn() };
   const offerFulfillmentService = { fulfillAcceptedOffer: jest.fn() };
+  const offerConfirmationService = { issueOnAcceptance: jest.fn() };
   const billingEmailPublisher = {
     publishOfferAcceptedConfirmation: jest.fn(),
     publishOfferDeclinedConfirmation: jest.fn(),
@@ -19,6 +20,7 @@ describe('OfferResponseService', () => {
     offersRepository as never,
     customerProfilesService as never,
     offerFulfillmentService as never,
+    offerConfirmationService as never,
     billingEmailPublisher as never,
     billingNotificationPublisher as never,
     billingSearchIndexService as never,
@@ -43,6 +45,9 @@ describe('OfferResponseService', () => {
     customerProfilesService.isProfileComplete.mockReturnValue(true);
     billingEmailPublisher.publishOfferAcceptedConfirmation.mockResolvedValue(true);
     billingEmailPublisher.publishOfferDeclinedConfirmation.mockResolvedValue(true);
+    offerConfirmationService.issueOnAcceptance.mockImplementation(async (id: string) =>
+      offersRepository.findByIdOrThrow(id, true),
+    );
   });
 
   it('records an admin acceptance with confirmation and invoice emails by default', async () => {
@@ -51,10 +56,18 @@ describe('OfferResponseService', () => {
     offersRepository.findByIdOrThrow.mockResolvedValue(accepted);
 
     await expect(service.accept(archived as never, admin)).resolves.toBe(accepted);
+    expect(offersRepository.claimResponse).toHaveBeenCalledWith('offer-1', {
+      status: OfferStatus.ACCEPTED,
+      acceptedAt: expect.any(Date),
+      acceptedByAdmin: true,
+    });
     expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
       skipInvoiceNotification: false,
     });
-    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).toHaveBeenCalledWith(accepted);
+    expect(offerConfirmationService.issueOnAcceptance).toHaveBeenCalledWith('offer-1', {
+      notifyCustomer: true,
+      adminUserId: 'admin-1',
+    });
     expect(billingNotificationPublisher.publishOffer).toHaveBeenCalledWith('offer.accepted', accepted);
     expect(auditLog.log).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -76,7 +89,11 @@ describe('OfferResponseService', () => {
 
     await service.accept(archived as never, admin, { notifyCustomer: false, notifyInvoices: false });
 
-    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).not.toHaveBeenCalled();
+    // The confirmation is generated (archived) either way; only the email is suppressed.
+    expect(offerConfirmationService.issueOnAcceptance).toHaveBeenCalledWith('offer-1', {
+      notifyCustomer: false,
+      adminUserId: 'admin-1',
+    });
     expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
       skipInvoiceNotification: true,
     });
@@ -86,7 +103,10 @@ describe('OfferResponseService', () => {
 
     await service.accept(archived as never, admin, { notifyCustomer: true, notifyInvoices: false });
 
-    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).toHaveBeenCalled();
+    expect(offerConfirmationService.issueOnAcceptance).toHaveBeenCalledWith(
+      'offer-1',
+      expect.objectContaining({ notifyCustomer: true }),
+    );
     expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
       skipInvoiceNotification: true,
     });
@@ -97,7 +117,14 @@ describe('OfferResponseService', () => {
 
     await service.accept(archived as never, { kind: 'customer' }, { notifyCustomer: false, notifyInvoices: false });
 
-    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).toHaveBeenCalled();
+    expect(offersRepository.claimResponse).toHaveBeenCalledWith(
+      'offer-1',
+      expect.objectContaining({ acceptedByAdmin: false }),
+    );
+    expect(offerConfirmationService.issueOnAcceptance).toHaveBeenCalledWith('offer-1', {
+      notifyCustomer: true,
+      adminUserId: undefined,
+    });
     expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
       skipInvoiceNotification: false,
     });
@@ -132,9 +159,35 @@ describe('OfferResponseService', () => {
     );
     await expect(service.decline(archived as never, admin)).rejects.toBeInstanceOf(BadRequestException);
     expect(offerFulfillmentService.fulfillAcceptedOffer).not.toHaveBeenCalled();
-    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).not.toHaveBeenCalled();
+    expect(offerConfirmationService.issueOnAcceptance).not.toHaveBeenCalled();
     expect(billingEmailPublisher.publishOfferDeclinedConfirmation).not.toHaveBeenCalled();
     expect(auditLog.log).not.toHaveBeenCalled();
+  });
+
+  it('confirms the acceptance and publishes it before the fulfillment, so a failing line cannot suppress them', async () => {
+    const accepted = { ...archived, status: OfferStatus.ACCEPTED };
+
+    offersRepository.findByIdOrThrow.mockResolvedValue(accepted);
+    offerFulfillmentService.fulfillAcceptedOffer.mockRejectedValueOnce(new Error('provider down'));
+
+    await expect(service.accept(archived as never, { kind: 'customer' })).rejects.toThrow('provider down');
+
+    expect(offerConfirmationService.issueOnAcceptance).toHaveBeenCalled();
+    expect(billingNotificationPublisher.publishOffer).toHaveBeenCalledWith('offer.accepted', accepted);
+    expect(offerConfirmationService.issueOnAcceptance.mock.invocationCallOrder[0]).toBeLessThan(
+      offerFulfillmentService.fulfillAcceptedOffer.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it('fulfills the offer even when the order confirmation step fails', async () => {
+    offersRepository.findByIdOrThrow.mockResolvedValue({ ...archived, status: OfferStatus.ACCEPTED });
+    offerConfirmationService.issueOnAcceptance.mockRejectedValueOnce(new Error('db hiccup'));
+
+    await expect(service.accept(archived as never, { kind: 'customer' })).resolves.toBeDefined();
+    expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
+      skipInvoiceNotification: false,
+    });
+    expect(billingNotificationPublisher.publishOffer).toHaveBeenCalledWith('offer.accepted', expect.anything());
   });
 
   it('records an admin decline with a confirmation email unless suppressed', async () => {

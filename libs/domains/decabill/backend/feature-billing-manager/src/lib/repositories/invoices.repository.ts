@@ -237,6 +237,48 @@ export class InvoicesRepository {
     return (await qb.getCount()) > 0;
   }
 
+  /** Draft invoices held for an accepted offer of the current tenant whose release date has come (oldest first). */
+  async findDueHeldOfferDraftIds(before: Date, limit = 500): Promise<string[]> {
+    const qb = this.repository
+      .createQueryBuilder('inv')
+      .innerJoin('users', 'user', 'user.id = inv.user_id')
+      .select('inv.id', 'id')
+      .where('inv.status = :draft', { draft: InvoiceStatus.DRAFT })
+      .andWhere('inv.offer_id IS NOT NULL')
+      .andWhere('inv.scheduled_issue_at IS NOT NULL')
+      .andWhere('inv.scheduled_issue_at <= :before', { before })
+      .orderBy('inv.scheduled_issue_at', 'ASC')
+      .limit(limit);
+
+    applyUserTenantFilter(qb, 'user');
+
+    return (await qb.getRawMany<{ id: string }>()).map((row) => row.id);
+  }
+
+  /** Draft invoices held for one offer (current tenant), oldest first. */
+  async findHeldDraftsByOfferId(offerId: string): Promise<InvoiceEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('inv')
+      .innerJoin('users', 'user', 'user.id = inv.user_id')
+      .where('inv.offer_id = :offerId', { offerId })
+      .andWhere('inv.status = :draft', { draft: InvoiceStatus.DRAFT })
+      .orderBy('inv.created_at', 'ASC');
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.getMany();
+  }
+
+  /**
+   * Sets the release date of a held offer draft, only while it is still a draft (a release running at the same time
+   * wins). Call after a tenant-scoped lookup.
+   */
+  async setHeldDraftScheduledIssueAt(id: string, scheduledIssueAt: Date | null): Promise<boolean> {
+    const result = await this.repository.update({ id, status: InvoiceStatus.DRAFT }, { scheduledIssueAt });
+
+    return (result.affected ?? 0) === 1;
+  }
+
   async findByIdForUser(invoiceId: string, userId: string): Promise<InvoiceEntity | null> {
     const invoice = await this.findById(invoiceId);
 

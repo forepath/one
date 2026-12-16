@@ -16,6 +16,8 @@ import type {
   RevokeAdminOfferDto,
   AcceptAdminOfferDto,
   DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
+  RescheduleHeldOfferInvoiceDto,
   UpdateAdminOfferDto,
 } from '../types/offers.types';
 import type { AdminOfferListItem } from '../types/offers.types';
@@ -95,6 +97,50 @@ export class AdminOffersService {
   downloadPdf(id: string): Observable<Blob> {
     return this.spooler.spoolAndDownload(
       this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/offers/${id}/pdf/spool`, {}),
+    );
+  }
+
+  /** Order confirmation PDF of an accepted offer, rendered by the spooler. */
+  downloadConfirmationPdf(id: string): Observable<Blob> {
+    return this.spooler.spoolAndDownload(
+      this.http.post<SpoolJob>(`${this.apiUrl}/admin/billing/offers/${id}/confirmation/pdf/spool`, {}),
+    );
+  }
+
+  /** Emails an order confirmation that was not sent yet (spooled). */
+  sendConfirmation(id: string): Observable<AdminOfferDetailResponse> {
+    return this.http.post<AdminOfferDetailResponse>(`${this.apiUrl}/admin/billing/offers/${id}/confirmation/send`, {});
+  }
+
+  /** Posts an order confirmation that was not sent yet as a letter (spooled). */
+  sendConfirmationLetter(id: string): Observable<AdminOfferDetailResponse> {
+    return this.http.post<AdminOfferDetailResponse>(
+      `${this.apiUrl}/admin/billing/offers/${id}/confirmation/send-letter`,
+      {},
+    );
+  }
+
+  /** Issues an invoice held for the accepted offer now. */
+  issueHeldInvoice(
+    id: string,
+    invoiceId: string,
+    dto?: IssueHeldOfferInvoiceDto,
+  ): Observable<AdminOfferDetailResponse> {
+    return this.http.post<AdminOfferDetailResponse>(
+      `${this.apiUrl}/admin/billing/offers/${id}/invoices/${invoiceId}/issue`,
+      dto ?? {},
+    );
+  }
+
+  /** Moves the release date of a held invoice (null: hold until issued by an admin). */
+  rescheduleHeldInvoice(
+    id: string,
+    invoiceId: string,
+    dto: RescheduleHeldOfferInvoiceDto,
+  ): Observable<AdminOfferDetailResponse> {
+    return this.http.patch<AdminOfferDetailResponse>(
+      `${this.apiUrl}/admin/billing/offers/${id}/invoices/${invoiceId}`,
+      dto,
     );
   }
 

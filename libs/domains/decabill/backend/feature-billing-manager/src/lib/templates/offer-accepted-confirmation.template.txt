@@ -6,4 +6,6 @@ Thank you for accepting offer {{offerNumber}}.
 
 Total amount: {{amountLabel}}
 
-We will process the included services according to the offer terms.
+{{#if confirmationNumber}}Your order confirmation {{confirmationNumber}} is attached.
+
+{{/if}}We will process the included services according to the offer terms.

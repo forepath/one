@@ -211,7 +211,7 @@ export class CollectionCaseFileSpoolHandler implements SpoolKindHandler {
   }
 }
 
-/** `print.offer_document`. */
+/** `print.offer_document`: the offer PDF, or its order confirmation (`document: confirmation`). */
 @Injectable()
 export class OfferDocumentSpoolHandler implements SpoolKindHandler {
   readonly kind = SpoolJobKind.OFFER_DOCUMENT;
@@ -219,7 +219,11 @@ export class OfferDocumentSpoolHandler implements SpoolKindHandler {
   constructor(private readonly offers: OffersAdminService) {}
 
   async run(job: SpoolJobEntity): Promise<SpoolRunResult> {
-    const { buffer, filename } = await permanentOnMissing(this.offers.readPdf(uuidOf(job, 'offerId')));
+    const offerId = uuidOf(job, 'offerId');
+    const confirmation = stringOf(job, 'document', ['offer', 'confirmation']) === 'confirmation';
+    const { buffer, filename } = await permanentOnMissing(
+      confirmation ? this.offers.readConfirmationPdf(offerId) : this.offers.readPdf(offerId),
+    );
 
     return { output: { content: buffer, fileName: safeFileName(filename), contentType: PDF } };
   }

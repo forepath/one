@@ -599,6 +599,18 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-offer-expired-label:Offer expired`,
       description: $localize`:@@webhookEvent-offer-expired-description:A sent offer expired without an answer.`,
     },
+    'offer.confirmation.sent': {
+      label: $localize`:@@webhookEvent-offer-confirmation-sent-label:Order confirmation sent`,
+      description: $localize`:@@webhookEvent-offer-confirmation-sent-description:The order confirmation of an accepted offer was sent to the customer.`,
+    },
+    'offer.invoice.held': {
+      label: $localize`:@@webhookEvent-offer-invoice-held-label:Offer invoice held`,
+      description: $localize`:@@webhookEvent-offer-invoice-held-description:The invoice of an accepted offer is held as a draft until its release date or until an admin issues it.`,
+    },
+    'offer.invoice.released': {
+      label: $localize`:@@webhookEvent-offer-invoice-released-label:Offer invoice issued`,
+      description: $localize`:@@webhookEvent-offer-invoice-released-description:A held invoice of an accepted offer was issued.`,
+    },
     'offer.line.fulfilled': {
       label: $localize`:@@webhookEvent-offer-line-fulfilled-label:Offer line fulfilled`,
       description: $localize`:@@webhookEvent-offer-line-fulfilled-description:A line of an accepted offer was fulfilled, for example by creating its subscription.`,

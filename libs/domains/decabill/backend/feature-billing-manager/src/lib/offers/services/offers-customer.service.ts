@@ -15,6 +15,8 @@ import { OffersRepository } from '../repositories/offers.repository';
 import { mapOfferLineItemToResponse } from '../utils/map-offer-line-items.util';
 
 import { OfferArchiveService } from './offer-archive.service';
+import { OfferConfirmationService } from './offer-confirmation.service';
+import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import { OfferResponseService } from './offer-response.service';
 
 @Injectable()
@@ -25,6 +27,8 @@ export class OffersCustomerService {
     private readonly offerArchiveService: OfferArchiveService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly offerResponseService: OfferResponseService,
+    private readonly offerConfirmationService: OfferConfirmationService,
+    private readonly offerInvoicingConfig: OfferInvoicingConfigService,
   ) {}
 
   async getSummary(userId: string): Promise<OffersSummaryResponseDto> {
@@ -82,6 +86,7 @@ export class OffersCustomerService {
       lineItems: lines.map((line) => mapOfferLineItemToResponse(line)),
       ...mapEffectiveDocumentTermsToResponse(this.documentTermsConfig.resolve(documentTermsLayerFromFields(offer))),
       note: offer.note ?? null,
+      invoicing: this.offerInvoicingConfig.resolve(offer),
     };
   }
 
@@ -93,6 +98,17 @@ export class OffersCustomerService {
       buffer,
       filename: `${offer.offerNumber ?? offer.id}.pdf`,
     };
+  }
+
+  /** Order confirmation of the caller's own accepted offer. */
+  async readConfirmationPdf(userId: string, offerId: string): Promise<{ buffer: Buffer; filename: string }> {
+    const offer = await this.assertCustomerOffer(userId, offerId);
+
+    if (offer.status !== OfferStatus.ACCEPTED) {
+      throw new NotFoundException('Order confirmation not found');
+    }
+
+    return await this.offerConfirmationService.getPdfBuffer(offer);
   }
 
   async accept(userId: string, offerId: string): Promise<CustomerOfferDetailResponseDto> {
@@ -144,6 +160,8 @@ export class OffersCustomerService {
       archivedAt: offer.archivedAt?.toISOString() ?? null,
       acceptedAt: offer.acceptedAt?.toISOString() ?? null,
       declinedAt: offer.declinedAt?.toISOString() ?? null,
+      confirmationNumber: offer.status === OfferStatus.ACCEPTED ? (offer.confirmationNumber ?? null) : null,
+      canDownloadConfirmation: offer.status === OfferStatus.ACCEPTED,
     };
   }
 }

@@ -15,7 +15,8 @@ type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_cas
 
 /**
  * Resolves email PDF attachments only after verifying the storage key belongs to
- * a tenant-scoped invoice, void, or credit document (or its effort report), to a tenant-scoped, non-draft offer, to a
+ * a tenant-scoped invoice, void, or credit document (or its effort report), to a tenant-scoped, non-draft offer (or
+ * the order confirmation of an accepted one), to a
  * dunning notice or to a collection case file (each read from its own storage area).
  * Offer PDFs live in their own storage area and are read from there.
  */
@@ -88,6 +89,11 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
 
     if (this.offersRepository && this.offerPdfService) {
       if (await this.offersRepository.existsAuthorizedByPdfStorageKey(storageKey)) {
+        return 'offer';
+      }
+
+      // Order confirmations of accepted offers live next to the offer PDFs.
+      if (await this.offersRepository.existsAuthorizedByConfirmationPdfStorageKey(storageKey)) {
         return 'offer';
       }
     }

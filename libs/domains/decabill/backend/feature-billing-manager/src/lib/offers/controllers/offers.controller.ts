@@ -123,6 +123,27 @@ export class OffersController {
     });
   }
 
+  /** Order confirmation of the caller's own accepted offer. */
+  @Get(':offerRefId/confirmation/pdf')
+  @RequireScopes('offers:read')
+  async downloadConfirmationPdf(
+    @Req() req: RequestWithUser,
+    @Param('offerRefId', new ParseUUIDPipe({ version: '4' })) offerRefId: string,
+  ): Promise<StreamableFile> {
+    const user = getUserFromRequest(req);
+
+    if (!user.userId) {
+      throw new BadRequestException('User not authenticated');
+    }
+
+    const { buffer, filename } = await this.offersCustomerService.readConfirmationPdf(user.userId, offerRefId);
+
+    return new StreamableFile(buffer, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${filename}"`,
+    });
+  }
+
   @Post(':offerRefId/accept')
   @RequireScopes('offers:write')
   async accept(

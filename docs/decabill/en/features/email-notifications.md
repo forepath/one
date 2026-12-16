@@ -35,38 +35,38 @@ If no company name is resolved, header and footer are omitted. On Decabill, leav
 
 ## Event catalog (implemented)
 
-| Event                                  | Template                               | Trigger                                                                                  |
-| -------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `invoice.issued`                       | `invoice-issued`                       | Invoice issuance / project billing                                                       |
-| `offer.archived`                       | `offer-archived`                       | Offer sent to customer (PDF attachment)                                                  |
-| `offer.accepted`                       | `offer-accepted-confirmation`          | Customer accepted offer (or admin recorded it, unless suppressed)                        |
-| `offer.declined`                       | `offer-declined-confirmation`          | Admin recorded a decline (unless suppressed)                                             |
-| `offer.revoked`                        | `offer-revoked`                        | Admin revoked an offer (unless suppressed)                                               |
-| `offer.expired`                        | `offer-expired`                        | Offer expired (when chosen on archive)                                                   |
-| `invoice.voided`                       | `invoice-voided`                       | Invoice void                                                                             |
-| `invoice.partial_credit_issued`        | `invoice-partial-credit`               | Statutory withdrawal credit                                                              |
-| `dunning_notice.issued`                | `dunning-notice`                       | Dunning notice emailed (spooled; notice PDF attached)                                    |
-| `collection_case.submitted`            | `collection-case-file`                 | Case file (PDF + JSON) emailed to `COLLECTION_AGENCY_EMAIL` (manual collection provider) |
-| `subscription.created`                 | `subscription-created`                 | Order confirmation on subscribe                                                          |
-| `subscription.renewal_reminder`        | `subscription-renewal-reminder`        | Renewal / next-charge reminder job                                                       |
-| `withdrawal.confirmation_requested`    | `withdrawal-confirmation`              | Public withdrawal OTP                                                                    |
-| `payment.succeeded`                    | `payment-succeeded`                    | Payment webhook success                                                                  |
-| `payment.failed`                       | `payment-failed`                       | Payment webhook failure                                                                  |
-| `subscription.cancel_scheduled`        | `subscription-cancel-scheduled`        | Cancel request (pending cancel)                                                          |
-| `subscription.canceled`                | `subscription-canceled`                | Final cancel teardown (not withdraw)                                                     |
-| `subscription.resumed`                 | `subscription-resumed`                 | Resume from pending cancel                                                               |
-| `subscription.withdrawn`               | `subscription-withdrawn`               | Statutory withdrawal teardown done                                                       |
-| `subscription.config_change_requested` | `subscription-config-change-requested` | Config change accepted, apply queued                                                     |
-| `subscription.config_changed`          | `subscription-config-change-applied`   | Config change applied by the worker                                                      |
-| `subscription.config_change_failed`    | `subscription-config-change-failed`    | Config change could not be applied                                                       |
-| `subscription.price_changed`           | `price-change`                         | Nightly auto price recalc (consolidated per user)                                        |
-| `subscription.ssh_access_granted`      | `ssh-access-granted`                   | Customer revealed SSH key (metadata only; contact support if not them)                   |
-| `addon.activated`                      | `addon-activated`                      | Addon activated after provision                                                          |
-| `addon.deactivated`                    | `addon-deactivated`                    | Addon deactivated on teardown                                                            |
-| `addon.provision_failed`               | `addon-provision-failed`               | Addon module provision failed                                                            |
-| `addon.teardown_failed`                | `addon-teardown-failed`                | Addon module teardown failed                                                             |
-| `user.email_confirmation_requested`    | `email-confirmation`                   | Identity registration / email change                                                     |
-| `user.password_reset_requested`        | `password-reset`                       | Password reset                                                                           |
+| Event                                  | Template                               | Trigger                                                                                            |
+| -------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `invoice.issued`                       | `invoice-issued`                       | Invoice issuance / project billing                                                                 |
+| `offer.archived`                       | `offer-archived`                       | Offer sent to customer (PDF attachment)                                                            |
+| `offer.accepted`                       | `offer-accepted-confirmation`          | Customer accepted offer (or admin recorded it, unless suppressed); order confirmation PDF attached |
+| `offer.declined`                       | `offer-declined-confirmation`          | Admin recorded a decline (unless suppressed)                                                       |
+| `offer.revoked`                        | `offer-revoked`                        | Admin revoked an offer (unless suppressed)                                                         |
+| `offer.expired`                        | `offer-expired`                        | Offer expired (when chosen on archive)                                                             |
+| `invoice.voided`                       | `invoice-voided`                       | Invoice void                                                                                       |
+| `invoice.partial_credit_issued`        | `invoice-partial-credit`               | Statutory withdrawal credit                                                                        |
+| `dunning_notice.issued`                | `dunning-notice`                       | Dunning notice emailed (spooled; notice PDF attached)                                              |
+| `collection_case.submitted`            | `collection-case-file`                 | Case file (PDF + JSON) emailed to `COLLECTION_AGENCY_EMAIL` (manual collection provider)           |
+| `subscription.created`                 | `subscription-created`                 | Order confirmation on subscribe                                                                    |
+| `subscription.renewal_reminder`        | `subscription-renewal-reminder`        | Renewal / next-charge reminder job                                                                 |
+| `withdrawal.confirmation_requested`    | `withdrawal-confirmation`              | Public withdrawal OTP                                                                              |
+| `payment.succeeded`                    | `payment-succeeded`                    | Payment webhook success                                                                            |
+| `payment.failed`                       | `payment-failed`                       | Payment webhook failure                                                                            |
+| `subscription.cancel_scheduled`        | `subscription-cancel-scheduled`        | Cancel request (pending cancel)                                                                    |
+| `subscription.canceled`                | `subscription-canceled`                | Final cancel teardown (not withdraw)                                                               |
+| `subscription.resumed`                 | `subscription-resumed`                 | Resume from pending cancel                                                                         |
+| `subscription.withdrawn`               | `subscription-withdrawn`               | Statutory withdrawal teardown done                                                                 |
+| `subscription.config_change_requested` | `subscription-config-change-requested` | Config change accepted, apply queued                                                               |
+| `subscription.config_changed`          | `subscription-config-change-applied`   | Config change applied by the worker                                                                |
+| `subscription.config_change_failed`    | `subscription-config-change-failed`    | Config change could not be applied                                                                 |
+| `subscription.price_changed`           | `price-change`                         | Nightly auto price recalc (consolidated per user)                                                  |
+| `subscription.ssh_access_granted`      | `ssh-access-granted`                   | Customer revealed SSH key (metadata only; contact support if not them)                             |
+| `addon.activated`                      | `addon-activated`                      | Addon activated after provision                                                                    |
+| `addon.deactivated`                    | `addon-deactivated`                    | Addon deactivated on teardown                                                                      |
+| `addon.provision_failed`               | `addon-provision-failed`               | Addon module provision failed                                                                      |
+| `addon.teardown_failed`                | `addon-teardown-failed`                | Addon module teardown failed                                                                       |
+| `user.email_confirmation_requested`    | `email-confirmation`                   | Identity registration / email change                                                               |
+| `user.password_reset_requested`        | `password-reset`                       | Password reset                                                                                     |
 
 ## Delivery and retries
 

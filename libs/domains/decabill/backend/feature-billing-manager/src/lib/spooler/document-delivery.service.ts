@@ -9,6 +9,8 @@ import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { OfferEntity } from '../offers/entities/offer.entity';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { OfferArchiveService } from '../offers/services/offer-archive.service';
+import { OfferConfirmationService } from '../offers/services/offer-confirmation.service';
+import { buildOrderConfirmationNumber } from '../offers/services/offer-pdf-presentation.util';
 import { PostalLetterService } from '../postal-providers/postal-letter.service';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { buildCreditNoteNumber } from '../services/e-invoice-document-options';
@@ -42,6 +44,7 @@ const TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.CREDIT_NOTE]: 'Credit note',
   [DeliverableDocumentType.OFFER]: 'Offer',
   [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
+  [DeliverableDocumentType.ORDER_CONFIRMATION]: 'Order confirmation',
 };
 
 /**
@@ -61,6 +64,7 @@ export class DocumentDeliveryService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly postalLetterService: PostalLetterService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
+    private readonly offerConfirmationService: OfferConfirmationService,
   ) {}
 
   async spoolInvoice(
@@ -126,6 +130,27 @@ export class DocumentDeliveryService {
     return { offer: await this.offersRepository.findByIdOrThrow(offerId), job };
   }
 
+  async spoolOrderConfirmation(
+    offerId: string,
+    channel: SpooledDeliveryChannel,
+    adminUserId?: string,
+  ): Promise<{ offer: OfferEntity; job: SpoolJobEntity }> {
+    const offer = await this.offersRepository.findByIdOrThrow(offerId);
+
+    this.offerConfirmationService.assertConfirmationSendable(offer);
+    await this.assertChannelReady(channel, offer.userId);
+
+    const job = await this.claimAndSpool({
+      documentType: DeliverableDocumentType.ORDER_CONFIRMATION,
+      documentId: offer.id,
+      documentNumber: offer.confirmationNumber ?? buildOrderConfirmationNumber(offer),
+      channel,
+      adminUserId,
+    });
+
+    return { offer: await this.offersRepository.findByIdOrThrow(offerId), job };
+  }
+
   async spoolDunningNotice(
     noticeId: string,
     channel: SpooledDeliveryChannel,
@@ -183,6 +208,8 @@ export class DocumentDeliveryService {
         return await this.offersRepository.claimSent(documentId, at, channel);
       case DeliverableDocumentType.DUNNING_NOTICE:
         return await this.dunningNoticesRepository.claimDelivery(documentId, at, channel);
+      case DeliverableDocumentType.ORDER_CONFIRMATION:
+        return await this.offersRepository.claimConfirmationSent(documentId, at, channel);
     }
   }
 
@@ -197,6 +224,8 @@ export class DocumentDeliveryService {
         return await this.offersRepository.releaseSent(documentId, at);
       case DeliverableDocumentType.DUNNING_NOTICE:
         return await this.dunningNoticesRepository.releaseDelivery(documentId, at);
+      case DeliverableDocumentType.ORDER_CONFIRMATION:
+        return await this.offersRepository.releaseConfirmationSent(documentId, at);
     }
   }
 

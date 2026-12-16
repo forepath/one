@@ -3,8 +3,10 @@ import { BadRequestException } from '@nestjs/common';
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import {
+  assertOfferAccepted,
   assertOfferHasPdf,
   offerCapabilityFlags,
+  offerConfirmationFields,
   offerDeliveryFields,
   offerResponseFlags,
 } from './offer-capabilities.util';
@@ -94,5 +96,61 @@ describe('offer-capabilities.util', () => {
         expect(offerDeliveryFields({ ...archived, status }, now).canSend).toBe(false);
       }
     });
+  });
+});
+
+describe('offerConfirmationFields', () => {
+  it('offers download and send for accepted offers until the confirmation was sent', () => {
+    expect(
+      offerConfirmationFields({
+        status: OfferStatus.ACCEPTED,
+        acceptedByAdmin: true,
+        confirmationNumber: 'OFF-1-OC',
+        confirmationSentAt: null,
+        confirmationSentVia: null,
+      }),
+    ).toEqual({
+      acceptedByAdmin: true,
+      confirmationNumber: 'OFF-1-OC',
+      confirmationSentAt: null,
+      confirmationSentVia: null,
+      canDownloadConfirmation: true,
+      canSendConfirmation: true,
+    });
+
+    const sentAt = new Date('2026-12-16T00:00:00.000Z');
+
+    expect(
+      offerConfirmationFields({
+        status: OfferStatus.ACCEPTED,
+        acceptedByAdmin: false,
+        confirmationNumber: 'OFF-1-OC',
+        confirmationSentAt: sentAt,
+        confirmationSentVia: null,
+      }),
+    ).toEqual(
+      expect.objectContaining({
+        confirmationSentAt: sentAt.toISOString(),
+        confirmationSentVia: 'email',
+        canSendConfirmation: false,
+      }),
+    );
+  });
+
+  it('has no confirmation before acceptance', () => {
+    for (const status of [OfferStatus.DRAFT, OfferStatus.ARCHIVED, OfferStatus.DECLINED, OfferStatus.EXPIRED]) {
+      expect(
+        offerConfirmationFields({
+          status,
+          acceptedByAdmin: false,
+          confirmationNumber: null,
+          confirmationSentAt: null,
+          confirmationSentVia: null,
+        }),
+      ).toEqual(expect.objectContaining({ canDownloadConfirmation: false, canSendConfirmation: false }));
+    }
+
+    expect(() => assertOfferAccepted({ status: OfferStatus.ARCHIVED })).toThrow(/accepted offers/);
+    expect(() => assertOfferAccepted({ status: OfferStatus.ACCEPTED })).not.toThrow();
   });
 });

@@ -8,13 +8,14 @@ import type { ManualInvoiceDetailResponseDto } from '../dto/manual-invoice.dto';
 import { InventoryArticlesRepository } from '../inventory/repositories/inventory-articles.repository';
 import { assertInventoryArticlesExist } from '../inventory/utils/inventory-article-references.util';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
+import { OfferInvoiceReleaseService } from '../offers/services/offer-invoice-release.service';
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { normalizeDeliveryTermsInput, normalizePaymentDueDaysInput } from '../utils/document-terms.utils';
-import { invoiceDeliveryFields } from '../utils/invoice-delivery.util';
-import { assertDraftEditable } from '../utils/invoice-mutability.util';
+import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
+import { assertDraftEditable, assertNotOfferHeldDraft, isOfferHeldDraft } from '../utils/invoice-mutability.util';
 import { mapManualInvoiceLineItemsToInputs } from '../utils/map-manual-invoice-line-items.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
@@ -41,6 +42,7 @@ export class ManualInvoiceService {
     private readonly inventoryArticlesRepository: InventoryArticlesRepository,
     @Optional() private readonly costCenterResolver?: CostCenterResolverService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly offerInvoiceRelease?: OfferInvoiceReleaseService,
   ) {}
 
   async createDraft(dto: CreateManualInvoiceDto, adminUserId: string): Promise<ManualInvoiceDetailResponseDto> {
@@ -94,6 +96,7 @@ export class ManualInvoiceService {
     const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceRefId);
 
     assertDraftEditable(invoice);
+    assertNotOfferHeldDraft(invoice);
 
     const lineInputs = mapManualInvoiceLineItemsToInputs(dto.lineItems);
 
@@ -175,6 +178,19 @@ export class ManualInvoiceService {
 
     assertDraftEditable(invoice);
 
+    if (isOfferHeldDraft(invoice) && this.offerInvoiceRelease) {
+      // Locked: issued with the accepted offer's frozen terms (the dialog's terms do not apply).
+      await this.offerInvoiceRelease.release(invoiceRefId, {
+        releasedBy: 'admin',
+        adminUserId,
+        notifyCustomer: shouldNotify(dto?.notifyCustomer),
+      });
+
+      return await this.getDetail(invoiceRefId);
+    }
+
+    assertNotOfferHeldDraft(invoice);
+
     const profile = await this.customerProfilesService.getByUserId(invoice.userId);
 
     if (!this.customerProfilesService.isProfileComplete(profile)) {
@@ -211,6 +227,7 @@ export class ManualInvoiceService {
     const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceRefId);
 
     assertDraftEditable(invoice);
+    assertNotOfferHeldDraft(invoice);
 
     await this.invoiceLineItemsRepository.deleteByInvoiceId(invoiceRefId);
     await this.invoicesRepository.delete(invoiceRefId);
@@ -235,6 +252,7 @@ export class ManualInvoiceService {
     return {
       ...detail,
       ...invoiceDeliveryFields(invoice),
+      ...invoiceOfferHoldFields(invoice),
       userId: detail.userId!,
       userEmail: user?.email,
       lineCostCenterIds: lines.map((line) => line.costCenterId ?? null),

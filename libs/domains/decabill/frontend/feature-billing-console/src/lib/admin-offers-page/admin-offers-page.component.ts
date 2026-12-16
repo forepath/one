@@ -25,6 +25,7 @@ import {
   type AdminOfferListItem,
   type BillingAuditLogResponse,
   type CreateAdminOfferDto,
+  type HeldOfferInvoice,
   type OfferStatisticsSeriesPoint,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
@@ -117,6 +118,15 @@ import {
   getUnnumberedOfferLabel,
   type CustomerLabelSource,
 } from '../named-label.util';
+import { OfferInvoicingFieldsComponent } from '../offer-invoicing/offer-invoicing-fields/offer-invoicing-fields.component';
+import {
+  emptyOfferInvoicingForm,
+  formatOfferInvoicing,
+  getOfferInvoiceDelayDaysError,
+  offerInvoicingFormFromOffer,
+  offerInvoicingFormToDto,
+  type OfferInvoicingFormModel,
+} from '../offer-invoicing/offer-invoicing.util';
 import { PricingTotalsSummaryComponent } from '../pricing-totals-summary/pricing-totals-summary.component';
 import {
   DB_DL_ARCHIVE,
@@ -147,6 +157,11 @@ import { AdminOfferLineEditorComponent } from './admin-offer-line-editor/admin-o
 type AdminOffersTab = 'offers' | 'statistics';
 
 /** Archived offer that was not emailed to the customer yet. */
+/** `YYYY-MM-DD` of a date in local time (date inputs). */
+function toDateInputValue(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): boolean {
   return offer.status === 'archived' && !offer.sentAt;
 }
@@ -165,6 +180,7 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
     AdminOfferLineEditorComponent,
     PricingTotalsSummaryComponent,
     DocumentTermsFieldsComponent,
+    OfferInvoicingFieldsComponent,
     DocumentTermsSummaryComponent,
     DocumentNoteFieldComponent,
     DocumentNoteSummaryComponent,
@@ -409,6 +425,37 @@ export class AdminOffersPageComponent implements OnInit {
 
   readonly auditLabel = $localize`:@@featureAdminOffers-audit:Audit log`;
   readonly sendLabel = $localize`:@@featureAdminOffers-archive:Send to customer`;
+  readonly downloadConfirmationLabel = $localize`:@@featureAdminOffers-downloadConfirmation:Download order confirmation`;
+  readonly sendConfirmationLabel = $localize`:@@featureAdminOffers-sendConfirmation:Send order confirmation`;
+  readonly issueHeldLabel = $localize`:@@featureAdminOffers-issueHeld:Issue now`;
+  readonly rescheduleHeldLabel = $localize`:@@featureAdminOffers-rescheduleHeld:Change release`;
+  /** Send dialog of an unsent order confirmation (email or letter). */
+  readonly pendingSendConfirmation = signal<AdminOfferListItem | null>(null);
+  readonly sendConfirmationChannel = signal<DeliveryChoice>('email');
+  readonly sendConfirmationTitle = $localize`:@@featureAdminOffers-sendConfirmationTitle:Send order confirmation?`;
+  readonly sendConfirmationMessage = computed(() => {
+    const offer = this.pendingSendConfirmation();
+
+    return offer
+      ? $localize`:@@featureAdminOffers-sendConfirmationMessage:Sends order confirmation ${offer.confirmationNumber ?? ''}:number: to ${this.customerLabel(offer)}:customer:.`
+      : '';
+  });
+  /** Held invoice of an accepted offer to issue now / reschedule. */
+  readonly pendingIssueHeld = signal<{ offer: AdminOfferDetailResponse; invoice: HeldOfferInvoice } | null>(null);
+  issueHeldNotifyCustomer = true;
+  readonly issueHeldTitle = $localize`:@@featureAdminOffers-issueHeldTitle:Issue held invoice now?`;
+  readonly issueHeldMessage = computed(() => {
+    const pending = this.pendingIssueHeld();
+
+    return pending
+      ? $localize`:@@featureAdminOffers-issueHeldMessage:The invoice for offer ${this.offerDisplayTitle(pending.offer)}:number: is numbered, booked and becomes due now. This cannot be undone.`
+      : '';
+  });
+  readonly pendingRescheduleHeld = signal<{ offer: AdminOfferDetailResponse; invoice: HeldOfferInvoice } | null>(null);
+  readonly rescheduleDate = signal('');
+  rescheduleHoldManually = false;
+  readonly rescheduleHeldTitle = $localize`:@@featureAdminOffers-rescheduleHeldTitle:Change release of the held invoice`;
+  readonly rescheduleHeldMessage = $localize`:@@featureAdminOffers-rescheduleHeldMessage:The invoice is issued automatically on the chosen day, or waits until you issue it.`;
   readonly archiveLabel = DB_DL_ARCHIVE;
   readonly revokeLabel = $localize`:@@featureAdminOffers-revoke:Revoke`;
   readonly deleteLabel = DB_DL_DELETE;
@@ -513,6 +560,12 @@ export class AdminOffersPageComponent implements OnInit {
     ...(this.canEditOffer(offer) ? [{ id: 'edit', label: DB_DL_EDIT, icon: 'pencil' }] : []),
     ...(this.canPreviewOffer(offer) ? [{ id: 'preview', label: DB_DL_PREVIEW, icon: 'eye' }] : []),
     ...(this.canDownloadOffer(offer) ? [{ id: 'download', label: DB_DL_DOWNLOAD_PDF, icon: 'file-earmark-pdf' }] : []),
+    ...(this.canDownloadConfirmation(offer)
+      ? [{ id: 'download-confirmation', label: this.downloadConfirmationLabel, icon: 'file-earmark-check' }]
+      : []),
+    ...(this.canSendConfirmation(offer)
+      ? [{ id: 'send-confirmation', label: this.sendConfirmationLabel, icon: 'send-check' }]
+      : []),
     { id: 'audit', label: this.auditLabel, icon: 'clock-history' },
     ...(this.canArchiveOffer(offer) ? [{ id: 'archive', label: DB_DL_ARCHIVE, icon: 'archive' }] : []),
     ...(this.canSendOffer(offer)
@@ -552,6 +605,9 @@ export class AdminOffersPageComponent implements OnInit {
   editForm: CreateAdminOfferDto & { id: string } = { ...this.emptyForm(), id: '' };
   createTermsForm: DocumentTermsFormModel = emptyDocumentTermsForm();
   editTermsForm: DocumentTermsFormModel = emptyDocumentTermsForm();
+  /** When the one-off positions are invoiced after acceptance (empty: global default). */
+  createInvoicingForm: OfferInvoicingFormModel = emptyOfferInvoicingForm();
+  editInvoicingForm: OfferInvoicingFormModel = emptyOfferInvoicingForm();
   /** Document note printed on the offer (not carried to the resulting invoice). */
   createNote = '';
   editNote = '';
@@ -635,6 +691,8 @@ export class AdminOffersPageComponent implements OnInit {
     if (action === 'edit') this.openEditModal(offer);
     else if (action === 'preview') this.openPreview(offer);
     else if (action === 'download') this.downloadOfferPdf(offer);
+    else if (action === 'download-confirmation') this.downloadConfirmationPdf(offer);
+    else if (action === 'send-confirmation') this.openSendConfirmationDialog(offer);
     else if (action === 'audit') this.openAuditHistory(offer);
     else if (action === 'archive') this.openArchiveDialog([offer]);
     else if (action === 'send') this.openSendDialog(offer);
@@ -711,6 +769,94 @@ export class AdminOffersPageComponent implements OnInit {
     this.pendingSend.set(null);
 
     if (offer) this.facade.sendOffer(offer.id, this.sendChannel() === 'letter' ? 'letter' : 'email');
+  }
+
+  openSendConfirmationDialog(offer: AdminOfferListItem): void {
+    if (!this.canSendConfirmation(offer)) return;
+
+    this.previewOfferModalOpen.set(false);
+    this.sendConfirmationChannel.set('email');
+    this.pendingSendConfirmation.set(offer);
+  }
+
+  confirmSendConfirmation(): void {
+    const offer = this.pendingSendConfirmation();
+
+    this.pendingSendConfirmation.set(null);
+
+    if (offer) {
+      this.facade.sendOfferConfirmation(offer.id, this.sendConfirmationChannel() === 'letter' ? 'letter' : 'email');
+    }
+  }
+
+  /** Issue a held invoice now: the customer is emailed by default. */
+  openIssueHeldInvoiceDialog(offer: AdminOfferDetailResponse, invoice: HeldOfferInvoice): void {
+    this.previewOfferModalOpen.set(false);
+    this.issueHeldNotifyCustomer = true;
+    this.pendingIssueHeld.set({ offer, invoice });
+  }
+
+  confirmIssueHeldInvoice(): void {
+    const pending = this.pendingIssueHeld();
+
+    this.pendingIssueHeld.set(null);
+
+    if (pending) {
+      this.facade.issueHeldInvoice(pending.offer.id, pending.invoice.invoiceId, {
+        notifyCustomer: this.issueHeldNotifyCustomer,
+      });
+    }
+  }
+
+  /** Move the release date (or hold the invoice until it is issued manually). */
+  openRescheduleHeldInvoiceDialog(offer: AdminOfferDetailResponse, invoice: HeldOfferInvoice): void {
+    this.previewOfferModalOpen.set(false);
+    this.rescheduleHoldManually = invoice.scheduledIssueAt === null;
+    this.rescheduleDate.set(
+      toDateInputValue(invoice.scheduledIssueAt ? new Date(invoice.scheduledIssueAt) : new Date()),
+    );
+    this.pendingRescheduleHeld.set({ offer, invoice });
+  }
+
+  confirmRescheduleHeldInvoice(): void {
+    const pending = this.pendingRescheduleHeld();
+
+    this.pendingRescheduleHeld.set(null);
+
+    if (!pending || !this.canSubmitReschedule()) return;
+
+    const date = this.rescheduleDate();
+
+    this.facade.rescheduleHeldInvoice(pending.offer.id, pending.invoice.invoiceId, {
+      // Start of the chosen (local) day: the release job issues it with its next run on that day.
+      scheduledIssueAt: this.rescheduleHoldManually || !date ? null : new Date(`${date}T00:00:00`).toISOString(),
+    });
+  }
+
+  canSubmitReschedule(): boolean {
+    return this.rescheduleHoldManually || Boolean(this.rescheduleDate());
+  }
+
+  heldInvoiceReleaseLabel(invoice: HeldOfferInvoice): string {
+    return invoice.scheduledIssueAt
+      ? $localize`:@@featureAdminOffers-heldReleaseOn:Issued on ${this.formatDate(invoice.scheduledIssueAt)}:date:`
+      : $localize`:@@featureAdminOffers-heldReleaseManual:Held until issued manually`;
+  }
+
+  offerInvoicingLabel(detail: Pick<AdminOfferDetailResponse, 'effectiveInvoicing'>): string {
+    return formatOfferInvoicing(detail.effectiveInvoicing);
+  }
+
+  confirmationStateLabel(detail: AdminOfferListItem): string {
+    if (!detail.confirmationSentAt) {
+      return $localize`:@@featureAdminOffers-confirmationNotSent:Not sent yet`;
+    }
+
+    const date = this.formatDate(detail.confirmationSentAt);
+
+    return detail.confirmationSentVia === 'letter'
+      ? $localize`:@@featureAdminOffers-confirmationSentLetter:Sent by letter on ${date}:date:`
+      : $localize`:@@featureAdminOffers-confirmationSentEmail:Sent by email on ${date}:date:`;
   }
 
   openMarkSentDialog(offer: AdminOfferListItem): void {
@@ -852,6 +998,7 @@ export class AdminOffersPageComponent implements OnInit {
   openCreateModal(): void {
     this.createForm = this.emptyForm();
     this.createTermsForm = emptyDocumentTermsForm();
+    this.createInvoicingForm = emptyOfferInvoicingForm();
     this.createNote = '';
     this.createUserId = '';
     this.createLineItems = [createEmptyOfferFormLine()];
@@ -871,6 +1018,7 @@ export class AdminOffersPageComponent implements OnInit {
     };
     this.editLineItems = [createEmptyOfferFormLine()];
     this.editTermsForm = emptyDocumentTermsForm();
+    this.editInvoicingForm = emptyOfferInvoicingForm();
     this.editNote = '';
     showBillingModal(this.editModalOpen);
 
@@ -888,6 +1036,7 @@ export class AdminOffersPageComponent implements OnInit {
             lineItems: [],
           };
           this.editTermsForm = documentTermsFormFromTerms(detail);
+          this.editInvoicingForm = offerInvoicingFormFromOffer(detail);
           this.editNote = detail.note ?? '';
           this.editLineItems =
             detail.lineItems.length > 0 ? mapOfferDetailLinesToForm(detail.lineItems) : [createEmptyOfferFormLine()];
@@ -937,6 +1086,17 @@ export class AdminOffersPageComponent implements OnInit {
     this.downloadPdfBlob(this.adminOffersService.downloadPdf(offer.id), `${offer.offerNumber ?? offer.id}.pdf`);
   }
 
+  downloadConfirmationPdf(
+    offer: Pick<AdminOfferListItem, 'id' | 'offerNumber' | 'confirmationNumber' | 'canDownloadConfirmation'>,
+  ): void {
+    if (!this.canDownloadConfirmation(offer)) return;
+
+    this.downloadPdfBlob(
+      this.adminOffersService.downloadConfirmationPdf(offer.id),
+      `${offer.confirmationNumber ?? `${offer.offerNumber ?? offer.id}-OC`}.pdf`,
+    );
+  }
+
   offerStatusLabel(status: string | null | undefined): string {
     return getOfferStatusLabel(status);
   }
@@ -955,6 +1115,7 @@ export class AdminOffersPageComponent implements OnInit {
       expiresAt: this.createForm.expiresAt || undefined,
       billToOpenPositions: this.createForm.billToOpenPositions && this.isEurOffer(this.createForm.currency),
       ...documentTermsFormToInput(this.createTermsForm),
+      ...offerInvoicingFormToDto(this.createInvoicingForm),
       lineItems: mapOfferFormLinesToDto(this.createLineItems),
       note: documentNoteToInput(this.createNote),
     });
@@ -970,6 +1131,7 @@ export class AdminOffersPageComponent implements OnInit {
       expiresAt: this.editForm.expiresAt || undefined,
       billToOpenPositions: this.editForm.billToOpenPositions && this.isEurOffer(this.editForm.currency),
       ...documentTermsFormToInput(this.editTermsForm),
+      ...offerInvoicingFormToDto(this.editInvoicingForm),
       lineItems: mapOfferFormLinesToDto(this.editLineItems),
       note: documentNoteToInput(this.editNote),
     });
@@ -980,6 +1142,7 @@ export class AdminOffersPageComponent implements OnInit {
       Boolean(this.createUserId) &&
       isOfferFormValid(this.createLineItems) &&
       isDocumentTermsFormValid(this.createTermsForm) &&
+      !getOfferInvoiceDelayDaysError(this.createInvoicingForm) &&
       this.linesFitOfferCurrency(this.createForm.currency, this.createLineItems)
     );
   }
@@ -988,6 +1151,7 @@ export class AdminOffersPageComponent implements OnInit {
     return (
       isOfferFormValid(this.editLineItems) &&
       isDocumentTermsFormValid(this.editTermsForm) &&
+      !getOfferInvoiceDelayDaysError(this.editInvoicingForm) &&
       !this.editDetailLoading &&
       this.linesFitOfferCurrency(this.editForm.currency, this.editLineItems)
     );
@@ -1043,6 +1207,16 @@ export class AdminOffersPageComponent implements OnInit {
   /** Server flag: archived without notification and not expired yet. */
   canSendOffer(offer: Pick<AdminOfferListItem, 'canSend'>): boolean {
     return offer.canSend === true;
+  }
+
+  /** Server flag: accepted offers have an order confirmation. */
+  canDownloadConfirmation(offer: Pick<AdminOfferListItem, 'canDownloadConfirmation'>): boolean {
+    return offer.canDownloadConfirmation === true;
+  }
+
+  /** Server flag: accepted, confirmation not sent yet (e.g. acceptance recorded without notification). */
+  canSendConfirmation(offer: Pick<AdminOfferListItem, 'canSendConfirmation'>): boolean {
+    return offer.canSendConfirmation === true;
   }
 
   /** Server flag: exactly the offers the customer could accept themselves (archived, not expired). */

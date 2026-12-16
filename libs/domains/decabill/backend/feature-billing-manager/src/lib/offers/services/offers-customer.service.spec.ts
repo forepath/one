@@ -4,6 +4,7 @@ import { DeliveryTermsCode } from '../../constants/document-terms.constants';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { OfferStatus } from '../constants/offer-status.constants';
 
+import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import { OfferResponseService } from './offer-response.service';
 import { OffersCustomerService } from './offers-customer.service';
 
@@ -24,6 +25,10 @@ describe('OffersCustomerService status guards', () => {
   };
   const offerArchiveService = { getPdfBuffer: jest.fn() };
   const offerFulfillmentService = { fulfillAcceptedOffer: jest.fn() };
+  const offerConfirmationService = {
+    issueOnAcceptance: jest.fn(async (id: string) => offersRepository.findByIdOrThrow(id)),
+    getPdfBuffer: jest.fn(),
+  };
   const billingEmailPublisher = {
     publishOfferAcceptedConfirmation: jest.fn(),
     publishOfferDeclinedConfirmation: jest.fn(),
@@ -36,6 +41,7 @@ describe('OffersCustomerService status guards', () => {
     offersRepository as never,
     customerProfilesService as never,
     offerFulfillmentService as never,
+    offerConfirmationService as never,
     billingEmailPublisher as never,
     billingNotificationPublisher as never,
     billingSearchIndexService as never,
@@ -47,6 +53,8 @@ describe('OffersCustomerService status guards', () => {
     offerArchiveService as never,
     new BillingDocumentTermsConfigService(),
     offerResponseService,
+    offerConfirmationService as never,
+    new OfferInvoicingConfigService(),
   );
 
   beforeEach(() => {
@@ -212,7 +220,13 @@ describe('OffersCustomerService status guards', () => {
     expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
       skipInvoiceNotification: false,
     });
-    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).toHaveBeenCalledWith(acceptedOffer);
+    expect(offerConfirmationService.issueOnAcceptance).toHaveBeenCalledWith('offer-1', {
+      notifyCustomer: true,
+      adminUserId: undefined,
+    });
+    expect(result).toEqual(
+      expect.objectContaining({ canDownloadConfirmation: true, invoicing: { mode: 'immediate', delayDays: 14 } }),
+    );
     expect(auditLog.log).toHaveBeenCalledWith(
       expect.objectContaining({
         process: 'offer.accept',
@@ -320,5 +334,26 @@ describe('OffersCustomerService status guards', () => {
 
     await expect(service.decline('user-1', 'offer-1')).rejects.toBeInstanceOf(ForbiddenException);
     expect(offersRepository.claimResponse).not.toHaveBeenCalled();
+  });
+
+  it("serves the order confirmation of the caller's accepted offer only", async () => {
+    const accepted = { id: 'offer-1', userId: 'user-1', status: OfferStatus.ACCEPTED };
+
+    offerConfirmationService.getPdfBuffer.mockResolvedValue({ buffer: Buffer.from('%PDF'), filename: 'OFF-1-OC.pdf' });
+    offersRepository.findByIdOrThrow.mockResolvedValueOnce(accepted);
+    await expect(service.readConfirmationPdf('user-1', 'offer-1')).resolves.toEqual(
+      expect.objectContaining({ filename: 'OFF-1-OC.pdf' }),
+    );
+
+    offersRepository.findByIdOrThrow.mockResolvedValueOnce(accepted);
+    await expect(service.readConfirmationPdf('user-2', 'offer-1')).rejects.toBeInstanceOf(ForbiddenException);
+
+    offersRepository.findByIdOrThrow.mockResolvedValueOnce({ ...accepted, status: OfferStatus.ARCHIVED });
+    await expect(service.readConfirmationPdf('user-1', 'offer-1')).rejects.toBeInstanceOf(NotFoundException);
+
+    offersRepository.findByIdOrThrow.mockResolvedValueOnce({ ...accepted, status: OfferStatus.REVOKED });
+    await expect(service.readConfirmationPdf('user-1', 'offer-1')).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(offerConfirmationService.getPdfBuffer).toHaveBeenCalledTimes(1);
   });
 });

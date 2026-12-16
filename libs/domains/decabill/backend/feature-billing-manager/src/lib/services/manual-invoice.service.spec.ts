@@ -358,4 +358,62 @@ describe('ManualInvoiceService', () => {
       expect.objectContaining({ sentAt: null, canSend: true, canSendCreditNote: false, voidDocumentSentAt: null }),
     );
   });
+
+  describe('drafts held for an accepted offer', () => {
+    const heldDraft = { ...draftInvoice, offerId: 'offer-1', scheduledIssueAt: new Date('2027-01-01T00:00:00Z') };
+    const offerInvoiceRelease = { release: jest.fn() };
+    const withRelease = new ManualInvoiceService(
+      invoicesRepository as never,
+      invoiceLineItemsRepository as never,
+      subscriptionsRepository as never,
+      usersRepository as never,
+      invoiceService as never,
+      invoiceIssuanceService as never,
+      taxCalculationService as never,
+      customerProfilesService as never,
+      auditLog as never,
+      invoiceTaxContextService as never,
+      { findByIds: jest.fn().mockResolvedValue([]) } as never,
+      undefined,
+      undefined,
+      offerInvoiceRelease as never,
+    );
+
+    beforeEach(() => {
+      invoicesRepository.findByIdOrThrow.mockResolvedValue(heldDraft);
+    });
+
+    it('locks their lines: no update, no delete', async () => {
+      await expect(withRelease.updateDraft('inv-1', { lineItems: [] } as never, 'admin-1')).rejects.toThrow(/locked/);
+      await expect(withRelease.deleteDraft('inv-1', 'admin-1')).rejects.toThrow(/locked/);
+      expect(invoiceLineItemsRepository.deleteByInvoiceId).not.toHaveBeenCalled();
+      expect(invoicesRepository.delete).not.toHaveBeenCalled();
+    });
+
+    it('issues them through the offer release with the frozen offer terms (dialog terms ignored)', async () => {
+      await withRelease.issueDraft('inv-1', 'admin-1', { dueInDays: 3, notifyCustomer: false } as never);
+
+      expect(offerInvoiceRelease.release).toHaveBeenCalledWith('inv-1', {
+        releasedBy: 'admin',
+        adminUserId: 'admin-1',
+        notifyCustomer: false,
+      });
+      expect(invoiceIssuanceService.issueDraft).not.toHaveBeenCalled();
+    });
+
+    it('never issues them past the lock when the release service is missing', async () => {
+      await expect(service.issueDraft('inv-1', 'admin-1')).rejects.toThrow(/locked/);
+      expect(invoiceIssuanceService.issueDraft).not.toHaveBeenCalled();
+    });
+
+    it('reports the hold state on the detail', async () => {
+      await expect(withRelease.getDetail('inv-1')).resolves.toEqual(
+        expect.objectContaining({
+          offerId: 'offer-1',
+          heldForOffer: true,
+          scheduledIssueAt: '2027-01-01T00:00:00.000Z',
+        }),
+      );
+    });
+  });
 });

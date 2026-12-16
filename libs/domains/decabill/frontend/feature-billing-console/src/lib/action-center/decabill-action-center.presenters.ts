@@ -657,9 +657,11 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             paramText(item.params, 'reason'),
           ),
         itemLink: (item) =>
-          paramText(item.params, 'documentType') === 'offer'
+          paramText(item.params, 'documentType') === 'offer' ||
+          paramText(item.params, 'documentType') === 'order_confirmation'
             ? paramText(item.params, 'number')
-              ? link(OFFERS, { 'off-q': paramText(item.params, 'number') })
+              ? // Order confirmations are numbered `{offerNumber}-OC`: search the offer.
+                link(OFFERS, { 'off-q': paramText(item.params, 'number').replace(/-OC$/, '') })
               : link(OFFERS)
             : paramText(item.params, 'number')
               ? link(INVOICES, { 'inv-q': paramText(item.params, 'number').replace(/-CN$/, '') })

@@ -132,6 +132,33 @@ describe('BillingEmailPublisher', () => {
     expect(emailDispatcher.publish).toHaveBeenCalledTimes(2);
   });
 
+  it('attaches the order confirmation PDF to the acceptance confirmation when it is stored', async () => {
+    const offer = {
+      id: 'offer-1',
+      userId: 'user-1',
+      offerNumber: 'OFF-1',
+      confirmationNumber: 'OFF-1-OC',
+      totalGross: 119,
+      currency: 'EUR',
+    };
+
+    await expect(
+      publisher.publishOfferAcceptedConfirmation(offer as never, 'user-1/offer-1-confirmation.pdf'),
+    ).resolves.toBe(true);
+    expect(emailDispatcher.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        templateKey: 'offer-accepted-confirmation',
+        templateContext: expect.objectContaining({ offerNumber: 'OFF-1', confirmationNumber: 'OFF-1-OC' }),
+        attachments: [{ storageKey: 'user-1/offer-1-confirmation.pdf', filename: 'OFF-1-OC.pdf' }],
+      }),
+    );
+
+    // Without a stored PDF (generation failed) the confirmation email still goes out, without attachment.
+    await publisher.publishOfferAcceptedConfirmation(offer as never, null);
+    expect(emailDispatcher.publish.mock.calls[1]?.[0]).not.toHaveProperty('attachments');
+    expect(emailDispatcher.publish.mock.calls[1]?.[0].templateContext).not.toHaveProperty('confirmationNumber');
+  });
+
   it('skips offer revoked / expired emails without number or recipient', async () => {
     await expect(publisher.publishOfferRevoked({ userId: 'user-1', offerNumber: null } as never)).resolves.toBe(false);
 

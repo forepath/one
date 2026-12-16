@@ -87,4 +87,31 @@ describe('OfferPdfTemplateService', () => {
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   });
+
+  it('renders the order confirmation cards and sections (escaped) and no validity date', () => {
+    const html = service.buildHtml(offer, lineItems, issuer, buyer, {
+      documentTitle: 'Order confirmation',
+      documentNumber: 'OFF-2026-00001-OC',
+      documentNumberLabel: 'Confirmation number',
+      issueDate: new Date('2026-06-10'),
+      showExpiresAt: false,
+      metaCards: [{ label: 'Offer', value: 'OFF-2026-00001 of 01.06.2026' }],
+      sections: [{ heading: 'Order', lines: ['Invoiced on acceptance.', '<b>x</b>'] }],
+    });
+
+    expect(html).toContain('Order confirmation');
+    expect(html).toContain('Confirmation number');
+    expect(html).toContain('OFF-2026-00001-OC');
+    expect(html).toContain('OFF-2026-00001 of 01.06.2026');
+    expect(html).toContain('Invoiced on acceptance.');
+    expect(html).toContain('&lt;b&gt;x&lt;/b&gt;');
+    expect(html).not.toContain('Valid until');
+  });
+
+  it('renders offers without extra cards or sections (unchanged)', () => {
+    const viewModel = service.buildViewModel(offer, lineItems, issuer, buyer);
+
+    expect(viewModel.metaCards).toEqual([]);
+    expect(viewModel.sections).toEqual([]);
+  });
 });

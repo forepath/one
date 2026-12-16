@@ -291,6 +291,47 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     );
   }
 
+  /** Draft invoice held for an accepted offer (`delayed` / `manual` invoicing): not numbered, booked or sent yet. */
+  publishOfferInvoiceHeld(
+    offer: Pick<OfferEntity, 'id' | 'offerNumber' | 'userId'>,
+    invoice: Pick<InvoiceEntity, 'id' | 'totalGross' | 'currency' | 'scheduledIssueAt'>,
+  ): void {
+    this.publish(
+      'offer.invoice.held',
+      {
+        offerId: offer.id,
+        offerNumber: offer.offerNumber ?? null,
+        invoiceId: invoice.id,
+        totalGross: Number(invoice.totalGross),
+        currency: invoice.currency,
+        scheduledIssueAt: invoice.scheduledIssueAt?.toISOString() ?? null,
+      },
+      offer.userId,
+    );
+  }
+
+  /** A held draft of an accepted offer was issued (`schedule`: release date reached, `admin`: issued by an admin). */
+  publishOfferInvoiceReleased(
+    offer: Pick<OfferEntity, 'id' | 'offerNumber' | 'userId'>,
+    invoice: Pick<InvoiceEntity, 'id' | 'invoiceNumber' | 'totalGross' | 'currency' | 'issuedAt'>,
+    releasedBy: 'schedule' | 'admin',
+  ): void {
+    this.publish(
+      'offer.invoice.released',
+      {
+        offerId: offer.id,
+        offerNumber: offer.offerNumber ?? null,
+        invoiceId: invoice.id,
+        invoiceNumber: invoice.invoiceNumber ?? null,
+        totalGross: Number(invoice.totalGross),
+        currency: invoice.currency,
+        issuedAt: invoice.issuedAt?.toISOString() ?? null,
+        releasedBy,
+      },
+      offer.userId,
+    );
+  }
+
   publishOfferLineFulfillmentFailed(offer: OfferEntity, line: OfferLineItemEntity, message: string): void {
     this.publish(
       'offer.line.fulfillment_failed',
@@ -1134,6 +1175,24 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     );
   }
 
+  /** Order confirmation of an accepted offer sent to the customer (on acceptance or by the spooler). */
+  publishOfferConfirmationSent(
+    offer: Pick<OfferEntity, 'id' | 'userId' | 'offerNumber' | 'confirmationNumber'>,
+    context: DocumentSentContext,
+  ): void {
+    this.publish(
+      'offer.confirmation.sent',
+      {
+        offerId: offer.id,
+        offerNumber: offer.offerNumber ?? null,
+        confirmationNumber: offer.confirmationNumber ?? null,
+        userId: offer.userId,
+        ...this.toDocumentSentPayload(context),
+      },
+      offer.userId,
+    );
+  }
+
   publishDunningNoticeSent(
     notice: Pick<DunningNoticeEntity, 'id' | 'number' | 'invoiceId' | 'level' | 'userId'>,
     context: DocumentSentContext,
@@ -1596,6 +1655,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       declinedAt: offer.declinedAt?.toISOString() ?? null,
       expiredAt: offer.expiredAt?.toISOString() ?? null,
       revokedAt: offer.revokedAt?.toISOString() ?? null,
+      acceptedByAdmin: offer.acceptedByAdmin === true,
+      invoicingMode: offer.invoicingMode ?? null,
+      invoiceDelayDays: offer.invoiceDelayDays ?? null,
+      confirmationNumber: offer.confirmationNumber ?? null,
       createdAt: offer.createdAt.toISOString(),
       updatedAt: offer.updatedAt.toISOString(),
     };

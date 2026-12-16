@@ -79,6 +79,22 @@ export class OffersRepository {
     return (await qb.getCount()) > 0;
   }
 
+  /**
+   * Email attachment authorization: the storage key is the order confirmation of an accepted offer of the current
+   * tenant; another tenant's key never matches.
+   */
+  async existsAuthorizedByConfirmationPdfStorageKey(storageKey: string): Promise<boolean> {
+    const qb = this.repository
+      .createQueryBuilder('offer')
+      .innerJoin('users', 'user', 'user.id = offer.user_id')
+      .where('offer.confirmation_pdf_storage_key = :storageKey', { storageKey })
+      .andWhere('offer.status = :accepted', { accepted: OfferStatus.ACCEPTED });
+
+    applyUserTenantFilter(qb, 'user');
+
+    return (await qb.getCount()) > 0;
+  }
+
   async create(data: Partial<OfferEntity>): Promise<OfferEntity> {
     const entity = this.repository.create(data);
 
@@ -117,7 +133,7 @@ export class OffersRepository {
    */
   async claimResponse(
     id: string,
-    data: Pick<OfferEntity, 'status'> & Partial<Pick<OfferEntity, 'acceptedAt' | 'declinedAt'>>,
+    data: Pick<OfferEntity, 'status'> & Partial<Pick<OfferEntity, 'acceptedAt' | 'acceptedByAdmin' | 'declinedAt'>>,
   ): Promise<boolean> {
     const result = await this.repository.update({ id, status: OfferStatus.ARCHIVED }, data);
 
@@ -130,6 +146,33 @@ export class OffersRepository {
    */
   async releaseSent(id: string, at: Date): Promise<boolean> {
     const result = await this.repository.update({ id, sentAt: at }, { sentAt: null, sentVia: null });
+
+    return (result.affected ?? 0) === 1;
+  }
+
+  /**
+   * Atomically marks the order confirmation of an accepted offer as sent, only while it is still unsent (a second send
+   * request or a racing retry cannot both win). Call after a tenant-scoped lookup.
+   */
+  async claimConfirmationSent(
+    id: string,
+    at: Date,
+    via: DocumentDeliveryChannel = DocumentDeliveryChannel.EMAIL,
+  ): Promise<boolean> {
+    const result = await this.repository.update(
+      { id, status: OfferStatus.ACCEPTED, confirmationSentAt: IsNull() },
+      { confirmationSentAt: at, confirmationSentVia: via },
+    );
+
+    return (result.affected ?? 0) === 1;
+  }
+
+  /** Undoes `claimConfirmationSent` (only the claim made at `at`). */
+  async releaseConfirmationSent(id: string, at: Date): Promise<boolean> {
+    const result = await this.repository.update(
+      { id, confirmationSentAt: at },
+      { confirmationSentAt: null, confirmationSentVia: null },
+    );
 
     return (result.affected ?? 0) === 1;
   }

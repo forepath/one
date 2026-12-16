@@ -16796,6 +16796,30 @@
         <source>No environments match your search</source>
         <target>Keine Umgebungen entsprechen Ihrer Suche</target>
         </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-label" datatype="html">
+        <source>Order confirmation sent</source>
+        <target>Auftragsbestätigung versendet</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-description" datatype="html">
+        <source>The order confirmation of an accepted offer was sent to the customer.</source>
+        <target>Die Auftragsbestätigung eines angenommenen Angebots wurde an den Kunden versendet.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-label" datatype="html">
+        <source>Offer invoice held</source>
+        <target>Angebotsrechnung zurückgehalten</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-description" datatype="html">
+        <source>The invoice of an accepted offer is held as a draft until its release date or until an admin issues it.</source>
+        <target>Die Rechnung eines angenommenen Angebots wird als Entwurf bis zum Ausstellungsdatum oder bis zur Ausstellung durch einen Admin zurückgehalten.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-label" datatype="html">
+        <source>Offer invoice issued</source>
+        <target>Angebotsrechnung ausgestellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-description" datatype="html">
+        <source>A held invoice of an accepted offer was issued.</source>
+        <target>Eine zurückgehaltene Rechnung eines angenommenen Angebots wurde ausgestellt.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
