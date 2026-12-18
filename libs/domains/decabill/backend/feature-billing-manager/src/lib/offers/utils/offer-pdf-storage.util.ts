@@ -7,3 +7,8 @@ export function buildOfferPdfStorageKey(offer: Pick<OfferEntity, 'id' | 'userId'
 
   return path.join(offer.userId, fileName);
 }
+
+/** Order confirmation PDF next to the offer PDF (`{userId}/{offerId}-confirmation.pdf`). */
+export function buildOrderConfirmationPdfStorageKey(offer: Pick<OfferEntity, 'id' | 'userId'>): string {
+  return buildOfferPdfStorageKey(offer, '-confirmation.pdf');
+}

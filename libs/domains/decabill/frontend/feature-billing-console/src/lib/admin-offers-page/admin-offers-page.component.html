@@ -428,7 +428,9 @@
     checkId="acceptNotifyCustomer"
     [(checked)]="acceptNotifyCustomer"
     i18n-label="@@featureAdminOffers-acceptNotifyCustomer"
-    label="Email the customer the confirmation"
+    label="Send the customer the order confirmation"
+    i18n-hint="@@featureAdminOffers-acceptNotifyCustomerHint"
+    hint="By email, and also by post to customers who prefer letters. The order confirmation is generated and archived in either case."
     data-testid="admin-offers-accept-notify"
   />
   <fpc-form-check
@@ -436,9 +438,9 @@
     checkId="acceptNotifyInvoices"
     [(checked)]="acceptNotifyInvoices"
     i18n-label="@@featureAdminOffers-acceptNotifyInvoices"
-    label="Email the resulting invoices"
+    label="Send the resulting invoices"
     i18n-hint="@@featureAdminOffers-acceptNotifyInvoicesHint"
-    hint="Otherwise you can send them later from the invoices."
+    hint="Invoices issued right away go out by email, and also by post to customers who prefer letters. Otherwise you can send them later from the invoices. Held invoices are sent when they are issued."
     data-testid="admin-offers-accept-notify-invoices"
   />
 </fpc-confirm-dialog>
@@ -461,6 +463,84 @@
     label="Email the customer the confirmation"
     data-testid="admin-offers-decline-notify"
   />
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [open]="pendingSendConfirmation() !== null"
+  (openChange)="!$event && pendingSendConfirmation.set(null)"
+  [title]="sendConfirmationTitle"
+  [message]="sendConfirmationMessage()"
+  [confirmLabel]="sendConfirmationLabel"
+  (confirmed)="confirmSendConfirmation()"
+  data-testid="admin-offers-send-confirmation-dialog"
+>
+  @if (postalAvailable()) {
+    <framework-delivery-choice
+      class="d-block mt-3"
+      idPrefix="offerConfirmationChannel"
+      [postalAvailable]="true"
+      [value]="sendConfirmationChannel()"
+      (valueChange)="sendConfirmationChannel.set($event)"
+      data-testid="admin-offers-send-confirmation-channel"
+    />
+  }
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [open]="pendingIssueHeld() !== null"
+  (openChange)="!$event && pendingIssueHeld.set(null)"
+  [title]="issueHeldTitle"
+  [message]="issueHeldMessage()"
+  [confirmLabel]="issueHeldLabel"
+  (confirmed)="confirmIssueHeldInvoice()"
+  data-testid="admin-offers-issue-held-dialog"
+>
+  <fpc-form-check
+    class="d-block mt-3"
+    checkId="issueHeldNotifyCustomer"
+    [(checked)]="issueHeldNotifyCustomer"
+    i18n-label="@@featureAdminOffers-issueHeldNotify"
+    label="Send the invoice to the customer"
+    i18n-hint="@@featureAdminOffers-issueHeldNotifyHint"
+    hint="By email, and also by post to customers who prefer letters."
+    data-testid="admin-offers-issue-held-notify"
+  />
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [open]="pendingRescheduleHeld() !== null"
+  (openChange)="!$event && pendingRescheduleHeld.set(null)"
+  [title]="rescheduleHeldTitle"
+  [message]="rescheduleHeldMessage"
+  [confirmLabel]="rescheduleHeldLabel"
+  (confirmed)="confirmRescheduleHeldInvoice()"
+  data-testid="admin-offers-reschedule-held-dialog"
+>
+  <fpc-form-check
+    class="d-block mt-3"
+    checkId="rescheduleHoldManually"
+    [(checked)]="rescheduleHoldManually"
+    i18n-label="@@featureAdminOffers-rescheduleHoldManually"
+    label="Hold until issued manually"
+    data-testid="admin-offers-reschedule-hold-manually"
+  />
+  @if (!rescheduleHoldManually) {
+    <fpc-form-field
+      class="d-block mt-3 mb-0"
+      forId="offerHeldReleaseDate"
+      i18n-label="@@featureAdminOffers-rescheduleDate"
+      label="Issue on"
+    >
+      <fpc-form-control
+        controlId="offerHeldReleaseDate"
+        inputType="date"
+        name="offerHeldReleaseDate"
+        [ngModel]="rescheduleDate()"
+        (ngModelChange)="rescheduleDate.set($event)"
+        data-testid="admin-offers-reschedule-date"
+      />
+    </fpc-form-field>
+  }
 </fpc-confirm-dialog>
 
 <fpc-modal [(open)]="createModalOpen" size="lg" i18n-title="@@featureAdminOffers-createTitle" title="Create offer">
@@ -499,6 +579,9 @@
       idPrefix="createOffer"
       [inherited]="documentTermsDefaults()"
     />
+  </fpc-item-card>
+  <fpc-item-card class="d-block mb-3" title="Invoicing" i18n-title="@@featureOfferInvoicing-title">
+    <framework-offer-invoicing-fields [form]="createInvoicingForm" idPrefix="createOffer" />
   </fpc-item-card>
   <framework-admin-offer-line-editor
     #createLineEditor
@@ -561,6 +644,9 @@
         idPrefix="editOffer"
         [inherited]="documentTermsDefaults()"
       />
+    </fpc-item-card>
+    <fpc-item-card class="d-block mb-3" title="Invoicing" i18n-title="@@featureOfferInvoicing-title">
+      <framework-offer-invoicing-fields [form]="editInvoicingForm" idPrefix="editOffer" />
     </fpc-item-card>
     <framework-admin-offer-line-editor
       #editLineEditor
@@ -685,6 +771,63 @@
 
       <framework-document-note-summary [note]="detail.note" />
 
+      <div class="card" data-testid="admin-offer-preview-order">
+        <fpc-lane-header>
+          <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-orderTitle">Order and invoicing</span>
+        </fpc-lane-header>
+        <dl class="row mb-0 p-3">
+          <dt class="col-sm-4" i18n="@@featureOfferInvoicing-title">Invoicing</dt>
+          <dd class="col-sm-8" data-testid="admin-offer-preview-invoicing">{{ offerInvoicingLabel(detail) }}</dd>
+          @if (detail.confirmationNumber) {
+            <dt class="col-sm-4" i18n="@@featureAdminOffers-confirmation">Order confirmation</dt>
+            <dd class="col-sm-8 mb-0" data-testid="admin-offer-preview-confirmation">
+              {{ detail.confirmationNumber }}
+              <small class="text-body-secondary">({{ confirmationStateLabel(detail) }})</small>
+            </dd>
+          }
+        </dl>
+      </div>
+
+      @if (detail.heldInvoices?.length) {
+        <div class="card" data-testid="admin-offer-preview-held-invoices">
+          <fpc-lane-header>
+            <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-heldInvoices">Held invoices</span>
+          </fpc-lane-header>
+          <ul class="list-group list-group-flush">
+            @for (invoice of detail.heldInvoices; track invoice.invoiceId) {
+              <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div>
+                  <span class="fw-semibold">{{ invoice.totalGross | fpcMoney: invoice.currency }}</span>
+                  <small class="d-block text-body-secondary">{{ heldInvoiceReleaseLabel(invoice) }}</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <fpc-button
+                    variant="outline-secondary"
+                    size="sm"
+                    [disabled]="mutating$ | async"
+                    (clicked)="openRescheduleHeldInvoiceDialog(detail, invoice)"
+                    data-testid="admin-offer-held-reschedule"
+                  >
+                    <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                    <span>{{ rescheduleHeldLabel }}</span>
+                  </fpc-button>
+                  <fpc-button
+                    variant="primary"
+                    size="sm"
+                    [disabled]="mutating$ | async"
+                    (clicked)="openIssueHeldInvoiceDialog(detail, invoice)"
+                    data-testid="admin-offer-held-issue"
+                  >
+                    <i class="bi bi-receipt me-1" aria-hidden="true"></i>
+                    <span>{{ issueHeldLabel }}</span>
+                  </fpc-button>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       <div class="card">
         <fpc-lane-header>
           <span fpcLaneHeaderTitle i18n="@@featureInvoices-lineItems">Line items</span>
@@ -750,8 +893,34 @@
     </article>
   }
   @if (previewDetail(); as detail) {
-    @if (canDownloadOffer(detail) || canSendOffer(detail) || canAcceptOffer(detail) || canDeclineOffer(detail)) {
-      <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @if (
+      canDownloadOffer(detail) ||
+      canSendOffer(detail) ||
+      canAcceptOffer(detail) ||
+      canDeclineOffer(detail) ||
+      canDownloadConfirmation(detail)
+    ) {
+      <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
+        @if (canSendConfirmation(detail)) {
+          <fpc-button
+            variant="outline-primary"
+            (clicked)="openSendConfirmationDialog(detail)"
+            data-testid="admin-offer-preview-send-confirmation"
+          >
+            <i class="bi bi-send-check me-1" aria-hidden="true"></i>
+            <span>{{ sendConfirmationLabel }}</span>
+          </fpc-button>
+        }
+        @if (canDownloadConfirmation(detail)) {
+          <fpc-button
+            variant="outline-dark"
+            (clicked)="downloadConfirmationPdf(detail)"
+            data-testid="admin-offer-preview-download-confirmation"
+          >
+            <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i>
+            <span i18n="@@featureOffers-orderConfirmation">Order confirmation</span>
+          </fpc-button>
+        }
         @if (canDeclineOffer(detail)) {
           <fpc-button
             variant="outline-danger"

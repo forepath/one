@@ -438,28 +438,37 @@ export class AdminFileManagerService {
       );
     }
 
-    const offerRows: Array<{ pdf_storage_key: string; updated_at: Date }> = await this.dataSource.query(
+    const offerRows: Array<{
+      pdf_storage_key: string | null;
+      confirmation_pdf_storage_key: string | null;
+      updated_at: Date;
+    }> = await this.dataSource.query(
       `
-      SELECT o.pdf_storage_key, o.updated_at
+      SELECT o.pdf_storage_key, o.confirmation_pdf_storage_key, o.updated_at
       FROM billing_offers o
       INNER JOIN users u ON u.id = o.user_id
       WHERE u.tenant_id = $1
-        AND o.pdf_storage_key IS NOT NULL
+        AND (o.pdf_storage_key IS NOT NULL OR o.confirmation_pdf_storage_key IS NOT NULL)
       `,
       [tenantId],
     );
 
     for (const row of offerRows) {
-      refs.push(
-        this.toRef(
-          tenantId,
-          unifiedLayout,
-          offerSegment,
-          FileStorageScope.customerOffers,
-          row.pdf_storage_key,
-          row.updated_at,
-        ),
-      );
+      // Offer PDF and, for accepted offers, the order confirmation stored next to it.
+      for (const storageKey of [row.pdf_storage_key, row.confirmation_pdf_storage_key]) {
+        if (storageKey) {
+          refs.push(
+            this.toRef(
+              tenantId,
+              unifiedLayout,
+              offerSegment,
+              FileStorageScope.customerOffers,
+              storageKey,
+              row.updated_at,
+            ),
+          );
+        }
+      }
     }
 
     const supplierRows: Array<{ document_storage_key: string; created_at: Date }> = await this.dataSource.query(

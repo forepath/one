@@ -111,3 +111,31 @@ describe('OfferStatisticsQueryService', () => {
     );
   });
 });
+
+describe('OfferInvoiceReleaseJobHandler', () => {
+  const releaseService = { findDueInvoiceIds: jest.fn(), releaseIfDue: jest.fn() };
+  let handler: import('./offer-invoice-release.job-handler').OfferInvoiceReleaseJobHandler;
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const { OfferInvoiceReleaseJobHandler } = await import('./offer-invoice-release.job-handler');
+
+    handler = new OfferInvoiceReleaseJobHandler(releaseService as never);
+  });
+
+  it('lists due held invoices and releases each one', async () => {
+    releaseService.findDueInvoiceIds.mockResolvedValue(['inv-1']);
+    releaseService.releaseIfDue.mockResolvedValue(true);
+
+    await expect(handler.findDueInvoiceIds()).resolves.toEqual(['inv-1']);
+    await handler.processInvoice('inv-1');
+
+    expect(releaseService.releaseIfDue).toHaveBeenCalledWith('inv-1');
+  });
+
+  it('rethrows release failures so the unit job is retried', async () => {
+    releaseService.releaseIfDue.mockRejectedValue(new Error('issuer not configured'));
+
+    await expect(handler.processInvoice('inv-1')).rejects.toThrow('issuer not configured');
+  });
+});

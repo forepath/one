@@ -1693,6 +1693,12 @@ export interface AdminInvoiceListItem extends InvoiceResponse {
   spoolJobId?: string;
   /** Open (or last) collection case of the invoice. */
   collectionCaseId?: string | null;
+  /** Accepted offer the invoice was created for; null otherwise. */
+  offerId?: string | null;
+  /** Draft held for an accepted offer (`delayed` / `manual` invoicing): locked, only issued. */
+  heldForOffer?: boolean;
+  /** Automatic release date of a held draft; null when it is issued manually. */
+  scheduledIssueAt?: string | null;
 }
 
 export interface PaginatedAdminInvoicesResponse {
@@ -1934,6 +1940,10 @@ export interface ManualInvoiceDetailResponse extends InvoiceDetailResponse {
   canSendCreditNote?: boolean;
   /** Cost accounting (admin only): explicit cost center per line, in line order. */
   lineCostCenterIds?: Array<string | null>;
+  /** Hold state of a draft created for an accepted offer, as on `AdminInvoiceListItem`. */
+  offerId?: string | null;
+  heldForOffer?: boolean;
+  scheduledIssueAt?: string | null;
 }
 
 export interface AdminCustomerProfileListItem {

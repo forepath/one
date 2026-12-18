@@ -15,6 +15,8 @@ import { OfferStatus } from '../../offers/constants/offer-status.constants';
 import type { OfferEntity } from '../../offers/entities/offer.entity';
 import { OffersRepository } from '../../offers/repositories/offers.repository';
 import { OfferArchiveService } from '../../offers/services/offer-archive.service';
+import { OfferConfirmationService } from '../../offers/services/offer-confirmation.service';
+import { buildOrderConfirmationNumber } from '../../offers/services/offer-pdf-presentation.util';
 import { OfferPdfService } from '../../offers/services/offer-pdf.service';
 import { PostalLetterService } from '../../postal-providers/postal-letter.service';
 import { ProjectEffortReportService } from '../../projects/services/project-effort-report.service';
@@ -33,10 +35,13 @@ import { SpoolJobKind } from '../spooler.constants';
 type DeliverableDocument =
   | { type: DeliverableDocumentType.INVOICE | DeliverableDocumentType.CREDIT_NOTE; invoice: InvoiceEntity }
   | { type: DeliverableDocumentType.OFFER; offer: OfferEntity }
+  | { type: DeliverableDocumentType.ORDER_CONFIRMATION; offer: OfferEntity }
   | { type: DeliverableDocumentType.DUNNING_NOTICE; notice: DunningNoticeEntity; invoice: InvoiceEntity };
 
 function documentUserId(document: DeliverableDocument): string {
-  if (document.type === DeliverableDocumentType.OFFER) return document.offer.userId;
+  if (document.type === DeliverableDocumentType.OFFER || document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+    return document.offer.userId;
+  }
 
   if (document.type === DeliverableDocumentType.DUNNING_NOTICE) return document.notice.userId;
 
@@ -68,6 +73,7 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly dunningNotices: DunningNoticesRepository,
     private readonly dunningCases: DunningCasesRepository,
     private readonly dunningDocuments: DunningDocumentsService,
+    private readonly offerConfirmationService: OfferConfirmationService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
@@ -146,6 +152,11 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       const storageKey = await this.offerArchiveService.getStoredPdfKey(document.offer);
 
       queued = await this.billingEmailPublisher.publishOfferArchived(document.offer, storageKey);
+    } else if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+      const storageKey = await this.offerConfirmationService.getStoredPdfKey(document.offer);
+      const fresh = await this.offersRepository.findByIdOrThrow(document.offer.id);
+
+      queued = await this.billingEmailPublisher.publishOfferAcceptedConfirmation(fresh, storageKey);
     } else if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
       const storageKey = await this.noticePdfKey(document.notice, document.invoice);
 
@@ -240,6 +251,19 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       };
     }
 
+    if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+      const offer = document.offer;
+      const storageKey = await this.offerConfirmationService.getStoredPdfKey(offer);
+      const fresh = await this.offersRepository.findByIdOrThrow(offer.id);
+
+      return {
+        userId: offer.userId,
+        documentNumber: fresh.confirmationNumber ?? buildOrderConfirmationNumber(offer),
+        documentDate: offer.acceptedAt ?? null,
+        pdfs: [await this.offerPdfService.readPdf(storageKey)],
+      };
+    }
+
     if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
       const notice = document.notice;
       const pdf = await this.dunningDocuments.readNoticePdf(await this.noticePdfKey(notice, document.invoice));
@@ -298,6 +322,18 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       // Revoked / answered while the send waited in the queue: the customer must not get it anymore.
       if (offer.status !== OfferStatus.ARCHIVED) {
         throw new SpoolPermanentError(`The offer is ${offer.status} and is no longer sent`);
+      }
+
+      return { type, offer };
+    }
+
+    if (type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+      const offer = await this.offersRepository.findByIdOrThrow(documentId);
+
+      if (claimedAt) assertClaim(offer.confirmationSentAt, claimedAt);
+
+      if (offer.status !== OfferStatus.ACCEPTED) {
+        throw new SpoolPermanentError(`The offer is ${offer.status}; it has no order confirmation`);
       }
 
       return { type, offer };
@@ -365,6 +401,14 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       return offer.userId;
     }
 
+    if (type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+      const offer = await this.offersRepository.findByIdOrThrow(documentId);
+
+      this.offerConfirmationService.assertConfirmationSendable(offer);
+
+      return offer.userId;
+    }
+
     const invoice = await this.invoicesRepository.findByIdOrThrow(documentId);
 
     if (type === DeliverableDocumentType.INVOICE) {
@@ -411,6 +455,22 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       return;
     }
 
+    if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+      const offer = document.offer;
+      const confirmationNumber = offer.confirmationNumber ?? buildOrderConfirmationNumber(offer);
+
+      await this.auditLog.log({
+        process: `offer.confirmation_send${suffix}`,
+        level: 'info',
+        message: `Sent order confirmation ${confirmationNumber} to the customer${how}`,
+        offerId: offer.id,
+        userId: offer.userId,
+        context: { ...context, offerNumber: offer.offerNumber, confirmationNumber },
+      });
+
+      return;
+    }
+
     if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
       const notice = document.notice;
 
@@ -452,6 +512,8 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     try {
       if (document.type === DeliverableDocumentType.OFFER) {
         publisher.publishOfferSent(document.offer, context);
+      } else if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+        publisher.publishOfferConfirmationSent(document.offer, context);
       } else if (document.type === DeliverableDocumentType.DUNNING_NOTICE) {
         publisher.publishDunningNoticeSent(document.notice, context);
       } else {
@@ -491,6 +553,10 @@ function assertClaim(current: Date | null | undefined, claimedAt: Date): void {
 
 function documentNumberOf(document: DeliverableDocument): string {
   if (document.type === DeliverableDocumentType.OFFER) return document.offer.offerNumber ?? document.offer.id;
+
+  if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
+    return document.offer.confirmationNumber ?? buildOrderConfirmationNumber(document.offer);
+  }
 
   if (document.type === DeliverableDocumentType.DUNNING_NOTICE) return document.notice.number;
 

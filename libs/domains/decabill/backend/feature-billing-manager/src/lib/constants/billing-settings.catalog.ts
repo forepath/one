@@ -9,6 +9,13 @@ import {
   DUNNING_MODES,
   DUNNING_THRESHOLD_PATTERN,
 } from '../dunning/constants/dunning.constants';
+import {
+  OFFER_INVOICE_DELAY_DAYS_FALLBACK,
+  OFFER_INVOICE_DELAY_DAYS_MAX,
+  OFFER_INVOICE_DELAY_DAYS_MIN,
+  OFFER_INVOICING_MODE_FALLBACK,
+  OFFER_INVOICING_MODES,
+} from '../offers/constants/offer-invoicing.constants';
 
 import { DEFAULT_DOCUMENT_BRAND_COLOR } from './document-branding.constants';
 import { EINVOICE_FORMAT_VALUES } from './e-invoice-format.constants';
@@ -118,6 +125,15 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_CODE', 'enum', { options: DELIVERY_TERMS_CODES }),
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_PLACE', 'string'),
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_TEXT', 'text', { maxLength: 2000 }),
+  t('documents', 'BILLING_OFFER_INVOICING_MODE', 'enum', {
+    options: OFFER_INVOICING_MODES,
+    defaultValue: OFFER_INVOICING_MODE_FALLBACK,
+  }),
+  t('documents', 'BILLING_OFFER_INVOICE_DELAY_DAYS', 'integer', {
+    min: OFFER_INVOICE_DELAY_DAYS_MIN,
+    max: OFFER_INVOICE_DELAY_DAYS_MAX,
+    defaultValue: String(OFFER_INVOICE_DELAY_DAYS_FALLBACK),
+  }),
   t('documents', 'BILLING_EINVOICE_FORMAT', 'enum', { options: ['', ...EINVOICE_FORMAT_VALUES] }),
   t('documents', 'BILLING_DEFAULT_CURRENCY', 'enum', CURRENCY),
   t('documents', 'BILLING_DOCUMENT_LOGO', 'image', { maxLength: 65536 }),
@@ -406,6 +422,7 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   interval('SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL', '86400000'),
   interval('OFFER_EXPIRATION_SCHEDULER_INTERVAL', '3600000'),
   interval('OFFER_FULFILLMENT_SCHEDULER_INTERVAL', '60000'),
+  interval('OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL', '300000'),
   interval('SPOOLER_COORDINATOR_INTERVAL', '60000'),
   g('background_jobs', 'BILLING_METER_COLLECT_ENABLED', 'boolean', { defaultValue: 'true', ...restart }),
   interval('BILLING_METER_COLLECT_INTERVAL', '60000'),

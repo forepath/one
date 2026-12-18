@@ -119,7 +119,10 @@ describe('BillingEmailAttachmentResolver', () => {
   });
 
   describe('offer PDFs', () => {
-    const offersRepository = { existsAuthorizedByPdfStorageKey: jest.fn() };
+    const offersRepository = {
+      existsAuthorizedByPdfStorageKey: jest.fn(),
+      existsAuthorizedByConfirmationPdfStorageKey: jest.fn(),
+    };
     const offerPdfService = { readPdf: jest.fn() };
     const withOffers = new BillingEmailAttachmentResolver(
       invoicePdfService as never,
@@ -143,8 +146,25 @@ describe('BillingEmailAttachmentResolver', () => {
       expect(result).toEqual([{ filename: 'OFF-1.pdf', content: Buffer.from('offer') }]);
     });
 
+    it('authorizes the order confirmation of an accepted offer and reads it from the offer storage', async () => {
+      offersRepository.existsAuthorizedByPdfStorageKey.mockResolvedValue(false);
+      offersRepository.existsAuthorizedByConfirmationPdfStorageKey.mockResolvedValue(true);
+      offerPdfService.readPdf.mockResolvedValue(Buffer.from('confirmation'));
+
+      const result = await withOffers.resolve([
+        { storageKey: 'user-1/offer-1-confirmation.pdf', filename: 'OFF-1-OC.pdf' },
+      ]);
+
+      expect(offersRepository.existsAuthorizedByConfirmationPdfStorageKey).toHaveBeenCalledWith(
+        'user-1/offer-1-confirmation.pdf',
+      );
+      expect(offerPdfService.readPdf).toHaveBeenCalledWith('user-1/offer-1-confirmation.pdf');
+      expect(result).toEqual([{ filename: 'OFF-1-OC.pdf', content: Buffer.from('confirmation') }]);
+    });
+
     it('rejects offer keys that are not authorized for the tenant', async () => {
       offersRepository.existsAuthorizedByPdfStorageKey.mockResolvedValue(false);
+      offersRepository.existsAuthorizedByConfirmationPdfStorageKey.mockResolvedValue(false);
 
       await expect(withOffers.resolve([{ storageKey: 'other/offer.pdf', filename: 'OFF-2.pdf' }])).rejects.toThrow(
         'not authorized',

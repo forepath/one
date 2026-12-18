@@ -175,9 +175,27 @@ export class BillingEmailPublisher {
     return true;
   }
 
-  /** Confirms the customer's acceptance; resolves `false` when no mail was queued. */
-  async publishOfferAcceptedConfirmation(offer: OfferEntity): Promise<boolean> {
-    return await this.publishOfferAnswer(offer, 'offer.accepted', 'offer-accepted-confirmation');
+  /**
+   * Confirms the customer's acceptance, with the order confirmation PDF attached when it is stored; resolves `false`
+   * when no mail was queued.
+   */
+  async publishOfferAcceptedConfirmation(
+    offer: OfferEntity,
+    confirmationPdfStorageKey?: string | null,
+  ): Promise<boolean> {
+    const confirmationNumber = offer.confirmationNumber ?? null;
+
+    return await this.publishOfferAnswer(
+      offer,
+      'offer.accepted',
+      'offer-accepted-confirmation',
+      confirmationPdfStorageKey && confirmationNumber
+        ? {
+            attachments: [{ storageKey: confirmationPdfStorageKey, filename: `${confirmationNumber}.pdf` }],
+            context: { confirmationNumber },
+          }
+        : undefined,
+    );
   }
 
   /** Confirms a decline recorded by an admin; resolves `false` when no mail was queued. */
@@ -189,6 +207,7 @@ export class BillingEmailPublisher {
     offer: OfferEntity,
     eventType: 'offer.accepted' | 'offer.declined',
     templateKey: 'offer-accepted-confirmation' | 'offer-declined-confirmation',
+    extra?: { attachments: EmailAttachmentRef[]; context: Record<string, string> },
   ): Promise<boolean> {
     if (!offer.offerNumber) {
       return false;
@@ -212,7 +231,9 @@ export class BillingEmailPublisher {
         recipientName: this.greeting(profile),
         offerNumber: offer.offerNumber,
         amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency),
+        ...(extra?.context ?? {}),
       },
+      ...(extra?.attachments.length ? { attachments: extra.attachments } : {}),
     });
 
     return true;

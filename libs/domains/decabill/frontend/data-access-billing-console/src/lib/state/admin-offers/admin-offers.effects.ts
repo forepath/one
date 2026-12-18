@@ -6,6 +6,13 @@ import { BILLING_LIST_PAGE_SIZE, billingPageWindow } from '../../constants/list-
 import { AdminOffersService } from '../../services/admin-offers.service';
 
 import {
+  issueAdminOfferHeldInvoice,
+  rescheduleAdminOfferHeldInvoice,
+  sendAdminOfferConfirmation,
+  sendAdminOfferConfirmationFailure,
+  sendAdminOfferConfirmationSuccess,
+  updateAdminOfferHeldInvoiceFailure,
+  updateAdminOfferHeldInvoiceSuccess,
   acceptAdminOffer,
   acceptAdminOfferFailure,
   acceptAdminOfferSuccess,
@@ -152,6 +159,48 @@ export const sendAdminOffer$ = createEffect(
         (channel === 'letter' ? service.sendLetter(id) : service.send(id)).pipe(
           map((offer) => sendAdminOfferSuccess({ offer })),
           catchError((error) => of(sendAdminOfferFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const sendAdminOfferConfirmation$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminOffersService)) =>
+    actions$.pipe(
+      ofType(sendAdminOfferConfirmation),
+      switchMap(({ id, channel }) =>
+        (channel === 'letter' ? service.sendConfirmationLetter(id) : service.sendConfirmation(id)).pipe(
+          map((offer) => sendAdminOfferConfirmationSuccess({ offer })),
+          catchError((error) => of(sendAdminOfferConfirmationFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const issueAdminOfferHeldInvoice$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminOffersService)) =>
+    actions$.pipe(
+      ofType(issueAdminOfferHeldInvoice),
+      mergeMap(({ id, invoiceId, dto }) =>
+        service.issueHeldInvoice(id, invoiceId, dto).pipe(
+          map((offer) => updateAdminOfferHeldInvoiceSuccess({ offer })),
+          catchError((error) => of(updateAdminOfferHeldInvoiceFailure({ error: normalizeError(error) }))),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const rescheduleAdminOfferHeldInvoice$ = createEffect(
+  (actions$ = inject(Actions), service = inject(AdminOffersService)) =>
+    actions$.pipe(
+      ofType(rescheduleAdminOfferHeldInvoice),
+      mergeMap(({ id, invoiceId, dto }) =>
+        service.rescheduleHeldInvoice(id, invoiceId, dto).pipe(
+          map((offer) => updateAdminOfferHeldInvoiceSuccess({ offer })),
+          catchError((error) => of(updateAdminOfferHeldInvoiceFailure({ error: normalizeError(error) }))),
         ),
       ),
     ),

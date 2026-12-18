@@ -48,15 +48,37 @@ Sending is refused (400, nothing changes) for offers that were already sent, are
 
 An offer that was not sent through the system has usually reached the customer another way, so admins can record the customer's answer: **Accept** and **Decline** (row menu or the preview) apply to exactly the offers the customer could answer in their account, sent or not: accept while archived and not past its expiry date, decline while archived. Both run the same checks and the same fulfillment as the customer path (accept also requires a complete customer profile). The status change is claimed atomically, so a customer and an admin answering at the same time (or a double click) fulfill the offer once; the loser gets a 400.
 
-The accept dialog asks whether to email the acceptance confirmation and whether to email the invoices the acceptance issues right away (both default on; held-back invoices can be sent later from the invoices). Subscriptions created by plan lines send their usual subscription emails either way. The decline dialog asks whether to email a decline confirmation (default on); a customer declining in their account is not emailed. The audit log records these answers with `recordedByAdmin`, the admin user and the notification choice.
+The accept dialog asks whether to send the customer the order confirmation and whether to send the invoices the acceptance issues right away (both default on). Sending means email, plus a letter for customers who prefer letters; documents not sent can be sent later from the offer or the invoices, and held invoices are sent when they are issued. The order confirmation is generated either way (see [Order confirmation](#order-confirmation)). Subscriptions created by plan lines send their usual subscription emails either way. The decline dialog asks whether to email a decline confirmation (default on); a customer declining in their account is not emailed. The audit log records these answers with `recordedByAdmin`, the admin user and the notification choice.
 
 Revoking asks whether to notify the customer, like voiding an invoice: the checkbox defaults to on when the offer was sent, off otherwise (bulk revoke: on). The expiry email follows the choice made when archiving. Offers archived before this option existed keep their previous behaviour (sent, no expiry email).
+
+## Order confirmation
+
+Every acceptance (customer or admin) generates an **order confirmation**, numbered after the offer (`{offerNumber}-OC`, like `{invoiceNumber}-CN` for credit notes). It lists the accepted lines, totals and frozen terms, is dated at acceptance, refers to the offer, says who accepted it (customer, or recorded by an admin) and how each kind of position is billed (invoicing mode below, subscriptions, projects, open positions). Like the offer PDF it embeds ZUGFeRD XML with document type 325. It is stored next to the offer PDF (`customer/offers/{userId}/{offerId}-confirmation.pdf`), signed when stored-file signing is on, and listed in the file explorer.
+
+The confirmation is emailed with the acceptance confirmation (`offer-accepted-confirmation`, PDF attached) and, for customers who prefer letters, posted as well (like invoices, also when no email could be queued; the letter is supplementary and does not mark the confirmation as sent). It is sent **before** the fulfillment runs: the acceptance is binding, so a failing line (`offer.line.fulfillment_failed`) never suppresses the confirmation or the `offer.accepted` event. An admin recording the acceptance with `notifyCustomer: false` (or a customer without billing email) leaves the confirmation unsent; it can be sent later by email or letter (`POST :id/confirmation/send`, `…/send-letter`). A PDF that cannot be rendered at acceptance is logged (`offer.confirmation.failed`) and rendered on the next download; offers accepted before order confirmations existed get theirs on first download (nothing is emailed).
+
+## Invoicing of accepted offers
+
+`invoicingMode` decides when the **standard and article lines** of an accepted offer are invoiced:
+
+| Mode                  | On fulfillment of the lines                                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `immediate` (default) | The invoice is issued and emailed right away (unchanged behaviour)                                                          |
+| `delayed`             | A draft invoice is **held** and issued automatically `invoiceDelayDays` (1 to 365) later by the `offer-invoice-release` job |
+| `manual`              | A draft invoice is **held** until an admin issues it                                                                        |
+
+The global defaults come from `BILLING_OFFER_INVOICING_MODE` and `BILLING_OFFER_INVOICE_DELAY_DAYS` (default 14; Administration → Settings → Documents). Drafts can override both (offer editor: empty = default); the resolved values are frozen when the offer is archived and printed on the order confirmation.
+
+Held drafts carry the offer (`offer_id`), its frozen payment / delivery terms and, for `delayed`, `scheduled_issue_at`. They are unnumbered and unbooked, invisible to the customer, and **locked**: lines and amounts match the accepted offer, so they cannot be edited or deleted. Admins can only issue one now (offer preview **Issue now**, the invoice list's **Issue**, or `POST :id/invoices/:invoiceId/issue`) or move its release date (`PATCH :id/invoices/:invoiceId`, `scheduledIssueAt: null` holds it until issued manually). Issuing numbers and books the invoice, sets the due date from the offer's terms, and emails it unless `notifyCustomer` is `false`. The lines count as fulfilled when the draft is held (`resultInvoiceId` points to it), and article withdrawals are requested right away.
+
+The mode does not apply to plan lines (subscriptions bill per period), project lines, or standard lines billed to open positions (`billToOpenPositions` with a plan line). Lines with a future `scheduledAt` are fulfilled when due; the delay counts from then.
 
 ## Line types
 
 | Type               | On acceptance                                                                                                           |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `standard`         | Invoice line or open position (per offer flag)                                                                          |
+| `standard`         | Invoice line (issued or held per `invoicingMode`) or open position (per offer flag)                                     |
 | `article`          | Like `standard`, plus an inventory withdrawal request for the line's article and quantity ([Inventory](./inventory.md)) |
 | `project_template` | Creates a customer project from stored template payload                                                                 |
 | `plan_template`    | Creates a subscription using prepared plan/addon snapshots                                                              |
@@ -87,7 +109,10 @@ Base path: `/admin/billing/offers` — scope `offers:admin`.
 - `GET /statistics` — pipeline KPIs (not invoice turnover)
 - CRUD on drafts, `POST :id/archive` (`{ notifyCustomer?, notifyOnExpiry? }`, both default `true`), `POST :id/send`, `POST :id/send-letter` (also `letters:admin`), `POST :id/mark-sent` (`{ sentAt? }`), `POST :id/revoke` (`{ notifyCustomer? }`, default `true`)
 - `POST :id/accept` (`{ notifyCustomer?, notifyInvoices? }`, both default `true`), `POST :id/decline` (`{ notifyCustomer? }`, default `true`): record the customer's answer
-- List items and details carry `sentAt`, `sentVia` (`email`, `letter`, `manual`; null while unsent), `canSend`, `notifyOnExpiry`, `canAccept` and `canDecline`
+- `GET :id/confirmation/pdf`, `POST :id/confirmation/pdf/spool` (also `spooler:admin`), `POST :id/confirmation/send`, `POST :id/confirmation/send-letter` (also `letters:admin`): order confirmation of an accepted offer
+- `POST :id/invoices/:invoiceId/issue` (`{ notifyCustomer? }`), `PATCH :id/invoices/:invoiceId` (`{ scheduledIssueAt }`): held invoices (also `invoices:admin`)
+- Drafts take `invoicingMode` and `invoiceDelayDays` (null = global default)
+- List items and details carry `sentAt`, `sentVia` (`email`, `letter`, `manual`; null while unsent), `canSend`, `notifyOnExpiry`, `canAccept`, `canDecline`, `acceptedByAdmin`, `confirmationNumber`, `confirmationSentAt`, `confirmationSentVia`, `canDownloadConfirmation` and `canSendConfirmation`; details also `invoicingMode`, `invoiceDelayDays`, `effectiveInvoicing` and `heldInvoices`
 - `GET :id/pdf`, `GET :id/audit-logs`
 
 ## Customer API
@@ -97,17 +122,20 @@ Base path: `/offers` — scopes `offers:read`; accept/decline also require `offe
 - `GET /summary` — pending and history counts
 - `GET /pending`, `GET /history` — full lists with optional `?search=`
 - `GET /:id`, `GET /:id/pdf`
+- `GET /:id/confirmation/pdf` — order confirmation of an own accepted offer (404 otherwise)
 - `POST /:id/accept`, `POST /:id/decline`
+
+List items carry `confirmationNumber` and `canDownloadConfirmation`; details also `invoicing` (`mode`, `delayDays`).
 
 ## Fulfillment
 
-`OfferFulfillmentService` runs synchronously on accept for immediate lines and via `offer-fulfillment` BullMQ jobs for scheduled lines. It may call:
+`OfferFulfillmentService` runs synchronously on accept (after the order confirmation) for immediate lines and via `offer-fulfillment` BullMQ jobs for scheduled lines. It may call:
 
 - `SubscriptionService.createSubscriptionFromPrepared()`
 - `ProjectsAdminService.create()`
-- `InvoiceIssuanceService` or open-position recording when `billToOpenPositions` is true
+- `InvoiceIssuanceService` (`immediate`), a held draft (`delayed` / `manual`), or open-position recording when `billToOpenPositions` is true
 
-Created invoices may reference `offer_id`.
+Created invoices reference `offer_id`. `OfferInvoiceReleaseService` issues held drafts: the `offer-invoice-release` coordinator (`OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL`, default 5 minutes) enqueues one unit per due draft and tenant; a draft issued or moved meanwhile is skipped, and a release racing an admin issues it once.
 
 ## PDF and e-invoice
 
@@ -119,15 +147,15 @@ Offers can also carry an optional free-text note (offer editor), printed on the 
 
 ## Notifications and email
 
-Webhook events: `offer.created`, `offer.updated` (draft edited), `offer.deleted` (draft deleted; `offerId`, `offerNumber`), `offer.sent` (sent by email, as a letter or marked as sent; `channel`, `sentAt`, `spoolJobId`), `offer.archived`, `offer.revoked`, `offer.accepted`, `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed`.
+Webhook events: `offer.created`, `offer.updated` (draft edited), `offer.deleted` (draft deleted; `offerId`, `offerNumber`), `offer.sent` (sent by email, as a letter or marked as sent; `channel`, `sentAt`, `spoolJobId`), `offer.archived`, `offer.revoked`, `offer.accepted` (with `acceptedByAdmin`, `invoicingMode`, `invoiceDelayDays`, `confirmationNumber`), `offer.declined`, `offer.expired`, `offer.line.fulfilled`, `offer.line.fulfillment_failed`, `offer.confirmation.sent` (order confirmation sent; `confirmationNumber`, `channel`, `sentAt`, `spoolJobId`), `offer.invoice.held` (draft held or its release date moved; `invoiceId`, `totalGross`, `currency`, `scheduledIssueAt`) and `offer.invoice.released` (held draft issued; `invoiceId`, `invoiceNumber`, `releasedBy`: `schedule` or `admin`).
 
-| Event            | Email template                | Attachment | Sent when                                          |
-| ---------------- | ----------------------------- | ---------- | -------------------------------------------------- |
-| `offer.archived` | `offer-archived`              | Offer PDF  | Archived with notification, or sent later by email |
-| `offer.accepted` | `offer-accepted-confirmation` | No         | Customer accepted, or admin recorded it            |
-| `offer.declined` | `offer-declined-confirmation` | No         | Admin recorded a decline with notification         |
-| `offer.revoked`  | `offer-revoked`               | No         | Revoked with notification                          |
-| `offer.expired`  | `offer-expired`               | No         | Expired, archived with the expiry notification     |
+| Event            | Email template                | Attachment             | Sent when                                                                   |
+| ---------------- | ----------------------------- | ---------------------- | --------------------------------------------------------------------------- |
+| `offer.archived` | `offer-archived`              | Offer PDF              | Archived with notification, or sent later by email                          |
+| `offer.accepted` | `offer-accepted-confirmation` | Order confirmation PDF | Customer accepted, or admin recorded it (or the confirmation is sent later) |
+| `offer.declined` | `offer-declined-confirmation` | No                     | Admin recorded a decline with notification                                  |
+| `offer.revoked`  | `offer-revoked`               | No                     | Revoked with notification                                                   |
+| `offer.expired`  | `offer-expired`               | No                     | Expired, archived with the expiry notification                              |
 
 The `offer.archived` webhook fires on archive whether or not the offer was sent to the customer.
 
@@ -137,12 +165,13 @@ Offers are indexed in the billing OpenSearch index (`entityType: offers`) with f
 
 ## Audit
 
-Offer-scoped audit entries use `offer_id` on `billing_audit_logs`. Line-level preparation and fulfillment produce separate audit rows.
+Offer-scoped audit entries use `offer_id` on `billing_audit_logs`. Line-level preparation and fulfillment produce separate audit rows. Order confirmations log `offer.confirmation.generated` (or `.failed`) and `offer.confirmation_send` / `_letter`; held invoices log `offer.invoice.held`, `offer.invoice.rescheduled` and `offer.invoice.released`.
 
 ## UI
 
 - Customer: `/offers` — two-lane pending/history layout (mirrors invoices)
-- Admin: `/administration/offers` — batch-prefetch list, statistics lane, CRUD modals with line editor
+- Admin: `/administration/offers` — batch-prefetch list, statistics lane, CRUD modals with line editor and the **Invoicing** card; the preview shows the invoicing and order confirmation, lists held invoices (**Issue now**, **Change release**) and downloads / sends the order confirmation
+- Customer offer history: **Order confirmation** download for accepted offers and a note on when one-off positions are invoiced
 
 ## Related documentation
 

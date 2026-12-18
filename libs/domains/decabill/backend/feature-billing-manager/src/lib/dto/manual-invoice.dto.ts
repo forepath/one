@@ -115,4 +115,8 @@ export class ManualInvoiceDetailResponseDto extends InvoiceDetailResponseDto {
   canSendCreditNote?: boolean;
   /** Cost accounting (admin only): explicit cost center per line, in line order. */
   lineCostCenterIds?: Array<string | null>;
+  /** Hold state of a draft created for an accepted offer, as on `AdminInvoiceListItemDto`. */
+  offerId?: string | null;
+  heldForOffer?: boolean;
+  scheduledIssueAt?: string | null;
 }

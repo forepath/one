@@ -22,7 +22,7 @@ import { InvoicesRepository } from '../repositories/invoices.repository';
 import { DocumentDeliveryService, type SpooledDeliveryChannel } from '../spooler/document-delivery.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { resolveCustomerNamesByUserId } from '../utils/customer-display-name.util';
-import { invoiceDeliveryFields } from '../utils/invoice-delivery.util';
+import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
 import { resolvePaymentReceivedAt } from '../utils/resolve-payment-received-at.util';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
@@ -72,6 +72,7 @@ export class InvoiceAdminService {
       items: items.map((invoice) => ({
         ...this.invoiceService.mapToResponse(invoice, invoice.subscription?.number),
         ...invoiceDeliveryFields(invoice),
+        ...invoiceOfferHoldFields(invoice),
         userId: invoice.userId,
         userEmail: userEmailById.get(invoice.userId),
         customerName: customerNameById.get(invoice.userId),
@@ -440,6 +441,7 @@ export class InvoiceAdminService {
     return {
       ...base,
       ...invoiceDeliveryFields(invoice),
+      ...invoiceOfferHoldFields(invoice),
       userId: invoice.userId,
       userEmail: user?.email,
       collectionCaseId: invoice.collectionCaseId ?? null,

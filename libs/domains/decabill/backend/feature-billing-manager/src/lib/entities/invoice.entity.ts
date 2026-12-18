@@ -129,6 +129,13 @@ export class InvoiceEntity {
   @Column({ type: 'uuid', nullable: true, name: 'collection_case_id' })
   collectionCaseId?: string | null;
 
+  /**
+   * Draft held for an accepted offer (`offerId` set, invoicing mode `delayed`): issued automatically at this time.
+   * Null on a held draft waits for an admin (`manual`). Unused once issued.
+   */
+  @Column({ type: 'timestamp', nullable: true, name: 'scheduled_issue_at' })
+  scheduledIssueAt?: Date | null;
+
   @Column({ type: 'int', nullable: true, name: 'payment_due_days' })
   paymentDueDays?: number | null;
 

@@ -7,6 +7,9 @@ import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferEntity } from '../entities/offer.entity';
 
 import { OfferArchiveService } from './offer-archive.service';
+import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
+
+const invoicingConfig = new OfferInvoicingConfigService();
 
 describe('OfferArchiveService.getPdfBuffer', () => {
   const offersRepository = { update: jest.fn() };
@@ -30,6 +33,7 @@ describe('OfferArchiveService.getPdfBuffer', () => {
     {} as never,
     {} as never,
     new BillingDocumentTermsConfigService(),
+    invoicingConfig,
   );
   const sent = (pdfStorageKey: string | null): OfferEntity =>
     ({ id: 'offer-1', userId: 'user-1', status: OfferStatus.ARCHIVED, pdfStorageKey }) as OfferEntity;
@@ -154,6 +158,7 @@ describe('OfferArchiveService.archive', () => {
     { scheduleUpsert: jest.fn() } as never,
     { log: jest.fn() } as never,
     documentTermsConfig,
+    invoicingConfig,
   );
 
   afterEach(() => {
@@ -266,6 +271,7 @@ describe('OfferArchiveService finalize and send', () => {
     searchIndex as never,
     auditLog as never,
     new BillingDocumentTermsConfigService(),
+    invoicingConfig,
   );
   const archived = (patch: Partial<OfferEntity> = {}): OfferEntity =>
     ({

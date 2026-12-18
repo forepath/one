@@ -4,6 +4,7 @@ import { CustomerType } from '../../constants/customer-type.constants';
 import type { DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { DeliveryTermsCode } from '../../constants/document-terms.constants';
 import { EinvoiceTaxCategoryCode, TaxMode } from '../../constants/tax-mode.constants';
+import type { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OfferLineItemEntity } from './offer-line-item.entity';
@@ -131,6 +132,36 @@ export class OfferEntity {
 
   @Column({ type: 'varchar', length: 512, nullable: true, name: 'pdf_storage_key' })
   pdfStorageKey?: string | null;
+
+  /**
+   * When the standard / article lines are invoiced after acceptance (`immediate`, `delayed`, `manual`). Null on drafts
+   * inherits `BILLING_OFFER_INVOICING_MODE`; frozen on archive.
+   */
+  @Column({ type: 'varchar', length: 16, nullable: true, name: 'invoicing_mode' })
+  invoicingMode?: OfferInvoicingMode | null;
+
+  /** Days between fulfillment and the automatic invoice (`delayed`); null inherits the default; frozen on archive. */
+  @Column({ type: 'int', nullable: true, name: 'invoice_delay_days' })
+  invoiceDelayDays?: number | null;
+
+  /** The acceptance was recorded by an admin (given outside the customer account). */
+  @Column({ type: 'boolean', default: false, name: 'accepted_by_admin' })
+  acceptedByAdmin!: boolean;
+
+  /** Number of the order confirmation generated on acceptance (`{offerNumber}-OC`). */
+  @Column({ type: 'varchar', length: 80, nullable: true, name: 'confirmation_number' })
+  confirmationNumber?: string | null;
+
+  @Column({ type: 'varchar', length: 512, nullable: true, name: 'confirmation_pdf_storage_key' })
+  confirmationPdfStorageKey?: string | null;
+
+  /** When the order confirmation was sent to the customer; null while unsent (e.g. recorded without notification). */
+  @Column({ type: 'timestamp', nullable: true, name: 'confirmation_sent_at' })
+  confirmationSentAt?: Date | null;
+
+  /** How the order confirmation was sent (`email`, `letter`); null while unsent. */
+  @Column({ type: 'varchar', length: 16, nullable: true, name: 'confirmation_sent_via' })
+  confirmationSentVia?: DocumentDeliveryChannel | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

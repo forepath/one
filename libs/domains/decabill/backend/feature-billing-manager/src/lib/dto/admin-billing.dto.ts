@@ -62,6 +62,12 @@ export class AdminInvoiceListItemDto extends InvoiceResponseDto {
   spoolJobId?: string;
   /** Open (or last) collection case of the invoice. */
   collectionCaseId?: string | null;
+  /** Accepted offer the invoice was created for; null otherwise. */
+  offerId?: string | null;
+  /** Draft held for an accepted offer (`delayed` / `manual` invoicing): locked, issued on the offer. */
+  heldForOffer?: boolean;
+  /** Automatic release date of a held draft; null when an admin issues it. */
+  scheduledIssueAt?: string | null;
 }
 
 export class PaginatedAdminInvoicesResponseDto {

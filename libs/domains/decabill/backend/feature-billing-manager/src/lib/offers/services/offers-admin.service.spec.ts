@@ -5,6 +5,7 @@ import { BillingDocumentTermsConfigService } from '../../services/billing-docume
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 
+import { OfferInvoicingConfigService } from './offer-invoicing-config.service';
 import { OffersAdminService } from './offers-admin.service';
 
 describe('OffersAdminService', () => {
@@ -81,6 +82,7 @@ describe('OffersAdminService', () => {
     billingSearchIndexService as never,
     new BillingDocumentTermsConfigService(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
+    new OfferInvoicingConfigService(),
   );
 
   beforeEach(() => {
@@ -173,6 +175,7 @@ describe('OffersAdminService', () => {
       billingSearchIndexService as never,
       new BillingDocumentTermsConfigService(),
       { findByIds: jest.fn().mockResolvedValue([]) } as never,
+      new OfferInvoicingConfigService(),
       undefined,
       undefined,
       undefined,
@@ -409,6 +412,7 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     { scheduleUpsert: jest.fn() } as never,
     new BillingDocumentTermsConfigService(),
     { findByIds: jest.fn().mockResolvedValue([]) } as never,
+    new OfferInvoicingConfigService(),
     undefined,
     billingEmailPublisher as never,
     offerResponseService as never,
@@ -583,5 +587,137 @@ describe('OffersAdminService revoke / expiry notifications', () => {
     for (const status of [OfferStatus.DRAFT, OfferStatus.ACCEPTED, OfferStatus.DECLINED, OfferStatus.REVOKED]) {
       expect(await flags({ status, expiresAt: null })).toEqual({ canAccept: false, canDecline: false });
     }
+  });
+});
+
+describe('OffersAdminService order confirmation and held invoices', () => {
+  let stored: Record<string, unknown>;
+  const offersRepository = { findByIdOrThrow: jest.fn(async () => stored) };
+  const offerConfirmationService = { getPdfBuffer: jest.fn() };
+  const offerInvoiceReleaseService = { release: jest.fn(), reschedule: jest.fn(), listHeld: jest.fn() };
+  const documentDelivery = { spoolOrderConfirmation: jest.fn(async () => ({ offer: {}, job: { id: 'job-2' } })) };
+  const service = new OffersAdminService(
+    offersRepository as never,
+    { findByOfferId: jest.fn().mockResolvedValue([]) } as never,
+    { findByIdForTenant: jest.fn().mockResolvedValue({ id: 'user-1', email: 'user@example.com' }) } as never,
+    {} as never,
+    {} as never,
+    { log: jest.fn() } as never,
+    {} as never,
+    {} as never,
+    { publishOffer: jest.fn() } as never,
+    { scheduleUpsert: jest.fn() } as never,
+    new BillingDocumentTermsConfigService(),
+    { findByIds: jest.fn().mockResolvedValue([]) } as never,
+    new OfferInvoicingConfigService(),
+    undefined,
+    undefined,
+    undefined,
+    documentDelivery as never,
+    undefined,
+    undefined,
+    offerConfirmationService as never,
+    offerInvoiceReleaseService as never,
+  );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    stored = {
+      id: 'offer-1',
+      userId: 'user-1',
+      offerNumber: 'OFF-1',
+      status: OfferStatus.ACCEPTED,
+      currency: 'EUR',
+      totalGross: 119,
+      subtotalNet: 100,
+      taxTotal: 19,
+      billToOpenPositions: false,
+      invoicingMode: 'manual',
+      invoiceDelayDays: 14,
+      confirmationNumber: 'OFF-1-OC',
+      confirmationSentAt: null,
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+      updatedAt: new Date('2026-01-01T00:00:00Z'),
+      lineItems: [],
+    };
+    offerInvoiceReleaseService.listHeld.mockResolvedValue([
+      {
+        id: 'inv-1',
+        currency: 'EUR',
+        totalGross: 119,
+        scheduledIssueAt: null,
+        createdAt: new Date('2026-01-02T00:00:00Z'),
+      },
+    ]);
+  });
+
+  it('lists held invoices and the confirmation state on the detail', async () => {
+    const detail = await service.get('offer-1');
+
+    expect(detail).toEqual(
+      expect.objectContaining({
+        invoicingMode: 'manual',
+        invoiceDelayDays: 14,
+        effectiveInvoicing: { mode: 'manual', delayDays: 14 },
+        confirmationNumber: 'OFF-1-OC',
+        canDownloadConfirmation: true,
+        canSendConfirmation: true,
+        heldInvoices: [
+          {
+            invoiceId: 'inv-1',
+            currency: 'EUR',
+            totalGross: 119,
+            scheduledIssueAt: null,
+            createdAt: '2026-01-02T00:00:00.000Z',
+          },
+        ],
+      }),
+    );
+  });
+
+  it('does not look for held invoices before acceptance', async () => {
+    stored = { ...stored, status: OfferStatus.ARCHIVED };
+
+    await expect(service.get('offer-1')).resolves.toEqual(expect.objectContaining({ heldInvoices: [] }));
+    expect(offerInvoiceReleaseService.listHeld).not.toHaveBeenCalled();
+  });
+
+  it('issues a held invoice of this offer (email unless suppressed)', async () => {
+    await service.issueHeldInvoice('offer-1', 'inv-1', 'admin-1', { notifyCustomer: false });
+
+    expect(offerInvoiceReleaseService.release).toHaveBeenCalledWith('inv-1', {
+      releasedBy: 'admin',
+      adminUserId: 'admin-1',
+      notifyCustomer: false,
+      offerId: 'offer-1',
+    });
+  });
+
+  it('moves or clears the release date', async () => {
+    await service.rescheduleHeldInvoice('offer-1', 'inv-1', 'admin-1', { scheduledIssueAt: '2027-01-10T00:00:00Z' });
+    expect(offerInvoiceReleaseService.reschedule).toHaveBeenLastCalledWith(
+      'offer-1',
+      'inv-1',
+      new Date('2027-01-10T00:00:00Z'),
+      'admin-1',
+    );
+
+    await service.rescheduleHeldInvoice('offer-1', 'inv-1', 'admin-1', { scheduledIssueAt: null });
+    expect(offerInvoiceReleaseService.reschedule).toHaveBeenLastCalledWith('offer-1', 'inv-1', null, 'admin-1');
+  });
+
+  it('spools the confirmation on email or letter and serves its PDF', async () => {
+    await expect(service.sendConfirmation('offer-1', 'admin-1')).resolves.toEqual(
+      expect.objectContaining({ spoolJobId: 'job-2' }),
+    );
+    expect(documentDelivery.spoolOrderConfirmation).toHaveBeenCalledWith('offer-1', 'email', 'admin-1');
+
+    await service.sendConfirmationLetter('offer-1', 'admin-1');
+    expect(documentDelivery.spoolOrderConfirmation).toHaveBeenLastCalledWith('offer-1', 'letter', 'admin-1');
+
+    offerConfirmationService.getPdfBuffer.mockResolvedValue({ buffer: Buffer.from('%PDF'), filename: 'OFF-1-OC.pdf' });
+    await expect(service.readConfirmationPdf('offer-1')).resolves.toEqual(
+      expect.objectContaining({ filename: 'OFF-1-OC.pdf' }),
+    );
   });
 });

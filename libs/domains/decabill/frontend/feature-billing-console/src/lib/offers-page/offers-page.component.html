@@ -224,6 +224,12 @@
       <framework-document-terms-summary [terms]="detail" />
 
       <framework-document-note-summary [note]="detail.note" />
+
+      @if (detail.invoicing && hasOneOffLines(detail)) {
+        <p class="small text-body-secondary mb-0 mt-2" data-testid="offer-preview-invoicing">
+          <i class="bi bi-receipt me-1" aria-hidden="true"></i>{{ invoicingLabel(detail) }}
+        </p>
+      }
     </div>
   }
   @if (previewDetail$ | async; as detail) {
@@ -233,6 +239,16 @@
           <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
           <span i18n="@@featureOffers-downloadPdf">Download</span>
         </fpc-button>
+        @if (detail.canDownloadConfirmation) {
+          <fpc-button
+            variant="outline-dark"
+            (clicked)="downloadConfirmationPdf(detail)"
+            data-testid="offer-preview-download-confirmation"
+          >
+            <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i>
+            <span i18n="@@featureOffers-orderConfirmation">Order confirmation</span>
+          </fpc-button>
+        }
         @if (previewCanRespond(detail)) {
           <fpc-button
             variant="danger"

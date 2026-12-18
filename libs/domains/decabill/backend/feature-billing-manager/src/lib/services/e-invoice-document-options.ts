@@ -126,6 +126,18 @@ export function buildZeroBalancePromotionalInvoiceDocumentOptions(invoice: {
   };
 }
 
+/**
+ * Order confirmation of an accepted offer: like the offer (325, no payment means) under its own number and dated at
+ * acceptance.
+ */
+export function buildOrderConfirmationDocumentOptions(
+  offer: Parameters<typeof buildOfferDocumentOptions>[0],
+  confirmationNumber: string,
+  acceptedAt: Date,
+): EInvoiceDocumentOptions {
+  return { ...buildOfferDocumentOptions(offer), documentId: confirmationNumber, issueDate: acceptedAt };
+}
+
 export function buildOfferDocumentOptions(offer: {
   offerNumber?: string | null;
   id: string;

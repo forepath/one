@@ -23,6 +23,7 @@ const TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.CREDIT_NOTE]: 'Credit note',
   [DeliverableDocumentType.OFFER]: 'Offer',
   [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
+  [DeliverableDocumentType.ORDER_CONFIRMATION]: 'Order confirmation',
 };
 
 /**
@@ -105,7 +106,8 @@ export class PreferredLetterService {
       process: 'postal_letter.preferred',
       level,
       message,
-      ...(params.documentType === DeliverableDocumentType.OFFER
+      ...(params.documentType === DeliverableDocumentType.OFFER ||
+      params.documentType === DeliverableDocumentType.ORDER_CONFIRMATION
         ? { offerId: params.documentId }
         : params.documentType === DeliverableDocumentType.DUNNING_NOTICE
           ? {}

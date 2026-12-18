@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import { shouldNotify } from '../../dto/document-delivery.dto';
 import { BillingEmailPublisher } from '../../email/billing-email.publisher';
@@ -14,15 +14,16 @@ import type { OfferEntity } from '../entities/offer.entity';
 import { OffersRepository } from '../repositories/offers.repository';
 import { isOfferPastExpiry } from '../utils/offer-capabilities.util';
 
+import { OfferConfirmationService } from './offer-confirmation.service';
 import { OfferFulfillmentService } from './offer-fulfillment.service';
 
 /** Who answered the offer: the customer in their account, or an admin recording an answer given outside of it. */
 export type OfferResponseActor = { kind: 'customer' } | { kind: 'admin'; adminUserId?: string };
 
 export interface OfferAcceptOptions {
-  /** Email the acceptance confirmation. Default `true`. */
+  /** Email the acceptance confirmation with the order confirmation PDF. Default `true`. */
   notifyCustomer?: boolean;
-  /** Email the invoices issued right away by the acceptance. Default `true`. */
+  /** Email the invoices issued right away by the acceptance (held invoices are emailed when issued). Default `true`. */
   notifyInvoices?: boolean;
 }
 
@@ -41,10 +42,13 @@ const NOT_MODIFIABLE = 'Offer cannot be modified in its current status';
  */
 @Injectable()
 export class OfferResponseService {
+  private readonly logger = new Logger(OfferResponseService.name);
+
   constructor(
     private readonly offersRepository: OffersRepository,
     private readonly customerProfilesService: CustomerProfilesService,
     private readonly offerFulfillmentService: OfferFulfillmentService,
+    private readonly offerConfirmationService: OfferConfirmationService,
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly billingSearchIndexService: BillingSearchIndexService,
@@ -67,12 +71,16 @@ export class OfferResponseService {
     }
 
     if (
-      !(await this.offersRepository.claimResponse(offer.id, { status: OfferStatus.ACCEPTED, acceptedAt: new Date() }))
+      !(await this.offersRepository.claimResponse(offer.id, {
+        status: OfferStatus.ACCEPTED,
+        acceptedAt: new Date(),
+        acceptedByAdmin: actor.kind === 'admin',
+      }))
     ) {
       throw new BadRequestException(NOT_MODIFIABLE);
     }
 
-    const accepted = await this.offersRepository.findByIdOrThrow(offer.id, true);
+    let accepted = await this.offersRepository.findByIdOrThrow(offer.id, true);
     const notifyCustomer = actor.kind === 'customer' || shouldNotify(options.notifyCustomer);
     const notifyInvoices = actor.kind === 'customer' || shouldNotify(options.notifyInvoices);
 
@@ -90,15 +98,23 @@ export class OfferResponseService {
       },
     });
 
-    await this.offerFulfillmentService.fulfillAcceptedOffer(accepted.id, { skipInvoiceNotification: !notifyInvoices });
-
-    if (notifyCustomer) {
-      await this.billingEmailPublisher.publishOfferAcceptedConfirmation(accepted);
+    // The acceptance is binding: the customer gets the order confirmation (and integrations the event) before the
+    // fulfillment runs, so a failing line (reported as `offer.line.fulfillment_failed`) cannot suppress them.
+    try {
+      accepted = await this.offerConfirmationService.issueOnAcceptance(accepted.id, {
+        notifyCustomer,
+        adminUserId: actor.kind === 'admin' ? actor.adminUserId : undefined,
+      });
+    } catch (error) {
+      // Never blocks the fulfillment: the confirmation can be downloaded (rendered on demand) and sent later.
+      this.logger.error(`Order confirmation of offer ${offer.id} failed: ${(error as Error).message}`);
     }
 
     this.billingNotificationPublisher.publishOffer('offer.accepted', accepted);
     recordOfferTransition(OfferStatus.ACCEPTED);
     this.billingSearchIndexService.scheduleUpsert('offers', mapOfferToSearchDocument(accepted, getRequiredTenantId()));
+
+    await this.offerFulfillmentService.fulfillAcceptedOffer(accepted.id, { skipInvoiceNotification: !notifyInvoices });
 
     return accepted;
   }

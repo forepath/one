@@ -63,6 +63,7 @@ const DOCUMENT_TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.CREDIT_NOTE]: 'Credit note',
   [DeliverableDocumentType.OFFER]: 'Offer',
   [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
+  [DeliverableDocumentType.ORDER_CONFIRMATION]: 'Order confirmation',
 };
 
 /**
@@ -342,6 +343,8 @@ export class PostalLetterService {
         return await this.offersRepository.releaseSent(letter.documentId, letter.claimedAt);
       case DeliverableDocumentType.DUNNING_NOTICE:
         return await this.dunningNoticesRepository.releaseDelivery(letter.documentId, letter.claimedAt);
+      case DeliverableDocumentType.ORDER_CONFIRMATION:
+        return await this.offersRepository.releaseConfirmationSent(letter.documentId, letter.claimedAt);
     }
   }
 
@@ -370,6 +373,12 @@ export class PostalLetterService {
         );
       case DeliverableDocumentType.DUNNING_NOTICE:
         return await this.dunningNoticesRepository.claimDelivery(
+          letter.documentId,
+          letter.claimedAt,
+          DocumentDeliveryChannel.LETTER,
+        );
+      case DeliverableDocumentType.ORDER_CONFIRMATION:
+        return await this.offersRepository.claimConfirmationSent(
           letter.documentId,
           letter.claimedAt,
           DocumentDeliveryChannel.LETTER,
@@ -426,5 +435,7 @@ function documentRefs(type: DeliverableDocumentType, documentId: string): { invo
     return {};
   }
 
-  return type === DeliverableDocumentType.OFFER ? { offerId: documentId } : { invoiceId: documentId };
+  return type === DeliverableDocumentType.OFFER || type === DeliverableDocumentType.ORDER_CONFIRMATION
+    ? { offerId: documentId }
+    : { invoiceId: documentId };
 }

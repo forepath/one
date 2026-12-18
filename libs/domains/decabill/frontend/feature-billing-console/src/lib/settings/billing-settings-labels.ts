@@ -187,6 +187,14 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_PAYMENT_DUE_DAYS:Payment terms (days)`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_PAYMENT_DUE_DAYS:Invoices are payable within this many days unless plans or documents set terms.`,
     },
+    BILLING_OFFER_INVOICING_MODE: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_OFFER_INVOICING_MODE:Offer invoicing`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_OFFER_INVOICING_MODE:When one-off positions of accepted offers are invoiced: immediate, delayed or manual. Offers can override it.`,
+    },
+    BILLING_OFFER_INVOICE_DELAY_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_OFFER_INVOICE_DELAY_DAYS:Offer invoice delay (days)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_OFFER_INVOICE_DELAY_DAYS:Days between fulfillment and the invoice for delayed offer invoicing.`,
+    },
     BILLING_DEFAULT_DELIVERY_TERMS_CODE: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_CODE:Delivery terms`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_CODE:Default Incoterms rule or CUSTOM.`,
@@ -944,6 +952,10 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     OFFER_FULFILLMENT_SCHEDULER_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-OFFER_FULFILLMENT_SCHEDULER_INTERVAL:Offer fulfillment: interval`,
       description: $localize`:@@featureBillingSettings-description-OFFER_FULFILLMENT_SCHEDULER_INTERVAL:How often the coordinator runs (e.g. 60000 or 1m).`,
+    },
+    OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL: {
+      title: $localize`:@@featureBillingSettings-title-OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL:Held offer invoices: interval`,
+      description: $localize`:@@featureBillingSettings-description-OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL:How often the coordinator runs (e.g. 300000 or 5m).`,
     },
     BILLING_METER_COLLECT_INTERVAL: {
       title: $localize`:@@featureBillingSettings-title-BILLING_METER_COLLECT_INTERVAL:Meter collection: interval`,

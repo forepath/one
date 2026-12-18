@@ -6175,6 +6175,29 @@ paths:
               schema:
                 type: string
                 format: binary
+  /offers/{offerRefId}/confirmation/pdf:
+    get:
+      tags: [Offers]
+      summary: Download the order confirmation of an accepted offer
+      description: Only the caller's own accepted offers; 404 otherwise.
+      operationId: downloadCustomerOfferConfirmationPdf
+      security:
+        - bearerAuth: [offers:read]
+      parameters:
+        - name: offerRefId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Order confirmation PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Offer not found or not accepted
   /offers/{offerRefId}/accept:
     post:
       tags: [Offers]
@@ -10326,9 +10349,11 @@ paths:
       description: |
         For an answer given outside the system (e.g. an offer that was not sent through it). Same checks and
         fulfillment as `POST /offers/{offerRefId}/accept`: 400 when the offer is not archived, has expired or the
-        customer profile is incomplete, or when another answer won a concurrent request. The acceptance confirmation
-        is emailed unless `notifyCustomer` is `false`; invoices issued right away are emailed unless
-        `notifyInvoices` is `false` (they can be sent later).
+        customer profile is incomplete, or when another answer won a concurrent request. The order confirmation
+        (`{offerNumber}-OC`) is generated and archived either way, and emailed (PDF attached) unless `notifyCustomer` is
+        `false`; it is sent before the fulfillment runs. Invoices issued right away are emailed unless
+        `notifyInvoices` is `false` (they can be sent later); held invoices (`invoicingMode` `delayed` / `manual`) are
+        emailed when they are issued.
       operationId: acceptAdminOffer
       security:
         - bearerAuth: [offers:admin]
@@ -10430,6 +10455,188 @@ paths:
           description: Not an admin / manager, or a PAT without `offers:admin` and `spooler:admin`
         '404':
           description: Offer not found
+  /admin/billing/offers/{id}/confirmation/pdf:
+    get:
+      tags: [Admin Billing]
+      summary: Download the order confirmation PDF of an accepted offer (admin)
+      description: |
+        The order confirmation (`{offerNumber}-OC`) generated on acceptance: the accepted lines, totals and frozen
+        terms, dated at acceptance, with the same embedded e-invoice XML as the offer (type code 325). Rendered and
+        stored on demand when missing (e.g. offers accepted before order confirmations existed). 400 unless accepted.
+      operationId: downloadAdminOfferConfirmationPdf
+      security:
+        - bearerAuth: [offers:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Order confirmation PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: The offer is not accepted
+        '404':
+          description: Offer not found
+  /admin/billing/offers/{id}/confirmation/pdf/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool the order confirmation PDF (background download, admin)'
+      description: |
+        Creates a `print.offer_document` spool job (`document: confirmation`) and returns it right away; download the
+        file from `GET /admin/billing/spooler/jobs/{id}/file` once the job is `completed`.
+      operationId: spoolAdminOfferConfirmationPdf
+      security:
+        - bearerAuth: [offers:admin, spooler:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: The offer is not accepted, or the spooler is not available
+        '404':
+          description: Offer not found
+  /admin/billing/offers/{id}/confirmation/send:
+    post:
+      tags: [Admin Billing]
+      summary: Email an unsent order confirmation (admin)
+      description: |
+        Sends the order confirmation of an accepted offer that was not sent yet (e.g. an acceptance recorded with
+        `notifyCustomer: false`, or a customer without billing email at the time). Spooled like other document
+        sends; the confirmation counts as sent right away and is released again when the send fails for good.
+        400 when the offer is not accepted, the confirmation was sent already, or the customer has no billing email.
+      operationId: sendAdminOfferConfirmation
+      security:
+        - bearerAuth: [offers:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Offer with `spoolJobId` of the send
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOfferDetailResponseDto'
+        '400':
+          description: Not sendable
+        '404':
+          description: Offer not found
+  /admin/billing/offers/{id}/confirmation/send-letter:
+    post:
+      tags: [Admin Billing]
+      summary: Send an unsent order confirmation as a letter (admin)
+      description: |
+        Like `…/confirmation/send`, through the tenant's postal provider. Letters cost money: tokens additionally need
+        `letters:admin`.
+      operationId: sendAdminOfferConfirmationLetter
+      security:
+        - bearerAuth: [offers:admin, letters:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Offer with `spoolJobId` of the letter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOfferDetailResponseDto'
+        '400':
+          description: Not sendable, or postal delivery is not configured / the postal address is incomplete
+        '404':
+          description: Offer not found
+  /admin/billing/offers/{id}/invoices/{invoiceId}/issue:
+    post:
+      tags: [Admin Billing]
+      summary: Issue an invoice held for an accepted offer now (admin)
+      description: |
+        Draft invoices held for accepted offers (`invoicingMode` `delayed` or `manual`) are locked to the accepted
+        lines. This issues one now (number, booking, payment due date from the offer's frozen terms) and emails it
+        unless `notifyCustomer` is `false`. 404 when the invoice is not a held invoice of this offer; 400 when it was
+        issued already.
+      operationId: issueAdminOfferHeldInvoice
+      security:
+        - bearerAuth: [offers:admin, invoices:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueHeldOfferInvoiceDto'
+      responses:
+        '201':
+          description: Offer detail (the issued invoice no longer appears under `heldInvoices`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOfferDetailResponseDto'
+        '400':
+          description: Issued already, or the offer is not accepted
+        '404':
+          description: Held invoice not found for this offer
+  /admin/billing/offers/{id}/invoices/{invoiceId}:
+    patch:
+      tags: [Admin Billing]
+      summary: Move the release date of a held invoice (admin)
+      description: |
+        `scheduledIssueAt` sets the date the release job issues the invoice (a past date issues it with the next run);
+        `null` holds it until an admin issues it.
+      operationId: rescheduleAdminOfferHeldInvoice
+      security:
+        - bearerAuth: [offers:admin, invoices:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RescheduleHeldOfferInvoiceDto'
+      responses:
+        '200':
+          description: Offer detail with the updated held invoice
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOfferDetailResponseDto'
+        '400':
+          description: Issued already, or invalid date
+        '404':
+          description: Held invoice not found for this offer
   /admin/billing/offers/{id}/audit-logs:
     get:
       tags: [Admin Billing]
@@ -12557,7 +12764,14 @@ paths:
           schema:
             {
               type: string,
-              enum: [invoice, credit_note, offer, dunning_notice],
+              enum:
+                [
+                  invoice,
+                  credit_note,
+                  offer,
+                  dunning_notice,
+                  order_confirmation,
+                ],
             }
           description: Jobs of one customer document type (document sends)
         - name: documentId
@@ -28686,7 +28900,8 @@ components:
           }
         documentType:
           type: string
-          enum: [invoice, credit_note, offer, dunning_notice]
+          enum:
+            [invoice, credit_note, offer, dunning_notice, order_confirmation]
           nullable: true
           description: Document of a `document.send` job; null for printouts
         documentId:
@@ -29636,6 +29851,25 @@ components:
                 nullable: true,
                 description: 'Open (or last) collection case of the invoice',
               }
+            offerId:
+              {
+                type: string,
+                format: uuid,
+                nullable: true,
+                description: 'Accepted offer the invoice was created for',
+              }
+            heldForOffer:
+              {
+                type: boolean,
+                description: 'Draft held for an accepted offer (`delayed` / `manual` invoicing): locked; only issued (offer terms)',
+              }
+            scheduledIssueAt:
+              {
+                type: string,
+                format: date-time,
+                nullable: true,
+                description: 'Release date of a held draft; null when it is issued manually',
+              }
     PaginatedAdminInvoicesResponse:
       type: object
       properties:
@@ -30218,6 +30452,25 @@ components:
               type: array
               description: Cost accounting (admin only) - explicit cost center per line item, in line order (null = defaults chain)
               items: { type: string, format: uuid, nullable: true }
+            offerId:
+              {
+                type: string,
+                format: uuid,
+                nullable: true,
+                description: 'Accepted offer the invoice was created for',
+              }
+            heldForOffer:
+              {
+                type: boolean,
+                description: 'Draft held for an accepted offer (`delayed` / `manual` invoicing): locked; only issued (offer terms)',
+              }
+            scheduledIssueAt:
+              {
+                type: string,
+                format: date-time,
+                nullable: true,
+                description: 'Release date of a held draft; null when it is issued manually',
+              }
     AdminCustomerProfileListItem:
       type: object
       properties:
@@ -32371,6 +32624,17 @@ components:
         currency: { $ref: '#/components/schemas/CurrencyCode', default: EUR }
         expiresAt: { type: string, format: date-time }
         billToOpenPositions: { type: boolean }
+        invoicingMode:
+          allOf:
+            - $ref: '#/components/schemas/OfferInvoicingMode'
+          nullable: true
+          description: Null / omitted uses `BILLING_OFFER_INVOICING_MODE`; frozen when the offer is archived.
+        invoiceDelayDays:
+          type: integer
+          minimum: 1
+          maximum: 365
+          nullable: true
+          description: Days between fulfillment and the invoice (`delayed`). Null uses `BILLING_OFFER_INVOICE_DELAY_DAYS`.
         lineItems:
           type: array
           minItems: 1
@@ -32473,6 +32737,79 @@ components:
             type: boolean,
             description: 'Archived: the customer could decline it, so an admin may record the decline',
           }
+        acceptedByAdmin:
+          {
+            type: boolean,
+            description: 'The acceptance was recorded by an admin (given outside the account)',
+          }
+        confirmationNumber:
+          {
+            type: string,
+            nullable: true,
+            description: 'Order confirmation number (`{offerNumber}-OC`)',
+          }
+        confirmationSentAt: { type: string, format: date-time, nullable: true }
+        confirmationSentVia:
+          allOf:
+            - $ref: '#/components/schemas/DocumentDeliveryChannel'
+          nullable: true
+        canDownloadConfirmation:
+          {
+            type: boolean,
+            description: 'Accepted: the order confirmation can be downloaded',
+          }
+        canSendConfirmation:
+          {
+            type: boolean,
+            description: 'Accepted and the confirmation not sent yet: confirmation send / send-letter',
+          }
+    OfferInvoicingMode:
+      type: string
+      enum: [immediate, delayed, manual]
+      description: |
+        When the standard / article lines of an accepted offer are invoiced: `immediate` (on acceptance),
+        `delayed` (`invoiceDelayDays` after fulfillment, by the release job) or `manual` (held until an admin issues
+        it). Plan lines, project lines and lines billed to open positions follow their own billing.
+    EffectiveOfferInvoicing:
+      type: object
+      required: [mode, delayDays]
+      properties:
+        mode: { $ref: '#/components/schemas/OfferInvoicingMode' }
+        delayDays: { type: integer }
+    HeldOfferInvoice:
+      type: object
+      description: Draft invoice held for an accepted offer; locked to the accepted lines until issued.
+      properties:
+        invoiceId: { type: string, format: uuid }
+        currency: { type: string }
+        totalGross: { type: number }
+        scheduledIssueAt:
+          {
+            type: string,
+            format: date-time,
+            nullable: true,
+            description: 'Null: issued manually',
+          }
+        createdAt: { type: string, format: date-time }
+    IssueHeldOfferInvoiceDto:
+      type: object
+      additionalProperties: false
+      properties:
+        notifyCustomer:
+          {
+            type: boolean,
+            default: true,
+            description: Email the issued invoice.,
+          }
+    RescheduleHeldOfferInvoiceDto:
+      type: object
+      additionalProperties: false
+      properties:
+        scheduledIssueAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: New release date; null holds the invoice until an admin issues it.
     ArchiveAdminOfferDto:
       type: object
       properties:
@@ -32498,11 +32835,11 @@ components:
         notifyCustomer:
           type: boolean
           default: true
-          description: Email the customer the acceptance confirmation.
+          description: Email the customer the acceptance confirmation with the order confirmation PDF (generated either way).
         notifyInvoices:
           type: boolean
           default: true
-          description: Email the invoices the acceptance issues right away.
+          description: Email the invoices the acceptance issues right away (held invoices are emailed when issued).
     DeclineAdminOfferDto:
       type: object
       additionalProperties: false
@@ -32541,6 +32878,19 @@ components:
               $ref: '#/components/schemas/EffectiveDocumentTerms'
             note:
               $ref: '#/components/schemas/DocumentNote'
+            invoicingMode:
+              allOf:
+                - $ref: '#/components/schemas/OfferInvoicingMode'
+              nullable: true
+              description: Stored value (drafts null = global default; frozen once archived)
+            invoiceDelayDays: { type: integer, nullable: true }
+            effectiveInvoicing:
+              $ref: '#/components/schemas/EffectiveOfferInvoicing'
+            heldInvoices:
+              type: array
+              description: Draft invoices held for this accepted offer, oldest first
+              items:
+                $ref: '#/components/schemas/HeldOfferInvoice'
     PaginatedAdminOffersResponseDto:
       type: object
       properties:
@@ -32604,6 +32954,13 @@ components:
         archivedAt: { type: string, format: date-time, nullable: true }
         acceptedAt: { type: string, format: date-time, nullable: true }
         declinedAt: { type: string, format: date-time, nullable: true }
+        confirmationNumber:
+          {
+            type: string,
+            nullable: true,
+            description: 'Order confirmation number of an accepted offer',
+          }
+        canDownloadConfirmation: { type: boolean }
     PaginatedCustomerOffersResponseDto:
       type: object
       required: [items, total, limit, offset]
@@ -32637,6 +32994,8 @@ components:
               $ref: '#/components/schemas/DeliveryTermsText'
             note:
               $ref: '#/components/schemas/DocumentNote'
+            invoicing:
+              $ref: '#/components/schemas/EffectiveOfferInvoicing'
     CreateAdminPromotionDto:
       type: object
       required:
@@ -32881,6 +33240,9 @@ components:
         - offer.expired
         - offer.line.fulfilled
         - offer.line.fulfillment_failed
+        - offer.confirmation.sent
+        - offer.invoice.held
+        - offer.invoice.released
         - article.created
         - article.updated
         - article.deleted

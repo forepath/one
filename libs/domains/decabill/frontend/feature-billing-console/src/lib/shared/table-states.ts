@@ -44,7 +44,10 @@ export function subscriptionState(status: string | null | undefined): FpcTableSt
  * `unsent`: finalized but not emailed to the customer yet (issued silently, or voided without sending the credit
  * note); the label says so and the icon changes, the tone stays the status tone.
  */
-export function invoiceState(status: string | null | undefined, options: { unsent?: boolean } = {}): FpcTableState {
+export function invoiceState(
+  status: string | null | undefined,
+  options: { unsent?: boolean; heldForOffer?: boolean } = {},
+): FpcTableState {
   const icons: Record<string, string> = {
     draft: 'pencil-square',
     issued: 'send',
@@ -55,6 +58,15 @@ export function invoiceState(status: string | null | undefined, options: { unsen
     credited: 'receipt-cutoff',
     written_off: 'x-circle',
   };
+
+  if (options.heldForOffer) {
+    // Draft held for an accepted offer (`delayed` / `manual` invoicing): issued on its release date or by an admin.
+    return {
+      label: $localize`:@@featureBilling-invoiceStatusHeld:Held for offer`,
+      tone: 'info',
+      icon: 'hourglass-split',
+    };
+  }
 
   if (options.unsent) {
     return {

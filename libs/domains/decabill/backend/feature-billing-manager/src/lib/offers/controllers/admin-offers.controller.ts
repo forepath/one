@@ -8,6 +8,7 @@ import {
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -26,6 +27,8 @@ import {
   ArchiveAdminOfferDto,
   CreateAdminOfferDto,
   DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
+  RescheduleHeldOfferInvoiceDto,
   RevokeAdminOfferDto,
   UpdateAdminOfferDto,
   type AdminOfferDetailResponseDto,
@@ -199,6 +202,73 @@ export class AdminOffersController {
       type: 'application/pdf',
       disposition: `attachment; filename="${filename}"`,
     });
+  }
+
+  /** Order confirmation PDF of an accepted offer. */
+  @Get(':id/confirmation/pdf')
+  @RequireScopes('offers:admin')
+  async downloadConfirmationPdf(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<StreamableFile> {
+    const { buffer, filename } = await this.offersAdminService.readConfirmationPdf(id);
+
+    return new StreamableFile(buffer, {
+      type: 'application/pdf',
+      disposition: `attachment; filename="${filename}"`,
+    });
+  }
+
+  /** Spools the order confirmation PDF (console); downloaded from the spooler once the job completed. */
+  @Post(':id/confirmation/pdf/spool')
+  @RequireScopes('offers:admin', 'spooler:admin')
+  @HttpCode(202)
+  async spoolConfirmationPdf(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: RequestWithUser,
+  ): Promise<SpoolJobResponseDto> {
+    return mapSpoolJob(await this.spoolDownloads.orderConfirmationDocument(id, getUserFromRequest(req)?.userId));
+  }
+
+  /** Emails an order confirmation that was not sent yet (e.g. acceptance recorded without notification). */
+  @Post(':id/confirmation/send')
+  @RequireScopes('offers:admin')
+  async sendConfirmation(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: AdminRequest,
+  ): Promise<AdminOfferDetailResponseDto> {
+    return await this.offersAdminService.sendConfirmation(id, getUserFromRequest(req)?.userId);
+  }
+
+  /** Sends an unsent order confirmation as a physical letter. Letters cost money: tokens also need `letters:admin`. */
+  @Post(':id/confirmation/send-letter')
+  @RequireScopes('offers:admin', 'letters:admin')
+  async sendConfirmationLetter(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req: AdminRequest,
+  ): Promise<AdminOfferDetailResponseDto> {
+    return await this.offersAdminService.sendConfirmationLetter(id, getUserFromRequest(req)?.userId);
+  }
+
+  /** Issues a draft invoice held for the accepted offer now (`delayed` / `manual` invoicing). */
+  @Post(':id/invoices/:invoiceId/issue')
+  @RequireScopes('offers:admin', 'invoices:admin')
+  async issueHeldInvoice(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('invoiceId', new ParseUUIDPipe({ version: '4' })) invoiceId: string,
+    @Body() dto: IssueHeldOfferInvoiceDto,
+    @Req() req: AdminRequest,
+  ): Promise<AdminOfferDetailResponseDto> {
+    return await this.offersAdminService.issueHeldInvoice(id, invoiceId, getUserFromRequest(req)?.userId, dto);
+  }
+
+  /** Moves the release date of a held invoice (`scheduledIssueAt: null` holds it until an admin issues it). */
+  @Patch(':id/invoices/:invoiceId')
+  @RequireScopes('offers:admin', 'invoices:admin')
+  async rescheduleHeldInvoice(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Param('invoiceId', new ParseUUIDPipe({ version: '4' })) invoiceId: string,
+    @Body() dto: RescheduleHeldOfferInvoiceDto,
+    @Req() req: AdminRequest,
+  ): Promise<AdminOfferDetailResponseDto> {
+    return await this.offersAdminService.rescheduleHeldInvoice(id, invoiceId, getUserFromRequest(req)?.userId, dto);
   }
 
   @Get(':id/audit-logs')

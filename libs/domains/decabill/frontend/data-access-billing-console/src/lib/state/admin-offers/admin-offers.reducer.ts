@@ -5,6 +5,13 @@ import type { BillingAuditLogResponse } from '../../types/billing.types';
 import type { AdminOfferListItem, OfferStatisticsResponse } from '../../types/offers.types';
 
 import {
+  issueAdminOfferHeldInvoice,
+  rescheduleAdminOfferHeldInvoice,
+  sendAdminOfferConfirmation,
+  sendAdminOfferConfirmationFailure,
+  sendAdminOfferConfirmationSuccess,
+  updateAdminOfferHeldInvoiceFailure,
+  updateAdminOfferHeldInvoiceSuccess,
   acceptAdminOffer,
   acceptAdminOfferFailure,
   acceptAdminOfferSuccess,
@@ -58,6 +65,8 @@ export interface AdminOffersState {
   revoking: boolean;
   /** Recording the customer's answer (accept / decline). */
   responding: boolean;
+  /** Issuing or rescheduling an invoice held for an accepted offer. */
+  invoicing: boolean;
   error: string | null;
   search: string | null;
   userId: string | null;
@@ -84,6 +93,7 @@ export const initialAdminOffersState: AdminOffersState = {
   sending: false,
   revoking: false,
   responding: false,
+  invoicing: false,
   error: null,
   search: null,
   userId: null,
@@ -182,13 +192,32 @@ export const adminOffersReducer = createReducer(
     offers: upsertOffer(state.offers, offer),
   })),
   on(archiveAdminOfferFailure, (state, { error }) => ({ ...state, archiving: false, error })),
-  on(sendAdminOffer, markAdminOfferSent, (state) => ({ ...state, sending: true, error: null })),
-  on(sendAdminOfferSuccess, markAdminOfferSentSuccess, (state, { offer }) => ({
+  on(sendAdminOffer, markAdminOfferSent, sendAdminOfferConfirmation, (state) => ({
+    ...state,
+    sending: true,
+    error: null,
+  })),
+  on(sendAdminOfferSuccess, markAdminOfferSentSuccess, sendAdminOfferConfirmationSuccess, (state, { offer }) => ({
     ...state,
     sending: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(sendAdminOfferFailure, markAdminOfferSentFailure, (state, { error }) => ({ ...state, sending: false, error })),
+  on(sendAdminOfferFailure, markAdminOfferSentFailure, sendAdminOfferConfirmationFailure, (state, { error }) => ({
+    ...state,
+    sending: false,
+    error,
+  })),
+  on(issueAdminOfferHeldInvoice, rescheduleAdminOfferHeldInvoice, (state) => ({
+    ...state,
+    invoicing: true,
+    error: null,
+  })),
+  on(updateAdminOfferHeldInvoiceSuccess, (state, { offer }) => ({
+    ...state,
+    invoicing: false,
+    offers: upsertOffer(state.offers, offer),
+  })),
+  on(updateAdminOfferHeldInvoiceFailure, (state, { error }) => ({ ...state, invoicing: false, error })),
   on(revokeAdminOffer, (state) => ({ ...state, revoking: true, error: null })),
   on(revokeAdminOfferSuccess, (state, { offer }) => ({
     ...state,

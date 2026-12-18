@@ -1071,8 +1071,8 @@
         <target state="translated">Eine Agentur mit SaaS und verwaltetem Hosting</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howExampleLead" datatype="html">
-        <source> An accepted offer starts a fixed-price project and a hosting subscription. Customers pay through Stripe and receive compliant invoices, hosting provisions on Hetzner, and bank statements reconcile against open items. At month end, finance exports to DATEV without re-keying line items from side spreadsheets. </source>
-        <target state="translated"> Ein angenommenes Angebot startet ein Festpreisprojekt und ein Hosting-Abonnement. Kunden zahlen über Stripe und erhalten konforme Rechnungen, Hosting wird auf Hetzner bereitgestellt und Kontoauszüge werden mit offenen Posten abgestimmt. Zum Monatsende exportiert die Finanzabteilung nach DATEV, ohne Positionen aus Neben-Tabellen neu einzutippen. </target>
+        <source> An accepted offer starts a fixed-price project and a hosting subscription and sends the customer an order confirmation, while one-off work can be invoiced on delivery. Customers pay through Stripe and receive compliant invoices, hosting provisions on Hetzner, and bank statements reconcile against open items. At month end, finance exports to DATEV without re-keying line items from side spreadsheets. </source>
+        <target state="translated"> Ein angenommenes Angebot startet ein Festpreisprojekt und ein Hosting-Abonnement und sendet dem Kunden eine Auftragsbestätigung, während einmalige Leistungen erst bei Erbringung abgerechnet werden können. Kunden zahlen über Stripe und erhalten konforme Rechnungen, Hosting wird auf Hetzner bereitgestellt und Kontoauszüge werden mit offenen Posten abgestimmt. Zum Monatsende exportiert die Finanzabteilung nach DATEV, ohne Positionen aus Neben-Tabellen neu einzutippen. </target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howIntegrationGridLabel" datatype="html">
         <source>Billing integrations and connected systems</source>

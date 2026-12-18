@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsInt,
   IsISO8601,
   IsNumber,
   IsObject,
@@ -24,6 +25,11 @@ import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { DocumentTermsInputDto, EffectiveDocumentTermsResponseDto } from '../../dto/document-terms.dto';
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
 import { IsKnownCurrency } from '../../utils/known-currency.validator';
+import {
+  OFFER_INVOICE_DELAY_DAYS_MAX,
+  OFFER_INVOICE_DELAY_DAYS_MIN,
+  OfferInvoicingMode,
+} from '../constants/offer-invoicing.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
 
@@ -151,6 +157,22 @@ export class CreateAdminOfferDto extends DocumentTermsInputDto {
   @IsBoolean()
   billToOpenPositions?: boolean;
 
+  /**
+   * When the standard / article lines are invoiced after acceptance: `immediate` (on acceptance), `delayed`
+   * (`invoiceDelayDays` after fulfillment) or `manual` (held until an admin issues it). Null/omitted uses
+   * `BILLING_OFFER_INVOICING_MODE`; frozen when the offer is archived.
+   */
+  @IsOptional()
+  @IsEnum(OfferInvoicingMode, { message: 'invoicingMode must be immediate, delayed or manual' })
+  invoicingMode?: OfferInvoicingMode | null;
+
+  /** Days between fulfillment and the invoice (`delayed`). Null/omitted uses `BILLING_OFFER_INVOICE_DELAY_DAYS`. */
+  @IsOptional()
+  @IsInt({ message: 'invoiceDelayDays must be an integer' })
+  @Min(OFFER_INVOICE_DELAY_DAYS_MIN, { message: `invoiceDelayDays must be at least ${OFFER_INVOICE_DELAY_DAYS_MIN}` })
+  @Max(OFFER_INVOICE_DELAY_DAYS_MAX, { message: `invoiceDelayDays must be at most ${OFFER_INVOICE_DELAY_DAYS_MAX}` })
+  invoiceDelayDays?: number | null;
+
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })
@@ -222,6 +244,49 @@ export class AdminOfferListItemDto {
   canAccept!: boolean;
   /** `true` while the customer could decline it (archived): an admin may record the decline. */
   canDecline!: boolean;
+  /** The acceptance was recorded by an admin (given outside the customer account). */
+  acceptedByAdmin!: boolean;
+  /** Number of the order confirmation (`{offerNumber}-OC`); null until accepted. */
+  confirmationNumber!: string | null;
+  /** When the order confirmation was sent; null while unsent. */
+  confirmationSentAt!: string | null;
+  /** How the order confirmation was sent (`email`, `letter`); null while unsent. */
+  confirmationSentVia!: DocumentDeliveryChannel | null;
+  /** Accepted offers have an order confirmation (rendered on demand when missing). */
+  canDownloadConfirmation!: boolean;
+  /** Accepted offer whose order confirmation was not sent yet: the confirmation send / send-letter actions apply. */
+  canSendConfirmation!: boolean;
+}
+
+/** Invoicing applied to an offer (stored values, else the global default). */
+export class EffectiveOfferInvoicingResponseDto {
+  mode!: OfferInvoicingMode;
+  delayDays!: number;
+}
+
+/** Draft invoice held for an accepted offer (`delayed` / `manual` invoicing); locked until issued. */
+export class HeldOfferInvoiceResponseDto {
+  invoiceId!: string;
+  currency!: string;
+  totalGross!: number;
+  /** Automatic release date (`delayed`); null waits for an admin. */
+  scheduledIssueAt!: string | null;
+  createdAt!: string;
+}
+
+/** `POST /admin/billing/offers/:id/invoices/:invoiceId/issue`: issues a held invoice now. */
+export class IssueHeldOfferInvoiceDto {
+  /** Email the issued invoice to the customer. Default `true`. */
+  @IsOptionalNotifyFlag()
+  notifyCustomer?: boolean;
+}
+
+/** `PATCH /admin/billing/offers/:id/invoices/:invoiceId`: moves the release date of a held invoice. */
+export class RescheduleHeldOfferInvoiceDto {
+  /** New release date (ISO 8601); null holds the invoice until an admin issues it. */
+  @IsOptional()
+  @IsISO8601({}, { message: 'scheduledIssueAt must be an ISO 8601 date' })
+  scheduledIssueAt?: string | null;
 }
 
 /** `POST /admin/billing/offers/:id/archive`: finalize the draft, optionally without sending it yet. */
@@ -281,6 +346,13 @@ export class AdminOfferDetailResponseDto extends AdminOfferListItemDto {
   effectiveDocumentTerms!: EffectiveDocumentTermsResponseDto;
   /** Free-text document note printed on the offer; null when none. */
   note!: string | null;
+  /** Stored invoicing: overrides on drafts (null = global default), frozen values once archived. */
+  invoicingMode!: OfferInvoicingMode | null;
+  invoiceDelayDays!: number | null;
+  /** Invoicing applied on acceptance (stored values, else global default). */
+  effectiveInvoicing!: EffectiveOfferInvoicingResponseDto;
+  /** Draft invoices held for this accepted offer, oldest first. */
+  heldInvoices!: HeldOfferInvoiceResponseDto[];
 }
 
 export class PaginatedAdminOffersResponseDto {
@@ -326,6 +398,10 @@ export class CustomerOfferListItemDto {
   archivedAt?: string | null;
   acceptedAt?: string | null;
   declinedAt?: string | null;
+  /** Number of the order confirmation of an accepted offer; null otherwise. */
+  confirmationNumber!: string | null;
+  /** Accepted offers have an order confirmation to download. */
+  canDownloadConfirmation!: boolean;
 }
 
 /** One page of the caller's own offers (`GET /offers/pending|history?limit&offset&search`). */
@@ -348,4 +424,6 @@ export class CustomerOfferDetailResponseDto extends CustomerOfferListItemDto {
   deliveryTermsText!: string | null;
   /** Free-text document note printed on the offer; null when none. */
   note!: string | null;
+  /** When the one-off positions are invoiced after acceptance. */
+  invoicing!: EffectiveOfferInvoicingResponseDto;
 }

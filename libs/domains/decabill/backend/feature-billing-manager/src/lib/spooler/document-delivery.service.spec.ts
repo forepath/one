@@ -24,12 +24,15 @@ describe('DocumentDeliveryService', () => {
     findByIdOrThrow: jest.fn(async () => ({ id: 'offer-1', userId: 'user-1', offerNumber: 'OFF-1' })),
     claimSent: jest.fn(),
     releaseSent: jest.fn(),
+    claimConfirmationSent: jest.fn(),
+    releaseConfirmationSent: jest.fn(),
   };
   const invoiceService = { assertInvoiceSendable: jest.fn(), assertCreditNoteSendable: jest.fn() };
   const offerArchiveService = { assertOfferSendable: jest.fn() };
   const billingEmailPublisher = { hasRecipient: jest.fn() };
   const postalLetterService = { prepare: jest.fn() };
   const dunningNoticesRepository = { findById: jest.fn(), claimDelivery: jest.fn(), releaseDelivery: jest.fn() };
+  const offerConfirmationService = { assertConfirmationSendable: jest.fn() };
   const service = new DocumentDeliveryService(
     spooler as never,
     invoicesRepository as never,
@@ -39,6 +42,7 @@ describe('DocumentDeliveryService', () => {
     billingEmailPublisher as never,
     postalLetterService as never,
     dunningNoticesRepository as never,
+    offerConfirmationService as never,
   );
 
   beforeEach(() => {
@@ -114,5 +118,47 @@ describe('DocumentDeliveryService', () => {
     expect(offersRepository.claimSent).toHaveBeenCalledWith('offer-1', at, 'email');
     expect(offersRepository.releaseSent).toHaveBeenCalledWith('offer-1', at);
     expect(invoicesRepository.releaseDelivery).toHaveBeenCalledWith('inv-1', 'sentAt', at);
+  });
+
+  it('spools the order confirmation on its own claim (number derived from the offer)', async () => {
+    offersRepository.claimConfirmationSent.mockResolvedValueOnce(true);
+
+    await service.spoolOrderConfirmation('offer-1', DocumentDeliveryChannel.EMAIL, 'admin-1');
+
+    expect(offerConfirmationService.assertConfirmationSendable).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'offer-1' }),
+    );
+    expect(offersRepository.claimConfirmationSent).toHaveBeenCalledWith('offer-1', expect.any(Date), 'email');
+    expect(offersRepository.claimSent).not.toHaveBeenCalled();
+    expect(spooler.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: 'Order confirmation OFF-1-OC by email',
+        documentType: 'order_confirmation',
+        documentId: 'offer-1',
+      }),
+    );
+  });
+
+  it('refuses an order confirmation that is not sendable before claiming', async () => {
+    offerConfirmationService.assertConfirmationSendable.mockImplementationOnce(() => {
+      throw new BadRequestException('Order confirmation has already been sent');
+    });
+
+    await expect(service.spoolOrderConfirmation('offer-1', DocumentDeliveryChannel.LETTER)).rejects.toThrow(
+      /already been sent/,
+    );
+    expect(offersRepository.claimConfirmationSent).not.toHaveBeenCalled();
+    expect(spooler.create).not.toHaveBeenCalled();
+  });
+
+  it('claims and releases the order confirmation separately from the offer', async () => {
+    const at = new Date();
+
+    await service.claim(DeliverableDocumentType.ORDER_CONFIRMATION, 'offer-1', at, DocumentDeliveryChannel.LETTER);
+    await service.release(DeliverableDocumentType.ORDER_CONFIRMATION, 'offer-1', at);
+
+    expect(offersRepository.claimConfirmationSent).toHaveBeenCalledWith('offer-1', at, 'letter');
+    expect(offersRepository.releaseConfirmationSent).toHaveBeenCalledWith('offer-1', at);
+    expect(offersRepository.releaseSent).not.toHaveBeenCalled();
   });
 });

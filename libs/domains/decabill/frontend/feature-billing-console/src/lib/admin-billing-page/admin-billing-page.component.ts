@@ -693,7 +693,11 @@ export class AdminBillingPageComponent implements OnInit {
       id: 'status',
       label: $localize`:@@featureInvoices-colStatus:Status`,
       type: 'state',
-      state: (inv) => invoiceState(inv.status, { unsent: inv.canSend === true || inv.canSendCreditNote === true }),
+      state: (inv) =>
+        invoiceState(inv.status, {
+          unsent: inv.canSend === true || inv.canSendCreditNote === true,
+          heldForOffer: inv.heldForOffer === true,
+        }),
     },
     {
       id: 'invoice',
@@ -820,7 +824,10 @@ export class AdminBillingPageComponent implements OnInit {
   readonly invoiceMenu = (inv: AdminInvoiceListItem): FpcMenuItem[] => {
     const menu: FpcMenuItem[] = [];
 
-    if (this.isDraft(inv)) {
+    if (inv.heldForOffer) {
+      // Held for an accepted offer: locked to the accepted lines, only issued (release date on the offer).
+      menu.push({ id: 'issue', label: DB_DL_ISSUE, icon: 'send' });
+    } else if (this.isDraft(inv)) {
       menu.push(
         { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
         { id: 'issue', label: DB_DL_ISSUE, icon: 'send' },
@@ -1029,6 +1036,8 @@ export class AdminBillingPageComponent implements OnInit {
   editLineItems: InvoiceFormLineItem[] = [this.emptyLineItem()];
   editNote = '';
   issueInvoiceId = '';
+  /** The draft to issue is held for an accepted offer: its terms are the offer's (no terms fields). */
+  issueHeldForOffer = false;
   /** Payment terms (`dueInDays`) and delivery terms for the manual invoice; empty fields inherit. */
   issueTermsForm: DocumentTermsFormModel = emptyDocumentTermsForm();
   deleteInvoice: AdminInvoiceListItem | null = null;
@@ -1188,6 +1197,7 @@ export class AdminBillingPageComponent implements OnInit {
 
   openIssueModal(invoice: AdminInvoiceListItem): void {
     this.issueInvoiceId = invoice.id;
+    this.issueHeldForOffer = invoice.heldForOffer === true;
     this.issueNotifyCustomer = true;
     this.issueDelivery = 'email';
     this.issueTermsForm = emptyDocumentTermsForm();
@@ -1556,7 +1566,7 @@ export class AdminBillingPageComponent implements OnInit {
 
     if (!this.issueInvoiceId) return;
 
-    if (!isDocumentTermsFormValid(this.issueTermsForm)) return;
+    if (!this.issueHeldForOffer && !isDocumentTermsFormValid(this.issueTermsForm)) return;
 
     const { paymentDueDays, ...deliveryTerms } = documentTermsFormToInput(this.issueTermsForm);
     const delivery: DeliveryChoice = this.postalAvailable()
@@ -1877,7 +1887,7 @@ export class AdminBillingPageComponent implements OnInit {
       (inv) =>
         ids.has(inv.id) &&
         (action === 'delete'
-          ? this.isDraft(inv)
+          ? this.isDraft(inv) && !inv.heldForOffer
           : !this.isDraft(inv) && (action === 'void' ? this.canVoid(inv) : this.canMarkPaid(inv))),
     );
   }

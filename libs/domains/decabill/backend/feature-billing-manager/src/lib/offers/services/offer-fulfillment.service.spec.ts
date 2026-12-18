@@ -43,6 +43,7 @@ describe('OfferFulfillmentService project lines', () => {
       billingNotificationPublisher as never,
       auditLog as never,
       inventoryWithdrawalRequests as never,
+      {} as never,
     );
   });
 
@@ -115,6 +116,7 @@ describe('OfferFulfillmentService standard lines invoice notification', () => {
       { publishOfferLineFulfilled: jest.fn() } as never,
       { log: jest.fn() } as never,
       { raiseForOfferLines: jest.fn() } as never,
+      {} as never,
     );
   });
 
@@ -130,6 +132,123 @@ describe('OfferFulfillmentService standard lines invoice notification', () => {
       'd1',
       expect.objectContaining({ skipNotification: true }),
     );
+  });
+});
+
+describe('OfferFulfillmentService held invoices (delayed / manual invoicing)', () => {
+  const offer = {
+    id: 'o1',
+    userId: 'u1',
+    offerNumber: 'OFF-1',
+    currency: 'EUR',
+    status: OfferStatus.ACCEPTED,
+    billToOpenPositions: false,
+    paymentDueDays: 30,
+    deliveryTermsCode: 'EXW',
+    deliveryTermsPlace: 'Berlin',
+    deliveryTermsText: null,
+  };
+  const line = {
+    id: 'l1',
+    offerId: 'o1',
+    lineType: OfferLineType.ARTICLE,
+    description: 'Router',
+    quantity: 2,
+    unitPriceNet: 50,
+    lineNet: 100,
+    fulfillmentStatus: OfferFulfillmentStatus.PENDING,
+    scheduledAt: null,
+  };
+  const invoiceService = { createDraft: jest.fn() };
+  const invoiceIssuanceService = { issueDraft: jest.fn() };
+  const invoicesRepository = { update: jest.fn() };
+  const lineItemsRepository = { update: jest.fn() };
+  const notifications = { publishOfferLineFulfilled: jest.fn(), publishOfferInvoiceHeld: jest.fn() };
+  const auditLog = { log: jest.fn() };
+  const withdrawals = { raiseForOfferLines: jest.fn() };
+  const invoicingConfig = { resolve: jest.fn() };
+
+  function build(): OfferFulfillmentService {
+    return new OfferFulfillmentService(
+      { findByIdOrThrow: jest.fn().mockResolvedValue({ ...offer, lineItems: [line] }), update: jest.fn() } as never,
+      lineItemsRepository as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      invoiceService as never,
+      invoiceIssuanceService as never,
+      {} as never,
+      notifications as never,
+      auditLog as never,
+      withdrawals as never,
+      invoicesRepository as never,
+      undefined as never,
+      invoicingConfig as never,
+    );
+  }
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.useFakeTimers({ now: new Date('2026-12-16T10:00:00.000Z') });
+    invoiceService.createDraft.mockResolvedValue({ id: 'd1' });
+    invoicesRepository.update.mockImplementation(async (id: string, data: Record<string, unknown>) => ({
+      id,
+      currency: 'EUR',
+      totalGross: 119,
+      ...data,
+    }));
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('holds the draft until the release date (delayed) with the offer terms, without issuing it', async () => {
+    invoicingConfig.resolve.mockReturnValue({ mode: 'delayed', delayDays: 14 });
+
+    await build().fulfillAcceptedOffer('o1');
+
+    expect(invoiceIssuanceService.issueDraft).not.toHaveBeenCalled();
+    expect(invoicesRepository.update).toHaveBeenCalledWith('d1', {
+      scheduledIssueAt: new Date('2026-12-30T10:00:00.000Z'),
+      paymentDueDays: 30,
+      deliveryTermsCode: 'EXW',
+      deliveryTermsPlace: 'Berlin',
+      deliveryTermsText: null,
+    });
+    expect(lineItemsRepository.update).toHaveBeenCalledWith(
+      'l1',
+      expect.objectContaining({ fulfillmentStatus: OfferFulfillmentStatus.COMPLETED, resultInvoiceId: 'd1' }),
+    );
+    expect(notifications.publishOfferInvoiceHeld).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'o1' }),
+      expect.objectContaining({ id: 'd1', scheduledIssueAt: new Date('2026-12-30T10:00:00.000Z') }),
+    );
+    expect(auditLog.log).toHaveBeenCalledWith(
+      expect.objectContaining({ process: 'offer.invoice.held', invoiceId: 'd1', offerId: 'o1' }),
+    );
+    // Article withdrawals are requested right away: the goods leave with the acceptance, not with the invoice.
+    expect(withdrawals.raiseForOfferLines).toHaveBeenCalledWith(expect.objectContaining({ id: 'o1' }), [
+      expect.objectContaining({ id: 'l1' }),
+    ]);
+  });
+
+  it('holds the draft without a release date for manual invoicing', async () => {
+    invoicingConfig.resolve.mockReturnValue({ mode: 'manual', delayDays: 14 });
+
+    await build().fulfillAcceptedOffer('o1');
+
+    expect(invoiceIssuanceService.issueDraft).not.toHaveBeenCalled();
+    expect(invoicesRepository.update).toHaveBeenCalledWith('d1', expect.objectContaining({ scheduledIssueAt: null }));
+  });
+
+  it('issues right away for immediate invoicing (unchanged)', async () => {
+    invoicingConfig.resolve.mockReturnValue({ mode: 'immediate', delayDays: 14 });
+    invoiceIssuanceService.issueDraft.mockResolvedValue({ id: 'd1', invoiceNumber: 'INV-1' });
+
+    await build().fulfillAcceptedOffer('o1');
+
+    expect(invoiceIssuanceService.issueDraft).toHaveBeenCalledWith('d1', expect.anything());
+    expect(invoicesRepository.update).not.toHaveBeenCalled();
+    expect(notifications.publishOfferInvoiceHeld).not.toHaveBeenCalled();
   });
 });
 
@@ -174,6 +293,7 @@ describe('OfferFulfillmentService currency guard', () => {
       notifications as never,
       { log: jest.fn() } as never,
       { raiseForOfferLines: jest.fn() } as never,
+      {} as never,
       (customerCurrency ? { resolve: jest.fn().mockResolvedValue(customerCurrency) } : undefined) as never,
     );
   }

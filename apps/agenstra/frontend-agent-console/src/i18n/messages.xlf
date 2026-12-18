@@ -12804,6 +12804,24 @@
       <trans-unit id="featureTicketsBoard-automationEnvironmentNoMatches" datatype="html">
         <source>No environments match your search</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-label" datatype="html">
+        <source>Order confirmation sent</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-description" datatype="html">
+        <source>The order confirmation of an accepted offer was sent to the customer.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-label" datatype="html">
+        <source>Offer invoice held</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-description" datatype="html">
+        <source>The invoice of an accepted offer is held as a draft until its release date or until an admin issues it.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-label" datatype="html">
+        <source>Offer invoice issued</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-description" datatype="html">
+        <source>A held invoice of an accepted offer was issued.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

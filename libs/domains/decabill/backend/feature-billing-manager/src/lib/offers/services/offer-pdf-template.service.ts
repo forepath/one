@@ -65,6 +65,10 @@ export interface OfferPdfViewModel {
   showDocumentTerms: boolean;
   /** Free-text document note (also embedded as BT-22 document note). */
   note?: string;
+  /** Further header cards (order confirmation). */
+  metaCards: Array<{ label: string; value: string }>;
+  /** Extra sections before the notes (order confirmation). */
+  sections: Array<{ heading: string; lines: string[] }>;
   authenticityShortSha?: string;
   /** Logo and accent color (`BILLING_DOCUMENT_*`). */
   branding: BillingDocumentBranding;
@@ -108,6 +112,8 @@ export class OfferPdfTemplateService {
       issueDate: formatDate(presentation.issueDate) ?? '',
       expiresAt: presentation.showExpiresAt ? formatDate(presentation.expiresAt) : undefined,
       showExpiresAt: presentation.showExpiresAt,
+      metaCards: presentation.metaCards ?? [],
+      sections: presentation.sections ?? [],
       showDueDate: false,
       showBalanceDue: false,
       statusLabel: offer.status,

@@ -9,7 +9,9 @@ import type {
   ArchiveAdminOfferDto,
   CreateAdminOfferDto,
   DeclineAdminOfferDto,
+  IssueHeldOfferInvoiceDto,
   OfferStatisticsResponse,
+  RescheduleHeldOfferInvoiceDto,
   RevokeAdminOfferDto,
   UpdateAdminOfferDto,
 } from '../../types/offers.types';
@@ -94,6 +96,39 @@ export const sendAdminOfferSuccess = createAction(
   props<{ offer: AdminOfferDetailResponse }>(),
 );
 export const sendAdminOfferFailure = createAction('[AdminOffers] Send Offer Failure', props<{ error: string }>());
+
+/** Sends the order confirmation of an accepted offer that was not sent yet: email (default) or letter, spooled. */
+export const sendAdminOfferConfirmation = createAction(
+  '[AdminOffers] Send Order Confirmation',
+  props<{ id: string; channel?: SpooledDeliveryChannel }>(),
+);
+export const sendAdminOfferConfirmationSuccess = createAction(
+  '[AdminOffers] Send Order Confirmation Success',
+  props<{ offer: AdminOfferDetailResponse }>(),
+);
+export const sendAdminOfferConfirmationFailure = createAction(
+  '[AdminOffers] Send Order Confirmation Failure',
+  props<{ error: string }>(),
+);
+
+/** Issues an invoice held for an accepted offer now. */
+export const issueAdminOfferHeldInvoice = createAction(
+  '[AdminOffers] Issue Held Invoice',
+  props<{ id: string; invoiceId: string; dto?: IssueHeldOfferInvoiceDto }>(),
+);
+/** Moves the release date of an invoice held for an accepted offer. */
+export const rescheduleAdminOfferHeldInvoice = createAction(
+  '[AdminOffers] Reschedule Held Invoice',
+  props<{ id: string; invoiceId: string; dto: RescheduleHeldOfferInvoiceDto }>(),
+);
+export const updateAdminOfferHeldInvoiceSuccess = createAction(
+  '[AdminOffers] Update Held Invoice Success',
+  props<{ offer: AdminOfferDetailResponse }>(),
+);
+export const updateAdminOfferHeldInvoiceFailure = createAction(
+  '[AdminOffers] Update Held Invoice Failure',
+  props<{ error: string }>(),
+);
 
 export const revokeAdminOffer = createAction(
   '[AdminOffers] Revoke Offer',

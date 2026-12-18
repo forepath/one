@@ -23,7 +23,7 @@ describe('DocumentSendSpoolHandler', () => {
       kind: SpoolJobKind.DOCUMENT_SEND,
       status: SpoolJobStatus.PROCESSING,
       documentType,
-      documentId: documentType === 'offer' ? 'offer-1' : 'inv-1',
+      documentId: documentType === 'offer' || documentType === 'order_confirmation' ? 'offer-1' : 'inv-1',
       payload: { documentType, claimedAt: claimedAt.toISOString(), adminUserId: 'admin-1', ...payload },
     }) as unknown as SpoolJobEntity;
   const invoicesRepository = { findByIdOrThrow: jest.fn() };
@@ -42,10 +42,15 @@ describe('DocumentSendSpoolHandler', () => {
     afterDelivery: jest.fn(),
   };
   const offerPdfService = { readPdf: jest.fn(async () => Buffer.from('%PDF-O')) };
+  const offerConfirmationService = {
+    getStoredPdfKey: jest.fn(async () => 'offer-confirmation.pdf'),
+    assertConfirmationSendable: jest.fn(),
+  };
   const billingEmailPublisher = {
     publishInvoiceIssued: jest.fn(),
     publishVoidDocument: jest.fn(),
     publishOfferArchived: jest.fn(),
+    publishOfferAcceptedConfirmation: jest.fn(),
   };
   const postalLetterService = { dispatch: jest.fn(async () => ({ externalId: 'ext-1' })) };
   const postalLettersRepository = { findByDocumentClaim: jest.fn() };
@@ -58,6 +63,7 @@ describe('DocumentSendSpoolHandler', () => {
   const notifications = {
     publishInvoiceSent: jest.fn(),
     publishOfferSent: jest.fn(),
+    publishOfferConfirmationSent: jest.fn(),
     publishDunningNoticeSent: jest.fn(),
   };
   const handler = new DocumentSendSpoolHandler(
@@ -76,6 +82,7 @@ describe('DocumentSendSpoolHandler', () => {
     dunningNotices as never,
     dunningCases as never,
     dunningDocuments as never,
+    offerConfirmationService as never,
     preferredLetter as never,
     notifications as never,
   );
@@ -163,6 +170,70 @@ describe('DocumentSendSpoolHandler', () => {
       expect.objectContaining({ documentType: 'offer', pdfs: [Buffer.from('%PDF-O')] }),
     );
     expect(offerArchiveService.afterDelivery).toHaveBeenCalledWith('offer-1');
+  });
+
+  it('emails and posts the order confirmation of an accepted offer', async () => {
+    const accepted = {
+      id: 'offer-1',
+      userId: 'user-1',
+      offerNumber: 'OFF-1',
+      confirmationNumber: 'OFF-1-OC',
+      status: 'accepted',
+      acceptedAt: new Date('2026-11-24T00:00:00Z'),
+      confirmationSentAt: claimedAt,
+    };
+
+    offersRepository.findByIdOrThrow.mockResolvedValue(accepted);
+    billingEmailPublisher.publishOfferAcceptedConfirmation.mockResolvedValue(true);
+
+    await handler.run(job({ channel: 'email' }, 'order_confirmation'));
+
+    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).toHaveBeenCalledWith(
+      accepted,
+      'offer-confirmation.pdf',
+    );
+    expect(notifications.publishOfferConfirmationSent).toHaveBeenCalledWith(
+      accepted,
+      expect.objectContaining({ channel: 'email' }),
+    );
+    expect(auditLog.log).toHaveBeenCalledWith(
+      expect.objectContaining({ process: 'offer.confirmation_send', offerId: 'offer-1' }),
+    );
+    expect(preferredLetter.sendIfPreferred).toHaveBeenCalledWith(
+      expect.objectContaining({ documentType: 'order_confirmation', documentNumber: 'OFF-1-OC' }),
+    );
+
+    await handler.run(job({ channel: 'letter' }, 'order_confirmation'));
+
+    expect(postalLetterService.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        documentType: 'order_confirmation',
+        documentNumber: 'OFF-1-OC',
+        documentDate: accepted.acceptedAt,
+        pdfs: [Buffer.from('%PDF-O')],
+      }),
+    );
+    expect(offerPdfService.readPdf).toHaveBeenCalledWith('offer-confirmation.pdf');
+  });
+
+  it('never sends the order confirmation of an offer that is not accepted, or under a stale claim', async () => {
+    offersRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'offer-1',
+      status: 'archived',
+      confirmationSentAt: claimedAt,
+    });
+    await expect(handler.run(job({ channel: 'email' }, 'order_confirmation'))).rejects.toBeInstanceOf(
+      SpoolPermanentError,
+    );
+
+    offersRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'offer-1',
+      status: 'accepted',
+      confirmationSentAt: new Date('2026-11-26T00:00:00Z'),
+    });
+    await expect(handler.run(job({ channel: 'email' }, 'order_confirmation'))).rejects.toThrow(/no longer waiting/);
+
+    expect(billingEmailPublisher.publishOfferAcceptedConfirmation).not.toHaveBeenCalled();
   });
 
   it('does not send documents that were voided or revoked while the send waited', async () => {

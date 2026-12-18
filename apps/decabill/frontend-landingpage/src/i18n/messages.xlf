@@ -822,7 +822,7 @@
         <source> An agency that ships SaaS and managed hosting </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-howExampleLead" datatype="html">
-        <source> An accepted offer starts a fixed-price project and a hosting subscription. Customers pay through Stripe and receive compliant invoices, hosting provisions on Hetzner, and bank statements reconcile against open items. At month end, finance exports to DATEV without re-keying line items from side spreadsheets. </source>
+        <source> An accepted offer starts a fixed-price project and a hosting subscription and sends the customer an order confirmation, while one-off work can be invoiced on delivery. Customers pay through Stripe and receive compliant invoices, hosting provisions on Hetzner, and bank statements reconcile against open items. At month end, finance exports to DATEV without re-keying line items from side spreadsheets. </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-howIntegrationGridLabel" datatype="html">
         <source>Billing integrations and connected systems</source>

@@ -30,12 +30,15 @@ import {
   assertOfferHasPdf,
   isOfferPastExpiry,
   offerCapabilityFlags,
+  offerConfirmationFields,
   offerDeliveryFields,
   offerResponseFlags,
 } from '../utils/offer-capabilities.util';
 import { mapAdminOfferDocumentTerms } from '../utils/offer-document-terms.util';
+import { mapAdminOfferInvoicing } from '../utils/offer-invoicing.util';
 import { assertOfferDraftEditable } from '../utils/offer-mutability.util';
 
+import { OfferInvoicingConfigService, type ResolvedOfferInvoicing } from './offer-invoicing-config.service';
 import { OfferPdfService } from './offer-pdf.service';
 import { SubscriptionOrderPreparationService } from './subscription-order-preparation.service';
 
@@ -57,6 +60,7 @@ export class OfferArchiveService {
     private readonly billingSearchIndexService: BillingSearchIndexService,
     private readonly auditLog: BillingAuditLogService,
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
+    private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
   ) {}
 
@@ -144,6 +148,8 @@ export class OfferArchiveService {
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       // Freeze the terms the customer is offered (draft override, else global default); they carry over to the invoice.
       ...toDocumentTermsColumns(this.documentTermsConfig.resolve(documentTermsLayerFromFields(offer))),
+      // Freeze when the customer is invoiced after acceptance (printed on the order confirmation).
+      ...freezeInvoicing(this.offerInvoicingConfig.resolve(offer)),
     });
     const refreshedLines = await this.offerLineItemsRepository.findByOfferId(id);
     const pdfStorageKey = await this.offerPdfService.generateAndStore(
@@ -371,6 +377,7 @@ export class OfferArchiveService {
       ...offerCapabilityFlags(offer),
       ...offerDeliveryFields(offer),
       ...offerResponseFlags(offer),
+      ...offerConfirmationFields(offer),
       subtotalNet: Number(offer.subtotalNet),
       taxTotal: Number(offer.taxTotal),
       billToOpenPositions: offer.billToOpenPositions,
@@ -379,6 +386,13 @@ export class OfferArchiveService {
       taxNote: offer.taxNote ?? null,
       ...mapAdminOfferDocumentTerms(offer, this.documentTermsConfig),
       note: offer.note ?? null,
+      ...mapAdminOfferInvoicing(offer, this.offerInvoicingConfig),
+      // Held invoices exist only for accepted offers; the offers admin service lists them on its detail.
+      heldInvoices: [],
     };
   }
+}
+
+function freezeInvoicing(invoicing: ResolvedOfferInvoicing): Pick<OfferEntity, 'invoicingMode' | 'invoiceDelayDays'> {
+  return { invoicingMode: invoicing.mode, invoiceDelayDays: invoicing.delayDays };
 }

@@ -339,9 +339,13 @@ import { OfferLineItemsRepository } from './offers/repositories/offer-line-items
 import { OfferNumberSequencesRepository } from './offers/repositories/offer-number-sequences.repository';
 import { OffersRepository } from './offers/repositories/offers.repository';
 import { OfferArchiveService } from './offers/services/offer-archive.service';
+import { OfferConfirmationService } from './offers/services/offer-confirmation.service';
 import { OfferExpirationJobHandler } from './offers/services/offer-expiration.job-handler';
 import { OfferFulfillmentJobHandler } from './offers/services/offer-fulfillment.job-handler';
 import { OfferFulfillmentService } from './offers/services/offer-fulfillment.service';
+import { OfferInvoiceReleaseJobHandler } from './offers/services/offer-invoice-release.job-handler';
+import { OfferInvoiceReleaseService } from './offers/services/offer-invoice-release.service';
+import { OfferInvoicingConfigService } from './offers/services/offer-invoicing-config.service';
 import { OfferPdfTemplateService } from './offers/services/offer-pdf-template.service';
 import { OfferPdfService } from './offers/services/offer-pdf.service';
 import { OfferProfileSummaryService } from './offers/services/offer-profile-summary.service';
@@ -1374,9 +1378,13 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     OfferPdfService,
     OfferPdfTemplateService,
     OfferFulfillmentService,
+    OfferConfirmationService,
+    OfferInvoiceReleaseService,
+    OfferInvoicingConfigService,
     OfferStatisticsQueryService,
     OfferExpirationJobHandler,
     OfferFulfillmentJobHandler,
+    OfferInvoiceReleaseJobHandler,
     OfferProfileSummaryService,
     SupplierInvoicePdfService,
     EInvoiceInboundParseService,
@@ -1570,6 +1578,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     OfferExpirationJobHandler,
     ArticleOrdersService,
     OfferFulfillmentJobHandler,
+    OfferInvoiceReleaseJobHandler,
     SubscriptionItemUpdateJobHandler,
     EmailService,
     AvailabilitySnapshotsRepository,

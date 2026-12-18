@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
-import { buildOfferDocumentOptions } from '../../services/e-invoice-document-options';
+import { buildOfferDocumentOptions, type EInvoiceDocumentOptions } from '../../services/e-invoice-document-options';
 import { EInvoiceEmbedService } from '../../services/e-invoice-embed.service';
 import { EInvoiceXmlService } from '../../services/e-invoice-xml.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
@@ -14,12 +14,19 @@ import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { buildOfferPdfStorageKey } from '../utils/offer-pdf-storage.util';
 
-import { buildOfferPdfPresentation } from './offer-pdf-presentation.util';
+import { buildOfferPdfPresentation, type OfferPdfPresentationOptions } from './offer-pdf-presentation.util';
 import {
   mapOfferLinesToInvoiceLineItems,
   mapOfferToInvoiceDocument,
   OfferPdfTemplateService,
 } from './offer-pdf-template.service';
+
+/** Another document rendered from the offer (order confirmation). */
+export interface OfferDocumentVariant {
+  presentation: OfferPdfPresentationOptions;
+  documentOptions: EInvoiceDocumentOptions;
+  storageKey: string;
+}
 
 @Injectable()
 export class OfferPdfService {
@@ -32,27 +39,32 @@ export class OfferPdfService {
     private readonly storedFileRegistry: StoredFileRegistryService,
   ) {}
 
+  /**
+   * Renders and stores the offer PDF, or another document of the offer (`variant`: the order confirmation) with the
+   * same lines, terms and embedded e-invoice XML under its own number, date and storage key.
+   */
   async generateAndStore(
     offer: OfferEntity,
     lineItems: OfferLineItemEntity[],
     issuer: BillingIssuerConfig,
     buyer: CustomerProfileEntity,
+    variant?: OfferDocumentVariant,
   ): Promise<string> {
     const invoiceDocument = mapOfferToInvoiceDocument(offer);
     const invoiceLines = mapOfferLinesToInvoiceLineItems(offer.id, lineItems);
-    const archivedAt = offer.archivedAt ?? new Date();
-    const documentOptions = buildOfferDocumentOptions(offer);
+    const presentation = variant?.presentation ?? buildOfferPdfPresentation(offer);
+    const documentDate = variant ? presentation.issueDate : (offer.archivedAt ?? new Date());
+    const documentOptions = variant?.documentOptions ?? buildOfferDocumentOptions(offer);
     const xml = this.eInvoiceXmlService.buildEn16931Xml(
       invoiceDocument,
       invoiceLines,
       issuer,
       buyer,
-      offer.offerNumber ?? offer.id,
-      { periodStart: archivedAt, periodEnd: archivedAt },
+      presentation.documentNumber,
+      { periodStart: documentDate, periodEnd: documentDate },
       documentOptions,
     );
-    const presentation = buildOfferPdfPresentation(offer);
-    const storageKey = buildOfferPdfStorageKey(offer);
+    const storageKey = variant?.storageKey ?? buildOfferPdfStorageKey(offer);
     let authenticityShortSha: string | undefined;
 
     if (this.storedFileRegistry.isSigningEnabled()) {

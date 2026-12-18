@@ -14171,16 +14171,16 @@
         <target>Hält fest, dass <x id="customer" equiv-text="this.customerLabel(offer)"/> das Angebot <x id="number" equiv-text="this.offerDisplayTitle(offer)"/> abgelehnt hat. Es kann danach nicht mehr angenommen werden. Dies kann nicht rückgängig gemacht werden.</target>
       </trans-unit>
       <trans-unit id="featureAdminOffers-acceptNotifyCustomer" datatype="html">
-        <source>Email the customer the confirmation</source>
-        <target>Bestätigung per E-Mail an den Kunden senden</target>
+        <source>Send the customer the order confirmation</source>
+        <target>Auftragsbestätigung an den Kunden senden</target>
       </trans-unit>
       <trans-unit id="featureAdminOffers-acceptNotifyInvoices" datatype="html">
-        <source>Email the resulting invoices</source>
-        <target>Entstehende Rechnungen per E-Mail senden</target>
+        <source>Send the resulting invoices</source>
+        <target>Entstehende Rechnungen senden</target>
       </trans-unit>
       <trans-unit id="featureAdminOffers-acceptNotifyInvoicesHint" datatype="html">
-        <source>Otherwise you can send them later from the invoices.</source>
-        <target>Andernfalls können Sie sie später aus den Rechnungen versenden.</target>
+        <source>Invoices issued right away go out by email, and also by post to customers who prefer letters. Otherwise you can send them later from the invoices. Held invoices are sent when they are issued.</source>
+        <target>Sofort ausgestellte Rechnungen gehen per E-Mail und an Kunden, die Briefe bevorzugen, zusätzlich per Post hinaus. Andernfalls können Sie sie später aus den Rechnungen versenden. Zurückgehaltene Rechnungen werden bei ihrer Ausstellung gesendet.</target>
       </trans-unit>
       <trans-unit id="featureAdminOffers-declineNotifyCustomer" datatype="html">
         <source>Email the customer the confirmation</source>
@@ -30488,6 +30488,214 @@
         <source>All shown add-ons</source>
         <target>Alle angezeigten Add-ons</target>
         </trans-unit>
+      <trans-unit id="featureOfferInvoicing-delayDaysError" datatype="html">
+        <source>Enter a whole number of days between <x id="min" equiv-text="OFFER_INVOICE_DELAY_DAYS_MIN"/> and <x id="max" equiv-text="OFFER_INVOICE_DELAY_DAYS_MAX"/>.</source>
+        <target>Geben Sie eine ganze Zahl von Tagen zwischen <x id="min" equiv-text="OFFER_INVOICE_DELAY_DAYS_MIN"/> und <x id="max" equiv-text="OFFER_INVOICE_DELAY_DAYS_MAX"/> ein.</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeImmediate" datatype="html">
+        <source>On acceptance</source>
+        <target>Bei Annahme</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeDelayed" datatype="html">
+        <source>A number of days after fulfillment</source>
+        <target>Einige Tage nach der Erbringung</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeManual" datatype="html">
+        <source>Held until issued manually</source>
+        <target>Zurückgehalten bis zur manuellen Ausstellung</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-summaryDelayed" datatype="html">
+        <source>Invoiced <x id="days" equiv-text="invoicing.delayDays"/> days after fulfillment</source>
+        <target>Rechnung <x id="days" equiv-text="invoicing.delayDays"/> Tage nach der Erbringung</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-summaryManual" datatype="html">
+        <source>Invoiced separately once provided</source>
+        <target>Separate Rechnung nach der Erbringung</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-summaryImmediate" datatype="html">
+        <source>Invoiced on acceptance</source>
+        <target>Rechnung bei Annahme</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-mode" datatype="html">
+        <source>Invoice one-off positions</source>
+        <target>Einmalige Positionen abrechnen</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeHint" datatype="html">
+        <source>Subscriptions and projects are billed on their own schedule.</source>
+        <target>Abonnements und Projekte werden nach ihrem eigenen Rhythmus abgerechnet.</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-modeDefault" datatype="html">
+        <source>Default (global setting)</source>
+        <target>Standard (globale Einstellung)</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-delayDays" datatype="html">
+        <source>Days until invoiced</source>
+        <target>Tage bis zur Rechnung</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-delayDaysHint" datatype="html">
+        <source>Default if empty: global setting</source>
+        <target>Standard, wenn leer: globale Einstellung</target>
+      </trans-unit>
+      <trans-unit id="featureOfferInvoicing-title" datatype="html">
+        <source>Invoicing</source>
+        <target>Abrechnung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-heldReleaseOn" datatype="html">
+        <source>Issued on <x id="date" equiv-text="this.formatDate(invoice.scheduledIssueAt)"/></source>
+        <target>Wird am <x id="date" equiv-text="this.formatDate(invoice.scheduledIssueAt)"/> ausgestellt</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-heldReleaseManual" datatype="html">
+        <source>Held until issued manually</source>
+        <target>Zurückgehalten bis zur manuellen Ausstellung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmationNotSent" datatype="html">
+        <source>Not sent yet</source>
+        <target>Noch nicht versendet</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmationSentLetter" datatype="html">
+        <source>Sent by letter on <x id="date" equiv-text="date"/></source>
+        <target>Per Brief versendet am <x id="date" equiv-text="date"/></target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmationSentEmail" datatype="html">
+        <source>Sent by email on <x id="date" equiv-text="date"/></source>
+        <target>Per E-Mail versendet am <x id="date" equiv-text="date"/></target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-downloadConfirmation" datatype="html">
+        <source>Download order confirmation</source>
+        <target>Auftragsbestätigung herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-sendConfirmation" datatype="html">
+        <source>Send order confirmation</source>
+        <target>Auftragsbestätigung versenden</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeld" datatype="html">
+        <source>Issue now</source>
+        <target>Jetzt ausstellen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHeld" datatype="html">
+        <source>Change release</source>
+        <target>Ausstellung ändern</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-sendConfirmationTitle" datatype="html">
+        <source>Send order confirmation?</source>
+        <target>Auftragsbestätigung versenden?</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-sendConfirmationMessage" datatype="html">
+        <source>Sends order confirmation <x id="number" equiv-text="offer.confirmationNumber ?? ''"/> to <x id="customer" equiv-text="this.customerLabel(offer)"/>.</source>
+        <target>Versendet die Auftragsbestätigung <x id="number" equiv-text="offer.confirmationNumber ?? ''"/> an <x id="customer" equiv-text="this.customerLabel(offer)"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldTitle" datatype="html">
+        <source>Issue held invoice now?</source>
+        <target>Zurückgehaltene Rechnung jetzt ausstellen?</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldMessage" datatype="html">
+        <source>The invoice for offer <x id="number" equiv-text="this.offerDisplayTitle(pending.offer)"/> is numbered, booked and becomes due now. This cannot be undone.</source>
+        <target>Die Rechnung zum Angebot <x id="number" equiv-text="this.offerDisplayTitle(pending.offer)"/> wird jetzt nummeriert, gebucht und fällig. Dies kann nicht rückgängig gemacht werden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHeldTitle" datatype="html">
+        <source>Change release of the held invoice</source>
+        <target>Ausstellung der zurückgehaltenen Rechnung ändern</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHeldMessage" datatype="html">
+        <source>The invoice is issued automatically on the chosen day, or waits until you issue it.</source>
+        <target>Die Rechnung wird am gewählten Tag automatisch ausgestellt oder wartet, bis Sie sie ausstellen.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldNotify" datatype="html">
+        <source>Send the invoice to the customer</source>
+        <target>Rechnung an den Kunden senden</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleHoldManually" datatype="html">
+        <source>Hold until issued manually</source>
+        <target>Bis zur manuellen Ausstellung zurückhalten</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-rescheduleDate" datatype="html">
+        <source>Issue on</source>
+        <target>Ausstellen am</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-orderTitle" datatype="html">
+        <source>Order and invoicing</source>
+        <target>Auftrag und Abrechnung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-confirmation" datatype="html">
+        <source>Order confirmation</source>
+        <target>Auftragsbestätigung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-heldInvoices" datatype="html">
+        <source>Held invoices</source>
+        <target>Zurückgehaltene Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureOffers-orderConfirmation" datatype="html">
+        <source>Order confirmation</source>
+        <target>Auftragsbestätigung</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-acceptNotifyCustomerHint" datatype="html">
+        <source>By email, and also by post to customers who prefer letters. The order confirmation is generated and archived in either case.</source>
+        <target>Per E-Mail und an Kunden, die Briefe bevorzugen, zusätzlich per Post. Die Auftragsbestätigung wird in jedem Fall erstellt und archiviert.</target>
+      </trans-unit>
+      <trans-unit id="featureOffers-downloadConfirmation" datatype="html">
+        <source>Download order confirmation</source>
+        <target>Auftragsbestätigung herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-issueHeldHint" datatype="html">
+        <source> This invoice was held for an accepted offer. It is issued with the offer's payment and delivery terms. </source>
+        <target> Diese Rechnung wurde für ein angenommenes Angebot zurückgehalten. Sie wird mit den Zahlungs- und Lieferbedingungen des Angebots ausgestellt. </target>
+      </trans-unit>
+      <trans-unit id="featureBilling-invoiceStatusHeld" datatype="html">
+        <source>Held for offer</source>
+        <target>Für Angebot zurückgehalten</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_OFFER_INVOICING_MODE" datatype="html">
+        <source>Offer invoicing</source>
+        <target>Angebotsabrechnung</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_OFFER_INVOICING_MODE" datatype="html">
+        <source>When one-off positions of accepted offers are invoiced: immediate, delayed or manual. Offers can override it.</source>
+        <target>Wann einmalige Positionen angenommener Angebote abgerechnet werden: immediate (sofort), delayed (verzögert) oder manual (manuell). Angebote können dies überschreiben.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_OFFER_INVOICE_DELAY_DAYS" datatype="html">
+        <source>Offer invoice delay (days)</source>
+        <target>Verzögerung der Angebotsrechnung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_OFFER_INVOICE_DELAY_DAYS" datatype="html">
+        <source>Days between fulfillment and the invoice for delayed offer invoicing.</source>
+        <target>Tage zwischen Erbringung und Rechnung bei verzögerter Angebotsabrechnung.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL" datatype="html">
+        <source>Held offer invoices: interval</source>
+        <target>Zurückgehaltene Angebotsrechnungen: Intervall</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL" datatype="html">
+        <source>How often the coordinator runs (e.g. 300000 or 5m).</source>
+        <target>Wie oft der Koordinator läuft (z. B. 300000 oder 5m).</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-label" datatype="html">
+        <source>Order confirmation sent</source>
+        <target>Auftragsbestätigung versendet</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-confirmation-sent-description" datatype="html">
+        <source>The order confirmation of an accepted offer was sent to the customer.</source>
+        <target>Die Auftragsbestätigung eines angenommenen Angebots wurde an den Kunden versendet.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-label" datatype="html">
+        <source>Offer invoice held</source>
+        <target>Angebotsrechnung zurückgehalten</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-held-description" datatype="html">
+        <source>The invoice of an accepted offer is held as a draft until its release date or until an admin issues it.</source>
+        <target>Die Rechnung eines angenommenen Angebots wird als Entwurf bis zum Ausstellungsdatum oder bis zur Ausstellung durch einen Admin zurückgehalten.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-label" datatype="html">
+        <source>Offer invoice issued</source>
+        <target>Angebotsrechnung ausgestellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-offer-invoice-released-description" datatype="html">
+        <source>A held invoice of an accepted offer was issued.</source>
+        <target>Eine zurückgehaltene Rechnung eines angenommenen Angebots wurde ausgestellt.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-issueHeldNotifyHint" datatype="html">
+        <source>By email, and also by post to customers who prefer letters.</source>
+        <target>Per E-Mail und an Kunden, die Briefe bevorzugen, zusätzlich per Post.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

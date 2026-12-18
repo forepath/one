@@ -1,0 +1,52 @@
+<div class="row">
+  <div [class.col-md-8]="showDelayDays" [class.col-12]="!showDelayDays">
+    <fpc-form-field
+      class="mb-md-0"
+      [forId]="idPrefix + 'InvoicingMode'"
+      i18n-label="@@featureOfferInvoicing-mode"
+      label="Invoice one-off positions"
+      i18n-hint="@@featureOfferInvoicing-modeHint"
+      hint="Subscriptions and projects are billed on their own schedule."
+    >
+      <fpc-form-control
+        controlType="select"
+        [controlId]="idPrefix + 'InvoicingMode'"
+        [name]="idPrefix + 'InvoicingMode'"
+        [(ngModel)]="form.invoicingMode"
+        [disabled]="disabled"
+        data-testid="offer-invoicing-mode"
+      >
+        <option value="" i18n="@@featureOfferInvoicing-modeDefault">Default (global setting)</option>
+        @for (option of modeOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </div>
+  @if (showDelayDays) {
+    <div class="col-md-4">
+      <fpc-form-field
+        class="mb-md-0"
+        [forId]="idPrefix + 'InvoiceDelayDays'"
+        i18n-label="@@featureOfferInvoicing-delayDays"
+        label="Days until invoiced"
+        i18n-hint="@@featureOfferInvoicing-delayDaysHint"
+        hint="Default if empty: global setting"
+        [error]="delayDaysError"
+      >
+        <fpc-form-control
+          inputType="number"
+          [controlId]="idPrefix + 'InvoiceDelayDays'"
+          [name]="idPrefix + 'InvoiceDelayDays'"
+          [(ngModel)]="form.invoiceDelayDays"
+          [min]="delayDaysMin"
+          [max]="delayDaysMax"
+          step="1"
+          [invalid]="!!delayDaysError"
+          [disabled]="disabled"
+          data-testid="offer-invoicing-delay-days"
+        />
+      </fpc-form-field>
+    </div>
+  }
+</div>

@@ -40,10 +40,17 @@ sequenceDiagram
 
     alt Accept
         Customer->>CustomerAPI: POST /:id/accept
+        CustomerAPI->>PDF: order confirmation {offerNumber}-OC (stored, eInvoice 325)
+        CustomerAPI->>Email: publishOfferAcceptedConfirmation (confirmation PDF attached)
+        CustomerAPI->>Search: upsert accepted offer
         CustomerAPI->>Fulfillment: fulfill immediate lines
         Fulfillment->>Jobs: schedule deferred lines (scheduledAt)
-        CustomerAPI->>Email: publishOfferAcceptedConfirmation
-        CustomerAPI->>Search: upsert accepted offer
+        alt invoicingMode immediate
+            Fulfillment->>Email: issue + email invoice
+        else delayed or manual
+            Note over Fulfillment: draft invoice held (locked), scheduledIssueAt for delayed
+            Jobs->>Email: offer-invoice-release issues it on its date (or admin: Issue now)
+        end
         CustomerAPI-->>Customer: accepted offer
     else Decline
         Customer->>CustomerAPI: POST /:id/decline
@@ -52,8 +59,9 @@ sequenceDiagram
     else Admin records the answer (e.g. offer sent another way)
         Admin->>AdminAPI: POST :id/accept { notifyCustomer, notifyInvoices }
         Note over AdminAPI: same checks + atomic claim as the customer path
-        AdminAPI->>Fulfillment: fulfill immediate lines (invoice email unless notifyInvoices false)
+        AdminAPI->>PDF: order confirmation (generated either way)
         AdminAPI->>Email: publishOfferAcceptedConfirmation (notifyCustomer)
+        AdminAPI->>Fulfillment: fulfill immediate lines (invoice email unless notifyInvoices false)
         Admin->>AdminAPI: POST :id/decline { notifyCustomer }
         AdminAPI->>Email: publishOfferDeclinedConfirmation (notifyCustomer)
     end

@@ -152,6 +152,11 @@ export class OffersFacade {
     return this.offersService.downloadOfferPdf(offerId);
   }
 
+  /** Order confirmation of an accepted offer. */
+  downloadConfirmationPdf(offerId: string): Observable<Blob> {
+    return this.offersService.downloadConfirmationPdf(offerId);
+  }
+
   clearOffers(): void {
     this.store.dispatch(clearOffers());
   }

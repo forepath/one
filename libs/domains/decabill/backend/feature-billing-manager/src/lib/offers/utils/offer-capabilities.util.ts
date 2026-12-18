@@ -57,3 +57,36 @@ export function assertOfferHasPdf(offer: Pick<OfferEntity, 'status'>): void {
     throw new BadRequestException('Draft offers have no PDF');
   }
 }
+
+/** Order confirmation state for the admin UI (accepted offers only; sendable until sent). */
+export function offerConfirmationFields(
+  offer: Pick<
+    OfferEntity,
+    'status' | 'acceptedByAdmin' | 'confirmationNumber' | 'confirmationSentAt' | 'confirmationSentVia'
+  >,
+): {
+  acceptedByAdmin: boolean;
+  confirmationNumber: string | null;
+  confirmationSentAt: string | null;
+  confirmationSentVia: DocumentDeliveryChannel | null;
+  canDownloadConfirmation: boolean;
+  canSendConfirmation: boolean;
+} {
+  const accepted = offer.status === OfferStatus.ACCEPTED;
+
+  return {
+    acceptedByAdmin: offer.acceptedByAdmin === true,
+    confirmationNumber: offer.confirmationNumber ?? null,
+    confirmationSentAt: offer.confirmationSentAt?.toISOString() ?? null,
+    confirmationSentVia: offer.confirmationSentAt ? (offer.confirmationSentVia ?? DocumentDeliveryChannel.EMAIL) : null,
+    canDownloadConfirmation: accepted,
+    canSendConfirmation: accepted && !offer.confirmationSentAt,
+  };
+}
+
+/** Only accepted offers have an order confirmation. */
+export function assertOfferAccepted(offer: Pick<OfferEntity, 'status'>): void {
+  if (offer.status !== OfferStatus.ACCEPTED) {
+    throw new BadRequestException('Only accepted offers have an order confirmation');
+  }
+}
