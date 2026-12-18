@@ -1,5 +1,6 @@
 import type { CustomerType } from '../constants/customer-type.constants';
 import type { CustomerDeliveryPreference } from '../constants/document-delivery.constants';
+import type { NotificationRouting } from '../constants/notification-routing.constants';
 import type { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 
 import type { CustomerCurrencyBlockerDto } from './customer-billing-currency.dto';
@@ -24,6 +25,8 @@ export class CustomerProfileResponseDto {
   country?: string;
   email?: string;
   phone?: string;
+  /** Custom notification routing by group (empty object = everything goes to `email`). */
+  notificationRouting?: NotificationRouting;
   /** `email` or `letter` (documents are also posted, in addition to the email). */
   preferredDeliveryChannel?: CustomerDeliveryPreference;
   /** Letters can be chosen: the tenant has a configured postal provider. */

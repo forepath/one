@@ -60,6 +60,36 @@ describe('EmailNotificationDispatcherService', () => {
     );
   });
 
+  it('queues normalized cc recipients (no duplicates, never the primary recipient)', async () => {
+    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+
+    await service.publish({
+      eventType: 'invoice.issued',
+      scopeKey: 'default',
+      to: 'a@example.com',
+      cc: ['A@example.com', 'b@example.com', 'B@example.com', ' '],
+      templateKey: 'invoice-issued',
+      templateContext: {},
+    });
+
+    expect(queue.add.mock.calls[0][1]).toEqual(expect.objectContaining({ to: 'a@example.com', cc: ['b@example.com'] }));
+  });
+
+  it('omits cc when none remain after normalization', async () => {
+    const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
+
+    await service.publish({
+      eventType: 'invoice.issued',
+      scopeKey: 'default',
+      to: 'a@example.com',
+      cc: ['a@example.com'],
+      templateKey: 'invoice-issued',
+      templateContext: {},
+    });
+
+    expect(queue.add.mock.calls[0][1]).not.toHaveProperty('cc');
+  });
+
   it('maps non-UUID correlation ids to UUID event ids for delivery persistence', async () => {
     const service = new EmailNotificationDispatcherService(options, queue as never, emailService as never);
 

@@ -11,6 +11,7 @@ export * from './lib/types/projects.types';
 export * from './lib/types/config-change.types';
 export * from './lib/types/offers.types';
 export * from './lib/types/customer-references.types';
+export * from './lib/types/notification-routing.types';
 export * from './lib/types/document-terms.types';
 export * from './lib/types/admin-overview.types';
 export * from './lib/types/spooler.types';

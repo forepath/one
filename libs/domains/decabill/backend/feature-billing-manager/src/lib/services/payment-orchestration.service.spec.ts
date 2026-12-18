@@ -43,6 +43,7 @@ describe('PaymentOrchestrationService', () => {
   const billingEmailPublisher = {
     publishPaymentSucceeded: jest.fn(),
     publishPaymentFailed: jest.fn(),
+    resolveCheckoutEmail: jest.fn(),
   };
   let processor: jest.Mocked<PaymentProcessor>;
   let factory: PaymentProcessorFactory;
@@ -214,6 +215,7 @@ describe('PaymentOrchestrationService', () => {
         email: 'user@example.com',
         stripeCustomerId: 'cus_1',
       });
+      billingEmailPublisher.resolveCheckoutEmail.mockResolvedValue('user@example.com');
       processor.createCheckoutSession.mockResolvedValue({
         checkoutUrl: 'https://checkout.stripe.com/pay',
         externalId: 'cs_1',
@@ -270,6 +272,7 @@ describe('PaymentOrchestrationService', () => {
       paymentAttemptsRepository.create.mockResolvedValue({ id: 'attempt-1' });
       invoicesRepository.update.mockResolvedValue({});
 
+      billingEmailPublisher.resolveCheckoutEmail.mockResolvedValue('user@example.com');
       await runWithTenantId('acme', () => service.initiatePayment('inv-1', 'sub-1', 'user-1'));
 
       expect(processor.createCheckoutSession).toHaveBeenCalledWith(
@@ -277,7 +280,11 @@ describe('PaymentOrchestrationService', () => {
           successUrl: 'https://billing.acme.com/invoices?payment=success&subscriptionId=sub-1&invoiceRefId=inv-1',
           cancelUrl: 'https://billing.acme.com/invoices?payment=cancel&subscriptionId=sub-1&invoiceRefId=inv-1',
           metadata: expect.objectContaining({ tenantId: 'acme' }),
+          customerEmail: 'user@example.com',
         }),
+      );
+      expect(billingEmailPublisher.resolveCheckoutEmail).toHaveBeenCalledWith(
+        expect.objectContaining({ stripeCustomerId: 'cus_1' }),
       );
     });
   });

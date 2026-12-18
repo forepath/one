@@ -17,6 +17,9 @@ import {
   CustomerReferenceKind,
   ReferenceDocumentOwner,
 } from '../constants/customer-reference.constants';
+import type { NotificationRoute } from '../constants/notification-routing.constants';
+
+import { NotificationRouteDto, NotificationRouteField } from './notification-routing.dto';
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_DATE_MESSAGE = 'Dates must be given as YYYY-MM-DD';
@@ -109,6 +112,10 @@ export class CreateCustomerReferenceDto {
   @IsString()
   @MaxLength(CUSTOMER_REFERENCE_LABEL_MAX_LENGTH)
   label?: string | null;
+
+  /** Recipient (plus carbon copies) of invoice based emails of documents carrying this reference. */
+  @NotificationRouteField()
+  notificationRoute?: NotificationRouteDto | null;
 }
 
 /** `POST /admin/billing/customer-references`: like the customer route, for a customer chosen by the admin. */
@@ -135,6 +142,10 @@ export class UpdateCustomerReferenceDto {
   @IsString()
   @MaxLength(CUSTOMER_REFERENCE_LABEL_MAX_LENGTH)
   label?: string | null;
+
+  /** Recipient (plus carbon copies) of invoice based emails of documents carrying this reference; `null` clears. */
+  @NotificationRouteField()
+  notificationRoute?: NotificationRouteDto | null;
 }
 
 /** Multipart fields next to the uploaded `file`. */
@@ -167,6 +178,8 @@ export interface CustomerReferenceResponseDto {
   issuedOn: string | null;
   validUntil: string | null;
   label: string | null;
+  /** Route of invoice based emails of documents carrying this reference (null = profile routing applies). */
+  notificationRoute: NotificationRoute | null;
   createdByAdmin: boolean;
   /** Used by an accepted offer, a subscription, a project, an article order or an issued invoice. */
   inUse: boolean;

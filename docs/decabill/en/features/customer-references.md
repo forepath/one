@@ -69,6 +69,10 @@ Every customer has a registry of references (`billing_customer_references`). Ent
 
 Admin routes are open to admins and managers and scoped to the tenant; customers only reach their own references.
 
+## Invoice email route
+
+A registry entry can carry a `notificationRoute` (`{ "email": "...", "cc": [...] }`, up to 20 carbon copies; `null` clears it), set on create or via `PATCH` by the customer or an admin / manager ("Invoice recipient" in the registry). Invoices, credit notes, payment emails and dunning notices of documents that carry the reference go to this route instead of the profile routing; with several routed references the order reference wins, then contract, project and buyer. The route is looked up when the email is sent, so a corrected address also applies to documents issued earlier. Setting or changing a route sends the same security notice as the profile routing to the profile email. Audit log entries and webhooks only record whether a route is set. See [Email notifications](./email-notifications.md#recipients-and-custom-notification-routing).
+
 ## Reference documents
 
 - Allowed types: PDF, PNG, JPEG and XML (with an XML declaration, e.g. UBL or openTRANS orders). The type is detected from the file content; the type sent by the client is ignored.

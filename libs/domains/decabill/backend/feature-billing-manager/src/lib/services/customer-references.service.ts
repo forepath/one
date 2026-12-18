@@ -8,12 +8,19 @@ import {
   CustomerReferenceKind,
   ReferenceDocumentOwner,
 } from '../constants/customer-reference.constants';
+import {
+  changedNotificationRoutingGroups,
+  normalizeNotificationRoute,
+  type NotificationRoute,
+  NotificationRoutingGroup,
+} from '../constants/notification-routing.constants';
 import type {
   CreateCustomerReferenceDto,
   CustomerReferenceListResponseDto,
   CustomerReferenceResponseDto,
   UpdateCustomerReferenceDto,
 } from '../dto/customer-reference.dto';
+import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import { ReferenceDocumentEntity } from '../entities/reference-document.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
@@ -25,6 +32,7 @@ import {
   normalizeCustomerReference,
   normalizeCustomerReferenceDate,
 } from '../utils/customer-reference.utils';
+import { parseNotificationRouteInput } from '../utils/notification-routing.utils';
 import { isUniqueConstraintViolation } from '../utils/postgres-unique-violation.util';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
@@ -50,6 +58,7 @@ export class CustomerReferencesService {
     private readonly usersRepository: UsersRepository,
     private readonly auditLog: BillingAuditLogService,
     @Optional() private readonly publisher?: BillingNotificationPublisher,
+    @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
   ) {}
 
   /** Admin routes: the customer must belong to the current tenant. */
@@ -128,11 +137,38 @@ export class CustomerReferencesService {
       throw new BadRequestException('A reference value is required');
     }
 
+    const before = dto.notificationRoute !== undefined ? await this.findByValue(userId, dto.kind, value) : null;
     const entity = await this.getOrCreate(userId, dto.kind, value, actor, {
       issuedOn: normalizeCustomerReferenceDate(dto.issuedOn),
       validUntil: normalizeCustomerReferenceDate(dto.validUntil),
       label: dto.label?.trim() || null,
+      ...(dto.notificationRoute !== undefined
+        ? { notificationRoute: parseNotificationRouteInput(dto.notificationRoute) }
+        : {}),
     });
+
+    if (dto.notificationRoute !== undefined) {
+      const previousRoute = before?.notificationRoute ?? null;
+      const nextRoute = entity.notificationRoute ?? null;
+
+      if (Boolean(previousRoute?.email) !== Boolean(nextRoute?.email)) {
+        // Contact data stays out of the audit log: only whether a route is set.
+        await this.auditLog.log({
+          process: 'customer_reference.update',
+          level: 'info',
+          message: `Set the notification route of a ${entity.kind} reference`,
+          userId,
+          context: {
+            customerReferenceId: entity.id,
+            actorUserId: actor.userId ?? null,
+            byAdmin: actor.isAdmin,
+            changes: { notificationRoute: { from: Boolean(previousRoute?.email), to: Boolean(nextRoute?.email) } },
+          },
+        });
+      }
+
+      await this.notifyRouteChange(entity, previousRoute, nextRoute);
+    }
 
     return await this.get(userId, entity.id);
   }
@@ -158,6 +194,10 @@ export class CustomerReferencesService {
       changes.label = dto.label?.trim() || null;
     }
 
+    if (dto.notificationRoute !== undefined) {
+      changes.notificationRoute = parseNotificationRouteInput(dto.notificationRoute);
+    }
+
     if (Object.keys(changes).length > 0) {
       await this.dataSource.getRepository(CustomerReferenceEntity).update({ id: entity.id }, changes);
       await this.auditLog.log({
@@ -173,10 +213,23 @@ export class CustomerReferencesService {
             issuedOn: { from: entity.issuedOn ?? null, to: changes.issuedOn },
             validUntil: { from: entity.validUntil ?? null, to: changes.validUntil },
             label: { from: entity.label ?? null, to: changes.label },
+            // Contact data stays out of the audit log: only whether a route is set.
+            ...(changes.notificationRoute !== undefined
+              ? {
+                  notificationRoute: {
+                    from: Boolean(entity.notificationRoute?.email),
+                    to: Boolean(changes.notificationRoute?.email),
+                  },
+                }
+              : {}),
           },
         },
       });
       this.publish('customer_reference.updated', { ...entity, ...changes });
+
+      if (changes.notificationRoute !== undefined) {
+        await this.notifyRouteChange(entity, entity.notificationRoute, changes.notificationRoute);
+      }
     }
 
     return await this.get(userId, entity.id);
@@ -307,7 +360,12 @@ export class CustomerReferencesService {
     kind: CustomerReferenceKind,
     value: string,
     actor: CustomerReferenceActor,
-    details: { issuedOn?: string | null; validUntil?: string | null; label?: string | null } = {},
+    details: {
+      issuedOn?: string | null;
+      validUntil?: string | null;
+      label?: string | null;
+      notificationRoute?: NotificationRoute | null;
+    } = {},
   ): Promise<CustomerReferenceEntity> {
     const repository = this.dataSource.getRepository(CustomerReferenceEntity);
     const tenantId = getRequiredTenantId();
@@ -326,6 +384,10 @@ export class CustomerReferencesService {
 
       if (!existing.label && details.label) {
         fill.label = details.label;
+      }
+
+      if (!existing.notificationRoute?.email && details.notificationRoute) {
+        fill.notificationRoute = details.notificationRoute;
       }
 
       if (Object.keys(fill).length > 0) {
@@ -352,6 +414,7 @@ export class CustomerReferencesService {
           issuedOn: details.issuedOn ?? null,
           validUntil: details.validUntil ?? null,
           label: details.label ?? null,
+          notificationRoute: details.notificationRoute ?? null,
           createdByUserId: actor.userId ?? null,
           createdByAdmin: actor.isAdmin,
         }),
@@ -501,6 +564,7 @@ export class CustomerReferencesService {
         issuedOn: row.issuedOn ?? null,
         validUntil: row.validUntil ?? null,
         label: row.label ?? null,
+        notificationRoute: normalizeNotificationRoute(row.notificationRoute),
         createdByAdmin: row.createdByAdmin,
         inUse,
         documents: documents
@@ -510,6 +574,37 @@ export class CustomerReferencesService {
         updatedAt: row.updatedAt,
       };
     });
+  }
+
+  /**
+   * Security notice when the invoice email route of a reference changed (it redirects invoices and payment emails
+   * like the profile routing does): to the profile email, never to a routed address. Best effort.
+   */
+  private async notifyRouteChange(
+    entity: Pick<CustomerReferenceEntity, 'userId' | 'value'>,
+    previous: NotificationRoute | null | undefined,
+    next: NotificationRoute | null | undefined,
+  ): Promise<void> {
+    const changed =
+      changedNotificationRoutingGroups(
+        { [NotificationRoutingGroup.INVOICING]: normalizeNotificationRoute(previous) ?? undefined },
+        { [NotificationRoutingGroup.INVOICING]: normalizeNotificationRoute(next) ?? undefined },
+      ).length > 0;
+
+    if (!changed || !this.billingEmailPublisher) {
+      return;
+    }
+
+    try {
+      await this.billingEmailPublisher.publishNotificationRoutingChanged(
+        entity.userId,
+        [NotificationRoutingGroup.INVOICING, NotificationRoutingGroup.PAYMENTS],
+        null,
+        entity.value,
+      );
+    } catch {
+      // The route itself is saved; the notice is best effort.
+    }
   }
 
   private publish(

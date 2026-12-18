@@ -13,6 +13,7 @@ describe('CustomerReferencesRegistryComponent', () => {
     issuedOn: null,
     validUntil: null,
     label: null,
+    notificationRoute: null as { email: string; cc: string[] } | null,
     createdByAdmin: false,
     inUse: false,
     documents: [
@@ -56,6 +57,7 @@ describe('CustomerReferencesRegistryComponent', () => {
       delete: jest.fn().mockReturnValue(of(undefined)),
       deleteDocument: jest.fn().mockReturnValue(of(undefined)),
       downloadDocument: jest.fn().mockReturnValue(of(new Blob(['x']))),
+      update: jest.fn().mockReturnValue(of(item)),
     };
   });
 
@@ -64,6 +66,40 @@ describe('CustomerReferencesRegistryComponent', () => {
 
     expect(service.list).toHaveBeenCalledWith({ kind: 'admin', userId: 'u1' }, { search: undefined, limit: 50 });
     expect(fixture.nativeElement.querySelectorAll('[data-testid="customer-references-registry-item"]').length).toBe(1);
+  });
+
+  it('edits, saves and clears the invoice email route of a reference', () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+
+    component.editRoute(item as never);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="customer-references-registry-route-editor"]'),
+    ).toBeTruthy();
+
+    component.routeDraft.set({ email: ' po@example.com ', cc: ['', 'buyer@example.com'] });
+    component.saveRoute(item as never);
+
+    expect(service.update).toHaveBeenCalledWith({ kind: 'admin', userId: 'u1' }, 'r1', {
+      notificationRoute: { email: 'po@example.com', cc: ['buyer@example.com'] },
+    });
+    expect(component.editingRouteId()).toBeNull();
+
+    component.editRoute(item as never);
+    component.routeDraft.set({ email: '', cc: [] });
+    component.saveRoute(item as never);
+
+    expect(service.update).toHaveBeenLastCalledWith({ kind: 'admin', userId: 'u1' }, 'r1', { notificationRoute: null });
+  });
+
+  it('summarizes a stored route', () => {
+    const component = create().componentInstance;
+
+    expect(component.routeSummary(item as never)).toBeNull();
+    expect(
+      component.routeSummary({ ...item, notificationRoute: { email: 'po@example.com', cc: ['a@x.de'] } } as never),
+    ).toBe('Invoice emails to po@example.com (+1 CC)');
   });
 
   it('adds a reference and uploads its document', () => {

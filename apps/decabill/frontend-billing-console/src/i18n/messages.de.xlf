@@ -31076,6 +31076,118 @@
         <source>Our references</source>
         <target>Unsere Referenzen</target>
       </trans-unit>
+      <trans-unit id="featureNotificationRouting-email" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-cc" datatype="html">
+        <source>CC</source>
+        <target>CC</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-addCc" datatype="html">
+        <source>Add CC</source>
+        <target>CC hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccEmpty" datatype="html">
+        <source>No carbon copies.</source>
+        <target>Keine Kopien.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-removeCc" datatype="html">
+        <source>Remove {label}</source>
+        <target>{label} entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccAdded" datatype="html">
+        <source>{label} added</source>
+        <target>{label} hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccRemoved" datatype="html">
+        <source>{label} removed</source>
+        <target>{label} entfernt</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-title" datatype="html">
+        <source>Custom notification routing</source>
+        <target>Individuelle Benachrichtigungsweiterleitung</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-show" datatype="html">
+        <source>Show</source>
+        <target>Anzeigen</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hide" datatype="html">
+        <source>Hide</source>
+        <target>Ausblenden</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupInvoicing" datatype="html">
+        <source>Invoices and credit notes</source>
+        <target>Rechnungen und Gutschriften</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupPayments" datatype="html">
+        <source>Payments and dunning notices</source>
+        <target>Zahlungen und Mahnungen</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupSales" datatype="html">
+        <source>Offers and orders</source>
+        <target>Angebote und Bestellungen</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupContracts" datatype="html">
+        <source>Contracts</source>
+        <target>Verträge</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupService" datatype="html">
+        <source>Service and technical notices</source>
+        <target>Service- und technische Hinweise</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintInvoicing" datatype="html">
+        <source>Invoices, credit notes and partial credits.</source>
+        <target>Rechnungen, Gutschriften und Teilgutschriften.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintPayments" datatype="html">
+        <source>Payment confirmations, failed payments and dunning notices.</source>
+        <target>Zahlungsbestätigungen, fehlgeschlagene Zahlungen und Mahnungen.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintSales" datatype="html">
+        <source>Offers, order confirmations and shipment notices.</source>
+        <target>Angebote, Auftragsbestätigungen und Versandbenachrichtigungen.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintContracts" datatype="html">
+        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
+        <target>Verlängerungserinnerungen, Preisänderungen, Kündigungen und Widerrufe.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintService" datatype="html">
+        <source>Configuration changes, add-ons and access notices.</source>
+        <target>Konfigurationsänderungen, Add-ons und Zugriffshinweise.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-help" datatype="html">
+        <source> Send the emails of a group to another address, with optional carbon copies. Groups left empty go to the profile email. Every change is confirmed to the previous profile email and the account email. </source>
+        <target>Die E-Mails einer Gruppe an eine andere Adresse senden, optional mit Kopien. Leere Gruppen gehen an die Profil-E-Mail. Jede Änderung wird an die bisherige Profil-E-Mail und die Konto-E-Mail bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSummaryCc" datatype="html">
+        <source>Invoice emails to <x id="email" equiv-text="route.email"/> (+<x id="count" equiv-text="route.cc.length"/> CC)</source>
+        <target>Rechnungs-E-Mails an <x id="email" equiv-text="route.email"/> (+<x id="count" equiv-text="route.cc.length"/> CC)</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSummary" datatype="html">
+        <source>Invoice emails to <x id="email" equiv-text="route.email"/></source>
+        <target>Rechnungs-E-Mails an <x id="email" equiv-text="route.email"/></target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeLabel" datatype="html">
+        <source>Invoice emails for this reference</source>
+        <target>Rechnungs-E-Mails für diese Referenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeHint" datatype="html">
+        <source>Invoices, credit notes, payment emails and dunning notices with this reference go here instead of the profile routing. Leave empty to remove.</source>
+        <target>Rechnungen, Gutschriften, Zahlungs-E-Mails und Mahnungen mit dieser Referenz gehen hierhin statt an die Profilweiterleitung. Leer lassen zum Entfernen.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeCancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSave" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeEdit" datatype="html">
+        <source>Invoice recipient</source>
+        <target>Rechnungsempfänger</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

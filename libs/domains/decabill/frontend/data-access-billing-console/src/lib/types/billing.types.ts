@@ -10,6 +10,7 @@ import type {
 } from './document-terms.types';
 import type { ServicePlanInventoryArticle } from './inventory.types';
 import type { NodeAgentSummary } from './node-agent.types';
+import type { NotificationRouting } from './notification-routing.types';
 import type { DeliveryAddressSnapshot, OrderHandling } from './shop.types';
 import type { CustomerDeliveryPreference, DocumentDeliveryChannel, PostalDeliveryCapability } from './spooler.types';
 
@@ -1327,6 +1328,8 @@ export interface CustomerProfileResponse {
   country?: string | null;
   email?: string | null;
   phone?: string | null;
+  /** Custom notification routing by group (empty = everything goes to `email`). */
+  notificationRouting?: NotificationRouting;
   /** `email` (default) or `letter`: documents are also posted, in addition to the email. */
   preferredDeliveryChannel?: CustomerDeliveryPreference;
   /** Letters can be chosen (the tenant has a configured postal provider). */
@@ -1381,6 +1384,8 @@ export interface CustomerProfileDto {
   country?: string;
   email?: string;
   phone?: string;
+  /** Custom notification routing; replaces the stored routing as a whole when given. */
+  notificationRouting?: NotificationRouting | null;
   preferredDeliveryChannel?: CustomerDeliveryPreference;
   /** E-invoice format override; null / empty = issuer default. */
   einvoiceFormat?: string | null;

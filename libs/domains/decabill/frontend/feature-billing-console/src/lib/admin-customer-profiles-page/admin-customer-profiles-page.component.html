@@ -522,4 +522,9 @@
     [value]="form.preferredDeliveryChannel ?? 'email'"
     (valueChange)="form.preferredDeliveryChannel = $event"
   />
+  <framework-notification-routing-fields
+    [prefix]="prefix + 'Profile'"
+    [routing]="routingFor(prefix)"
+    (routingChange)="setRouting(prefix, $event)"
+  />
 </ng-template>

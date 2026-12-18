@@ -14,6 +14,7 @@ import {
 import type { EmailDeliverJobPayload, EmailPublishContext } from '../interfaces/notification.interfaces';
 import type { NotificationsModuleOptions } from '../interfaces/notifications-module.options';
 import { assertEmailDeliveryAllowed } from '../utils/assert-email-delivery-allowed';
+import { normalizeEmailCc } from '../utils/normalize-email-cc';
 import { resolveEmailEventId } from '../utils/resolve-email-event-id';
 import { sealEmailTemplateContext } from '../utils/seal-email-template-context';
 
@@ -44,11 +45,13 @@ export class EmailNotificationDispatcherService {
 
     const eventId = resolveEmailEventId(context.correlationId);
     const sealed = sealEmailTemplateContext(context.templateContext);
+    const cc = normalizeEmailCc(context.to, context.cc);
     const payload: EmailDeliverJobPayload = {
       eventId,
       eventType: context.eventType,
       scopeKey: context.scopeKey,
       to: context.to,
+      ...(cc.length ? { cc } : {}),
       templateKey: context.templateKey,
       templateContext: sealed.templateContext,
       ...(sealed.encryptedTemplateSecrets ? { encryptedTemplateSecrets: sealed.encryptedTemplateSecrets } : {}),

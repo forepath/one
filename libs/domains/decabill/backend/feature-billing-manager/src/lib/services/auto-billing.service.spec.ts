@@ -32,6 +32,7 @@ describe('AutoBillingService', () => {
     publishInvoice: jest.fn(),
   };
   const billingEmailPublisher = {
+    resolveCheckoutEmail: jest.fn(async (profile: { email?: string } | null) => profile?.email),
     publishPaymentSucceeded: jest.fn(),
   };
   const customerTrustScoreService = {

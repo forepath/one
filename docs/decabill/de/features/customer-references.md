@@ -69,6 +69,10 @@ Jeder Kunde hat ein Register seiner Referenzen (`billing_customer_references`). 
 
 Admin-Routen stehen Administratoren und Managern offen und sind auf den Mandanten beschränkt; Kunden erreichen nur ihre eigenen Referenzen.
 
+## Rechnungs-E-Mail-Weiterleitung
+
+Ein Registereintrag kann eine `notificationRoute` tragen (`{ "email": "...", "cc": [...] }`, bis zu 20 Kopien; `null` entfernt sie), gesetzt bei der Anlage oder per `PATCH` durch den Kunden oder einen Administrator / Manager („Rechnungsempfänger“ im Register). Rechnungen, Gutschriften, Zahlungs-E-Mails und Mahnungen von Dokumenten mit dieser Referenz gehen an diese Weiterleitung statt an die Profilweiterleitung; bei mehreren Referenzen mit Weiterleitung gewinnt die Bestellreferenz, dann Vertrag, Projekt und Käufer. Die Weiterleitung wird beim Versand nachgeschlagen, eine korrigierte Adresse gilt also auch für früher ausgestellte Dokumente. Das Setzen oder Ändern einer Weiterleitung sendet denselben Sicherheitshinweis wie die Profilweiterleitung an die Profil-E-Mail. Audit-Log und Webhooks vermerken nur, ob eine Weiterleitung gesetzt ist. Siehe [E-Mail-Benachrichtigungen](./email-notifications.md#empfänger-und-individuelle-benachrichtigungsweiterleitung).
+
 ## Referenzdokumente
 
 - Erlaubte Typen: PDF, PNG, JPEG und XML (mit XML-Deklaration, z. B. UBL- oder openTRANS-Bestellungen). Der Typ wird aus dem Dateiinhalt erkannt; der vom Client gesendete Typ wird ignoriert.

@@ -77,6 +77,9 @@ import {
   type ArticleOrderStatus,
   type DeliveryAddress,
   type ShopPlanArticles,
+  fromNotificationRoutingForm,
+  type NotificationRoutingForm,
+  toNotificationRoutingForm,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
@@ -127,6 +130,7 @@ import {
   pairwise,
   startWith,
   take,
+  tap,
   withLatestFrom,
   type Subscription,
 } from 'rxjs';
@@ -182,6 +186,7 @@ import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
+import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
 import { requiredNumberInput } from '../optional-number-input.util';
 import { resolvePlanCustomerPrice } from '../plan-customer-price.util';
 import {
@@ -355,6 +360,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
     SubscriptionReferencesModalComponent,
     CustomerReferencesRegistryComponent,
     StandingReferenceFieldsComponent,
+    NotificationRoutingFieldsComponent,
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     FpcLabelComponent,
@@ -1215,6 +1221,8 @@ export class SubscriptionsComponent implements OnInit {
   backorderToCancel: BackorderResponse | null = null;
 
   profileForm: CustomerProfileDto = {};
+  /** Custom notification routing of the profile form (recipient + carbon copies per group). */
+  profileRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
   /** Letters can be chosen as preferred delivery (tenant has a postal provider). */
   profilePostalAvailable = false;
   /** Billing currency in the profile form (effective currency; changed via its own endpoint). */
@@ -4598,12 +4606,21 @@ export class SubscriptionsComponent implements OnInit {
   openEditProfileModal(): void {
     showBillingModal(this.editProfileModalOpen);
 
+    // Wait for a completed load: deep links (`?profile=true`) open the modal before ngOnInit dispatched the first
+    // load, when the store still holds its initial empty state (loading false, profile null). Saving that empty
+    // form would overwrite the stored profile with blanks.
     combineLatest([
       this.customerProfileFacade.getCustomerProfile$(),
       this.customerProfileFacade.getCustomerProfileLoading$(),
+      this.customerProfileFacade.getCustomerProfileLoaded$(),
     ])
       .pipe(
-        filter(([, loading]) => !loading),
+        tap(([, loading, loaded]) => {
+          if (!loaded && !loading) {
+            this.customerProfileFacade.loadCustomerProfile();
+          }
+        }),
+        filter(([, loading, loaded]) => loaded && !loading),
         take(1),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -4628,6 +4645,7 @@ export class SubscriptionsComponent implements OnInit {
           orderReferenceRequired: profile?.orderReferenceRequired ?? false,
           preferredDeliveryChannel: profile?.preferredDeliveryChannel ?? 'email',
         };
+        this.profileRouting = toNotificationRoutingForm(profile?.notificationRouting);
         this.profilePostalAvailable = profile?.postalDeliveryAvailable === true;
         this.profileCurrency = profile?.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
         this.profileCurrencyInitial = this.profileCurrency;
@@ -4648,6 +4666,7 @@ export class SubscriptionsComponent implements OnInit {
       ...einvoiceSettingsPayload(this.profileForm),
       standingOrderReference: this.profileForm.standingOrderReference?.trim() || null,
       orderReferenceRequired: this.profileForm.orderReferenceRequired === true,
+      notificationRouting: fromNotificationRoutingForm(this.profileRouting),
     });
 
     if (currencyChanged) {

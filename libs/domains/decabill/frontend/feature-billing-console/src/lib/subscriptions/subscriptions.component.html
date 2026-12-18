@@ -2680,6 +2680,11 @@
       [value]="profileForm.preferredDeliveryChannel ?? 'email'"
       (valueChange)="profileForm.preferredDeliveryChannel = $event"
     />
+    <framework-notification-routing-fields
+      prefix="profile"
+      [disabled]="(customerProfileUpdating$ | async) === true"
+      [(routing)]="profileRouting"
+    />
     <framework-billing-currency-field
       class="d-block mt-3"
       controlId="profileBillingCurrency"

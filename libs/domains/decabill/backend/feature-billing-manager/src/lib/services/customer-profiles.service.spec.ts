@@ -314,6 +314,153 @@ describe('CustomerProfilesService', () => {
     );
   });
 
+  describe('notification routing', () => {
+    const billingEmailPublisher = { publishNotificationRoutingChanged: jest.fn().mockResolvedValue(true) };
+
+    beforeEach(() => billingEmailPublisher.publishNotificationRoutingChanged.mockClear());
+
+    const createRoutingService = (repository: any) =>
+      new CustomerProfilesService(
+        repository,
+        customerNumberSequencesRepository as never,
+        vatIdValidationService as never,
+        undefined,
+        undefined,
+        billingEmailPublisher as never,
+      );
+
+    it('stores the routing in canonical form and leaves it untouched when omitted', async () => {
+      const existing = createCompleteProfile();
+      const repository = {
+        findByUserId: jest.fn().mockResolvedValue(existing),
+        update: jest.fn(async (_id: string, patch: object) => ({ ...existing, ...patch })),
+      } as any;
+      const service = createRoutingService(repository);
+
+      await service.upsert('user-1', {
+        notificationRouting: {
+          sales: { email: ' purchasing@example.com ', cc: ['purchasing@example.com', 'boss@example.com'] },
+          contracts: { email: '' },
+        },
+      } as never);
+
+      expect(repository.update).toHaveBeenCalledWith(
+        'cp-1',
+        expect.objectContaining({
+          notificationRouting: { sales: { email: 'purchasing@example.com', cc: ['boss@example.com'] } },
+        }),
+      );
+
+      await service.upsert('user-1', { firstName: 'Jane' });
+
+      expect(repository.update.mock.calls[1][1]).not.toHaveProperty('notificationRouting');
+      // Every group change is announced (once: the second save left the routing untouched).
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).toHaveBeenCalledTimes(1);
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).toHaveBeenCalledWith(
+        'user-1',
+        ['sales'],
+        'john@example.com',
+      );
+    });
+
+    it('refuses carbon copies without a recipient', async () => {
+      const existing = createCompleteProfile();
+      const repository = { findByUserId: jest.fn().mockResolvedValue(existing), update: jest.fn() } as any;
+
+      await expect(
+        createRoutingService(repository).upsert('user-1', {
+          notificationRouting: { invoicing: { email: '', cc: ['a@example.com'] } },
+        } as never),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('sends the security notice to the previous profile email when invoicing / payments routing changes', async () => {
+      const existing = {
+        ...createCompleteProfile(),
+        notificationRouting: { invoicing: { email: 'ap@example.com', cc: [] } },
+      } as CustomerProfileEntity;
+      const repository = {
+        findByUserId: jest.fn().mockResolvedValue(existing),
+        update: jest.fn(async (_id: string, patch: object) => ({ ...existing, ...patch })),
+      } as any;
+      const service = createRoutingService(repository);
+
+      await service.upsert('user-1', {
+        email: 'new-main@example.com',
+        notificationRouting: { invoicing: { email: 'attacker@example.com', cc: [] } },
+      } as never);
+
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).toHaveBeenCalledWith(
+        'user-1',
+        ['invoicing'],
+        'john@example.com',
+      );
+
+      billingEmailPublisher.publishNotificationRoutingChanged.mockClear();
+      await service.upsert('user-1', {
+        notificationRouting: { invoicing: { email: 'AP@example.com', cc: [] } },
+      } as never);
+
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).not.toHaveBeenCalled();
+    });
+
+    it('announces routing set on a new profile (to the account email) and before the VAT check', async () => {
+      const repository = {
+        findByUserId: jest.fn().mockResolvedValue(null),
+        create: jest.fn(async (row: object) => ({ id: 'cp-new', ...row })),
+        update: jest.fn(),
+      } as any;
+
+      await createRoutingService(repository).upsert('user-1', {
+        notificationRouting: { invoicing: { email: 'ap@example.com', cc: [] } },
+      } as never);
+
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).toHaveBeenCalledWith(
+        'user-1',
+        ['invoicing'],
+        undefined,
+      );
+
+      billingEmailPublisher.publishNotificationRoutingChanged.mockClear();
+      const existing = { ...createCompleteProfile(), vatId: 'DE1' } as CustomerProfileEntity;
+      const updating = {
+        findByUserId: jest.fn().mockResolvedValue(existing),
+        update: jest.fn(async (_id: string, patch: object) => ({ ...existing, ...patch })),
+      } as any;
+
+      vatIdValidationService.validateOnProfileChange.mockRejectedValueOnce(new Error('VIES down'));
+
+      await expect(
+        createRoutingService(updating).upsert('user-1', {
+          vatId: 'DE2',
+          notificationRouting: { payments: { email: 'treasury@example.com', cc: [] } },
+        } as never),
+      ).rejects.toThrow('VIES down');
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).toHaveBeenCalledWith(
+        'user-1',
+        ['payments'],
+        'john@example.com',
+      );
+    });
+
+    it('keeps the saved routing when the notice fails', async () => {
+      const existing = createCompleteProfile();
+      const repository = {
+        findByUserId: jest.fn().mockResolvedValue(existing),
+        update: jest.fn(async (_id: string, patch: object) => ({ ...existing, ...patch })),
+      } as any;
+
+      billingEmailPublisher.publishNotificationRoutingChanged.mockRejectedValueOnce(new Error('queue down'));
+
+      await expect(
+        createRoutingService(repository).upsert('user-1', {
+          notificationRouting: { payments: { email: 'treasury@example.com', cc: [] } },
+        } as never),
+      ).resolves.toEqual(expect.objectContaining({ notificationRouting: expect.any(Object) }));
+    });
+  });
+
   describe('preferred delivery channel', () => {
     const postal = (available: boolean) => ({ getDefaultConfiguredProvider: () => (available ? {} : null) });
     const repositoryFor = (existing: CustomerProfileEntity | null) => ({

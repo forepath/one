@@ -1,6 +1,7 @@
 import { RequireScopes } from '@forepath/identity/backend';
 import { BadRequestException, Controller, HttpCode, HttpStatus, Post, Req } from '@nestjs/common';
 
+import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
 import { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
@@ -74,6 +75,7 @@ export class CustomerAutoBillingController {
       country: row.country,
       email: row.email,
       phone: row.phone,
+      notificationRouting: normalizeNotificationRouting(row.notificationRouting),
       stripeCustomerId: row.stripeCustomerId,
       autoBillingEnabled: row.autoBillingEnabled ?? false,
       hasPaymentMethodOnFile: Boolean(row.defaultPaymentMethodExternalId),

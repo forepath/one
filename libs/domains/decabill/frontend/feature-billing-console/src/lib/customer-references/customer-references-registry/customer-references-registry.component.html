@@ -161,6 +161,44 @@
           >
         }
       </div>
+      @if (routeSummary(item); as summary) {
+        <div class="small text-body-secondary mt-1 text-break" data-testid="customer-references-registry-route">
+          <i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ summary }}
+        </div>
+      }
+      @if (editingRouteId() === item.id) {
+        <div class="border rounded p-2 mt-2" data-testid="customer-references-registry-route-editor">
+          <framework-notification-route-fields
+            [prefix]="prefix() + 'Route' + item.id"
+            [disabled]="busy()"
+            i18n-label="@@featureCustomerReferences-routeLabel"
+            label="Invoice emails for this reference"
+            i18n-hint="@@featureCustomerReferences-routeHint"
+            hint="Invoices, credit notes, payment emails and dunning notices with this reference go here instead of the profile routing. Leave empty to remove."
+            [route]="routeDraft()"
+            (routeChange)="routeDraft.set($event)"
+          />
+          <div class="d-flex justify-content-end gap-2 mt-2">
+            <fpc-button
+              size="sm"
+              variant="secondary"
+              [disabled]="busy()"
+              (clicked)="cancelRoute()"
+              i18n="@@featureCustomerReferences-routeCancel"
+              >Cancel</fpc-button
+            >
+            <fpc-button
+              size="sm"
+              variant="primary"
+              [disabled]="busy()"
+              (clicked)="saveRoute(item)"
+              data-testid="customer-references-registry-route-save"
+              i18n="@@featureCustomerReferences-routeSave"
+              >Save</fpc-button
+            >
+          </div>
+        </div>
+      }
       @if (item.documents.length > 0) {
         <ul class="list-unstyled small mt-2 mb-0">
           @for (document of item.documents; track document.id) {
@@ -203,6 +241,17 @@
             i18n="@@featureCustomerReferences-upload"
             >Upload</fpc-button
           >
+          @if (editingRouteId() !== item.id) {
+            <fpc-button
+              size="sm"
+              variant="outline-secondary"
+              [disabled]="busy()"
+              (clicked)="editRoute(item)"
+              data-testid="customer-references-registry-route-edit"
+              i18n="@@featureCustomerReferences-routeEdit"
+              >Invoice recipient</fpc-button
+            >
+          }
         </div>
       }
     </li>

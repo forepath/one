@@ -24037,6 +24037,90 @@
       <trans-unit id="featureSupplierReferences-previewTitle" datatype="html">
         <source>Our references</source>
         </trans-unit>
+      <trans-unit id="featureNotificationRouting-email" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-cc" datatype="html">
+        <source>CC</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-addCc" datatype="html">
+        <source>Add CC</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccEmpty" datatype="html">
+        <source>No carbon copies.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-removeCc" datatype="html">
+        <source>Remove {label}</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccAdded" datatype="html">
+        <source>{label} added</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccRemoved" datatype="html">
+        <source>{label} removed</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-title" datatype="html">
+        <source>Custom notification routing</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-show" datatype="html">
+        <source>Show</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hide" datatype="html">
+        <source>Hide</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupInvoicing" datatype="html">
+        <source>Invoices and credit notes</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupPayments" datatype="html">
+        <source>Payments and dunning notices</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupSales" datatype="html">
+        <source>Offers and orders</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupContracts" datatype="html">
+        <source>Contracts</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-groupService" datatype="html">
+        <source>Service and technical notices</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintInvoicing" datatype="html">
+        <source>Invoices, credit notes and partial credits.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintPayments" datatype="html">
+        <source>Payment confirmations, failed payments and dunning notices.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintSales" datatype="html">
+        <source>Offers, order confirmations and shipment notices.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintContracts" datatype="html">
+        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintService" datatype="html">
+        <source>Configuration changes, add-ons and access notices.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-help" datatype="html">
+        <source> Send the emails of a group to another address, with optional carbon copies. Groups left empty go to the profile email. Every change is confirmed to the previous profile email and the account email. </source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSummaryCc" datatype="html">
+        <source>Invoice emails to <x id="email" equiv-text="route.email"/> (+<x id="count" equiv-text="route.cc.length"/> CC)</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSummary" datatype="html">
+        <source>Invoice emails to <x id="email" equiv-text="route.email"/></source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeLabel" datatype="html">
+        <source>Invoice emails for this reference</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeHint" datatype="html">
+        <source>Invoices, credit notes, payment emails and dunning notices with this reference go here instead of the profile routing. Leave empty to remove.</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeCancel" datatype="html">
+        <source>Cancel</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSave" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeEdit" datatype="html">
+        <source>Invoice recipient</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

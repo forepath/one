@@ -23,6 +23,9 @@ import {
   type CustomerProfileDto,
   type CustomerReferenceScope,
   type VatIdValidationStatus,
+  fromNotificationRoutingForm,
+  type NotificationRoutingForm,
+  toNotificationRoutingForm,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import {
@@ -65,6 +68,7 @@ import { StandingReferenceFieldsComponent } from '../customer-references/standin
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
+import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
 import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   DB_DL_DELETE,
@@ -84,6 +88,7 @@ import { trustState } from '../shared/table-states';
   imports: [
     CustomerReferencesRegistryComponent,
     StandingReferenceFieldsComponent,
+    NotificationRoutingFieldsComponent,
     DeliveryPreferenceFieldComponent,
     BillingCurrencyFieldComponent,
     FpcFormTextDirective,
@@ -284,6 +289,9 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
   ];
 
   createForm: CustomerProfileDto & { userId: string } = this.emptyCreateForm();
+  /** Custom notification routing of the create / edit forms (shared `profileFields` template, keyed by prefix). */
+  createRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
+  editRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
   /** Reference registry of the customer being edited. */
   readonly editReferencesScope = signal<CustomerReferenceScope | null>(null);
   editForm: CustomerProfileDto & {
@@ -397,6 +405,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
           orderReferenceRequired: full.orderReferenceRequired ?? false,
           preferredDeliveryChannel: full.preferredDeliveryChannel ?? 'email',
         };
+        this.editRouting = toNotificationRoutingForm(full.notificationRouting);
         this.editReferencesScope.set({ kind: 'admin', userId: full.userId });
         this.editCurrency = full.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
         this.editCurrencyInitial = this.editCurrency;
@@ -462,7 +471,13 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
     const { userId, ...dto } = this.createForm;
 
     this.facade.createProfile(
-      withOptionalCountry({ userId, ...dto, ...einvoiceSettingsPayload(dto), ...standingReferencePayload(dto) }),
+      withOptionalCountry({
+        userId,
+        ...dto,
+        ...einvoiceSettingsPayload(dto),
+        ...standingReferencePayload(dto),
+        notificationRouting: fromNotificationRoutingForm(this.createRouting),
+      }),
     );
   }
 
@@ -482,7 +497,12 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
     // The billing currency is only sent when it was changed (and may change: nothing open).
     const currencyChanged = this.editCurrencyChangeable && this.editCurrency !== this.editCurrencyInitial;
-    const profile = withOptionalCountry({ ...dto, ...einvoiceSettingsPayload(dto), ...standingReferencePayload(dto) });
+    const profile = withOptionalCountry({
+      ...dto,
+      ...einvoiceSettingsPayload(dto),
+      ...standingReferencePayload(dto),
+      notificationRouting: fromNotificationRoutingForm(this.editRouting),
+    });
 
     if (currencyChanged) {
       this.facade.updateProfile(id, profile, this.editCurrency);
@@ -663,10 +683,24 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
   private resetCreateForm(): void {
     this.createForm = this.emptyCreateForm();
+    this.createRouting = toNotificationRoutingForm(null);
+  }
+
+  routingFor(prefix: string): NotificationRoutingForm {
+    return prefix === 'edit' ? this.editRouting : this.createRouting;
+  }
+
+  setRouting(prefix: string, routing: NotificationRoutingForm): void {
+    if (prefix === 'edit') {
+      this.editRouting = routing;
+    } else {
+      this.createRouting = routing;
+    }
   }
 
   private resetEditForm(): void {
     this.editForm = this.emptyEditForm();
+    this.editRouting = toNotificationRoutingForm(null);
   }
 
   private resetCustomDataForm(): void {

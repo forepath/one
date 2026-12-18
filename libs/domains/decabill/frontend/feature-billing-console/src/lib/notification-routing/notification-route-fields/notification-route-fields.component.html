@@ -1,0 +1,45 @@
+<fpc-form-field [forId]="prefix() + 'Email'" [label]="label() ?? emailLabel" [hint]="hint()">
+  <fpc-form-control
+    inputType="email"
+    [controlId]="prefix() + 'Email'"
+    [name]="prefix() + 'Email'"
+    [maxLength]="255"
+    [disabled]="disabled()"
+    autocomplete="off"
+    [value]="route().email"
+    (valueChange)="setEmail($event)"
+    data-testid="notification-route-email"
+  />
+</fpc-form-field>
+<fpc-list-editor
+  class="d-block mt-2"
+  layout="inline"
+  [reorderable]="false"
+  [disabled]="disabled()"
+  [label]="ccLabel"
+  [addLabel]="addCcLabel"
+  [emptyText]="ccEmptyText"
+  [labels]="editorLabels"
+  [itemLabel]="ccRowLabel"
+  [newItem]="newCc"
+  [max]="maxCc"
+  [items]="route().cc"
+  (itemsChange)="setCcList($event)"
+  data-testid="notification-route-cc"
+>
+  <ng-template fpcListEditorItem let-index="index">
+    <fpc-form-control
+      class="flex-grow-1"
+      inputType="email"
+      [controlId]="prefix() + 'Cc' + index"
+      [name]="prefix() + 'Cc' + index"
+      [maxLength]="255"
+      [disabled]="disabled()"
+      autocomplete="off"
+      [ariaLabel]="ccLabel"
+      [value]="ccAt(index)"
+      (valueChange)="setCc(index, $event)"
+      data-testid="notification-route-cc-email"
+    />
+  </ng-template>
+</fpc-list-editor>

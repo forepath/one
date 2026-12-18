@@ -1,3 +1,5 @@
+import type { NotificationRoute } from './notification-routing.types';
+
 /**
  * The customer's references ("your reference"): purchase order (BT-13, with its order date), contract (BT-12),
  * project (BT-11) and buyer reference (BT-10, overrides the profile value). Carried from offers / checkout through
@@ -47,6 +49,8 @@ export interface CustomerReferenceItem {
   issuedOn: string | null;
   validUntil: string | null;
   label: string | null;
+  /** Route of invoice based emails of documents carrying this reference (null = profile routing applies). */
+  notificationRoute: NotificationRoute | null;
   createdByAdmin: boolean;
   /** Used by an accepted offer, a subscription, a project, an article order or an issued invoice. */
   inUse: boolean;
@@ -73,12 +77,15 @@ export interface CreateCustomerReferenceDto {
   issuedOn?: string | null;
   validUntil?: string | null;
   label?: string | null;
+  notificationRoute?: NotificationRoute | null;
 }
 
 export interface UpdateCustomerReferenceDto {
   issuedOn?: string | null;
   validUntil?: string | null;
   label?: string | null;
+  /** `null` clears the route. */
+  notificationRoute?: NotificationRoute | null;
 }
 
 /** `PUT .../subscriptions/:id/references`. */

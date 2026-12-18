@@ -2,8 +2,14 @@ import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
+import {
+  changedNotificationRoutingGroups,
+  normalizeNotificationRouting,
+  NOTIFICATION_ROUTING_SENSITIVE_GROUPS,
+} from '../constants/notification-routing.constants';
 import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import type { CustomerProfileDto } from '../dto/customer-profile.dto';
+import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { buildPostalRecipient } from '../postal-providers/postal-letter.service';
@@ -11,6 +17,7 @@ import { PostalProviderFactory } from '../postal-providers/postal-provider.facto
 import { CustomerNumberSequencesRepository } from '../repositories/customer-number-sequences.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import { normalizeCustomerReference } from '../utils/customer-reference.utils';
+import { parseNotificationRoutingInput } from '../utils/notification-routing.utils';
 import { normalizeVatId } from '../utils/vat-id.utils';
 
 import { resolveTenantDefaultCurrency } from './customer-currency.service';
@@ -54,6 +61,7 @@ export class CustomerProfilesService {
     private readonly vatIdValidationService: VatIdValidationService,
     @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
     @Optional() private readonly postalProviders?: PostalProviderFactory,
+    @Optional() private readonly billingEmailPublisher?: BillingEmailPublisher,
   ) {}
 
   /** Letters can be chosen as preferred delivery (the tenant's default postal provider is configured). */
@@ -88,6 +96,10 @@ export class CustomerProfilesService {
 
     if (existing) {
       const updated = await this.customerProfilesRepository.update(existing.id, prepared);
+
+      // Before the VAT check (external call that may fail): a saved routing change is always announced.
+      await this.notifyRoutingChange(existing, updated, prepared);
+
       const result = await this.applyVatValidationIfNeeded(updated, existing, prepared);
 
       this.billingNotificationPublisher?.publishCustomerProfile('customer_profile.updated', result);
@@ -105,6 +117,8 @@ export class CustomerProfilesService {
       // New profiles keep the tenant default of their creation (a later default change does not move them).
       billingCurrency: resolveTenantDefaultCurrency(),
     });
+
+    await this.notifyRoutingChange(null, created, prepared);
     const result = await this.applyVatValidationIfNeeded(created, null, prepared);
 
     this.billingNotificationPublisher?.publishCustomerProfile('customer_profile.created', result);
@@ -191,7 +205,9 @@ export class CustomerProfilesService {
     dto: CustomerProfileDto | Partial<CustomerProfileEntity>,
     existing: CustomerProfileEntity | null,
   ): Partial<CustomerProfileEntity> {
-    const patch: Partial<CustomerProfileEntity> = { ...dto };
+    // `notificationRouting` arrives as DTO input and is stored only in its canonical form (below).
+    const { notificationRouting: _routingInput, ...fields } = dto as CustomerProfileDto;
+    const patch: Partial<CustomerProfileEntity> = { ...(fields as Partial<CustomerProfileEntity>) };
 
     // The billing currency changes only through CustomerCurrencyService.change (open-business rule).
     delete patch.billingCurrency;
@@ -217,7 +233,41 @@ export class CustomerProfilesService {
       patch.buyerReference = normalizeCustomerReference(dto.buyerReference);
     }
 
+    if ('notificationRouting' in dto) {
+      // Replaces the routing as a whole (null / {} = none); unknown groups and empty routes are dropped.
+      patch.notificationRouting = parseNotificationRoutingInput(dto.notificationRouting);
+    }
+
     return patch;
+  }
+
+  /**
+   * Security notice when the routing of invoices or payments changed: sent to the previous profile email (else the
+   * account email), never to a routed address, so a redirected invoice stream cannot go unnoticed. Best effort.
+   */
+  private async notifyRoutingChange(
+    previous: CustomerProfileEntity | null,
+    current: CustomerProfileEntity,
+    patch: Partial<CustomerProfileEntity>,
+  ): Promise<void> {
+    if (!('notificationRouting' in patch) || !this.billingEmailPublisher) {
+      return;
+    }
+
+    const changed = changedNotificationRoutingGroups(
+      normalizeNotificationRouting(previous?.notificationRouting),
+      normalizeNotificationRouting(current.notificationRouting),
+    ).filter((group) => NOTIFICATION_ROUTING_SENSITIVE_GROUPS.has(group));
+
+    if (changed.length === 0) {
+      return;
+    }
+
+    try {
+      await this.billingEmailPublisher.publishNotificationRoutingChanged(current.userId, changed, previous?.email);
+    } catch {
+      // The routing change itself is saved; the notice is best effort.
+    }
   }
 
   private async applyVatValidationIfNeeded(

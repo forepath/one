@@ -115,6 +115,112 @@ describe('CustomerReferencesService', () => {
     expect(qb.andWhere).toHaveBeenCalledWith('lower(ref.value) = lower(:value)', { value: 'po-1' });
   });
 
+  describe('notification route', () => {
+    it('stores a route on a new reference and returns it', async () => {
+      referenceRepo.findOne.mockResolvedValue(
+        entity({ id: 'ref-new', notificationRoute: { email: 'po@example.com', cc: ['buyer@example.com'] } }),
+      );
+
+      const response = await run(() =>
+        service.create(
+          'user-1',
+          {
+            kind: CustomerReferenceKind.ORDER,
+            value: 'PO-9',
+            notificationRoute: { email: ' po@example.com ', cc: ['buyer@example.com', 'PO@example.com'] },
+          },
+          { userId: 'user-1', isAdmin: false },
+        ),
+      );
+
+      expect(referenceRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ notificationRoute: { email: 'po@example.com', cc: ['buyer@example.com'] } }),
+      );
+      expect(response.notificationRoute).toEqual({ email: 'po@example.com', cc: ['buyer@example.com'] });
+    });
+
+    it('updates and clears the route; the audit log records only whether a route is set', async () => {
+      qb.getOne.mockResolvedValue(entity());
+
+      await run(() =>
+        service.update(
+          'user-1',
+          'ref-1',
+          { notificationRoute: { email: 'ap@example.com', cc: [] } },
+          { userId: 'admin-1', isAdmin: true },
+        ),
+      );
+
+      expect(referenceRepo.update).toHaveBeenCalledWith(
+        { id: 'ref-1' },
+        { notificationRoute: { email: 'ap@example.com', cc: [] } },
+      );
+      expect(JSON.stringify(auditLog.log.mock.calls[0][0])).not.toContain('ap@example.com');
+      expect(auditLog.log.mock.calls[0][0].context.changes.notificationRoute).toEqual({ from: false, to: true });
+      expect(JSON.stringify(publisher.publish.mock.calls)).not.toContain('ap@example.com');
+
+      await run(() =>
+        service.update('user-1', 'ref-1', { notificationRoute: null }, { userId: 'user-1', isAdmin: false }),
+      );
+
+      expect(referenceRepo.update).toHaveBeenLastCalledWith({ id: 'ref-1' }, { notificationRoute: null });
+    });
+
+    it('sends a security notice (profile email, reference named) when the route changes, not when it stays', async () => {
+      const billingEmailPublisher = { publishNotificationRoutingChanged: jest.fn().mockResolvedValue(true) };
+      const notifying = new CustomerReferencesService(
+        dataSource as never,
+        usersRepository as never,
+        auditLog as never,
+        publisher as never,
+        billingEmailPublisher as never,
+      );
+
+      referenceRepo.findOne.mockResolvedValue(entity({ notificationRoute: { email: 'ap@example.com', cc: [] } }));
+
+      await run(() =>
+        notifying.update(
+          'user-1',
+          'ref-1',
+          { notificationRoute: { email: 'AP@example.com', cc: [] } },
+          { userId: 'user-1', isAdmin: false },
+        ),
+      );
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).not.toHaveBeenCalled();
+
+      await run(() =>
+        notifying.update(
+          'user-1',
+          'ref-1',
+          { notificationRoute: { email: 'other@example.com', cc: [] } },
+          { userId: 'user-1', isAdmin: false },
+        ),
+      );
+      expect(billingEmailPublisher.publishNotificationRoutingChanged).toHaveBeenCalledWith(
+        'user-1',
+        ['invoicing', 'payments'],
+        null,
+        'PO-1',
+      );
+    });
+
+    it('refuses carbon copies without a recipient', async () => {
+      qb.getOne.mockResolvedValue(entity());
+
+      await expect(
+        run(() =>
+          service.update(
+            'user-1',
+            'ref-1',
+            { notificationRoute: { email: '', cc: ['a@example.com'] } },
+            { userId: 'user-1', isAdmin: false },
+          ),
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(referenceRepo.update).not.toHaveBeenCalled();
+    });
+  });
+
   it('uses the concurrently registered row when the unique index rejects the insert', async () => {
     const raced = entity({ id: 'ref-raced' });
 

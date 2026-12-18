@@ -127,7 +127,8 @@ export class PaymentOrchestrationService {
       invoiceId: invoice.id,
       amount: balance,
       currency: invoice.currency,
-      customerEmail: profile?.email,
+      // Payments route of the customer, else the profile email (custom notification routing).
+      customerEmail: await this.billingEmailPublisher.resolveCheckoutEmail(profile),
       stripeCustomerId: profile?.stripeCustomerId,
       successUrl,
       cancelUrl,

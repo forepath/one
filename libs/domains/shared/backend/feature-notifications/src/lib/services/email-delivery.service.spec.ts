@@ -90,6 +90,57 @@ describe('EmailDeliveryService', () => {
     );
   });
 
+  it('sends to cc recipients and logs them', async () => {
+    const service = new EmailDeliveryService(
+      emailService as never,
+      templateRenderer as never,
+      deliveriesRepository as never,
+      options,
+      null,
+    );
+
+    await service.deliver({
+      eventId: 'e1',
+      eventType: 'invoice.issued',
+      scopeKey: 'default',
+      to: 'a@example.com',
+      cc: ['b@example.com', 'c@example.com'],
+      templateKey: 'invoice-issued',
+      templateContext: { invoiceNumber: 'INV-1' },
+      attempt: 1,
+    });
+
+    expect(emailService.sendOrThrow).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'a@example.com', cc: ['b@example.com', 'c@example.com'] }),
+    );
+    expect(deliveriesRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ recipient: 'a@example.com', ccRecipients: 'b@example.com, c@example.com' }),
+    );
+  });
+
+  it('sends without cc and logs no cc recipients by default', async () => {
+    const service = new EmailDeliveryService(
+      emailService as never,
+      templateRenderer as never,
+      deliveriesRepository as never,
+      options,
+      null,
+    );
+
+    await service.deliver({
+      eventId: 'e1',
+      eventType: 'invoice.issued',
+      scopeKey: 'default',
+      to: 'a@example.com',
+      templateKey: 'invoice-issued',
+      templateContext: {},
+      attempt: 1,
+    });
+
+    expect(emailService.sendOrThrow.mock.calls[0][0]).not.toHaveProperty('cc');
+    expect(deliveriesRepository.create).toHaveBeenCalledWith(expect.objectContaining({ ccRecipients: null }));
+  });
+
   it('unseals encrypted secrets before render and strips them from delivery logs', async () => {
     const encryptedTemplateSecrets = createJsonAes256GcmTransformer().to({ code: 'OTP-SECRET' }) as string;
     const service = new EmailDeliveryService(

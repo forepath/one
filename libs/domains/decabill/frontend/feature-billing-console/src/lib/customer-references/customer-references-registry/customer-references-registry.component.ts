@@ -18,8 +18,11 @@ import {
   type CustomerReferenceKind,
   CustomerReferencesService,
   type CustomerReferenceScope,
+  fromNotificationRouteForm,
+  type NotificationRouteForm,
   REFERENCE_DOCUMENT_ACCEPT,
   type ReferenceDocument,
+  toNotificationRouteForm,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -34,6 +37,7 @@ import type { Observable } from 'rxjs';
 
 import { formatBillingDate } from '../../billing-format';
 import { saveDunningBlob } from '../../dunning/dunning.util';
+import { NotificationRouteFieldsComponent } from '../../notification-routing/notification-route-fields/notification-route-fields.component';
 import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '../../shared/data-list';
 import { formatFileSize } from '../../vehicles/vehicles-ui';
 import { customerReferenceKindLabel, referencesErrorMessage } from '../customer-references.util';
@@ -58,6 +62,7 @@ const PAGE_SIZE = 50;
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    NotificationRouteFieldsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-references-registry.component.html',
@@ -96,6 +101,9 @@ export class CustomerReferencesRegistryComponent {
   readonly uploadFiles = signal<Record<string, File | null>>({});
   readonly pendingDeleteReference = signal<CustomerReferenceItem | null>(null);
   readonly pendingDeleteDocument = signal<ReferenceDocument | null>(null);
+  /** Reference whose invoice email route is being edited, and the draft. */
+  readonly editingRouteId = signal<string | null>(null);
+  readonly routeDraft = signal<NotificationRouteForm>({ email: '', cc: [] });
 
   readonly deleteReferenceTitle = $localize`:@@featureCustomerReferences-deleteTitle:Delete reference?`;
   readonly deleteReferenceMessage = computed(() => {
@@ -166,6 +174,38 @@ export class CustomerReferencesRegistryComponent {
         } else {
           this.reload();
         }
+      },
+    );
+  }
+
+  /** Invoices, credit notes, payment emails and dunning notices of documents with this reference go to its route. */
+  routeSummary(item: CustomerReferenceItem): string | null {
+    const route = item.notificationRoute;
+
+    if (!route?.email) return null;
+
+    return route.cc.length > 0
+      ? $localize`:@@featureCustomerReferences-routeSummaryCc:Invoice emails to ${route.email}:email: (+${route.cc.length}:count: CC)`
+      : $localize`:@@featureCustomerReferences-routeSummary:Invoice emails to ${route.email}:email:`;
+  }
+
+  editRoute(item: CustomerReferenceItem): void {
+    this.routeDraft.set(toNotificationRouteForm(item.notificationRoute));
+    this.editingRouteId.set(item.id);
+  }
+
+  cancelRoute(): void {
+    this.editingRouteId.set(null);
+  }
+
+  saveRoute(item: CustomerReferenceItem): void {
+    if (this.busy()) return;
+
+    this.run(
+      this.service.update(this.scope(), item.id, { notificationRoute: fromNotificationRouteForm(this.routeDraft()) }),
+      () => {
+        this.editingRouteId.set(null);
+        this.reload();
       },
     );
   }

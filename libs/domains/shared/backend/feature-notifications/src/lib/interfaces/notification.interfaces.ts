@@ -32,6 +32,8 @@ export interface EmailDeliverJobPayload {
   eventType: string;
   scopeKey: string;
   to: string;
+  /** Carbon-copy recipients (deduplicated, never containing `to`). */
+  cc?: string[];
   templateKey: string;
   /** Non-sensitive template fields only (secrets live in encryptedTemplateSecrets). */
   templateContext: Record<string, unknown>;
@@ -46,6 +48,8 @@ export interface EmailPublishContext {
   eventType: string;
   scopeKey: string;
   to: string;
+  /** Carbon-copy recipients; duplicates and the `to` address are dropped before queuing. */
+  cc?: string[];
   templateKey: string;
   templateContext: Record<string, unknown>;
   attachments?: EmailAttachmentRef[];
