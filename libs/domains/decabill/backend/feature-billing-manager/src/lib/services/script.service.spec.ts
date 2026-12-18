@@ -1,12 +1,17 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 
+import { createAgenstraControllerStackModule } from '../contributors/agenstra-controller/agenstra-controller.stack';
+import { createAgenstraManagerStackModule } from '../contributors/agenstra-manager/agenstra-manager.stack';
 import { ScriptEntity } from '../entities/script.entity';
+import { resetIntegratedStackKeyAliases } from '../utils/scripts/integrated-provisioning-service';
 
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ScriptService } from './script.service';
 
 describe('ScriptService', () => {
   const scriptsRepository = {
     findByIdOrThrow: jest.fn(),
+    findByModuleKey: jest.fn().mockResolvedValue([]),
   };
   const servicePlansRepository = {
     findAll: jest.fn().mockResolvedValue([]),
@@ -18,17 +23,30 @@ describe('ScriptService', () => {
   const providerCatalogDispatchService = {
     requiresProvisioning: jest.fn((provider: string) => provider === 'hetzner' || provider === 'digital-ocean'),
   };
+  const integratedStackRegistry = new IntegratedStackRegistryService();
+
+  integratedStackRegistry.register(createAgenstraControllerStackModule());
+  integratedStackRegistry.register(createAgenstraManagerStackModule());
+  integratedStackRegistry.register({ key: 'tab-only-stack', displayName: 'Tabs only' }, { external: true });
+
   const service = new ScriptService(
     scriptsRepository as any,
     servicePlansRepository as any,
     serviceTypesRepository as any,
     providerCatalogDispatchService as any,
+    undefined,
+    integratedStackRegistry,
   );
+
+  afterAll(() => {
+    resetIntegratedStackKeyAliases();
+  });
 
   beforeEach(() => {
     jest.clearAllMocks();
     serviceTypesRepository.findByIdOrThrow.mockResolvedValue({ id: 'st-1', provider: 'hetzner' });
     servicePlansRepository.findAll.mockResolvedValue([]);
+    scriptsRepository.findByModuleKey.mockResolvedValue([]);
   });
 
   describe('sanitizeEnvironmentVariables', () => {
@@ -404,6 +422,83 @@ describe('ScriptService', () => {
       await expect(
         service.assertActiveConfigForPlanDefaults('st-1', { provisioningOptions: [{ type: 'bogus' }] }),
       ).rejects.toThrow('At least one provisioning option is required for this service type');
+    });
+  });
+
+  describe('integrated stacks of plans', () => {
+    it('rejects plans offering stacks that are not registered or cannot provision', async () => {
+      await expect(
+        service.assertActiveConfigForPlanDefaults('st-1', {
+          provisioningOptions: [{ type: 'integrated', service: 'unknown-stack' }],
+        }),
+      ).rejects.toThrow('integrated stack unknown-stack is not available');
+      await expect(
+        service.assertActiveConfigForPlanDefaults('st-1', {
+          provisioningOptions: [{ type: 'integrated', service: 'tab-only-stack' }],
+        }),
+      ).rejects.toThrow('integrated stack tab-only-stack cannot provision servers');
+      await expect(
+        service.assertActiveConfigForPlanDefaults('st-1', {
+          provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }],
+        }),
+      ).resolves.toBeUndefined();
+    });
+
+    it('offers only registered, provisionable stacks with the label the stack declares', async () => {
+      const options = await service.buildOrderProvisioningOptions({
+        provisioningOptions: [
+          { type: 'integrated', service: 'unknown-stack' },
+          { type: 'integrated', service: 'manager' },
+          { type: 'none' },
+        ],
+      });
+
+      expect(options.map((option) => option.optionKey)).toEqual(['integrated:agenstra-manager', 'none']);
+      expect(options[0]).toEqual(
+        expect.objectContaining({ label: 'Agenstra Manager', description: 'Runs the agent manager only.' }),
+      );
+    });
+
+    it('uses the name and description of the tenant integrated script', async () => {
+      scriptsRepository.findByModuleKey.mockResolvedValue([
+        { id: 's1', isIntegrated: true, name: 'AI Workers', description: 'Sandboxed agents' },
+      ]);
+
+      const [option] = await service.buildOrderProvisioningOptions({
+        provisioningOptions: [{ type: 'integrated', service: 'agenstra-manager' }],
+      });
+
+      expect(option).toEqual(expect.objectContaining({ label: 'AI Workers', description: 'Sandboxed agents' }));
+    });
+
+    it('never offers an integrated script as a custom option', async () => {
+      scriptsRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'int-1',
+        isActive: true,
+        isIntegrated: true,
+        provisioningMode: 'module',
+        moduleKey: 'agenstra-manager',
+      });
+
+      await expect(
+        service.assertActiveConfigForPlanDefaults('st-1', {
+          provisioningOptions: [{ type: 'custom', scriptId: 'int-1' }],
+        }),
+      ).rejects.toThrow('is integrated');
+      await expect(service.findByIdForProvisioning('int-1')).rejects.toThrow('is integrated');
+      await expect(
+        service.buildOrderProvisioningOptions({ provisioningOptions: [{ type: 'custom', scriptId: 'int-1' }] }),
+      ).rejects.toThrow('is integrated');
+    });
+
+    it('rejects the module mode for admin payloads', () => {
+      expect(() =>
+        service.validateProvisioningPayload({
+          provisioningMode: 'module',
+          workDir: '/opt/custom-app',
+          environmentVariables: [],
+        } as never),
+      ).toThrow('reserved for integrated scripts');
     });
   });
 

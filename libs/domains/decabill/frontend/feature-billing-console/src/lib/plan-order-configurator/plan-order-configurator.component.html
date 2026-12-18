@@ -8,44 +8,53 @@
         <span i18n="@@featureSubscriptions-loadingAddons">Loading add-ons...</span>
       </div>
     } @else if (visibleAddons().length > 0) {
-      <fieldset class="border rounded p-3 mb-3">
-        <legend class="fs-6 mb-2" i18n="@@featureSubscriptions-addons">Add-ons</legend>
-        @for (addon of visibleAddons(); track addon.id) {
-          <div class="mb-2">
-            <fpc-form-check
-              [checkId]="fieldId('Addon_' + addon.id)"
-              [checked]="isAddonSelected(addon.id)"
-              (checkedChange)="toggleAddon(addon.id, $event)"
-              [disabled]="isAddonLocked(addon.id) || isAddonOsIncompatible(addon)"
-            >
-              <label class="form-check-label w-100" [for]="fieldId('Addon_' + addon.id)">
-                <span class="d-flex justify-content-between gap-3">
-                  <span>
-                    @if (isAddonInvalid(addon.id)) {
-                      <i class="bi bi-exclamation-circle text-danger me-1" aria-hidden="true"></i>
-                    }
-                    {{ addon.name }}
-                    @if (addon.mandatory) {
-                      <fpc-badge class="ms-1" color="secondary" i18n="@@featureSubscriptions-mandatoryAddonBadge"
-                        >Required</fpc-badge
-                      >
-                    }
+      <div class="mb-3">
+        <fpc-label i18n="@@featureSubscriptions-addons">Add-ons</fpc-label>
+        <fpc-check-picker
+          idPrefix="orderAddons"
+          [items]="addonPickerItems()"
+          [selected]="addonPickerSelectedIds()"
+          [selectAll]="false"
+          [searchPlaceholder]="addonSearchPlaceholder"
+          [noMatchesText]="addonNoMatchesText"
+        >
+          <ng-template fpcCheckPickerRow let-item>
+            @if (pickById(visibleAddons(), item.id); as addon) {
+              <fpc-form-check
+                [checkId]="fieldId('Addon_' + addon.id)"
+                [checked]="isAddonSelected(addon.id)"
+                (checkedChange)="toggleAddon(addon.id, $event)"
+                [disabled]="isAddonLocked(addon.id) || isAddonOsIncompatible(addon)"
+              >
+                <label class="form-check-label w-100" [for]="fieldId('Addon_' + addon.id)">
+                  <span class="d-flex justify-content-between gap-3">
+                    <span>
+                      @if (isAddonInvalid(addon.id)) {
+                        <i class="bi bi-exclamation-circle text-danger me-1" aria-hidden="true"></i>
+                      }
+                      {{ addon.name }}
+                      @if (addon.mandatory) {
+                        <fpc-badge class="ms-1" color="secondary" i18n="@@featureSubscriptions-mandatoryAddonBadge"
+                          >Required</fpc-badge
+                        >
+                      }
+                    </span>
+                    <span class="text-nowrap">{{ formatAddonPrice(addon) }}</span>
                   </span>
-                  <span class="text-nowrap">{{ formatAddonPrice(addon) }}</span>
-                </span>
-              </label>
-              @if (addonLockHint(addon.id); as lockHint) {
-                <div class="form-text">{{ lockHint }}</div>
-              }
-              @if (isAddonOsIncompatible(addon)) {
-                <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
-                  Not available: no operating system of this plan supports this add-on.
-                </div>
-              }
-            </fpc-form-check>
-          </div>
-        }
-      </fieldset>
+                </label>
+                @if (addonLockHint(addon.id); as lockHint) {
+                  <div class="form-text">{{ lockHint }}</div>
+                }
+                @if (isAddonOsIncompatible(addon)) {
+                  <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
+                    Not available: no operating system of this plan supports this add-on.
+                  </div>
+                }
+              </fpc-form-check>
+            }
+          </ng-template>
+        </fpc-check-picker>
+      </div>
     }
 
     @if (hasInfrastructureSection()) {
@@ -216,7 +225,7 @@
                 </fpc-form-field>
               }
             }
-          } @else if (showIntegratedConfiguration()) {
+          } @else if (showIntegratedConfiguration() && stackReads('authenticationMethod')) {
             <fpc-form-field
               [forId]="fieldId('AuthMethod')"
               i18n-label="@@featureSubscriptions-authMethod"
@@ -229,24 +238,21 @@
                 (ngModelChange)="onAuthMethodChange($event)"
                 [name]="fieldId('AuthMethod')"
               >
-                @if (
-                  integratedConfig.service === 'agenstra-controller' || integratedConfig.service === 'decabill-billing'
-                ) {
+                @if (stackSupportsAuthMethod('users')) {
                   <option value="users" i18n="@@featureSubscriptions-authUsers">Users</option>
                 }
-                <option value="api-key" i18n="@@featureSubscriptions-authApiKey">API Key</option>
-                <option value="oidc" i18n="@@featureSubscriptions-authOidc">OpenID Connect</option>
-                @if (
-                  integratedConfig.service === 'agenstra-controller' || integratedConfig.service === 'decabill-billing'
-                ) {
+                @if (stackSupportsAuthMethod('api-key')) {
+                  <option value="api-key" i18n="@@featureSubscriptions-authApiKey">API Key</option>
+                }
+                @if (stackSupportsAuthMethod('oidc')) {
+                  <option value="oidc" i18n="@@featureSubscriptions-authOidc">OpenID Connect</option>
+                }
+                @if (stackSupportsAuthMethod('saml')) {
                   <option value="saml" i18n="@@featureSubscriptions-authSaml">SAML 2.0</option>
                 }
               </fpc-form-control>
             </fpc-form-field>
-            @if (
-              integratedConfig.authenticationMethod === 'users' &&
-              (integratedConfig.service === 'agenstra-controller' || integratedConfig.service === 'decabill-billing')
-            ) {
+            @if (integratedConfig.authenticationMethod === 'users' && stackReads('disableSignup')) {
               <fpc-form-check
                 class="mb-3"
                 [checkId]="fieldId('DisableSignup')"
@@ -257,7 +263,7 @@
                 label="Disable signup"
               />
             }
-            @if (integratedConfig.authenticationMethod === 'api-key') {
+            @if (integratedConfig.authenticationMethod === 'api-key' && stackReads('staticApiKey')) {
               <fpc-form-field
                 [forId]="fieldId('StaticApiKey')"
                 i18n-label="@@featureSubscriptions-staticApiKey"
@@ -272,7 +278,7 @@
                 />
               </fpc-form-field>
             }
-            @if (integratedConfig.authenticationMethod === 'oidc') {
+            @if (integratedConfig.authenticationMethod === 'oidc' && stackReads('oidc')) {
               <fieldset class="mb-3">
                 <legend class="fs-6" i18n="@@featureSubscriptions-oidcSection">OpenID Connect</legend>
                 <fpc-form-field
@@ -347,7 +353,7 @@
                 </fpc-form-field>
               </fieldset>
             }
-            @if (integratedConfig.authenticationMethod === 'saml') {
+            @if (integratedConfig.authenticationMethod === 'saml' && stackReads('saml')) {
               <fieldset class="mb-3">
                 <legend class="fs-6" i18n="@@featureSubscriptions-samlSection">SAML 2.0</legend>
                 <fpc-form-field

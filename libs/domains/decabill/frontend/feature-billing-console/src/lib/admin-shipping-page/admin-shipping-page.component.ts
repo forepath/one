@@ -298,7 +298,6 @@ export class AdminShippingPageComponent implements OnInit {
   readonly priceLabel = $localize`:@@featureShipping-ratePrice:Price (net)`;
   readonly anyWeightPlaceholder = $localize`:@@featureShipping-anyWeight:Any weight`;
   readonly multiSelectSearchLabel = BILLING_MULTI_SELECT_LABELS.search;
-  readonly multiSelectRemoveLabel = BILLING_MULTI_SELECT_LABELS.remove;
   readonly multiSelectEmptyLabel = BILLING_MULTI_SELECT_LABELS.empty;
   readonly visibleCountries = SHIPPING_ZONE_VISIBLE_COUNTRIES;
   readonly maxRates = SHIPPING_MAX_RATES_PER_ZONE;

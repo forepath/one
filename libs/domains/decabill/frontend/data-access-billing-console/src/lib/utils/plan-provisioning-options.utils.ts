@@ -1,54 +1,29 @@
 import type { PlanProvisioningOption } from '../types/billing.types';
 
-export type IntegratedProvisioningService = 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing';
-
-const INTEGRATED_SERVICES = new Set<IntegratedProvisioningService>([
-  'agenstra-controller',
-  'agenstra-manager',
-  'decabill-billing',
-]);
-const LEGACY_INTEGRATED_SERVICE_ALIASES: Record<string, IntegratedProvisioningService> = {
-  controller: 'agenstra-controller',
-  manager: 'agenstra-manager',
-};
+/** Key syntax of an integrated stack (same as the backend). */
+export const INTEGRATED_STACK_KEY_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
 
 /** Option key (and persisted service id) for a bare server without a provisioning process. */
 export const NO_PROVISIONING_OPTION_KEY = 'none';
 
-export const DEFAULT_INTEGRATED_PROVISIONING_OPTION_KEYS = [
-  'integrated:agenstra-controller',
-  'integrated:agenstra-manager',
-  'integrated:decabill-billing',
-] as const;
+/**
+ * Stack of legacy plans without provisioning options and without a service (the backend's legacy default stack).
+ * Legacy data only; the stacks themselves come from the integrated scripts (`GET /scripts`).
+ */
+export const LEGACY_DEFAULT_INTEGRATED_STACK_KEY = 'agenstra-controller';
 
-/** Display labels for integrated product stacks (match plan editor and provisioning API). */
-export const INTEGRATED_CONTROLLER_SERVICE_LABEL = 'Agenstra Controller';
-export const INTEGRATED_MANAGER_SERVICE_LABEL = 'Agenstra Manager';
-export const INTEGRATED_DECABILL_BILLING_SERVICE_LABEL = 'Decabill Billing';
+/**
+ * Integrated stack key of a stored or requested service id: any syntactically valid stack key (first-party or externally
+ * loaded), not `custom` / `none`. Whether the stack exists is decided by the server.
+ */
+export function canonicalizeIntegratedProvisioningService(value: string | null | undefined): string | null {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
 
-export function canonicalizeIntegratedProvisioningService(value: string): IntegratedProvisioningService | null {
-  const trimmed = value?.trim();
-
-  if (!trimmed) {
+  if (!trimmed || trimmed === 'custom' || trimmed === NO_PROVISIONING_OPTION_KEY) {
     return null;
   }
 
-  if (INTEGRATED_SERVICES.has(trimmed as IntegratedProvisioningService)) {
-    return trimmed as IntegratedProvisioningService;
-  }
-
-  return LEGACY_INTEGRATED_SERVICE_ALIASES[trimmed] ?? null;
-}
-
-export function integratedProvisioningServiceLabel(service: IntegratedProvisioningService): string {
-  switch (service) {
-    case 'agenstra-manager':
-      return INTEGRATED_MANAGER_SERVICE_LABEL;
-    case 'decabill-billing':
-      return INTEGRATED_DECABILL_BILLING_SERVICE_LABEL;
-    default:
-      return INTEGRATED_CONTROLLER_SERVICE_LABEL;
-  }
+  return INTEGRATED_STACK_KEY_PATTERN.test(trimmed) ? trimmed : null;
 }
 
 export function encodeProvisioningOptionKey(option: PlanProvisioningOption): string {
@@ -235,7 +210,7 @@ function inferLegacyPlanProvisioningOptionKeys(providerConfigDefaults: Record<st
     return [];
   }
 
-  return [encodeProvisioningOptionKey({ type: 'integrated', service: 'agenstra-controller' })];
+  return [encodeProvisioningOptionKey({ type: 'integrated', service: LEGACY_DEFAULT_INTEGRATED_STACK_KEY })];
 }
 
 export function resolvePlanProvisioningOptionKeys(

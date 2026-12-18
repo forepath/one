@@ -3,14 +3,14 @@ import {
   type AddonResponse,
   type ChildAddonLink,
   type ScriptResponse,
-  type IntegratedStackChildAddons,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 
 /** Catalog data the plan editor resolves child addons from. */
 export interface PlanChildAddonSources {
   addons: AddonResponse[];
   scripts: ScriptResponse[];
-  integratedStacks: IntegratedStackChildAddons[];
+  /** Integrated scripts (one per integrated stack, matched by `moduleKey`). */
+  integratedStacks: ScriptResponse[];
 }
 
 /** What locks an addon as allowed on a plan: a ticked parent addon or a ticked provisioning option. */
@@ -66,7 +66,7 @@ export function provisioningOptionChildLinks(optionKey: string, sources: PlanChi
   if (optionKey.startsWith('integrated:')) {
     const stackKey = optionKey.slice('integrated:'.length).trim();
 
-    return childAddonLinksOf(sources.integratedStacks.find((stack) => stack.key === stackKey));
+    return childAddonLinksOf(sources.integratedStacks.find((stack) => stack.moduleKey === stackKey));
   }
 
   return [];

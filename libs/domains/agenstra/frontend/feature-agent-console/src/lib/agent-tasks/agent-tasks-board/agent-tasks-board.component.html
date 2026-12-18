@@ -610,14 +610,16 @@
     [label]="allowedHandoffAgentsLabel"
     [hint]="allowedHandoffAgentsHint"
   >
-    @for (agent of editorHandoffAgentOptions(); track agent.id) {
-      <fpc-form-check
-        [checkId]="'agentTaskEditorHandoffAgent-' + agent.id"
-        [label]="workspaceDisplayName(agent.name)"
-        [checked]="isEditorHandoffAgentAllowed(agent.id)"
-        (checkedChange)="onToggleEditorHandoffAgent(agent.id, $event)"
+    @if (editorHandoffAgentOptions().length > 0) {
+      <fpc-check-picker
+        idPrefix="agentTaskEditorHandoffAgent"
+        [items]="editorHandoffAgentPickerItems()"
+        [selected]="editorAllowedHandoffAgentIds()"
+        (selectedChange)="editorAllowedHandoffAgentIds.set($event)"
+        [searchPlaceholder]="handoffAgentSearchPlaceholder"
+        [noMatchesText]="handoffAgentNoMatches"
       />
-    } @empty {
+    } @else {
       <p class="small text-body-secondary mb-0" i18n="@@featureAgentTasks-noOtherAgents">
         This workspace has no other environments.
       </p>

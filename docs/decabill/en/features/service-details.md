@@ -46,11 +46,12 @@ Inline rename follows the project-ticket pattern: click the title → input → 
 Customer: `GET /subscriptions/{subscriptionId}/items/{itemId}` returns the item plus:
 
 - displayable `serverInfo` (IPs, hostname/FQDN, status, metadata)
+- `service`, `serviceLabel`, `serviceCapabilities` — the item's provisioning service (stack key, `custom` or `none`), the display name of its integrated stack (the tenant's integrated script name) and the stack's service page features (`consoleLink`); label and capabilities are absent for custom scripts, bare servers and stacks that are no longer loaded
 - `tabs` — always includes the built-in Details tab (`id: details`, `order: 0`, `moduleKey: null`, `source: details`); additional tabs come from active module addons, the item's integrated stack, and/or the active script
 - `activeAddons` — active/pending subscription addon summaries for the UI
 - optional `containerManager` summary (`containerCount`, `healthyCount`, `lastCollectedAt`) when Container Manager is active
 
-Detail-eligible only when the parent subscription is still live (`active`, `pending_cancel`, `pending_config_change`, or `pending_backorder`), `provisioningStatus === active`, and a live provider reference exists (`hasProviderReference` on list payloads; the reference value is never returned).
+Detail-eligible only when the parent subscription is still live (`active`, `pending_cancel`, `pending_config_change`, or `pending_backorder`), `provisioningStatus === active`, and a live provider reference exists (`hasProviderReference` on list payloads; the reference value is never returned). When a subscription ends, teardown removes the server and clears the reference (`hasProviderReference: false`); `provisioningStatus` stays `active` because billing and withdrawal refunds use it as "was provisioned".
 
 Admin twins live under `/admin/billing/subscriptions/{subscriptionId}/items/...` (`subscriptions:admin`) and do not require subscription ownership.
 

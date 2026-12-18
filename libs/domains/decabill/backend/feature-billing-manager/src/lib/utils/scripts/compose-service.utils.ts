@@ -22,3 +22,16 @@ export function buildComposeBridgeNetwork(name: string): string {
     name: ${name}
     driver: bridge`;
 }
+
+/**
+ * Healthcheck of queue-only containers (worker, scheduler) that run the API image: they serve no HTTP, so the image's
+ * `curl /api/health` check would always report them unhealthy. Checks that the main process is alive instead.
+ */
+export function buildQueueRoleHealthcheck(): string {
+  return `    healthcheck:
+      test: ['CMD-SHELL', 'kill -0 1']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s`;
+}

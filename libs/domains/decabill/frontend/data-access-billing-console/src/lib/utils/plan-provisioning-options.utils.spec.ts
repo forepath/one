@@ -1,8 +1,8 @@
 import {
   buildProvisioningOptionsFromKeys,
-  DEFAULT_INTEGRATED_PROVISIONING_OPTION_KEYS,
+  canonicalizeIntegratedProvisioningService,
   encodeProvisioningOptionKey,
-  integratedProvisioningServiceLabel,
+  LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
   NO_PROVISIONING_OPTION_KEY,
   parsePlanProvisioningOptions,
   parseProvisioningOptionKey,
@@ -11,18 +11,13 @@ import {
 } from './plan-provisioning-options.utils';
 
 describe('planProvisioningOptionsUtils', () => {
-  it('exposes default integrated option keys', () => {
-    expect(DEFAULT_INTEGRATED_PROVISIONING_OPTION_KEYS).toEqual([
-      'integrated:agenstra-controller',
-      'integrated:agenstra-manager',
-      'integrated:decabill-billing',
-    ]);
-  });
-
-  it('integratedProvisioningServiceLabel returns stack names', () => {
-    expect(integratedProvisioningServiceLabel('agenstra-controller')).toBe('Agenstra Controller');
-    expect(integratedProvisioningServiceLabel('agenstra-manager')).toBe('Agenstra Manager');
-    expect(integratedProvisioningServiceLabel('decabill-billing')).toBe('Decabill Billing');
+  it('accepts any syntactically valid stack key (first-party or externally loaded)', () => {
+    expect(canonicalizeIntegratedProvisioningService('agenstra-controller')).toBe('agenstra-controller');
+    expect(canonicalizeIntegratedProvisioningService(' acme-stack ')).toBe('acme-stack');
+    expect(canonicalizeIntegratedProvisioningService('custom')).toBeNull();
+    expect(canonicalizeIntegratedProvisioningService('none')).toBeNull();
+    expect(canonicalizeIntegratedProvisioningService('Not Valid')).toBeNull();
+    expect(canonicalizeIntegratedProvisioningService(undefined)).toBeNull();
   });
 
   it('encodes integrated and custom option keys', () => {
@@ -68,35 +63,24 @@ describe('planProvisioningOptionsUtils', () => {
     expect(planProvisioningOptionKeysFromDefaults({ service: 'agenstra-manager' })).toEqual([
       'integrated:agenstra-manager',
     ]);
-    expect(planProvisioningOptionKeysFromDefaults({ service: 'manager' })).toEqual(['integrated:agenstra-manager']);
-    expect(planProvisioningOptionKeysFromDefaults({ service: 'controller' })).toEqual([
-      'integrated:agenstra-controller',
-    ]);
     expect(planProvisioningOptionKeysFromDefaults({ service: 'custom', scriptId: 'cfg-legacy' })).toEqual([
       'custom:cfg-legacy',
     ]);
-    expect(planProvisioningOptionKeysFromDefaults({ region: 'fsn1' })).toEqual(['integrated:agenstra-controller']);
+    expect(planProvisioningOptionKeysFromDefaults({ region: 'fsn1' })).toEqual([
+      `integrated:${LEGACY_DEFAULT_INTEGRATED_STACK_KEY}`,
+    ]);
   });
 
-  it('maps legacy integrated option keys to canonical service ids', () => {
-    expect(parseProvisioningOptionKey('integrated:controller')).toEqual({
-      type: 'integrated',
-      service: 'agenstra-controller',
-    });
-    expect(parseProvisioningOptionKey('integrated:manager')).toEqual({
-      type: 'integrated',
-      service: 'agenstra-manager',
-    });
+  it('keeps externally loaded stack keys', () => {
+    expect(parseProvisioningOptionKey('integrated:acme-stack')).toEqual({ type: 'integrated', service: 'acme-stack' });
     expect(
-      parsePlanProvisioningOptions({
-        provisioningOptions: [{ type: 'integrated', service: 'controller' }],
-      }),
-    ).toEqual([{ type: 'integrated', service: 'agenstra-controller' }]);
+      parsePlanProvisioningOptions({ provisioningOptions: [{ type: 'integrated', service: 'acme-stack' }] }),
+    ).toEqual([{ type: 'integrated', service: 'acme-stack' }]);
   });
 
   it('parses invalid provisioning option keys safely', () => {
     expect(parseProvisioningOptionKey('')).toBeNull();
-    expect(parseProvisioningOptionKey('integrated:invalid')).toBeNull();
+    expect(parseProvisioningOptionKey('integrated:Not Valid')).toBeNull();
     expect(buildProvisioningOptionsFromKeys(['integrated:agenstra-controller', 'bad-key', 'custom:cfg-1'])).toEqual([
       { type: 'integrated', service: 'agenstra-controller' },
       { type: 'custom', scriptId: 'cfg-1' },
@@ -129,12 +113,12 @@ describe('provisioningOptionKeyFromConfig', () => {
     expect(provisioningOptionKeyFromConfig({ service: 'custom', scriptId: 'cfg-1' })).toBe('custom:cfg-1');
     expect(provisioningOptionKeyFromConfig({ service: 'none' })).toBe('none');
     expect(provisioningOptionKeyFromConfig({ service: 'agenstra-manager' })).toBe('integrated:agenstra-manager');
-    expect(provisioningOptionKeyFromConfig({ service: 'controller' })).toBe('integrated:agenstra-controller');
+    expect(provisioningOptionKeyFromConfig({ service: 'acme-stack' })).toBe('integrated:acme-stack');
   });
 
   it('returns an empty key when nothing is known', () => {
     expect(provisioningOptionKeyFromConfig(undefined)).toBe('');
     expect(provisioningOptionKeyFromConfig({ service: 'custom' })).toBe('');
-    expect(provisioningOptionKeyFromConfig({ service: 'unknown-stack' })).toBe('');
+    expect(provisioningOptionKeyFromConfig({ service: 'Not A Key' })).toBe('');
   });
 });

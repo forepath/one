@@ -359,7 +359,6 @@ export class ServiceTypesPageComponent implements OnInit {
   compareProviderId = (left: string | null | undefined, right: string | null | undefined): boolean => left === right;
 
   readonly multiSelectSearchLabel = BILLING_MULTI_SELECT_LABELS.search;
-  readonly multiSelectRemoveLabel = BILLING_MULTI_SELECT_LABELS.remove;
   readonly multiSelectEmptyLabel = BILLING_MULTI_SELECT_LABELS.empty;
 
   /** "None" first, then the providers; incompatible ones are disabled (same rule as before). */

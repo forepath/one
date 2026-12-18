@@ -1,5 +1,6 @@
 import type { BillingAddonModule } from '../../services/addon-module-registry.service';
 import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
+import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '../../utils/os-image.utils';
 
 import { CONTAINER_MANAGER_ADDON_KEY, CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
 import { CONTAINER_MANAGER_SETTINGS } from './constants/container-manager.settings';
@@ -35,6 +36,8 @@ export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {})
         name: 'Container Manager',
         description:
           'Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.',
+        // Its Docker setup uses the host toolkit of the built-in provisioning (apt and dnf images).
+        compatibleOsImages: BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
       },
       settings: CONTAINER_MANAGER_SETTINGS,
       serviceTabs: [

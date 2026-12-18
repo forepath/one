@@ -1346,10 +1346,6 @@
         <source>Environment context</source>
         <target>Umgebungskontext</target>
       </trans-unit>
-      <trans-unit id="featureChat-environmentContextHint" datatype="html">
-        <source> Select additional environments to enrich context more specifically. The active environment is included automatically. </source>
-        <target> Wähle zusätzliche Umgebungen aus, um den Kontext gezielter anzureichern. Die aktive Umgebung wird automatisch einbezogen. </target>
-      </trans-unit>
       <trans-unit id="featureChat-removeTicketContext" datatype="html">
         <source>Remove ticket context</source>
         <target>Ticket-Kontext entfernen</target>
@@ -4666,10 +4662,6 @@
         <source>All scopes</source>
         <target>Alle Berechtigungen</target>
       </trans-unit>
-      <trans-unit id="featureTokenManager-selectedScopesCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount(createForm) }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> selected</source>
-        <target><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount(createForm) }}"/> von <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> ausgewählt</target>
-      </trans-unit>
       <trans-unit id="featureTokenManager-create" datatype="html">
         <source>Create</source>
         <target>Erstellen</target>
@@ -5183,10 +5175,6 @@
       <trans-unit id="featureNotifications-allEventsAriaLabel" datatype="html">
         <source>All events</source>
         <target>Alle Ereignisse</target>
-      </trans-unit>
-      <trans-unit id="featureNotifications-selectedEventsCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedEventCount(form) }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ eventTypes().length }}"/> selected</source>
-        <target><x id="INTERPOLATION" equiv-text="{{ selectedEventCount(form) }}"/> von <x id="INTERPOLATION_1" equiv-text="{{ eventTypes().length }}"/> ausgewählt</target>
       </trans-unit>
       <trans-unit id="featureNotifications-noMatchingEvents" datatype="html">
         <source>No events match your search</source>
@@ -7358,6 +7346,22 @@
         <source>Open task run</source>
         <target>Aufgabenlauf öffnen</target>
       </trans-unit>
+      <trans-unit id="fpcCheckPicker-searchPlaceholder" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="fpcCheckPicker-noMatches" datatype="html">
+        <source>No entries match your search</source>
+        <target>Keine Einträge passen zu Ihrer Suche</target>
+      </trans-unit>
+      <trans-unit id="fpcCheckPicker-selectAll" datatype="html">
+        <source>Select all shown entries</source>
+        <target>Alle angezeigten Einträge auswählen</target>
+      </trans-unit>
+      <trans-unit id="fpcCheckPicker-selectedCount" datatype="html">
+        <source><x id="selected" equiv-text="selected"/> of <x id="total" equiv-text="total"/> selected</source>
+        <target><x id="selected" equiv-text="selected"/> von <x id="total" equiv-text="total"/> ausgewählt</target>
+      </trans-unit>
       <trans-unit id="fpcListToolbar-filters" datatype="html">
         <source>Filters</source>
         <target>Filter</target>
@@ -9268,10 +9272,6 @@
         <source>All scopes</source>
         <target>Alle Berechtigungen</target>
       </trans-unit>
-      <trans-unit id="featureAppManager-selectedScopesCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount() }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> selected</source>
-        <target><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount() }}"/> von <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> ausgewählt</target>
-      </trans-unit>
       <trans-unit id="featureAppManager-save" datatype="html">
         <source>Save</source>
         <target>Speichern</target>
@@ -11094,10 +11094,6 @@
         <source>Search environments</source>
         <target>Umgebungen durchsuchen</target>
       </trans-unit>
-      <trans-unit id="featureDeployments-editorRemoveEnvironment" datatype="html">
-        <source>Remove {label}</source>
-        <target>{label} entfernen</target>
-      </trans-unit>
       <trans-unit id="featureDeployments-editorNoEnvironments" datatype="html">
         <source>No matching environments</source>
         <target>Keine passenden Umgebungen</target>
@@ -11581,10 +11577,6 @@
       <trans-unit id="featureDeploymentConnections-searchWorkspaces" datatype="html">
         <source>Search workspaces</source>
         <target>Workspaces durchsuchen</target>
-      </trans-unit>
-      <trans-unit id="featureDeploymentConnections-removeWorkspace" datatype="html">
-        <source>Remove {label}</source>
-        <target>{label} entfernen</target>
       </trans-unit>
       <trans-unit id="featureDeploymentConnections-noWorkspaces" datatype="html">
         <source>No matching workspaces</source>
@@ -15122,6 +15114,30 @@
         <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
         <target>Wird gesendet, wenn die für einen Serviceplan erlaubten Betriebssystem-Images oder die Betriebssystemwahl durch Kunden geändert werden.</target>
       </trans-unit>
+      <trans-unit id="webhookEvent-script-created-label" datatype="html">
+        <source>Script created</source>
+        <target>Skript erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-created-description" datatype="html">
+        <source>Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.</source>
+        <target>Wird gesendet, wenn ein Skript zum Katalog hinzugefügt wird, auch das integrierte Skript eines neu geladenen integrierten Stacks.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-label" datatype="html">
+        <source>Script deleted</source>
+        <target>Skript gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-description" datatype="html">
+        <source>Sent when an admin script is deleted from the catalog.</source>
+        <target>Wird gesendet, wenn ein Admin-Skript aus dem Katalog gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-label" datatype="html">
+        <source>Script updated</source>
+        <target>Skript aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-description" datatype="html">
+        <source>Sent when the settings of a script are changed.</source>
+        <target>Wird gesendet, wenn die Einstellungen eines Skripts geändert werden.</target>
+      </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         <target>Erlaubte Anbieter des Serviceplans geändert</target>
@@ -16748,6 +16764,38 @@
         <source>A script or update run by a node agent failed, timed out or expired.</source>
         <target state="translated">Ein vom Node-Agent ausgeführtes Skript oder Update ist fehlgeschlagen, abgelaufen oder hat das Zeitlimit überschritten.</target>
       </trans-unit>
+      <trans-unit id="featureAgentTasks-handoffAgentsSearch" datatype="html">
+        <source>Search environments</source>
+        <target>Umgebungen durchsuchen</target>
+        </trans-unit>
+      <trans-unit id="featureAgentTasks-handoffAgentsNoMatches" datatype="html">
+        <source>No environments match your search</source>
+        <target>Keine Umgebungen entsprechen Ihrer Suche</target>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentContextLocalRepository" datatype="html">
+        <source>Local repository</source>
+        <target>Lokales Repository</target>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentContextSearch" datatype="html">
+        <source>Search environments</source>
+        <target>Umgebungen durchsuchen</target>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentContextNoMatches" datatype="html">
+        <source>No environments match your search</source>
+        <target>Keine Umgebungen entsprechen Ihrer Suche</target>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationContextLocalRepository" datatype="html">
+        <source>Local repository</source>
+        <target>Lokales Repository</target>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationEnvironmentSearch" datatype="html">
+        <source>Search environments</source>
+        <target>Umgebungen durchsuchen</target>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationEnvironmentNoMatches" datatype="html">
+        <source>No environments match your search</source>
+        <target>Keine Umgebungen entsprechen Ihrer Suche</target>
+        </trans-unit>
     </body>
   </file>
 </xliff>

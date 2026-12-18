@@ -5,6 +5,7 @@ import type {
   ProvisioningStatus,
   ServerInfoResponse,
   ServiceSuspensionCause,
+  TrackedServiceStack,
 } from '../../types/billing.types';
 import { billingOptimisticOnlineStatus } from '../../utils/server-info-provider.utils';
 
@@ -52,6 +53,8 @@ export interface SubscriptionServerInfoState {
   displayNameBySubscriptionId: Record<string, string | null>;
   /** Suspension cause of the tracked item (null: not suspended; customer actions are blocked while suspended). */
   suspensionCauseBySubscriptionId: Record<string, ServiceSuspensionCause | null>;
+  /** Integrated stack label and service page features of the tracked item. */
+  serviceStackBySubscriptionId: Record<string, TrackedServiceStack>;
   loading: boolean;
   error: string | null;
   actionInProgress: Record<string, ServerActionType>;
@@ -68,6 +71,7 @@ export const initialSubscriptionServerInfoState: SubscriptionServerInfoState = {
   serviceTypeNameBySubscriptionId: {},
   displayNameBySubscriptionId: {},
   suspensionCauseBySubscriptionId: {},
+  serviceStackBySubscriptionId: {},
   loading: false,
   error: null,
   actionInProgress: {},
@@ -110,6 +114,7 @@ export const subscriptionServerInfoReducer = createReducer(
         serviceTypeNameBySubscriptionId,
         displayNameBySubscriptionId,
         suspensionCauseBySubscriptionId,
+        serviceStackBySubscriptionId,
       },
     ) => ({
       ...state,
@@ -121,6 +126,7 @@ export const subscriptionServerInfoReducer = createReducer(
       serviceTypeNameBySubscriptionId: serviceTypeNameBySubscriptionId ?? {},
       displayNameBySubscriptionId: displayNameBySubscriptionId ?? {},
       suspensionCauseBySubscriptionId: suspensionCauseBySubscriptionId ?? {},
+      serviceStackBySubscriptionId: serviceStackBySubscriptionId ?? {},
       loading: false,
       error: null,
     }),
@@ -145,6 +151,7 @@ export const subscriptionServerInfoReducer = createReducer(
     const sshAccessGrantedBySubscriptionId = { ...state.sshAccessGrantedBySubscriptionId };
     const serviceTypeNameBySubscriptionId = { ...state.serviceTypeNameBySubscriptionId };
     const displayNameBySubscriptionId = { ...state.displayNameBySubscriptionId };
+    const serviceStackBySubscriptionId = { ...state.serviceStackBySubscriptionId };
     const actionInProgress = { ...state.actionInProgress };
     const history = [...state.billingStatusHistory];
 
@@ -161,6 +168,15 @@ export const subscriptionServerInfoReducer = createReducer(
       activeItemIdBySubscriptionId[item.subscriptionId] = item.itemId;
       serviceBySubscriptionId[item.subscriptionId] = item.service;
       provisioningStatusBySubscriptionId[item.subscriptionId] = 'active';
+
+      if (item.serviceLabel?.trim()) {
+        serviceStackBySubscriptionId[item.subscriptionId] = {
+          label: item.serviceLabel.trim(),
+          consoleLink:
+            item.serviceCapabilities?.consoleLink ??
+            serviceStackBySubscriptionId[item.subscriptionId]?.consoleLink === true,
+        };
+      }
 
       if (item.sshAccessGranted === true) {
         sshAccessGrantedBySubscriptionId[item.subscriptionId] = true;
@@ -194,6 +210,7 @@ export const subscriptionServerInfoReducer = createReducer(
       sshAccessGrantedBySubscriptionId,
       serviceTypeNameBySubscriptionId,
       displayNameBySubscriptionId,
+      serviceStackBySubscriptionId,
       actionInProgress,
       billingStatusHistory,
       loading: false,

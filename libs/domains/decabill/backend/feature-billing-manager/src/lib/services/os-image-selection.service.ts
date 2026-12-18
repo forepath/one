@@ -19,7 +19,6 @@ import {
   resolveDefaultOsImageForProvider,
   resolveSelectableOsImages,
 } from '../utils/os-image.utils';
-import { canonicalizeIntegratedProvisioningService } from '../utils/scripts/integrated-provisioning-service';
 import {
   NO_PROVISIONING_OPTION_KEY,
   type PlanProvisioningOption,
@@ -96,9 +95,7 @@ export class OsImageSelectionService {
 
   /** Compatibility list of an integrated stack (code-declared). Unknown stacks are not restricted. */
   compatibilityForIntegratedService(service: string): string[] {
-    const key = canonicalizeIntegratedProvisioningService(service) ?? service;
-
-    return normalizeOsImagePatterns(this.integratedStackRegistry?.get(key)?.compatibleOsImages);
+    return normalizeOsImagePatterns(this.integratedStackRegistry?.resolve(service)?.compatibleOsImages);
   }
 
   /** Compatibility list of a provisioning choice: bare server (built-in), integrated stack or custom script. */

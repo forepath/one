@@ -979,6 +979,28 @@ describe('BillingNotificationPublisher', () => {
       expect(JSON.stringify(last())).not.toContain('secret');
     });
 
+    it('publishes scripts without templates, environment variables or default values', () => {
+      publisher.publishScript('script.updated', {
+        id: 'script-1',
+        key: 'agenstra-controller',
+        name: 'Agenstra Controller',
+        provisioningMode: 'module',
+        isActive: true,
+        isIntegrated: true,
+        moduleKey: 'agenstra-controller',
+        userDataTemplate: 'echo secret',
+        dockerComposeTemplate: 'secret: yes',
+        envDefaultValues: { PASSWORD: 'secret' },
+        environmentVariables: [{ key: 'SECRET_KEY' }],
+      } as never);
+
+      expect(last().type).toBe('script.updated');
+      expect(Object.keys(last().data).sort()).toEqual(
+        ['id', 'integrated', 'isActive', 'key', 'moduleKey', 'name', 'provisioningMode'].sort(),
+      );
+      expect(JSON.stringify(last())).not.toMatch(/secret|SECRET/);
+    });
+
     it('publishes promotions and redemptions without description or advantage config', () => {
       publisher.publishPromotion('promotion.deactivated', {
         id: 'promo-1',

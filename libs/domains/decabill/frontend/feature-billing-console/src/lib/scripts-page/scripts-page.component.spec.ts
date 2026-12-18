@@ -6,7 +6,6 @@ import {
   ServiceTypesService,
   type AddonResponse,
   type ScriptResponse,
-  type IntegratedStackChildAddons,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
@@ -34,24 +33,31 @@ const config = (id: string, isActive = true): ScriptResponse =>
   }) as unknown as ScriptResponse;
 const addon = (id: string): AddonResponse =>
   ({ id, key: `addon_${id}`, name: `Addon ${id}`, isActive: true }) as unknown as AddonResponse;
-const stack = (key: string, overrides: Partial<IntegratedStackChildAddons> = {}): IntegratedStackChildAddons => ({
-  key,
-  displayName: `Stack ${key}`,
-  external: false,
-  editable: true,
-  childAddonIds: [],
-  mandatoryChildAddonIds: [],
-  declaredChildAddons: [],
-  ...overrides,
-});
+/** Integrated script of an integrated stack (provisioning mode `module`). */
+const integrated = (moduleKey: string, overrides: Partial<ScriptResponse> = {}): ScriptResponse =>
+  ({
+    id: `int-${moduleKey}`,
+    key: moduleKey,
+    name: `Stack ${moduleKey}`,
+    provisioningMode: 'module',
+    isActive: true,
+    integrated: true,
+    moduleKey,
+    moduleAvailable: true,
+    childAddonsEditable: true,
+    environmentVariables: [],
+    childAddonIds: [],
+    mandatoryChildAddonIds: [],
+    declaredChildAddons: [],
+    compatibleOsImages: ['ubuntu>=22.04'],
+    ...overrides,
+  }) as unknown as ScriptResponse;
 
 describe('ScriptsPageComponent (data list)', () => {
   let service: {
     updateScript: jest.Mock;
     deleteScript: jest.Mock;
     getScript: jest.Mock;
-    listIntegratedStacks: jest.Mock;
-    updateIntegratedStackChildAddons: jest.Mock;
   };
   let facade: Record<string, jest.Mock>;
   let addonsFacade: { getActiveAddons$: jest.Mock; loadAddons: jest.Mock };
@@ -83,15 +89,15 @@ describe('ScriptsPageComponent (data list)', () => {
       updateScript: jest.fn(),
       deleteScript: jest.fn(),
       getScript: jest.fn(),
-      listIntegratedStacks: jest.fn(() => of([])),
-      updateIntegratedStackChildAddons: jest.fn(),
     };
     addonsFacade = {
       getActiveAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a3')])),
       loadAddons: jest.fn(),
     };
     facade = {
-      getScripts$: jest.fn(() => of([config('c1'), config('c2'), config('c3', false)])),
+      getScripts$: jest.fn(() =>
+        of([config('c1'), config('c2'), config('c3', false), integrated('agenstra-controller')]),
+      ),
       getScriptsLoading$: jest.fn(() => of(false)),
       getScriptsLoadingAny$: jest.fn(() => of(false)),
       getScriptsCreating$: jest.fn(() => of(false)),
@@ -211,75 +217,106 @@ describe('ScriptsPageComponent (data list)', () => {
     }
   });
 
-  it('saves the child addons of an editable integrated stack without its declared children', () => {
-    service.listIntegratedStacks.mockReturnValue(
-      of([
-        stack('agenstra-controller', {
-          childAddonIds: ['a1'],
-          declaredChildAddons: [{ addonId: 'a3', mandatory: false, declared: true }],
-        }),
-      ]),
-    );
-    component.loadIntegratedStacks();
+  it('lists integrated scripts in the same list as "Module (integrated)" without image or Delete', () => {
+    const row = integrated('agenstra-controller');
+    const mode = component.columns.find((column) => column.id === 'mode');
+    const image = component.columns.find((column) => column.id === 'image');
 
-    expect(component.integratedStackSelection('agenstra-controller')).toEqual({
-      childAddonIds: ['a1'],
-      mandatoryChildAddonIds: [],
-    });
-
-    component.setIntegratedStackSelection('agenstra-controller', {
-      childAddonIds: ['a1', 'a2', 'a3'],
-      mandatoryChildAddonIds: ['a2'],
-    });
-    service.updateIntegratedStackChildAddons.mockReturnValue(
-      of(
-        stack('agenstra-controller', {
-          childAddonIds: ['a1', 'a2'],
-          mandatoryChildAddonIds: ['a2'],
-          declaredChildAddons: [{ addonId: 'a3', mandatory: false, declared: true }],
-        }),
-      ),
-    );
-    component.saveIntegratedStack(component.integratedStacks()[0]);
-
-    expect(service.updateIntegratedStackChildAddons).toHaveBeenCalledWith('agenstra-controller', {
-      childAddonIds: ['a1', 'a2'],
-      mandatoryChildAddonIds: ['a2'],
-    });
-    expect(component.integratedStacks()[0].childAddonIds).toEqual(['a1', 'a2']);
-    expect(component.integratedStackResult()?.tone).toBe('success');
-    expect(component.savingIntegratedStackKey()).toBeNull();
+    expect(component.scripts().map((entry) => entry.id)).toContain('int-agenstra-controller');
+    expect(mode?.value?.(row)).toBe('Module (integrated)');
+    expect(mode?.value?.(integrated('gone', { moduleAvailable: false }))).toBe('Module (integrated, not available)');
+    expect(image?.value?.(row)).toBe('');
+    expect(component.rowMenu(row).map((item) => item.id)).toEqual(['edit', 'copy-id']);
+    expect(component.rowMenu(config('c1')).map((item) => item.id)).toEqual(['edit', 'delete', 'copy-id']);
   });
 
-  it('reports a failed integrated stack save', () => {
-    service.listIntegratedStacks.mockReturnValue(of([stack('decabill-billing')]));
-    component.loadIntegratedStacks();
-    service.updateIntegratedStackChildAddons.mockReturnValue(
-      throwError(() => ({ status: 400, error: { message: 'Unknown addon' } })),
-    );
-    component.saveIntegratedStack(component.integratedStacks()[0]);
+  it('skips integrated scripts in bulk Activate, Deactivate and Delete', async () => {
+    service.updateScript.mockReturnValue(of({}));
+    service.deleteScript.mockReturnValue(of(undefined));
+    component.selected.set(['c1', 'int-agenstra-controller']);
 
-    expect(component.integratedStackResult()).toEqual({ tone: 'danger', message: 'Unknown addon' });
-    expect(component.savingIntegratedStackKey()).toBeNull();
+    expect(component.selectedRemovableConfigs().map((entry) => entry.id)).toEqual(['c1']);
+
+    await component.setActiveSelected(false);
+    component.selected.set(['c1', 'int-agenstra-controller']);
+    await component.deleteSelected();
+
+    expect(service.updateScript).toHaveBeenCalledTimes(1);
+    expect(service.updateScript).toHaveBeenCalledWith('c1', { isActive: false });
+    expect(service.deleteScript).toHaveBeenCalledTimes(1);
+    expect(service.deleteScript).toHaveBeenCalledWith('c1');
   });
 
-  it('never saves a non-editable stack and shows only its declared children', () => {
-    const external = stack('external-stack', {
-      external: true,
-      editable: false,
-      declaredChildAddons: [{ addonId: 'a2', mandatory: true, declared: true }],
-    });
+  it('edits an integrated script: only name, description and child addons (declared ones left out)', () => {
+    jest.useFakeTimers();
 
-    service.listIntegratedStacks.mockReturnValue(of([external]));
-    component.loadIntegratedStacks();
-    component.saveIntegratedStack(external);
+    try {
+      service.getScript.mockReturnValue(
+        of(
+          integrated('agenstra-controller', {
+            childAddonIds: ['a1', 'a3'],
+            declaredChildAddons: [{ addonId: 'a3', mandatory: false, declared: true }],
+          }),
+        ),
+      );
+      component.openEditModal(integrated('agenstra-controller'));
 
-    expect(service.updateIntegratedStackChildAddons).not.toHaveBeenCalled();
-    expect(component.integratedStackAddons(external).map((entry) => entry.id)).toEqual(['a2']);
-    expect(component.integratedStackAddons(stack('agenstra-manager')).map((entry) => entry.id)).toEqual([
-      'a1',
-      'a2',
-      'a3',
-    ]);
+      expect(component.editForm.integrated).toBe(true);
+      expect(component.editForm.moduleKey).toBe('agenstra-controller');
+      // The stack's list fills the (disabled) compatible operating systems field.
+      expect(component.editForm.compatibleOsImagesText).toBe('ubuntu>=22.04');
+      expect(component.editChildAddonOptions().map((entry) => entry.id)).toEqual(['a1', 'a2', 'a3']);
+
+      component.editForm.name = ' AI Platform ';
+      component.editForm.childAddons = { childAddonIds: ['a1', 'a2', 'a3'], mandatoryChildAddonIds: ['a2'] };
+      component.onSubmitEdit();
+
+      expect(facade['updateScript']).toHaveBeenCalledWith('int-agenstra-controller', {
+        name: 'AI Platform',
+        description: '',
+        childAddonIds: ['a1', 'a2'],
+        mandatoryChildAddonIds: ['a2'],
+      });
+      jest.clearAllTimers();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('never sends child addons of a stack that declares them and offers only the declared ones', () => {
+    jest.useFakeTimers();
+
+    try {
+      service.getScript.mockReturnValue(
+        of(
+          integrated('external-stack', {
+            external: true,
+            childAddonsEditable: false,
+            declaredChildAddons: [{ addonId: 'a2', mandatory: true, declared: true }],
+          }),
+        ),
+      );
+      component.openEditModal(integrated('external-stack'));
+
+      expect(component.editChildAddonOptions().map((entry) => entry.id)).toEqual(['a2']);
+
+      component.onSubmitEdit();
+
+      expect(facade['updateScript']).toHaveBeenCalledWith('int-external-stack', {
+        name: 'Stack external-stack',
+        description: '',
+      });
+      jest.clearAllTimers();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('never deletes an integrated script from the confirm dialog', () => {
+    facade['deleteScript'] = jest.fn();
+    component.configToDelete = integrated('agenstra-controller');
+    component.confirmDelete();
+
+    expect(facade['deleteScript']).not.toHaveBeenCalled();
   });
 });

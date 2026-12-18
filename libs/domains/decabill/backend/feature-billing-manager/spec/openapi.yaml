@@ -1144,6 +1144,12 @@ paths:
   /scripts:
     get:
       summary: List scripts (admin only)
+      description: |
+        One catalog of admin scripts and integrated scripts. Integrated scripts (`integrated: true`, provisioning mode
+        `module`) are kept by Decabill, one per integrated stack (first-party contributors and
+        `DYNAMIC_INTEGRATED_STACK_MODULES`) in every tenant. They are always active and cannot be deleted; provisioning,
+        OS compatibility, product fields and declared child addons come from the stack. Name, description and child addons
+        are editable. Plans offer them as `integrated:<moduleKey>`.
       operationId: listScripts
       security:
         - bearerAuth: [catalog:admin]
@@ -1191,7 +1197,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScriptResponse'
         '400':
-          description: Validation error
+          description: Validation error (provisioning mode `module` is reserved for integrated scripts)
           content:
             application/json:
               schema:
@@ -1246,6 +1252,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
     post:
       summary: Update script (admin only)
+      description: |
+        Integrated scripts accept only `name`, `description`, `childAddonIds` and `mandatoryChildAddonIds` (child
+        addons are read-only when an external stack declares them in code) and `isActive: true`. Every other field is
+        defined by the integrated stack and rejected with 400.
       operationId: updateScript
       security:
         - bearerAuth: [catalog:admin]
@@ -1268,7 +1278,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScriptResponse'
         '400':
-          description: Validation error
+          description: Validation error, or a field of an integrated script that its stack defines (including deactivation)
           content:
             application/json:
               schema:
@@ -1304,6 +1314,12 @@ paths:
       responses:
         '204':
           description: script deleted
+        '400':
+          description: Integrated scripts cannot be deleted; scripts used by active plans cannot be deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Unauthorized
           content:
@@ -1422,8 +1438,11 @@ paths:
           description: Meter deleted
   /integrated-stacks:
     get:
+      deprecated: true
       summary: List integrated stacks with their child addons (admins, managers)
       description: |
+        Deprecated: integrated stacks are integrated scripts in `GET /scripts` (`integrated: true`); this endpoint reads
+        the same data.
         First-party integrated stacks and stacks loaded from `DYNAMIC_INTEGRATED_STACK_MODULES`, sorted by key,
         with the tenant's child addon settings. An external stack that declares `childAddons` in code is
         read-only (`editable: false`); its declared children replace the tenant settings.
@@ -1453,8 +1472,11 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /integrated-stacks/{key}/child-addons:
     put:
+      deprecated: true
       summary: Replace the child addons of an integrated stack (admins, managers)
       description: |
+        Deprecated: update the integrated script (`POST /scripts/{id}` with `childAddonIds`); this endpoint writes the
+        same lists.
         Replaces the tenant's child addon lists of the stack. Mandatory children are added to every order that
         chooses the stack; optional children are preselected and can be deselected. Existing plans keep their
         addon lists; at order time mandatory children are implicitly allowed.
@@ -23749,12 +23771,27 @@ components:
           type: string
           enum: [integrated, custom, none]
           description: |
-            `integrated` (first-party stack), `custom` (admin script), or `none`
-            (bare server without a provisioning process; option key `none`).
+            `integrated` (integrated stack: first-party contributor or DYNAMIC_INTEGRATED_STACK_MODULES),
+            `custom` (admin script), or `none` (bare server without a provisioning process; option key `none`).
+            Only registered stacks that can provision are offered.
+        productConfigFields:
+          type: array
+          items: { type: string }
+          description: >-
+            Product config fields the integrated stack reads (type `integrated` only), e.g. authenticationMethod, oidc,
+            smtp. The order form shows only these product fields for the option.
+        authenticationMethods:
+          type: array
+          items: { type: string, enum: [users, api-key, oidc, saml] }
+          description: Supported values of the authenticationMethod product field (type `integrated` only)
         service:
           type: string
-          enum: [agenstra-controller, agenstra-manager, decabill-billing]
-          description: Integrated stack (type `integrated` only)
+          pattern: '^[a-z][a-z0-9-]{0,63}$'
+          example: agenstra-controller
+          description: >-
+            Key of the integrated stack (type `integrated` only), e.g. agenstra-controller, agenstra-manager,
+            decabill-billing or the key of an externally loaded stack. Label and description follow the tenant's
+            integrated script.
         scriptId:
           type: string
           format: uuid
@@ -23776,7 +23813,8 @@ components:
             - $ref: '#/components/schemas/OsImageCompatibilityList'
           description: >-
             OS images this option works on: the script's list for `custom`, the stack's code-declared list for
-            `integrated`, and `ubuntu>=22.04` (built-in provisioning) for `none` and the first-party stacks.
+            `integrated`, and the built-in provisioning list (ubuntu>=22.04, debian>=12, rocky>=9, alma>=9,
+            centos-stream>=9) for `none` and the first-party stacks.
     ChildAddonLink:
       type: object
       required: [addonId, mandatory]
@@ -23849,8 +23887,8 @@ components:
           allOf:
             - $ref: '#/components/schemas/OsImageCompatibilityList'
           description: >-
-            OS images the stack declares compatibility with (code-declared, read-only); `ubuntu>=22.04` for the
-            first-party stacks. Empty means every image.
+            OS images the stack declares compatibility with (code-declared, read-only); the built-in provisioning list
+            (ubuntu>=22.04, debian>=12, rocky>=9, alma>=9, centos-stream>=9) for the first-party stacks. Empty means every image.
     ErrorResponse:
       type: object
       properties:
@@ -24525,7 +24563,7 @@ components:
           type: object
           description: |
             Optional JSON schema for provider-specific configuration when creating subscriptions.
-            - `properties`: each property may include `type`, `description`, optionally `enum` (array of allowed values), `scope` (`server` or `product`), and `productServices` (`agenstra-controller`, `agenstra-manager`, `decabill-billing`).
+            - `properties`: each property may include `type`, `description`, optionally `enum` (array of allowed values), `scope` (`server` or `product`). Which product fields apply to a stack is declared by the stack (`productConfigFields` on its integrated script in `GET /scripts`); a stored `productServices` list is ignored.
               Server-scoped fields appear under provider defaults in the plan editor; product-scoped fields appear under product defaults when required by selected customer options.
             - `basePriceFromField`: optional string (e.g. "serverType") indicating which field's selected option drives the plan base price;
               the UI should fetch options from GET .../providers/{id}/server-types and use the selected option's price as base price.
@@ -25212,7 +25250,8 @@ components:
           description: |
             Provider defaults merged with customer requestedConfig on order.
             Provisioning-enabled plans store customer-selectable stacks in provisioningOptions
-            (integrated agenstra-controller/agenstra-manager/decabill-billing, custom script ids,
+            (integrated stacks by key, e.g. agenstra-controller, agenstra-manager, decabill-billing or an externally
+            loaded stack; custom admin script ids,
             and/or `{ type: none }` for a bare server without a provisioning process).
             Legacy service and scriptId keys are derived at persistence time only for single-option plans.
             OS images: `osImage` is the plan default image (canonical id, e.g. `ubuntu-26.04`) and `osImageByProvider`
@@ -25581,15 +25620,13 @@ components:
             Required when the plan has more than one option; omitted when the plan has exactly one option.
         service:
           type: string
-          enum:
-            [
-              agenstra-controller,
-              agenstra-manager,
-              decabill-billing,
-              custom,
-              none,
-            ]
-          description: Product service kind. Use agenstra-controller for the full Agenstra stack, agenstra-manager for the agent manager only, decabill-billing for the Decabill billing stack, custom for admin-defined Docker templates, or none for a bare server without a provisioning process (only when the plan offers it).
+          example: agenstra-controller
+          description: >-
+            Provisioning service: the key of a registered integrated stack (agenstra-controller for the full Agenstra
+            stack, agenstra-manager for the agent manager only, decabill-billing for the Decabill billing stack, or an
+            externally loaded stack), custom for admin-defined scripts, or none for a bare server without a provisioning
+            process (only when the plan offers it). Legacy ids (controller, manager) are accepted. Unknown or no longer
+            loaded stacks are rejected with 400.
         env:
           type: object
           additionalProperties: { type: string }
@@ -26045,22 +26082,37 @@ components:
             maxLength: 255,
             description: Customer-defined label for the service in dashboards and lists,
           }
-        service:
+        service: {
+            type: string,
+            example: agenstra-controller,
+            description:
+              Provisioning service from the config snapshot; the key of the integrated stack
+              (agenstra-controller,
+            agenstra-manager,
+            decabill-billing or an externally loaded stack),
+            custom (admin script) or none (bare server without provisioning). Legacy items without a service report
+            agenstra-controller.,
+          }
+        serviceLabel:
           {
             type: string,
-            enum:
-              [
-                agenstra-controller,
-                agenstra-manager,
-                decabill-billing,
-                custom,
-                none,
-              ],
-            description: Product service from config snapshot; agenstra-controller (full stack),
-            agenstra-manager (agent manager only),
-            decabill-billing (Decabill billing stack),
-            custom Docker template,
-            or none (bare server without provisioning). Defaults to agenstra-controller.,
+            description:
+              Display name of the integrated stack (the tenant's integrated script name). Absent for custom
+              scripts,
+            bare servers and stacks that are no longer loaded.,
+          }
+        serviceCapabilities:
+          {
+            type: object,
+            description: Features of the integrated stack shown on the service page (integrated stacks only).,
+            properties:
+              {
+                consoleLink:
+                  {
+                    type: boolean,
+                    description: The stack serves a web console at the service hostname,
+                  },
+              },
           }
         sshAccessGranted:
           {
@@ -30848,7 +30900,8 @@ components:
         name: { type: string }
         provisioningMode:
           type: string
-          enum: [simple, compose-template, user-data-template]
+          enum: [simple, compose-template, user-data-template, module]
+          description: '`module`: integrated script whose user data comes from its integrated stack (read-only)'
         description: { type: string, nullable: true }
         dockerImage: { type: string, nullable: true }
         containerPort: { type: integer }
@@ -30880,13 +30933,51 @@ components:
         declaredChildAddons:
           type: array
           description: >-
-            Children declared by the template's code module (DYNAMIC_SCRIPT_MODULES, matched by key) (read-only, resolved by addon key; inactive or unknown keys are left
-            out). They are merged with the stored children; mandatory wins.
+            Children declared by the template's code module (DYNAMIC_SCRIPT_MODULES, matched by key) or, for integrated
+            scripts, by the integrated stack (read-only, resolved by addon key; inactive or unknown keys are left out).
+            They are merged with the stored children; mandatory wins.
           items:
             $ref: '#/components/schemas/ChildAddonLink'
         compatibleOsImages:
-          $ref: '#/components/schemas/OsImageCompatibilityList'
+          allOf:
+            - $ref: '#/components/schemas/OsImageCompatibilityList'
+          description: For integrated scripts the list the integrated stack declares (read-only)
         isActive: { type: boolean }
+        integrated:
+          type: boolean
+          description: >-
+            Integrated script of an integrated stack: always active, not deletable; provisioning, compatibility and
+            declared children come from the stack. Name, description and child addons stay editable.
+        moduleKey:
+          type: string
+          nullable: true
+          description: Key of the integrated stack (plans offer it as `integrated:<moduleKey>`); null for admin scripts
+        moduleDisplayName:
+          type: string
+          nullable: true
+          description: Display name the integrated stack declares (integrated scripts only)
+        external:
+          type: boolean
+          description: The stack is loaded from DYNAMIC_INTEGRATED_STACK_MODULES (integrated scripts only)
+        moduleAvailable:
+          type: boolean
+          description: False when the stack is no longer registered or cannot provision (integrated scripts only)
+        childAddonsEditable:
+          type: boolean
+          description: False when an external stack declares its child addons in code (read-only)
+        productConfigFields:
+          type: array
+          description: Product config fields the integrated stack reads (plan editor and order form)
+          items: { type: string }
+        authenticationMethods:
+          type: array
+          description: Supported values of the authenticationMethod product field (integrated scripts only)
+          items: { type: string, enum: [users, api-key, oidc, saml] }
+        capabilities:
+          type: object
+          description: Features of the integrated stack shown on the service page
+          properties:
+            consoleLink: { type: boolean }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     ScriptServiceTabDefinition:
@@ -32890,6 +32981,9 @@ components:
         - addon.created
         - addon.updated
         - addon.deleted
+        - script.created
+        - script.updated
+        - script.deleted
         - promotion.created
         - promotion.updated
         - promotion.deactivated

@@ -29,6 +29,7 @@ import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-acces
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
 import {
   provideFpcDataTableLabels,
+  provideFpcCheckPickerLabels,
   provideFpcListToolbarLabels,
   provideFpcStepStripLabels,
   provideFpcTabGroupLabels,
@@ -93,6 +94,13 @@ export const appConfig: ApplicationConfig = {
     provideFpcStepStripLabels({
       previous: $localize`:@@fpcStepStrip-previous:Earlier steps`,
       next: $localize`:@@fpcStepStrip-next:Later steps`,
+    }),
+    provideFpcCheckPickerLabels({
+      searchPlaceholder: $localize`:@@fpcCheckPicker-searchPlaceholder:Search`,
+      noMatches: $localize`:@@fpcCheckPicker-noMatches:No entries match your search`,
+      selectAll: $localize`:@@fpcCheckPicker-selectAll:Select all shown entries`,
+      selectedCount: (selected: number, total: number) =>
+        $localize`:@@fpcCheckPicker-selectedCount:${selected}:selected: of ${total}:total: selected`,
     }),
     provideFpcListToolbarLabels({
       filters: $localize`:@@fpcListToolbar-filters:Filters`,

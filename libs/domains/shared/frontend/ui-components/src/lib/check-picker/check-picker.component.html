@@ -1,0 +1,62 @@
+<div class="fpc-check-picker__frame border rounded" [attr.data-testid]="idPrefix() + '-picker'">
+  <div
+    class="fpc-check-picker__header d-flex align-items-center justify-content-between gap-2 px-2 py-2 border-bottom bg-body-tertiary"
+  >
+    @if (selectAll()) {
+      <div class="form-check mb-0">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          [id]="idPrefix() + '-all'"
+          [checked]="allShownSelected()"
+          [indeterminate]="someShownSelected()"
+          [disabled]="disabled() || visibleItems().length === 0"
+          (change)="toggleAllShown($any($event.target).checked)"
+          [attr.aria-label]="selectAllLabel()"
+          [attr.data-testid]="idPrefix() + '-all'"
+        />
+      </div>
+    } @else {
+      <span></span>
+    }
+    <span class="small text-body-secondary text-nowrap" [attr.data-testid]="idPrefix() + '-count'">{{
+      countText()
+    }}</span>
+  </div>
+  <div class="fpc-check-picker__search fpc-board-lane__search border-bottom">
+    <fpc-search-field
+      [inputId]="idPrefix() + '-search'"
+      [value]="search()"
+      (valueChange)="search.set($event)"
+      (keydown.enter)="$event.preventDefault()"
+      [placeholder]="placeholder()"
+      [ariaLabel]="placeholder()"
+      [attr.data-testid]="idPrefix() + '-search'"
+    />
+  </div>
+  <div class="fpc-check-picker__list p-2" [style.max-height]="maxHeight()">
+    @for (item of visibleItems(); track item.id) {
+      @if (rowTemplate(); as row) {
+        <div class="fpc-check-picker__row">
+          <ng-container *ngTemplateOutlet="row.template; context: rowContext(item)" />
+        </div>
+      } @else {
+        <fpc-form-check
+          class="fpc-check-picker__row"
+          [checkId]="checkIdOf(item)"
+          [checked]="isChecked(item.id)"
+          (checkedChange)="toggle(item.id, $event)"
+          [label]="item.label"
+          [hint]="item.hint ?? null"
+          [disabled]="isRowDisabled(item)"
+        >
+          @if (item.code) {
+            <code class="d-block small text-body-secondary">{{ item.code }}</code>
+          }
+        </fpc-form-check>
+      }
+    } @empty {
+      <p class="form-text mb-0" [attr.data-testid]="idPrefix() + '-empty'">{{ noMatches() }}</p>
+    }
+  </div>
+</div>

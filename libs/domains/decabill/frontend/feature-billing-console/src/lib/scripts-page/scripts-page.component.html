@@ -12,7 +12,10 @@
     />
   }
 
-  <!-- One data list: State · Config · mode / image / env vars; ⋮ Edit / Delete / Copy ID; bulk Activate / Deactivate / Delete. -->
+  <!--
+    One data list of admin scripts and integrated scripts (mode "Module (integrated)"): state, script, mode, image,
+    env vars; row menu Edit, Delete (admin scripts only), Copy ID; bulk Activate, Deactivate, Delete skip integrated ones.
+  -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -48,7 +51,7 @@
     <fpc-button
       fpcDataTableBatch
       variant="secondary"
-      [disabled]="!selectedConfigs().some((config) => !config.isActive)"
+      [disabled]="!selectedRemovableConfigs().some((config) => !config.isActive)"
       (clicked)="setActiveSelected(true)"
       data-testid="scripts-bulk-activate"
       iconOnly
@@ -60,7 +63,7 @@
     <fpc-button
       fpcDataTableBatch
       variant="secondary"
-      [disabled]="!selectedConfigs().some((config) => config.isActive)"
+      [disabled]="!selectedRemovableConfigs().some((config) => config.isActive)"
       (clicked)="setActiveSelected(false)"
       data-testid="scripts-bulk-deactivate"
       iconOnly
@@ -72,7 +75,7 @@
     <fpc-button
       fpcDataTableBatch
       variant="danger"
-      [disabled]="selectedConfigs().length === 0"
+      [disabled]="selectedRemovableConfigs().length === 0"
       (clicked)="confirmBulkDelete.set(true)"
       data-testid="scripts-bulk-delete"
       iconOnly
@@ -86,88 +89,6 @@
       <fpc-empty-state icon="file-code" size="sm" message="No scripts yet" i18n-message="@@featureScripts-empty" />
     </span>
   </fpc-data-table>
-
-  <section class="scripts-integrated-stacks border-top p-3 d-flex flex-column gap-3" data-testid="integrated-stacks">
-    <div class="d-flex align-items-start justify-content-between gap-2">
-      <div>
-        <h2 class="h6 mb-1" i18n="@@featureScripts-integratedStacks">Integrated stacks</h2>
-        <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureScripts-integratedStacksHelp">
-          Add-ons that are selected together with an integrated stack when customers order it.
-        </p>
-      </div>
-      <fpc-button
-        variant="secondary"
-        iconOnly
-        [disabled]="integratedStacksLoading() || savingIntegratedStackKey() !== null"
-        (clicked)="loadIntegratedStacks()"
-        title="Reload integrated stacks"
-        i18n-title="@@featureScripts-integratedStacksReload"
-        ariaLabel="Reload integrated stacks"
-        i18n-ariaLabel="@@featureScripts-integratedStacksReload"
-        data-testid="integrated-stacks-reload"
-      >
-        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-      </fpc-button>
-    </div>
-    @if (integratedStackResult(); as result) {
-      <fpc-alert
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="integratedStackResult.set(null)"
-        data-testid="integrated-stacks-result"
-      />
-    }
-    @if (integratedStacksError(); as error) {
-      <fpc-alert variant="danger" [message]="error" data-testid="integrated-stacks-error" />
-    }
-    @if (integratedStacksLoading() && integratedStacks().length === 0) {
-      <p class="form-text mb-0" i18n="@@featureScripts-integratedStacksLoading">Loading integrated stacks...</p>
-    } @else if (!integratedStacksError() && integratedStacks().length === 0) {
-      <p class="form-text mb-0" i18n="@@featureScripts-integratedStacksEmpty">No integrated stacks.</p>
-    }
-    @for (stack of integratedStacks(); track stack.key) {
-      <fpc-item-card class="d-block" [title]="stack.displayName" [attr.data-testid]="'integrated-stack-' + stack.key">
-        <div class="d-flex flex-column gap-3">
-          @if (!stack.editable) {
-            <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureScripts-integratedStackReadOnly">
-              The externally loaded stack module declares its child add-ons. They cannot be changed here.
-            </p>
-          }
-          <p class="form-text fpc-form-text--wrap mb-0" [attr.data-testid]="'integrated-stack-os-images-' + stack.key">
-            <span i18n="@@featureScripts-integratedStackOsImages">Compatible operating systems:</span>
-            {{ osImagePatternsLabel(stack.compatibleOsImages) }}
-          </p>
-          @if (!stack.editable && stack.declaredChildAddons.length === 0) {
-            <p class="form-text mb-0" i18n="@@featureScripts-integratedStackNoChildren">No child add-ons.</p>
-          } @else {
-            <framework-child-addons-picker
-              [idPrefix]="'stack_' + stack.key"
-              [addons]="integratedStackAddons(stack)"
-              [childAddonIds]="integratedStackSelection(stack.key).childAddonIds"
-              [mandatoryChildAddonIds]="integratedStackSelection(stack.key).mandatoryChildAddonIds"
-              [declared]="stack.declaredChildAddons"
-              [declaredHint]="stack.editable ? declaredByModuleHint : integratedStacksDeclaredHint"
-              [disabled]="!stack.editable || savingIntegratedStackKey() === stack.key"
-              (selectionChange)="setIntegratedStackSelection(stack.key, $event)"
-            />
-          }
-          @if (stack.editable) {
-            <div class="d-flex justify-content-end">
-              <fpc-button
-                variant="primary"
-                [disabled]="savingIntegratedStackKey() !== null"
-                (clicked)="saveIntegratedStack(stack)"
-                [attr.data-testid]="'integrated-stack-save-' + stack.key"
-              >
-                <span i18n="@@featureScripts-integratedStackSave">Save</span>
-              </fpc-button>
-            </div>
-          }
-        </div>
-      </fpc-item-card>
-    }
-  </section>
 </div>
 
 <fpc-confirm-dialog
@@ -461,15 +382,8 @@
         </div>
       }
     </fpc-item-card>
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Child add-ons"
-      i18n-title="@@featureScripts-childAddons"
-      data-testid="create-script-child-addons"
-    >
-      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureScripts-childAddonsHelp">
-        Add-ons that are selected together with this script when customers order it.
-      </p>
+    <div class="d-block mb-3" data-testid="create-script-child-addons">
+      <fpc-label i18n="@@featureScripts-childAddons">Child add-ons</fpc-label>
       <framework-child-addons-picker
         idPrefix="createScript"
         [addons]="activeAddons()"
@@ -478,7 +392,7 @@
         [disabled]="(creating$ | async) === true"
         (selectionChange)="createForm.childAddons = $event"
       />
-    </fpc-item-card>
+    </div>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
@@ -495,6 +409,25 @@
 <fpc-modal [(open)]="editModalOpen" size="xl" i18n-title="@@featureScripts-editTitle" title="Edit script">
   <form (ngSubmit)="onSubmitEdit()">
     <div class="row g-3">
+      @if (editForm.integrated) {
+        <div class="col-12">
+          <fpc-alert
+            variant="info"
+            data-testid="script-integrated-hint"
+            i18n-message="@@featureScripts-integratedHint"
+            message="This is the integrated script of an integrated stack. It is always active and cannot be deleted; provisioning and compatible operating systems come from the stack. You can change the name, the description and the child add-ons."
+          />
+          @if (!editForm.moduleAvailable) {
+            <fpc-alert
+              class="d-block mt-2"
+              variant="warning"
+              data-testid="script-integrated-unavailable"
+              i18n-message="@@featureScripts-integratedUnavailableHint"
+              message="The integrated stack is not loaded. Plans cannot offer it until its module is loaded again."
+            />
+          }
+        </div>
+      }
       <div class="col-12">
         <fpc-form-field forId="editName" i18n-label="@@featureScripts-name" label="Name" required>
           <fpc-form-control controlId="editName" name="editName" [(ngModel)]="editForm.name" required />
@@ -511,13 +444,13 @@
           />
         </fpc-form-field>
       </div>
-      <div class="col-12">
+      <div class="col-12" data-testid="script-os-images">
         <framework-os-image-patterns-field
           controlId="editCompatibleOsImages"
           [(text)]="editForm.compatibleOsImagesText"
           [catalog]="osImageCatalog()"
           [catalogLoading]="osImageCatalogLoading()"
-          [disabled]="(updating$ | async) === true"
+          [disabled]="(updating$ | async) === true || editForm.integrated"
         />
       </div>
       <div class="col-12">
@@ -526,264 +459,297 @@
           i18n-label="@@featureScripts-provisioningMode"
           label="Provisioning mode"
         >
-          <fpc-form-control
-            controlType="select"
-            controlId="editProvisioningMode"
-            name="editProvisioningMode"
-            [(ngModel)]="editForm.provisioningMode"
-            (ngModelChange)="onProvisioningModeChange('edit')"
-          >
-            @for (option of provisioningModeOptions; track option.value) {
-              <option [value]="option.value">{{ option.label }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      @if (isSimpleMode(editForm)) {
-        <div class="col-12">
-          <fpc-form-field
-            forId="editDockerImage"
-            i18n-label="@@featureScripts-dockerImage"
-            label="Docker image"
-            required
-          >
+          @if (editForm.integrated) {
             <fpc-form-control
-              controlId="editDockerImage"
-              name="editDockerImage"
-              [(ngModel)]="editForm.dockerImage"
-              required
-            />
-          </fpc-form-field>
-        </div>
-      }
-      @if (isComposeTemplateMode(editForm)) {
-        <div class="col-12">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-            <fpc-label>Docker Compose template</fpc-label>
-            <fpc-button variant="dark" (clicked)="resetComposeTemplate('edit')"> Reset to default </fpc-button>
-          </div>
-          <fpc-form-field forId="editComposeTemplate" [hint]="templatePlaceholderHelp">
-            <framework-monaco-editor-wrapper
-              [value]="editForm.dockerComposeTemplate ?? ''"
-              (valueChange)="editForm.dockerComposeTemplate = $event"
-              language="yaml"
-              editorHeight="18rem"
-            ></framework-monaco-editor-wrapper>
-          </fpc-form-field>
-        </div>
-        <div class="col-12">
-          <fpc-form-field forId="editDockerImageOptional" label="Docker image (for {{'{{DOCKER_IMAGE}}'}})">
-            <fpc-form-control
-              controlId="editDockerImageOptional"
-              name="editDockerImageOptional"
-              [(ngModel)]="editForm.dockerImage"
-            />
-          </fpc-form-field>
-        </div>
-      }
-      @if (isUserDataTemplateMode(editForm)) {
-        <div class="col-12">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-            <fpc-label>Cloud-init user-data script</fpc-label>
-            <fpc-button
-              variant="dark"
-              iconOnly
-              (clicked)="resetUserDataTemplate('edit')"
-              title="Load example"
-              i18n-title="@@featureScripts-loadExample"
-              ariaLabel="Load example"
-              i18n-ariaLabel="@@featureScripts-loadExample"
+              controlType="select"
+              controlId="editProvisioningMode"
+              name="editProvisioningModeModule"
+              ngModel="module"
+              [disabled]="true"
+              data-testid="script-integrated-mode"
             >
-              <i class="bi bi-journal-code" aria-hidden="true"></i>
-            </fpc-button>
+              <option value="module">{{ moduleModeLabel }}</option>
+            </fpc-form-control>
+          } @else {
+            <fpc-form-control
+              controlType="select"
+              controlId="editProvisioningMode"
+              name="editProvisioningMode"
+              [(ngModel)]="editForm.provisioningMode"
+              (ngModelChange)="onProvisioningModeChange('edit')"
+            >
+              @for (option of provisioningModeOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          }
+        </fpc-form-field>
+      </div>
+      @if (editForm.integrated) {
+        <div class="col-12">
+          <fpc-form-field forId="editModuleKey" i18n-label="@@featureAddons-moduleKey" label="Module key">
+            <fpc-form-control
+              controlId="editModuleKey"
+              name="editModuleKey"
+              [ngModel]="editForm.moduleKey"
+              [disabled]="true"
+              data-testid="script-integrated-module-key"
+            />
+          </fpc-form-field>
+        </div>
+      } @else {
+        @if (isSimpleMode(editForm)) {
+          <div class="col-12">
+            <fpc-form-field
+              forId="editDockerImage"
+              i18n-label="@@featureScripts-dockerImage"
+              label="Docker image"
+              required
+            >
+              <fpc-form-control
+                controlId="editDockerImage"
+                name="editDockerImage"
+                [(ngModel)]="editForm.dockerImage"
+                required
+              />
+            </fpc-form-field>
           </div>
-          <fpc-form-field forId="editUserDataTemplate" [hint]="templatePlaceholderHelp">
-            <framework-monaco-editor-wrapper
-              [value]="editForm.userDataTemplate ?? ''"
-              (valueChange)="editForm.userDataTemplate = $event"
-              language="shell"
-              editorHeight="24rem"
-            ></framework-monaco-editor-wrapper>
+        }
+        @if (isComposeTemplateMode(editForm)) {
+          <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+              <fpc-label>Docker Compose template</fpc-label>
+              <fpc-button variant="dark" (clicked)="resetComposeTemplate('edit')"> Reset to default </fpc-button>
+            </div>
+            <fpc-form-field forId="editComposeTemplate" [hint]="templatePlaceholderHelp">
+              <framework-monaco-editor-wrapper
+                [value]="editForm.dockerComposeTemplate ?? ''"
+                (valueChange)="editForm.dockerComposeTemplate = $event"
+                language="yaml"
+                editorHeight="18rem"
+              ></framework-monaco-editor-wrapper>
+            </fpc-form-field>
+          </div>
+          <div class="col-12">
+            <fpc-form-field forId="editDockerImageOptional" label="Docker image (for {{'{{DOCKER_IMAGE}}'}})">
+              <fpc-form-control
+                controlId="editDockerImageOptional"
+                name="editDockerImageOptional"
+                [(ngModel)]="editForm.dockerImage"
+              />
+            </fpc-form-field>
+          </div>
+        }
+        @if (isUserDataTemplateMode(editForm)) {
+          <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+              <fpc-label>Cloud-init user-data script</fpc-label>
+              <fpc-button
+                variant="dark"
+                iconOnly
+                (clicked)="resetUserDataTemplate('edit')"
+                title="Load example"
+                i18n-title="@@featureScripts-loadExample"
+                ariaLabel="Load example"
+                i18n-ariaLabel="@@featureScripts-loadExample"
+              >
+                <i class="bi bi-journal-code" aria-hidden="true"></i>
+              </fpc-button>
+            </div>
+            <fpc-form-field forId="editUserDataTemplate" [hint]="templatePlaceholderHelp">
+              <framework-monaco-editor-wrapper
+                [value]="editForm.userDataTemplate ?? ''"
+                (valueChange)="editForm.userDataTemplate = $event"
+                language="shell"
+                editorHeight="24rem"
+              ></framework-monaco-editor-wrapper>
+            </fpc-form-field>
+          </div>
+        }
+        <div class="col-md-4">
+          <fpc-form-field forId="editContainerPort" i18n-label="@@featureScripts-containerPort" label="Container port">
+            <fpc-form-control
+              controlId="editContainerPort"
+              inputType="number"
+              name="editContainerPort"
+              [(ngModel)]="editForm.containerPort"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="editHostPort" i18n-label="@@featureScripts-hostPort" label="Host port">
+            <fpc-form-control
+              controlId="editHostPort"
+              inputType="number"
+              name="editHostPort"
+              [(ngModel)]="editForm.hostPort"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="editWorkDir" i18n-label="@@featureScripts-workDir" label="Work directory">
+            <fpc-form-control controlId="editWorkDir" name="editWorkDir" [(ngModel)]="editForm.workDir" />
           </fpc-form-field>
         </div>
       }
-      <div class="col-md-4">
-        <fpc-form-field forId="editContainerPort" i18n-label="@@featureScripts-containerPort" label="Container port">
-          <fpc-form-control
-            controlId="editContainerPort"
-            inputType="number"
-            name="editContainerPort"
-            [(ngModel)]="editForm.containerPort"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-4">
-        <fpc-form-field forId="editHostPort" i18n-label="@@featureScripts-hostPort" label="Host port">
-          <fpc-form-control
-            controlId="editHostPort"
-            inputType="number"
-            name="editHostPort"
-            [(ngModel)]="editForm.hostPort"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-4">
-        <fpc-form-field forId="editWorkDir" i18n-label="@@featureScripts-workDir" label="Work directory">
-          <fpc-form-control controlId="editWorkDir" name="editWorkDir" [(ngModel)]="editForm.workDir" />
-        </fpc-form-field>
-      </div>
       <div class="col-12">
         <fpc-form-switch
           switchId="editActive"
           name="editActive"
           [(ngModel)]="editForm.isActive"
+          [disabled]="editForm.integrated"
           i18n-label="@@featureScripts-active"
           label="Active"
         />
       </div>
     </div>
 
-    <fpc-item-card class="d-block mb-3 mt-3" title="Environment variables" i18n-title="@@featureScripts-envVariables">
-      <span fpcItemCardActions class="d-flex align-items-center gap-1">
-        <fpc-button
-          variant="primary"
-          iconOnly
-          (clicked)="addEnvVariable('edit')"
-          [disabled]="(updating$ | async) === true"
-          title="Add line"
-          i18n-title="@@featureScripts-addEnvVar"
-          ariaLabel="Add line"
-          i18n-ariaLabel="@@featureScripts-addEnvVar"
-        >
-          <i class="bi bi-plus" aria-hidden="true"></i>
-        </fpc-button>
-      </span>
-      @for (row of editForm.environmentVariableRows; track $index; let i = $index) {
-        <div class="row g-2 mb-2 align-items-end">
-          <div class="col-12 col-md-2">
-            <fpc-form-field [forId]="'editEnvKey' + i" label="Key">
-              <fpc-form-control [controlId]="'editEnvKey' + i" [(ngModel)]="row.key" [name]="'editEnvKey' + i" />
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-2">
-            <fpc-form-field [forId]="'editEnvLabel' + i" label="Label">
-              <fpc-form-control [controlId]="'editEnvLabel' + i" [(ngModel)]="row.label" [name]="'editEnvLabel' + i" />
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-3">
-            <fpc-form-field [forId]="'editEnvDesc' + i" label="Description">
-              <fpc-form-control
-                [controlId]="'editEnvDesc' + i"
-                [(ngModel)]="row.description"
-                [name]="'editEnvDesc' + i"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-3">
-            <fpc-form-check
-              class="mb-1"
-              [checkId]="'editEnvRandom' + i"
-              [ngModel]="row.useRandomDefault"
-              (ngModelChange)="onEnvRandomDefaultChange(row, $event)"
-              [name]="'editEnvRandom' + i"
-              label="Random"
-            />
-            @if (!row.useRandomDefault) {
-              <fpc-form-field [forId]="'editEnvDefault' + i" label="Default">
+    @if (!editForm.integrated) {
+      <fpc-item-card class="d-block mb-3 mt-3" title="Environment variables" i18n-title="@@featureScripts-envVariables">
+        <span fpcItemCardActions class="d-flex align-items-center gap-1">
+          <fpc-button
+            variant="primary"
+            iconOnly
+            (clicked)="addEnvVariable('edit')"
+            [disabled]="(updating$ | async) === true"
+            title="Add line"
+            i18n-title="@@featureScripts-addEnvVar"
+            ariaLabel="Add line"
+            i18n-ariaLabel="@@featureScripts-addEnvVar"
+          >
+            <i class="bi bi-plus" aria-hidden="true"></i>
+          </fpc-button>
+        </span>
+        @for (row of editForm.environmentVariableRows; track $index; let i = $index) {
+          <div class="row g-2 mb-2 align-items-end">
+            <div class="col-12 col-md-2">
+              <fpc-form-field [forId]="'editEnvKey' + i" label="Key">
+                <fpc-form-control [controlId]="'editEnvKey' + i" [(ngModel)]="row.key" [name]="'editEnvKey' + i" />
+              </fpc-form-field>
+            </div>
+            <div class="col-12 col-md-2">
+              <fpc-form-field [forId]="'editEnvLabel' + i" label="Label">
                 <fpc-form-control
-                  inputType="password"
-                  [controlId]="'editEnvDefault' + i"
-                  [(ngModel)]="row.defaultValue"
-                  [name]="'editEnvDefault' + i"
-                  autocomplete="new-password"
+                  [controlId]="'editEnvLabel' + i"
+                  [(ngModel)]="row.label"
+                  [name]="'editEnvLabel' + i"
                 />
               </fpc-form-field>
-            } @else {
-              <fpc-form-field [forId]="'editEnvRandomLength' + i" label="Length">
+            </div>
+            <div class="col-12 col-md-3">
+              <fpc-form-field [forId]="'editEnvDesc' + i" label="Description">
                 <fpc-form-control
-                  inputType="number"
-                  [controlId]="'editEnvRandomLength' + i"
-                  [(ngModel)]="row.randomDefaultLength"
-                  [name]="'editEnvRandomLength' + i"
-                  [min]="minRandomDefaultLength"
+                  [controlId]="'editEnvDesc' + i"
+                  [(ngModel)]="row.description"
+                  [name]="'editEnvDesc' + i"
                 />
               </fpc-form-field>
+            </div>
+            <div class="col-12 col-md-3">
               <fpc-form-check
-                [checkId]="'editEnvRandomSpecial' + i"
-                [(ngModel)]="row.randomDefaultSpecialChars"
-                [name]="'editEnvRandomSpecial' + i"
-                label="Special chars"
+                class="mb-1"
+                [checkId]="'editEnvRandom' + i"
+                [ngModel]="row.useRandomDefault"
+                (ngModelChange)="onEnvRandomDefaultChange(row, $event)"
+                [name]="'editEnvRandom' + i"
+                label="Random"
               />
-            }
+              @if (!row.useRandomDefault) {
+                <fpc-form-field [forId]="'editEnvDefault' + i" label="Default">
+                  <fpc-form-control
+                    inputType="password"
+                    [controlId]="'editEnvDefault' + i"
+                    [(ngModel)]="row.defaultValue"
+                    [name]="'editEnvDefault' + i"
+                    autocomplete="new-password"
+                  />
+                </fpc-form-field>
+              } @else {
+                <fpc-form-field [forId]="'editEnvRandomLength' + i" label="Length">
+                  <fpc-form-control
+                    inputType="number"
+                    [controlId]="'editEnvRandomLength' + i"
+                    [(ngModel)]="row.randomDefaultLength"
+                    [name]="'editEnvRandomLength' + i"
+                    [min]="minRandomDefaultLength"
+                  />
+                </fpc-form-field>
+                <fpc-form-check
+                  [checkId]="'editEnvRandomSpecial' + i"
+                  [(ngModel)]="row.randomDefaultSpecialChars"
+                  [name]="'editEnvRandomSpecial' + i"
+                  label="Special chars"
+                />
+              }
+            </div>
+            <div class="col-12 col-md-1">
+              <fpc-form-check
+                class="mb-1"
+                [checkId]="'editEnvShow' + i"
+                [(ngModel)]="row.showInOrderForm"
+                [name]="'editEnvShow' + i"
+                label="Order"
+              />
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-1">
+              <fpc-button
+                variant="dark"
+                (clicked)="moveEnvVariable('edit', i, -1)"
+                [disabled]="i === 0"
+                iconOnly
+                title="Move up"
+                i18n-title="@@featureServicePlans-moveHighlightUp"
+                ariaLabel="Move up"
+                i18n-ariaLabel="@@featureServicePlans-moveHighlightUp"
+              >
+                <i class="bi bi-arrow-up" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="dark"
+                (clicked)="moveEnvVariable('edit', i, 1)"
+                [disabled]="i === editForm.environmentVariableRows.length - 1"
+                iconOnly
+                title="Move down"
+                i18n-title="@@featureServicePlans-moveHighlightDown"
+                ariaLabel="Move down"
+                i18n-ariaLabel="@@featureServicePlans-moveHighlightDown"
+              >
+                <i class="bi bi-arrow-down" aria-hidden="true"></i>
+              </fpc-button>
+              <fpc-button
+                variant="danger"
+                iconOnly
+                (clicked)="removeEnvVariable('edit', i)"
+                title="Remove"
+                i18n-title="@@featureServicePlans-removeHighlight"
+                ariaLabel="Remove"
+                i18n-ariaLabel="@@featureServicePlans-removeHighlight"
+              >
+                <i class="bi bi-trash" aria-hidden="true"></i>
+              </fpc-button>
+            </div>
           </div>
-          <div class="col-12 col-md-1">
-            <fpc-form-check
-              class="mb-1"
-              [checkId]="'editEnvShow' + i"
-              [(ngModel)]="row.showInOrderForm"
-              [name]="'editEnvShow' + i"
-              label="Order"
-            />
-          </div>
-          <div class="col-12 col-md-2 d-flex gap-1">
-            <fpc-button
-              variant="dark"
-              (clicked)="moveEnvVariable('edit', i, -1)"
-              [disabled]="i === 0"
-              iconOnly
-              title="Move up"
-              i18n-title="@@featureServicePlans-moveHighlightUp"
-              ariaLabel="Move up"
-              i18n-ariaLabel="@@featureServicePlans-moveHighlightUp"
-            >
-              <i class="bi bi-arrow-up" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              variant="dark"
-              (clicked)="moveEnvVariable('edit', i, 1)"
-              [disabled]="i === editForm.environmentVariableRows.length - 1"
-              iconOnly
-              title="Move down"
-              i18n-title="@@featureServicePlans-moveHighlightDown"
-              ariaLabel="Move down"
-              i18n-ariaLabel="@@featureServicePlans-moveHighlightDown"
-            >
-              <i class="bi bi-arrow-down" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              variant="danger"
-              iconOnly
-              (clicked)="removeEnvVariable('edit', i)"
-              title="Remove"
-              i18n-title="@@featureServicePlans-removeHighlight"
-              ariaLabel="Remove"
-              i18n-ariaLabel="@@featureServicePlans-removeHighlight"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
-          </div>
-        </div>
+        }
+      </fpc-item-card>
+    }
+    <div class="d-block mb-3" [class.mt-3]="editForm.integrated" data-testid="edit-script-child-addons">
+      <fpc-label i18n="@@featureScripts-childAddons">Child add-ons</fpc-label>
+      @if (!editForm.childAddonsEditable) {
+        <p class="form-text fpc-form-text--wrap mt-0 mb-2" i18n="@@featureScripts-integratedStackReadOnly">
+          The externally loaded stack module declares its child add-ons. They cannot be changed here.
+        </p>
       }
-    </fpc-item-card>
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Child add-ons"
-      i18n-title="@@featureScripts-childAddons"
-      data-testid="edit-script-child-addons"
-    >
-      <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureScripts-childAddonsHelp">
-        Add-ons that are selected together with this script when customers order it.
-      </p>
       <framework-child-addons-picker
         idPrefix="editScript"
-        [addons]="activeAddons()"
+        [addons]="editChildAddonOptions()"
         [childAddonIds]="editForm.childAddons.childAddonIds"
         [mandatoryChildAddonIds]="editForm.childAddons.mandatoryChildAddonIds"
         [declared]="editForm.declaredChildAddons"
-        [disabled]="(updating$ | async) === true"
+        [declaredHint]="editForm.childAddonsEditable ? declaredByModuleHint : integratedStacksDeclaredHint"
+        [disabled]="(updating$ | async) === true || !editForm.childAddonsEditable"
         (selectionChange)="editForm.childAddons = $event"
       />
-    </fpc-item-card>
+    </div>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"

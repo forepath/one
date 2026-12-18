@@ -16,30 +16,6 @@
   max-width: 28rem;
 }
 
-// Magnifier, select-all box and scope boxes share one inset (the header / list `px-2`).
-.scope-picker {
-  --fpc-edge-inset: 0.5rem;
-}
-
-// `fpc-board-lane__search` gives the search the flat column-search strip look (no field border, transparent,
-// in-strip focus ring), like lane and table searches.
-.scope-picker__search {
-  background: var(--bs-body-bg);
-}
-
-.scope-picker__header .form-check {
-  min-height: 0;
-}
-
-// Each scope shows its label, raw scope and description: taller list, spaced entries.
-.scope-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-height: 18rem;
-  overflow: auto;
-}
-
 // Authorizations count: a badge that opens the authorizations modal (native button, so row activation ignores it).
 .app-manager__grants-badge {
   padding: 0;

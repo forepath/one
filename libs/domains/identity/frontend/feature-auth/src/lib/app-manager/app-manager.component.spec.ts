@@ -104,8 +104,14 @@ describe('IdentityAppManagerComponent', () => {
 
   it('selects all visible scopes from the header, honours the search and keeps the counter on all scopes', () => {
     const component = fixture.componentInstance;
-    const counter = () =>
-      [...document.querySelectorAll('.scope-picker__header span')].map((node) => node.textContent?.trim()).join('');
+    const counter = () => document.querySelector('[data-testid="app-scope-count"]')?.textContent?.trim();
+    const search = (value: string) => {
+      const input = document.querySelector('[data-testid="app-scope-search"] input') as HTMLInputElement;
+
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
     const selectAll = () => document.querySelector('[data-testid="app-scope-all"]') as HTMLInputElement;
 
     component.onAddApp();
@@ -114,9 +120,9 @@ describe('IdentityAppManagerComponent', () => {
     expect(counter()).toBe('0 of 2 selected');
     expect(selectAll().checked).toBe(false);
 
-    component.scopeSearch.set('users');
-    fixture.detectChanges();
-    expect(component.filteredScopes().map((item) => item.scope)).toEqual(['users:admin']);
+    search('users');
+    expect(document.querySelector('#app-scope-tickets\\:read')).toBeNull();
+    expect(document.querySelector('[data-testid="app-scope-picker"]')?.textContent).toContain('users:admin');
 
     selectAll().click();
     fixture.detectChanges();
@@ -125,8 +131,7 @@ describe('IdentityAppManagerComponent', () => {
     expect(selectAll().checked).toBe(true);
     expect(counter()).toBe('1 of 2 selected');
 
-    component.scopeSearch.set('');
-    fixture.detectChanges();
+    search('');
     expect(selectAll().checked).toBe(false);
     expect(selectAll().indeterminate).toBe(true);
 
@@ -139,8 +144,7 @@ describe('IdentityAppManagerComponent', () => {
     fixture.detectChanges();
     expect(component.form.scopes).toEqual([]);
 
-    component.scopeSearch.set('nothing-matches');
-    fixture.detectChanges();
+    search('nothing-matches');
     expect(document.body.textContent).toContain('No scopes match your search');
     expect(selectAll().checked).toBe(false);
   });

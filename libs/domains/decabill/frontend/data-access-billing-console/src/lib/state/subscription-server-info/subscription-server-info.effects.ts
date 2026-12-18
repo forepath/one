@@ -14,7 +14,9 @@ import type {
   ServiceSuspensionCause,
   SubscriptionItemResponse,
   SubscriptionResponse,
+  TrackedServiceStack,
 } from '../../types/billing.types';
+import { LEGACY_DEFAULT_INTEGRATED_STACK_KEY } from '../../utils/plan-provisioning-options.utils';
 import { isLiveAccessibleSubscriptionStatus } from '../../utils/service-display-label.util';
 import { createSubscriptionSuccess } from '../subscriptions/subscriptions.actions';
 import { selectSubscriptionsEntities } from '../subscriptions/subscriptions.selectors';
@@ -77,6 +79,7 @@ export function loadOverviewServerInfoEffect(
             serviceTypeNameBySubscriptionId: {},
             displayNameBySubscriptionId: {},
             suspensionCauseBySubscriptionId: {},
+            serviceStackBySubscriptionId: {},
           }),
         );
       }
@@ -95,6 +98,7 @@ export function loadOverviewServerInfoEffect(
           const serviceTypeNameBySubscriptionId: Record<string, string> = {};
           const displayNameBySubscriptionId: Record<string, string | null> = {};
           const suspensionCauseBySubscriptionId: Record<string, ServiceSuspensionCause | null> = {};
+          const serviceStackBySubscriptionId: Record<string, TrackedServiceStack> = {};
 
           results.forEach(({ sub, items }) => {
             const tracked = pickTrackedSubscriptionItem(items);
@@ -104,7 +108,16 @@ export function loadOverviewServerInfoEffect(
             }
 
             activeItemIdBySubscriptionId[sub.id] = tracked.id;
-            serviceBySubscriptionId[sub.id] = tracked.service ?? 'agenstra-controller';
+            // Items without a service are legacy controller stacks (the server reports them as such).
+            serviceBySubscriptionId[sub.id] = tracked.service ?? LEGACY_DEFAULT_INTEGRATED_STACK_KEY;
+
+            if (tracked.serviceLabel?.trim()) {
+              serviceStackBySubscriptionId[sub.id] = {
+                label: tracked.serviceLabel.trim(),
+                consoleLink: tracked.serviceCapabilities?.consoleLink === true,
+              };
+            }
+
             provisioningStatusBySubscriptionId[sub.id] = tracked.provisioningStatus;
             sshAccessGrantedBySubscriptionId[sub.id] = tracked.sshAccessGranted === true;
 
@@ -136,6 +149,7 @@ export function loadOverviewServerInfoEffect(
                 serviceTypeNameBySubscriptionId,
                 displayNameBySubscriptionId,
                 suspensionCauseBySubscriptionId,
+                serviceStackBySubscriptionId,
               }),
             );
           }
@@ -163,6 +177,7 @@ export function loadOverviewServerInfoEffect(
                 serviceTypeNameBySubscriptionId,
                 displayNameBySubscriptionId,
                 suspensionCauseBySubscriptionId,
+                serviceStackBySubscriptionId,
               });
             }),
           );

@@ -685,14 +685,14 @@ components:
                 service:
                   {
                     type: string,
-                    enum:
-                      [
-                        agenstra-controller,
-                        agenstra-manager,
-                        decabill-billing,
-                        custom,
-                        none,
-                      ],
+                    example: agenstra-controller,
+                    description: Integrated stack key (first-party or externally loaded),
+                    custom or none,
+                  }
+                serviceLabel:
+                  {
+                    type: string,
+                    description: Display name of the integrated stack (absent for custom and none),
                   }
                 serviceTypeName:
                   {

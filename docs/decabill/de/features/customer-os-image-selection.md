@@ -18,7 +18,7 @@ Ist nichts anderes konfiguriert, erhalten Server **`ubuntu-26.04`**.
 
 - `GET /service-types/providers` kennzeichnet Provider mit Image-Katalog mit `supportsOsImageSelection: true` (Hetzner und DigitalOcean). Andere Provider liefern eine leere Liste und stellen ihr eigenes Standard-Image bereit.
 - Veraltete (deprecated) Images werden nie angeboten. Servertypen tragen `architecture`, sodass nur Images wählbar sind, die es für den gewählten Servertyp (und die Region) gibt.
-- Kataloge werden für `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` zwischengespeichert (Standard 86400). Ist die Provider-API nicht erreichbar, wird ein statischer Katalog mit Ubuntu 22.04, 24.04 und 26.04 verwendet und nur für 5 Minuten zwischengespeichert.
+- Kataloge werden für `PROVIDER_OS_IMAGES_CACHE_TTL_SECONDS` zwischengespeichert (Standard 86400); der Cache-Schlüssel enthält eine Formatversion, sodass eine geänderte ID-Zuordnung direkt nach einem Upgrade gilt. Ist die Provider-API nicht erreichbar, wird ein statischer Katalog mit Ubuntu 22.04, 24.04 und 26.04 verwendet und nur für 5 Minuten zwischengespeichert.
 
 ## Kompatibilitätslisten
 
@@ -33,7 +33,7 @@ Skripte, Add-ons und integrierte Stacks haben `compatibleOsImages`. Jeder Eintra
 - Ein Image ist kompatibel, wenn es zu mindestens einem Eintrag passt; eine **leere Liste bedeutet: jedes Image**.
 - Versionen werden numerisch je Segment verglichen (`22.04` < `24.04` < `26.04`) und nur innerhalb der genannten Distribution.
 - Höchstens 32 Einträge mit je 64 Zeichen; Einträge werden kleingeschrieben gespeichert. Ungültige Einträge werden mit 400 abgelehnt.
-- Die eingebaute Bereitstellung (Server ohne Bereitstellung und die integrierten Stacks Agenstra Controller, Agenstra Manager und Decabill Billing) funktioniert auf **`ubuntu>=22.04`**. Das ist im Code festgelegt und wird schreibgeschützt angezeigt.
+- Die eingebaute Bereitstellung (Server ohne Bereitstellung und die integrierten Stacks Agenstra Controller, Agenstra Manager und Decabill Billing) funktioniert auf `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9` (Ubuntu, Debian, Rocky Linux, AlmaLinux, CentOS Stream; siehe [Server-Bereitstellung](./server-provisioning.md)). Das ist im Code festgelegt und wird schreibgeschützt angezeigt. Das integrierte Add-on Container Manager wird mit derselben Liste angelegt. Die Images von DigitalOcean werden auf dieselben IDs wie bei Hetzner abgebildet (`rockylinux-9-x64` ist `rocky-9`, `almalinux-9-x64` ist `alma-9`, `centos-stream-9-x64` ist `centos-stream-9`), sodass ein Muster beide Provider abdeckt.
 
 ## Felder des Tarifs
 

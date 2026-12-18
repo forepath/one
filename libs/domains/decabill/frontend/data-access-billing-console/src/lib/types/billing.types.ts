@@ -111,21 +111,6 @@ export interface ChildAddonLink {
   declared?: boolean;
 }
 
-/** Admin view of an integrated stack's child addons (GET /integrated-stacks). */
-export interface IntegratedStackChildAddons {
-  key: string;
-  displayName: string;
-  /** Loaded from DYNAMIC_INTEGRATED_STACK_MODULES. */
-  external: boolean;
-  /** False when an externally loaded stack declares its child addons in code (read-only). */
-  editable: boolean;
-  childAddonIds: string[];
-  mandatoryChildAddonIds: string[];
-  declaredChildAddons: ChildAddonLink[];
-  /** Operating system images the stack supports (code-declared, read-only; empty = every image). */
-  compatibleOsImages?: string[];
-}
-
 export interface UpdateChildAddonsDto {
   childAddonIds: string[];
   mandatoryChildAddonIds: string[];
@@ -230,7 +215,12 @@ export interface UpdateServiceTypeDto {
 }
 
 // Scripts
-export type ScriptProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
+/** Modes admins can choose; `module` marks integrated scripts (user data from the integrated stack, read-only). */
+export type AdminScriptProvisioningMode = 'simple' | 'compose-template' | 'user-data-template';
+export type ScriptProvisioningMode = AdminScriptProvisioningMode | 'module';
+
+/** Values of the `authenticationMethod` product field of integrated stacks. */
+export type IntegratedStackAuthenticationMethod = 'users' | 'api-key' | 'oidc' | 'saml';
 
 export interface ScriptEnvVariableDefinition {
   key: string;
@@ -273,6 +263,27 @@ export interface ScriptResponse {
   /** Operating system image ids / patterns the template supports; empty = every image. */
   compatibleOsImages?: string[];
   isActive: boolean;
+  /**
+   * Integrated script of an integrated stack (provisioning mode `module`): always active, not deletable; provisioning,
+   * compatibility and declared children come from the stack. Name, description and child addons stay editable.
+   */
+  integrated?: boolean;
+  /** Key of the integrated stack (plans offer it as `integrated:<moduleKey>`); null for admin scripts. */
+  moduleKey?: string | null;
+  /** Display name the integrated stack declares. */
+  moduleDisplayName?: string | null;
+  /** The stack is loaded from DYNAMIC_INTEGRATED_STACK_MODULES. */
+  external?: boolean;
+  /** False when the stack is no longer registered or cannot provision. */
+  moduleAvailable?: boolean;
+  /** False when an external stack declares its child addons in code (read-only). */
+  childAddonsEditable?: boolean;
+  /** Product config fields the integrated stack reads. */
+  productConfigFields?: string[];
+  /** Supported values of the authenticationMethod product field. */
+  authenticationMethods?: IntegratedStackAuthenticationMethod[];
+  /** Features of the integrated stack shown on the service page. */
+  capabilities?: { consoleLink: boolean };
   createdAt: string;
   updatedAt: string;
 }
@@ -286,7 +297,8 @@ export interface ScriptOrderField {
 }
 
 export type PlanProvisioningOption =
-  | { type: 'integrated'; service: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing' }
+  /** Integrated stack by key (first-party or externally loaded). */
+  | { type: 'integrated'; service: string }
   | { type: 'custom'; scriptId: string }
   /** Bare server without a provisioning process (no integrated stack, no script). */
   | { type: 'none' };
@@ -294,7 +306,8 @@ export type PlanProvisioningOption =
 export interface OrderProvisioningOption {
   optionKey: string;
   type: 'integrated' | 'custom' | 'none';
-  service?: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing';
+  /** Integrated stack key (type integrated). */
+  service?: string;
   scriptId?: string;
   label: string;
   description?: string | null;
@@ -302,13 +315,17 @@ export interface OrderProvisioningOption {
   childAddons?: ChildAddonLink[];
   /** Operating system image ids / patterns the option supports; empty = every image. */
   compatibleOsImages?: string[];
+  /** Product config fields the integrated stack reads (type integrated). */
+  productConfigFields?: string[];
+  /** Supported values of the authenticationMethod product field (type integrated). */
+  authenticationMethods?: IntegratedStackAuthenticationMethod[];
 }
 
 export interface CreateScriptDto {
   key: string;
   name: string;
   description?: string;
-  provisioningMode?: ScriptProvisioningMode;
+  provisioningMode?: AdminScriptProvisioningMode;
   dockerImage?: string;
   containerPort?: number;
   hostPort?: number;
@@ -336,7 +353,7 @@ export interface CreateScriptDto {
 export interface UpdateScriptDto {
   name?: string;
   description?: string;
-  provisioningMode?: ScriptProvisioningMode;
+  provisioningMode?: AdminScriptProvisioningMode;
   dockerImage?: string;
   containerPort?: number;
   hostPort?: number;
@@ -951,13 +968,17 @@ export interface GitConfig {
   commitAuthorEmail?: string;
 }
 
-/** Provisioned product service kind on a subscription item or cloud-init request. */
-export type ProvisioningServiceKind =
-  | 'agenstra-controller'
-  | 'agenstra-manager'
-  | 'decabill-billing'
-  | 'custom'
-  | 'none';
+/**
+ * Provisioned product service on a subscription item or cloud-init request: the key of an integrated stack
+ * (first-party or externally loaded, e.g. agenstra-controller), `custom` (admin script) or `none` (bare server).
+ */
+export type ProvisioningServiceKind = string;
+
+/** Integrated stack of a tracked service: display name and service page features (absent for custom and none). */
+export interface TrackedServiceStack {
+  label?: string;
+  consoleLink: boolean;
+}
 
 /** Cloud-init related part of requestedConfig (authentication, SMTP, optional provisioning tokens). */
 export interface RequestedConfigScript {
@@ -1017,8 +1038,12 @@ export interface SubscriptionItemResponse {
   provisioningStatus: ProvisioningStatus;
   provisionedAt?: string | null;
   hostname?: string | null;
-  /** Product service: agenstra-controller, agenstra-manager, decabill-billing, or custom script. Defaults to agenstra-controller. */
+  /** Provisioning service: integrated stack key, `custom` or `none`. */
   service?: ProvisioningServiceKind;
+  /** Display name of the integrated stack (absent for custom scripts, bare servers and unloaded stacks). */
+  serviceLabel?: string;
+  /** Service page features of the integrated stack. */
+  serviceCapabilities?: { consoleLink: boolean };
   /** True after the customer has revealed the provisioning SSH private key at least once. */
   sshAccessGranted?: boolean;
   /**
@@ -1127,6 +1152,10 @@ export interface BillingDashboardStatusItem {
   subscriptionId: string;
   itemId: string;
   service: ProvisioningServiceKind;
+  /** Display name of the integrated stack (absent for custom scripts and bare servers). */
+  serviceLabel?: string;
+  /** Service page features of the integrated stack. */
+  serviceCapabilities?: { consoleLink: boolean };
   /** User-facing service type name from the catalog. */
   serviceTypeName?: string;
   /** Customer-defined label; null when unset. */

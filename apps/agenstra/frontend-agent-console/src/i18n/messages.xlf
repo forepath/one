@@ -101,6 +101,18 @@
       <trans-unit id="fpcTabGroup-more" datatype="html">
         <source>More</source>
         </trans-unit>
+      <trans-unit id="fpcCheckPicker-searchPlaceholder" datatype="html">
+        <source>Search</source>
+        </trans-unit>
+      <trans-unit id="fpcCheckPicker-noMatches" datatype="html">
+        <source>No entries match your search</source>
+        </trans-unit>
+      <trans-unit id="fpcCheckPicker-selectAll" datatype="html">
+        <source>Select all shown entries</source>
+        </trans-unit>
+      <trans-unit id="fpcCheckPicker-selectedCount" datatype="html">
+        <source><x id="selected" equiv-text="selected"/> of <x id="total" equiv-text="total"/> selected</source>
+        </trans-unit>
       <trans-unit id="fpcListToolbar-filters" datatype="html">
         <source>Filters</source>
         </trans-unit>
@@ -2710,9 +2722,6 @@
         </trans-unit>
       <trans-unit id="featureChat-environmentContextLabel" datatype="html">
         <source>Environment context</source>
-        </trans-unit>
-      <trans-unit id="featureChat-environmentContextHint" datatype="html">
-        <source> Select additional environments to enrich context more specifically. The active environment is included automatically. </source>
         </trans-unit>
       <trans-unit id="featureChat-removeTicketContext" datatype="html">
         <source>Remove ticket context</source>
@@ -5799,9 +5808,6 @@
       <trans-unit id="featureAppManager-allScopesAriaLabel" datatype="html">
         <source>All scopes</source>
         </trans-unit>
-      <trans-unit id="featureAppManager-selectedScopesCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount() }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> selected</source>
-        </trans-unit>
       <trans-unit id="featureScopePicker-noMatches" datatype="html">
         <source>No scopes match your search</source>
         </trans-unit>
@@ -6609,9 +6615,6 @@
       <trans-unit id="featureTokenManager-allScopesAriaLabel" datatype="html">
         <source>All scopes</source>
         </trans-unit>
-      <trans-unit id="featureTokenManager-selectedScopesCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedScopeCount(createForm) }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ scopes().length }}"/> selected</source>
-        </trans-unit>
       <trans-unit id="featureTokenManager-create" datatype="html">
         <source>Create</source>
         </trans-unit>
@@ -7097,9 +7100,6 @@
         </trans-unit>
       <trans-unit id="featureNotifications-allEventsAriaLabel" datatype="html">
         <source>All events</source>
-        </trans-unit>
-      <trans-unit id="featureNotifications-selectedEventsCount" datatype="html">
-        <source><x id="INTERPOLATION" equiv-text="{{ selectedEventCount(form) }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ eventTypes().length }}"/> selected</source>
         </trans-unit>
       <trans-unit id="featureNotifications-noMatchingEvents" datatype="html">
         <source>No events match your search</source>
@@ -8314,9 +8314,6 @@
       <trans-unit id="featureDeployments-editorSearchEnvironments" datatype="html">
         <source>Search environments</source>
         </trans-unit>
-      <trans-unit id="featureDeployments-editorRemoveEnvironment" datatype="html">
-        <source>Remove {label}</source>
-        </trans-unit>
       <trans-unit id="featureDeployments-editorNoEnvironments" datatype="html">
         <source>No matching environments</source>
         </trans-unit>
@@ -8679,9 +8676,6 @@
         </trans-unit>
       <trans-unit id="featureDeploymentConnections-searchWorkspaces" datatype="html">
         <source>Search workspaces</source>
-        </trans-unit>
-      <trans-unit id="featureDeploymentConnections-removeWorkspace" datatype="html">
-        <source>Remove {label}</source>
         </trans-unit>
       <trans-unit id="featureDeploymentConnections-noWorkspaces" datatype="html">
         <source>No matching workspaces</source>
@@ -11333,6 +11327,24 @@
       <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
         <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
         </trans-unit>
+      <trans-unit id="webhookEvent-script-created-label" datatype="html">
+        <source>Script created</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-created-description" datatype="html">
+        <source>Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-label" datatype="html">
+        <source>Script deleted</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-deleted-description" datatype="html">
+        <source>Sent when an admin script is deleted from the catalog.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-label" datatype="html">
+        <source>Script updated</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-script-updated-description" datatype="html">
+        <source>Sent when the settings of a script are changed.</source>
+        </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         </trans-unit>
@@ -12767,6 +12779,30 @@
         </trans-unit>
       <trans-unit id="webhookEvent-node_action-failed-description" datatype="html">
         <source>A script or update run by a node agent failed, timed out or expired.</source>
+        </trans-unit>
+      <trans-unit id="featureAgentTasks-handoffAgentsSearch" datatype="html">
+        <source>Search environments</source>
+        </trans-unit>
+      <trans-unit id="featureAgentTasks-handoffAgentsNoMatches" datatype="html">
+        <source>No environments match your search</source>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentContextLocalRepository" datatype="html">
+        <source>Local repository</source>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentContextSearch" datatype="html">
+        <source>Search environments</source>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentContextNoMatches" datatype="html">
+        <source>No environments match your search</source>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationContextLocalRepository" datatype="html">
+        <source>Local repository</source>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationEnvironmentSearch" datatype="html">
+        <source>Search environments</source>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationEnvironmentNoMatches" datatype="html">
+        <source>No environments match your search</source>
         </trans-unit>
     </body>
   </file>

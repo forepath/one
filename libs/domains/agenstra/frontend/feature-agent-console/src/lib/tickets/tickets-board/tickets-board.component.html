@@ -1042,13 +1042,16 @@
                                 ticket work.
                               </div>
                             } @else {
-                              <ul
-                                class="list-group list-group-flush border rounded small mb-0"
-                                role="group"
-                                aria-labelledby="ticketAutomationAgentsLabel"
+                              <fpc-check-picker
+                                idPrefix="ticketAutomationAgents"
+                                [items]="automationAllowedAgentPickerItems()"
+                                [selected]="automationDraftAllowedAgentIds()"
+                                [searchPlaceholder]="automationEnvironmentSearchPlaceholder"
+                                [noMatchesText]="automationEnvironmentNoMatches"
+                                (selectAllChanged)="onAutomationAllowedAgentsToggleAll($event.ids, $event.checked)"
                               >
-                                @for (a of automationTicketAutomationAgentChoices(); track a.id) {
-                                  <li class="list-group-item py-2">
+                                <ng-template fpcCheckPickerRow let-item>
+                                  @if (pickAgentById(automationTicketAutomationAgentChoices(), item.id); as a) {
                                     <div
                                       [attr.title]="
                                         isAutomationAllowedAgentLockedToChat(a.id)
@@ -1069,9 +1072,9 @@
                                         </label>
                                       </fpc-form-check>
                                     </div>
-                                  </li>
-                                }
-                              </ul>
+                                  }
+                                </ng-template>
+                              </fpc-check-picker>
                             }
                             @if (automationOrphanAllowedAgentIds().length > 0) {
                               <fpc-alert variant="warning" class="mt-2 small">
@@ -1172,9 +1175,18 @@
                                 No environments available for context enrichment.
                               </div>
                             } @else {
-                              <ul class="list-group list-group-flush border rounded small mb-0">
-                                @for (a of automationAgentChoices(); track a.id) {
-                                  <li class="list-group-item py-2">
+                              <fpc-check-picker
+                                idPrefix="ticketAutomationContextEnvironments"
+                                [items]="automationContextEnvironmentPickerItems()"
+                                [selected]="automationDraftContextEnvironmentIds()"
+                                [searchPlaceholder]="automationEnvironmentSearchPlaceholder"
+                                [noMatchesText]="automationEnvironmentNoMatches"
+                                (selectAllChanged)="
+                                  onAutomationContextEnvironmentsToggleAll($event.ids, $event.checked)
+                                "
+                              >
+                                <ng-template fpcCheckPickerRow let-item>
+                                  @if (pickAgentById(automationAgentChoices(), item.id); as a) {
                                     <div
                                       [attr.title]="
                                         isAutomationContextEnvironmentLockedToChat(a.id)
@@ -1202,9 +1214,9 @@
                                         </label>
                                       </fpc-form-check>
                                     </div>
-                                  </li>
-                                }
-                              </ul>
+                                  }
+                                </ng-template>
+                              </fpc-check-picker>
                             }
                           </div>
                           <div class="mb-3" role="group" aria-labelledby="ticketAutomationContentWritesLabel">

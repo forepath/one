@@ -16,6 +16,30 @@ export interface DigitalOceanApiImage {
 export const DIGITAL_OCEAN_OS_IMAGE_FALLBACK_IDS = ['ubuntu-26.04', 'ubuntu-24.04', 'ubuntu-22.04'] as const;
 
 const VERSION_TOKEN = /^\d[\d.]*$/;
+/**
+ * DigitalOcean distribution names (slug prefixes) that differ from the canonical ids other providers use (Hetzner:
+ * `alma-9`, `rocky-9`), so one compatibility pattern such as `rocky>=9` covers every provider.
+ */
+const DISTRIBUTION_ALIASES: Readonly<Record<string, string>> = {
+  almalinux: 'alma',
+  rockylinux: 'rocky',
+  'rocky-linux': 'rocky',
+};
+/** Canonical distribution -> DigitalOcean slug prefix (reverse of the aliases). */
+const SLUG_DISTRIBUTIONS: Readonly<Record<string, string>> = { alma: 'almalinux', rocky: 'rockylinux' };
+/** Distribution image slug: `<distribution>-<version parts>-x64` (`centos-stream-9-x64`, `ubuntu-24-04-x64`). */
+const DISTRIBUTION_SLUG = /^([a-z]+(?:-[a-z]+)*)-(\d+(?:-\d+)*)-x64$/;
+
+function canonicalDistribution(value: string): string {
+  return DISTRIBUTION_ALIASES[value] ?? value;
+}
+
+/** Canonical id from the slug (`rockylinux-9-x64` -> `rocky-9`, `centos-stream-10-x64` -> `centos-stream-10`). */
+function canonicalIdFromSlug(slug: string): string | null {
+  const match = DISTRIBUTION_SLUG.exec(slug.trim().toLowerCase());
+
+  return match ? buildOsImageId(canonicalDistribution(match[1]), match[2].replace(/-/g, '.')) : null;
+}
 
 /** First whitespace-separated token that looks like a version (`26.04 (LTS) x64` → `26.04`). */
 function versionFromImageName(name: string): string | undefined {
@@ -28,7 +52,15 @@ function versionFromImageName(name: string): string | undefined {
 }
 
 function canonicalIdForDigitalOceanImage(image: DigitalOceanApiImage): string | null {
-  const distribution = image.distribution?.trim().toLowerCase().replace(/\s+/g, '-');
+  // The slug carries the full distribution (`centos-stream-9-x64`; the name only says "9 Stream x64").
+  const fromSlug = image.slug ? canonicalIdFromSlug(image.slug.slice(0, 200)) : null;
+
+  if (fromSlug) {
+    return fromSlug;
+  }
+
+  const rawDistribution = image.distribution?.trim().toLowerCase().replace(/\s+/g, '-');
+  const distribution = rawDistribution ? canonicalDistribution(rawDistribution) : undefined;
   const version = image.name ? versionFromImageName(image.name.slice(0, 200)) : undefined;
 
   if (!distribution || !version) {
@@ -74,7 +106,7 @@ export function mapDigitalOceanOsImages(images: readonly DigitalOceanApiImage[])
   return [...byId.values()];
 }
 
-/** `ubuntu-26.04` → `ubuntu-26-04-x64` (DigitalOcean slug convention for distribution images). */
+/** `ubuntu-26.04` → `ubuntu-26-04-x64`, `rocky-9` → `rockylinux-9-x64` (DigitalOcean slug convention). */
 export function digitalOceanImageRefForCanonicalId(id: string): string {
   const parsed = parseOsImageId(id);
 
@@ -82,7 +114,9 @@ export function digitalOceanImageRefForCanonicalId(id: string): string {
     return id;
   }
 
-  return `${parsed.distribution}-${parsed.version.replace(/\./g, '-')}-x64`;
+  const distribution = SLUG_DISTRIBUTIONS[parsed.distribution] ?? parsed.distribution;
+
+  return `${distribution}-${parsed.version.replace(/\./g, '-')}-x64`;
 }
 
 /** Static catalog used when the DigitalOcean API fails. */

@@ -119,3 +119,24 @@ export function integratedOrderFormFromRequestedConfig<T extends Omit<Integrated
     },
   };
 }
+
+/** Order config keys that are no product fields of an integrated stack (placement, option, custom script). */
+const NON_PRODUCT_ORDER_KEYS = new Set([
+  'service',
+  'scriptId',
+  'env',
+  'provider',
+  'region',
+  'location',
+  'serverType',
+  'osImage',
+  'provisioningOptionKey',
+]);
+
+/**
+ * Product fields a stored order config carries (the fields its stack read when the line was created). Seeds the stack
+ * fields of an edited cart line until the provisioning options load and replace them with what the stack declares.
+ */
+export function productConfigFieldsOfRequestedConfig(requested: Record<string, unknown>): string[] {
+  return Object.keys(requested).filter((key) => !NON_PRODUCT_ORDER_KEYS.has(key));
+}

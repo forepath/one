@@ -207,7 +207,6 @@
           (ngModelChange)="onCompatibleProvidersChange(form, $event)"
           [disabled]="disabled"
           [searchPlaceholder]="multiSelectSearchLabel"
-          [removeLabel]="multiSelectRemoveLabel"
           [emptyLabel]="multiSelectEmptyLabel"
         />
       </fpc-form-field>
@@ -548,15 +547,8 @@
       </div>
     }
     <div class="col-12">
-      <fpc-item-card
-        class="d-block"
-        title="Child add-ons"
-        i18n-title="@@featureAddons-childAddons"
-        [attr.data-testid]="prefix + '-addon-child-addons'"
-      >
-        <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAddons-childAddonsHelp">
-          Add-ons that are selected together with this add-on when customers order it.
-        </p>
+      <div class="d-block" [attr.data-testid]="prefix + '-addon-child-addons'">
+        <fpc-label i18n="@@featureAddons-childAddons">Child add-ons</fpc-label>
         <framework-child-addons-picker
           [idPrefix]="prefix + 'Addon'"
           [addons]="childAddonCandidates(form, prefix)"
@@ -566,7 +558,7 @@
           [disabled]="disabled === true"
           (selectionChange)="form.childAddons = $event"
         />
-      </fpc-item-card>
+      </div>
     </div>
     <div class="col-12">
       <fpc-item-card class="d-block" title="Usage meters" i18n-title="@@featureAddons-meters">

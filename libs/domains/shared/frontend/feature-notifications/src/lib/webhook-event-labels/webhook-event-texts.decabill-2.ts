@@ -71,6 +71,18 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-promotion-updated-label:Promotion updated`,
       description: $localize`:@@webhookEvent-promotion-updated-description:Sent when the settings of a promotion are changed.`,
     },
+    'script.created': {
+      label: $localize`:@@webhookEvent-script-created-label:Script created`,
+      description: $localize`:@@webhookEvent-script-created-description:Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.`,
+    },
+    'script.deleted': {
+      label: $localize`:@@webhookEvent-script-deleted-label:Script deleted`,
+      description: $localize`:@@webhookEvent-script-deleted-description:Sent when an admin script is deleted from the catalog.`,
+    },
+    'script.updated': {
+      label: $localize`:@@webhookEvent-script-updated-label:Script updated`,
+      description: $localize`:@@webhookEvent-script-updated-description:Sent when the settings of a script are changed.`,
+    },
     'service_plan.allowed_os_images_changed': {
       label: $localize`:@@webhookEvent-service_plan-allowed_os_images_changed-label:Service plan allowed operating systems changed`,
       description: $localize`:@@webhookEvent-service_plan-allowed_os_images_changed-description:Sent when the operating system images allowed for a service plan, or the customer's operating system choice, are changed.`,

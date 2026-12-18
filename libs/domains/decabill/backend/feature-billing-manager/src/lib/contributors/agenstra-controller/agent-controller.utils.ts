@@ -3,8 +3,13 @@ import { randomBytes } from 'crypto';
 import { parseAllowedHosts } from '@forepath/shared/shared/util-network-address';
 
 import { buildCertbotBootstrapScript } from '../../utils/scripts/certbot-bootstrap.script';
-import { buildComposeBridgeNetwork, buildComposeNamedVolumes } from '../../utils/scripts/compose-service.utils';
-import { formatEnvLines as formatEnv, shellSingleQuote } from '../../utils/scripts/env.utils';
+import {
+  buildComposeBridgeNetwork,
+  buildComposeNamedVolumes,
+  buildQueueRoleHealthcheck,
+} from '../../utils/scripts/compose-service.utils';
+import { formatEnvLines as formatEnv } from '../../utils/scripts/env.utils';
+import { buildHostStackBaseScript } from '../../utils/scripts/host-bootstrap.utils';
 import { buildNginxComposeService } from '../../utils/scripts/nginx-compose.utils';
 import {
   OPENSEARCH_COMPOSE_DEPENDS_ON,
@@ -18,7 +23,6 @@ import {
   buildPostgresBackendEnvLines,
   buildPostgresComposeService,
 } from '../../utils/scripts/postgres-compose.utils';
-import { buildSshdHardeningScript } from '../../utils/scripts/ssh-hardening.utils';
 import {
   VALKEY_COMPOSE_DEPENDS_ON,
   buildValkeyBackendEnvLines,
@@ -436,6 +440,7 @@ ${VALKEY_COMPOSE_DEPENDS_ON}
 ${OPENSEARCH_COMPOSE_DEPENDS_ON}
     networks:
       - agent-controller-network
+${buildQueueRoleHealthcheck()}
     restart: unless-stopped
 
   backend-agent-controller-scheduler:
@@ -450,6 +455,7 @@ ${VALKEY_COMPOSE_DEPENDS_ON}
 ${OPENSEARCH_COMPOSE_DEPENDS_ON}
     networks:
       - agent-controller-network
+${buildQueueRoleHealthcheck()}
     restart: unless-stopped
 
   frontend-agent-console-server:
@@ -620,17 +626,6 @@ server {
     }
 }
 `;
-  const sshConfig = `
-Include /etc/ssh/sshd_config.d/*.conf
-PermitRootLogin yes
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-UsePAM yes
-X11Forwarding yes
-PrintMotd no
-AcceptEnv LANG LC_*
-Subsystem       sftp    /usr/lib/openssh/sftp-server
-`;
   const script = `#!/bin/bash
 set -euo pipefail
 
@@ -657,69 +652,7 @@ for i in {1..10}; do
     sleep 1
 done
 
-# Update system
-export DEBIAN_FRONTEND=noninteractive
-log "Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
-
-# Install openssh server
-log "Installing openssh server..."
-apt-get install -y openssh-server ssh
-
-# Add SSH public key
-log "Adding SSH public key..."
-mkdir -p /root/.ssh
-printf '%s\\n' ${shellSingleQuote(config.ssh?.publicKey ?? '')} > /root/.ssh/authorized_keys
-chmod 600 /root/.ssh/authorized_keys
-
-# Configure SSH server
-log "Configuring SSH server..."
-cat > /etc/ssh/sshd_config <<'EOF'
-${sshConfig}
-EOF
-${buildSshdHardeningScript()}
-service ssh restart
-
-# Set SSH password permanently
-log "Setting SSH password permanently..."
-chage -d 1 -m 0 -M 99999 -I -1 -E -1 root
-
-# Install Docker using the convenience script
-# Official method: https://docs.docker.com/engine/install/ubuntu/#install-using-the-convenience-script
-log "Installing prerequisites for Docker installation..."
-apt-get update -qq
-apt-get install -y ca-certificates curl
-
-log "Installing Docker using convenience script..."
-curl -fsSL https://get.docker.com -o get-docker.sh
-sh ./get-docker.sh
-rm -f get-docker.sh
-
-# Start and enable Docker service
-log "Starting Docker service..."
-systemctl enable docker
-systemctl start docker
-
-# Wait for Docker to be ready and verify it's working
-log "Waiting for Docker to be ready..."
-for i in {1..30}; do
-    if docker info > /dev/null 2>&1; then
-        log "Docker is ready"
-        break
-    fi
-    if [ $i -eq 30 ]; then
-        log "ERROR: Docker failed to start after 30 attempts"
-        exit 1
-    fi
-    sleep 2
-done
-
-# Verify Docker is working
-if ! docker info > /dev/null 2>&1; then
-    log "ERROR: Docker is not working properly"
-    exit 1
-fi
+${buildHostStackBaseScript({ publicKey: config.ssh?.publicKey ?? '' })}
 
 # Create directory for agent-controller
 log "Creating agent-controller directory..."

@@ -51,6 +51,8 @@ import { CancellationPolicyService } from './cancellation-policy.service';
 import { CustomerCurrencyService } from './customer-currency.service';
 import { CustomerProfilesService } from './customer-profiles.service';
 import { HostnameReservationService } from './hostname-reservation.service';
+import { IntegratedScriptCatalogService } from './integrated-script-catalog.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { MeterBillingService } from './meter-billing.service';
 import { PricingService } from './pricing.service';
@@ -122,6 +124,8 @@ export class SubscriptionService {
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly subscriptionShop?: SubscriptionShopService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
+    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
+    @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
   ) {}
 
   async createSubscription(
@@ -1193,6 +1197,9 @@ export class SubscriptionService {
       };
     }
 
+    // Stack labels follow the tenant's integrated script names.
+    const stackLabels = (await this.integratedScriptCatalog?.labelResolver()) ?? this.integratedStackRegistry;
+
     return {
       id: subscription.id,
       number: subscription.number,
@@ -1220,7 +1227,7 @@ export class SubscriptionService {
         periodStart: subscription.currentPeriodStart,
         periodEnd: subscription.currentPeriodEnd,
       }),
-      items: items.map((item) => mapSubscriptionItemToResponse(item)),
+      items: items.map((item) => mapSubscriptionItemToResponse(item, stackLabels)),
       createdAt: subscription.createdAt,
       updatedAt: subscription.updatedAt,
     };

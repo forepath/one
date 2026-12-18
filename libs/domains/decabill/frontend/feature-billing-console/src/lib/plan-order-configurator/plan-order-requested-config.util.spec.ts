@@ -5,8 +5,27 @@ import {
   createDefaultOidcOrderConfig,
   createDefaultSamlOrderConfig,
   isOrderAuthMethodSupported,
+  supportedOrderAuthMethod,
 } from './plan-order-requested-config.util';
 
+/** What the first-party stacks declare (order provisioning options). */
+const CONSOLE_STACK = {
+  productConfigFields: [
+    'authenticationMethod',
+    'staticApiKey',
+    'smtp',
+    'oidc',
+    'saml',
+    'disableSignup',
+    'hetznerApiToken',
+    'digitaloceanApiToken',
+  ],
+  authenticationMethods: ['users', 'api-key', 'oidc', 'saml'] as const,
+};
+const MANAGER_STACK = {
+  productConfigFields: ['authenticationMethod', 'staticApiKey', 'smtp', 'oidc', 'git'],
+  authenticationMethods: ['api-key', 'oidc'] as const,
+};
 const baseParams = {
   customOrderFields: [],
   customEnv: {},
@@ -20,13 +39,19 @@ const baseParams = {
 };
 
 describe('plan-order-requested-config auth helpers', () => {
-  it('limits agent-manager instances to api-key and oidc', () => {
-    expect(isOrderAuthMethodSupported('agenstra-manager', 'api-key')).toBe(true);
-    expect(isOrderAuthMethodSupported('agenstra-manager', 'oidc')).toBe(true);
-    expect(isOrderAuthMethodSupported('agenstra-manager', 'saml')).toBe(false);
-    expect(isOrderAuthMethodSupported('agenstra-manager', 'users')).toBe(false);
-    expect(isOrderAuthMethodSupported('agenstra-controller', 'saml')).toBe(true);
-    expect(isOrderAuthMethodSupported('decabill-billing', 'users')).toBe(true);
+  it('uses the auth methods the stack declares', () => {
+    expect(isOrderAuthMethodSupported(MANAGER_STACK, 'api-key')).toBe(true);
+    expect(isOrderAuthMethodSupported(MANAGER_STACK, 'oidc')).toBe(true);
+    expect(isOrderAuthMethodSupported(MANAGER_STACK, 'saml')).toBe(false);
+    expect(isOrderAuthMethodSupported(MANAGER_STACK, 'users')).toBe(false);
+    expect(isOrderAuthMethodSupported(CONSOLE_STACK, 'saml')).toBe(true);
+    expect(isOrderAuthMethodSupported(CONSOLE_STACK, 'users')).toBe(true);
+  });
+
+  it('keeps a supported method and falls back to the first supported one', () => {
+    expect(supportedOrderAuthMethod(MANAGER_STACK, 'oidc')).toBe('oidc');
+    expect(supportedOrderAuthMethod(MANAGER_STACK, 'users')).toBe('api-key');
+    expect(supportedOrderAuthMethod({ authenticationMethods: [] }, 'users')).toBe('users');
   });
 
   it('builds the oidc object with required fields and trimmed optional ones', () => {
@@ -60,7 +85,11 @@ describe('plan-order-requested-config auth helpers', () => {
   });
 
   it('adds no provider object for users / api-key and never sends keycloak', () => {
-    const integrated = { ...createDefaultIntegratedOrderConfig(), authenticationMethod: 'users' as const };
+    const integrated = {
+      ...createDefaultIntegratedOrderConfig(),
+      ...CONSOLE_STACK,
+      authenticationMethod: 'users' as const,
+    };
     const config = buildPlanOrderRequestedConfig({ ...baseParams, integrated });
 
     expect(config['oidc']).toBeUndefined();
@@ -71,6 +100,7 @@ describe('plan-order-requested-config auth helpers', () => {
   it('includes the oidc object in the requested config', () => {
     const integrated = {
       ...createDefaultIntegratedOrderConfig(),
+      ...CONSOLE_STACK,
       authenticationMethod: 'oidc' as const,
       oidc: { ...createDefaultOidcOrderConfig(), issuer: 'https://idp', clientId: 'api', clientSecret: 's' },
     };
@@ -78,6 +108,55 @@ describe('plan-order-requested-config auth helpers', () => {
 
     expect(config['authenticationMethod']).toBe('oidc');
     expect(config['oidc']).toEqual({ issuer: 'https://idp', clientId: 'api', clientSecret: 's' });
+  });
+});
+
+describe('buildPlanOrderRequestedConfig for integrated stacks', () => {
+  it('sends only the product fields the stack declares', () => {
+    const manager = buildPlanOrderRequestedConfig({
+      ...baseParams,
+      integrated: {
+        ...createDefaultIntegratedOrderConfig(),
+        ...MANAGER_STACK,
+        service: 'agenstra-manager',
+        authenticationMethod: 'api-key',
+        staticApiKey: ' key ',
+        disableSignup: true,
+        hetznerApiToken: 'token',
+        git: { ...createDefaultIntegratedOrderConfig().git, setupMode: 'empty' },
+      },
+    });
+
+    expect(manager).toEqual(
+      expect.objectContaining({ service: 'agenstra-manager', staticApiKey: 'key', git: { setupMode: 'empty' } }),
+    );
+    expect(manager['disableSignup']).toBeUndefined();
+    expect(manager['hetznerApiToken']).toBeUndefined();
+
+    const console = buildPlanOrderRequestedConfig({
+      ...baseParams,
+      integrated: {
+        ...createDefaultIntegratedOrderConfig(),
+        ...CONSOLE_STACK,
+        service: 'decabill-billing',
+        disableSignup: true,
+        hetznerApiToken: ' token ',
+      },
+    });
+
+    expect(console).toEqual(
+      expect.objectContaining({ disableSignup: true, hetznerApiToken: 'token', authenticationMethod: 'users' }),
+    );
+    expect(console['git']).toBeUndefined();
+  });
+
+  it('sends just the service for an external stack without product fields', () => {
+    expect(
+      buildPlanOrderRequestedConfig({
+        ...baseParams,
+        integrated: { ...createDefaultIntegratedOrderConfig(), service: 'acme-stack', staticApiKey: 'x' },
+      }),
+    ).toEqual({ service: 'acme-stack' });
   });
 });
 

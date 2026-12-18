@@ -73,7 +73,7 @@ describe('decabill-billing.utils', () => {
       // sshd hardening drop-in is written and validated before sshd restarts (overrides image drop-ins).
       expect(script).toContain(`cat > ${SSHD_HARDENING_DROP_IN_PATH} <<'SSHD_HARDENING_EOF'`);
       expect(script).toContain('PasswordAuthentication no\nKbdInteractiveAuthentication no\nSSHD_HARDENING_EOF');
-      expect(script.indexOf('sshd -t')).toBeLessThan(script.indexOf('service ssh restart'));
+      expect(script.indexOf('sshd -t')).toBeLessThan(script.indexOf('systemctl restart ssh'));
       expect(script.indexOf(SSHD_HARDENING_DROP_IN_PATH)).toBeLessThan(script.indexOf('sshd -t'));
 
       expect(script).toContain('ghcr.io/forepath/decabill-billing-api:latest');

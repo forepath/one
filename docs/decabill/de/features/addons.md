@@ -129,18 +129,18 @@ Katalog-Add-ons, Skripte und integrierte Stacks können weitere Katalog-Add-ons 
 
 ### Wo Unter-Add-ons gepflegt werden
 
-| Übergeordnet       | Gespeichert in                                                                  | Bearbeitet über                                                       |
-| ------------------ | ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Katalog-Add-on     | `childAddonIds` / `mandatoryChildAddonIds` am Add-on                            | `POST /addons`, `POST /addons/{id}`                                   |
-| Skript             | `childAddonIds` / `mandatoryChildAddonIds` an der Konfiguration                 | `POST /scripts`, `POST /scripts/{id}`                                 |
-| Integrierter Stack | Mandanteneinstellungen je Stack-Schlüssel (`billing_integrated_stack_settings`) | `GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons` |
+| Übergeordnet       | Gespeichert in                                                               | Bearbeitet über                                                              |
+| ------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Katalog-Add-on     | `childAddonIds` / `mandatoryChildAddonIds` am Add-on                         | `POST /addons`, `POST /addons/{id}`                                          |
+| Skript             | `childAddonIds` / `mandatoryChildAddonIds` an der Konfiguration              | `POST /scripts`, `POST /scripts/{id}`                                        |
+| Integrierter Stack | `childAddonIds` / `mandatoryChildAddonIds` am integrierten Skript des Stacks | `POST /scripts/{id}` (veraltet: `PUT /integrated-stacks/{key}/child-addons`) |
 
 `mandatoryChildAddonIds` muss eine Teilmenge von `childAddonIds` sein. Unter-Add-ons müssen aktive Katalog-Add-ons des Mandanten sein. Die Validierung lehnt (400) Selbstbezüge, Zyklen, eine Verschachtelung tiefer als **5** Ebenen und mehr als **50** direkte Unter-Add-ons ab. Werden beim Ändern beide Listen weggelassen, bleiben die gespeicherten Unter-Add-ons erhalten.
 
 Code-Module können Unter-Add-ons über den Schlüssel des Katalog-Add-ons deklarieren (`childAddons: [{ addonKey, mandatory }]`, siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md#unter-add-ons)):
 
 - **Add-on-Module** (`DYNAMIC_ADDON_MODULES`) und **Skript-Module** (`DYNAMIC_SCRIPT_MODULES`): Deklarierte Unter-Add-ons kommen zu den gespeicherten hinzu und werden gesperrt angezeigt (`declaredChildAddons` in den Admin-Antworten). Admins können weitere Unter-Add-ons ergänzen.
-- **Externe integrierte Stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): Eine Deklaration ersetzt die Mandanteneinstellungen; die Unter-Add-ons des Stacks sind dann schreibgeschützt (`editable: false`). Hauseigene Stacks und externe Stacks ohne Deklaration bleiben bearbeitbar.
+- **Externe integrierte Stacks** (`DYNAMIC_INTEGRATED_STACK_MODULES`): Eine Deklaration ersetzt die Unter-Add-ons des integrierten Skripts des Stacks; sie sind dann schreibgeschützt (`childAddonsEditable: false`). Hauseigene Stacks und externe Stacks ohne Deklaration bleiben bearbeitbar.
 
 Deklarierte Schlüssel werden zur Laufzeit je Mandant aufgelöst; Schlüssel ohne aktives Katalog-Add-on werden mit einer Warnung übersprungen. Taucht dasselbe Unter-Add-on in mehreren Listen auf, gewinnt „verpflichtend“.
 
@@ -206,8 +206,8 @@ Betriebs-Checkliste für das Entfernen von Add-ons während der Laufzeit und zug
 | GET/POST        | `/addons/{id}/meters`                   | Nutzungszähler auflisten / zuordnen                        |
 | POST/DELETE     | `/addons/{id}/meters/{meterId}`         | Überschreibung ändern / Zuordnung lösen                    |
 | GET             | `/addons/modules`                       | Registrierte Module + deklarierte Zähler und Unter-Add-ons |
-| GET             | `/integrated-stacks`                    | Integrierte Stacks mit ihren Unter-Add-ons                 |
-| PUT             | `/integrated-stacks/{key}/child-addons` | Unter-Add-ons eines integrierten Stacks ersetzen           |
+| GET             | `/integrated-stacks`                    | Veraltet: integrierte Stacks mit ihren Unter-Add-ons       |
+| PUT             | `/integrated-stacks/{key}/child-addons` | Veraltet: stattdessen `POST /scripts/{id}`                 |
 
 Add-on-Antworten enthalten die zugeordneten Zähler (optional mit abweichendem Stückpreis und abweichender Inklusivnutzung). Modul-Add-ons synchronisieren beim Anlegen und Ändern ihre deklarierten Zähler als erforderlich (`source=module`); erforderliche Zähler lassen sich nicht lösen. Siehe [Nutzungszähler](./usage-meters.md).
 

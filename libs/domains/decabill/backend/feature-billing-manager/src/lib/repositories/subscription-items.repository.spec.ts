@@ -84,6 +84,15 @@ describe('SubscriptionItemsRepository', () => {
     expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'default' });
   });
 
+  it('clears the provider reference with null (save() would skip undefined)', async () => {
+    mockGetOne.mockResolvedValue({ id: 'item-1', subscriptionId: 'sub-1', providerReference: 'server-123' });
+    mockRepository.save.mockImplementation(async (entity: unknown) => entity);
+
+    await runWithTenantId('default', () => repository.clearProviderReference('item-1'));
+
+    expect(mockRepository.save).toHaveBeenCalledWith(expect.objectContaining({ providerReference: null }));
+  });
+
   it('throws when item not found for provider reference update', async () => {
     mockGetOne.mockResolvedValue(null);
 

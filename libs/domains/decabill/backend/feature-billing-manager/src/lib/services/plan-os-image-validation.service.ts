@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import type { ServicePlanEntity } from '../entities/service-plan.entity';
 import { AddonsRepository } from '../repositories/addons.repository';
@@ -7,10 +7,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { normalizeStoredProviderDefaults } from '../utils/provider-env-defaults.utils';
 import { resolvePlanAllowedProviders } from '../utils/provider-selection.utils';
-import {
-  integratedProvisioningServiceLabel,
-  noProvisioningOptionLabel,
-} from '../utils/scripts/integrated-provisioning-service';
+import { noProvisioningOptionLabel } from '../utils/scripts/integrated-provisioning-service';
 import {
   encodeProvisioningOptionKey,
   resolvePlanProvisioningOptions,
@@ -19,6 +16,7 @@ import {
 } from '../utils/scripts/plan-provisioning-options.utils';
 
 import { AddonChildrenService } from './addon-children.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { OsImageSelectionService } from './os-image-selection.service';
 
 export type PlanOsImageValidationInput = Pick<
@@ -51,6 +49,7 @@ export class PlanOsImageValidationService {
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly servicePlansRepository: ServicePlansRepository,
     private readonly scriptsRepository: ScriptsRepository,
+    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
   ) {}
 
   async assertPlan(plan: PlanOsImageValidationInput, overrides: PlanOsImageValidationOverrides = {}): Promise<void> {
@@ -96,7 +95,7 @@ export class PlanOsImageValidationService {
     }
 
     if (option.type === 'integrated') {
-      return integratedProvisioningServiceLabel(option.service);
+      return this.integratedStackRegistry?.labelFor(option.service) ?? option.service;
     }
 
     return (await this.scriptsRepository.findById(option.scriptId))?.name ?? encodeProvisioningOptionKey(option);

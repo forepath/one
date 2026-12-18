@@ -1,3 +1,5 @@
+import type { FpcCheckPickerItem } from '@forepath/shared/frontend/ui-components';
+
 export type PatScopeLevel = 'read' | 'write' | 'admin';
 
 /** A PAT scope with its human-readable resource label (the raw scope stays visible for integrators). */
@@ -320,11 +322,16 @@ export function toPatScopeOptions(items: readonly { scope: string }[]): PatScope
   });
 }
 
-/** Search of the scope pickers: raw scope and the localized label (descriptions are not searched). */
-export function filterPatScopeOptions(options: PatScopeOption[], query: string): PatScopeOption[] {
-  const normalized = query.trim().toLowerCase();
-
-  return normalized
-    ? options.filter((option) => `${option.scope} ${option.label}`.toLowerCase().includes(normalized))
-    : options;
+/**
+ * Entries of the shared scope picker (`fpc-check-picker`): localized title, description and raw scope. The search
+ * matches the raw scope and the localized label only (descriptions are not searched).
+ */
+export function toPatScopePickerItems(options: readonly PatScopeOption[]): FpcCheckPickerItem[] {
+  return options.map((option) => ({
+    id: option.scope,
+    label: option.title,
+    hint: option.description,
+    code: option.scope,
+    searchText: `${option.scope} ${option.label}`,
+  }));
 }

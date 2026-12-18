@@ -1,10 +1,12 @@
+import { AGENSTRA_CONTROLLER_PRODUCT_CONFIG_FIELDS } from '../contributors/agenstra-controller/agenstra-controller.stack';
+import { AGENSTRA_MANAGER_PRODUCT_CONFIG_FIELDS } from '../contributors/agenstra-manager/agenstra-manager.stack';
+
 import {
   applyProviderConfigFieldScopes,
   getProductProviderConfigKeys,
   getProviderConfigFieldScope,
   getServerProviderConfigKeys,
 } from './provider-config-schema.utils';
-import { IntegratedProvisioningService } from './scripts/integrated-provisioning-service';
 
 describe('providerConfigSchemaUtils', () => {
   describe('applyProviderConfigFieldScopes', () => {
@@ -22,7 +24,8 @@ describe('providerConfigSchemaUtils', () => {
 
       expect(properties['serverType']?.['scope']).toBe('server');
       expect(properties['authenticationMethod']?.['scope']).toBe('product');
-      expect(properties['git']?.['productServices']).toEqual([IntegratedProvisioningService.AgenstraManager]);
+      expect(properties['git']?.['scope']).toBe('product');
+      expect(properties['git']?.['productServices']).toBeUndefined();
     });
   });
 
@@ -42,7 +45,7 @@ describe('providerConfigSchemaUtils', () => {
   });
 
   describe('getProductProviderConfigKeys', () => {
-    it('filters product keys by selected integrated service', () => {
+    it('filters product keys by the fields the selected stacks declare', () => {
       const schema = applyProviderConfigFieldScopes(
         {
           serverType: { type: 'string' },
@@ -54,31 +57,13 @@ describe('providerConfigSchemaUtils', () => {
       );
 
       expect(
-        getProductProviderConfigKeys(schema, Object.keys(schema), [IntegratedProvisioningService.AgenstraController]),
+        getProductProviderConfigKeys(schema, Object.keys(schema), AGENSTRA_CONTROLLER_PRODUCT_CONFIG_FIELDS),
       ).toEqual(['authenticationMethod', 'disableSignup']);
-      expect(
-        getProductProviderConfigKeys(schema, Object.keys(schema), [IntegratedProvisioningService.AgenstraManager]),
-      ).toEqual(['authenticationMethod', 'git']);
-      expect(
-        getProductProviderConfigKeys(schema, Object.keys(schema), [IntegratedProvisioningService.DecabillBilling]),
-      ).toEqual(['authenticationMethod', 'disableSignup']);
-    });
-
-    it('maps legacy productServices aliases when filtering product keys', () => {
-      const schema = {
-        authenticationMethod: {
-          scope: 'product' as const,
-          productServices: ['controller', 'manager'] as unknown as IntegratedProvisioningService[],
-        },
-        git: {
-          scope: 'product' as const,
-          productServices: ['manager'] as unknown as IntegratedProvisioningService[],
-        },
-      };
-
-      expect(
-        getProductProviderConfigKeys(schema, Object.keys(schema), [IntegratedProvisioningService.AgenstraManager]),
-      ).toEqual(['authenticationMethod', 'git']);
+      expect(getProductProviderConfigKeys(schema, Object.keys(schema), AGENSTRA_MANAGER_PRODUCT_CONFIG_FIELDS)).toEqual(
+        ['authenticationMethod', 'git'],
+      );
+      expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['serverType'])).toEqual([]);
+      expect(getProductProviderConfigKeys(schema, Object.keys(schema), [])).toEqual([]);
     });
   });
 

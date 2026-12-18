@@ -13,46 +13,26 @@ describe('providerConfigSchemaUtils', () => {
   const schema = {
     serverType: { scope: 'server' as const },
     location: { scope: 'server' as const },
-    authenticationMethod: {
-      scope: 'product' as const,
-      productServices: ['agenstra-controller', 'agenstra-manager', 'decabill-billing'] as const,
-    },
-    git: { scope: 'product' as const, productServices: ['agenstra-manager'] as const },
-    disableSignup: {
-      scope: 'product' as const,
-      productServices: ['agenstra-controller', 'decabill-billing'] as const,
-    },
+    authenticationMethod: { scope: 'product' as const },
+    git: { scope: 'product' as const },
+    disableSignup: { scope: 'product' as const },
   };
 
   it('returns only server keys for provider defaults', () => {
     expect(getServerProviderConfigKeys(schema, Object.keys(schema))).toEqual(['serverType', 'location']);
   });
 
-  it('returns product keys required by selected integrated services', () => {
-    expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['agenstra-controller'])).toEqual([
-      'authenticationMethod',
-      'disableSignup',
-    ]);
-    expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['agenstra-manager'])).toEqual([
-      'authenticationMethod',
-      'git',
-    ]);
-    expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['decabill-billing'])).toEqual([
-      'authenticationMethod',
-      'disableSignup',
-    ]);
-  });
-
-  it('maps legacy productServices aliases when filtering product keys', () => {
-    const legacySchema = {
-      ...schema,
-      git: { scope: 'product' as const, productServices: ['manager'] as const },
-    };
-
-    expect(getProductProviderConfigKeys(legacySchema, Object.keys(legacySchema), ['agenstra-manager'])).toEqual([
+  it('returns the product keys the selected stacks declare', () => {
+    expect(
+      getProductProviderConfigKeys(schema, Object.keys(schema), ['authenticationMethod', 'disableSignup', 'smtp']),
+    ).toEqual(['authenticationMethod', 'disableSignup']);
+    expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['authenticationMethod', 'git'])).toEqual([
       'authenticationMethod',
       'git',
     ]);
+    // Server fields are never product fields, and stacks without declarations read none.
+    expect(getProductProviderConfigKeys(schema, Object.keys(schema), ['serverType'])).toEqual([]);
+    expect(getProductProviderConfigKeys(schema, Object.keys(schema), [])).toEqual([]);
   });
 
   it('detects object schema properties and nested keys', () => {

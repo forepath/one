@@ -21,7 +21,7 @@ export class AddonEntity {
   name!: string;
 
   @Column({ type: 'text', nullable: true, name: 'description' })
-  description?: string;
+  description?: string | null;
 
   @Column({ type: 'varchar', length: 32, name: 'implementation_type' })
   implementationType!: AddonImplementationType;

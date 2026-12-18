@@ -106,8 +106,11 @@ describe('PricingController', () => {
           provide: AddonChildrenService,
           useValue: new AddonChildrenService(
             { findByIds: jest.fn().mockResolvedValue([]), findByKey: jest.fn().mockResolvedValue(null) } as never,
-            { findById: jest.fn().mockResolvedValue(null) } as never,
-            { findByStackKey: jest.fn().mockResolvedValue(null), findAll: jest.fn().mockResolvedValue([]) } as never,
+            {
+              findById: jest.fn().mockResolvedValue(null),
+              findByModuleKey: jest.fn().mockResolvedValue([]),
+              findIntegrated: jest.fn().mockResolvedValue([]),
+            } as never,
             new AddonModuleRegistryService(),
             new ScriptModuleRegistryService(),
             new IntegratedStackRegistryService(),

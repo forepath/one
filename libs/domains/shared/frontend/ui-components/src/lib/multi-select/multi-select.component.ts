@@ -4,14 +4,13 @@ import {
   Component,
   computed,
   forwardRef,
-  inject,
   input,
   model,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import { FPC_CONTROL_SIZE } from '../control-size/control-size';
+import { FpcCheckPickerComponent, type FpcCheckPickerItem } from '../check-picker/check-picker.component';
 
 /** One choice of an `fpc-multi-select`. */
 export interface FpcMultiSelectOption {
@@ -25,73 +24,58 @@ export interface FpcMultiSelectOption {
 let nextMultiSelectId = 0;
 
 /**
- * Multi-select / chip picker (DB-08a, 2026-10-29) instead of a native `<select multiple>` ("Hold Ctrl/Cmd to select
- * multiple …"): the chosen options as removable chips on top, then a filterable check list (search appears from
- * `searchFrom` options on). Works with reactive / template forms (`formControlName`, `ngModel`; value = `string[]`) and
- * as a signal model (`[(value)]`).
+ * Form control for multi-selection (DB-08a, 2026-10-29; since 2026-12-16 the PAT "Scopes" pattern): an
+ * `fpc-check-picker` with select-all for the shown entries, the selected count, a search strip and a scrolling list.
+ * Works with reactive / template forms (`formControlName`, `ngModel`; value = `string[]`) and as a signal model
+ * (`[(value)]`). The value keeps the options' order (callers rely on it, e.g. "the first provider is primary").
+ * Turn `selectAll` off where options exclude each other (e.g. a "None" entry).
  *
  * ```html
  * <fpc-form-field forId="plans" [label]="plansLabel">
  *   <fpc-multi-select controlId="plans" formControlName="planIds" [options]="planOptions()"
- *     [searchPlaceholder]="searchPlansLabel" [removeLabel]="removeLabel" [emptyLabel]="noPlansLabel" />
+ *     [searchPlaceholder]="searchPlansLabel" [emptyLabel]="noPlansLabel" />
  * </fpc-form-field>
  * ```
  */
 @Component({
   selector: 'fpc-multi-select',
   standalone: true,
+  imports: [FpcCheckPickerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => FpcMultiSelectComponent), multi: true }],
   host: {
     class: 'fpc-multi-select',
     '[class.fpc-multi-select--disabled]': 'isDisabled()',
-    '[class.fpc-multi-select--sm]': 'compact',
   },
   templateUrl: './multi-select.component.html',
   styleUrl: './multi-select.component.scss',
 })
 export class FpcMultiSelectComponent implements ControlValueAccessor {
-  /** Option rows follow the form tier (`FPC_CONTROL_SIZE`); the search strip is always `sm`. */
-  protected readonly compact = inject(FPC_CONTROL_SIZE) === 'sm';
-
   readonly options = input<readonly FpcMultiSelectOption[]>([]);
   /** Selected option values (two-way; also the form value). */
   readonly value = model<readonly string[]>([]);
+  /** Prefix of the check ids (`<controlId>-<value>`, `<controlId>-search`, `<controlId>-all`). */
   readonly controlId = input<string>(`fpc-multi-select-${nextMultiSelectId++}`);
   readonly ariaLabel = input<string | null>(null);
   readonly searchPlaceholder = input('Search');
-  /** Chip remove button label; `{label}` = the option label. */
-  readonly removeLabel = input('Remove {label}');
   /** Shown when nothing matches the search / there are no options. */
   readonly emptyLabel = input('No matches');
-  /** The search field appears from this many options on. */
-  readonly searchFrom = input(8);
+  /** Select-all box for the shown, enabled options. */
+  readonly selectAll = input(true, { transform: booleanAttribute });
   /** Max height of the check list (scrolls beyond). */
-  readonly maxHeight = input('12rem');
+  readonly maxHeight = input('18rem');
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  protected readonly query = signal('');
   private readonly formDisabled = signal(false);
-
   protected readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  protected readonly selectedSet = computed(() => new Set(this.value()));
-  protected readonly selectedOptions = computed(() => {
-    const byValue = new Map(this.options().map((option) => [option.value, option]));
-
-    return this.value()
-      .map((value) => byValue.get(value))
-      .filter((option): option is FpcMultiSelectOption => !!option);
-  });
-  protected readonly showSearch = computed(() => this.options().length >= this.searchFrom());
-  protected readonly visibleOptions = computed(() => {
-    const needle = this.query().trim().toLocaleLowerCase();
-
-    if (!needle) return this.options();
-
-    return this.options().filter((option) =>
-      `${option.label} ${option.hint ?? ''}`.toLocaleLowerCase().includes(needle),
-    );
-  });
+  protected readonly items = computed<FpcCheckPickerItem[]>(() =>
+    this.options().map((option) => ({
+      id: option.value,
+      label: option.label,
+      hint: option.hint ?? null,
+      disabled: option.disabled,
+    })),
+  );
 
   private onChange: (value: string[]) => void = () => undefined;
   protected onTouched: () => void = () => undefined;
@@ -103,6 +87,12 @@ export class FpcMultiSelectComponent implements ControlValueAccessor {
     if (on) selected.add(value);
     else selected.delete(value);
 
+    this.apply([...selected]);
+  }
+
+  /** Writes a new selection back in the options' order (unknown values last). */
+  apply(values: readonly string[]): void {
+    const selected = new Set(values);
     const order = this.options().map((option) => option.value);
     const next = [
       ...order.filter((entry) => selected.has(entry)),

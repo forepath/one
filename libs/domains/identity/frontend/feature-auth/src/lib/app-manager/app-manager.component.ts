@@ -21,14 +21,13 @@ import {
   FpcDataTableComponent,
   FpcDatePipe,
   FpcEmptyStateComponent,
-  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcLabelComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
-  FpcSearchFieldComponent,
+  FpcCheckPickerComponent,
   FpcTableCellDirective,
   FpcTooltipComponent,
   fpcCopyText,
@@ -40,7 +39,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatestWith, firstValueFrom, map } from 'rxjs';
 
 import { SHARED_DL_DELETE, SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
-import { filterPatScopeOptions, toPatScopeOptions } from '../scope-labels/pat-scope-labels';
+import { toPatScopeOptions, toPatScopePickerItems } from '../scope-labels/pat-scope-labels';
 
 type AppFormState = {
   name: string;
@@ -84,14 +83,13 @@ export function isValidAppReturnUrl(value: string): boolean {
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
-    FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcLabelComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
-    FpcSearchFieldComponent,
+    FpcCheckPickerComponent,
     FpcTableCellDirective,
     FpcTooltipComponent,
   ],
@@ -154,9 +152,10 @@ export class IdentityAppManagerComponent implements OnInit {
   readonly scopes = toSignal(this.tokensFacade.scopes$, { initialValue: [] });
   /** Scopes with their localized resource labels. */
   readonly scopeOptions = computed(() => toPatScopeOptions(this.scopes()));
-  readonly scopeSearch = signal('');
-  readonly filteredScopes = computed(() => filterPatScopeOptions(this.scopeOptions(), this.scopeSearch()));
+  readonly scopePickerItems = computed(() => toPatScopePickerItems(this.scopeOptions()));
   readonly scopeSearchPlaceholder = $localize`:@@featureScopePicker-searchPlaceholder:Search scopes`;
+  readonly scopeNoMatchesText = $localize`:@@featureScopePicker-noMatches:No scopes match your search`;
+  readonly allScopesAriaLabel = $localize`:@@featureAppManager-allScopesAriaLabel:All scopes`;
   readonly scopesLoading = toSignal(this.tokensFacade.scopesLoading$, { initialValue: false });
   readonly grants = toSignal(this.facade.grants$, { initialValue: [] as IdentityAppGrantResponseDto[] });
   readonly grantsLoading = toSignal(this.facade.grantsLoading$, { initialValue: false });
@@ -292,7 +291,6 @@ export class IdentityAppManagerComponent implements OnInit {
     this.facade.clearError();
     this.appToEdit = null;
     this.form = emptyForm();
-    this.scopeSearch.set('');
     this.formModalOpen.set(true);
   }
 
@@ -305,7 +303,6 @@ export class IdentityAppManagerComponent implements OnInit {
       returnUrl: app.returnUrl,
       scopes: [...app.scopes],
     };
-    this.scopeSearch.set('');
     this.formModalOpen.set(true);
   }
 
@@ -341,43 +338,6 @@ export class IdentityAppManagerComponent implements OnInit {
     this.secretModalOpen.set(false);
     this.secretApp.set(null);
     this.copied.set(null);
-  }
-
-  toggleScope(scope: string, checked: boolean): void {
-    this.form.scopes = checked
-      ? [...new Set([...this.form.scopes, scope])]
-      : this.form.scopes.filter((item) => item !== scope);
-  }
-
-  isScopeSelected(scope: string): boolean {
-    return this.form.scopes.includes(scope);
-  }
-
-  selectedScopeCount(): number {
-    return this.scopes().filter((item) => this.form.scopes.includes(item.scope)).length;
-  }
-
-  areAllScopesSelected(): boolean {
-    const visible = this.filteredScopes();
-
-    return visible.length > 0 && visible.every((item) => this.form.scopes.includes(item.scope));
-  }
-
-  areSomeScopesSelected(): boolean {
-    const visible = this.filteredScopes();
-    const count = visible.filter((item) => this.form.scopes.includes(item.scope)).length;
-
-    return count > 0 && count < visible.length;
-  }
-
-  /** Selects or clears the scopes currently shown by the search filter. */
-  toggleAllScopes(event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    const visible = this.filteredScopes().map((item) => item.scope);
-
-    this.form.scopes = checked
-      ? [...new Set([...this.form.scopes, ...visible])]
-      : this.form.scopes.filter((item) => !visible.includes(item));
   }
 
   isReturnUrlInvalid(): boolean {

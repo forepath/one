@@ -28,7 +28,6 @@ import {
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
-  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcOtpInputComponent,
@@ -37,7 +36,7 @@ import {
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
-  FpcSearchFieldComponent,
+  FpcCheckPickerComponent,
   FpcTableCellDirective,
   FpcTooltipComponent,
   fpcCopyText,
@@ -48,7 +47,7 @@ import {
 import { combineLatestWith, filter, firstValueFrom, map, of, pairwise, withLatestFrom } from 'rxjs';
 
 import { SHARED_DL_EDIT, SHARED_DL_REVOKE, sharedBulkSummary, sharedCopyIdItem } from '../data-list';
-import { filterPatScopeOptions, toPatScopeOptions } from '../scope-labels/pat-scope-labels';
+import { toPatScopeOptions, toPatScopePickerItems } from '../scope-labels/pat-scope-labels';
 import { IdentitySecondFactorPromptComponent } from '../second-factor-prompt/second-factor-prompt.component';
 
 type TokenFormState = {
@@ -82,7 +81,6 @@ const emptyForm = (): TokenFormState => ({
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
-    FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcOtpInputComponent,
@@ -91,7 +89,7 @@ const emptyForm = (): TokenFormState => ({
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
-    FpcSearchFieldComponent,
+    FpcCheckPickerComponent,
     FpcTableCellDirective,
     FpcTooltipComponent,
   ],
@@ -174,9 +172,10 @@ export class IdentityTokenManagerComponent implements OnInit {
   readonly scopes = toSignal(this.scopes$, { initialValue: [] });
   /** Scopes with their localized resource labels. */
   readonly scopeOptions = computed(() => toPatScopeOptions(this.scopes()));
-  readonly scopeSearch = signal('');
-  readonly filteredScopes = computed(() => filterPatScopeOptions(this.scopeOptions(), this.scopeSearch()));
+  readonly scopePickerItems = computed(() => toPatScopePickerItems(this.scopeOptions()));
   readonly scopeSearchPlaceholder = $localize`:@@featureScopePicker-searchPlaceholder:Search scopes`;
+  readonly scopeNoMatchesText = $localize`:@@featureScopePicker-noMatches:No scopes match your search`;
+  readonly allScopesAriaLabel = $localize`:@@featureTokenManager-allScopesAriaLabel:All scopes`;
   readonly lastCreatedPlaintext = toSignal(this.lastCreatedPlaintext$, { initialValue: null as string | null });
 
   // Table (3.38: State column, ⋮ row actions, bulk Revoke via the single-token endpoint)
@@ -287,7 +286,6 @@ export class IdentityTokenManagerComponent implements OnInit {
     this.createForm = emptyForm();
     this.facade.clearCreatedPlaintext();
     this.copied.set(false);
-    this.scopeSearch.set('');
     this.createTokenModalOpen.set(true);
   }
 
@@ -418,7 +416,6 @@ export class IdentityTokenManagerComponent implements OnInit {
       name: token.name,
       scopes: [...token.scopes],
     };
-    this.scopeSearch.set('');
     this.editTokenModalOpen.set(true);
   }
 
@@ -493,47 +490,6 @@ export class IdentityTokenManagerComponent implements OnInit {
   cancelRevokeToken(): void {
     this.revokeTokenModalOpen.set(false);
     this.tokenToRevoke = null;
-  }
-
-  toggleScope(form: TokenFormState, scope: string, checked: boolean): void {
-    if (checked) {
-      form.scopes = [...new Set([...form.scopes, scope])];
-
-      return;
-    }
-
-    form.scopes = form.scopes.filter((item) => item !== scope);
-  }
-
-  isScopeSelected(form: TokenFormState, scope: string): boolean {
-    return form.scopes.includes(scope);
-  }
-
-  selectedScopeCount(form: TokenFormState): number {
-    return this.scopes().filter((item) => form.scopes.includes(item.scope)).length;
-  }
-
-  areAllScopesSelected(form: TokenFormState): boolean {
-    const visible = this.filteredScopes();
-
-    return visible.length > 0 && visible.every((item) => form.scopes.includes(item.scope));
-  }
-
-  areSomeScopesSelected(form: TokenFormState): boolean {
-    const visible = this.filteredScopes();
-    const count = visible.filter((item) => form.scopes.includes(item.scope)).length;
-
-    return count > 0 && count < visible.length;
-  }
-
-  /** Selects or clears the scopes currently shown by the search filter. */
-  toggleAllScopes(form: TokenFormState, event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    const visible = this.filteredScopes().map((item) => item.scope);
-
-    form.scopes = checked
-      ? [...new Set([...form.scopes, ...visible])]
-      : form.scopes.filter((item) => !visible.includes(item));
   }
 
   isFormValid(form: TokenFormState): boolean {

@@ -52,6 +52,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   FpcItemCardComponent,
+  FpcLabelComponent,
   FpcMoneyPipe,
   FpcMultiSelectComponent,
   type FpcMultiSelectOption,
@@ -152,6 +153,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
   selector: 'framework-billing-addons-page',
   standalone: true,
   imports: [
+    FpcLabelComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,
     FpcMoneyPipe,
@@ -936,7 +938,6 @@ export class AddonsPageComponent implements OnInit {
   }
 
   readonly multiSelectSearchLabel = BILLING_MULTI_SELECT_LABELS.search;
-  readonly multiSelectRemoveLabel = BILLING_MULTI_SELECT_LABELS.remove;
   readonly multiSelectEmptyLabel = BILLING_MULTI_SELECT_LABELS.empty;
 
   addonProviderOptions(providers: ProviderDetail[]): FpcMultiSelectOption[] {

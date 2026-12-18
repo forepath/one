@@ -1,7 +1,6 @@
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
-import { assertProvisionedAuthenticationConfig } from '../../contributors/shared/external-auth-config.utils';
 import type { CreateSubscriptionDto } from '../../dto/create-subscription.dto';
 import type { AddonEntity } from '../../entities/addon.entity';
 import { BillingIntervalType, type ServicePlanEntity } from '../../entities/service-plan.entity';
@@ -11,6 +10,7 @@ import { AddonChildrenService } from '../../services/addon-children.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { OsImageSelectionService } from '../../services/os-image-selection.service';
 import { PricingService } from '../../services/pricing.service';
@@ -24,6 +24,11 @@ import { assertAddonConfigsMatchSelection } from '../../utils/addon-config.utils
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
 import { roundCurrencyAmount } from '../../utils/currency-amount.util';
+import {
+  applyIntegratedStackOrderHooks,
+  canonicalizeOrderServiceInConfig,
+  provisioningServiceAllowlist,
+} from '../../utils/integrated-stack-order.utils';
 import {
   OS_IMAGE_CONFIG_KEY,
   OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
@@ -56,7 +61,6 @@ import {
   stripServerTypeByProviderFromConfig,
   stripServerTypeFromRequestedConfig,
 } from '../../utils/provider-server-type.utils';
-import { ProvisioningServiceType } from '../../utils/scripts/integrated-provisioning-service';
 import {
   applyResolvedProvisioningSelectionToConfig,
   resolveOrderProvisioningSelection,
@@ -127,6 +131,7 @@ export class SubscriptionOrderPreparationService {
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
+    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
   ) {}
 
   /**
@@ -410,7 +415,14 @@ export class SubscriptionOrderPreparationService {
 
     const schemaForValidation =
       (provider ? this.providerRegistry.getProvider(provider)?.configSchema : undefined) ?? serviceType.configSchema;
-    const validationErrors = validateConfigSchema(schemaForValidation, effectiveConfig);
+
+    canonicalizeOrderServiceInConfig(effectiveConfig);
+
+    const validationErrors = validateConfigSchema(schemaForValidation, effectiveConfig, {
+      enumOverrides: this.integratedStackRegistry
+        ? { service: provisioningServiceAllowlist(this.integratedStackRegistry) }
+        : undefined,
+    });
 
     if (validationErrors.length > 0) {
       throw new BadRequestException(validationErrors.join('; '));
@@ -438,17 +450,13 @@ export class SubscriptionOrderPreparationService {
       }
     }
 
-    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
-
-    if (
-      service === ProvisioningServiceType.AgenstraManager &&
-      (effectiveConfig.authenticationMethod as string) === 'users'
-    ) {
-      effectiveConfig.authenticationMethod = 'api-key';
+    // Stack order hooks: normalize the config and reject settings the stack could not start with (before anything is
+    // charged). Unknown or no longer loaded stacks are rejected.
+    if (this.integratedStackRegistry) {
+      applyIntegratedStackOrderHooks(this.integratedStackRegistry, effectiveConfig, { assert: true });
     }
 
-    // Reject identity provider settings the provisioned stack could not start with (before anything is charged).
-    assertProvisionedAuthenticationConfig(service, effectiveConfig);
+    const service = normalizeProvisioningService(effectiveConfig.service as string | undefined);
 
     if (service === 'custom') {
       const scriptId = effectiveConfig.scriptId as string | undefined;

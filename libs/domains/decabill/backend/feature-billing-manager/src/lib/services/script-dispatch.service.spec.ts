@@ -1,5 +1,8 @@
 import { ScriptEntity } from '../entities/script.entity';
-import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
+import {
+  ProvisioningServiceType,
+  resetIntegratedStackKeyAliases,
+} from '../utils/scripts/integrated-provisioning-service';
 
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ScriptDispatchService } from './script-dispatch.service';
@@ -10,8 +13,12 @@ jest.mock('../utils/scripts/custom-configuration.utils', () => ({
 }));
 
 describe('ScriptDispatchService', () => {
+  afterEach(() => {
+    resetIntegratedStackKeyAliases();
+  });
+
   const baseParams = {
-    effectiveConfig: { service: ProvisioningServiceType.AgenstraController },
+    effectiveConfig: { service: 'agenstra-controller' },
     hostname: 'host1',
     baseDomain: 'spirde.com',
   };
@@ -62,34 +69,41 @@ describe('ScriptDispatchService', () => {
     });
     const dispatch = createService(registry);
 
-    expect(dispatch.buildUserData({ ...baseParams, service: ProvisioningServiceType.AgenstraController })).toBe(
-      'controller-user-data',
-    );
-    expect(dispatch.buildUserData({ ...baseParams, service: ProvisioningServiceType.AgenstraManager })).toBe(
-      'manager-user-data',
-    );
-    expect(dispatch.buildUserData({ ...baseParams, service: ProvisioningServiceType.DecabillBilling })).toBe(
-      'decabill-user-data',
-    );
+    expect(dispatch.buildUserData({ ...baseParams, service: 'agenstra-controller' })).toBe('controller-user-data');
+    expect(dispatch.buildUserData({ ...baseParams, service: 'agenstra-manager' })).toBe('manager-user-data');
+    expect(dispatch.buildUserData({ ...baseParams, service: 'decabill-billing' })).toBe('decabill-user-data');
   });
 
-  it('maps legacy controller and manager aliases to registered stacks', () => {
+  it('maps the legacy aliases the stacks declare to registered stacks', () => {
     const registry = new IntegratedStackRegistryService();
 
     registry.register({
       key: 'agenstra-controller',
       displayName: 'Agenstra Controller',
+      legacyKeys: ['controller'],
       buildUserData: () => 'controller-user-data',
     });
     registry.register({
       key: 'agenstra-manager',
       displayName: 'Agenstra Manager',
+      legacyKeys: ['manager'],
       buildUserData: () => 'manager-user-data',
     });
     const dispatch = createService(registry);
 
     expect(dispatch.buildUserData({ ...baseParams, service: 'controller' })).toBe('controller-user-data');
     expect(dispatch.buildUserData({ ...baseParams, service: 'manager' })).toBe('manager-user-data');
+  });
+
+  it('provisions externally loaded stacks like first-party ones', () => {
+    const registry = new IntegratedStackRegistryService();
+
+    registry.register(
+      { key: 'acme-stack', displayName: 'Acme', buildUserData: ({ hostname }) => `acme:${hostname}` },
+      { external: true },
+    );
+
+    expect(createService(registry).buildUserData({ ...baseParams, service: 'acme-stack' })).toBe('acme:host1');
   });
 
   it('throws for unknown integrated keys instead of falling back to controller', () => {
@@ -119,7 +133,7 @@ describe('ScriptDispatchService', () => {
     });
     const dispatch = createService(registry);
 
-    expect(() => dispatch.buildUserData({ ...baseParams, service: ProvisioningServiceType.AgenstraManager })).toThrow(
+    expect(() => dispatch.buildUserData({ ...baseParams, service: 'agenstra-manager' })).toThrow(
       'Integrated script stack is not provisionable: agenstra-manager',
     );
   });

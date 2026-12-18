@@ -95,7 +95,7 @@ describe('DigitalOceanCatalogService', () => {
         params: { type: 'distribution', per_page: 200 },
       });
       expect(cache.setJson).toHaveBeenCalledWith(
-        expect.stringMatching(/:provider-os-images:digital-ocean$/),
+        expect.stringMatching(/:provider-os-images:v2:digital-ocean$/),
         result,
         expect.any(Number),
       );

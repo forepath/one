@@ -1,10 +1,8 @@
-import { IntegratedProvisioningService } from './integrated-provisioning-service';
+import { registerIntegratedStackKeyAliases, resetIntegratedStackKeyAliases } from './integrated-provisioning-service';
 import {
   applyResolvedProvisioningSelectionToConfig,
   collectCustomScriptIdsFromPlanDefaults,
-  correctOverBackfilledProvisioningOptions,
   encodeProvisioningOptionKey,
-  migrateLegacyPlanProviderConfigDefaults,
   normalizePlanProviderConfigDefaults,
   parsePlanProvisioningOptions,
   parseProvisioningOptionKey,
@@ -14,7 +12,23 @@ import {
   resolvePlanProvisioningOptions,
 } from './plan-provisioning-options.utils';
 
+/** Stack keys of the first-party contributors (core code itself never lists stacks). */
+const IntegratedProvisioningService = {
+  AgenstraController: 'agenstra-controller',
+  AgenstraManager: 'agenstra-manager',
+  DecabillBilling: 'decabill-billing',
+} as const;
+
 describe('planProvisioningOptionsUtils', () => {
+  beforeAll(() => {
+    registerIntegratedStackKeyAliases('agenstra-controller', { legacyKeys: ['controller'], legacyDefault: true });
+    registerIntegratedStackKeyAliases('agenstra-manager', { legacyKeys: ['manager'] });
+  });
+
+  afterAll(() => {
+    resetIntegratedStackKeyAliases();
+  });
+
   describe('parsePlanProvisioningOptions', () => {
     it('reads explicit provisioningOptions only', () => {
       const options = parsePlanProvisioningOptions({
@@ -39,53 +53,6 @@ describe('planProvisioningOptionsUtils', () => {
       ).toEqual([]);
       expect(parsePlanProvisioningOptions({ service: IntegratedProvisioningService.AgenstraManager })).toEqual([]);
       expect(parsePlanProvisioningOptions({ scriptIds: ['cfg-a', 'cfg-b'] })).toEqual([]);
-    });
-  });
-
-  describe('migrateLegacyPlanProviderConfigDefaults', () => {
-    it('preserves a single legacy integrated controller option', () => {
-      const migrated = migrateLegacyPlanProviderConfigDefaults({
-        service: IntegratedProvisioningService.AgenstraController,
-        region: 'fsn1',
-      });
-
-      expect(migrated?.['provisioningOptions']).toEqual([
-        { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
-      ]);
-      expect(migrated?.['service']).toBe('agenstra-controller');
-      expect(migrated?.['region']).toBe('fsn1');
-    });
-
-    it('preserves a single legacy integrated manager option', () => {
-      const migrated = migrateLegacyPlanProviderConfigDefaults({
-        service: IntegratedProvisioningService.AgenstraManager,
-        region: 'fsn1',
-      });
-
-      expect(migrated?.['provisioningOptions']).toEqual([
-        { type: 'integrated', service: IntegratedProvisioningService.AgenstraManager },
-      ]);
-      expect(migrated?.['service']).toBe('agenstra-manager');
-    });
-
-    it('preserves legacy custom configs without adding integrated options', () => {
-      const migrated = migrateLegacyPlanProviderConfigDefaults({
-        service: 'custom',
-        scriptId: 'cfg-legacy',
-      });
-
-      expect(migrated?.['provisioningOptions']).toEqual([{ type: 'custom', scriptId: 'cfg-legacy' }]);
-      expect(migrated?.['service']).toBe('custom');
-      expect(migrated?.['scriptId']).toBe('cfg-legacy');
-    });
-
-    it('skips plans that already have provisioningOptions', () => {
-      const defaults = {
-        provisioningOptions: [{ type: 'integrated', service: IntegratedProvisioningService.AgenstraManager }],
-        service: IntegratedProvisioningService.AgenstraController,
-      };
-
-      expect(migrateLegacyPlanProviderConfigDefaults(defaults)).toBe(defaults);
     });
   });
 
@@ -291,8 +258,19 @@ describe('planProvisioningOptionsUtils', () => {
       expect(parseProvisioningOptionKey('')).toBeNull();
       expect(parseProvisioningOptionKey('   ')).toBeNull();
       expect(parseProvisioningOptionKey('unknown:key')).toBeNull();
-      expect(parseProvisioningOptionKey('integrated:invalid')).toBeNull();
+      expect(parseProvisioningOptionKey('integrated:Not Valid')).toBeNull();
+      expect(parseProvisioningOptionKey('integrated:custom')).toBeNull();
       expect(parseProvisioningOptionKey('custom:')).toBeNull();
+    });
+
+    it('parses externally loaded stack keys (registration is checked by the caller)', () => {
+      expect(parseProvisioningOptionKey('integrated:acme-stack')).toEqual({
+        type: 'integrated',
+        service: 'acme-stack',
+      });
+      expect(
+        parsePlanProvisioningOptions({ provisioningOptions: [{ type: 'integrated', service: 'acme-stack' }] }),
+      ).toEqual([{ type: 'integrated', service: 'acme-stack' }]);
     });
 
     it('parses integrated and custom keys', () => {
@@ -341,7 +319,7 @@ describe('planProvisioningOptionsUtils', () => {
             { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
             { type: 'custom', scriptId: 'cfg-1' },
             { type: 'custom', scriptId: 'cfg-1' },
-            { type: 'integrated', service: 'invalid' },
+            { type: 'integrated', service: 'Not A Key' },
             null,
           ],
         }),
@@ -349,62 +327,6 @@ describe('planProvisioningOptionsUtils', () => {
         { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
         { type: 'custom', scriptId: 'cfg-1' },
       ]);
-    });
-  });
-
-  describe('correctOverBackfilledProvisioningOptions', () => {
-    it('collapses dual integrated backfill to legacy manager service', () => {
-      const corrected = correctOverBackfilledProvisioningOptions({
-        service: IntegratedProvisioningService.AgenstraManager,
-        region: 'fsn1',
-        provisioningOptions: [
-          { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
-          { type: 'integrated', service: IntegratedProvisioningService.AgenstraManager },
-        ],
-      });
-
-      expect(corrected?.['provisioningOptions']).toEqual([
-        { type: 'integrated', service: IntegratedProvisioningService.AgenstraManager },
-      ]);
-      expect(corrected?.['service']).toBe('agenstra-manager');
-    });
-
-    it('keeps custom options when dual integrated backfill included custom configs', () => {
-      const corrected = correctOverBackfilledProvisioningOptions({
-        provisioningOptions: [
-          { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
-          { type: 'integrated', service: IntegratedProvisioningService.AgenstraManager },
-          { type: 'custom', scriptId: 'cfg-1' },
-        ],
-      });
-
-      expect(corrected?.['provisioningOptions']).toEqual([{ type: 'custom', scriptId: 'cfg-1' }]);
-      expect(corrected?.['service']).toBe('custom');
-      expect(corrected?.['scriptId']).toBe('cfg-1');
-    });
-
-    it('returns undefined when no corrective action is needed', () => {
-      expect(
-        correctOverBackfilledProvisioningOptions({
-          provisioningOptions: [{ type: 'integrated', service: IntegratedProvisioningService.AgenstraManager }],
-          service: IntegratedProvisioningService.AgenstraManager,
-        }),
-      ).toBeUndefined();
-    });
-
-    it('collapses ambiguous dual integrated backfill to controller when service was cleared', () => {
-      const corrected = correctOverBackfilledProvisioningOptions({
-        region: 'fsn1',
-        provisioningOptions: [
-          { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
-          { type: 'integrated', service: IntegratedProvisioningService.AgenstraManager },
-        ],
-      });
-
-      expect(corrected?.['provisioningOptions']).toEqual([
-        { type: 'integrated', service: IntegratedProvisioningService.AgenstraController },
-      ]);
-      expect(corrected?.['service']).toBe('agenstra-controller');
     });
   });
 

@@ -1,11 +1,4 @@
-import {
-  IntegratedProvisioningService,
-  allIntegratedProvisioningServices,
-  canonicalizeIntegratedProvisioningService,
-} from './scripts/integrated-provisioning-service';
-
 export type ProviderConfigFieldScope = 'server' | 'product' | 'internal';
-export type IntegratedProductService = IntegratedProvisioningService;
 
 export interface ConfigSchemaPropertyDefinition {
   type?: string;
@@ -13,12 +6,10 @@ export interface ConfigSchemaPropertyDefinition {
   enum?: unknown[];
   visible?: boolean;
   scope?: ProviderConfigFieldScope;
-  productServices?: IntegratedProductService[];
   properties?: Record<string, unknown>;
 }
 
 const INTERNAL_PROVIDER_KEYS = new Set(['service', 'scriptId', 'scriptIds', 'provisioningOptions']);
-const ALL_INTEGRATED_PRODUCT_SERVICES = allIntegratedProvisioningServices();
 
 export function getProviderConfigFieldScope(
   key: string,
@@ -37,22 +28,6 @@ export function getProviderConfigFieldScope(
   }
 
   return 'server';
-}
-
-export function getProductServicesForProperty(
-  property: ConfigSchemaPropertyDefinition | undefined,
-): IntegratedProductService[] {
-  const services = property?.productServices;
-
-  if (Array.isArray(services) && services.length > 0) {
-    const canonical = services
-      .map((service) => (typeof service === 'string' ? canonicalizeIntegratedProvisioningService(service) : null))
-      .filter((service): service is IntegratedProductService => service !== null);
-
-    return [...new Set(canonical)];
-  }
-
-  return [...ALL_INTEGRATED_PRODUCT_SERVICES];
 }
 
 export function isProviderConfigPropertyVisible(property: ConfigSchemaPropertyDefinition | undefined): boolean {
@@ -84,65 +59,27 @@ export function getServerProviderConfigKeys(
   return keys.filter((key) => getProviderConfigFieldScope(key, schema?.[key]) === 'server');
 }
 
+/**
+ * Product-scoped keys a set of stacks reads. `productConfigFields` is the union of the selected stacks'
+ * `productConfigFields` (IntegratedStackModule): which product fields apply is declared by the stacks, not the schema.
+ */
 export function getProductProviderConfigKeys(
   schema: Record<string, ConfigSchemaPropertyDefinition> | null | undefined,
   keys: string[],
-  selectedServices: IntegratedProductService[],
+  productConfigFields: readonly string[],
 ): string[] {
-  if (selectedServices.length === 0) {
+  if (productConfigFields.length === 0) {
     return [];
   }
 
-  return keys.filter((key) => {
-    const property = schema?.[key];
+  const fields = new Set(productConfigFields);
 
-    if (getProviderConfigFieldScope(key, property) !== 'product') {
-      return false;
-    }
-
-    const productServices = getProductServicesForProperty(property);
-
-    return selectedServices.some((service) => productServices.includes(service));
-  });
+  return keys.filter((key) => getProviderConfigFieldScope(key, schema?.[key]) === 'product' && fields.has(key));
 }
-
-export const PRODUCT_FIELD_SERVICES: Record<string, IntegratedProductService[]> = {
-  authenticationMethod: [
-    IntegratedProvisioningService.AgenstraController,
-    IntegratedProvisioningService.AgenstraManager,
-    IntegratedProvisioningService.DecabillBilling,
-  ],
-  staticApiKey: [
-    IntegratedProvisioningService.AgenstraController,
-    IntegratedProvisioningService.AgenstraManager,
-    IntegratedProvisioningService.DecabillBilling,
-  ],
-  smtp: [
-    IntegratedProvisioningService.AgenstraController,
-    IntegratedProvisioningService.AgenstraManager,
-    IntegratedProvisioningService.DecabillBilling,
-  ],
-  oidc: [
-    IntegratedProvisioningService.AgenstraController,
-    IntegratedProvisioningService.AgenstraManager,
-    IntegratedProvisioningService.DecabillBilling,
-  ],
-  saml: [IntegratedProvisioningService.AgenstraController, IntegratedProvisioningService.DecabillBilling],
-  disableSignup: [IntegratedProvisioningService.AgenstraController, IntegratedProvisioningService.DecabillBilling],
-  disableForceLogin2fa: [
-    IntegratedProvisioningService.AgenstraController,
-    IntegratedProvisioningService.DecabillBilling,
-  ],
-  hetznerApiToken: [IntegratedProvisioningService.AgenstraController, IntegratedProvisioningService.DecabillBilling],
-  digitaloceanApiToken: [
-    IntegratedProvisioningService.AgenstraController,
-    IntegratedProvisioningService.DecabillBilling,
-  ],
-  git: [IntegratedProvisioningService.AgenstraManager],
-};
 
 /**
  * Marks provider schema properties with server/product scope for the billing console plan editor.
+ * Product fields apply to the stacks that declare them in `productConfigFields`.
  */
 export function applyProviderConfigFieldScopes(
   properties: Record<string, Record<string, unknown>>,
@@ -160,9 +97,8 @@ export function applyProviderConfigFieldScopes(
         return [key, { ...prop, scope: 'internal', visible: false }];
       }
 
-      const productServices = PRODUCT_FIELD_SERVICES[key] ?? [...ALL_INTEGRATED_PRODUCT_SERVICES];
-
-      return [key, { ...prop, scope: 'product', visible: false, productServices }];
+      // Which stacks read a product field is declared by the stacks (`productConfigFields`).
+      return [key, { ...prop, scope: 'product', visible: false }];
     }),
   );
 }

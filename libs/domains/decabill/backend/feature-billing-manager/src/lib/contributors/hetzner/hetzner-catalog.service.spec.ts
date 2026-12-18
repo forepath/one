@@ -115,7 +115,7 @@ describe('HetznerCatalogService', () => {
         expect.objectContaining({ params: expect.objectContaining({ page: 2 }) }),
       );
       expect(cache.setJson).toHaveBeenCalledWith(
-        expect.stringMatching(/:provider-os-images:hetzner$/),
+        expect.stringMatching(/:provider-os-images:v2:hetzner$/),
         result,
         expect.any(Number),
       );

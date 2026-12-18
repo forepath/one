@@ -1,7 +1,9 @@
 import '@angular/localize/init';
 
+import { filterFpcCheckPickerItems } from '@forepath/shared/frontend/ui-components';
+
 import {
-  filterWebhookEventViews,
+  toWebhookEventPickerItems,
   toWebhookEventView,
   toWebhookEventViews,
   type WebhookEventView,
@@ -58,16 +60,18 @@ describe('webhook-event-labels', () => {
       { type: 'acme.order.cancelled', label: 'Order cancelled', description: 'An order was withdrawn', known: true },
       { type: 'acme.invoice.paid', label: 'Acme invoice paid', description: null, known: false },
     ];
+    const items = toWebhookEventPickerItems(views);
+    const ids = (query: string) => filterFpcCheckPickerItems(items, query).map((item) => item.id);
 
-    expect(filterWebhookEventViews(views, 'PLACED').map((view) => view.type)).toEqual(['acme.order.placed']);
-    expect(filterWebhookEventViews(views, 'withdrawn').map((view) => view.type)).toEqual(['acme.order.cancelled']);
-    expect(filterWebhookEventViews(views, 'acme.invoice').map((view) => view.type)).toEqual(['acme.invoice.paid']);
-    expect(filterWebhookEventViews(views, '  ')).toEqual(views);
+    expect(ids('PLACED')).toEqual(['acme.order.placed']);
+    expect(ids('withdrawn')).toEqual(['acme.order.cancelled']);
+    expect(ids('acme.invoice')).toEqual(['acme.invoice.paid']);
+    expect(ids('  ')).toHaveLength(3);
   });
 
   it('finds a known type by its localized label', () => {
     const view = toWebhookEventView('ticket.created');
 
-    expect(filterWebhookEventViews([view], view.label.toUpperCase())).toEqual([view]);
+    expect(filterFpcCheckPickerItems(toWebhookEventPickerItems([view]), view.label.toUpperCase())).toHaveLength(1);
   });
 });

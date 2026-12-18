@@ -47,7 +47,7 @@ Provider-Module können den optionalen Hook `getOsImages(providerDefaults)` impl
 
 Ist die Betriebssystemwahl aktiv, erhält `provision` in seiner Konfiguration `osImage` (kanonische ID) und `osImageProviderRef` (das `providerImage` aus dem Katalog); Positionen ohne ermitteltes Image erhalten `ubuntu-26.04`. Unbekannte Referenzen sollten defensiv abgebildet und freie Zeichenketten nie an die Provider-API weitergegeben werden.
 
-Module für integrierte Stacks (`DYNAMIC_INTEGRATED_STACK_MODULES`) können `compatibleOsImages` deklarieren (exakte IDs, Globs wie `ubuntu-*` oder Versionsvergleiche wie `ubuntu>=24.04`; fehlend oder leer = jedes Image). Die Liste ist für Admins schreibgeschützt (`GET /integrated-stacks`) und schränkt die mit dem Stack angebotenen Images ein. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+Module für integrierte Stacks (`DYNAMIC_INTEGRATED_STACK_MODULES`) können `compatibleOsImages` deklarieren (exakte IDs, Globs wie `ubuntu-*` oder Versionsvergleiche wie `ubuntu>=24.04`; fehlend oder leer = jedes Image). Die Liste ist für Admins schreibgeschützt (integriertes Skript des Stacks in `GET /scripts`) und schränkt die mit dem Stack angebotenen Images ein. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
 
 Addon-Module können `configFields` deklarieren (Metadaten für Umgebungsvariablen im script-Stil). Decabill speichert diese Liste beim Anlegen und Aktualisieren im `configSchema` des Katalog-Addons; Administratoren setzen nur verschlüsselte Standardwerte. Bei der Bestellung werden die `addonConfigs` des Kunden mit den Standardwerten und zufällig erzeugten Werten in `configSnapshot` für `provision` / `teardown` zusammengeführt.
 
@@ -59,9 +59,9 @@ Addon-Module (`BillingAddonModule`), Skript-Module (`ScriptModule`) und Module f
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Addon-Modul (`DYNAMIC_ADDON_MODULES`)               | Ergänzt die am Katalog-Add-on gespeicherten Unter-Add-ons; gesperrt angezeigt, Admins können weitere hinzufügen |
 | Script-Modul (`DYNAMIC_SCRIPT_MODULES`)             | Ergänzt die an der Skript mit demselben `key` gespeicherten Unter-Add-ons; gesperrt angezeigt                   |
-| Externer Stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Ersetzt die Mandanteneinstellungen des Stacks; seine Unter-Add-ons sind schreibgeschützt (`editable: false`)    |
+| Externer Stack (`DYNAMIC_INTEGRATED_STACK_MODULES`) | Ersetzt die Unter-Add-ons seines integrierten Skripts; schreibgeschützt (`childAddonsEditable: false`)          |
 
-Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen sie in den Mandanteneinstellungen. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
+Hauseigene integrierte Stacks deklarieren keine Unter-Add-ons; Admins pflegen sie am integrierten Skript des Stacks. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
 
 ### Deklarierte Zähler und Erfassung
 
@@ -263,6 +263,28 @@ Neben `provision` / `teardown` kann ein Add-on-Modul (`BillingAddonModule`, `DYN
 | `getServiceSummary(ctx)` | Kleine JSON-Zusammenfassung in den Positionsdetails als `addonSummaries[moduleKey]`; nur zwischengespeicherte Werte, keine Fernaufrufe                     |
 
 Konsolen-Module (`ContributorUiModule`) bringen die Tab-Komponente, ihren NgRx-Store und die übersetzten Bezeichnungen ihrer Einstellungen (`settingLabels`) mit. Der eigene Container Manager ist so aufgebaut (siehe [Container Manager](./container-manager.md)).
+
+## Module für integrierte Stacks
+
+Ein integrierter Stack (`IntegratedStackModule`, hauseigener Contributor oder `DYNAMIC_INTEGRATED_STACK_MODULES`) ist eigenständig: Der Kern listet keine Stacks, alles Stack-spezifische deklariert das Modul. Decabill hält je Stack in jedem Mandanten ein integriertes Skript (siehe [Skripte: Integrierte Skripte](./scripts.md#integrierte-skripte)); Tarife bieten es als `integrated:<key>` an.
+
+| Feld                          | Zweck                                                                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`                         | Stack-Schlüssel (`^[a-z][a-z0-9-]{0,63}$`, nicht `custom` / `none`), als `service` in Tarifen und Positionen gespeichert                     |
+| `displayName`, `description`  | Vorgaben für Name und Beschreibung des integrierten Skripts (Admins können es umbenennen)                                                    |
+| `legacyKeys`, `legacyDefault` | Frühere Schlüssel in alten Daten; `legacyDefault` kennzeichnet den Stack, den alte Daten ohne `service` meinen (nur ein Stack)               |
+| `productConfigFields`         | Produktfelder des Provider-Schemas, die der Stack liest (z. B. `authenticationMethod`, `oidc`, `smtp`); nur für ihn angezeigt                |
+| `authenticationMethods`       | Unterstützte Werte von `authenticationMethod` (`users`, `api-key`, `oidc`, `saml`), in dieser Reihenfolge im Bestellformular angeboten       |
+| `capabilities`                | Funktionen der Serviceseite, z. B. `consoleLink` (der Stack stellt eine Konsole unter dem Hostnamen des Service bereit)                      |
+| `prepareOrderConfig(config)`  | Normalisiert die zusammengeführte Bestellkonfiguration vor dem Speichern (z. B. nicht unterstützte Werte); Bestellungen und Nachbestellungen |
+| `assertOrderConfig(config)`   | Prüfung bei der Bestellung mit den Bereitstellungsregeln; eine `HttpException` (z. B. `BadRequestException`) lehnt die Bestellung ab         |
+| `buildUserData(ctx)`          | cloud-init-User-Data; Stacks ohne diese Funktion werden gelistet, lassen sich aber nicht anbieten                                            |
+| `buildUpdateCommand()`        | Update-Befehl auf bereitgestellten Hosts (geplante Aktualisierung)                                                                           |
+| `serviceTabs`, `childAddons`  | Tabs der Servicedetails und deklarierte Unter-Add-ons                                                                                        |
+| `compatibleOsImages`          | Betriebssystem-Images, auf denen die User Data funktionieren (für Admins schreibgeschützt)                                                   |
+| `jobs`, `migrations`          | Contributor-Jobs und Plugin-Migrationen                                                                                                      |
+
+Die Registry (`IntegratedStackRegistryService`), die Schlüssel-Helfer und die Fabriken der hauseigenen Stacks (`createAgenstraControllerStackModule` und weitere) werden aus `@forepath/decabill/backend` exportiert. Bestellungen, Tarife und Dispatch akzeptieren nur registrierte Stacks: Ein unbekannter oder nicht mehr geladener Stack wird bei der Bestellung mit 400 abgelehnt, lässt sich nicht in einem Tarif speichern und schlägt bei der Bereitstellung geschlossen fehl.
 
 ## Billing-Provider-Metadaten
 

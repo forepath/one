@@ -2,7 +2,7 @@
 
 # Skripte
 
-Von Administratoren verwaltete Skript-Vorlagen für die Serviceart `custom` bei Tarifen mit aktivierter Bereitstellung. Skripte erreichen einen neuen Server über cloud-init (inline in den User-Data oder per Abruf, siehe [Server-Bereitstellung](./server-provisioning.md)).
+Von Administratoren verwaltete Skript-Vorlagen für die Serviceart `custom` bei Tarifen mit aktivierter Bereitstellung, in einem Katalog mit den **integrierten Skripten** der integrierten Stacks (siehe [Integrierte Skripte](#integrierte-skripte)). Skripte erreichen einen neuen Server über cloud-init (inline in den User-Data oder per Abruf, siehe [Server-Bereitstellung](./server-provisioning.md)).
 
 > **Umbenannt aus „Cloud-Init-Konfigurationen“.** Die Admin-API liegt jetzt unter `/scripts` statt `/cloud-init-configs`, Bestell- und Tarifkonfigurationen verwenden `scriptId` / `scriptIds` statt `cloudInitConfigId` / `cloudInitConfigIds`, der Add-on-Implementierungstyp `cloud_init_script` heißt jetzt `script` und die Tab-Quelle `cloud-init` heißt `script`. Gespeicherte Daten werden beim Upgrade migriert (verschlüsselte Bestell-Snapshots beim Lesen). Alte Namen von Umgebungsvariablen und `DYNAMIC_CLOUD_INIT_MODULES` werden weiterhin gelesen (siehe [Umgebungskonfiguration](../deployment/environment-configuration.md#abruf-von-skripten)), und die Console leitet `/administration/cloud-init-configs` auf `/administration/scripts` um.
 
@@ -20,13 +20,14 @@ Die Billing Console sendet bei jedem API-Aufruf den Header `X-Tenant` aus `billi
 
 ## Übersicht
 
-Mit Skripte definieren Betreiber wiederverwendbare Bereitstellungsvorlagen, ohne ein neues Produkt-Bundle ausliefern zu müssen. Jede Vorlage unterstützt drei Bereitstellungsmodi:
+Mit Skripten definieren Betreiber wiederverwendbare Bereitstellungsvorlagen, ohne ein neues Produkt-Bundle ausliefern zu müssen. Jede Vorlage unterstützt drei Bereitstellungsmodi, dazu `module` für integrierte Skripte:
 
-| Modus                | Beschreibung                                                                  |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `simple`             | Einzelnes Docker-Image mit generierter Compose-Datei (Standard)               |
-| `compose-template`   | Eigenes Docker-Compose-YAML mit Ersetzung von Platzhaltern                    |
-| `user-data-template` | Vollständiges cloud-init-User-Data-Bash-Skript mit Ersetzung von Platzhaltern |
+| Modus                | Beschreibung                                                                                    |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `simple`             | Einzelnes Docker-Image mit generierter Compose-Datei (Standard)                                 |
+| `compose-template`   | Eigenes Docker-Compose-YAML mit Ersetzung von Platzhaltern                                      |
+| `user-data-template` | Vollständiges cloud-init-User-Data-Bash-Skript mit Ersetzung von Platzhaltern                   |
+| `module`             | Integriertes Skript: Die User Data stammen aus dem Code des integrierten Stacks (nicht setzbar) |
 
 Vorlagen legen außerdem Host-Pfade, die Port-Zuordnung und eine geordnete Liste von Umgebungsvariablen fest. Tarife verweisen per ID auf eine Vorlage, wenn `providerConfigDefaults.service` auf `custom` gesetzt ist.
 
@@ -81,6 +82,18 @@ Frontend-Komponenten registrieren sich weiterhin über die Tab-ID in `SERVICE_DE
 
 Der Tarifeditor der Billing Console zeigt **Standardkonfiguration Anbieter** für die grundlegenden Serverfelder (`serverType`, Standort, `firewallId`). Einstellungen integrierter Stacks und tarifbezogene Überschreibungen von script-Umgebungsvariablen erscheinen unter **Produktstandards** nur, wenn die gewählten Kundenoptionen sie erfordern.
 
+## Integrierte Skripte
+
+Integrierte Stacks (Agenstra Controller, Agenstra Manager, Decabill Billing und Stacks aus `DYNAMIC_INTEGRATED_STACK_MODULES`, siehe [Dynamische Provider-Plugins](./dynamic-provider-plugins.md)) sind eigenständige Contributors. Decabill hält je registriertem Stack in jedem Mandanten ein **integriertes Skript**, sodass Stacks und Admin-Skripte eine Liste bilden:
+
+- Es wird beim Start angelegt, wenn es fehlt (`script.created`), und hat den Bereitstellungsmodus `module`, `integrated: true` und den Stack-Schlüssel als `moduleKey`. Ist der Stack-Schlüssel durch ein Admin-Skript belegt, erhält das integrierte Skript den Schlüssel `<Stack-Schlüssel>-integrated`.
+- Es ist immer aktiv und lässt sich nicht löschen. Bereitstellung, kompatible Betriebssysteme, Produktfelder (`productConfigFields`) und deklarierte Unter-Add-ons stammen aus dem Stack und sind schreibgeschützt; Änderungen daran (oder eine Deaktivierung) werden mit 400 abgelehnt.
+- **Name**, **Beschreibung** und **Unter-Add-ons** bleiben bearbeitbar. Name und Beschreibung sehen Kunden für die Option im Bestellformular und auf der Serviceseite.
+- Tarife bieten es als `integrated:<moduleKey>` an (nicht als `custom:<id>`); ein integriertes Skript kann nie als `custom`-Option verwendet werden.
+- Wird ein Stack nicht mehr geladen (ein externes Modul wurde entfernt), bleibt sein integriertes Skript mit `moduleAvailable: false` in der Liste. Tarife können es nicht mehr anbieten, Bestellungen damit werden mit 400 abgelehnt.
+
+Die Unter-Add-on-Einstellungen der früheren Tabelle `billing_integrated_stack_settings` wurden beim Upgrade in diese Zeilen übernommen.
+
 ## Admin-API
 
 | Methode | Pfad                                    | Auth  | Zweck                                                                    |
@@ -90,8 +103,12 @@ Der Tarifeditor der Billing Console zeigt **Standardkonfiguration Anbieter** fü
 | GET     | `/scripts/{id}`                         | Admin | Konfiguration mit entschlüsselten Standardwerten abrufen                 |
 | POST    | `/scripts/{id}`                         | Admin | Konfiguration aktualisieren                                              |
 | DELETE  | `/scripts/{id}`                         | Admin | Konfiguration löschen (gesperrt, solange aktive Tarife darauf verweisen) |
-| GET     | `/integrated-stacks`                    | Admin | Integrierte Stacks mit ihren Unter-Add-ons auflisten                     |
-| PUT     | `/integrated-stacks/{key}/child-addons` | Admin | Unter-Add-ons eines integrierten Stacks ersetzen                         |
+| GET     | `/integrated-stacks`                    | Admin | Veraltet: integrierte Stacks mit ihren Unter-Add-ons                     |
+| PUT     | `/integrated-stacks/{key}/child-addons` | Admin | Veraltet: Unter-Add-ons eines Stacks ersetzen                            |
+
+`GET /scripts` liefert Admin-Skripte und integrierte Skripte. Integrierte Skripte akzeptieren bei `POST /scripts/{id}` nur `name`, `description`, `childAddonIds` und `mandatoryChildAddonIds`. Die Endpunkte unter `/integrated-stacks` lesen und schreiben dieselben Daten und bleiben für bestehende API-Clients erhalten.
+
+Änderungen senden die Webhooks `script.created`, `script.updated` und `script.deleted` (nur IDs und Metadaten, nie Vorlagen oder Umgebungsvariablen; siehe [Webhooks](./webhooks.md)).
 
 Die Bestellfelder für Kunden werden über `GET /service-plans/{planId}/scripts/{configId}/order-fields` geladen (tarifbezogen; siehe Bestellablauf für Kunden).
 
@@ -102,7 +119,7 @@ Details zum Schema finden Sie in der [API-Referenz](../api-reference/README.md).
 Skripte und integrierte Stacks können Katalog-Add-ons als **Unter-Add-ons** enthalten (`childAddonIds`, dazu `mandatoryChildAddonIds` als Teilmenge). Wählt ein Kunde die Bereitstellungsoption, werden Pflicht-Unter-Add-ons immer in die Bestellung aufgenommen (auch wenn der Tarif sie nicht aufführt), optionale Unter-Add-ons sind vorausgewählt, sofern der Tarif sie erlaubt. Unter-Add-ons müssen aktive Katalog-Add-ons sein; zulässig sind höchstens 50 direkte Unter-Add-ons und 5 Verschachtelungsebenen.
 
 - **Skripte:** Die Listen werden mit `POST /scripts` und `POST /scripts/{id}` gesendet (fehlen beide, bleiben die gespeicherten Listen erhalten). Ein script-Code-Modul (`DYNAMIC_SCRIPT_MODULES`, zugeordnet über `key`) kann weitere Unter-Add-ons deklarieren; sie werden als `declaredChildAddons` geliefert, zu den gespeicherten hinzugefügt und lassen sich von Admins nicht entfernen.
-- **Integrierte Stacks:** Unter-Add-ons sind Mandanteneinstellungen je Stack-Schlüssel (`GET /integrated-stacks`, `PUT /integrated-stacks/{key}/child-addons`, Scope `catalog:admin`, Admins und Manager). Ein externer Stack aus `DYNAMIC_INTEGRATED_STACK_MODULES`, der `childAddons` deklariert, ist schreibgeschützt (`editable: false`).
+- **Integrierte Skripte:** Unter-Add-ons werden am integrierten Skript des Stacks gespeichert (`POST /scripts/{id}` oder das veraltete `PUT /integrated-stacks/{key}/child-addons`; Scope `catalog:admin`, Admins und Manager). Ein externer Stack aus `DYNAMIC_INTEGRATED_STACK_MODULES`, der `childAddons` deklariert, ist schreibgeschützt (`childAddonsEditable: false`); seine deklarierten Unter-Add-ons werden als `declaredChildAddons` geliefert.
 
 `GET /service-plans/{id}/order-provisioning-options` liefert jede Option mit ihren wirksamen `childAddons`. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
 
@@ -112,13 +129,15 @@ Jedes Skript hat `compatibleOsImages` (`POST /scripts`, `POST /scripts/{id}`, `S
 
 - Bestellungen mit dem Skript bieten nur passende Images an; bleibt zusammen mit den Add-ons der Bestellung kein passendes Image übrig, kommt 400 zurück.
 - Das Einschränken der Liste wird mit 400 abgelehnt, wenn ein aktiver Tarif mit diesem Skript danach kein nutzbares Image mehr hätte.
-- Die eingebaute Bereitstellung (integrierte Stacks und Server ohne Bereitstellung) funktioniert auf `ubuntu>=22.04`. Integrierte Stacks melden ihre Liste schreibgeschützt in `GET /integrated-stacks`; `GET /service-plans/{id}/order-provisioning-options` liefert `compatibleOsImages` je Option.
+- Die eingebaute Bereitstellung (integrierte Stacks und Server ohne Bereitstellung) funktioniert auf `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`. Integrierte Skripte melden die Liste ihres Stacks schreibgeschützt in `GET /scripts`; `GET /service-plans/{id}/order-provisioning-options` liefert `compatibleOsImages` je Option.
 
 Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
 
 ## Admin-Oberfläche
 
-Die Seite **Konfigurationen** befindet sich in der Billing Console unter „Administration“, direkt unterhalb von **Anbieter** (`/administration/scripts`). Betreiber können dort Vorlagen anlegen, bearbeiten und löschen und Umgebungsvariablen verwalten. Hinzufügen, Umsortieren und Entfernen funktionieren genauso wie bei den Bestell-Highlights der Tarife.
+Die Seite **Skripte** befindet sich in der Billing Console unter „Administration“, direkt unterhalb von **Anbieter** (`/administration/scripts`). Sie ist eine Liste aus Admin-Skripten und integrierten Skripten. Betreiber können dort Vorlagen anlegen, bearbeiten und löschen und Umgebungsvariablen verwalten. Hinzufügen, Umsortieren und Entfernen funktionieren genauso wie bei den Bestell-Highlights der Tarife.
+
+Integrierte Skripte zeigen den Modus **Modul (integriert)**. Sie haben keine Aktion „Löschen“, und die Sammelaktionen Aktivieren, Deaktivieren und Löschen überspringen sie. Ihr Bearbeitungsdialog zeigt einen Hinweis und, wie bei integrierten Add-ons, die vom Stack festgelegten Felder als deaktivierte Eingaben (kompatible Betriebssysteme mit den passenden Images, Bereitstellungsmodus **Modul**, Modulschlüssel, Aktiv); bearbeitbar sind nur Name, Beschreibung und Unter-Add-ons (Unter-Add-ons sind schreibgeschützt, wenn ein externer Stack sie deklariert). Ein Stack, der nicht mehr geladen wird, ist als nicht verfügbar markiert.
 
 Compose- und User-Data-Vorlagen bearbeiten Sie in Monaco-basierten Code-Editoren (YAML- und Shell-Syntax), die im hellen und dunklen Modus dem Decabill-Bootstrap-Theme folgen.
 
@@ -138,9 +157,9 @@ Tarife können eine oder mehrere Bereitstellungsoptionen anbieten, aus denen Kun
 }
 ```
 
-Unterstützt das Provider-Schema Bereitstellungsprodukte, zeigt der Tarifeditor Checkboxen für die integrierten Stacks (Agenstra Controller, Agenstra Manager) und für jede aktive Skript. Bei neuen Tarifen sind beide integrierten Optionen standardmäßig ausgewählt. Provider-Schlüssel wie `serverType` und `region` nutzen weiterhin das bestehende Provider-Schema.
+Unterstützt das Provider-Schema Bereitstellungsprodukte, zeigt der Tarifeditor die durchsuchbare Liste **Vom Kunden wählbare Optionen** (Suche, Alle-auswählen für die angezeigten Einträge, Anzahl der ausgewählten) mit den integrierten Stacks (Agenstra Controller, Agenstra Manager, Decabill Billing und geladene externe Stacks), **Keine Bereitstellung (Bare-Server)** und jedem aktiven Skript. Neue Tarife wählen jeden verfügbaren integrierten Stack vor. Provider-Schlüssel wie `serverType` und `region` nutzen weiterhin das bestehende Provider-Schema.
 
-Die Checkbox **Keine Bereitstellung (Bare-Server)** fügt `{ "type": "none" }` hinzu (Optionsschlüssel `none`). Sie wird angeboten, wenn das `service`-Enum des Providers `none` enthält (Hetzner und DigitalOcean), und ist nie vorausgewählt. Ein Tarif kann auch ausschließlich diese Option anbieten. Bestellungen erzeugen dann einen Bare-Server ohne Skript (siehe [Server-Bereitstellung](./server-provisioning.md#server-ohne-bereitstellung)). Kunden können `none` nur bei Tarifen wählen, die diese Option anbieten.
+Die Checkbox **Keine Bereitstellung (Bare-Server)** fügt `{ "type": "none" }` hinzu (Optionsschlüssel `none`). Sie wird angeboten, wenn das `service`-Enum des Providers `none` enthält (Hetzner und DigitalOcean), und ist nie vorausgewählt. Ein Tarif kann auch ausschließlich diese Option anbieten. Bestellungen erzeugen dann einen Bare-Server: ohne vorinstallierten Software-Stack und ohne Skript, nur mit den SSH-Grundeinstellungen (siehe [Server-Bereitstellung](./server-provisioning.md#server-ohne-bereitstellung)). Kunden können `none` nur bei Tarifen wählen, die diese Option anbieten.
 
 `GET /service-plans/{id}/order-provisioning-options` liefert die Optionsliste für Kunden (Bezeichnungen, Beschreibungen und `childAddons`) für den Bestelldialog. Das Anhaken einer Option im Tarifeditor setzt auch die Haken ihrer Unter-Add-ons; optionale lassen sich wieder abwählen, verpflichtende bleiben gesperrt und werden beim Speichern in die erlaubten Add-ons des Tarifs aufgenommen.
 
@@ -166,7 +185,7 @@ Benutzerdefiniertes cloud-init wird von `custom-configuration.utils` erstellt. I
 
 Bei Anbietern mit `supportsRemoteUserData` (Hetzner, DigitalOcean) erreichen die erzeugten User-Data den Server über ein Startskript, das sie von der Billing-API abruft. Die Größe von Templates ist damit nicht mehr an die User-Data-Grenze des Anbieters gebunden. User-Data-Templates müssen dafür mit einem Shebang (`#!`) beginnen; andere Formate (etwa `#cloud-config`) bleiben in den User-Data. Siehe [Server-Bereitstellung](./server-provisioning.md) (Abruf der User-Data).
 
-Die IDs der integrierten Services lauten `agenstra-controller` und `agenstra-manager` (Optionsschlüssel `integrated:agenstra-controller` / `integrated:agenstra-manager`). Die älteren Werte `controller` / `manager` werden beim Lesen älterer Tarif-Standardwerte, Servicetyp-Schemas oder Client-Anfragen weiterhin akzeptiert; gespeicherte Daten (einschließlich der Enums/`productServices` in `billing_service_types.config_schema`) schreibt die Migration `1775500000000_RenameIntegratedProvisioningServiceIds` um.
+Die IDs der integrierten Services lauten `agenstra-controller` und `agenstra-manager` (Optionsschlüssel `integrated:agenstra-controller` / `integrated:agenstra-manager`). Die älteren Werte `controller` / `manager` werden beim Lesen älterer Tarif-Standardwerte, Servicetyp-Schemas oder Client-Anfragen weiterhin akzeptiert (von den Stacks als `legacyKeys` deklariert); gespeicherte Daten (einschließlich der Enums/`productServices` in `billing_service_types.config_schema`) schreibt die Migration `1775500000000_RenameIntegratedProvisioningServiceIds` um.
 
 ### Automatische Image-Updates
 

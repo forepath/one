@@ -22,7 +22,6 @@ import {
   fillPeriodSeriesPoints,
   getBillingServerLocationLabel,
   osImageLabelFromServerMetadata,
-  integratedProvisioningServiceLabel,
   isBillingServerOff,
   isBillingServerOnline,
   isBillingServerStartable,
@@ -704,10 +703,6 @@ export class ServiceDetailPageComponent implements OnInit {
   productServiceLabel(detail: SubscriptionItemDetailResponse): string {
     const service = detail.service;
 
-    if (service === 'agenstra-manager' || service === 'agenstra-controller' || service === 'decabill-billing') {
-      return integratedProvisioningServiceLabel(service);
-    }
-
     if (service === 'custom') {
       return $localize`:@@featureServiceDetail-customService:Custom application`;
     }
@@ -716,7 +711,8 @@ export class ServiceDetailPageComponent implements OnInit {
       return $localize`:@@featureServiceDetail-bareServerService:Server`;
     }
 
-    return integratedProvisioningServiceLabel('agenstra-controller');
+    // The integrated stack's name (its integrated script); the raw key for stacks that are no longer loaded.
+    return detail.serviceLabel?.trim() || service || $localize`:@@featureServiceDetail-bareServerService:Server`;
   }
 
   providerLabel(detail: SubscriptionItemDetailResponse): string | undefined {
@@ -746,10 +742,8 @@ export class ServiceDetailPageComponent implements OnInit {
   }
 
   showConsoleLink(detail: SubscriptionItemDetailResponse): boolean {
-    const service = detail.service ?? 'agenstra-controller';
-
     return (
-      (service === 'agenstra-controller' || service === 'decabill-billing') &&
+      detail.serviceCapabilities?.consoleLink === true &&
       detail.serverInfo != null &&
       isBillingServerOnline(detail.serverInfo)
     );

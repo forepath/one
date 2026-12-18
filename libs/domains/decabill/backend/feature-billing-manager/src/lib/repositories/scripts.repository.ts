@@ -39,6 +39,22 @@ export class ScriptsRepository {
       .getMany();
   }
 
+  /** Rows of the tenant backed by an integrated stack (provisioning mode `module`). */
+  async findByModuleKey(moduleKey: string): Promise<ScriptEntity[]> {
+    return await this.repository.find({
+      where: { moduleKey, tenantId: getRequiredTenantId() },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  /** Integrated scripts of the tenant (one per integrated stack). */
+  async findIntegrated(): Promise<ScriptEntity[]> {
+    return await this.repository.find({
+      where: { isIntegrated: true, tenantId: getRequiredTenantId() },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   async findByKey(key: string): Promise<ScriptEntity | null> {
     return await this.repository.findOne({ where: { key, tenantId: getRequiredTenantId() } });
   }

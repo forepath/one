@@ -29,10 +29,7 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
 import { ServerInfo } from '../utils/provisioning.utils';
-import {
-  ProvisioningServiceType,
-  canonicalizeIntegratedProvisioningService,
-} from '../utils/scripts/integrated-provisioning-service';
+import { ProvisioningServiceType } from '../utils/scripts/integrated-provisioning-service';
 import { normalizeProvisioningService } from '../utils/scripts/script-dispatch.utils';
 import {
   appendServiceTabs,
@@ -51,6 +48,7 @@ import {
 import { isLiveAccessibleSubscriptionStatus } from '../utils/subscription-live-access.utils';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { IntegratedScriptCatalogService, type IntegratedStackLabelResolver } from './integrated-script-catalog.service';
 import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { ScriptDeliveryService } from './script-delivery.service';
@@ -81,7 +79,13 @@ export class SubscriptionItemServerService {
     private readonly serviceSuspension: ServiceSuspensionService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
+    @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
   ) {}
+
+  /** Stack lookup for item responses; display names follow the tenant's integrated script names. */
+  private async stackLabels(): Promise<IntegratedStackLabelResolver> {
+    return (await this.integratedScriptCatalog?.labelResolver()) ?? this.integratedStackRegistry;
+  }
 
   /**
    * Lists subscription items for a subscription. Ensures the subscription belongs to the user.
@@ -90,8 +94,9 @@ export class SubscriptionItemServerService {
     await this.subscriptionService.getSubscription(subscriptionId, userId);
 
     const items = await this.subscriptionItemsRepository.findBySubscription(subscriptionId);
+    const stacks = await this.stackLabels();
 
-    return items.map((item) => mapSubscriptionItemToResponse(item));
+    return items.map((item) => mapSubscriptionItemToResponse(item, stacks));
   }
 
   /**
@@ -330,7 +335,7 @@ export class SubscriptionItemServerService {
     }
 
     const response: SubscriptionItemDetailResponseDto = {
-      ...mapSubscriptionItemToResponse(item),
+      ...mapSubscriptionItemToResponse(item, await this.stackLabels()),
       tabs: [createDetailsTab()],
       activeAddons: [],
     };
@@ -489,7 +494,7 @@ export class SubscriptionItemServerService {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    return mapSubscriptionItemToResponse(refreshed);
+    return mapSubscriptionItemToResponse(refreshed, await this.stackLabels());
   }
 
   private async fetchServerInfoForItem(subscriptionId: string, itemId: string): Promise<ServerInfo> {
@@ -671,10 +676,12 @@ export class SubscriptionItemServerService {
       return;
     }
 
-    const integratedKey = canonicalizeIntegratedProvisioningService(service) ?? (service as string);
-    const stackModule = this.integratedStackRegistry.get(integratedKey);
+    // Any registered stack (first-party and DYNAMIC_INTEGRATED_STACK_MODULES); unknown stacks add no tabs.
+    const stackModule = this.integratedStackRegistry.resolve(service);
 
-    appendServiceTabs(tabs, stackModule?.serviceTabs, 'integrated', integratedKey, ctx);
+    if (stackModule) {
+      appendServiceTabs(tabs, stackModule.serviceTabs, 'integrated', stackModule.key, ctx);
+    }
   }
 }
 

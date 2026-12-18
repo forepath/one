@@ -1,10 +1,6 @@
 import type { DestroyRef } from '@angular/core';
-import type {
-  AddonResponse,
-  IntegratedStackChildAddons,
-  OsImage,
-  ScriptResponse,
-} from '@forepath/decabill/frontend/data-access-billing-console';
+import type { AddonResponse, OsImage, ScriptResponse } from '@forepath/decabill/frontend/data-access-billing-console';
+import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
 import {
@@ -34,6 +30,8 @@ const catalog = [
   image('ubuntu-26.04', 'Ubuntu 26.04'),
   image('ubuntu-22.04', 'Ubuntu 22.04'),
   image('debian-12', 'Debian 12'),
+  // Outside the built-in provisioning list.
+  image('fedora-44', 'Fedora 44'),
 ];
 const sources = {
   scripts: [
@@ -41,8 +39,8 @@ const sources = {
     { id: 's-any', compatibleOsImages: [] },
   ] as unknown as ScriptResponse[],
   integratedStacks: [
-    { key: 'agenstra-controller', compatibleOsImages: ['ubuntu>=24.04'] },
-  ] as unknown as IntegratedStackChildAddons[],
+    { key: 'agenstra-controller', moduleKey: 'agenstra-controller', compatibleOsImages: ['ubuntu>=24.04'] },
+  ] as unknown as ScriptResponse[],
   addons: [
     { id: 'parent', compatibleOsImages: [], childAddonIds: ['child'], mandatoryChildAddonIds: ['child'] },
     { id: 'child', compatibleOsImages: ['ubuntu-*'] },
@@ -51,9 +49,11 @@ const sources = {
 
 describe('plan-os-images', () => {
   it('resolves the patterns of each provisioning option kind', () => {
-    expect(provisioningOptionOsImagePatterns('none', sources)).toEqual(['ubuntu>=22.04']);
+    expect(provisioningOptionOsImagePatterns('none', sources)).toEqual([...BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES]);
     expect(provisioningOptionOsImagePatterns('integrated:agenstra-controller', sources)).toEqual(['ubuntu>=24.04']);
-    expect(provisioningOptionOsImagePatterns('integrated:unknown', sources)).toEqual(['ubuntu>=22.04']);
+    expect(provisioningOptionOsImagePatterns('integrated:unknown', sources)).toEqual([
+      ...BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES,
+    ]);
     expect(provisioningOptionOsImagePatterns('custom:s-debian', sources)).toEqual(['debian-*']);
     expect(provisioningOptionOsImagePatterns('custom:missing', sources)).toEqual([]);
   });
@@ -79,12 +79,17 @@ describe('plan-os-images', () => {
     });
 
     expect(isOsImageUsableByAnyOption('debian-12', options)).toBe(true);
-    expect(planAllowedOsImageOptions(catalog, options).every((option) => !option.disabled)).toBe(true);
+    expect(
+      planAllowedOsImageOptions(catalog, options)
+        .filter((option) => option.disabled)
+        .map((option) => option.value),
+    ).toEqual(['fedora-44']);
 
     const noneOnly = planOptionOsImageCompatibility({ optionKeys: ['none'], mandatoryAddonIds: [], sources });
     const allowed = planAllowedOsImageOptions(catalog, noneOnly);
 
-    expect(allowed.find((option) => option.value === 'debian-12')).toEqual(expect.objectContaining({ disabled: true }));
+    expect(allowed.find((option) => option.value === 'debian-12')?.disabled).toBeFalsy();
+    expect(allowed.find((option) => option.value === 'fedora-44')).toEqual(expect.objectContaining({ disabled: true }));
 
     const defaults = planDefaultOsImageOptions(catalog, noneOnly, {
       selectionEnabled: true,
@@ -95,6 +100,7 @@ describe('plan-os-images', () => {
       ['ubuntu-26.04', true],
       ['ubuntu-22.04', false],
       ['debian-12', true],
+      ['fedora-44', true],
     ]);
     expect(
       planDefaultOsImageOptions(catalog, noneOnly, { selectionEnabled: false, allowedOsImages: ['ubuntu-22.04'] })[0]

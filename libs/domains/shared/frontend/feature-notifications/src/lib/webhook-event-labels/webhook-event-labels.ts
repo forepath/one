@@ -1,3 +1,5 @@
+import type { FpcCheckPickerItem } from '@forepath/shared/frontend/ui-components';
+
 import type { WebhookEventText } from './webhook-event-text.types';
 import { agenstraWebhookEventTexts } from './webhook-event-texts.agenstra';
 import { decabillWebhookEventTextsPart1 } from './webhook-event-texts.decabill-1';
@@ -59,11 +61,7 @@ export function toWebhookEventViews(types: readonly string[]): WebhookEventView[
   return types.map((type) => toWebhookEventView(type));
 }
 
-/** Search of the event picker: localized label, description and the raw type (case-insensitive). */
-export function filterWebhookEventViews(views: readonly WebhookEventView[], query: string): WebhookEventView[] {
-  const normalized = query.trim().toLowerCase();
-
-  return normalized
-    ? views.filter((view) => `${view.type} ${view.label} ${view.description ?? ''}`.toLowerCase().includes(normalized))
-    : [...views];
+/** Entries of the shared event picker (`fpc-check-picker`): readable label, description and raw type, all searched. */
+export function toWebhookEventPickerItems(views: readonly WebhookEventView[]): FpcCheckPickerItem[] {
+  return views.map((view) => ({ id: view.type, label: view.label, hint: view.description, code: view.type }));
 }

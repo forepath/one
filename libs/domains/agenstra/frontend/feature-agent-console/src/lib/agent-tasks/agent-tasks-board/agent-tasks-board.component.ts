@@ -51,6 +51,8 @@ import {
   FpcDropdownComponent,
   FpcDropdownItemComponent,
   FpcEmptyStateComponent,
+  FpcCheckPickerComponent,
+  type FpcCheckPickerItem,
   FpcFormCheckComponent,
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
@@ -145,6 +147,7 @@ const RUNNING_HISTORY_REFRESH_MS = 10_000;
     FpcDropdownComponent,
     FpcDropdownItemComponent,
     FpcEmptyStateComponent,
+    FpcCheckPickerComponent,
     FpcFormCheckComponent,
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
@@ -456,6 +459,11 @@ export class AgentTasksBoardComponent implements AfterViewInit {
   readonly editorHandoffAgentOptions = computed(() =>
     this.agents().filter((agent) => agent.id !== this.editorAgentId()),
   );
+  readonly editorHandoffAgentPickerItems = computed<FpcCheckPickerItem[]>(() =>
+    this.editorHandoffAgentOptions().map((agent) => ({ id: agent.id, label: this.workspaceDisplayName(agent.name) })),
+  );
+  readonly handoffAgentSearchPlaceholder = $localize`:@@featureAgentTasks-handoffAgentsSearch:Search environments`;
+  readonly handoffAgentNoMatches = $localize`:@@featureAgentTasks-handoffAgentsNoMatches:No environments match your search`;
   readonly editorModels = toSignal(
     combineLatest([this.effectiveClientId$, toObservable(this.editorAgentId)]).pipe(
       switchMap(([clientId, agentId]) =>
@@ -664,16 +672,6 @@ export class AgentTasksBoardComponent implements AfterViewInit {
     const current = this.editorAllowedContentWrites().filter((entry) => entry !== operation);
 
     this.editorAllowedContentWrites.set(allowed ? [...current, operation] : current);
-  }
-
-  isEditorHandoffAgentAllowed(agentId: string): boolean {
-    return this.editorAllowedHandoffAgentIds().includes(agentId);
-  }
-
-  onToggleEditorHandoffAgent(agentId: string, allowed: boolean): void {
-    const current = this.editorAllowedHandoffAgentIds().filter((id) => id !== agentId);
-
-    this.editorAllowedHandoffAgentIds.set(allowed ? [...current, agentId] : current);
   }
 
   handoffResponseHeading(card: AgentChatHandoffCardView): string {

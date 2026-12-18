@@ -70,6 +70,8 @@ import {
   ShipmentsFacade,
   ShopFacade,
   ShopService,
+  LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
+  canonicalizeIntegratedProvisioningService,
   type ArticleOrder,
   type ArticleOrderLine,
   type ArticleOrderStatus,
@@ -85,7 +87,11 @@ import {
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcCheckPickerComponent,
+  FpcCheckPickerMemo,
+  FpcCheckPickerRowDirective,
   FpcFormCheckComponent,
+  FpcLabelComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcConfirmDialogComponent,
@@ -196,6 +202,8 @@ import {
   createDefaultOidcOrderConfig,
   createDefaultSamlOrderConfig,
   isOrderAuthMethodSupported,
+  orderStackReadsField,
+  supportedOrderAuthMethod,
   type IntegratedOrderAuthMethod,
   type IntegratedOrderOidcConfig,
   type IntegratedOrderSamlConfig,
@@ -206,6 +214,7 @@ import {
   type PricingTotalsLeadingRow,
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
+import { addonPickerItems, pickById } from '../shared/addon-picker-items';
 import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   dbBulkSummary,
@@ -240,6 +249,7 @@ import {
 import {
   collectSecretPlaceholderPaths,
   integratedOrderFormFromRequestedConfig,
+  productConfigFieldsOfRequestedConfig,
   restoreSecretPlaceholders,
   stripSecretPlaceholders,
 } from './cart-plan-prefill.util';
@@ -337,6 +347,9 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    FpcCheckPickerComponent,
+    FpcCheckPickerRowDirective,
+    FpcLabelComponent,
     DeliveryAddressLinesComponent,
     EinvoiceSettingsFieldsComponent,
     DeliveryPreferenceFieldComponent,
@@ -385,6 +398,37 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   styleUrl: './subscriptions.component.scss',
 })
 export class SubscriptionsComponent implements OnInit {
+  readonly addonSearchPlaceholder = $localize`:@@featureSubscriptions-addonsSearch:Search add-ons`;
+  readonly addonNoMatchesText = $localize`:@@featureSubscriptions-addonsNoMatches:No add-ons match your search`;
+  readonly pickById = pickById;
+  private readonly addonPickerMemo = new FpcCheckPickerMemo();
+
+  orderAddonPickerItems() {
+    return this.addonPickerMemo.stable('order', addonPickerItems(this.visibleOrderAddons()));
+  }
+
+  orderAddonPickerSelectedIds(): string[] {
+    return this.addonPickerMemo.stable(
+      'order:selected',
+      this.visibleOrderAddons()
+        .filter((addon) => this.isOrderAddonSelected(addon.id))
+        .map((addon) => addon.id),
+    );
+  }
+
+  configChangeAddonPickerItems() {
+    return this.addonPickerMemo.stable('configChange', addonPickerItems(this.configChangeAddonOptions()));
+  }
+
+  configChangeAddonPickerSelectedIds(): string[] {
+    return this.addonPickerMemo.stable(
+      'configChange:selected',
+      this.configChangeAddonOptions()
+        .filter((addon) => this.isConfigChangeAddonSelected(addon.id))
+        .map((addon) => addon.id),
+    );
+  }
+
   /** Active routed tab (Orders page): from the route data, set at once on a tab change (navigation follows). */
   readonly mobilePanel = signal<CustomerPlansMobilePanel>(ordersTabFromRoute(inject(ActivatedRoute)));
   readonly orderPlanModalOpen = signal(false);
@@ -1064,18 +1108,14 @@ export class SubscriptionsComponent implements OnInit {
     { initialValue: false },
   );
 
-  onServiceChange(value: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing'): void {
-    this.orderRequestedConfig = { ...this.orderRequestedConfig, service: value };
+  /** Whether the selected integrated stack reads the product field (declared by the stack). */
+  orderStackReads(field: string): boolean {
+    return orderStackReadsField(this.orderRequestedConfig, field);
+  }
 
-    if (
-      value === 'agenstra-manager' &&
-      !isOrderAuthMethodSupported('agenstra-manager', this.orderRequestedConfig.authenticationMethod)
-    ) {
-      this.orderRequestedConfig = { ...this.orderRequestedConfig, authenticationMethod: 'api-key' };
-      this.authMethod.set('api-key');
-    }
-
-    this.cdr.detectChanges();
+  /** Whether the selected integrated stack supports the authentication method (declared by the stack). */
+  orderStackSupportsAuthMethod(method: IntegratedOrderAuthMethod): boolean {
+    return isOrderAuthMethodSupported(this.orderRequestedConfig, method);
   }
 
   onAuthMethodChange(value: IntegratedOrderAuthMethod): void {
@@ -1097,7 +1137,11 @@ export class SubscriptionsComponent implements OnInit {
   }
 
   orderRequestedConfig: {
-    service: 'agenstra-controller' | 'agenstra-manager' | 'decabill-billing' | 'custom' | 'none';
+    /** Integrated stack key, `custom` or `none`. */
+    service: string;
+    /** Product fields and auth methods the selected integrated stack declares (order provisioning option). */
+    productConfigFields: string[];
+    authenticationMethods: IntegratedOrderAuthMethod[];
     authenticationMethod: IntegratedOrderAuthMethod;
     staticApiKey: string;
     disableSignup: boolean;
@@ -1117,7 +1161,9 @@ export class SubscriptionsComponent implements OnInit {
       commitAuthorEmail: string;
     };
   } = {
-    service: 'agenstra-controller',
+    service: LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
+    productConfigFields: [],
+    authenticationMethods: [],
     authenticationMethod: 'users',
     staticApiKey: '',
     disableSignup: false,
@@ -2080,6 +2126,18 @@ export class SubscriptionsComponent implements OnInit {
         requestedConfig: stripSecretPlaceholders(plan.requestedConfig ?? {}),
         addonIds: plan.addonIds ?? [],
       };
+
+      // Until the provisioning options load, the line keeps the stack and product fields it was stored with.
+      const storedService = plan.requestedConfig?.['service'];
+
+      if (typeof storedService === 'string' && canonicalizeIntegratedProvisioningService(storedService)) {
+        this.orderRequestedConfig = {
+          ...integratedOrderFormFromRequestedConfig(this.orderRequestedConfig, this.orderCartPrefill.requestedConfig),
+          service: storedService,
+          productConfigFields: productConfigFieldsOfRequestedConfig(plan.requestedConfig ?? {}),
+        };
+      }
+
       this.orderKeptSecrets = new Set([
         ...collectSecretPlaceholderPaths(plan.requestedConfig ?? {}),
         ...Object.entries(plan.addonConfigs ?? {}).flatMap(([addonId, values]) =>
@@ -3257,15 +3315,20 @@ export class SubscriptionsComponent implements OnInit {
     }
 
     if (option.type === 'integrated' && option.service) {
-      this.orderRequestedConfig = { ...this.orderRequestedConfig, service: option.service };
+      // What the stack reads comes from the option (declared by the stack, e.g. manager: api-key and oidc only).
+      const stack = {
+        productConfigFields: [...(option.productConfigFields ?? [])],
+        authenticationMethods: [...(option.authenticationMethods ?? [])],
+      };
+      const authenticationMethod = supportedOrderAuthMethod(stack, this.orderRequestedConfig.authenticationMethod);
 
-      if (
-        option.service === 'agenstra-manager' &&
-        !isOrderAuthMethodSupported('agenstra-manager', this.orderRequestedConfig.authenticationMethod)
-      ) {
-        this.orderRequestedConfig = { ...this.orderRequestedConfig, authenticationMethod: 'api-key' };
-        this.authMethod.set('api-key');
-      }
+      this.orderRequestedConfig = {
+        ...this.orderRequestedConfig,
+        ...stack,
+        service: option.service,
+        authenticationMethod,
+      };
+      this.authMethod.set(authenticationMethod);
 
       this.orderCustomOrderFields = [];
       this.orderCustomEnv = {};
@@ -3723,33 +3786,41 @@ export class SubscriptionsComponent implements OnInit {
       return;
     }
 
-    const requestedConfig: Record<string, unknown> = {
-      service: cfg.service,
-      authenticationMethod: cfg.authenticationMethod,
+    // Integrated stack: only the product fields the stack declares (order provisioning option) are sent.
+    const reads = (field: string) => orderStackReadsField(cfg, field);
+    const requestedConfig: Record<string, unknown> = { service: cfg.service };
+
+    if (reads('authenticationMethod')) {
+      requestedConfig['authenticationMethod'] = cfg.authenticationMethod;
+    }
+
+    if (reads('smtp')) {
       // The port comes from a number input (reported as a string).
-      smtp: { ...cfg.smtp, port: requiredNumberInput(cfg.smtp.port, 1025) },
-    };
+      requestedConfig['smtp'] = { ...cfg.smtp, port: requiredNumberInput(cfg.smtp.port, 1025) };
+    }
 
     this.attachOrderProvider(requestedConfig);
 
-    if (cfg.service === 'agenstra-controller' || cfg.service === 'decabill-billing') {
+    if (reads('disableSignup')) {
       requestedConfig['disableSignup'] = cfg.disableSignup;
     }
 
-    if (cfg.authenticationMethod === 'api-key' && cfg.staticApiKey?.trim()) {
+    if (reads('staticApiKey') && cfg.authenticationMethod === 'api-key' && cfg.staticApiKey?.trim()) {
       requestedConfig['staticApiKey'] = cfg.staticApiKey.trim();
     }
 
-    Object.assign(requestedConfig, buildOrderAuthProviderConfig(cfg));
-
-    if (cfg.service === 'agenstra-controller' || cfg.service === 'decabill-billing') {
-      if (cfg.hetznerApiToken?.trim()) {
-        requestedConfig['hetznerApiToken'] = cfg.hetznerApiToken.trim();
+    for (const [field, value] of Object.entries(buildOrderAuthProviderConfig(cfg))) {
+      if (reads(field)) {
+        requestedConfig[field] = value;
       }
+    }
 
-      if (cfg.digitaloceanApiToken?.trim()) {
-        requestedConfig['digitaloceanApiToken'] = cfg.digitaloceanApiToken.trim();
-      }
+    if (reads('hetznerApiToken') && cfg.hetznerApiToken?.trim()) {
+      requestedConfig['hetznerApiToken'] = cfg.hetznerApiToken.trim();
+    }
+
+    if (reads('digitaloceanApiToken') && cfg.digitaloceanApiToken?.trim()) {
+      requestedConfig['digitaloceanApiToken'] = cfg.digitaloceanApiToken.trim();
     }
 
     if (this.orderGeographyFieldKey && this.orderProvisioningLocation?.trim()) {
@@ -3760,7 +3831,7 @@ export class SubscriptionsComponent implements OnInit {
       requestedConfig['serverType'] = this.orderProvisioningServerType.trim();
     }
 
-    if (cfg.service === 'agenstra-manager') {
+    if (reads('git')) {
       const gitSetupMode = cfg.git?.setupMode ?? 'clone';
       const hasGitCloneFields =
         (cfg.git?.repositoryUrl?.trim() ?? '') !== '' ||
@@ -4749,7 +4820,9 @@ export class SubscriptionsComponent implements OnInit {
     this.orderCustomFieldsRequestId++;
     this.authMethod.set('users');
     this.orderRequestedConfig = {
-      service: 'agenstra-controller',
+      service: LEGACY_DEFAULT_INTEGRATED_STACK_KEY,
+      productConfigFields: [],
+      authenticationMethods: [],
       authenticationMethod: 'users',
       staticApiKey: '',
       disableSignup: false,

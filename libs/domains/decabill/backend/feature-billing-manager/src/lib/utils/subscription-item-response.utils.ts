@@ -2,28 +2,34 @@ import { toApiServiceTypeId } from '../constants/service-type-id.constants';
 import type { ServerInfoResponseDto } from '../dto/server-info-response.dto';
 import type { SubscriptionItemResponseDto } from '../dto/subscription-item-response.dto';
 import type { ProvisioningStatus } from '../entities/subscription-item.entity';
+import type { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 
 import type { ServerInfo } from './provisioning.utils';
 import { normalizeProvisioningService } from './scripts/script-dispatch.utils';
 
-export function mapSubscriptionItemToResponse(item: {
-  id: string;
-  subscriptionId: string;
-  serviceTypeId: string | null;
-  serviceType?: { name?: string } | null;
-  provisioningStatus: ProvisioningStatus;
-  hostname?: string;
-  displayName?: string | null;
-  configSnapshot?: Record<string, unknown>;
-  sshAccessGrantedAt?: Date | null;
-  providerReference?: string | null;
-  suspendedAt?: Date | null;
-  suspensionSource?: string | null;
-}): SubscriptionItemResponseDto {
+export function mapSubscriptionItemToResponse(
+  item: {
+    id: string;
+    subscriptionId: string;
+    serviceTypeId: string | null;
+    serviceType?: { name?: string } | null;
+    provisioningStatus: ProvisioningStatus;
+    hostname?: string;
+    displayName?: string | null;
+    configSnapshot?: Record<string, unknown>;
+    sshAccessGrantedAt?: Date | null;
+    providerReference?: string | null;
+    suspendedAt?: Date | null;
+    suspensionSource?: string | null;
+  },
+  stacks?: Pick<IntegratedStackRegistryService, 'resolve'>,
+): SubscriptionItemResponseDto {
   const hasServiceType = item.serviceTypeId != null;
   const service = hasServiceType
     ? normalizeProvisioningService(item.configSnapshot?.service as string | undefined)
     : undefined;
+  // Label and features come from the stack itself (registry); custom, none and unloaded stacks have none.
+  const stack = service ? stacks?.resolve(service) : undefined;
 
   return {
     id: item.id,
@@ -34,6 +40,12 @@ export function mapSubscriptionItemToResponse(item: {
     hostname: item.hostname,
     displayName: item.displayName ?? null,
     ...(service ? { service } : {}),
+    ...(stack
+      ? {
+          serviceLabel: stack.displayName,
+          serviceCapabilities: { consoleLink: stack.capabilities?.consoleLink === true },
+        }
+      : {}),
     sshAccessGranted: item.sshAccessGrantedAt != null,
     hasProviderReference: !!item.providerReference?.trim(),
     suspended: item.suspendedAt != null,

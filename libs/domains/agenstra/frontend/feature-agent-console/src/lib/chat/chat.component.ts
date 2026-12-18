@@ -97,6 +97,8 @@ import {
   FpcEmptyStateComponent,
   fpcFormatDateTime,
   FpcFormCheckComponent,
+  FpcCheckPickerComponent,
+  type FpcCheckPickerItem,
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
@@ -309,6 +311,7 @@ const WORKSPACE_PROGRESS_SEGMENT_VARIANTS: FpcProgressVariant[] = [
     FpcDropdownItemComponent,
     FpcEmptyStateComponent,
     FpcFormCheckComponent,
+    FpcCheckPickerComponent,
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
@@ -1483,6 +1486,25 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   private readonly agentsSnapshot = toSignal(this.agents$, {
     initialValue: [] as AgentResponseDto[],
   });
+
+  /** Other environments of the workspace for the context picker (repository as the second line). */
+  readonly environmentContextItems = computed<FpcCheckPickerItem[]>(() => {
+    const client = this.activeClientSignal();
+
+    return this.agentsSnapshot()
+      .filter((agent) => agent.id !== this.selectedAgentId())
+      .map((agent) => ({
+        id: agent.id,
+        label: agent.name,
+        hint: !client
+          ? null
+          : this.isLocalGitRepository(agent, client)
+            ? $localize`:@@featureChat-environmentContextLocalRepository:Local repository`
+            : this.getAgentGitRepositoryLabel(agent, client),
+      }));
+  });
+  readonly environmentContextSearchPlaceholder = $localize`:@@featureChat-environmentContextSearch:Search environments`;
+  readonly environmentContextNoMatches = $localize`:@@featureChat-environmentContextNoMatches:No environments match your search`;
 
   readonly contextSelectionToolbarChips = computed((): ContextToolbarChip[] => {
     const chips: ContextToolbarChip[] = [];

@@ -52,23 +52,24 @@ describe('validateConfigSchema', () => {
     expect(errors.length).toBe(0);
   });
 
-  it('accepts canonical agenstra service ids against legacy service enums', () => {
-    const errors = validateConfigSchema(
-      {
-        properties: { service: { type: 'string', enum: ['controller', 'manager', 'custom'] } },
-      },
-      { service: 'agenstra-controller' },
-    );
+  it('replaces a stored schema enum with the given override (registered stacks)', () => {
+    const schema = { properties: { service: { type: 'string', enum: ['controller', 'manager', 'custom'] } } };
+    const enumOverrides = { service: ['agenstra-controller', 'acme-stack', 'custom', 'none'] };
 
-    expect(errors.length).toBe(0);
+    expect(validateConfigSchema(schema, { service: 'acme-stack' }, { enumOverrides })).toEqual([]);
+    expect(validateConfigSchema(schema, { service: 'controller' }, { enumOverrides })).toEqual([
+      'Invalid value for config field service: must be one of allowed options',
+    ]);
   });
 
-  it('accepts service none (bare server) on host provider schemas and still rejects unknown services', () => {
+  it('checks the host provider service against the registered stacks only', () => {
+    const enumOverrides = { service: ['agenstra-controller', 'custom', 'none'] };
+
     for (const schema of [HETZNER_CONFIG_SCHEMA, DIGITAL_OCEAN_CONFIG_SCHEMA]) {
-      expect(validateConfigSchema(schema, { region: 'fsn1', service: 'none' })).not.toEqual(
+      expect(validateConfigSchema(schema, { region: 'fsn1', service: 'none' }, { enumOverrides })).not.toEqual(
         expect.arrayContaining([expect.stringContaining('service')]),
       );
-      expect(validateConfigSchema(schema, { region: 'fsn1', service: 'bogus' })).toEqual(
+      expect(validateConfigSchema(schema, { region: 'fsn1', service: 'bogus' }, { enumOverrides })).toEqual(
         expect.arrayContaining([expect.stringContaining('service')]),
       );
     }

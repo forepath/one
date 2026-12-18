@@ -56,7 +56,8 @@ export class SubscriptionItemsRepository {
   async clearProviderReference(id: string): Promise<SubscriptionItemEntity> {
     const entity = await this.findByIdInTenant(id);
 
-    entity.providerReference = undefined;
+    // null clears the column (TypeORM's save() skips undefined properties).
+    entity.providerReference = null;
 
     return await this.repository.save(entity);
   }

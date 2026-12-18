@@ -1,5 +1,9 @@
+import { createAgenstraControllerStackModule } from '../../contributors/agenstra-controller/agenstra-controller.stack';
+import { createAgenstraManagerStackModule } from '../../contributors/agenstra-manager/agenstra-manager.stack';
+import { IntegratedStackRegistryService } from '../../services/integrated-stack-registry.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { TaxRateConfigService } from '../../services/tax-rate-config.service';
+import { resetIntegratedStackKeyAliases } from '../../utils/scripts/integrated-provisioning-service';
 
 import {
   SubscriptionOrderPreparationService,
@@ -185,6 +189,14 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
   const providerCatalogDispatchService = { requiresProvisioning: jest.fn().mockReturnValue(false) };
   const providerRegistry = { getProvider: jest.fn().mockReturnValue(undefined) };
   const saml = { idpSsoUrl: 'https://idp.example.com/sso', idpCert: 'QUJD' };
+  const stacks = new IntegratedStackRegistryService();
+
+  stacks.register(createAgenstraControllerStackModule());
+  stacks.register(createAgenstraManagerStackModule());
+
+  afterAll(() => {
+    resetIntegratedStackKeyAliases();
+  });
 
   function service() {
     return new SubscriptionOrderPreparationService(
@@ -201,6 +213,9 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
       providerCatalogDispatchService as never,
       providerRegistry as never,
       addonChildren as never,
+      undefined,
+      undefined,
+      stacks,
     );
   }
 
@@ -233,6 +248,14 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
         requestedConfig: { authenticationMethod: 'oidc', oidc: { issuer: 'https://idp.example.com' } },
       } as never),
     ).rejects.toThrow(/oidc.audience/);
+  });
+
+  it('rejects stacks that are not registered (e.g. an external stack that is no longer loaded)', async () => {
+    orderPlan({ service: 'acme-stack' });
+
+    await expect(
+      service().prepareForUser('user-1', { planId: 'plan-1', requestedConfig: {} } as never),
+    ).rejects.toThrow('The selected provisioning option is not available');
   });
 });
 

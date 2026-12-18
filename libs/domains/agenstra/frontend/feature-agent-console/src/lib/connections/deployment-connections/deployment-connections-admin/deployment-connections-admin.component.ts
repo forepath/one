@@ -132,7 +132,6 @@ export class DeploymentConnectionsAdminComponent {
   readonly accessSelectedLabel = $localize`:@@featureDeploymentConnections-accessSelected:Selected workspaces`;
   readonly workspacesLabel = $localize`:@@featureDeploymentConnections-workspaces:Workspaces`;
   readonly searchWorkspacesLabel = $localize`:@@featureDeploymentConnections-searchWorkspaces:Search workspaces`;
-  readonly removeWorkspaceLabel = $localize`:@@featureDeploymentConnections-removeWorkspace:Remove {label}`;
   readonly noWorkspacesLabel = $localize`:@@featureDeploymentConnections-noWorkspaces:No matching workspaces`;
   readonly saveLabel = $localize`:@@featureDeploymentConnections-save:Save`;
   readonly createLabel = $localize`:@@featureDeploymentConnections-create:Create`;

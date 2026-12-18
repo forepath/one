@@ -32,6 +32,27 @@ export class ScriptResponseDto {
   /** Decrypted default values; only included on admin GET by id. */
   defaultValues?: Record<string, string>;
   isActive!: boolean;
+  /**
+   * Integrated script of an integrated stack (provisioning mode `module`): always active, not deletable; provisioning,
+   * compatibility and declared children come from the stack, name, description and child addons stay editable.
+   */
+  integrated!: boolean;
+  /** Key of the integrated stack (plans offer it as `integrated:<moduleKey>`); null for admin scripts. */
+  moduleKey!: string | null;
+  /** Display name the integrated stack declares (integrated scripts only). */
+  moduleDisplayName?: string | null;
+  /** Integrated stack loaded from DYNAMIC_INTEGRATED_STACK_MODULES (integrated scripts only). */
+  external?: boolean;
+  /** False when the integrated stack is no longer registered or cannot provision (integrated scripts only). */
+  moduleAvailable?: boolean;
+  /** False when an external stack declares its child addons in code (read-only). */
+  childAddonsEditable!: boolean;
+  /** Product config fields the integrated stack reads (plan editor and order form; integrated scripts only). */
+  productConfigFields?: string[];
+  /** Supported values of the authenticationMethod product field (integrated scripts only). */
+  authenticationMethods?: string[];
+  /** Features of the integrated stack shown on the service page (integrated scripts only). */
+  capabilities?: { consoleLink: boolean };
   createdAt!: Date;
   updatedAt!: Date;
 }

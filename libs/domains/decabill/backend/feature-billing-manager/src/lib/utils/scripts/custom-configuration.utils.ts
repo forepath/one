@@ -1,7 +1,12 @@
 import { ScriptEntity } from '../../entities/script.entity';
 
 import { formatEnvLines, quoteComposeValue } from './env.utils';
-import { buildSshdHardeningScript } from './ssh-hardening.utils';
+import {
+  buildHostDockerInstallScript,
+  buildHostFirewallOpenScript,
+  buildHostPackageManagerScript,
+  buildHostSshAccessScript,
+} from './host-bootstrap.utils';
 import {
   DEFAULT_COMPOSE_TEMPLATE,
   interpolateScriptTemplate,
@@ -98,17 +103,6 @@ function resolveDockerComposeYaml(template: ScriptEntity, config: CustomConfigur
 
 function buildBootstrapUserDataScript(config: CustomConfigurationProvisioningConfig, dockerCompose: string): string {
   const workDir = quoteShellLiteral(config.app.workDir);
-  const sshConfig = `Port 22
-ListenAddress 0.0.0.0
-PermitRootLogin yes
-PasswordAuthentication no
-KbdInteractiveAuthentication no
-UsePAM yes
-X11Forwarding yes
-PrintMotd no
-AcceptEnv LANG LC_*
-Subsystem       sftp    /usr/lib/openssh/sftp-server
-`;
 
   return `#!/bin/bash
 set -euo pipefail
@@ -130,51 +124,21 @@ for i in {1..10}; do
     sleep 1
 done
 
-export DEBIAN_FRONTEND=noninteractive
+${buildHostPackageManagerScript()}
+
 log "Updating system packages..."
-apt-get update -qq
-apt-get upgrade -y -qq
+pkg_update
+pkg_upgrade
 
-log "Installing openssh server..."
-apt-get install -y openssh-server ssh
+${buildHostSshAccessScript({
+  publicKey: config.ssh?.publicKey ?? '',
+  permitRootLogin: 'yes',
+  x11Forwarding: true,
+  extraConfigLines: ['Port 22', 'ListenAddress 0.0.0.0'],
+})}
+${buildHostDockerInstallScript()}
 
-log "Adding SSH public key..."
-mkdir -p /root/.ssh
-echo "${config.ssh?.publicKey ?? ''}" > /root/.ssh/authorized_keys
-chmod 600 /root/.ssh/authorized_keys
-
-log "Configuring SSH server..."
-cat > /etc/ssh/sshd_config <<'EOF'
-${sshConfig}
-EOF
-${buildSshdHardeningScript()}
-service ssh restart
-
-log "Installing prerequisites for Docker installation..."
-apt-get update -qq
-apt-get install -y ca-certificates curl
-
-log "Installing Docker using convenience script..."
-curl -fsSL https://get.docker.com -o get-docker.sh
-sh ./get-docker.sh
-rm -f get-docker.sh
-
-log "Starting Docker service..."
-systemctl enable docker
-systemctl start docker
-
-log "Waiting for Docker to be ready..."
-for i in {1..30}; do
-    if docker info > /dev/null 2>&1; then
-        log "Docker is ready"
-        break
-    fi
-    if [ $i -eq 30 ]; then
-        log "ERROR: Docker failed to start after 30 attempts"
-        exit 1
-    fi
-    sleep 2
-done
+${buildHostFirewallOpenScript([config.app.hostPort])}
 
 log "Creating application directory..."
 mkdir -p ${workDir}
