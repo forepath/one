@@ -59,7 +59,7 @@
     <fpc-button
       fpcDataTableBatch
       variant="secondary"
-      [disabled]="!selectedAddons().some((addon) => addon.isActive)"
+      [disabled]="!selectedAddons().some((addon) => addon.isActive && !addon.integrated)"
       (clicked)="setActiveSelected(false)"
       data-testid="addons-bulk-deactivate"
       iconOnly
@@ -71,7 +71,7 @@
     <fpc-button
       fpcDataTableBatch
       variant="danger"
-      [disabled]="selectedAddons().length === 0"
+      [disabled]="selectedRemovableAddons().length === 0"
       (clicked)="confirmBulkDelete.set(true)"
       data-testid="addons-bulk-delete"
       iconOnly
@@ -123,6 +123,15 @@
 </fpc-modal>
 
 <ng-template #addonForm let-form="form" let-prefix="prefix" let-disabled="disabled">
+  @if (form.integrated) {
+    <fpc-alert
+      class="d-block mb-3"
+      variant="info"
+      data-testid="addon-integrated-hint"
+      i18n-message="@@featureAddons-integratedHint"
+      message="Integrated add-on: Decabill keeps it in the catalog. It stays active and cannot be deleted; its implementation type and module key are fixed. Everything else is configurable, and it is only offered on plans you attach it to."
+    />
+  }
   <div class="row g-3">
     <div class="col-md-6">
       <fpc-form-field [forId]="prefix + 'AddonKey'" i18n-label="@@featureAddons-key" label="Key" required>
@@ -174,7 +183,7 @@
           [(ngModel)]="form.implementationType"
           [name]="prefix + 'AddonImplementationType'"
           (ngModelChange)="onImplementationTypeChange(form)"
-          [disabled]="disabled"
+          [disabled]="disabled || form.integrated"
         >
           @for (type of implementationTypes; track type) {
             <option [value]="type">{{ implementationTypeLabel(type) }}</option>
@@ -224,7 +233,7 @@
             [controlId]="prefix + 'AddonModuleKey'"
             [(ngModel)]="form.moduleKey"
             [name]="prefix + 'AddonModuleKey'"
-            [disabled]="disabled"
+            [disabled]="disabled || form.integrated"
             required
           />
         </fpc-form-field>
@@ -830,7 +839,7 @@
         [switchId]="prefix + 'AddonActive'"
         [(ngModel)]="form.isActive"
         [name]="prefix + 'AddonActive'"
-        [disabled]="disabled"
+        [disabled]="disabled || form.integrated"
         i18n-label="@@featureAddons-active"
         label="Active"
       />

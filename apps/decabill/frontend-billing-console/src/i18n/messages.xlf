@@ -2290,6 +2290,12 @@
       <trans-unit id="featureAddons-active" datatype="html">
         <source>Active</source>
         </trans-unit>
+      <trans-unit id="featureAddons-integrated" datatype="html">
+        <source>integrated</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-integratedHint" datatype="html">
+        <source>Integrated add-on: Decabill keeps it in the catalog. It stays active and cannot be deleted; its implementation type and module key are fixed. Everything else is configurable, and it is only offered on plans you attach it to.</source>
+        </trans-unit>
       <trans-unit id="featureAddons-deleteTitle" datatype="html">
         <source>Delete add-on</source>
         </trans-unit>

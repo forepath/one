@@ -1,9 +1,9 @@
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { SubscriptionStatus } from '../../entities/subscription.entity';
-import { DNS_MANAGER_MODULE_KEY } from '../constants/dns.constants';
-import type { DnsZoneGrantEntity } from '../entities/dns-zone-grant.entity';
-import type { DnsZoneEntity } from '../entities/dns-zone.entity';
+import type { DnsZoneGrantEntity } from '../../../dns/entities/dns-zone-grant.entity';
+import type { DnsZoneEntity } from '../../../dns/entities/dns-zone.entity';
+import { SubscriptionStatus } from '../../../entities/subscription.entity';
+import { DNS_MANAGER_MODULE_KEY } from '../constants/dns-manager.constants';
 
 import { DnsManagerService } from './dns-manager.service';
 

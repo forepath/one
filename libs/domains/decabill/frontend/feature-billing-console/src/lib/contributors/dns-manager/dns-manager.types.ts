@@ -1,0 +1,79 @@
+import type {
+  DnsGrantAccess,
+  DnsGrantScope,
+  DnsLabelMode,
+  DnsZoneKind,
+  DnsZoneStatus,
+} from '@forepath/decabill/frontend/data-access-billing-console';
+
+/** DNS Manager add-on of a service (`…/items/:itemId/dns-manager`). */
+
+/** "Generate": a free label held for this service (15 minutes) until "Add subdomain" claims it. */
+export interface DnsSubdomainSuggestion {
+  zoneId: string;
+  label: string;
+  name: string;
+  expiresAt: string;
+}
+
+export interface DnsGrant {
+  id: string;
+  scope: DnsGrantScope;
+  label: string | null;
+  root: string;
+  access: DnsGrantAccess;
+  writable: boolean;
+  origin: string;
+  zone: {
+    id: string;
+    name: string;
+    kind: DnsZoneKind;
+    status: DnsZoneStatus;
+    nameservers: string[];
+    providerType: string;
+  };
+  createdAt: string;
+}
+
+export interface DnsZoneOffer {
+  zoneId: string;
+  zoneName: string;
+  labelMode: DnsLabelMode;
+  canClaim: boolean;
+}
+
+export interface DnsManagerOverview {
+  grants: DnsGrant[];
+  offers: DnsZoneOffer[];
+  limits: {
+    defaultAccess: DnsGrantAccess;
+    recordQuota: number;
+    subdomainLimit: number;
+    allowCustomerZones: boolean;
+    subdomainCount: number;
+    customerZoneCount: number;
+  };
+  capabilities: { recordTypes: string[]; proxied: boolean };
+  isAdminView: boolean;
+}
+
+export interface DnsRecord {
+  id: string;
+  type: string;
+  name: string;
+  relativeName: string;
+  content: string;
+  ttl: number;
+  priority: number | null;
+  proxied: boolean | null;
+  protected: boolean;
+}
+
+export interface DnsRecordInput {
+  type: string;
+  name?: string;
+  content: string;
+  ttl?: number;
+  priority?: number | null;
+  proxied?: boolean;
+}

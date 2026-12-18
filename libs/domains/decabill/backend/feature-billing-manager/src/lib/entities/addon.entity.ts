@@ -98,6 +98,13 @@ export class AddonEntity {
   @Column({ type: 'boolean', name: 'is_active', default: true })
   isActive!: boolean;
 
+  /**
+   * Catalog add-on of an integrated (first-party) module: kept by Decabill (registered on startup), always active, not
+   * deletable; key, implementation type and module key are locked.
+   */
+  @Column({ type: 'boolean', name: 'is_integrated', default: false })
+  isIntegrated!: boolean;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

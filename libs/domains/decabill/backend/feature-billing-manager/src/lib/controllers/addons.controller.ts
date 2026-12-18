@@ -202,6 +202,8 @@ export class AddonsController {
     @Body() dto: UpdateAddonDto,
   ): Promise<AddonResponseDto> {
     const existing = await this.addonsRepository.findByIdOrThrow(id);
+
+    this.addonService.assertIntegratedAddonUpdate(existing, dto);
     const validated = this.addonService.validateUpdatePayload(existing, dto);
     const baseCurrency = normalizeCurrency(dto.baseCurrency ?? existing.baseCurrency);
 
@@ -436,6 +438,7 @@ export class AddonsController {
       mandatoryChildAddonIds: row.mandatoryChildAddonIds ?? [],
       declaredChildAddons: await this.addonChildren.declaredChildLinksForAddon(row),
       isActive: row.isActive,
+      integrated: row.isIntegrated === true,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       prices: priceViews?.prices ?? [],

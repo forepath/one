@@ -142,6 +142,8 @@ interface AddonForm {
   childAddons: ChildAddonSelection;
   /** Children declared by the loaded addon's module (edit form; read-only). */
   declaredChildAddons: ChildAddonLink[];
+  /** Integrated (first-party) add-on: always active, not deletable, implementation type and module key locked. */
+  integrated: boolean;
 }
 
 const MIN_RANDOM_DEFAULT_LENGTH = 21;
@@ -247,7 +249,10 @@ export class AddonsPageComponent implements OnInit {
     {
       id: 'type',
       label: $localize`:@@featureAddons-colType:Type`,
-      value: (addon) => this.implementationTypeLabel(addon.implementationType),
+      value: (addon) =>
+        addon.integrated
+          ? `${this.implementationTypeLabel(addon.implementationType)} (${this.integratedLabel})`
+          : this.implementationTypeLabel(addon.implementationType),
       priority: 2,
     },
     {
@@ -298,13 +303,18 @@ export class AddonsPageComponent implements OnInit {
 
     return this.addons().filter((addon) => ids.has(addon.id));
   });
+  /** Selected add-ons the bulk actions may deactivate or delete (integrated add-ons are always kept). */
+  readonly selectedRemovableAddons = computed(() => this.selectedAddons().filter((addon) => !addon.integrated));
   readonly bulkDeleteMessage = computed(
     () =>
-      $localize`:@@featureAddons-bulkDeleteMessage:${this.selectedAddons().length}:count: selected add-ons will be deleted. Add-ons that are still booked are reported and left as they are.`,
+      $localize`:@@featureAddons-bulkDeleteMessage:${this.selectedRemovableAddons().length}:count: selected add-ons will be deleted. Add-ons that are still booked are reported and left as they are.`,
   );
-  readonly rowMenu = (): FpcMenuItem[] => [
+  readonly integratedLabel = $localize`:@@featureAddons-integrated:integrated`;
+  readonly rowMenu = (addon: AddonResponse): FpcMenuItem[] => [
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
-    { id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true },
+    ...(addon.integrated
+      ? []
+      : [{ id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true } as FpcMenuItem]),
     dbCopyIdItem(),
   ];
 
@@ -385,6 +395,7 @@ export class AddonsPageComponent implements OnInit {
           priceIntervalType: detail.priceIntervalType ?? 'month',
           priceIntervalValue: detail.priceIntervalValue ?? 1,
           isActive: detail.isActive,
+          integrated: detail.integrated === true,
           environmentVariableRows: isScript
             ? envFields.map((row) => ({
                 key: row.key,
@@ -773,7 +784,10 @@ export class AddonsPageComponent implements OnInit {
 
   /** Bulk Activate / Deactivate: one `updateAddon` per addon whose state changes (same call as Edit). */
   async setActiveSelected(isActive: boolean): Promise<void> {
-    const addons = this.selectedAddons().filter((addon) => addon.isActive !== isActive);
+    // Integrated add-ons are always active: never part of a bulk deactivation.
+    const addons = this.selectedAddons().filter(
+      (addon) => addon.isActive !== isActive && !(addon.integrated && !isActive),
+    );
 
     if (addons.length === 0) return;
 
@@ -786,7 +800,7 @@ export class AddonsPageComponent implements OnInit {
 
   /** Bulk Delete: one `deleteAddon` per addon. */
   async deleteSelected(): Promise<void> {
-    const addons = this.selectedAddons();
+    const addons = this.selectedRemovableAddons();
 
     if (addons.length === 0) return;
 
@@ -1023,8 +1037,6 @@ export class AddonsPageComponent implements OnInit {
     return {
       name: createDto.name,
       description: createDto.description,
-      implementationType: createDto.implementationType,
-      moduleKey: createDto.moduleKey ?? null,
       scriptTemplate: createDto.scriptTemplate ?? null,
       deprovisionScriptTemplate: createDto.deprovisionScriptTemplate ?? null,
       metricsScriptTemplate: createDto.metricsScriptTemplate ?? null,
@@ -1038,7 +1050,14 @@ export class AddonsPageComponent implements OnInit {
       priceIntervalValue: createDto.priceIntervalValue ?? null,
       childAddonIds: createDto.childAddonIds,
       mandatoryChildAddonIds: createDto.mandatoryChildAddonIds,
-      isActive: createDto.isActive,
+      // Integrated add-ons keep their identity and stay active (enforced by the API as well).
+      ...(form.integrated
+        ? {}
+        : {
+            implementationType: createDto.implementationType,
+            moduleKey: createDto.moduleKey ?? null,
+            isActive: createDto.isActive,
+          }),
       prices: createDto.prices,
     };
   }
@@ -1152,6 +1171,7 @@ export class AddonsPageComponent implements OnInit {
       moduleDefaultValues: {},
       childAddons: emptyChildAddonSelection(),
       declaredChildAddons: [],
+      integrated: false,
     };
   }
 

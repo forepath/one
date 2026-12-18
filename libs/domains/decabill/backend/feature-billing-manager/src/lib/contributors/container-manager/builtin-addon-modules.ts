@@ -1,10 +1,9 @@
 import type { BillingAddonModule } from '../../services/addon-module-registry.service';
 import { clampContributorJobIntervalMs } from '../../utils/contributor-job.types';
 
-import { CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
+import { CONTAINER_MANAGER_ADDON_KEY, CONTAINER_MANAGER_MODULE_KEY } from './constants/container-manager.constants';
 import { CONTAINER_MANAGER_SETTINGS } from './constants/container-manager.settings';
 import type { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
-import type { ContainerManagerCatalogService } from './services/container-manager-catalog.service';
 import type { ContainerManagerCollectService } from './services/container-manager-collect.service';
 import type { ContainerManagerDockerService } from './services/container-manager-docker.service';
 
@@ -18,19 +17,25 @@ const DEFAULT_COLLECT_INTERVAL_MS = 60_000;
 export interface ContainerManagerModuleDeps {
   collectService?: ContainerManagerCollectService;
   summariesRepository?: ContainerStatsSummariesRepository;
-  catalogService?: ContainerManagerCatalogService;
   dockerService?: ContainerManagerDockerService;
   /** Reports a failed Docker setup (Container Manager collection failure webhook). */
   onDockerFailure?: (subscriptionId: string, itemId: string, error: unknown) => Promise<void>;
 }
 
 export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {}): BillingAddonModule[] {
-  const { collectService, summariesRepository, catalogService, dockerService, onDockerFailure } = deps;
+  const { collectService, summariesRepository, dockerService, onDockerFailure } = deps;
 
   return [
     {
       key: CONTAINER_MANAGER_MODULE_KEY,
       displayName: 'Container Manager',
+      // Integrated add-on: always in the catalog (active, not deletable); admins configure and attach it.
+      integratedCatalogAddon: {
+        key: CONTAINER_MANAGER_ADDON_KEY,
+        name: 'Container Manager',
+        description:
+          'Docker host insights: compose projects, containers, images, volumes and networks with usage, logs and actions.',
+      },
       settings: CONTAINER_MANAGER_SETTINGS,
       serviceTabs: [
         {
@@ -58,13 +63,6 @@ export function createBuiltinAddonModules(deps: ContainerManagerModuleDeps = {})
       async teardown(): Promise<void> {
         // No remote teardown; diagnostics are read-only.
       },
-      ...(catalogService
-        ? {
-            async onPlanSaved(ctx) {
-              await catalogService.ensureForPlan(ctx.providerConfigDefaults);
-            },
-          }
-        : {}),
       ...(summariesRepository
         ? {
             async getServiceSummary(ctx) {

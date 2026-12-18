@@ -23,6 +23,8 @@ export class AddonResponseDto {
   compatibleProviders!: string[];
   /** OS images the addon works on (ids, globs, comparisons). Empty = every image. */
   compatibleOsImages!: string[];
+  /** Integrated (first-party) catalog add-on: always active, not deletable, identity locked. */
+  integrated!: boolean;
   basePrice?: string | null;
   /** Admins: currency the addon is priced in and the price as entered in it (null for EUR addons). */
   baseCurrency?: string;

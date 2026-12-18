@@ -398,6 +398,8 @@ export interface AddonResponse {
   compatibleProviders: string[];
   /** Operating system image ids / patterns the addon supports; empty = every image. */
   compatibleOsImages?: string[];
+  /** Integrated (first-party) catalog add-on: always active, not deletable, identity locked. */
+  integrated?: boolean;
   /** Base price in EUR (derived from baseCurrencyBasePrice when baseCurrency is not EUR). */
   basePrice?: string | null;
   /** Currency the base price was entered in (EUR by default). */

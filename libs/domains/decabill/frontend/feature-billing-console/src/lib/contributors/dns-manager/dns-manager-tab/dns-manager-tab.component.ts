@@ -14,15 +14,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AdminDnsZonesService,
-  DnsManagerService,
   normalizeDnsError,
-  type DnsGrant,
   type DnsGrantAccess,
-  type DnsManagerOverview,
-  type DnsRecord,
-  type DnsRecordInput,
   type DnsZone,
-  type DnsZoneOffer,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -46,6 +40,8 @@ import type { Observable } from 'rxjs';
 
 import { hideBillingModal, showBillingModal } from '../../../billing-modal';
 import { DB_DL_DELETE, DB_DL_EDIT } from '../../../shared/data-list';
+import { DnsManagerService } from '../dns-manager.service';
+import type { DnsGrant, DnsManagerOverview, DnsRecord, DnsRecordInput, DnsZoneOffer } from '../dns-manager.types';
 
 export interface DnsRecordForm {
   type: string;

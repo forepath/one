@@ -6,7 +6,7 @@ First-party Decabill add-on module that shows every Docker resource of a service
 
 Container Manager is a **self-contained first-party contributor**:
 
-- **Backend** (`contributors/container-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `onPlanSaved`, `getServiceSummary`).
+- **Backend** (`contributors/container-manager`): Nest module with its controllers, services, entities, repositories, settings and the add-on module definition. The rest of Decabill only knows the generic add-on module hooks (service tabs, jobs, metrics, settings, `getServiceSummary`).
 - **Console** (`contributors/container-manager`): the `containerManagerContributorUi` module with the service tab, its NgRx store, HTTP service, types and the labels of its settings.
 
 ## Overview
@@ -18,9 +18,9 @@ Container Manager is a **self-contained first-party contributor**:
 | Type         | `module` (first-party contributor; also loadable via `DYNAMIC_ADDON_MODULES`) |
 | Service tab  | `id: container-manager`, label `Container Manager`, `order: 100`              |
 | Provisioning | `provision` / `teardown` are no-ops (Docker already on integrated host)       |
-| Pricing      | Catalog seed uses free monthly base price (`0`) by default                    |
+| Pricing      | Registered with price `0`; configurable by the admin like any other add-on    |
 
-Container Manager is **not** forced onto plans. When a plan with integrated provisioning is saved, the module's `onPlanSaved` hook only makes sure the catalog add-on exists; admins offer it like any other add-on, in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Child addons](./addons.md#child-addons)).
+Container Manager is an **integrated add-on**: Decabill keeps its catalog add-on in every tenant (registered on startup with price `0`; an existing catalog add-on of the module is adopted with its configuration). Integrated add-ons are always active and cannot be deleted; key, implementation type and module key are fixed. Name, description, prices, config defaults, compatibility, child add-ons and meters stay configurable. Being in the catalog does not offer it anywhere: attach it like any other add-on: in the plan's add-on lists (optionally mandatory) or as a child add-on of the integrated stack (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)). The [DNS Manager](./dns-manager.md) works the same way.
 
 ## The tab
 

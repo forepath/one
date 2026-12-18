@@ -26,7 +26,6 @@ import { ContainerStatsSummaryEntity } from './entities/container-stats-summary.
 import { ContainerComposeProjectsRepository } from './repositories/container-compose-projects.repository';
 import { ContainerStatsSamplesRepository } from './repositories/container-stats-samples.repository';
 import { ContainerStatsSummariesRepository } from './repositories/container-stats-summaries.repository';
-import { ContainerManagerCatalogService } from './services/container-manager-catalog.service';
 import { ContainerManagerCollectService } from './services/container-manager-collect.service';
 import { ContainerManagerComposeService } from './services/container-manager-compose.service';
 import { ContainerManagerDockerService } from './services/container-manager-docker.service';
@@ -64,16 +63,14 @@ export const CONTAINER_MANAGER_CONTRIBUTOR_KEY = 'container-manager';
     ContainerStatsSummariesRepository,
     ContainerManagerService,
     ContainerManagerCollectService,
-    ContainerManagerCatalogService,
   ],
-  exports: [ContainerManagerService, ContainerManagerCollectService, ContainerManagerCatalogService],
+  exports: [ContainerManagerService, ContainerManagerCollectService],
 })
 export class ContainerManagerContributorModule implements OnModuleInit {
   constructor(
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly collectService: ContainerManagerCollectService,
     private readonly summariesRepository: ContainerStatsSummariesRepository,
-    private readonly catalogService: ContainerManagerCatalogService,
     private readonly dockerService: ContainerManagerDockerService,
     private readonly containerManagerService: ContainerManagerService,
   ) {}
@@ -82,7 +79,6 @@ export class ContainerManagerContributorModule implements OnModuleInit {
     const deps = {
       collectService: this.collectService,
       summariesRepository: this.summariesRepository,
-      catalogService: this.catalogService,
       dockerService: this.dockerService,
       onDockerFailure: (subscriptionId: string, itemId: string, error: unknown) =>
         this.containerManagerService.notifyCollectionFailed(subscriptionId, itemId, error),

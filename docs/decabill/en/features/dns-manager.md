@@ -80,12 +80,17 @@ Provisioning (immediate orders and [backorders](./backorders.md)) creates the A 
 | Aspect       | Detail                                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------------- |
 | Module key   | `dns-manager`                                                                                   |
-| Type         | `module` (first-party addon module)                                                             |
+| Type         | `module` (first-party contributor; also loadable via `DYNAMIC_ADDON_MODULES`)                   |
 | Service tab  | `id: dns-manager`, label `DNS Manager`, `order: 110`                                            |
 | Activation   | Creates one generated subdomain per plan offer in `generated` mode (within the subdomain limit) |
 | Deactivation | Releases subdomains (all records under them are deleted) and detaches customer zones            |
 
-To offer it, create a catalog add-on with implementation type **module** and module key `dns-manager`, then attach it to plans like any other add-on (see [Addons](./addons.md)).
+The DNS Manager is an **integrated add-on**: Decabill keeps its catalog add-on in every tenant (registered on startup with price `0`; an existing catalog add-on of the module is adopted with its configuration). Integrated add-ons are always active and cannot be deleted; key, implementation type and module key are fixed. Name, description, prices, config defaults, compatibility, child add-ons and meters stay configurable. Being in the catalog does not offer it anywhere: attach it like any other add-on (see [Addons: Integrated add-ons](./addons.md#integrated-add-ons)), the same way as the [Container Manager](./container-manager.md).
+
+The add-on is a **self-contained first-party contributor**, packaged like the Container Manager:
+
+- **Backend** (`contributors/dns-manager`): `DnsManagerContributorModule` with the customer and admin DNS Manager controllers, the DNS Manager service, label holds and the add-on module definition. Platform DNS stays in the core (`dns/`): providers, zones, plan zone offers, zone grants and service host names. The DNS provider registry is a host singleton shared by both.
+- **Console** (`contributors/dns-manager`): the `dnsManagerContributorUi` module with the service tab, its HTTP service, types and constants.
 
 ### Configuration
 

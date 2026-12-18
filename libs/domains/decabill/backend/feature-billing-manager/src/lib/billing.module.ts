@@ -99,6 +99,7 @@ import { BillingContributorHostModule } from './contributors/billing-contributor
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
 import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
 import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
+import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
@@ -153,11 +154,7 @@ import { CostCenterAllocationService } from './cost-centers/services/cost-center
 import { CostCenterLedgerService } from './cost-centers/services/cost-center-ledger.service';
 import { CostCenterResolverService } from './cost-centers/services/cost-center-resolver.service';
 import { CostCentersAdminService } from './cost-centers/services/cost-centers-admin.service';
-import { AdminDnsManagerController } from './dns/controllers/admin-dns-manager.controller';
 import { AdminDnsZonesController } from './dns/controllers/admin-dns-zones.controller';
-import { DnsManagerController } from './dns/controllers/dns-manager.controller';
-import { createDnsManagerAddonModule } from './dns/dns-manager.addon-module';
-import { DnsLabelHoldEntity } from './dns/entities/dns-label-hold.entity';
 import { DnsZoneGrantEntity } from './dns/entities/dns-zone-grant.entity';
 import { DnsZoneEntity } from './dns/entities/dns-zone.entity';
 import { ServicePlanDnsZoneEntity } from './dns/entities/service-plan-dns-zone.entity';
@@ -165,11 +162,9 @@ import { CloudflareDnsProvider } from './dns/providers/cloudflare-dns.provider';
 import { DNS_PROVIDER_INIT } from './dns/providers/dns-provider-init.token';
 import { DnsProviderFactory } from './dns/providers/dns-provider.factory';
 import type { DnsProvider } from './dns/providers/dns-provider.interface';
-import { DnsLabelHoldsRepository } from './dns/repositories/dns-label-holds.repository';
 import { DnsZoneGrantsRepository } from './dns/repositories/dns-zone-grants.repository';
 import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
-import { DnsManagerService } from './dns/services/dns-manager.service';
 import { DnsZonesService } from './dns/services/dns-zones.service';
 import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
@@ -522,6 +517,7 @@ import { EmployeeProfilesService } from './services/employee-profiles.service';
 import { EurLimitService } from './services/eur-limit.service';
 import { ExchangeRatesService } from './services/exchange-rates.service';
 import { HostnameReservationService } from './services/hostname-reservation.service';
+import { IntegratedAddonCatalogService } from './services/integrated-addon-catalog.service';
 import { IntegratedStackRegistryService } from './services/integrated-stack-registry.service';
 import type { IntegratedStackModule } from './services/integrated-stack-registry.service';
 import { InvoiceAdminService } from './services/invoice-admin.service';
@@ -690,6 +686,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     HetznerContributorModule,
     DigitalOceanContributorModule,
     ContainerManagerContributorModule,
+    DnsManagerContributorModule,
     AgenstraControllerContributorModule,
     AgenstraManagerContributorModule,
     DecabillBillingContributorModule,
@@ -706,7 +703,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       NodeAgentMetricSampleEntity,
       DnsZoneEntity,
       DnsZoneGrantEntity,
-      DnsLabelHoldEntity,
       ServicePlanDnsZoneEntity,
       ServiceTypeEntity,
       ServicePlanEntity,
@@ -833,8 +829,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AdminNodeAgentsController,
     AdminServiceMetricsController,
     AdminDnsZonesController,
-    DnsManagerController,
-    AdminDnsManagerController,
     AdminAccountingSetupController,
     AdminAccountingJournalController,
     AdminAccountingVatController,
@@ -965,9 +959,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     HostnameReservationService,
     DnsZonesRepository,
     DnsZoneGrantsRepository,
-    DnsLabelHoldsRepository,
     ServicePlanDnsZonesRepository,
-    DnsProviderFactory,
     CloudflareDnsProvider,
     {
       provide: DNS_PROVIDER_INIT,
@@ -992,7 +984,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     },
     DnsZonesService,
     ServiceHostnameDnsService,
-    DnsManagerService,
     NodeAgentsRepository,
     NodeActionsRepository,
     NodeAgentServerKeysRepository,
@@ -1022,6 +1013,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionCurrencyPricingService,
     ProviderLocationsService,
     OsImageSelectionService,
+    IntegratedAddonCatalogService,
     PlanOsImageValidationService,
     TaxRateConfigService,
     TaxTreatmentService,
@@ -1543,7 +1535,6 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     EmailDeliveryService,
     CancellationPolicyService,
     ServiceHostnameDnsService,
-    DnsProviderFactory,
     AddonMetricsCollectorService,
     HostnameReservationService,
     InvoiceCreationService,
@@ -1613,6 +1604,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
     ContainerManagerContributorModule,
+    DnsManagerContributorModule,
   ],
 })
 export class BillingModule implements OnModuleInit {
@@ -1628,7 +1620,7 @@ export class BillingModule implements OnModuleInit {
     return {
       module: BillingModule,
       imports: nestModules,
-      exports: [ContainerManagerContributorModule],
+      exports: [ContainerManagerContributorModule, DnsManagerContributorModule],
     };
   }
 
@@ -1642,7 +1634,6 @@ export class BillingModule implements OnModuleInit {
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly scriptModuleRegistry: ScriptModuleRegistryService,
     private readonly contributorJobRegistry: ContributorJobRegistryService,
-    private readonly dnsManagerService: DnsManagerService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -1685,8 +1676,6 @@ export class BillingModule implements OnModuleInit {
       dynamicLoader: this.dynamicLoader,
       loggerContext: 'ScriptModuleRegistryService',
     });
-
-    this.addonModuleRegistry.register(createDnsManagerAddonModule(this.dnsManagerService));
 
     this.contributorJobRegistry.rebuild();
 

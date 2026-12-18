@@ -48,7 +48,7 @@ flowchart TB
     Search["Search<br/>OpenSearch indexes, SQL ILIKE fallback"]
     Notify["Notifications + updates<br/>email templates, webhooks, release checks"]
     Contributors["Contributor host<br/>provider, addon, integrated stack and cloud-init module registries;<br/>dynamic plugins via DYNAMIC_* env, contributor jobs + migrations"]
-    BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean (OS image catalogs);<br/>integrated stacks: Agenstra controller, Agenstra manager, Decabill billing;<br/>addon: Container Manager"]
+    BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean (OS image catalogs);<br/>integrated stacks: Agenstra controller, Agenstra manager, Decabill billing;<br/>addons: Container Manager, DNS Manager"]
     Ssh["SSH executor<br/>docker compose pull / update, container stats + logs"]
     Queue["BullMQ queue billing (coordinator + unit jobs)<br/>subscription billing, provisioning, item update, config change,<br/>expiration, instant cancel, withdrawal, renewal reminder,<br/>invoice overdue, auto-payment, open-position invoice, bill now,<br/>backorder retry, meter + contributor collect, price recalc,<br/>plan price migrate, offer expiration + fulfillment,<br/>VAT id validation, DATEV export, search reindex"]
     BPg[("Postgres<br/>tenants, users, catalog, subscriptions + items, invoices,<br/>open positions, payments, offers, projects, suppliers,<br/>usage records, container stats, DATEV, audit log")]

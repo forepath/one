@@ -1636,8 +1636,9 @@ paths:
         '400':
           description: >-
             Validation error (for example invalid child addons: unknown or inactive, self reference, cycle, more than
-            5 levels or 50 children, mandatory ids not a subset), or deactivation of an addon that is still used by an
-            active plan or included as child addon
+            5 levels or 50 children, mandatory ids not a subset), deactivation of an addon that is still used by an
+            active plan or included as child addon, or deactivating an integrated addon / changing its implementation
+            type or module key
           content:
             application/json:
               schema:
@@ -1657,8 +1658,8 @@ paths:
           description: Addon deleted
         '400':
           description: >-
-            Addon is still referenced (by a plan, a subscription, or as child addon of an addon, script or
-            integrated stack)
+            Addon is integrated (first-party catalog addon, never deletable) or still referenced (by a plan, a
+            subscription, or as child addon of an addon, script or integrated stack)
           content:
             application/json:
               schema:
@@ -27194,6 +27195,11 @@ components:
           { type: string, enum: [hour, day, month, year], nullable: true }
         priceIntervalValue: { type: integer, nullable: true }
         isActive: { type: boolean }
+        integrated:
+          type: boolean
+          description: >-
+            Integrated (first-party) catalog addon, registered by Decabill in every tenant: always active, not
+            deletable; key, implementation type and module key are fixed. Everything else is configurable.
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         meters:

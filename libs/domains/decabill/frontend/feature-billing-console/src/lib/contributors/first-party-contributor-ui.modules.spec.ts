@@ -1,5 +1,3 @@
-import { DNS_MANAGER_TAB_ID } from '@forepath/decabill/frontend/data-access-billing-console';
-
 import { CONTAINER_MANAGER_TAB_ID } from './container-manager/container-manager.constants';
 import { ContainerManagerFacade } from './container-manager/state/container-manager.facade';
 import {
@@ -7,6 +5,7 @@ import {
   collectContributorRoutes,
   collectContributorTabComponents,
 } from './contributor-ui.registry';
+import { DNS_MANAGER_TAB_ID } from './dns-manager/dns-manager.constants';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './first-party-contributor-ui.modules';
 
 describe('FIRST_PARTY_CONTRIBUTOR_UI_MODULES', () => {

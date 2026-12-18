@@ -58,6 +58,14 @@ export class AddonsRepository {
       .getMany();
   }
 
+  /** Catalog add-ons of the tenant that implement `moduleKey`, oldest first. */
+  async findByModuleKey(moduleKey: string): Promise<AddonEntity[]> {
+    return await this.repository.find({
+      where: { moduleKey, implementationType: 'module', tenantId: getRequiredTenantId() },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
   async findByKey(key: string): Promise<AddonEntity | null> {
     return await this.repository.findOne({ where: { key, tenantId: getRequiredTenantId() } });
   }
