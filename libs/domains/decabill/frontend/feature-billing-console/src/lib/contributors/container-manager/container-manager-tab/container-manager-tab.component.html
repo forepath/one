@@ -325,9 +325,12 @@
                       }
                     </fpc-panel-grid>
                   } @else {
-                    <p class="text-body-secondary mb-0 p-3" i18n="@@featureContainerManager-noStatsHistory">
-                      No resource history is available for this container yet.
-                    </p>
+                    <fpc-empty-state
+                      size="sm"
+                      icon="graph-up"
+                      i18n-message="@@featureContainerManager-noStatsHistory"
+                      message="No resource history yet."
+                    />
                   }
                 </fpc-panel>
 
@@ -355,9 +358,12 @@
                       <span i18n="@@featureContainerManager-loadingLogs">Loading logs...</span>
                     </div>
                   } @else if (logLines().length === 0) {
-                    <p class="text-body-secondary mb-0 p-3" i18n="@@featureContainerManager-noLogs">
-                      No log output is available for this container yet.
-                    </p>
+                    <fpc-empty-state
+                      size="sm"
+                      icon="terminal"
+                      i18n-message="@@featureContainerManager-noLogs"
+                      message="No log output yet."
+                    />
                   } @else {
                     @if (logsTruncated()) {
                       <p
@@ -733,26 +739,33 @@
   data-testid="container-manager-confirm"
 />
 
-<fpc-modal [(open)]="redeployOpen" [title]="redeployLabel" data-testid="container-manager-redeploy-modal">
+<fpc-modal size="lg" [(open)]="redeployOpen" [title]="redeployLabel" data-testid="container-manager-redeploy-modal">
   <p i18n="@@featureContainerManager-redeployText">
     Validates the current files and recreates the containers of {{ composeTarget() }}, even without changes.
   </p>
-  <div class="d-flex flex-column gap-2">
-    <fpc-form-check
-      checkId="cmRedeployPull"
-      name="cmRedeployPull"
-      [(ngModel)]="redeployPull"
-      i18n-label="@@featureContainerManager-optionPull"
-      label="Pull newer images first"
-    />
-    <fpc-form-check
-      checkId="cmRedeployRenew"
-      name="cmRedeployRenew"
-      [(ngModel)]="redeployRenewVolumes"
-      i18n-label="@@featureContainerManager-optionRenewVolumes"
-      label="Recreate anonymous volumes (their data is lost)"
-    />
-  </div>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureContainerManager-redeployOptionsCardTitle"
+    data-testid="container-manager-redeploy-options-card"
+  >
+    <div class="d-flex flex-column gap-1">
+      <fpc-form-check
+        checkId="cmRedeployPull"
+        name="cmRedeployPull"
+        [(ngModel)]="redeployPull"
+        i18n-label="@@featureContainerManager-optionPull"
+        label="Pull newer images first"
+      />
+      <fpc-form-check
+        checkId="cmRedeployRenew"
+        name="cmRedeployRenew"
+        [(ngModel)]="redeployRenewVolumes"
+        i18n-label="@@featureContainerManager-optionRenewVolumes"
+        label="Recreate anonymous volumes (their data is lost)"
+      />
+    </div>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end">
     <fpc-button variant="warning" (clicked)="confirmRedeploy()" data-testid="container-manager-redeploy-submit">
       <span i18n="@@featureContainerManager-redeploy">Redeploy</span>
@@ -761,6 +774,7 @@
 </fpc-modal>
 
 <fpc-modal
+  size="lg"
   [(open)]="removeComposeOpen"
   [title]="removeComposeLabel"
   accent="danger"
@@ -769,13 +783,20 @@
   <p i18n="@@featureContainerManager-removeComposeText">
     Stops and removes the containers and networks of {{ composeTarget() }} (docker compose down).
   </p>
-  <fpc-form-check
-    checkId="cmRemoveVolumes"
-    name="cmRemoveVolumes"
-    [(ngModel)]="removeComposeVolumes"
-    i18n-label="@@featureContainerManager-removeComposeVolumes"
-    label="Also delete the project's volumes (their data cannot be restored)"
-  />
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureContainerManager-removeOptionsCardTitle"
+    data-testid="container-manager-remove-compose-options-card"
+  >
+    <fpc-form-check
+      checkId="cmRemoveVolumes"
+      name="cmRemoveVolumes"
+      [(ngModel)]="removeComposeVolumes"
+      i18n-label="@@featureContainerManager-removeComposeVolumes"
+      label="Also delete the project's volumes (their data cannot be restored)"
+    />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end">
     <fpc-button
       variant="danger"

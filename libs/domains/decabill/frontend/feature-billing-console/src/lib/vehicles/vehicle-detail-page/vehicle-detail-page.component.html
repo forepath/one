@@ -132,7 +132,12 @@
             <fpc-panel [title]="mapTitle" [span]="2">
               <framework-vehicle-map height="22rem" [markers]="tripMarkers()" [route]="latestRoute()" />
               @if (trips().length === 0) {
-                <p class="small text-body-secondary mt-2 mb-0" i18n="@@featureVehicleDetail-noTrips">No trips yet.</p>
+                <fpc-empty-state
+                  size="sm"
+                  icon="signpost-2"
+                  i18n-message="@@featureVehicleDetail-noTrips"
+                  message="No trips yet."
+                />
               } @else {
                 <ul class="list-group list-group-flush small mt-2">
                   @for (trip of trips().slice(0, 8); track trip.id) {
@@ -172,7 +177,12 @@
       }
       @case ('files') {
         <div class="accounting-scroll p-3">
-          <framework-vehicle-attachments ownerType="vehicle" [ownerId]="v.id" [readOnly]="readOnly()" />
+          <framework-vehicle-attachments
+            ownerType="vehicle"
+            [ownerId]="v.id"
+            [readOnly]="readOnly()"
+            [label]="tabLabel('files')"
+          />
         </div>
       }
     }
@@ -181,43 +191,50 @@
 
 <framework-vehicle-form [(open)]="formOpen" [vehicle]="current()" />
 
-<fpc-modal [(open)]="odometerOpen" [title]="odometerLabel" data-testid="vehicle-odometer-modal">
+<fpc-modal [(open)]="odometerOpen" size="lg" [title]="odometerLabel" data-testid="vehicle-odometer-modal">
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
   <p class="small text-body-secondary" i18n="@@featureVehicleDetail-odometerHint">
     For example at a handover or inspection. Only a higher reading than the current one can be recorded.
   </p>
-  <div class="row g-3">
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="vehicleOdometerKm"
-        i18n-label="@@featureVehiclesFuel-odometerKm"
-        label="Odometer (km)"
-        required
-      >
-        <fpc-form-control
-          controlId="vehicleOdometerKm"
-          name="vehicleOdometerKm"
-          inputType="number"
-          min="0"
-          step="1"
-          [(ngModel)]="odometerKm"
+  <fpc-item-card
+    class="d-block"
+    title="Reading"
+    i18n-title="@@featureVehicleDetail-odometerReadingCardTitle"
+    data-testid="vehicle-odometer-reading-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="vehicleOdometerKm"
+          i18n-label="@@featureVehiclesFuel-odometerKm"
+          label="Odometer (km)"
           required
-        />
-      </fpc-form-field>
+        >
+          <fpc-form-control
+            controlId="vehicleOdometerKm"
+            name="vehicleOdometerKm"
+            inputType="number"
+            min="0"
+            step="1"
+            [(ngModel)]="odometerKm"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="vehicleOdometerAt" i18n-label="@@featureVehicleDetail-readAt" label="Read at">
+          <fpc-form-control
+            controlId="vehicleOdometerAt"
+            name="vehicleOdometerAt"
+            inputType="datetime-local"
+            [(ngModel)]="odometerAt"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-6">
-      <fpc-form-field forId="vehicleOdometerAt" i18n-label="@@featureVehicleDetail-readAt" label="Read at">
-        <fpc-form-control
-          controlId="vehicleOdometerAt"
-          name="vehicleOdometerAt"
-          inputType="datetime-local"
-          [(ngModel)]="odometerAt"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -231,24 +248,31 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="logbookOpen" [title]="logbookLabel" data-testid="vehicle-logbook-modal">
+<fpc-modal [(open)]="logbookOpen" size="lg" [title]="logbookLabel" data-testid="vehicle-logbook-modal">
   @if (downloadError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
   <p class="small text-body-secondary" i18n="@@featureVehicleDetail-logbookHint">
     The logbook of a calendar year with every trip, correction and void, as kept for the tax office.
   </p>
-  <fpc-form-field forId="vehicleLogbookYear" i18n-label="@@featureVehicleDetail-year" label="Year" required>
-    <fpc-form-control
-      controlId="vehicleLogbookYear"
-      name="vehicleLogbookYear"
-      inputType="number"
-      min="2000"
-      max="2100"
-      [(ngModel)]="logbookYear"
-      required
-    />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Period"
+    i18n-title="@@featureVehicleDetail-logbookPeriodCardTitle"
+    data-testid="vehicle-logbook-period-card"
+  >
+    <fpc-form-field forId="vehicleLogbookYear" i18n-label="@@featureVehicleDetail-year" label="Year" required>
+      <fpc-form-control
+        controlId="vehicleLogbookYear"
+        name="vehicleLogbookYear"
+        inputType="number"
+        min="2000"
+        max="2100"
+        [(ngModel)]="logbookYear"
+        required
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

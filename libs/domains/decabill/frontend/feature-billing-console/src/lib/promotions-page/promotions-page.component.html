@@ -87,35 +87,42 @@
   title="Apply a promotion code"
   (closed)="onApplyModalClosed()"
 >
-  <div class="row g-3">
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="promoSubscriptionId"
-        i18n-label="@@featurePromotions-selectSubscription"
-        label="Subscription"
-      >
-        <framework-billing-subscription-select
-          inputId="promoSubscriptionId"
-          [subscriptions]="eligibleSubscriptions()"
-          [(selectedSubscriptionId)]="selectedSubscriptionId"
-          (selectedSubscriptionIdChange)="onSubscriptionChange()"
-          [disabled]="promotionSimulationLocked()"
-        />
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Promotion code"
+    i18n-title="@@featurePromotions-applyCodeCardTitle"
+    data-testid="promotions-apply-code-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="promoSubscriptionId"
+          i18n-label="@@featurePromotions-selectSubscription"
+          label="Subscription"
+        >
+          <framework-billing-subscription-select
+            inputId="promoSubscriptionId"
+            [subscriptions]="eligibleSubscriptions()"
+            [(selectedSubscriptionId)]="selectedSubscriptionId"
+            (selectedSubscriptionIdChange)="onSubscriptionChange()"
+            [disabled]="promotionSimulationLocked()"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="promoCodeInput" i18n-label="@@featurePromotions-codePlaceholder" label="Promotion code">
+          <fpc-form-control
+            controlId="promoCodeInput"
+            [ngModel]="promoCode()"
+            (ngModelChange)="promoCode.set($event); onPromoInputChange()"
+            [disabled]="promotionSimulationLocked()"
+            i18n-placeholder="@@featurePromotions-codePlaceholder"
+            placeholder="Promotion code"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="promoCodeInput" i18n-label="@@featurePromotions-codePlaceholder" label="Promotion code">
-        <fpc-form-control
-          controlId="promoCodeInput"
-          [ngModel]="promoCode()"
-          (ngModelChange)="promoCode.set($event); onPromoInputChange()"
-          [disabled]="promotionSimulationLocked()"
-          i18n-placeholder="@@featurePromotions-codePlaceholder"
-          placeholder="Promotion code"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
+  </fpc-item-card>
 
   @if (validationPreview(); as preview) {
     <fpc-alert class="mt-3 mb-0" [variant]="preview.valid ? 'success' : 'danger'">

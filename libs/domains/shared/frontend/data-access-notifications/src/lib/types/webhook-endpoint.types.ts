@@ -102,6 +102,8 @@ export interface WebhookEventTypeResponseDto {
 export interface ListWebhookEndpointsParams {
   limit?: number;
   offset?: number;
+  /** Case-insensitive match on name, URL and subscribed event types. */
+  search?: string;
 }
 
 export interface ListWebhookDeliveriesParams {

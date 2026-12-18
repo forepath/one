@@ -5,10 +5,9 @@ import {
   createProjectTimeEntrySuccess,
   deleteProjectTimeEntryFailure,
   deleteProjectTimeEntrySuccess,
-  loadProjectTicketTimeEntries,
-  loadProjectTicketTimeEntriesBatch,
   loadProjectTicketTimeEntriesFailure,
-  loadProjectTicketTimeEntriesSuccess,
+  loadProjectTicketTimeEntriesPage,
+  loadProjectTicketTimeEntriesPageSuccess,
   loadProjectTimeEntries,
   loadProjectTimeEntriesFailure,
   loadProjectTimeEntriesSuccess,
@@ -32,6 +31,7 @@ describe('projectTimeEntriesReducer', () => {
     createdAt: '2024-01-01',
   };
   const otherEntry = { ...entry, id: 'e-2', ticketId: 't-2' };
+  const scope = { ...initialProjectTimeEntriesState.ticketScope, projectId: 'p-1', ticketId: 't-1' };
 
   it('loads entries', () => {
     const state = projectTimeEntriesReducer(
@@ -89,29 +89,63 @@ describe('projectTimeEntriesReducer', () => {
     expect(state.error).toBe('failed');
   });
 
-  it('loads ticket scope entries', () => {
-    const state = projectTimeEntriesReducer(
+  it('requests a ticket page and stores it with the total (replace-page)', () => {
+    const loading = projectTimeEntriesReducer(
       initialProjectTimeEntriesState,
-      loadProjectTicketTimeEntries({ projectId: 'p-1', ticketId: 't-1' }),
+      loadProjectTicketTimeEntriesPage({ projectId: 'p-1', ticketId: 't-1', page: 2, pageSize: 50 }),
     );
 
-    expect(state.ticketScope.loading).toBe(true);
-    expect(state.ticketScope.ticketId).toBe('t-1');
+    expect(loading.ticketScope).toEqual(
+      expect.objectContaining({ ticketId: 't-1', page: 2, pageSize: 50, loading: true, entries: [] }),
+    );
+
+    const done = projectTimeEntriesReducer(
+      loading,
+      loadProjectTicketTimeEntriesPageSuccess({ entries: [entry], total: 51 }),
+    );
+    const next = projectTimeEntriesReducer(
+      done,
+      loadProjectTicketTimeEntriesPage({ projectId: 'p-1', ticketId: 't-1', page: 3 }),
+    );
+
+    expect(done.ticketScope.entries).toEqual([entry]);
+    expect(done.ticketScope.total).toBe(51);
+    expect(done.ticketScope.loading).toBe(false);
+    // Same ticket: rows stay until the page arrives; the page size carries over.
+    expect(next.ticketScope.entries).toEqual([entry]);
+    expect(next.ticketScope.pageSize).toBe(50);
+    expect(next.ticketScope.page).toBe(3);
   });
 
-  it('accumulates ticket scope batch and success', () => {
-    const batched = projectTimeEntriesReducer(
-      initialProjectTimeEntriesState,
-      loadProjectTicketTimeEntriesBatch({ accumulatedEntries: [entry] }),
+  it('starts empty on another ticket and keeps the page size after closing', () => {
+    const loaded = {
+      ...initialProjectTimeEntriesState,
+      ticketScope: { ...scope, entries: [entry], total: 1, pageSize: 50 },
+    };
+    const other = projectTimeEntriesReducer(
+      loaded,
+      loadProjectTicketTimeEntriesPage({ projectId: 'p-1', ticketId: 't-2', page: 1, pageSize: 50 }),
     );
-    const done = projectTimeEntriesReducer(
-      batched,
-      loadProjectTicketTimeEntriesSuccess({ entries: [entry, otherEntry] }),
-    );
+    const cleared = projectTimeEntriesReducer(loaded, clearProjectTicketTimeEntries());
 
-    expect(batched.ticketScope.entries).toEqual([entry]);
-    expect(done.ticketScope.entries).toEqual([entry, otherEntry]);
-    expect(done.ticketScope.loading).toBe(false);
+    expect(other.ticketScope.entries).toEqual([]);
+    expect(other.ticketScope.total).toBe(0);
+    expect(cleared.ticketScope.ticketId).toBeNull();
+    expect(cleared.ticketScope.pageSize).toBe(50);
+  });
+
+  it('counts socket upserts / removals into the ticket total and keeps the page size', () => {
+    const full = Array.from({ length: 25 }, (_, i) => ({ ...entry, id: `x-${i}` }));
+    const state = { ...initialProjectTimeEntriesState, ticketScope: { ...scope, entries: full, total: 30 } };
+    const added = projectTimeEntriesReducer(state, projectBoardTimeEntryUpsert({ entry }));
+    const removed = projectTimeEntriesReducer(added, projectBoardTimeEntryRemoved({ id: 'e-1', projectId: 'p-1' }));
+    const unknown = projectTimeEntriesReducer(added, projectBoardTimeEntryRemoved({ id: 'nope', projectId: 'p-1' }));
+
+    expect(added.ticketScope.entries).toHaveLength(25);
+    expect(added.ticketScope.entries[0]).toEqual(entry);
+    expect(added.ticketScope.total).toBe(31);
+    expect(removed.ticketScope.total).toBe(30);
+    expect(unknown.ticketScope.total).toBe(31);
   });
 
   it('stores ticket scope failure', () => {
@@ -131,7 +165,7 @@ describe('projectTimeEntriesReducer', () => {
     const state = projectTimeEntriesReducer(
       {
         ...initialProjectTimeEntriesState,
-        ticketScope: { projectId: 'p-1', ticketId: 't-1', entries: [entry], loading: false, error: null },
+        ticketScope: { ...scope, entries: [entry], total: 1, error: null },
       },
       clearProjectTicketTimeEntries(),
     );
@@ -150,7 +184,7 @@ describe('projectTimeEntriesReducer', () => {
     const state = projectTimeEntriesReducer(
       {
         ...initialProjectTimeEntriesState,
-        ticketScope: { projectId: 'p-1', ticketId: 't-1', entries: [], loading: false, error: null },
+        ticketScope: { ...scope, entries: [], total: 0, error: null },
       },
       createProjectTimeEntrySuccess({ entry }),
     );
@@ -164,7 +198,7 @@ describe('projectTimeEntriesReducer', () => {
       {
         ...initialProjectTimeEntriesState,
         entries: [entry],
-        ticketScope: { projectId: 'p-1', ticketId: 't-1', entries: [entry], loading: false, error: null },
+        ticketScope: { ...scope, entries: [entry], total: 1, error: null },
       },
       updateProjectTimeEntrySuccess({ entry: updated }),
     );
@@ -178,7 +212,7 @@ describe('projectTimeEntriesReducer', () => {
       {
         ...initialProjectTimeEntriesState,
         entries: [entry],
-        ticketScope: { projectId: 'p-1', ticketId: 't-1', entries: [entry], loading: false, error: null },
+        ticketScope: { ...scope, entries: [entry], total: 1, error: null },
       },
       deleteProjectTimeEntrySuccess({ id: 'e-1', projectId: 'p-1' }),
     );
@@ -212,7 +246,7 @@ describe('projectTimeEntriesReducer', () => {
     const state = projectTimeEntriesReducer(
       {
         ...initialProjectTimeEntriesState,
-        ticketScope: { projectId: 'p-1', ticketId: 't-1', entries: [], loading: false, error: 'old' },
+        ticketScope: { ...scope, entries: [], total: 0, error: 'old' },
       },
       createProjectTimeEntry({ dto: {} as never }),
     );
@@ -247,7 +281,7 @@ describe('projectTimeEntriesReducer', () => {
       {
         ...initialProjectTimeEntriesState,
         entries: [entry],
-        ticketScope: { projectId: 'p-1', ticketId: 't-1', entries: [entry], loading: false, error: null },
+        ticketScope: { ...scope, entries: [entry], total: 1, error: null },
       },
       projectBoardTimeEntryRemoved({ id: 'e-1', projectId: 'p-1' }),
     );

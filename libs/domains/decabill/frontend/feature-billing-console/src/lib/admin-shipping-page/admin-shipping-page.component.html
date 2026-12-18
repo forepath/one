@@ -65,12 +65,7 @@
     </fpc-button>
 
     <span fpcDataTableEmpty>
-      <fpc-empty-state
-        icon="truck"
-        size="sm"
-        i18n-message="@@featureShipping-empty"
-        message="No shipping zones yet. Without an active zone shipping is not charged."
-      />
+      <fpc-empty-state icon="truck" size="sm" i18n-message="@@featureShipping-empty" message="No shipping zones yet." />
     </span>
 
     <ng-template fpcTableCell="countries" let-row
@@ -107,165 +102,162 @@
       <fpc-alert variant="danger" [message]="message" data-testid="admin-shipping-form-error" />
     }
 
-    <fpc-form-field class="mb-0" forId="shippingZoneName" i18n-label="@@featureShipping-name" label="Name" required>
-      <fpc-form-control
-        controlId="shippingZoneName"
-        name="shippingZoneName"
-        [(ngModel)]="form.name"
-        maxLength="120"
-        required
-      />
-    </fpc-form-field>
-
-    <fpc-form-field
-      class="mb-0"
-      forId="shippingZoneCountries"
-      i18n-label="@@featureShipping-countries"
-      label="Countries"
-      i18n-hint="@@featureShipping-countriesHint"
-      hint="Each country belongs to one zone. Once zones exist, countries without a zone cannot receive goods."
-      required
+    <fpc-item-card
+      class="d-block"
+      title="Details"
+      i18n-title="@@featureShipping-detailsCardTitle"
+      data-testid="admin-shipping-details-card"
     >
-      <fpc-multi-select
-        controlId="shippingZoneCountries"
-        name="shippingZoneCountries"
-        [options]="countryOptions()"
-        [ngModel]="form.countries"
-        (ngModelChange)="onCountriesChange($event)"
-        [searchPlaceholder]="multiSelectSearchLabel"
-        [emptyLabel]="multiSelectEmptyLabel"
-      />
-    </fpc-form-field>
-
-    <div class="row g-3">
-      <div class="col-md-6">
-        <fpc-form-field
-          class="mb-0"
-          forId="shippingZoneCurrency"
-          i18n-label="@@featureShipping-currency"
-          label="Currency"
-          i18n-hint="@@featureShipping-currencyHint"
-          hint="Currency of the rates and the free shipping threshold."
-        >
-          <framework-currency-select inputId="shippingZoneCurrency" [(currency)]="form.currency" />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          class="mb-0"
-          forId="shippingZoneFreeFrom"
-          i18n-label="@@featureShipping-freeFrom"
-          label="Free shipping from (net)"
-          i18n-hint="@@featureShipping-freeFromHint"
-          hint="Net goods value from which shipping is free. Leave empty to always charge shipping."
-        >
+      <div class="d-flex flex-column gap-3">
+        <fpc-form-field class="mb-0" forId="shippingZoneName" i18n-label="@@featureShipping-name" label="Name" required>
           <fpc-form-control
-            controlId="shippingZoneFreeFrom"
-            name="shippingZoneFreeFrom"
-            inputType="number"
-            min="0"
-            step="0.01"
-            [(ngModel)]="form.freeFromNet"
+            controlId="shippingZoneName"
+            name="shippingZoneName"
+            [(ngModel)]="form.name"
+            maxLength="120"
+            required
           />
         </fpc-form-field>
-      </div>
-    </div>
 
-    @if (hasThreshold()) {
-      <framework-catalog-currency-prices
-        targetType="shipping_zone"
-        idPrefix="shippingZoneFreeFromPrices"
-        [baseCurrency]="form.currency"
-        [eurAmount]="form.freeFromNet"
-        [rows]="form.freeFromPrices"
-        (rowsChange)="setThresholdPrices($event)"
-        data-testid="admin-shipping-free-from-prices"
-      />
-    }
-
-    <fpc-form-switch
-      switchId="shippingZoneActive"
-      name="shippingZoneActive"
-      [(ngModel)]="form.isActive"
-      i18n-label="@@featureShipping-active"
-      label="Active"
-    />
-
-    <div class="d-flex flex-column gap-2" data-testid="admin-shipping-rates">
-      <div>
-        <span class="form-label d-block mb-0" i18n="@@featureShipping-rates">Rates</span>
-        <span class="form-text d-block mt-0" i18n="@@featureShipping-ratesHint"
-          >The smallest bracket whose maximum weight covers the order weight applies. Leave the weight empty for a rate
-          that applies to any weight.</span
+        <fpc-form-field
+          class="mb-0"
+          forId="shippingZoneCountries"
+          i18n-label="@@featureShipping-countries"
+          label="Countries"
+          i18n-hint="@@featureShipping-countriesHint"
+          hint="Each country belongs to one zone. Once zones exist, countries without a zone cannot receive goods."
+          required
         >
+          <fpc-multi-select
+            controlId="shippingZoneCountries"
+            name="shippingZoneCountries"
+            [options]="countryOptions()"
+            [ngModel]="form.countries"
+            (ngModelChange)="onCountriesChange($event)"
+            [searchPlaceholder]="multiSelectSearchLabel"
+            [emptyLabel]="multiSelectEmptyLabel"
+          />
+        </fpc-form-field>
+        <fpc-form-check
+          checkId="shippingZoneActive"
+          name="shippingZoneActive"
+          [(ngModel)]="form.isActive"
+          i18n-label="@@featureShipping-active"
+          label="Active"
+        />
       </div>
+    </fpc-item-card>
 
-      @for (rate of form.rates; track rate.key; let index = $index) {
-        <div class="admin-shipping-rate d-flex flex-column gap-2" data-testid="admin-shipping-rate">
-          <div class="d-flex flex-wrap align-items-end gap-2">
+    <fpc-item-card
+      class="d-block"
+      title="Currency and free shipping"
+      i18n-title="@@featureShipping-currencyCardTitle"
+      data-testid="admin-shipping-currency-card"
+    >
+      <div class="d-flex flex-column gap-3">
+        <div class="row g-3">
+          <div class="col-md-6">
             <fpc-form-field
-              class="admin-shipping-rate__field mb-0"
-              [forId]="'shippingRateWeight' + index"
-              [label]="weightLabel"
+              class="mb-0"
+              forId="shippingZoneCurrency"
+              i18n-label="@@featureShipping-currency"
+              label="Currency"
+              i18n-hint="@@featureShipping-currencyHint"
+              hint="Currency of the rates and the free shipping threshold."
             >
-              <fpc-form-control
-                [controlId]="'shippingRateWeight' + index"
-                [name]="'shippingRateWeight' + index"
-                inputType="number"
-                min="0"
-                step="0.001"
-                [placeholder]="anyWeightPlaceholder"
-                [(ngModel)]="rate.maxWeightKg"
-              />
+              <framework-currency-select inputId="shippingZoneCurrency" [(currency)]="form.currency" />
             </fpc-form-field>
+          </div>
+          <div class="col-md-6">
             <fpc-form-field
-              class="admin-shipping-rate__field mb-0"
-              [forId]="'shippingRatePrice' + index"
-              [label]="priceLabel"
+              class="mb-0"
+              forId="shippingZoneFreeFrom"
+              i18n-label="@@featureShipping-freeFrom"
+              label="Free shipping from (net)"
+              i18n-hint="@@featureShipping-freeFromHint"
+              hint="Net goods value from which shipping is free. Leave empty to always charge shipping."
             >
               <fpc-form-control
-                [controlId]="'shippingRatePrice' + index"
-                [name]="'shippingRatePrice' + index"
+                controlId="shippingZoneFreeFrom"
+                name="shippingZoneFreeFrom"
                 inputType="number"
                 min="0"
                 step="0.01"
-                [(ngModel)]="rate.priceNet"
-                required
+                [(ngModel)]="form.freeFromNet"
               />
             </fpc-form-field>
-            <fpc-button
-              variant="outline-danger"
-              iconOnly
-              [disabled]="form.rates.length <= 1"
-              [ariaLabel]="removeRateLabel"
-              [title]="removeRateLabel"
-              (clicked)="removeRate(index)"
-              data-testid="admin-shipping-rate-remove"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
           </div>
-          <framework-catalog-currency-prices
-            targetType="shipping_rate"
-            [idPrefix]="'shippingRatePrices' + index"
-            [baseCurrency]="form.currency"
-            [eurAmount]="rate.priceNet"
-            [rows]="rate.prices"
-            (rowsChange)="setRatePrices(rate, $event)"
-          />
         </div>
-      }
 
-      <div>
-        <fpc-button
-          variant="outline-primary"
-          [disabled]="form.rates.length >= maxRates"
-          (clicked)="addRate()"
-          data-testid="admin-shipping-rate-add"
-        >
-          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i><span i18n="@@featureShipping-addRate">Add rate</span>
-        </fpc-button>
+        @if (hasThreshold()) {
+          <framework-catalog-currency-prices
+            targetType="shipping_zone"
+            idPrefix="shippingZoneFreeFromPrices"
+            [baseCurrency]="form.currency"
+            [eurAmount]="form.freeFromNet"
+            [rows]="form.freeFromPrices"
+            (rowsChange)="setThresholdPrices($event)"
+            data-testid="admin-shipping-free-from-prices"
+          />
+        }
       </div>
+    </fpc-item-card>
+
+    <div class="d-flex flex-column gap-2" data-testid="admin-shipping-rates">
+      <fpc-list-editor
+        layout="rows"
+        label="Rates"
+        i18n-label="@@featureShipping-rates"
+        [addLabel]="addRateLabel"
+        [itemLabel]="rateItemLabel"
+        [min]="1"
+        [max]="maxRates"
+        [items]="form.rates"
+        (add)="addRate()"
+        (remove)="removeRate($event)"
+        data-testid="admin-shipping-rate-list"
+      >
+        <ng-template fpcListEditorItem [fpcListEditorItemOf]="form.rates" let-rate let-index="index">
+          <div class="d-flex flex-column gap-2" data-testid="admin-shipping-rate">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <fpc-form-field [forId]="'shippingRateWeight' + index" [label]="weightLabel">
+                  <fpc-form-control
+                    [controlId]="'shippingRateWeight' + index"
+                    [name]="'shippingRateWeight' + index"
+                    inputType="number"
+                    min="0"
+                    step="0.001"
+                    [placeholder]="anyWeightPlaceholder"
+                    [(ngModel)]="rate.maxWeightKg"
+                  />
+                </fpc-form-field>
+              </div>
+              <div class="col-md-6">
+                <fpc-form-field [forId]="'shippingRatePrice' + index" [label]="priceLabel">
+                  <fpc-form-control
+                    [controlId]="'shippingRatePrice' + index"
+                    [name]="'shippingRatePrice' + index"
+                    inputType="number"
+                    min="0"
+                    step="0.01"
+                    [(ngModel)]="rate.priceNet"
+                    required
+                  />
+                </fpc-form-field>
+              </div>
+            </div>
+            <framework-catalog-currency-prices
+              targetType="shipping_rate"
+              [idPrefix]="'shippingRatePrices' + index"
+              [baseCurrency]="form.currency"
+              [eurAmount]="rate.priceNet"
+              [rows]="rate.prices"
+              (rowsChange)="setRatePrices(rate, $event)"
+            />
+          </div>
+        </ng-template>
+      </fpc-list-editor>
     </div>
 
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">

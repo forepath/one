@@ -651,12 +651,19 @@
         font-weight: 600;
       }
 
+      // Card lines all start under the title: a column right-aligned in the table (`align: 'end'`, e.g. counts and
+      // amounts, Bootstrap's `!important` `text-end`) or a flex cell content would otherwise jump to the card's right
+      // edge on its own line. Narrow cards read top to bottom from one left edge.
       > td.fpc-data-table__cell--p1:not(.fpc-data-table__cell--lead, .fpc-data-table__cell--state) {
         display: block;
         grid-column: 3;
         font-size: 0.8125rem;
         color: var(--bs-secondary-color);
-        text-align: start;
+        text-align: start !important;
+
+        > :is(.d-flex, .d-inline-flex) {
+          justify-content: flex-start !important;
+        }
       }
 
       > td.fpc-data-table__more {

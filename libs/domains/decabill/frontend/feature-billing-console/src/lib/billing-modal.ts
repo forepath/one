@@ -15,6 +15,11 @@ export function hideBillingModal(open: WritableSignal<boolean>): void {
 
 export type BillingModalSwapState = {
   suspended: boolean;
+  /**
+   * Set by {@link restoreUnderlyingBillingModal} while the underlying modal reopens after an overlay. An underlying
+   * modal that refills its form whenever it opens checks it (and clears it) to keep the edits in progress.
+   */
+  restoring?: boolean;
 };
 
 /**
@@ -51,6 +56,7 @@ export function restoreUnderlyingBillingModal(options: {
   }
 
   options.swapState.suspended = false;
+  options.swapState.restoring = true;
   queueMicrotask(() => options.underlyingOpen.set(true));
 }
 

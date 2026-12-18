@@ -17,14 +17,18 @@
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="addons()"
-    paging="client"
+    [clientSort]="false"
+    paging="server"
+    [(page)]="list.page"
+    [(pageSize)]="list.pageSize"
+    [hasNext]="list.hasNext()"
     persistKey="decabill-addons"
-    [(query)]="searchQuery"
+    [(query)]="list.search"
     [searchPlaceholder]="searchPlaceholder"
-    [loading]="(loading$ | async) === true"
+    [loading]="list.loading()"
     refreshable
     (refresh)="onRefresh()"
-    [error]="(error$ | async) ?? null"
+    [error]="list.error() ?? (error$ | async) ?? null"
     selectable
     [(selected)]="selected"
     [rowMenu]="rowMenu"
@@ -115,7 +119,7 @@
       *ngTemplateOutlet="addonForm; context: { form: editForm, prefix: 'edit', disabled: (updating$ | async) }"
     ></ng-container>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
-      <fpc-button variant="primary" type="submit" [disabled]="(updating$ | async) === true">
+      <fpc-button variant="primary" type="submit" [disabled]="(updating$ | async) === true || addonMeterSaving">
         <span i18n="@@featureAddons-save">Save</span>
       </fpc-button>
     </div>
@@ -132,711 +136,584 @@
       message="Integrated add-on: Decabill keeps it in the catalog. It stays active and cannot be deleted; its implementation type and module key are fixed. Everything else is configurable, and it is only offered on plans you attach it to."
     />
   }
-  <div class="row g-3">
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'AddonKey'" i18n-label="@@featureAddons-key" label="Key" required>
-        <fpc-form-control
-          [controlId]="prefix + 'AddonKey'"
-          [(ngModel)]="form.key"
-          [name]="prefix + 'AddonKey'"
-          [disabled]="prefix === 'edit' || disabled"
-          required
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'AddonName'" i18n-label="@@featureAddons-name" label="Name" required>
-        <fpc-form-control
-          [controlId]="prefix + 'AddonName'"
-          [(ngModel)]="form.name"
-          [name]="prefix + 'AddonName'"
-          [disabled]="disabled"
-          required
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-12">
-      <fpc-form-field
-        [forId]="prefix + 'AddonDescription'"
-        i18n-label="@@featureAddons-description"
-        label="Description"
-      >
-        <fpc-form-control
-          controlType="textarea"
-          [rows]="2"
-          [controlId]="prefix + 'AddonDescription'"
-          [(ngModel)]="form.description"
-          [name]="prefix + 'AddonDescription'"
-          [disabled]="disabled"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + 'AddonImplementationType'"
-        i18n-label="@@featureAddons-implementationType"
-        label="Implementation type"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'AddonImplementationType'"
-          [(ngModel)]="form.implementationType"
-          [name]="prefix + 'AddonImplementationType'"
-          (ngModelChange)="onImplementationTypeChange(form)"
-          [disabled]="disabled || form.integrated"
-        >
-          @for (type of implementationTypes; track type) {
-            <option [value]="type">{{ implementationTypeLabel(type) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + 'AddonProviders'"
-        i18n-label="@@featureAddons-compatibleProviders"
-        label="Compatible providers"
-        i18n-hint="@@featureAddons-compatibleProvidersHelp"
-        hint="Leave empty for all add-on-capable providers."
-      >
-        <fpc-multi-select
-          [controlId]="prefix + 'AddonProviders'"
-          [name]="prefix + 'AddonProviders'"
-          [options]="addonProviderOptions((providerOptions$ | async) ?? [])"
-          [ngModel]="form.compatibleProviders"
-          (ngModelChange)="onCompatibleProvidersChange(form, $event)"
-          [disabled]="disabled"
-          [searchPlaceholder]="multiSelectSearchLabel"
-          [emptyLabel]="multiSelectEmptyLabel"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <framework-os-image-patterns-field
-        [controlId]="prefix + 'AddonOsImages'"
-        [(text)]="form.compatibleOsImagesText"
-        [catalog]="osImageCatalogFor(form)"
-        [catalogLoading]="osImageCatalogLoading()"
-        [disabled]="disabled"
-      />
-    </div>
-    @if (form.implementationType === 'module') {
-      <div class="col-12">
-        <fpc-form-field
-          [forId]="prefix + 'AddonModuleKey'"
-          i18n-label="@@featureAddons-moduleKey"
-          label="Module key"
-          required
-        >
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAddons-detailsCardTitle"
+    data-testid="addon-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'AddonKey'" i18n-label="@@featureAddons-key" label="Key" required>
           <fpc-form-control
-            [controlId]="prefix + 'AddonModuleKey'"
-            [(ngModel)]="form.moduleKey"
-            [name]="prefix + 'AddonModuleKey'"
-            [disabled]="disabled || form.integrated"
+            [controlId]="prefix + 'AddonKey'"
+            [(ngModel)]="form.key"
+            [name]="prefix + 'AddonKey'"
+            [disabled]="prefix === 'edit' || disabled"
             required
           />
         </fpc-form-field>
       </div>
-      @if (showModuleDefaultsSection(form)) {
-        <div class="col-12">
-          <fpc-item-card class="d-block" title="Module defaults" i18n-title="@@featureAddons-moduleDefaults">
-            <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAddons-moduleDefaultsHelp">
-              Defaults for module environment variables. Schema is defined by the registered module; leave blank when
-              unused.
-            </p>
-            @for (field of form.moduleEnvFields; track field.key) {
-              <fpc-form-field [forId]="prefix + 'ModuleDefault_' + field.key" [label]="field.label">
-                @if (field.useRandomDefault) {
-                  <div fpcFormFieldHint i18n="@@featureAddons-randomDefaultHint">
-                    Uses a random default at provision time.
-                  </div>
-                } @else {
-                  <fpc-form-control
-                    inputType="password"
-                    [controlId]="prefix + 'ModuleDefault_' + field.key"
-                    [name]="prefix + 'ModuleDefault_' + field.key"
-                    [ngModel]="getModuleDefaultValue(form, field.key)"
-                    (ngModelChange)="setModuleDefaultValue(form, field.key, $event)"
-                    [disabled]="disabled"
-                    autocomplete="new-password"
-                  />
-                  @if (field.description) {
-                    <div fpcFormFieldHint>{{ field.description }}</div>
-                  }
-                }
-              </fpc-form-field>
-            }
-          </fpc-item-card>
-        </div>
-      }
-    } @else {
       <div class="col-md-6">
-        <fpc-form-field
-          i18n-label="@@featureAddons-scriptTemplate"
-          label="Provision script template"
-          [hint]="scriptEnvHint"
-        >
-          <framework-monaco-editor-wrapper
-            [value]="form.scriptTemplate"
-            (valueChange)="form.scriptTemplate = $event"
-            language="shell"
-            editorHeight="20rem"
-          ></framework-monaco-editor-wrapper>
-        </fpc-form-field>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          i18n-label="@@featureAddons-deprovisionScriptTemplate"
-          label="Deprovision script template"
-          [hint]="deprovisionScriptHint"
-        >
-          <framework-monaco-editor-wrapper
-            [value]="form.deprovisionScriptTemplate"
-            (valueChange)="form.deprovisionScriptTemplate = $event"
-            language="shell"
-            editorHeight="20rem"
-          ></framework-monaco-editor-wrapper>
-        </fpc-form-field>
-      </div>
-      <div class="col-12">
-        <fpc-form-field
-          i18n-label="@@featureAddons-metricsScriptTemplate"
-          label="Metrics script (optional)"
-          [hint]="metricsScriptHint"
-        >
-          <framework-monaco-editor-wrapper
-            [value]="form.metricsScriptTemplate"
-            (valueChange)="form.metricsScriptTemplate = $event"
-            language="shell"
-            editorHeight="12rem"
-            data-testid="addon-metrics-script"
-          ></framework-monaco-editor-wrapper>
-        </fpc-form-field>
-      </div>
-      <div class="col-12">
-        <fpc-item-card class="d-block" title="Environment variables" i18n-title="@@featureAddons-envVariables">
-          <span fpcItemCardActions class="d-flex align-items-center gap-1">
-            <fpc-button
-              variant="primary"
-              iconOnly
-              (clicked)="addEnvVariable(form)"
-              [disabled]="disabled"
-              title="Add line"
-              i18n-title="@@featureAddons-addEnvVar"
-              ariaLabel="Add line"
-              i18n-ariaLabel="@@featureAddons-addEnvVar"
-            >
-              <i class="bi bi-plus" aria-hidden="true"></i>
-            </fpc-button>
-          </span>
-          @for (row of form.environmentVariableRows; track $index; let i = $index) {
-            <div class="row g-2 mb-2 align-items-end">
-              <div class="col-12 col-md-2">
-                <fpc-form-field [forId]="prefix + 'EnvKey' + i" i18n-label="@@featureAddons-envKey" label="Key">
-                  <fpc-form-control
-                    [controlId]="prefix + 'EnvKey' + i"
-                    [(ngModel)]="row.key"
-                    [name]="prefix + 'EnvKey' + i"
-                    [disabled]="disabled"
-                  />
-                </fpc-form-field>
-              </div>
-              <div class="col-12 col-md-2">
-                <fpc-form-field [forId]="prefix + 'EnvLabel' + i" i18n-label="@@featureAddons-envLabel" label="Label">
-                  <fpc-form-control
-                    [controlId]="prefix + 'EnvLabel' + i"
-                    [(ngModel)]="row.label"
-                    [name]="prefix + 'EnvLabel' + i"
-                    [disabled]="disabled"
-                  />
-                </fpc-form-field>
-              </div>
-              <div class="col-12 col-md-3">
-                <fpc-form-field
-                  [forId]="prefix + 'EnvDesc' + i"
-                  i18n-label="@@featureAddons-envDescription"
-                  label="Description"
-                >
-                  <fpc-form-control
-                    [controlId]="prefix + 'EnvDesc' + i"
-                    [(ngModel)]="row.description"
-                    [name]="prefix + 'EnvDesc' + i"
-                    [disabled]="disabled"
-                  />
-                </fpc-form-field>
-              </div>
-              <div class="col-12 col-md-3">
-                <fpc-form-check
-                  class="mb-1"
-                  [checkId]="prefix + 'EnvRandom' + i"
-                  [ngModel]="row.useRandomDefault"
-                  (ngModelChange)="onEnvRandomDefaultChange(row, $event)"
-                  [name]="prefix + 'EnvRandom' + i"
-                  [disabled]="disabled"
-                  i18n-label="@@featureAddons-envRandom"
-                  label="Random"
-                />
-                @if (!row.useRandomDefault) {
-                  <fpc-form-field
-                    [forId]="prefix + 'EnvDefault' + i"
-                    i18n-label="@@featureAddons-envDefault"
-                    label="Default"
-                  >
-                    <fpc-form-control
-                      inputType="password"
-                      [controlId]="prefix + 'EnvDefault' + i"
-                      [(ngModel)]="row.defaultValue"
-                      [name]="prefix + 'EnvDefault' + i"
-                      [disabled]="disabled"
-                      autocomplete="new-password"
-                    />
-                  </fpc-form-field>
-                } @else {
-                  <fpc-form-field
-                    [forId]="prefix + 'EnvRandomLength' + i"
-                    i18n-label="@@featureAddons-envRandomLength"
-                    label="Length"
-                  >
-                    <fpc-form-control
-                      inputType="number"
-                      [controlId]="prefix + 'EnvRandomLength' + i"
-                      [(ngModel)]="row.randomDefaultLength"
-                      [name]="prefix + 'EnvRandomLength' + i"
-                      [min]="minRandomDefaultLength"
-                      [disabled]="disabled"
-                    />
-                  </fpc-form-field>
-                  <fpc-form-check
-                    [checkId]="prefix + 'EnvRandomSpecial' + i"
-                    [(ngModel)]="row.randomDefaultSpecialChars"
-                    [name]="prefix + 'EnvRandomSpecial' + i"
-                    [disabled]="disabled"
-                    i18n-label="@@featureAddons-envRandomSpecial"
-                    label="Special chars"
-                  />
-                }
-              </div>
-              <div class="col-12 col-md-1">
-                <fpc-form-check
-                  class="mb-1"
-                  [checkId]="prefix + 'EnvShow' + i"
-                  [(ngModel)]="row.showInOrderForm"
-                  [name]="prefix + 'EnvShow' + i"
-                  [disabled]="disabled"
-                  i18n-label="@@featureAddons-envOrder"
-                  label="Order"
-                />
-              </div>
-              <div class="col-12 col-md-2 d-flex gap-1">
-                <fpc-button
-                  variant="dark"
-                  (clicked)="moveEnvVariable(form, i, -1)"
-                  [disabled]="disabled || i === 0"
-                  iconOnly
-                  title="Move up"
-                  i18n-title="@@featureServicePlans-moveHighlightUp"
-                  ariaLabel="Move up"
-                  i18n-ariaLabel="@@featureServicePlans-moveHighlightUp"
-                >
-                  <i class="bi bi-arrow-up" aria-hidden="true"></i>
-                </fpc-button>
-                <fpc-button
-                  variant="dark"
-                  (clicked)="moveEnvVariable(form, i, 1)"
-                  [disabled]="disabled || i === form.environmentVariableRows.length - 1"
-                  iconOnly
-                  title="Move down"
-                  i18n-title="@@featureServicePlans-moveHighlightDown"
-                  ariaLabel="Move down"
-                  i18n-ariaLabel="@@featureServicePlans-moveHighlightDown"
-                >
-                  <i class="bi bi-arrow-down" aria-hidden="true"></i>
-                </fpc-button>
-                <fpc-button
-                  variant="danger"
-                  iconOnly
-                  (clicked)="removeEnvVariable(form, i)"
-                  [disabled]="disabled"
-                  title="Remove"
-                  i18n-title="@@featureServicePlans-removeHighlight"
-                  ariaLabel="Remove"
-                  i18n-ariaLabel="@@featureServicePlans-removeHighlight"
-                >
-                  <i class="bi bi-trash" aria-hidden="true"></i>
-                </fpc-button>
-              </div>
-            </div>
-          }
-        </fpc-item-card>
-      </div>
-    }
-    <div class="col-12">
-      <fpc-form-field
-        [forId]="prefix + 'AddonBaseCurrency'"
-        i18n-label="@@featureAddons-baseCurrency"
-        label="Price currency"
-        [hint]="baseCurrencyHint"
-      >
-        <framework-currency-select
-          [inputId]="prefix + 'AddonBaseCurrency'"
-          [currency]="addonBaseCurrency(form)"
-          (currencyChange)="setAddonBaseCurrency(form, $event)"
-          [disabled]="disabled === true"
-          data-testid="addon-base-currency"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + 'AddonBasePrice'" i18n-label="@@featureAddons-basePrice" label="Base price">
-        <fpc-input-group>
+        <fpc-form-field [forId]="prefix + 'AddonName'" i18n-label="@@featureAddons-name" label="Name" required>
           <fpc-form-control
-            [controlId]="prefix + 'AddonBasePrice'"
-            [(ngModel)]="form.basePrice"
-            [name]="prefix + 'AddonBasePrice'"
+            [controlId]="prefix + 'AddonName'"
+            [(ngModel)]="form.name"
+            [name]="prefix + 'AddonName'"
+            [disabled]="disabled"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="prefix + 'AddonDescription'"
+          i18n-label="@@featureAddons-description"
+          label="Description"
+        >
+          <fpc-form-control
+            controlType="textarea"
+            [rows]="2"
+            [controlId]="prefix + 'AddonDescription'"
+            [(ngModel)]="form.description"
+            [name]="prefix + 'AddonDescription'"
             [disabled]="disabled"
           />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ addonBaseCurrency(form) }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'AddonIntervalType'"
-        i18n-label="@@featureAddons-priceIntervalType"
-        label="Price interval"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'AddonIntervalType'"
-          [(ngModel)]="form.priceIntervalType"
-          [name]="prefix + 'AddonIntervalType'"
-          [disabled]="disabled || !form.basePrice.trim()"
-        >
-          @for (type of intervalTypes; track type) {
-            <option [value]="type">{{ type }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'AddonIntervalValue'"
-        i18n-label="@@featureAddons-priceIntervalValue"
-        label="Interval value"
-      >
-        <fpc-form-control
-          inputType="number"
-          min="1"
-          [controlId]="prefix + 'AddonIntervalValue'"
-          [(ngModel)]="form.priceIntervalValue"
-          [name]="prefix + 'AddonIntervalValue'"
-          [disabled]="disabled || !form.basePrice.trim()"
-        />
-      </fpc-form-field>
-    </div>
-    @if (form.basePrice.trim()) {
+        </fpc-form-field>
+      </div>
       <div class="col-12">
-        <framework-catalog-currency-prices
-          targetType="addon"
-          [idPrefix]="prefix + 'AddonPrices'"
-          [baseCurrency]="addonBaseCurrency(form)"
-          [eurAmount]="form.basePrice"
-          [(rows)]="form.prices"
-          [disabled]="disabled === true"
-        />
-      </div>
-    }
-    <div class="col-12">
-      <div class="d-block" [attr.data-testid]="prefix + '-addon-child-addons'">
-        <fpc-label i18n="@@featureAddons-childAddons">Child add-ons</fpc-label>
-        <framework-child-addons-picker
-          [idPrefix]="prefix + 'Addon'"
-          [addons]="childAddonCandidates(form, prefix)"
-          [childAddonIds]="form.childAddons.childAddonIds"
-          [mandatoryChildAddonIds]="form.childAddons.mandatoryChildAddonIds"
-          [declared]="declaredChildAddonsFor(form, prefix)"
-          [disabled]="disabled === true"
-          (selectionChange)="form.childAddons = $event"
+        <fpc-form-check
+          [checkId]="prefix + 'AddonActive'"
+          [(ngModel)]="form.isActive"
+          [name]="prefix + 'AddonActive'"
+          [disabled]="disabled || form.integrated"
+          i18n-label="@@featureAddons-active"
+          label="Active"
         />
       </div>
     </div>
-    <div class="col-12">
-      <fpc-item-card class="d-block" title="Usage meters" i18n-title="@@featureAddons-meters">
-        <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAddons-metersHelp">
-          Attach usage meters to this add-on with optional unit price and included usage overrides.
-        </p>
-        @if (prefix === 'edit' && addonMeterAttachError) {
-          <fpc-alert class="py-2" variant="danger" [message]="addonMeterAttachError" />
-        }
-        @if (prefix === 'edit' && addonMeterAttachLoading && attachedMetersFor('edit').length === 0) {
-          <div class="text-body-secondary small mb-2" i18n="@@featureAddons-metersLoading">Loading meters...</div>
-        }
-        @for (attached of attachedMetersFor(prefix); track attached.meterId) {
-          <div class="row g-2 mb-2 align-items-end">
-            <div class="col-12 col-md-4">
-              <div class="fw-semibold">{{ attached.name }}</div>
-              <div class="d-flex flex-wrap align-items-center gap-2 small">
-                <span class="font-monospace text-break">{{ attached.key }}</span>
-                <span class="text-body-secondary">{{ attached.aggregator }}</span>
-                <span class="text-body-secondary"
-                  >{{ attached.effectiveUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
-                  @if (attached.unitLabel) {
-                    / {{ attached.unitLabel }}
-                  }
-                </span>
-              </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Implementation"
+    i18n-title="@@featureAddons-implementationCardTitle"
+    data-testid="addon-implementation-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'AddonImplementationType'"
+          i18n-label="@@featureAddons-implementationType"
+          label="Implementation type"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + 'AddonImplementationType'"
+            [(ngModel)]="form.implementationType"
+            [name]="prefix + 'AddonImplementationType'"
+            (ngModelChange)="onImplementationTypeChange(form)"
+            [disabled]="disabled || form.integrated"
+          >
+            @for (type of implementationTypes; track type) {
+              <option [value]="type">{{ implementationTypeLabel(type) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'AddonProviders'"
+          i18n-label="@@featureAddons-compatibleProviders"
+          label="Compatible providers"
+          i18n-hint="@@featureAddons-compatibleProvidersHelp"
+          hint="Leave empty for all add-on-capable providers."
+        >
+          <fpc-multi-select
+            [controlId]="prefix + 'AddonProviders'"
+            [name]="prefix + 'AddonProviders'"
+            [options]="addonProviderOptions((providerOptions$ | async) ?? [])"
+            [ngModel]="form.compatibleProviders"
+            (ngModelChange)="onCompatibleProvidersChange(form, $event)"
+            [disabled]="disabled"
+            [searchPlaceholder]="multiSelectSearchLabel"
+            [emptyLabel]="multiSelectEmptyLabel"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <framework-os-image-patterns-field
+          [controlId]="prefix + 'AddonOsImages'"
+          [(text)]="form.compatibleOsImagesText"
+          [catalog]="osImageCatalogFor(form)"
+          [catalogLoading]="osImageCatalogLoading()"
+          [disabled]="disabled"
+        />
+      </div>
+      @if (form.implementationType === 'module') {
+        <div class="col-12">
+          <fpc-form-field
+            [forId]="prefix + 'AddonModuleKey'"
+            i18n-label="@@featureAddons-moduleKey"
+            label="Module key"
+            required
+          >
+            <fpc-form-control
+              [controlId]="prefix + 'AddonModuleKey'"
+              [(ngModel)]="form.moduleKey"
+              [name]="prefix + 'AddonModuleKey'"
+              [disabled]="disabled || form.integrated"
+              required
+            />
+          </fpc-form-field>
+        </div>
+      } @else {
+        <div class="col-md-6">
+          <fpc-form-field
+            i18n-label="@@featureAddons-scriptTemplate"
+            label="Provision script template"
+            [hint]="scriptEnvHint"
+          >
+            <framework-monaco-editor-wrapper
+              [value]="form.scriptTemplate"
+              (valueChange)="form.scriptTemplate = $event"
+              language="shell"
+              editorHeight="20rem"
+            ></framework-monaco-editor-wrapper>
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            i18n-label="@@featureAddons-deprovisionScriptTemplate"
+            label="Deprovision script template"
+            [hint]="deprovisionScriptHint"
+          >
+            <framework-monaco-editor-wrapper
+              [value]="form.deprovisionScriptTemplate"
+              (valueChange)="form.deprovisionScriptTemplate = $event"
+              language="shell"
+              editorHeight="20rem"
+            ></framework-monaco-editor-wrapper>
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-field
+            i18n-label="@@featureAddons-metricsScriptTemplate"
+            label="Metrics script (optional)"
+            [hint]="metricsScriptHint"
+          >
+            <framework-monaco-editor-wrapper
+              [value]="form.metricsScriptTemplate"
+              (valueChange)="form.metricsScriptTemplate = $event"
+              language="shell"
+              editorHeight="12rem"
+              data-testid="addon-metrics-script"
+            ></framework-monaco-editor-wrapper>
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  @if (form.implementationType === 'module' && showModuleDefaultsSection(form)) {
+    <fpc-item-card class="d-block mb-3" title="Module defaults" i18n-title="@@featureAddons-moduleDefaults">
+      @for (field of form.moduleEnvFields; track field.key) {
+        <fpc-form-field [forId]="prefix + 'ModuleDefault_' + field.key" [label]="field.label">
+          @if (field.useRandomDefault) {
+            <div fpcFormFieldHint i18n="@@featureAddons-randomDefaultHint">
+              Uses a random default at provision time.
             </div>
-            <div class="col-12 col-md-5">
+          } @else {
+            <fpc-form-control
+              inputType="password"
+              [controlId]="prefix + 'ModuleDefault_' + field.key"
+              [name]="prefix + 'ModuleDefault_' + field.key"
+              [ngModel]="getModuleDefaultValue(form, field.key)"
+              (ngModelChange)="setModuleDefaultValue(form, field.key, $event)"
+              [disabled]="disabled"
+              autocomplete="new-password"
+            />
+            @if (field.description) {
+              <div fpcFormFieldHint>{{ field.description }}</div>
+            }
+          }
+        </fpc-form-field>
+      }
+    </fpc-item-card>
+  }
+  @if (form.implementationType !== 'module') {
+    <fpc-list-editor
+      layout="rows"
+      reorderable
+      addLabel="Add variable"
+      i18n-addLabel="@@featureAddons-addEnvVariable"
+      emptyText="No variables yet."
+      i18n-emptyText="@@featureAddons-noEnvVariables"
+      emptyIcon="braces"
+      [itemLabel]="envVariableItemLabel"
+      [disabled]="disabled === true"
+      [items]="envVariableRowsOf(form)"
+      (add)="addEnvVariable(form)"
+      (remove)="removeEnvVariable(form, $event)"
+      (move)="moveEnvVariable(form, $event.from, $event.to > $event.from ? 1 : -1)"
+      class="d-block mb-3"
+      label="Environment variables"
+      i18n-label="@@featureAddons-envVariables"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="envVariableRowsOf(form)" let-row let-i="index">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-2">
+            <fpc-form-field [forId]="prefix + 'EnvKey' + i" i18n-label="@@featureAddons-envKey" label="Key">
+              <fpc-form-control
+                [controlId]="prefix + 'EnvKey' + i"
+                [(ngModel)]="row.key"
+                [name]="prefix + 'EnvKey' + i"
+                [disabled]="disabled"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-12 col-md-2">
+            <fpc-form-field [forId]="prefix + 'EnvLabel' + i" i18n-label="@@featureAddons-envLabel" label="Label">
+              <fpc-form-control
+                [controlId]="prefix + 'EnvLabel' + i"
+                [(ngModel)]="row.label"
+                [name]="prefix + 'EnvLabel' + i"
+                [disabled]="disabled"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-12 col-md-4">
+            <fpc-form-field
+              [forId]="prefix + 'EnvDesc' + i"
+              i18n-label="@@featureAddons-envDescription"
+              label="Description"
+            >
+              <fpc-form-control
+                [controlId]="prefix + 'EnvDesc' + i"
+                [(ngModel)]="row.description"
+                [name]="prefix + 'EnvDesc' + i"
+                [disabled]="disabled"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <fpc-form-check
+              class="mb-1"
+              [checkId]="prefix + 'EnvRandom' + i"
+              [ngModel]="row.useRandomDefault"
+              (ngModelChange)="onEnvRandomDefaultChange(row, $event)"
+              [name]="prefix + 'EnvRandom' + i"
+              [disabled]="disabled"
+              i18n-label="@@featureAddons-envRandom"
+              label="Random"
+            />
+            @if (!row.useRandomDefault) {
+              <fpc-form-field
+                [forId]="prefix + 'EnvDefault' + i"
+                i18n-label="@@featureAddons-envDefault"
+                label="Default"
+              >
+                <fpc-form-control
+                  inputType="password"
+                  [controlId]="prefix + 'EnvDefault' + i"
+                  [(ngModel)]="row.defaultValue"
+                  [name]="prefix + 'EnvDefault' + i"
+                  [disabled]="disabled"
+                  autocomplete="new-password"
+                />
+              </fpc-form-field>
+            } @else {
+              <fpc-form-field
+                [forId]="prefix + 'EnvRandomLength' + i"
+                i18n-label="@@featureAddons-envRandomLength"
+                label="Length"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  [controlId]="prefix + 'EnvRandomLength' + i"
+                  [(ngModel)]="row.randomDefaultLength"
+                  [name]="prefix + 'EnvRandomLength' + i"
+                  [min]="minRandomDefaultLength"
+                  [disabled]="disabled"
+                />
+              </fpc-form-field>
+              <fpc-form-check
+                [checkId]="prefix + 'EnvRandomSpecial' + i"
+                [(ngModel)]="row.randomDefaultSpecialChars"
+                [name]="prefix + 'EnvRandomSpecial' + i"
+                [disabled]="disabled"
+                i18n-label="@@featureAddons-envRandomSpecial"
+                label="Special chars"
+              />
+            }
+          </div>
+          <div class="col-12 col-md-1">
+            <fpc-form-check
+              class="mb-1"
+              [checkId]="prefix + 'EnvShow' + i"
+              [(ngModel)]="row.showInOrderForm"
+              [name]="prefix + 'EnvShow' + i"
+              [disabled]="disabled"
+              i18n-label="@@featureAddons-envOrder"
+              label="Order"
+            />
+          </div>
+        </div>
+      </ng-template>
+    </fpc-list-editor>
+  }
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Pricing"
+    i18n-title="@@featureAddons-pricingCardTitle"
+    data-testid="addon-pricing-card"
+  >
+    <div class="row g-3">
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="prefix + 'AddonBaseCurrency'"
+          i18n-label="@@featureAddons-baseCurrency"
+          label="Price currency"
+          [hint]="baseCurrencyHint"
+        >
+          <framework-currency-select
+            [inputId]="prefix + 'AddonBaseCurrency'"
+            [currency]="addonBaseCurrency(form)"
+            (currencyChange)="setAddonBaseCurrency(form, $event)"
+            [disabled]="disabled === true"
+            data-testid="addon-base-currency"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'AddonBasePrice'" i18n-label="@@featureAddons-basePrice" label="Base price">
+          <fpc-input-group>
+            <fpc-form-control
+              [controlId]="prefix + 'AddonBasePrice'"
+              [(ngModel)]="form.basePrice"
+              [name]="prefix + 'AddonBasePrice'"
+              [disabled]="disabled"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>{{ addonBaseCurrency(form) }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'AddonIntervalType'"
+          i18n-label="@@featureAddons-priceIntervalType"
+          label="Price interval"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + 'AddonIntervalType'"
+            [(ngModel)]="form.priceIntervalType"
+            [name]="prefix + 'AddonIntervalType'"
+            [disabled]="disabled || !form.basePrice.trim()"
+          >
+            @for (type of intervalTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'AddonIntervalValue'"
+          i18n-label="@@featureAddons-priceIntervalValue"
+          label="Interval value"
+        >
+          <fpc-form-control
+            inputType="number"
+            min="1"
+            [controlId]="prefix + 'AddonIntervalValue'"
+            [(ngModel)]="form.priceIntervalValue"
+            [name]="prefix + 'AddonIntervalValue'"
+            [disabled]="disabled || !form.basePrice.trim()"
+          />
+        </fpc-form-field>
+      </div>
+      @if (form.basePrice.trim()) {
+        <div class="col-12">
+          <framework-catalog-currency-prices
+            targetType="addon"
+            [idPrefix]="prefix + 'AddonPrices'"
+            [baseCurrency]="addonBaseCurrency(form)"
+            [eurAmount]="form.basePrice"
+            [(rows)]="form.prices"
+            [disabled]="disabled === true"
+          />
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Child add-ons"
+    i18n-title="@@featureAddons-childAddons"
+    data-testid="addon-child-addons-card"
+  >
+    <div class="d-block" [attr.data-testid]="prefix + '-addon-child-addons'">
+      <framework-child-addons-picker
+        [idPrefix]="prefix + 'Addon'"
+        [addons]="childAddonCandidates(form, prefix)"
+        [childAddonIds]="form.childAddons.childAddonIds"
+        [mandatoryChildAddonIds]="form.childAddons.mandatoryChildAddonIds"
+        [declared]="declaredChildAddonsFor(form, prefix)"
+        [disabled]="disabled === true"
+        (selectionChange)="form.childAddons = $event"
+      />
+    </div>
+  </fpc-item-card>
+  @if (prefix === 'edit' && addonMeterAttachError) {
+    <fpc-alert class="py-2" variant="danger" [message]="addonMeterAttachError" />
+  }
+  @if (prefix === 'edit' && addonMeterAttachLoading && attachedMetersFor('edit').length === 0) {
+    <div class="text-body-secondary small mb-2" i18n="@@featureAddons-metersLoading">Loading meters...</div>
+  }
+  @let addonMeterBusy = prefix === 'edit' && (addonMeterAttachLoading || addonMeterSaving);
+  @let addonCatalogMeters = activeMeters$ | async;
+  @let addonAttachableMeters = availableMetersForAddonAttach(addonCatalogMeters ?? null, prefix);
+  <!-- Meter changes stay in the working copy until the modal's Save. -->
+  <fpc-list-editor
+    class="d-block"
+    layout="rows"
+    label="Usage meters"
+    i18n-label="@@featureAddons-meters"
+    [removable]="meterRemovable"
+    addLabel="Attach meter"
+    i18n-addLabel="@@featureAddons-attachMeterAction"
+    [emptyText]="addonMeterBusy ? null : noMetersAttachedText"
+    emptyIcon="speedometer2"
+    [itemLabel]="meterItemLabel"
+    [disabled]="disabled === true"
+    [max]="
+      meterDraftOpen[prefix] || addonMeterBusy || addonAttachableMeters.length === 0
+        ? meterRowsFor(prefix).length
+        : null
+    "
+    [items]="meterRowsFor(prefix)"
+    (add)="openMeterDraft(prefix)"
+    (remove)="removeMeterRow(prefix, $event)"
+    [attr.data-testid]="prefix + '-addon-meters'"
+  >
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="meterRowsFor(prefix)" let-row>
+      @if (isMeterDraft(row)) {
+        <!-- New meter: picking one adds it as a row (saved with the modal); the trash discards the draft. -->
+        <div class="w-100" [attr.data-testid]="prefix + '-addon-meter-draft'">
+          <fpc-form-field
+            [forId]="prefix + 'AttachAddonMeter'"
+            i18n-label="@@featureAddons-attachMeter"
+            label="Attach meter"
+          >
+            <fpc-form-control
+              controlType="select"
+              [controlId]="prefix + 'AttachAddonMeter'"
+              value=""
+              (valueChange)="pickDraftMeter(prefix, $event, addonAttachableMeters)"
+              [disabled]="addonMeterBusy"
+            >
+              <option value="" i18n="@@featureAddons-selectMeter">Select meter</option>
+              @for (meter of addonAttachableMeters; track meter.id) {
+                <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      } @else {
+        <div class="w-100" [attr.data-testid]="prefix + '-addon-meter-row'">
+          <div class="fw-semibold">{{ row.name }}</div>
+          <div class="d-flex flex-wrap align-items-center column-gap-2 small text-body-secondary">
+            <span class="font-monospace text-break">{{ row.key }}</span>
+            <span>{{ row.aggregator }}</span>
+            <span
+              >{{ row.effectiveUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
+              @if (row.unitLabel) {
+                / {{ row.unitLabel }}
+              }
+            </span>
+            @if (meterIncludedUsageText(row); as included) {
+              <span>{{ included }}</span>
+            }
+            @if (meterExtraCurrenciesText(row); as currencies) {
+              <span>{{ currencies }}</span>
+            }
+            @if (row.required) {
+              <fpc-badge tone="neutral" i18n="@@featureAddons-requiredMeter">Required</fpc-badge>
+            }
+          </div>
+          @if (isMeterRowOpen(prefix, row)) {
+            <!-- Overrides (row pencil): full row width, edits the working copy. -->
+            <div class="w-100 mt-2" [attr.data-testid]="prefix + '-addon-meter-fields'">
               <div class="row g-2">
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-sm-6">
                   <fpc-form-field
-                    [forId]="prefix + 'AddonMeterOverride' + attached.meterId"
+                    [forId]="prefix + 'AddonMeterOverride' + row.meterId"
                     i18n-label="@@featureAddons-meterUnitPriceOverride"
                     label="Unit price override (net)"
                   >
                     <fpc-input-group>
                       <fpc-form-control
-                        #addonMeterOverride
                         inputType="number"
                         min="0"
                         step="0.0001"
-                        [controlId]="prefix + 'AddonMeterOverride' + attached.meterId"
-                        [value]="attachedMeterOverrideInput(attached)"
-                        [disabled]="disabled || (prefix === 'edit' && addonMeterAttachLoading)"
+                        [controlId]="prefix + 'AddonMeterOverride' + row.meterId"
+                        [value]="meterEditValue(prefix, row, 'price')"
+                        (valueChange)="setMeterEdit(prefix, row, 'price', $event)"
+                        [disabled]="disabled || addonMeterBusy"
                       />
                       <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
                     </fpc-input-group>
                   </fpc-form-field>
                 </div>
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-sm-6">
                   <fpc-form-field
-                    [forId]="prefix + 'AddonMeterIncludedUsage' + attached.meterId"
+                    [forId]="prefix + 'AddonMeterIncludedUsage' + row.meterId"
                     i18n-label="@@featureAddons-meterIncludedUsageOverride"
                     label="Included usage override"
                   >
                     <fpc-form-control
-                      #addonMeterIncludedUsage
                       inputType="number"
                       min="0"
                       step="1"
-                      [controlId]="prefix + 'AddonMeterIncludedUsage' + attached.meterId"
-                      [value]="attachedMeterIncludedUsageOverrideInput(attached)"
-                      [disabled]="disabled || (prefix === 'edit' && addonMeterAttachLoading)"
+                      [controlId]="prefix + 'AddonMeterIncludedUsage' + row.meterId"
+                      [value]="meterEditValue(prefix, row, 'included')"
+                      (valueChange)="setMeterEdit(prefix, row, 'included', $event)"
+                      [disabled]="disabled || addonMeterBusy"
                     />
                   </fpc-form-field>
                 </div>
               </div>
-            </div>
-            <div class="col-12 col-md-3 d-flex gap-1 flex-wrap justify-content-md-end">
-              <fpc-button
-                (clicked)="
-                  updateAttachedAddonMeter(
-                    prefix,
-                    attached,
-                    addonMeterOverride.value(),
-                    addonMeterIncludedUsage.value()
-                  )
-                "
-                variant="primary"
-                iconOnly
-                [disabled]="disabled || (prefix === 'edit' && addonMeterAttachLoading)"
-                title="Update price"
-                i18n-title="@@featureAddons-updateMeterPrice"
-                ariaLabel="Update price"
-                i18n-ariaLabel="@@featureAddons-updateMeterPrice"
-              >
-                <i class="bi bi-check-lg" aria-hidden="true"></i>
-              </fpc-button>
-              @if (!attached.required) {
-                <fpc-button
-                  (clicked)="detachAddonMeter(prefix, attached.meterId)"
-                  variant="danger"
-                  iconOnly
-                  title="Detach meter"
-                  i18n-title="@@featureAddons-detachMeter"
-                  ariaLabel="Detach meter"
-                  i18n-ariaLabel="@@featureAddons-detachMeter"
-                >
-                  <i class="bi bi-trash" aria-hidden="true"></i>
-                </fpc-button>
-              } @else {
-                <span class="small text-body-secondary align-self-center" i18n="@@featureAddons-requiredMeter"
-                  >Required</span
-                >
+              @if (meterEditValue(prefix, row, 'price').trim()) {
+                <framework-catalog-currency-prices
+                  class="d-block mt-2"
+                  targetType="addon_meter"
+                  [idPrefix]="prefix + 'AddonMeterPrices' + row.meterId"
+                  [eurAmount]="meterEditValue(prefix, row, 'price')"
+                  [rows]="overridePrices.get(prefix, row)"
+                  (rowsChange)="setMeterPrices(prefix, row, $event)"
+                  [disabled]="disabled === true || addonMeterBusy"
+                />
               }
             </div>
-            @if (addonMeterOverride.value().trim()) {
-              <div class="col-12">
-                <framework-catalog-currency-prices
-                  targetType="addon_meter"
-                  [idPrefix]="prefix + 'AddonMeterPrices' + attached.meterId"
-                  [eurAmount]="addonMeterOverride.value()"
-                  [rows]="overridePrices.get(prefix, attached)"
-                  (rowsChange)="overridePrices.set(prefix, attached.meterId, $event)"
-                  [disabled]="disabled === true || (prefix === 'edit' && addonMeterAttachLoading)"
-                />
-              </div>
-            }
-          </div>
-        } @empty {
-          @if (prefix === 'create' || !addonMeterAttachLoading) {
-            <p class="text-body-secondary small mb-3" i18n="@@featureAddons-noMetersAttached">
-              No meters attached to this add-on yet.
-            </p>
           }
-        }
-        @if (activeMeters$ | async; as meters) {
-          @if (availableMetersForAddonAttach(meters, prefix); as availableMeters) {
-            @if (availableMeters.length > 0) {
-              <!-- DB-07 / DB-08 d: one control line (gutter-grid fields have no bottom margin), so the "+" carries none either; the row spaces itself. -->
-              <div class="row g-2 gy-3 mb-3 align-items-end">
-                <div class="col-12 col-md-5">
-                  <fpc-form-field
-                    [forId]="prefix + 'AttachAddonMeter'"
-                    i18n-label="@@featureAddons-attachMeter"
-                    label="Attach meter"
-                  >
-                    @if (prefix === 'create') {
-                      <fpc-form-control
-                        controlType="select"
-                        [controlId]="prefix + 'AttachAddonMeter'"
-                        [(ngModel)]="createAddonMeterAttachMeterId"
-                        [name]="prefix + 'AttachAddonMeter'"
-                        [disabled]="disabled"
-                      >
-                        <option value="" i18n="@@featureAddons-selectMeter">Select meter</option>
-                        @for (meter of availableMeters; track meter.id) {
-                          <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
-                        }
-                      </fpc-form-control>
-                    } @else {
-                      <fpc-form-control
-                        controlType="select"
-                        [controlId]="prefix + 'AttachAddonMeter'"
-                        [(ngModel)]="editAddonMeterAttachMeterId"
-                        [name]="prefix + 'AttachAddonMeter'"
-                        [disabled]="disabled || addonMeterAttachLoading"
-                      >
-                        <option value="" i18n="@@featureAddons-selectMeter">Select meter</option>
-                        @for (meter of availableMeters; track meter.id) {
-                          <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
-                        }
-                      </fpc-form-control>
-                    }
-                  </fpc-form-field>
-                </div>
-                <div class="col-12 col-md-5">
-                  <div class="row g-2 gy-3">
-                    <div class="col-12 col-md-6">
-                      <fpc-form-field
-                        [forId]="prefix + 'AttachAddonMeterPrice'"
-                        i18n-label="@@featureAddons-attachMeterPrice"
-                        label="Override price (optional)"
-                      >
-                        @if (prefix === 'create') {
-                          <fpc-input-group>
-                            <fpc-form-control
-                              inputType="number"
-                              min="0"
-                              step="0.0001"
-                              [controlId]="prefix + 'AttachAddonMeterPrice'"
-                              [(ngModel)]="createAddonMeterAttachUnitPrice"
-                              [name]="prefix + 'AttachAddonMeterPrice'"
-                              [disabled]="disabled"
-                            />
-                            <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
-                          </fpc-input-group>
-                        } @else {
-                          <fpc-form-control
-                            inputType="number"
-                            min="0"
-                            step="0.0001"
-                            [controlId]="prefix + 'AttachAddonMeterPrice'"
-                            [(ngModel)]="editAddonMeterAttachUnitPrice"
-                            [name]="prefix + 'AttachAddonMeterPrice'"
-                            [disabled]="disabled || addonMeterAttachLoading"
-                          />
-                        }
-                      </fpc-form-field>
-                    </div>
-                    <div class="col-12 col-md-6">
-                      <fpc-form-field
-                        [forId]="prefix + 'AttachAddonMeterIncludedUsage'"
-                        i18n-label="@@featureAddons-attachMeterIncludedUsage"
-                        label="Override included usage (optional)"
-                      >
-                        @if (prefix === 'create') {
-                          <fpc-form-control
-                            inputType="number"
-                            min="0"
-                            step="1"
-                            [controlId]="prefix + 'AttachAddonMeterIncludedUsage'"
-                            [(ngModel)]="createAddonMeterAttachIncludedUsage"
-                            [name]="prefix + 'AttachAddonMeterIncludedUsage'"
-                            [disabled]="disabled"
-                          />
-                        } @else {
-                          <fpc-form-control
-                            inputType="number"
-                            min="0"
-                            step="1"
-                            [controlId]="prefix + 'AttachAddonMeterIncludedUsage'"
-                            [(ngModel)]="editAddonMeterAttachIncludedUsage"
-                            [name]="prefix + 'AttachAddonMeterIncludedUsage'"
-                            [disabled]="disabled || addonMeterAttachLoading"
-                          />
-                        }
-                      </fpc-form-field>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-12 col-md-2 d-flex justify-content-md-end">
-                  <fpc-button
-                    variant="primary"
-                    iconOnly
-                    (clicked)="attachAddonMeter(prefix)"
-                    [disabled]="
-                      disabled ||
-                      (prefix === 'edit' && addonMeterAttachLoading) ||
-                      (prefix === 'create' ? !createAddonMeterAttachMeterId : !editAddonMeterAttachMeterId)
-                    "
-                    title="Attach meter"
-                    i18n-title="@@featureAddons-attachMeterAction"
-                    ariaLabel="Attach meter"
-                    i18n-ariaLabel="@@featureAddons-attachMeterAction"
-                  >
-                    <i class="bi bi-plus" aria-hidden="true"></i>
-                  </fpc-button>
-                </div>
-              </div>
-            } @else if (meters.length === 0) {
-              <p class="text-body-secondary small mb-0" i18n="@@featureAddons-noCatalogMeters">
-                No active meters in the catalog. Create meters under Administration &gt; Usage meters first.
-              </p>
-            } @else {
-              <p class="text-body-secondary small mb-0" i18n="@@featureAddons-allMetersAttached">
-                All active catalog meters are already attached to this add-on.
-              </p>
-            }
-          }
-        } @else {
-          <p class="text-body-secondary small mb-0" i18n="@@featureAddons-metersCatalogLoading">
-            Loading meter catalog...
-          </p>
-        }
-      </fpc-item-card>
-    </div>
-    <div class="col-12">
-      <fpc-form-switch
-        [switchId]="prefix + 'AddonActive'"
-        [(ngModel)]="form.isActive"
-        [name]="prefix + 'AddonActive'"
-        [disabled]="disabled || form.integrated"
-        i18n-label="@@featureAddons-active"
-        label="Active"
-      />
-    </div>
-  </div>
+        </div>
+      }
+    </ng-template>
+    <ng-template fpcListEditorItemActions [fpcListEditorItemActionsOf]="meterRowsFor(prefix)" let-row>
+      @if (!isMeterDraft(row) && row.inherited !== true) {
+        <button
+          type="button"
+          class="btn btn-sm btn-dark"
+          (click)="toggleMeterRow(prefix, row)"
+          [attr.aria-expanded]="isMeterRowOpen(prefix, row)"
+          [title]="editMeterLabel"
+          [attr.aria-label]="editMeterLabel"
+          [attr.data-testid]="prefix + '-meter-edit'"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </button>
+      }
+    </ng-template>
+  </fpc-list-editor>
 </ng-template>
 
 <fpc-confirm-dialog

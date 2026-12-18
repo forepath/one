@@ -30,9 +30,12 @@ import {
   FpcFormCheckGroupComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
-  FpcFormSwitchComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcModalComponent,
   FpcModalFooterDirective,
+  FpcItemCardComponent,
+  fpcListMove,
 } from '@forepath/shared/frontend/ui-components';
 import { isValidGtin, normalizeGtin } from '@forepath/shared/shared/util-barcode';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
@@ -122,6 +125,7 @@ const NO_SERIALS: InventorySerialSelection = { serialNumbers: [], tokens: [], va
   selector: 'framework-inventory-article-form',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     FormsModule,
     BillingAdminSupplierSelectComponent,
     CatalogCurrencyPricesComponent,
@@ -133,7 +137,8 @@ const NO_SERIALS: InventorySerialSelection = { serialNumbers: [], tokens: [], va
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
-    FpcFormSwitchComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     FpcModalComponent,
     FpcModalFooterDirective,
     InventoryBarcodeComponent,
@@ -173,6 +178,18 @@ export class InventoryArticleFormComponent {
   readonly highlightTextMax = SHOP_HIGHLIGHT_TEXT_MAX;
   readonly specificationLabelMax = SHOP_SPECIFICATION_LABEL_MAX;
   readonly specificationValueMax = SHOP_SPECIFICATION_VALUE_MAX;
+  readonly emptyHighlights = $localize`:@@featureShopAdmin-noHighlights:No highlights yet.`;
+  readonly emptySpecifications = $localize`:@@featureShopAdmin-noSpecifications:No specifications yet.`;
+  readonly emptyLocations = $localize`:@@featureInventoryArticleForm-noLocations:No locations yet.`;
+  private readonly highlightWord = $localize`:@@featureShopAdmin-highlightItem:Highlight`;
+  private readonly specificationWord = $localize`:@@featureShopAdmin-specificationItem:Specification`;
+  private readonly locationWord = $localize`:@@featureInventoryArticleForm-locationItem:Location`;
+  readonly highlightItemLabel = (_row: ShopArticleHighlight, index: number): string =>
+    `${this.highlightWord} ${index + 1}`;
+  readonly specificationItemLabel = (row: ShopArticleSpecification, index: number): string =>
+    row.label.trim() || `${this.specificationWord} ${index + 1}`;
+  readonly locationItemLabel = (row: PlacementRow, index: number): string =>
+    row.compartment ? `${row.compartment.warehouseCode} ${row.compartment.code}` : `${this.locationWord} ${index + 1}`;
   readonly orderHandlingOptions: ReadonlyArray<{ value: OrderHandling; label: string }> = (
     ['instant', 'confirmation'] as const
   ).map((value) => ({ value, label: getOrderHandlingLabel(value) }));
@@ -240,8 +257,8 @@ export class InventoryArticleFormComponent {
     this.form.shopHighlights = this.form.shopHighlights.filter((_, i) => i !== index);
   }
 
-  moveHighlight(index: number, direction: -1 | 1): void {
-    this.form.shopHighlights = moveRow(this.form.shopHighlights, index, direction);
+  moveHighlight(move: { from: number; to: number }): void {
+    this.form.shopHighlights = fpcListMove(this.form.shopHighlights, move.from, move.to);
   }
 
   addSpecification(): void {
@@ -254,8 +271,8 @@ export class InventoryArticleFormComponent {
     this.form.shopSpecifications = this.form.shopSpecifications.filter((_, i) => i !== index);
   }
 
-  moveSpecification(index: number, direction: -1 | 1): void {
-    this.form.shopSpecifications = moveRow(this.form.shopSpecifications, index, direction);
+  moveSpecification(move: { from: number; to: number }): void {
+    this.form.shopSpecifications = fpcListMove(this.form.shopSpecifications, move.from, move.to);
   }
 
   /** Icon keys offered in a highlight row (keeps a stored key that is not in the curated list). */
@@ -467,16 +484,4 @@ export class InventoryArticleFormComponent {
       orderHandling: article.orderHandling ?? 'instant',
     };
   }
-}
-
-function moveRow<T>(rows: T[], index: number, direction: -1 | 1): T[] {
-  const target = index + direction;
-
-  if (target < 0 || target >= rows.length) return rows;
-
-  const next = [...rows];
-
-  [next[index], next[target]] = [next[target], next[index]];
-
-  return next;
 }

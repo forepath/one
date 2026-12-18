@@ -19,6 +19,10 @@ export function removeProjectTimeEntry(entries: ProjectTimeEntryResponse[], id: 
   return entries.filter((e) => e.id !== id);
 }
 
+/**
+ * Applies a created / updated entry to the open ticket's scope: added (total + 1, the page keeps its size) when it
+ * belongs to the ticket, dropped (total - 1) when it moved to another ticket.
+ */
 export function syncTicketScopeOnUpsert(
   scope: ProjectTicketTimeEntriesScope,
   entry: ProjectTimeEntryResponse,
@@ -31,12 +35,29 @@ export function syncTicketScopeOnUpsert(
   const matches = entry.ticketId === scope.ticketId;
 
   if (matches) {
-    return { ...scope, entries: upsertProjectTimeEntry(scope.entries, entry) };
+    const entries = upsertProjectTimeEntry(scope.entries, entry);
+
+    return hadEntry
+      ? { ...scope, entries }
+      : { ...scope, entries: entries.slice(0, Math.max(scope.pageSize, scope.entries.length)), total: scope.total + 1 };
   }
 
   if (hadEntry) {
-    return { ...scope, entries: removeProjectTimeEntry(scope.entries, entry.id) };
+    return { ...scope, entries: removeProjectTimeEntry(scope.entries, entry.id), total: Math.max(0, scope.total - 1) };
   }
 
   return scope;
+}
+
+/** Drops a deleted entry from the open ticket's scope (total - 1 when it was on the page). */
+export function removeFromTicketScope(
+  scope: ProjectTicketTimeEntriesScope,
+  projectId: string,
+  id: string,
+): ProjectTicketTimeEntriesScope {
+  if (scope.projectId !== projectId || !scope.entries.some((e) => e.id === id)) {
+    return scope;
+  }
+
+  return { ...scope, entries: removeProjectTimeEntry(scope.entries, id), total: Math.max(0, scope.total - 1) };
 }

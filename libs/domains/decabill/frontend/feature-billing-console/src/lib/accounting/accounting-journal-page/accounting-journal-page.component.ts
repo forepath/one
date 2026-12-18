@@ -48,6 +48,10 @@ import {
   FpcTabGroupComponent,
   type FpcKeyValueItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
+  FpcInputGroupComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { catchError, combineLatest, firstValueFrom, map, of, switchMap } from 'rxjs';
@@ -118,6 +122,7 @@ function toAmount(value: number | string | null | undefined): number {
   selector: 'framework-accounting-journal-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,
@@ -145,6 +150,9 @@ function toAmount(value: number | string | null | undefined): number {
     FpcSummaryCardComponent,
     FpcTabComponent,
     FpcTabGroupComponent,
+    FpcInputGroupComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
   ],
   templateUrl: './accounting-journal-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -507,6 +515,9 @@ export class AccountingJournalPageComponent implements OnInit {
   manualDescription = '';
   manualTenantId = '';
   manualLines: ManualEntryLineForm[] = [emptyLine(), emptyLine()];
+  readonly addLineLabel = $localize`:@@featureAccountingJournal-addLine:Add line`;
+  private readonly lineWord = $localize`:@@featureAccountingJournal-lineItem:Line`;
+  readonly lineItemLabel = (_line: ManualEntryLineForm, index: number): string => `${this.lineWord} ${index + 1}`;
   private pendingManual = false;
 
   constructor() {

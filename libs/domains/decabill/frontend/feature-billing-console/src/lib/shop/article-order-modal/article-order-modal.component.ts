@@ -23,6 +23,7 @@ import {
   FpcModalFooterDirective,
   FpcSearchFieldComponent,
   FpcSpinnerComponent,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
@@ -62,6 +63,7 @@ const CATALOG_PAGE_SIZE = 24;
     FpcButtonComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcSearchFieldComponent,

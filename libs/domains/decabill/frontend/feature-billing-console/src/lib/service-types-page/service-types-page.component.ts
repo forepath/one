@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   MetersFacade,
@@ -28,7 +28,6 @@ import {
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
-  FpcFormSwitchComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -36,34 +35,59 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   FpcItemCardComponent,
+  FpcBadgeComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemActionsDirective,
+  FpcListEditorItemDirective,
   FpcMoneyPipe,
   FpcMultiSelectComponent,
   type FpcMultiSelectOption,
   FpcFormTextDirective,
+  FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import {
   catchError,
-  debounceTime,
-  distinctUntilChanged,
+  concat,
   firstValueFrom,
   forkJoin,
   map,
+  type Observable,
   of,
-  skip,
+  type Subscription,
   switchMap,
   take,
+  tap,
 } from 'rxjs';
 
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getProviderDisplayName } from '../billing-status-labels';
-import { optionalNumberInputValue } from '../optional-number-input.util';
 import { ProvidersNavComponent } from '../providers-nav/providers-nav.component';
 import {
   CatalogCurrencyPricesComponent,
   MeterOverridePriceRows,
+  type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import {
+  applyMeterIncludedUsageOverride,
+  applyMeterOverridePrices,
+  applyMeterUnitPriceOverride,
+  attachMeterPayload,
+  cloneAttachedMeters,
+  hasMeterAttachmentChanges,
+  isMeterDraftRow,
+  MeterAttachmentSaveError,
+  meterAttachmentChanges,
+  type MeterDraftRow,
+  type MeterEditorRow,
+  meterExtraCurrenciesText,
+  meterIncludedUsageText,
+  MeterRowExpansion,
+  saveMeterAttachments,
+  toPendingAttachedMeter,
+} from '../shared/meter-attachments/meter-attachments';
+import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { activeState } from '../shared/table-states';
 
 type ServiceTypeFormMode = 'create' | 'edit';
@@ -75,12 +99,17 @@ const NONE_PROVIDER_SENTINEL = '';
   selector: 'framework-billing-service-types-page',
   standalone: true,
   imports: [
+    FpcCollapsibleCardComponent,
     ProvidersNavComponent,
     CatalogCurrencyPricesComponent,
     FpcFormTextDirective,
     FpcMultiSelectComponent,
     FpcMoneyPipe,
     FpcItemCardComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
+    FpcListEditorItemActionsDirective,
+    FpcBadgeComponent,
     CommonModule,
     FormsModule,
     FpcAlertComponent,
@@ -91,7 +120,6 @@ const NONE_PROVIDER_SENTINEL = '';
     FpcInputGroupComponent,
     FpcFormFieldComponent,
     FpcConfirmDialogComponent,
-    FpcFormSwitchComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
@@ -102,11 +130,31 @@ const NONE_PROVIDER_SENTINEL = '';
   styleUrl: './service-types-page.component.scss',
 })
 export class ServiceTypesPageComponent implements OnInit {
+  /** Required / inherited meters cannot be detached: no remove action on their rows. */
+  readonly meterRemovable = (row: MeterEditorRow): boolean => isMeterDraftRow(row) || !row.required;
   readonly createModalOpen = signal(false);
   readonly editModalOpen = signal(false);
   readonly deleteConfirmModalOpen = signal(false);
 
   readonly pageTitle = $localize`:@@featureServiceTypes-title:Service providers`;
+  readonly noMetersAttachedText = $localize`:@@featureServiceTypes-noMetersYet:No meters attached yet.`;
+  readonly meterItemLabel = (row: MeterEditorRow): string => (isMeterDraftRow(row) ? this.newMeterLabel : row.name);
+  readonly newMeterLabel = $localize`:@@featureServiceTypes-newMeterRow:New meter`;
+  readonly editMeterLabel = DB_DL_EDIT;
+  /** Rows of the meter list editor: the attached meters plus, after the header "+", one draft row (meter select). */
+  readonly meterDraftOpen: Record<string, boolean> = { create: false, edit: false };
+  private readonly meterDraftRow: MeterDraftRow = { draft: true };
+  private readonly meterRowsCache = new Map<
+    string,
+    { source: AttachedMeterResponse[]; draft: boolean; rows: MeterEditorRow[] }
+  >();
+  /** Override inputs as typed (per mode and meter); the working copy holds the parsed values. */
+  private readonly meterEdits = new Map<string, { price?: string; included?: string }>();
+  /** Rows whose override fields are shown (row pencil); collapsed by default. */
+  readonly meterExpansion = new MeterRowExpansion();
+  readonly isMeterDraft = isMeterDraftRow;
+  readonly meterIncludedUsageText = meterIncludedUsageText;
+  readonly meterExtraCurrenciesText = meterExtraCurrenciesText;
   readonly addServiceProviderAriaLabel = $localize`:@@featureServiceTypes-add:Add service provider`;
   readonly searchPlaceholder = $localize`:@@featureServiceTypes-searchPlaceholder:Search providers`;
 
@@ -115,22 +163,24 @@ export class ServiceTypesPageComponent implements OnInit {
   private readonly metersFacade = inject(MetersFacade);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly searchQuery = signal('');
-  readonly searchQuery$ = toObservable(this.searchQuery);
   readonly createProviderDefaultsExpanded = signal(false);
   readonly editProviderDefaultsExpanded = signal(false);
-  readonly showProviderDefaultsLabel = $localize`:@@featureServiceTypes-showProviderDefaults:Show`;
-  readonly hideProviderDefaultsLabel = $localize`:@@featureServiceTypes-hideProviderDefaults:Hide`;
   readonly noneProviderLabel = $localize`:@@featureServiceTypes-noneProvider:None`;
   readonly noneProviderValue = NONE_PROVIDER_SENTINEL;
   readonly editProviderDefaultsTouched = signal(false);
-  readonly serviceTypes = toSignal(this.facade.getServiceTypes$(), { initialValue: [] as ServiceTypeResponse[] });
+  /** The table page of service types (server paging; the API returns no total, so one extra row tells "has next"). */
+  readonly serviceTypes = signal<ServiceTypeResponse[]>([]);
+  readonly serviceTypesHasNext = signal(false);
+  readonly serviceTypesLoading = signal(false);
+  readonly serviceTypesError = signal<string | null>(null);
+  private serviceTypesRequest?: Subscription;
+  /** Search / page / page size of the table; every change loads one page from the API. */
+  readonly paging = dbServerPaging((query) => this.loadServiceTypesPage(query));
   private readonly providerDetails = toSignal(this.facade.getProviderDetails$(), {
     initialValue: [] as ProviderDetail[],
   });
   readonly providerDetails$ = this.facade.getProviderDetails$();
   readonly providerDetailsLoading$ = this.facade.getProviderDetailsLoading$();
-  readonly loading$ = this.facade.getServiceTypesLoading$();
   readonly loadingAny$ = this.facade.getServiceTypesLoadingAny$();
   readonly error$ = this.facade.getServiceTypesError$();
   readonly creating$ = this.facade.getServiceTypesCreating$();
@@ -218,34 +268,60 @@ export class ServiceTypesPageComponent implements OnInit {
   serviceTypeToDelete: ServiceTypeResponse | null = null;
 
   createAttachedMeters: AttachedMeterResponse[] = [];
+  /** Working copy of the edited service type's meters: changes are saved with the modal's Save. */
   editAttachedMeters: AttachedMeterResponse[] = [];
+  /** The edited service type's meters as loaded (the modal's Save sends the difference to the working copy). */
+  private editMeterSnapshot: AttachedMeterResponse[] = [];
   /** Currency prices of the meter overrides being edited (per modal and meter). */
   readonly overridePrices = new MeterOverridePriceRows();
-  createMeterAttachMeterId = '';
-  createMeterAttachUnitPrice: string | number | null = '';
-  createMeterAttachIncludedUsage: string | number | null = '';
-  editMeterAttachMeterId = '';
-  editMeterAttachUnitPrice: string | number | null = '';
-  editMeterAttachIncludedUsage: string | number | null = '';
   meterAttachLoading = false;
+  /** The modal's Save is sending the meter changes. */
+  meterSaving = false;
   meterAttachError: string | null = null;
 
   ngOnInit(): void {
-    this.facade.loadServiceTypes();
     this.facade.loadProviderDetails();
     this.metersFacade.loadMeters();
     this.registerModalCloseWatchers();
-
-    this.searchQuery$
-      .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((search) => {
-        this.facade.loadServiceTypes({ search: search.trim() || undefined });
-      });
   }
 
-  /** Reloads the service types with the current search (table toolbar refresh). */
+  /** Reloads the current table page (table toolbar refresh). */
   onRefresh(): void {
-    this.facade.loadServiceTypes({ search: this.searchQuery().trim() || undefined });
+    this.paging.reload();
+  }
+
+  /**
+   * Loads one table page: `pageSize + 1` rows from `offset`, the extra row only tells whether a next page exists. An
+   * empty page beyond the first (e.g. after deleting its last service type) falls back to the previous page.
+   */
+  private loadServiceTypesPage(query: DbPageQuery): void {
+    this.serviceTypesRequest?.unsubscribe();
+    this.serviceTypesLoading.set(true);
+    this.serviceTypesRequest = this.serviceTypesService
+      .listServiceTypes({
+        search: query.search,
+        limit: query.pageSize + 1,
+        offset: (query.page - 1) * query.pageSize,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => {
+          if (rows.length === 0 && query.page > 1) {
+            this.paging.page.set(query.page - 1);
+
+            return;
+          }
+
+          this.serviceTypes.set(rows.slice(0, query.pageSize));
+          this.serviceTypesHasNext.set(rows.length > query.pageSize);
+          this.serviceTypesLoading.set(false);
+          this.serviceTypesError.set(null);
+        },
+        error: (error: unknown) => {
+          this.serviceTypesLoading.set(false);
+          this.serviceTypesError.set(listErrorMessage(error));
+        },
+      });
   }
 
   openCreateModal(): void {
@@ -270,8 +346,10 @@ export class ServiceTypesPageComponent implements OnInit {
     this.editSelectedProviders = allowedProviders.length > 0 ? [...allowedProviders] : [NONE_PROVIDER_SENTINEL];
     this.editProviderDefaultsExpanded.set(false);
     this.editProviderDefaultsTouched.set(false);
-    this.resetMeterAttachForm('edit');
     this.meterAttachError = null;
+    this.meterSaving = false;
+    // Reopening discards unsaved meter changes: the loaded meters are the new snapshot and working copy.
+    this.setEditAttachedMeters([]);
     this.loadServiceTypeAttachedMeters(st.id);
     showBillingModal(this.editModalOpen);
   }
@@ -341,7 +419,7 @@ export class ServiceTypesPageComponent implements OnInit {
   private finishBulk(result: DbBulkResult): void {
     this.bulkResult.set(result);
     this.selected.set([]);
-    this.facade.loadServiceTypes({ search: this.searchQuery().trim() || undefined });
+    this.paging.reload();
   }
 
   selectedProvidersFor(mode: ServiceTypeFormMode): string[] {
@@ -608,6 +686,30 @@ export class ServiceTypesPageComponent implements OnInit {
     return (meters ?? []).filter((meter) => !attachedIds.has(meter.id) && !declaredKeys.has(meter.key));
   }
 
+  private setAttachedMeters(mode: ServiceTypeFormMode, meters: AttachedMeterResponse[]): void {
+    if (mode === 'create') this.createAttachedMeters = meters;
+    else this.editAttachedMeters = meters;
+  }
+
+  /** Loaded meters of the edited service type: new snapshot and working copy (unsaved meter changes are dropped). */
+  private setEditAttachedMeters(meters: AttachedMeterResponse[]): void {
+    this.editMeterSnapshot = cloneAttachedMeters(meters);
+    this.editAttachedMeters = cloneAttachedMeters(meters);
+    this.overridePrices.reset('edit');
+    this.clearMeterEdits('edit');
+    this.meterExpansion.reset('edit');
+    this.meterDraftOpen['edit'] = false;
+  }
+
+  /** Fresh meter state of the create modal. */
+  private resetCreateAttachedMeters(): void {
+    this.createAttachedMeters = [];
+    this.overridePrices.reset('create');
+    this.clearMeterEdits('create');
+    this.meterExpansion.reset('create');
+    this.meterDraftOpen['create'] = false;
+  }
+
   loadServiceTypeAttachedMeters(serviceTypeId: string): void {
     this.meterAttachLoading = true;
     this.meterAttachError = null;
@@ -616,8 +718,7 @@ export class ServiceTypesPageComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: (meters) => {
-          this.editAttachedMeters = meters;
-          this.overridePrices.reset('edit');
+          this.setEditAttachedMeters(meters);
           this.meterAttachLoading = false;
         },
         error: (error: unknown) => {
@@ -627,171 +728,146 @@ export class ServiceTypesPageComponent implements OnInit {
       });
   }
 
-  resetMeterAttachForm(mode: ServiceTypeFormMode): void {
-    if (mode === 'create') {
-      this.createMeterAttachMeterId = '';
-      this.createMeterAttachUnitPrice = '';
-      this.createMeterAttachIncludedUsage = '';
+  /** Stable rows array (the list editor tracks rows by reference). */
+  meterRowsFor(mode: ServiceTypeFormMode): MeterEditorRow[] {
+    const source = this.attachedMetersFor(mode);
+    const draft = this.meterDraftOpen[mode] === true;
+    const cached = this.meterRowsCache.get(mode);
 
-      return;
-    }
+    if (cached && cached.source === source && cached.draft === draft) return cached.rows;
 
-    this.editMeterAttachMeterId = '';
-    this.editMeterAttachUnitPrice = '';
-    this.editMeterAttachIncludedUsage = '';
+    const rows: MeterEditorRow[] = draft ? [...source, this.meterDraftRow] : [...source];
+
+    this.meterRowsCache.set(mode, { source, draft, rows });
+
+    return rows;
   }
 
-  attachServiceTypeMeter(mode: ServiceTypeFormMode): void {
-    const meterId = mode === 'create' ? this.createMeterAttachMeterId : this.editMeterAttachMeterId;
-    const unitPriceRaw = optionalNumberInputValue(
-      mode === 'create' ? this.createMeterAttachUnitPrice : this.editMeterAttachUnitPrice,
-    );
-    const includedUsageRaw = optionalNumberInputValue(
-      mode === 'create' ? this.createMeterAttachIncludedUsage : this.editMeterAttachIncludedUsage,
-    );
-
-    if (!meterId) {
-      return;
-    }
-
-    if (mode === 'create') {
-      this.meterAttachError = null;
-      this.activeMeters$.pipe(take(1)).subscribe((meters) => {
-        const meter = meters.find((item) => item.id === meterId);
-
-        if (!meter) {
-          this.meterAttachError = 'Selected meter is not available';
-
-          return;
-        }
-
-        const override = unitPriceRaw ? Number(unitPriceRaw) : null;
-        const includedOverride = includedUsageRaw ? Number(includedUsageRaw) : null;
-
-        this.createAttachedMeters = [
-          ...this.createAttachedMeters,
-          this.toPendingAttachedMeter(
-            meter,
-            Number.isFinite(override as number) ? override : null,
-            Number.isFinite(includedOverride as number) ? includedOverride : null,
-          ),
-        ];
-        this.resetMeterAttachForm('create');
-      });
-
-      return;
-    }
-
-    if (!this.editForm.id) {
-      return;
-    }
-
-    this.meterAttachLoading = true;
-    this.meterAttachError = null;
-    this.serviceTypesService
-      .attachServiceTypeMeter(this.editForm.id, {
-        meterId,
-        unitPriceNet: unitPriceRaw ? Number(unitPriceRaw) : undefined,
-        includedUsage: includedUsageRaw ? Number(includedUsageRaw) : undefined,
-      })
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.resetMeterAttachForm('edit');
-          this.loadServiceTypeAttachedMeters(this.editForm.id);
-        },
-        error: (error: unknown) => {
-          this.meterAttachError = this.formatMeterHttpError(error, 'Failed to attach meter');
-          this.meterAttachLoading = false;
-        },
-      });
+  /** Header "+": opens the draft row (meter select) at the end of the list. */
+  openMeterDraft(mode: ServiceTypeFormMode): void {
+    this.meterDraftOpen[mode] = true;
   }
 
-  updateAttachedServiceTypeMeter(
+  /** Draft row: the picked meter becomes a pending row (saved with the modal's Save); the draft closes. */
+  pickDraftMeter(mode: ServiceTypeFormMode, meterId: string, meters: readonly MeterResponse[]): void {
+    const meter = meters.find((item) => item.id === meterId);
+
+    if (!meter) return;
+
+    this.setAttachedMeters(mode, [...this.attachedMetersFor(mode), toPendingAttachedMeter(meter, null, null)]);
+    this.meterDraftOpen[mode] = false;
+  }
+
+  /** Trash of a row: discards the draft row or removes the meter from the working copy (required ones stay). */
+  removeMeterRow(mode: ServiceTypeFormMode, index: number): void {
+    const row = this.meterRowsFor(mode)[index];
+
+    if (!row) return;
+
+    if (isMeterDraftRow(row)) {
+      this.meterDraftOpen[mode] = false;
+
+      return;
+    }
+
+    if (!this.meterRemovable(row)) return;
+
+    this.setAttachedMeters(
+      mode,
+      this.attachedMetersFor(mode).filter((item) => item.meterId !== row.meterId),
+    );
+    this.meterEdits.delete(`${mode}:${row.meterId}`);
+    // A re-added meter starts without override prices.
+    this.overridePrices.set(mode, row.meterId, []);
+  }
+
+  /** Drops the override inputs as typed of a mode (fresh server data, reopened modal). */
+  clearMeterEdits(mode: string): void {
+    for (const key of [...this.meterEdits.keys()]) {
+      if (key.startsWith(`${mode}:`)) this.meterEdits.delete(key);
+    }
+  }
+
+  meterEditValue(mode: ServiceTypeFormMode, meter: AttachedMeterResponse, field: 'price' | 'included'): string {
+    const edit = this.meterEdits.get(`${mode}:${meter.meterId}`)?.[field];
+
+    if (edit !== undefined) return edit;
+
+    return field === 'price'
+      ? this.attachedMeterOverrideInput(meter)
+      : this.attachedMeterIncludedUsageOverrideInput(meter);
+  }
+
+  /** An override input of a row: kept as typed and applied to the working copy. */
+  setMeterEdit(
     mode: ServiceTypeFormMode,
     meter: AttachedMeterResponse,
-    unitPriceInput: string,
-    includedUsageInput: string,
+    field: 'price' | 'included',
+    value: string,
   ): void {
-    const trimmed = unitPriceInput.trim();
-    const override = trimmed ? Number(trimmed) : null;
-    const includedTrimmed = includedUsageInput.trim();
-    const includedOverride = includedTrimmed ? Number(includedTrimmed) : null;
+    const key = `${mode}:${meter.meterId}`;
 
-    if (mode === 'create') {
-      this.createAttachedMeters = this.createAttachedMeters.map((item) =>
-        item.meterId === meter.meterId
-          ? {
-              ...item,
-              unitPriceNetOverride: Number.isFinite(override as number) ? override : null,
-              effectiveUnitPriceNet:
-                Number.isFinite(override as number) && override != null ? override : item.defaultUnitPriceNet,
-              includedUsageOverride: Number.isFinite(includedOverride as number) ? includedOverride : null,
-              effectiveIncludedUsage:
-                Number.isFinite(includedOverride as number) && includedOverride != null
-                  ? includedOverride
-                  : item.defaultIncludedUsage,
-              prices: this.overridePrices.payload('create', item.meterId, override != null) ?? item.prices,
-            }
-          : item,
-      );
+    this.meterEdits.set(key, { ...this.meterEdits.get(key), [field]: value });
 
-      return;
-    }
-
-    if (!this.editForm.id) {
-      return;
-    }
-
-    this.meterAttachLoading = true;
-    this.meterAttachError = null;
-    this.serviceTypesService
-      .updateServiceTypeMeter(this.editForm.id, meter.meterId, {
-        unitPriceNet: trimmed ? Number(trimmed) : null,
-        includedUsage: includedTrimmed ? Number(includedTrimmed) : null,
-        prices: this.overridePrices.payload('edit', meter.meterId, Boolean(trimmed)),
-      })
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.loadServiceTypeAttachedMeters(this.editForm.id);
-        },
-        error: (error: unknown) => {
-          this.meterAttachError = this.formatMeterHttpError(error, 'Failed to update meter price');
-          this.meterAttachLoading = false;
-        },
-      });
+    if (field === 'price') applyMeterUnitPriceOverride(meter, value);
+    else applyMeterIncludedUsageOverride(meter, value);
   }
 
-  detachServiceTypeMeter(mode: ServiceTypeFormMode, meter: AttachedMeterResponse): void {
-    if (meter.required) {
-      return;
-    }
+  /** The override's currency prices of a row (working copy). */
+  setMeterPrices(mode: ServiceTypeFormMode, meter: AttachedMeterResponse, rows: CatalogPriceRow[]): void {
+    this.overridePrices.set(mode, meter.meterId, rows);
+    applyMeterOverridePrices(meter, rows);
+  }
 
-    if (mode === 'create') {
-      this.createAttachedMeters = this.createAttachedMeters.filter((item) => item.meterId !== meter.meterId);
+  /** Row pencil: shows / hides the override fields of a meter row. */
+  toggleMeterRow(mode: ServiceTypeFormMode, meter: AttachedMeterResponse): void {
+    this.meterExpansion.toggle(mode, meter.meterId);
+  }
 
-      return;
-    }
+  isMeterRowOpen(mode: ServiceTypeFormMode, meter: AttachedMeterResponse): boolean {
+    return this.meterExpansion.isOpen(mode, meter.meterId);
+  }
 
-    if (!this.editForm.id) {
-      return;
-    }
+  /**
+   * Modal Save (edit): sends the meter changes (detach, attach, update) and reloads the meters; emits whether all
+   * calls succeeded (errors show above the meter list).
+   */
+  private saveServiceTypeMeterChanges(serviceTypeId: string): Observable<boolean> {
+    const changes = meterAttachmentChanges(this.editMeterSnapshot, this.editAttachedMeters);
 
-    this.meterAttachLoading = true;
+    if (!hasMeterAttachmentChanges(changes)) return of(true);
+
+    this.meterSaving = true;
     this.meterAttachError = null;
-    this.serviceTypesService
-      .detachServiceTypeMeter(this.editForm.id, meter.meterId)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.loadServiceTypeAttachedMeters(this.editForm.id);
+
+    return concat(
+      saveMeterAttachments(
+        changes,
+        {
+          attach: (dto) => this.serviceTypesService.attachServiceTypeMeter(serviceTypeId, dto),
+          update: (meterId, dto) => this.serviceTypesService.updateServiceTypeMeter(serviceTypeId, meterId, dto),
+          detach: (meterId) => this.serviceTypesService.detachServiceTypeMeter(serviceTypeId, meterId),
         },
-        error: (error: unknown) => {
-          this.meterAttachError = this.formatMeterHttpError(error, 'Failed to detach meter');
-          this.meterAttachLoading = false;
-        },
-      });
+        this.overridePrices,
+        'edit',
+        (update) => (this.editMeterSnapshot = update(this.editMeterSnapshot)),
+      ),
+      of(true),
+    ).pipe(
+      tap(() => {
+        this.meterSaving = false;
+        this.loadServiceTypeAttachedMeters(serviceTypeId);
+      }),
+      catchError((error: unknown) => {
+        this.meterAttachError =
+          error instanceof MeterAttachmentSaveError
+            ? this.formatMeterHttpError(error.error, error.fallback)
+            : this.formatMeterHttpError(error, 'Failed to save meters');
+        this.meterSaving = false;
+
+        return of(false);
+      }),
+    );
   }
 
   attachedMeterOverrideInput(meter: AttachedMeterResponse): string {
@@ -821,14 +897,15 @@ export class ServiceTypesPageComponent implements OnInit {
     });
   }
 
+  /** Edit Save: the meter changes first (detach, attach, update), then the service type itself. */
   onSubmitEdit(): void {
-    if (!this.editForm.id) return;
+    if (!this.editForm.id || this.meterSaving) return;
 
+    const id = this.editForm.id;
     const allowedProviders = normalizeAllowedProviders(this.editForm.allowedProviders);
     const provider = allowedProviders[0] ?? null;
     const providerDefaults = this.buildProviderDefaultsForSubmit('edit');
-
-    this.facade.updateServiceType(this.editForm.id, {
+    const dto = {
       name: this.editForm.name,
       description: this.editForm.description,
       provider,
@@ -836,7 +913,13 @@ export class ServiceTypesPageComponent implements OnInit {
       disallowStatutoryWithdrawal: this.editForm.disallowStatutoryWithdrawal,
       isActive: this.editForm.isActive,
       ...(this.editProviderDefaultsTouched() ? { providerDefaults } : {}),
-    });
+    };
+
+    this.saveServiceTypeMeterChanges(id)
+      .pipe(take(1))
+      .subscribe((saved) => {
+        if (saved) this.facade.updateServiceType(id, dto);
+      });
   }
 
   confirmDelete(): void {
@@ -860,30 +943,6 @@ export class ServiceTypesPageComponent implements OnInit {
     return result;
   }
 
-  private toPendingAttachedMeter(
-    meter: MeterResponse,
-    unitPriceNetOverride: number | null,
-    includedUsageOverride: number | null,
-  ): AttachedMeterResponse {
-    return {
-      meterId: meter.id,
-      key: meter.key,
-      name: meter.name,
-      description: meter.description ?? null,
-      unitLabel: meter.unitLabel ?? null,
-      aggregator: meter.aggregator,
-      defaultUnitPriceNet: meter.defaultUnitPriceNet,
-      unitPriceNetOverride,
-      effectiveUnitPriceNet: unitPriceNetOverride != null ? unitPriceNetOverride : meter.defaultUnitPriceNet,
-      defaultIncludedUsage: meter.defaultIncludedUsage ?? 0,
-      includedUsageOverride,
-      effectiveIncludedUsage: includedUsageOverride != null ? includedUsageOverride : (meter.defaultIncludedUsage ?? 0),
-      isActive: meter.isActive,
-      source: 'manual',
-      required: false,
-    };
-  }
-
   private flushPendingCreateMeters(pendingMeters?: AttachedMeterResponse[]): void {
     const pending = pendingMeters ?? [...this.createAttachedMeters];
 
@@ -903,15 +962,7 @@ export class ServiceTypesPageComponent implements OnInit {
           return forkJoin(
             pending.map((meter) =>
               this.serviceTypesService
-                .attachServiceTypeMeter(serviceType.id, {
-                  meterId: meter.meterId,
-                  unitPriceNet: meter.unitPriceNetOverride ?? undefined,
-                  includedUsage: meter.includedUsageOverride ?? undefined,
-                  prices:
-                    meter.unitPriceNetOverride != null
-                      ? (this.overridePrices.payload('create', meter.meterId, true) ?? meter.prices)
-                      : undefined,
-                })
+                .attachServiceTypeMeter(serviceType.id, attachMeterPayload(meter, this.overridePrices, 'create'))
                 .pipe(catchError(() => of(null))),
             ),
           );
@@ -958,9 +1009,7 @@ export class ServiceTypesPageComponent implements OnInit {
     };
     this.createSelectedProviders = [NONE_PROVIDER_SENTINEL];
     this.createProviderDefaultsExpanded.set(false);
-    this.createAttachedMeters = [];
-    this.overridePrices.reset('create');
-    this.resetMeterAttachForm('create');
+    this.resetCreateAttachedMeters();
     this.meterAttachError = null;
   }
 
@@ -979,8 +1028,7 @@ export class ServiceTypesPageComponent implements OnInit {
     this.editSelectedProviders = [NONE_PROVIDER_SENTINEL];
     this.editProviderDefaultsExpanded.set(false);
     this.editProviderDefaultsTouched.set(false);
-    this.editAttachedMeters = [];
-    this.resetMeterAttachForm('edit');
+    this.setEditAttachedMeters([]);
     this.meterAttachError = null;
   }
 
@@ -994,6 +1042,7 @@ export class ServiceTypesPageComponent implements OnInit {
         const pendingMeters = [...this.createAttachedMeters];
 
         this.resetCreateForm();
+        this.paging.reload();
         this.flushPendingCreateMeters(pendingMeters);
       },
     });
@@ -1002,7 +1051,10 @@ export class ServiceTypesPageComponent implements OnInit {
       error$: this.error$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
-      onSuccess: () => this.resetEditForm(),
+      onSuccess: () => {
+        this.resetEditForm();
+        this.paging.reload();
+      },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
@@ -1011,7 +1063,23 @@ export class ServiceTypesPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.serviceTypeToDelete = null;
+        this.paging.reload();
       },
     });
   }
+}
+
+/** Message of a failed page load (API message when there is one). */
+function listErrorMessage(error: unknown): string {
+  if (error && typeof error === 'object') {
+    const body = (error as { error?: { message?: unknown } }).error;
+
+    if (body && typeof body.message === 'string') return body.message;
+
+    if ('message' in error && typeof (error as { message?: unknown }).message === 'string') {
+      return (error as { message: string }).message;
+    }
+  }
+
+  return $localize`:@@featureServiceTypes-loadFailed:Service providers could not be loaded.`;
 }

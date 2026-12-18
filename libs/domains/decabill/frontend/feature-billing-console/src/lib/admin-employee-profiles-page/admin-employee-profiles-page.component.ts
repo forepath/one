@@ -30,6 +30,9 @@ import {
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { finalize, firstValueFrom } from 'rxjs';
@@ -114,6 +117,9 @@ export function employeeRatePayload(
   selector: 'framework-admin-employee-profiles-page',
   standalone: true,
   imports: [
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     BillingAdminUserSelectComponent,
@@ -236,6 +242,11 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   readonly formerTitle = $localize`:@@featureAdminEmployeeProfiles-formerTitle:The account is no longer an admin or manager, or was deleted`;
   /** Accessible names of the custom-data row inputs (no visible label): "Key 1", "Value <key>". */
   readonly customDataKeyLabel = $localize`:@@featureAdminEmployeeProfiles-customDataKeyPlaceholder:Key`;
+  readonly customDataAddLabel = $localize`:@@featureAdminEmployeeProfiles-customDataAdd:Add line`;
+  readonly customDataEmptyText = $localize`:@@featureAdminEmployeeProfiles-customDataNone:No custom data yet.`;
+  private readonly customDataEntryWord = $localize`:@@featureAdminEmployeeProfiles-customDataItem:Entry`;
+  readonly customDataItemLabel = (row: { key: string }, index: number): string =>
+    row.key.trim() || `${this.customDataEntryWord} ${index + 1}`;
   readonly customDataValueLabel = $localize`:@@featureAdminEmployeeProfiles-customDataValuePlaceholder:Value`;
   readonly bulkDeleteTitle = $localize`:@@featureAdminEmployeeProfiles-bulkDeleteTitle:Delete employee profiles?`;
   readonly revalueLabel = $localize`:@@featureAdminEmployeeProfiles-revalue:Revalue hours`;

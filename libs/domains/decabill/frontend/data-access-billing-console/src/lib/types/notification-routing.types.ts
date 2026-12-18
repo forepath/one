@@ -70,10 +70,3 @@ export function fromNotificationRoutingForm(form: NotificationRoutingForm | null
 
   return routing;
 }
-
-/** Number of groups with a recipient. */
-export function countNotificationRoutes(
-  routing: NotificationRouting | NotificationRoutingForm | null | undefined,
-): number {
-  return NOTIFICATION_ROUTING_GROUPS.filter((group) => (routing?.[group]?.email ?? '').trim() !== '').length;
-}

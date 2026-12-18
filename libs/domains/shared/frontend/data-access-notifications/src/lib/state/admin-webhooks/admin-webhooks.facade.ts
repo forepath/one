@@ -8,32 +8,22 @@ import type {
   RotateWebhookSigningSecretDto,
   UpdateWebhookEndpointDto,
   WebhookDeliveryResponseDto,
-  WebhookEndpointResponseDto,
   WebhookEventTypeResponseDto,
 } from '../../types/webhook-endpoint.types';
 
 import {
   clearAdminWebhookCreatedSigningSecret,
-  clearAdminWebhookDeliveries,
   clearAdminWebhookRotatedSigningSecret,
   clearAdminWebhookTestResult,
   clearAdminWebhooksError,
   createAdminWebhook,
   deleteAdminWebhook,
-  loadAdminWebhookDeliveries,
   loadAdminWebhookEventTypes,
-  loadAdminWebhooks,
   rotateAdminWebhookSigningSecret,
   testAdminWebhook,
   updateAdminWebhook,
 } from './admin-webhooks.actions';
 import {
-  selectAdminWebhookDeliveries,
-  selectAdminWebhookDeliveriesEndpointId,
-  selectAdminWebhookDeliveriesError,
-  selectAdminWebhookDeliveriesHasMore,
-  selectAdminWebhookDeliveriesLoading,
-  selectAdminWebhookDeliveriesTotal,
   selectAdminWebhookEventTypes,
   selectAdminWebhookEventTypesError,
   selectAdminWebhookEventTypesLoading,
@@ -41,10 +31,8 @@ import {
   selectAdminWebhookLastRotatedSigningSecret,
   selectAdminWebhookLastTestDelivery,
   selectAdminWebhookRotateError,
-  selectAdminWebhooks,
   selectAdminWebhooksDeleting,
   selectAdminWebhooksError,
-  selectAdminWebhooksLoading,
   selectAdminWebhooksRotating,
   selectAdminWebhooksSaving,
   selectAdminWebhooksTesting,
@@ -56,8 +44,6 @@ import {
 export class AdminWebhooksFacade {
   private readonly store = inject(Store);
 
-  readonly endpoints$: Observable<WebhookEndpointResponseDto[]> = this.store.select(selectAdminWebhooks);
-  readonly loading$: Observable<boolean> = this.store.select(selectAdminWebhooksLoading);
   readonly error$: Observable<string | null> = this.store.select(selectAdminWebhooksError);
   readonly saving$: Observable<boolean> = this.store.select(selectAdminWebhooksSaving);
   readonly deleting$: Observable<boolean> = this.store.select(selectAdminWebhooksDeleting);
@@ -76,16 +62,6 @@ export class AdminWebhooksFacade {
   readonly lastRotatedSigningSecret$: Observable<RevealedWebhookSigningSecret | null> = this.store.select(
     selectAdminWebhookLastRotatedSigningSecret,
   );
-  readonly deliveries$: Observable<WebhookDeliveryResponseDto[]> = this.store.select(selectAdminWebhookDeliveries);
-  readonly deliveriesTotal$: Observable<number> = this.store.select(selectAdminWebhookDeliveriesTotal);
-  readonly deliveriesLoading$: Observable<boolean> = this.store.select(selectAdminWebhookDeliveriesLoading);
-  readonly deliveriesError$: Observable<string | null> = this.store.select(selectAdminWebhookDeliveriesError);
-  readonly deliveriesEndpointId$: Observable<string | null> = this.store.select(selectAdminWebhookDeliveriesEndpointId);
-  readonly deliveriesHasMore$: Observable<boolean> = this.store.select(selectAdminWebhookDeliveriesHasMore);
-
-  load(): void {
-    this.store.dispatch(loadAdminWebhooks());
-  }
 
   loadEventTypes(): void {
     this.store.dispatch(loadAdminWebhookEventTypes());
@@ -116,14 +92,6 @@ export class AdminWebhooksFacade {
 
   clearRotatedSigningSecret(): void {
     this.store.dispatch(clearAdminWebhookRotatedSigningSecret());
-  }
-
-  loadDeliveries(id: string): void {
-    this.store.dispatch(loadAdminWebhookDeliveries({ id }));
-  }
-
-  clearDeliveries(): void {
-    this.store.dispatch(clearAdminWebhookDeliveries());
   }
 
   clearCreatedSigningSecret(): void {

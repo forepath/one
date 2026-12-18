@@ -526,6 +526,7 @@
 
 <fpc-modal
   [(open)]="suspendModalOpen"
+  size="lg"
   i18n-title="@@featureServiceDetail-suspendTitle"
   title="Suspend service"
   accent="danger"
@@ -535,22 +536,29 @@
     The server is powered off where the provider supports it, and the customer cannot use, change or cancel the service
     until you lift the suspension. Admins keep full access.
   </p>
-  <fpc-form-field
-    forId="serviceSuspendReason"
-    i18n-label="@@featureServiceDetail-suspendReason"
-    label="Internal reason"
-    i18n-hint="@@featureServiceDetail-suspendReasonHint"
-    hint="Only visible to admins; the customer is asked to contact support."
+  <fpc-item-card
+    class="d-block"
+    title="Reason"
+    i18n-title="@@featureServiceDetail-suspendReasonCardTitle"
+    data-testid="service-suspend-reason-card"
   >
-    <fpc-form-control
-      controlId="serviceSuspendReason"
-      controlType="textarea"
-      [rows]="3"
-      maxLength="500"
-      [(ngModel)]="suspendReason"
-      name="serviceSuspendReason"
-    />
-  </fpc-form-field>
+    <fpc-form-field
+      forId="serviceSuspendReason"
+      i18n-label="@@featureServiceDetail-suspendReason"
+      label="Internal reason"
+      i18n-hint="@@featureServiceDetail-suspendReasonHint"
+      hint="Only visible to admins; the customer is asked to contact support."
+    >
+      <fpc-form-control
+        controlId="serviceSuspendReason"
+        controlType="textarea"
+        [rows]="3"
+        maxLength="500"
+        [(ngModel)]="suspendReason"
+        name="serviceSuspendReason"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="danger"

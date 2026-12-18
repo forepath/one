@@ -1,13 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
 import {
-  countNotificationRoutes,
   NOTIFICATION_ROUTING_GROUPS,
   type NotificationRouteForm,
   type NotificationRoutingForm,
   type NotificationRoutingGroup,
   toNotificationRoutingForm,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { FpcBadgeComponent, FpcButtonComponent, FpcItemCardComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcButtonComponent,
+  FpcItemCardComponent,
+  FpcCollapsibleCardComponent,
+} from '@forepath/shared/frontend/ui-components';
 
 import { NotificationRouteFieldsComponent } from '../notification-route-fields/notification-route-fields.component';
 
@@ -18,7 +21,7 @@ import { NotificationRouteFieldsComponent } from '../notification-route-fields/n
 @Component({
   selector: 'framework-notification-routing-fields',
   standalone: true,
-  imports: [FpcBadgeComponent, FpcButtonComponent, FpcItemCardComponent, NotificationRouteFieldsComponent],
+  imports: [FpcCollapsibleCardComponent, FpcButtonComponent, FpcItemCardComponent, NotificationRouteFieldsComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './notification-routing-fields.component.html',
 })
@@ -28,22 +31,14 @@ export class NotificationRoutingFieldsComponent {
   readonly disabled = input(false);
   readonly routing = model<NotificationRoutingForm>(toNotificationRoutingForm(null));
 
-  readonly expanded = signal(false);
+  /** Groups whose fields were opened without a stored route yet ("Set recipient"). */
+  private readonly openedGroups = signal<ReadonlySet<NotificationRoutingGroup>>(new Set());
   readonly groups = NOTIFICATION_ROUTING_GROUPS;
-  readonly configuredCount = computed(() => countNotificationRoutes(this.routing()));
   readonly collapseId = computed(() => `${this.prefix()}NotificationRouting`);
 
   readonly title = $localize`:@@featureNotificationRouting-title:Custom notification routing`;
-  readonly showLabel = $localize`:@@featureNotificationRouting-show:Show`;
-  readonly hideLabel = $localize`:@@featureNotificationRouting-hide:Hide`;
-
-  readonly groupLabels: Record<NotificationRoutingGroup, string> = {
-    invoicing: $localize`:@@featureNotificationRouting-groupInvoicing:Invoices and credit notes`,
-    payments: $localize`:@@featureNotificationRouting-groupPayments:Payments and dunning notices`,
-    sales: $localize`:@@featureNotificationRouting-groupSales:Offers and orders`,
-    contracts: $localize`:@@featureNotificationRouting-groupContracts:Contracts`,
-    service: $localize`:@@featureNotificationRouting-groupService:Service and technical notices`,
-  };
+  readonly addLabel = $localize`:@@featureNotificationRouting-setRecipient:Set recipient`;
+  readonly removeLabel = $localize`:@@featureNotificationRouting-removeRecipient:Remove custom recipient`;
 
   readonly groupHints: Record<NotificationRoutingGroup, string> = {
     invoicing: $localize`:@@featureNotificationRouting-hintInvoicing:Invoices, credit notes and partial credits.`,
@@ -52,6 +47,32 @@ export class NotificationRoutingFieldsComponent {
     contracts: $localize`:@@featureNotificationRouting-hintContracts:Renewal reminders, price changes, cancellations and withdrawals.`,
     service: $localize`:@@featureNotificationRouting-hintService:Configuration changes, add-ons and access notices.`,
   };
+
+  /** Fields are shown for groups with a route (or carbon copies) and for groups opened via "Set recipient". */
+  isActive(group: NotificationRoutingGroup): boolean {
+    const route = this.routing()[group];
+
+    return (
+      this.openedGroups().has(group) ||
+      (route?.email ?? '').trim() !== '' ||
+      (route?.cc ?? []).some((entry) => entry.trim() !== '')
+    );
+  }
+
+  /** Collapsing the section forgets groups opened without a route (they show the "Set recipient" button again). */
+  onCollapsed(): void {
+    this.openedGroups.set(new Set());
+  }
+
+  activate(group: NotificationRoutingGroup): void {
+    this.openedGroups.update((groups) => new Set([...groups, group]));
+  }
+
+  /** Clears the group's route (its emails go to the profile email again) and hides its fields. */
+  remove(group: NotificationRoutingGroup): void {
+    this.openedGroups.update((groups) => new Set([...groups].filter((entry) => entry !== group)));
+    this.setRoute(group, { email: '', cc: [] });
+  }
 
   routeOf(group: NotificationRoutingGroup): NotificationRouteForm {
     return this.routing()[group] ?? { email: '', cc: [] };

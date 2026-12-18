@@ -11,6 +11,7 @@ import {
 import {
   FpcBadgeComponent,
   FpcFormControlComponent,
+  FpcInputGroupComponent,
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -141,6 +142,7 @@ interface PreviewRequest {
     FpcFormControlComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
+    FpcInputGroupComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalog-currency-prices.component.html',
@@ -167,29 +169,12 @@ export class CatalogCurrencyPricesComponent {
 
   readonly label = $localize`:@@featureCatalogPrices-label:Prices in other currencies`;
   readonly rateLabel = $localize`:@@featureCatalogPrices-rateLabel:Rates in other currencies`;
-  readonly hint = computed(() => {
-    const base = this.base();
-
-    if (this.isRate()) {
-      return $localize`:@@featureCatalogPrices-rateHint:Optional. Currencies without a rate here are converted from the ${base}:base: rate at the ECB rate of the day it applies.`;
-    }
-
-    return this.baseIsEur()
-      ? $localize`:@@featureCatalogPrices-hint:Optional. Currencies without a price here are derived from the EUR price at today's ECB rate.`
-      : $localize`:@@featureCatalogPrices-hintBase:Optional. Currencies without a price here are converted from the ${base}:base: price at today's ECB rate.`;
-  });
   readonly addLabel = $localize`:@@featureCatalogPrices-add:Add currency`;
-  readonly emptyText = computed(() => {
-    const base = this.base();
-
-    if (this.isRate()) {
-      return $localize`:@@featureCatalogPrices-rateEmpty:No rates in other currencies: all currencies are converted from ${base}:base:.`;
-    }
-
-    return this.baseIsEur()
-      ? $localize`:@@featureCatalogPrices-empty:No prices in other currencies: all currencies are derived from EUR.`
-      : $localize`:@@featureCatalogPrices-emptyBase:No prices in other currencies: all currencies are converted from ${base}:base:.`;
-  });
+  readonly emptyText = computed(() =>
+    this.isRate()
+      ? $localize`:@@featureCatalogPrices-rateEmptyShort:No rates in other currencies yet.`
+      : $localize`:@@featureCatalogPrices-emptyShort:No prices in other currencies yet.`,
+  );
   readonly currencyLabel = $localize`:@@featureCatalogPrices-currency:Currency`;
   readonly amountLabel = $localize`:@@featureCatalogPrices-amount:Amount (net)`;
   readonly editorLabels = {

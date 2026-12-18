@@ -19,7 +19,7 @@ const milestone = (id: string, overrides: Partial<ProjectMilestoneResponse> = {}
     ...overrides,
   }) as ProjectMilestoneResponse;
 
-describe('ProjectMilestonesPanelComponent (nested table)', () => {
+describe('ProjectMilestonesPanelComponent (data table)', () => {
   let service: { lock: jest.Mock; delete: jest.Mock };
   let facade: { load: jest.Mock } & Record<string, unknown>;
   let component: ProjectMilestonesPanelComponent;

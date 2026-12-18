@@ -84,14 +84,21 @@
 <framework-inventory-lending-return-dialog [(open)]="returnOpen" [lending]="returnLending()" />
 
 <!-- New lending: pick the article, then the lending dialog (source, borrower, due date, serial numbers). -->
-<fpc-modal [(open)]="pickArticleOpen" [title]="newLendingLabel" data-testid="inventory-new-lending-modal">
-  <fpc-form-field forId="inventoryLendArticle" i18n-label="@@featureInventory-colArticle" label="Article" required>
-    <framework-inventory-article-select
-      inputId="inventoryLendArticle"
-      [(selectedArticleId)]="pickedArticleId"
-      (articlePicked)="pickedArticle.set($event)"
-    />
-  </fpc-form-field>
+<fpc-modal [(open)]="pickArticleOpen" size="lg" [title]="newLendingLabel" data-testid="inventory-new-lending-modal">
+  <fpc-item-card
+    class="d-block"
+    title="Article"
+    i18n-title="@@featureInventoryLendings-articleCardTitle"
+    data-testid="inventory-new-lending-article-card"
+  >
+    <fpc-form-field forId="inventoryLendArticle" i18n-label="@@featureInventory-colArticle" label="Article" required>
+      <framework-inventory-article-select
+        inputId="inventoryLendArticle"
+        [(selectedArticleId)]="pickedArticleId"
+        (articlePicked)="pickedArticle.set($event)"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

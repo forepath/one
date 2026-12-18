@@ -1,5 +1,4 @@
 import {
-  countNotificationRoutes,
   fromNotificationRouteForm,
   fromNotificationRoutingForm,
   toNotificationRoutingForm,
@@ -28,10 +27,5 @@ describe('notification routing form helpers', () => {
       service: { email: '', cc: ['orphan@example.com'] },
     });
     expect(fromNotificationRouteForm({ email: ' ', cc: [''] })).toBeNull();
-  });
-
-  it('counts groups with a recipient', () => {
-    expect(countNotificationRoutes({ invoicing: { email: 'a@x.de', cc: [] }, sales: { email: ' ', cc: [] } })).toBe(1);
-    expect(countNotificationRoutes(null)).toBe(0);
   });
 });

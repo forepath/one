@@ -116,306 +116,344 @@
 </fpc-modal>
 
 <ng-template #promotionForm let-form="form" let-prefix="prefix">
-  <div class="row g-3">
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + '-code'" i18n-label="@@featureAdminPromotions-colCode" label="Code" required>
-        <fpc-form-control [controlId]="prefix + '-code'" [(ngModel)]="form.code" [name]="prefix + '-code'" required />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-8">
-      <fpc-form-field [forId]="prefix + '-name'" i18n-label="@@featureAdminPromotions-colName" label="Name" required>
-        <fpc-form-control [controlId]="prefix + '-name'" [(ngModel)]="form.name" [name]="prefix + '-name'" required />
-      </fpc-form-field>
-    </div>
-    <div class="col-12">
-      <fpc-form-field
-        [forId]="prefix + '-description'"
-        i18n-label="@@featureAdminPromotions-description"
-        label="Description"
-      >
-        <fpc-form-control
-          controlType="textarea"
-          [rows]="2"
-          [controlId]="prefix + '-description'"
-          [(ngModel)]="form.description"
-          [name]="prefix + '-description'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + '-from'"
-        i18n-label="@@featureAdminPromotions-redeemableFrom"
-        label="Redeemable from"
-      >
-        <fpc-form-control
-          [controlId]="prefix + '-from'"
-          inputType="datetime-local"
-          [(ngModel)]="form.redeemableFrom"
-          [name]="prefix + '-from'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + '-to'" i18n-label="@@featureAdminPromotions-redeemableTo" label="Redeemable to">
-        <fpc-form-control
-          [controlId]="prefix + '-to'"
-          inputType="datetime-local"
-          [(ngModel)]="form.redeemableTo"
-          [name]="prefix + '-to'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + '-maxTotal'"
-        i18n-label="@@featureAdminPromotions-maxTotal"
-        label="Max total redemptions"
-      >
-        <fpc-form-control
-          [controlId]="prefix + '-maxTotal'"
-          inputType="number"
-          [(ngModel)]="form.maxTotalRedemptions"
-          [name]="prefix + '-maxTotal'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + '-maxUser'"
-        i18n-label="@@featureAdminPromotions-maxPerUser"
-        label="Max per user"
-        required
-      >
-        <fpc-form-control
-          [controlId]="prefix + '-maxUser'"
-          inputType="number"
-          [(ngModel)]="form.maxPerUserRedemptions"
-          [name]="prefix + '-maxUser'"
-          required
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + '-eligibility'"
-        i18n-label="@@featureAdminPromotions-colEligibility"
-        label="Subscription eligibility"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + '-eligibility'"
-          [(ngModel)]="form.subscriptionEligibility"
-          [name]="prefix + '-eligibility'"
-        >
-          @for (option of eligibilityOptions; track option) {
-            <option [value]="option">{{ eligibilityLabel(option) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + '-advantage'"
-        i18n-label="@@featureAdminPromotions-advantageType"
-        label="Advantage type"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + '-advantage'"
-          [(ngModel)]="form.advantageType"
-          (ngModelChange)="onAdvantageTypeChange(form)"
-          [name]="prefix + '-advantage'"
-        >
-          @for (type of advantageTypes; track type) {
-            <option [value]="type">{{ advantageTypeLabel(type) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      @if (form.advantageType === 'fixed_amount_net') {
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAdminPromotions-detailsCardTitle"
+    data-testid="promotion-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + '-code'" i18n-label="@@featureAdminPromotions-colCode" label="Code" required>
+          <fpc-form-control [controlId]="prefix + '-code'" [(ngModel)]="form.code" [name]="prefix + '-code'" required />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-8">
+        <fpc-form-field [forId]="prefix + '-name'" i18n-label="@@featureAdminPromotions-colName" label="Name" required>
+          <fpc-form-control [controlId]="prefix + '-name'" [(ngModel)]="form.name" [name]="prefix + '-name'" required />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
         <fpc-form-field
-          [forId]="prefix + '-amount'"
-          i18n-label="@@featureAdminPromotions-amountNet"
-          label="Amount (net)"
+          [forId]="prefix + '-description'"
+          i18n-label="@@featureAdminPromotions-description"
+          label="Description"
         >
           <fpc-form-control
-            [controlId]="prefix + '-amount'"
-            inputType="number"
-            [(ngModel)]="form.advantageConfig.amountNet"
-            [name]="prefix + '-amount'"
+            controlType="textarea"
+            [rows]="2"
+            [controlId]="prefix + '-description'"
+            [(ngModel)]="form.description"
+            [name]="prefix + '-description'"
           />
         </fpc-form-field>
-      } @else if (form.advantageType === 'percentage') {
+      </div>
+      <div class="col-12">
+        <fpc-form-check
+          [checkId]="prefix + '-active'"
+          [(ngModel)]="form.isActive"
+          [name]="prefix + '-active'"
+          i18n-label="@@featureAdminPromotions-colActive"
+          label="Active"
+        />
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Redemption"
+    i18n-title="@@featureAdminPromotions-redemptionCardTitle"
+    data-testid="promotion-redemption-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
         <fpc-form-field
-          [forId]="prefix + '-percent'"
-          i18n-label="@@featureAdminPromotions-percent"
-          label="Percent off"
+          [forId]="prefix + '-from'"
+          i18n-label="@@featureAdminPromotions-redeemableFrom"
+          label="Redeemable from"
+        >
+          <fpc-form-control
+            [controlId]="prefix + '-from'"
+            inputType="datetime-local"
+            [(ngModel)]="form.redeemableFrom"
+            [name]="prefix + '-from'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + '-to'"
+          i18n-label="@@featureAdminPromotions-redeemableTo"
+          label="Redeemable to"
+        >
+          <fpc-form-control
+            [controlId]="prefix + '-to'"
+            inputType="datetime-local"
+            [(ngModel)]="form.redeemableTo"
+            [name]="prefix + '-to'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + '-maxTotal'"
+          i18n-label="@@featureAdminPromotions-maxTotal"
+          label="Max total redemptions"
+        >
+          <fpc-form-control
+            [controlId]="prefix + '-maxTotal'"
+            inputType="number"
+            [(ngModel)]="form.maxTotalRedemptions"
+            [name]="prefix + '-maxTotal'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + '-maxUser'"
+          i18n-label="@@featureAdminPromotions-maxPerUser"
+          label="Max per user"
           required
         >
           <fpc-form-control
-            [controlId]="prefix + '-percent'"
+            [controlId]="prefix + '-maxUser'"
             inputType="number"
-            [(ngModel)]="form.advantageConfig.percent"
-            [name]="prefix + '-percent'"
+            [(ngModel)]="form.maxPerUserRedemptions"
+            [name]="prefix + '-maxUser'"
             required
           />
         </fpc-form-field>
-      } @else if (form.advantageType === 'free_days') {
-        <fpc-form-field [forId]="prefix + '-days'" i18n-label="@@featureAdminPromotions-freeDays" label="Free days">
-          <fpc-form-control
-            [controlId]="prefix + '-days'"
-            inputType="number"
-            [(ngModel)]="form.advantageConfig.days"
-            [name]="prefix + '-days'"
-          />
-        </fpc-form-field>
-      } @else {
-        <fpc-form-field
-          [forId]="prefix + '-periods'"
-          i18n-label="@@featureAdminPromotions-freePeriods"
-          label="Free billing periods"
-        >
-          <fpc-form-control
-            [controlId]="prefix + '-periods'"
-            inputType="number"
-            [(ngModel)]="form.advantageConfig.periods"
-            [name]="prefix + '-periods'"
-          />
-        </fpc-form-field>
-      }
-    </div>
-    @if (form.advantageType === 'percentage') {
-      <div class="col-md-6">
-        <fpc-form-field
-          [forId]="prefix + '-billingPeriods'"
-          i18n-label="@@featureAdminPromotions-percentBillingPeriods"
-          label="Billing periods"
-          i18n-hint="@@featureAdminPromotions-percentBillingPeriodsHint"
-          hint="Subscriptions only. Leave empty to discount the whole subscription."
-        >
-          <fpc-form-control
-            [controlId]="prefix + '-billingPeriods'"
-            inputType="number"
-            [(ngModel)]="form.advantageConfig.billingPeriods"
-            [name]="prefix + '-billingPeriods'"
-          />
-        </fpc-form-field>
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
         <fpc-form-field
-          [forId]="prefix + '-maxDiscount'"
-          i18n-label="@@featureAdminPromotions-maxDiscountNet"
-          label="Maximum discount per invoice (net, EUR)"
-          i18n-hint="@@featureAdminPromotions-maxDiscountNetHint"
-          hint="Optional. Other currencies are converted at the exchange rate."
-        >
-          <fpc-form-control
-            [controlId]="prefix + '-maxDiscount'"
-            inputType="number"
-            [(ngModel)]="form.advantageConfig.maxDiscountNet"
-            [name]="prefix + '-maxDiscount'"
-          />
-        </fpc-form-field>
-      </div>
-    }
-    @if (form.advantageType === 'fixed_amount_net') {
-      <div class="col-12">
-        <framework-catalog-currency-prices
-          targetType="promotion"
-          [idPrefix]="prefix + '-prices'"
-          [eurAmount]="form.advantageConfig.amountNet"
-          [rows]="currencyRows(prefix)"
-          (rowsChange)="setCurrencyRows(prefix, $event)"
-        />
-      </div>
-    }
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + '-planScope'" i18n-label="@@featureAdminPromotions-planScope" label="Plans">
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + '-planScope'"
-          [(ngModel)]="form.planScope"
-          [name]="prefix + '-planScope'"
-        >
-          @for (scope of planScopeOptions; track scope) {
-            <option [value]="scope">{{ planScopeLabel(scope) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    @if (supportsArticles(form.advantageType)) {
-      <div class="col-md-6">
-        <fpc-form-field
-          [forId]="prefix + '-articleScope'"
-          i18n-label="@@featureAdminPromotions-articleScope"
-          label="Shop articles"
+          [forId]="prefix + '-eligibility'"
+          i18n-label="@@featureAdminPromotions-colEligibility"
+          label="Subscription eligibility"
         >
           <fpc-form-control
             controlType="select"
-            [controlId]="prefix + '-articleScope'"
-            [(ngModel)]="form.articleScope"
-            [name]="prefix + '-articleScope'"
+            [controlId]="prefix + '-eligibility'"
+            [(ngModel)]="form.subscriptionEligibility"
+            [name]="prefix + '-eligibility'"
           >
-            @for (scope of articleScopeOptions; track scope) {
-              <option [value]="scope">{{ articleScopeLabel(scope) }}</option>
+            @for (option of eligibilityOptions; track option) {
+              <option [value]="option">{{ eligibilityLabel(option) }}</option>
             }
           </fpc-form-control>
         </fpc-form-field>
       </div>
-    }
-    @if (form.planScope === 'selected') {
-      <div class="col-12">
-        <fpc-form-field
-          [forId]="prefix + '-plans'"
-          i18n-label="@@featureAdminPromotions-applicablePlans"
-          label="Applicable plans"
-          required
-        >
-          <!-- DB-08: shared multi-select (chips + searchable list) instead of a native listbox. -->
-          <fpc-multi-select
-            [controlId]="prefix + '-plans'"
-            [name]="prefix + '-plans'"
-            [options]="(planOptions$ | async) ?? []"
-            [ngModel]="form.applicablePlanIds ?? []"
-            (ngModelChange)="onApplicablePlansChange($event, form)"
-            [searchPlaceholder]="multiSelectSearchLabel"
-            [emptyLabel]="multiSelectEmptyLabel"
-          />
-        </fpc-form-field>
-      </div>
-    }
-    @if (supportsArticles(form.advantageType) && form.articleScope === 'selected') {
-      <div class="col-12">
-        <fpc-form-field
-          [forId]="prefix + '-articles'"
-          i18n-label="@@featureAdminPromotions-applicableArticles"
-          label="Applicable articles"
-          required
-        >
-          <fpc-multi-select
-            [controlId]="prefix + '-articles'"
-            [name]="prefix + '-articles'"
-            [options]="articleOptions()"
-            [ngModel]="form.applicableArticleIds ?? []"
-            (ngModelChange)="onApplicableArticlesChange($event, form)"
-            [searchPlaceholder]="multiSelectSearchLabel"
-            [emptyLabel]="multiSelectEmptyLabel"
-          />
-        </fpc-form-field>
-      </div>
-    }
-    <div class="col-12">
-      <fpc-form-switch
-        [switchId]="prefix + '-active'"
-        [(ngModel)]="form.isActive"
-        [name]="prefix + '-active'"
-        i18n-label="@@featureAdminPromotions-colActive"
-        label="Active"
-      />
     </div>
-  </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Discount"
+    i18n-title="@@featureAdminPromotions-discountCardTitle"
+    data-testid="promotion-discount-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + '-advantage'"
+          i18n-label="@@featureAdminPromotions-advantageType"
+          label="Advantage type"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + '-advantage'"
+            [(ngModel)]="form.advantageType"
+            (ngModelChange)="onAdvantageTypeChange(form)"
+            [name]="prefix + '-advantage'"
+          >
+            @for (type of advantageTypes; track type) {
+              <option [value]="type">{{ advantageTypeLabel(type) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        @if (form.advantageType === 'fixed_amount_net') {
+          <fpc-form-field
+            [forId]="prefix + '-amount'"
+            i18n-label="@@featureAdminPromotions-amountNet"
+            label="Amount (net)"
+          >
+            <fpc-form-control
+              [controlId]="prefix + '-amount'"
+              inputType="number"
+              [(ngModel)]="form.advantageConfig.amountNet"
+              [name]="prefix + '-amount'"
+            />
+          </fpc-form-field>
+        } @else if (form.advantageType === 'percentage') {
+          <fpc-form-field
+            [forId]="prefix + '-percent'"
+            i18n-label="@@featureAdminPromotions-percent"
+            label="Percent off"
+            required
+          >
+            <fpc-form-control
+              [controlId]="prefix + '-percent'"
+              inputType="number"
+              [(ngModel)]="form.advantageConfig.percent"
+              [name]="prefix + '-percent'"
+              required
+            />
+          </fpc-form-field>
+        } @else if (form.advantageType === 'free_days') {
+          <fpc-form-field [forId]="prefix + '-days'" i18n-label="@@featureAdminPromotions-freeDays" label="Free days">
+            <fpc-form-control
+              [controlId]="prefix + '-days'"
+              inputType="number"
+              [(ngModel)]="form.advantageConfig.days"
+              [name]="prefix + '-days'"
+            />
+          </fpc-form-field>
+        } @else {
+          <fpc-form-field
+            [forId]="prefix + '-periods'"
+            i18n-label="@@featureAdminPromotions-freePeriods"
+            label="Free billing periods"
+          >
+            <fpc-form-control
+              [controlId]="prefix + '-periods'"
+              inputType="number"
+              [(ngModel)]="form.advantageConfig.periods"
+              [name]="prefix + '-periods'"
+            />
+          </fpc-form-field>
+        }
+      </div>
+      @if (form.advantageType === 'percentage') {
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="prefix + '-billingPeriods'"
+            i18n-label="@@featureAdminPromotions-percentBillingPeriods"
+            label="Billing periods"
+            i18n-hint="@@featureAdminPromotions-percentBillingPeriodsHint"
+            hint="Subscriptions only. Leave empty to discount the whole subscription."
+          >
+            <fpc-form-control
+              [controlId]="prefix + '-billingPeriods'"
+              inputType="number"
+              [(ngModel)]="form.advantageConfig.billingPeriods"
+              [name]="prefix + '-billingPeriods'"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="prefix + '-maxDiscount'"
+            i18n-label="@@featureAdminPromotions-maxDiscountNet"
+            label="Maximum discount per invoice (net, EUR)"
+            i18n-hint="@@featureAdminPromotions-maxDiscountNetHint"
+            hint="Optional. Other currencies are converted at the exchange rate."
+          >
+            <fpc-form-control
+              [controlId]="prefix + '-maxDiscount'"
+              inputType="number"
+              [(ngModel)]="form.advantageConfig.maxDiscountNet"
+              [name]="prefix + '-maxDiscount'"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      @if (form.advantageType === 'fixed_amount_net') {
+        <div class="col-12">
+          <framework-catalog-currency-prices
+            targetType="promotion"
+            [idPrefix]="prefix + '-prices'"
+            [eurAmount]="form.advantageConfig.amountNet"
+            [rows]="currencyRows(prefix)"
+            (rowsChange)="setCurrencyRows(prefix, $event)"
+          />
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Applies to"
+    i18n-title="@@featureAdminPromotions-scopeCardTitle"
+    data-testid="promotion-scope-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + '-planScope'" i18n-label="@@featureAdminPromotions-planScope" label="Plans">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + '-planScope'"
+            [(ngModel)]="form.planScope"
+            [name]="prefix + '-planScope'"
+          >
+            @for (scope of planScopeOptions; track scope) {
+              <option [value]="scope">{{ planScopeLabel(scope) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      @if (supportsArticles(form.advantageType)) {
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="prefix + '-articleScope'"
+            i18n-label="@@featureAdminPromotions-articleScope"
+            label="Shop articles"
+          >
+            <fpc-form-control
+              controlType="select"
+              [controlId]="prefix + '-articleScope'"
+              [(ngModel)]="form.articleScope"
+              [name]="prefix + '-articleScope'"
+            >
+              @for (scope of articleScopeOptions; track scope) {
+                <option [value]="scope">{{ articleScopeLabel(scope) }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @if (form.planScope === 'selected') {
+        <div class="col-12">
+          <fpc-form-field
+            [forId]="prefix + '-plans'"
+            i18n-label="@@featureAdminPromotions-applicablePlans"
+            label="Applicable plans"
+            required
+          >
+            <!-- DB-08: shared multi-select (chips + searchable list) instead of a native listbox. -->
+            <fpc-multi-select
+              [controlId]="prefix + '-plans'"
+              [name]="prefix + '-plans'"
+              [options]="(planOptions$ | async) ?? []"
+              [ngModel]="form.applicablePlanIds ?? []"
+              (ngModelChange)="onApplicablePlansChange($event, form)"
+              [searchPlaceholder]="multiSelectSearchLabel"
+              [emptyLabel]="multiSelectEmptyLabel"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      @if (supportsArticles(form.advantageType) && form.articleScope === 'selected') {
+        <div class="col-12">
+          <fpc-form-field
+            [forId]="prefix + '-articles'"
+            i18n-label="@@featureAdminPromotions-applicableArticles"
+            label="Applicable articles"
+            required
+          >
+            <fpc-multi-select
+              [controlId]="prefix + '-articles'"
+              [name]="prefix + '-articles'"
+              [options]="articleOptions()"
+              [ngModel]="form.applicableArticleIds ?? []"
+              (ngModelChange)="onApplicableArticlesChange($event, form)"
+              [searchPlaceholder]="multiSelectSearchLabel"
+              [emptyLabel]="multiSelectEmptyLabel"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </fpc-item-card>
 </ng-template>
 
 <fpc-modal [(open)]="redemptionsModalOpen" size="xl">
@@ -426,25 +464,37 @@
     }
   </span>
   @if (redemptionsPromotionId()) {
-    <fpc-data-table
-      nested
-      [ariaLabel]="redemptionsTitle"
-      [columns]="redemptionColumns"
-      [rows]="redemptions()"
-      paging="server"
-      [total]="redemptionsTotal()"
-      [(page)]="redemptionsPage"
-      [(pageSize)]="redemptionsPageSize"
-      persistKey="decabill-admin-promotion-redemptions"
-      [searchable]="false"
-      [loading]="(redemptionsLoading$ | async) === true"
-      emptyIcon="ticket-perforated"
-      data-testid="admin-promotions-redemptions"
+    <fpc-item-card
+      class="d-block"
+      flush
+      title="Entries"
+      i18n-title="@@featureAdminPromotions-redemptionsEntriesCardTitle"
+      data-testid="admin-promotions-redemptions-card"
     >
-      <span fpcDataTableEmpty>
-        <fpc-empty-state size="sm" message="No redemptions yet" i18n-message="@@featureAdminPromotions-noRedemptions" />
-      </span>
-      <ng-template fpcTableCell="redeemedAt" let-row>{{ formatDate(redeemedAt(row)) }}</ng-template>
-    </fpc-data-table>
+      <fpc-data-table
+        nested
+        [ariaLabel]="redemptionsTitle"
+        [columns]="redemptionColumns"
+        [rows]="redemptions()"
+        paging="server"
+        [total]="redemptionsTotal()"
+        [(page)]="redemptionsPage"
+        [(pageSize)]="redemptionsPageSize"
+        persistKey="decabill-admin-promotion-redemptions"
+        [searchable]="false"
+        [loading]="(redemptionsLoading$ | async) === true"
+        emptyIcon="ticket-perforated"
+        data-testid="admin-promotions-redemptions"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state
+            size="sm"
+            message="No redemptions yet"
+            i18n-message="@@featureAdminPromotions-noRedemptions"
+          />
+        </span>
+        <ng-template fpcTableCell="redeemedAt" let-row>{{ formatDate(redeemedAt(row)) }}</ng-template>
+      </fpc-data-table>
+    </fpc-item-card>
   }
 </fpc-modal>

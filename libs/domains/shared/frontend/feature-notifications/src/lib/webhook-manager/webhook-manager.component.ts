@@ -4,6 +4,11 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormsModule } from '@angular/forms';
 import {
   AdminWebhooksFacade,
+  createAdminWebhookSuccess,
+  deleteAdminWebhookSuccess,
+  rotateAdminWebhookSigningSecretSuccess,
+  testAdminWebhookSuccess,
+  updateAdminWebhookSuccess,
   NOTIFICATION_ADMIN_CLIENT_PROVIDER,
   NOTIFICATION_ADMIN_ENVIRONMENT,
   WebhookAuthType,
@@ -27,8 +32,8 @@ import {
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
   FpcFormTextDirective,
+  FpcItemCardComponent,
   FpcLabelComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -42,7 +47,8 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { catchError, combineLatestWith, firstValueFrom, map, of, switchMap } from 'rxjs';
+import { Actions, ofType } from '@ngrx/effects';
+import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, switchMap } from 'rxjs';
 
 import {
   SHARED_DL_DELETE,
@@ -76,6 +82,17 @@ type WebhookFormState = {
   clientId: string;
 };
 
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** Readable message of a failed request (backend message first). */
+function requestErrorMessage(error: unknown): string {
+  return (
+    (error as { error?: { message?: string }; message?: string })?.error?.message ??
+    (error as { message?: string })?.message ??
+    $localize`:@@featureNotifications-deliveryError:Error`
+  );
+}
+
 /** Overlap choices of the signing-secret rotation (hours the previous secret keeps signing deliveries). */
 type RotateOverlapOption = { hours: number; label: string; hint: string };
 
@@ -108,8 +125,8 @@ const emptyForm = (): WebhookFormState => ({
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
     FpcFormTextDirective,
+    FpcItemCardComponent,
     FpcLabelComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -130,6 +147,7 @@ export class WebhookManagerComponent implements OnInit {
   private readonly facade = inject(AdminWebhooksFacade);
   private readonly endpointsService = inject(WebhookEndpointsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly actions$ = inject(Actions);
   readonly environment = inject(NOTIFICATION_ADMIN_ENVIRONMENT);
   private readonly clientProvider = inject(NOTIFICATION_ADMIN_CLIENT_PROVIDER, { optional: true });
 
@@ -150,32 +168,30 @@ export class WebhookManagerComponent implements OnInit {
   readonly searchPlaceholder = $localize`:@@featureNotifications-searchPlaceholder:Search webhooks`;
 
   readonly searchQuery = signal('');
-  readonly searchQuery$ = toObservable(this.searchQuery);
-
-  readonly endpoints$ = this.facade.endpoints$.pipe(
-    combineLatestWith(this.searchQuery$),
-    map(([endpoints, searchQuery]) => {
-      if (!searchQuery.trim()) {
-        return endpoints;
-      }
-
-      const normalized = searchQuery.trim().toLowerCase();
-
-      return endpoints.filter((endpoint) =>
-        [
-          endpoint.name,
-          endpoint.url,
-          ...endpoint.subscribedEvents,
-          ...endpoint.subscribedEvents.map((type) => toWebhookEventView(type).label),
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(normalized),
-      );
-    }),
+  /** Server paging: one page per request (`limit = pageSize + 1` tells whether a next page exists). */
+  readonly page = signal(1);
+  readonly pageSize = signal(FPC_DEFAULT_PAGE_SIZE);
+  readonly endpoints = signal<WebhookEndpointResponseDto[]>([]);
+  readonly hasNext = signal(false);
+  readonly endpointsLoading = signal(false);
+  readonly endpointsLoadError = signal<string | null>(null);
+  private readonly endpointsReload = signal(0);
+  private readonly debouncedSearch = toSignal(
+    toObservable(this.searchQuery).pipe(
+      map((query) => query.trim()),
+      debounceTime(SEARCH_DEBOUNCE_MS),
+      distinctUntilChanged(),
+    ),
+    { initialValue: '' },
   );
+  private readonly endpointsRequest = computed(() => ({
+    search: this.debouncedSearch(),
+    page: this.page(),
+    pageSize: this.pageSize(),
+    reload: this.endpointsReload(),
+  }));
+  private readonly endpointsRequest$ = toObservable(this.endpointsRequest);
 
-  readonly endpointsLoading$ = this.facade.loading$;
   readonly endpointsError$ = this.facade.error$;
   readonly saving$ = this.facade.saving$;
   readonly deleting$ = this.facade.deleting$;
@@ -184,8 +200,9 @@ export class WebhookManagerComponent implements OnInit {
   readonly eventTypesLoading$ = this.facade.eventTypesLoading$;
   readonly lastCreatedSigningSecret$ = this.facade.lastCreatedSigningSecret$;
   readonly lastTestDelivery$ = this.facade.lastTestDelivery$;
-  readonly endpoints = toSignal(this.endpoints$, { initialValue: [] as WebhookEndpointResponseDto[] });
   readonly endpointsError = toSignal(this.endpointsError$, { initialValue: null as string | null });
+  /** Page load error first, then the last create / update / delete / test error of the store. */
+  readonly tableError = computed(() => this.endpointsLoadError() ?? this.endpointsError());
   readonly lastCreatedSigningSecret = toSignal(this.lastCreatedSigningSecret$, { initialValue: null as string | null });
   readonly lastTestDelivery = toSignal(this.lastTestDelivery$, { initialValue: null });
   readonly eventTypes = toSignal(this.eventTypes$, { initialValue: [] });
@@ -226,9 +243,11 @@ export class WebhookManagerComponent implements OnInit {
   });
   readonly selectedEnabledEndpoints = computed(() => this.selectedEndpoints().filter((endpoint) => endpoint.enabled));
 
+  /** Not sortable: the server orders the pages (newest first), sorting one page would mislead. */
   readonly columns: FpcTableColumn<WebhookEndpointResponseDto>[] = [
     {
       id: 'state',
+      sortable: false,
       label: $localize`:@@featureNotifications-colState:State`,
       type: 'state',
       state: (endpoint) =>
@@ -244,6 +263,7 @@ export class WebhookManagerComponent implements OnInit {
     },
     {
       id: 'name',
+      sortable: false,
       label: $localize`:@@featureNotifications-nameLabel:Name`,
       value: (endpoint) => endpoint.name,
       required: true,
@@ -251,12 +271,14 @@ export class WebhookManagerComponent implements OnInit {
     },
     {
       id: 'url',
+      sortable: false,
       label: $localize`:@@featureNotifications-urlLabel:URL`,
       value: (endpoint) => endpoint.url,
       priority: 1,
     },
     {
       id: 'method',
+      sortable: false,
       label: $localize`:@@featureNotifications-colMethod:Method`,
       value: (endpoint) => endpoint.httpMethod,
       priority: 3,
@@ -266,6 +288,7 @@ export class WebhookManagerComponent implements OnInit {
       ? [
           {
             id: 'workspace',
+            sortable: false,
             label: $localize`:@@featureNotifications-colClient:Client`,
             value: (endpoint: WebhookEndpointResponseDto) => this.clientLabel(endpoint.clientId),
             priority: 2,
@@ -274,6 +297,7 @@ export class WebhookManagerComponent implements OnInit {
       : []),
     {
       id: 'events',
+      sortable: false,
       label: $localize`:@@featureNotifications-colEvents:Events`,
       value: (endpoint) => endpoint.subscribedEvents.length,
       align: 'end',
@@ -281,6 +305,7 @@ export class WebhookManagerComponent implements OnInit {
     },
     {
       id: 'updated',
+      sortable: false,
       label: $localize`:@@featureNotifications-colUpdated:Updated`,
       value: (endpoint) => endpoint.updatedAt,
       priority: 3,
@@ -411,8 +436,59 @@ export class WebhookManagerComponent implements OnInit {
   deliveriesEndpoint: WebhookEndpointResponseDto | null = null;
 
   ngOnInit(): void {
-    this.facade.load();
     this.facade.loadEventTypes();
+
+    // One endpoints page per request (search, page, page size, reload); a newer request cancels the older one.
+    this.endpointsRequest$
+      .pipe(
+        switchMap(({ search, page, pageSize }) => {
+          this.endpointsLoading.set(true);
+          this.endpointsLoadError.set(null);
+
+          return this.endpointsService
+            .list({ limit: pageSize + 1, offset: (page - 1) * pageSize, search: search || undefined })
+            .pipe(
+              map((rows) => ({ rows, page, pageSize })),
+              catchError((error: unknown) => {
+                this.endpointsLoadError.set(requestErrorMessage(error));
+
+                return of(null);
+              }),
+            );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        this.endpointsLoading.set(false);
+
+        if (!result) {
+          return;
+        }
+
+        // The last rows of a later page were removed: show the previous page.
+        if (result.rows.length === 0 && result.page > 1) {
+          this.page.set(result.page - 1);
+
+          return;
+        }
+
+        this.endpoints.set(result.rows.slice(0, result.pageSize));
+        this.hasNext.set(result.rows.length > result.pageSize);
+      });
+
+    // Mutations through the store change the shown page (state, secret, name, ...): reload it.
+    this.actions$
+      .pipe(
+        ofType(
+          createAdminWebhookSuccess,
+          updateAdminWebhookSuccess,
+          deleteAdminWebhookSuccess,
+          testAdminWebhookSuccess,
+          rotateAdminWebhookSigningSecretSuccess,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.reloadEndpoints());
 
     // One deliveries page per request (endpoint, page, page size); a newer request cancels the older one.
     this.deliveriesRequest$
@@ -427,11 +503,7 @@ export class WebhookManagerComponent implements OnInit {
 
           return this.endpointsService.listDeliveries(id, { limit: pageSize, offset: (page - 1) * pageSize }).pipe(
             catchError((error: unknown) => {
-              this.deliveriesError.set(
-                (error as { error?: { message?: string }; message?: string })?.error?.message ??
-                  (error as { message?: string })?.message ??
-                  $localize`:@@featureNotifications-deliveryError:Error`,
-              );
+              this.deliveriesError.set(requestErrorMessage(error));
 
               return of(null);
             }),
@@ -459,9 +531,13 @@ export class WebhookManagerComponent implements OnInit {
     });
   }
 
-  /** Reloads the webhook endpoints (table toolbar refresh). */
+  /** Reloads the shown page of webhook endpoints (table toolbar refresh). */
   onRefresh(): void {
-    this.facade.load();
+    this.reloadEndpoints();
+  }
+
+  private reloadEndpoints(): void {
+    this.endpointsReload.update((count) => count + 1);
   }
 
   onAddWebhook(): void {
@@ -695,7 +771,7 @@ export class WebhookManagerComponent implements OnInit {
 
       this.bulkResult.set(sharedBulkSummary(result, (endpoint) => endpoint.name));
       this.selectedEndpointIds.set(result.failed.concat(result.denied).map((endpoint) => endpoint.id));
-      this.facade.load();
+      this.reloadEndpoints();
     } finally {
       this.bulkBusy.set(false);
     }

@@ -11,14 +11,21 @@
   @if (error(); as message) {
     <fpc-alert variant="danger" class="mb-3" [message]="message" />
   }
-  @if (open()) {
-    <framework-customer-references-fields
-      prefix="subscriptionRefs"
-      [suggestionScope]="scope()"
-      [disabled]="saving()"
-      [(value)]="form"
-    />
-  }
+  <fpc-item-card
+    class="d-block"
+    title="References"
+    i18n-title="@@featureCustomerReferences-subscriptionReferencesCardTitle"
+    data-testid="subscription-references-card"
+  >
+    @if (open()) {
+      <framework-customer-references-fields
+        prefix="subscriptionRefs"
+        [suggestionScope]="scope()"
+        [disabled]="saving()"
+        [(value)]="form"
+      />
+    }
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button-group>
       <fpc-button variant="secondary" (clicked)="open.set(false)" i18n="@@featureCustomerReferences-cancel"

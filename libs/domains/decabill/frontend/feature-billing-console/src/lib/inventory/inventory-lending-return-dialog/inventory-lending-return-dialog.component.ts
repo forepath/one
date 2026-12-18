@@ -25,6 +25,7 @@ import {
   FpcInputGroupComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 
 import { watchBillingMutationModalClose } from '../../billing-modal';
@@ -45,6 +46,7 @@ import {
   selector: 'framework-inventory-lending-return-dialog',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     FormsModule,
     FpcAlertComponent,
     FpcButtonComponent,

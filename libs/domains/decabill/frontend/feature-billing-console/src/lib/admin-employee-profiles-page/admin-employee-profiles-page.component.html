@@ -110,21 +110,28 @@
   i18n-title="@@featureAdminEmployeeProfiles-createTitle"
   title="Create employee profile"
 >
-  <fpc-form-field
-    forId="createEmployeeUser"
-    i18n-label="@@featureAdminEmployeeProfiles-account"
-    label="Account"
-    i18n-hint="@@featureAdminEmployeeProfiles-accountHint"
-    hint="Admin or manager account. The employee number is assigned on create."
-  >
-    <framework-billing-admin-user-select
-      inputId="createEmployeeUser"
-      [roles]="staffRoles"
-      [(selectedUserId)]="createForm.userId"
-      [required]="true"
-    />
-  </fpc-form-field>
-  <ng-container *ngTemplateOutlet="profileFields; context: { form: createForm, prefix: 'create' }"></ng-container>
+  <ng-container
+    *ngTemplateOutlet="
+      profileFields;
+      context: { form: createForm, prefix: 'create', identityTop: createIdentityFields }
+    "
+  ></ng-container>
+  <ng-template #createIdentityFields>
+    <fpc-form-field
+      forId="createEmployeeUser"
+      i18n-label="@@featureAdminEmployeeProfiles-account"
+      label="Account"
+      i18n-hint="@@featureAdminEmployeeProfiles-accountHint"
+      hint="Admin or manager account. The employee number is assigned on create."
+    >
+      <framework-billing-admin-user-select
+        inputId="createEmployeeUser"
+        [roles]="staffRoles"
+        [(selectedUserId)]="createForm.userId"
+        [required]="true"
+      />
+    </fpc-form-field>
+  </ng-template>
   <ng-container *ngTemplateOutlet="rateFields; context: { rate: createRate, prefix: 'create' }"></ng-container>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -145,14 +152,18 @@
   i18n-title="@@featureAdminEmployeeProfiles-editTitle"
   title="Edit employee profile"
 >
-  <fpc-form-field
-    forId="editEmployeeNumber"
-    i18n-label="@@featureAdminEmployeeProfiles-employeeNumber"
-    label="Employee number"
-  >
-    <fpc-form-control controlId="editEmployeeNumber" [value]="editForm.employeeNumber || ''" readOnly disabled />
-  </fpc-form-field>
-  <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  <ng-container
+    *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit', identityTop: editIdentityFields }"
+  ></ng-container>
+  <ng-template #editIdentityFields>
+    <fpc-form-field
+      forId="editEmployeeNumber"
+      i18n-label="@@featureAdminEmployeeProfiles-employeeNumber"
+      label="Employee number"
+    >
+      <fpc-form-control controlId="editEmployeeNumber" [value]="editForm.employeeNumber || ''" readOnly disabled />
+    </fpc-form-field>
+  </ng-template>
   <ng-container *ngTemplateOutlet="rateFields; context: { rate: editRate, prefix: 'edit' }"></ng-container>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -192,69 +203,62 @@
   i18n-title="@@featureAdminEmployeeProfiles-customDataTitle"
   title="Custom data"
 >
-  <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAdminEmployeeProfiles-customDataHelp">
-    Admin-only key/value pairs for linking this employee to external systems (HR, payroll). Values are stored encrypted.
-  </p>
   @if (customDataProfile) {
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-      <div>
-        <div class="text-body-secondary small" i18n="@@featureAdminEmployeeProfiles-customDataFor">Custom data for</div>
-        <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
-      </div>
-      <fpc-button
-        variant="primary"
-        iconOnly
-        (clicked)="addCustomDataRow()"
-        [disabled]="customDataLoading() || customDataSaving()"
-        title="Add line"
-        i18n-title="@@featureAdminEmployeeProfiles-customDataAdd"
-        ariaLabel="Add line"
-        i18n-ariaLabel="@@featureAdminEmployeeProfiles-customDataAdd"
-      >
-        <i class="bi bi-plus" aria-hidden="true"></i>
-      </fpc-button>
-    </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Employee"
+      i18n-title="@@featureAdminEmployeeProfiles-customDataEmployeeCardTitle"
+      data-testid="admin-employee-custom-data-employee-card"
+    >
+      <div class="text-body-secondary small" i18n="@@featureAdminEmployeeProfiles-customDataFor">Custom data for</div>
+      <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
+    </fpc-item-card>
   }
   @if (customDataLoading()) {
     <div class="d-flex justify-content-center align-items-center py-4">
       <fpc-spinner variant="primary" />
     </div>
   } @else {
-    @if (customDataRows.length === 0) {
-      <p class="text-body-secondary mb-3" i18n="@@featureAdminEmployeeProfiles-customDataEmpty">
-        No custom data entries yet.
-      </p>
-    }
-    @for (row of customDataRows; track $index; let i = $index) {
-      <div class="row g-2 align-items-center mb-2">
-        <div class="col-md-4">
-          <fpc-form-control
-            [controlId]="'employeeCustomDataKey' + i"
-            [(ngModel)]="row.key"
-            [name]="'employeeCustomDataKey' + i"
-            [readOnly]="row.existingKey"
-            placeholder="Key"
-            i18n-placeholder="@@featureAdminEmployeeProfiles-customDataKeyPlaceholder"
-            [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
-          />
+    <fpc-list-editor
+      layout="rows"
+      class="d-block"
+      label="Entries"
+      i18n-label="@@featureAdminEmployeeProfiles-customDataEntriesCardTitle"
+      [addLabel]="customDataAddLabel"
+      [itemLabel]="customDataItemLabel"
+      [emptyText]="customDataEmptyText"
+      emptyIcon="database"
+      [items]="customDataRows"
+      (add)="addCustomDataRow()"
+      (remove)="removeCustomDataRow($event)"
+      data-testid="admin-employee-custom-data-list"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="customDataRows" let-row let-i="index">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <fpc-form-control
+              [controlId]="'employeeCustomDataKey' + i"
+              [(ngModel)]="row.key"
+              [name]="'employeeCustomDataKey' + i"
+              [readOnly]="row.existingKey"
+              placeholder="Key"
+              i18n-placeholder="@@featureAdminEmployeeProfiles-customDataKeyPlaceholder"
+              [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
+            />
+          </div>
+          <div class="col-md-8">
+            <fpc-form-control
+              [controlId]="'employeeCustomDataValue' + i"
+              [(ngModel)]="row.value"
+              [name]="'employeeCustomDataValue' + i"
+              placeholder="Value"
+              i18n-placeholder="@@featureAdminEmployeeProfiles-customDataValuePlaceholder"
+              [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
+            />
+          </div>
         </div>
-        <div class="col">
-          <fpc-form-control
-            [controlId]="'employeeCustomDataValue' + i"
-            [(ngModel)]="row.value"
-            [name]="'employeeCustomDataValue' + i"
-            placeholder="Value"
-            i18n-placeholder="@@featureAdminEmployeeProfiles-customDataValuePlaceholder"
-            [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
-          />
-        </div>
-        <div class="col-auto">
-          <fpc-button variant="danger" iconOnly (clicked)="removeCustomDataRow(i)">
-            <i class="bi bi-trash" aria-hidden="true"></i>
-          </fpc-button>
-        </div>
-      </div>
-    }
+      </ng-template>
+    </fpc-list-editor>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -270,7 +274,7 @@
 
 <fpc-modal
   [(open)]="revalueModalOpen"
-  size="md"
+  size="lg"
   i18n-title="@@featureAdminEmployeeProfiles-revalueTitle"
   title="Revalue hours"
 >
@@ -280,38 +284,49 @@
       their internal cost. Leave the dates empty to revalue all hours.
     </p>
     @if (revalueProfile) {
-      <div>
-        <div class="text-body-secondary small" i18n="@@featureAdminEmployeeProfiles-revalueFor">Employee</div>
+      <fpc-item-card
+        class="d-block"
+        title="Employee"
+        i18n-title="@@featureAdminEmployeeProfiles-revalueFor"
+        data-testid="admin-employee-profiles-revalue-employee-card"
+      >
         <div class="fw-semibold">{{ profilePrimaryTitle(revalueProfile) }}</div>
-      </div>
+      </fpc-item-card>
     }
     @if (revalueError(); as error) {
       <fpc-alert variant="danger" [message]="error" data-testid="admin-employee-profiles-revalue-error" />
     }
-    <div class="row g-3">
-      <div class="col-sm-6">
-        <fpc-form-field forId="revalueFrom" i18n-label="@@featureAdminEmployeeProfiles-revalueFrom" label="From">
-          <fpc-form-control
-            controlId="revalueFrom"
-            inputType="date"
-            [(ngModel)]="revalueFrom"
-            name="revalueFrom"
-            data-testid="admin-employee-profiles-revalue-from"
-          />
-        </fpc-form-field>
+    <fpc-item-card
+      class="d-block"
+      title="Period"
+      i18n-title="@@featureAdminEmployeeProfiles-revaluePeriodCardTitle"
+      data-testid="admin-employee-profiles-revalue-period-card"
+    >
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field forId="revalueFrom" i18n-label="@@featureAdminEmployeeProfiles-revalueFrom" label="From">
+            <fpc-form-control
+              controlId="revalueFrom"
+              inputType="date"
+              [(ngModel)]="revalueFrom"
+              name="revalueFrom"
+              data-testid="admin-employee-profiles-revalue-from"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="revalueTo" i18n-label="@@featureAdminEmployeeProfiles-revalueTo" label="To">
+            <fpc-form-control
+              controlId="revalueTo"
+              inputType="date"
+              [(ngModel)]="revalueTo"
+              name="revalueTo"
+              data-testid="admin-employee-profiles-revalue-to"
+            />
+          </fpc-form-field>
+        </div>
       </div>
-      <div class="col-sm-6">
-        <fpc-form-field forId="revalueTo" i18n-label="@@featureAdminEmployeeProfiles-revalueTo" label="To">
-          <fpc-form-control
-            controlId="revalueTo"
-            inputType="date"
-            [(ngModel)]="revalueTo"
-            name="revalueTo"
-            data-testid="admin-employee-profiles-revalue-to"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
+    </fpc-item-card>
   </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -327,53 +342,67 @@
 </fpc-modal>
 
 <ng-template #rateFields let-rate="rate" let-prefix="prefix">
-  <h6 class="fw-semibold mt-3" i18n="@@featureAdminEmployeeProfiles-rateSection">Internal hourly rate</h6>
-  <div class="row g-3">
-    <div class="col-sm-6">
-      <fpc-form-field
-        [forId]="prefix + 'EmployeeRate'"
-        i18n-label="@@featureAdminEmployeeProfiles-rateAmount"
-        label="Hourly cost (net)"
-        i18n-hint="@@featureAdminEmployeeProfiles-rateHint"
-        hint="What the employee costs internally per hour, used for project statistics. Changes apply to new hours; use Revalue hours for past ones. Empty = no rate."
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            [controlId]="prefix + 'EmployeeRate'"
-            inputType="number"
-            min="0"
-            step="0.01"
-            [(ngModel)]="rate.amount"
-            [name]="prefix + 'EmployeeRate'"
-            data-testid="admin-employee-profiles-rate"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ rate.currency || 'EUR' }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block mt-3"
+    title="Internal hourly rate"
+    i18n-title="@@featureAdminEmployeeProfiles-rateSection"
+    data-testid="employee-rate-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeRate'"
+          i18n-label="@@featureAdminEmployeeProfiles-rateAmount"
+          label="Hourly cost (net)"
+          i18n-hint="@@featureAdminEmployeeProfiles-rateHint"
+          hint="What the employee costs internally per hour, used for project statistics. Changes apply to new hours; use Revalue hours for past ones. Empty = no rate."
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              [controlId]="prefix + 'EmployeeRate'"
+              inputType="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="rate.amount"
+              [name]="prefix + 'EmployeeRate'"
+              data-testid="admin-employee-profiles-rate"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>{{ rate.currency || 'EUR' }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeRateCurrency'"
+          i18n-label="@@featureAdminEmployeeProfiles-rateCurrency"
+          label="Currency"
+        >
+          <framework-currency-select [inputId]="prefix + 'EmployeeRateCurrency'" [(currency)]="rate.currency" />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <framework-catalog-currency-prices
+          targetType="employee_hourly_rate"
+          [idPrefix]="prefix + 'EmployeeRatePrices'"
+          [baseCurrency]="rate.currency"
+          [(rows)]="rate.prices"
+        />
+      </div>
     </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        [forId]="prefix + 'EmployeeRateCurrency'"
-        i18n-label="@@featureAdminEmployeeProfiles-rateCurrency"
-        label="Currency"
-      >
-        <framework-currency-select [inputId]="prefix + 'EmployeeRateCurrency'" [(currency)]="rate.currency" />
-      </fpc-form-field>
-    </div>
-    <div class="col-12">
-      <framework-catalog-currency-prices
-        targetType="employee_hourly_rate"
-        [idPrefix]="prefix + 'EmployeeRatePrices'"
-        [baseCurrency]="rate.currency"
-        [(rows)]="rate.prices"
-      />
-    </div>
-  </div>
+  </fpc-item-card>
 </ng-template>
 
-<ng-template #profileFields let-form="form" let-prefix="prefix">
-  <div class="d-flex flex-column gap-3">
-    <div class="row g-3">
+<ng-template #profileFields let-form="form" let-prefix="prefix" let-identityTop="identityTop">
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Profile details"
+    i18n-title="@@featureAdminEmployeeProfiles-identityCardTitle"
+    data-testid="employee-identity-card"
+  >
+    @if (identityTop) {
+      <ng-container *ngTemplateOutlet="identityTop"></ng-container>
+    }
+    <div class="row">
       <div class="col-md-6">
         <fpc-form-field
           [forId]="prefix + 'EmployeeFirstName'"
@@ -403,15 +432,51 @@
         </fpc-form-field>
       </div>
     </div>
-    <fpc-form-field [forId]="prefix + 'EmployeeEmail'" i18n-label="@@featureAdminEmployeeProfiles-email" label="Email">
-      <fpc-form-control
-        inputType="email"
-        [controlId]="prefix + 'EmployeeEmail'"
-        [(ngModel)]="form.email"
-        [name]="prefix + 'EmployeeEmail'"
-        maxLength="255"
-      />
-    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Contact"
+    i18n-title="@@featureAdminEmployeeProfiles-contactCardTitle"
+    data-testid="employee-contact-card"
+  >
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeeEmail'"
+          i18n-label="@@featureAdminEmployeeProfiles-email"
+          label="Email"
+        >
+          <fpc-form-control
+            inputType="email"
+            [controlId]="prefix + 'EmployeeEmail'"
+            [(ngModel)]="form.email"
+            [name]="prefix + 'EmployeeEmail'"
+            maxLength="255"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'EmployeePhone'"
+          i18n-label="@@featureAdminEmployeeProfiles-phone"
+          label="Phone"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'EmployeePhone'"
+            [(ngModel)]="form.phone"
+            [name]="prefix + 'EmployeePhone'"
+            maxLength="50"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Address"
+    i18n-title="@@featureAdminEmployeeProfiles-addressCardTitle"
+    data-testid="employee-address-card"
+  >
     <fpc-form-field
       [forId]="prefix + 'EmployeeAddress1'"
       i18n-label="@@featureAdminEmployeeProfiles-addressLine1"
@@ -436,7 +501,7 @@
         maxLength="255"
       />
     </fpc-form-field>
-    <div class="row g-3">
+    <div class="row">
       <div class="col-md-4">
         <fpc-form-field
           [forId]="prefix + 'EmployeePostalCode'"
@@ -476,40 +541,22 @@
         </fpc-form-field>
       </div>
     </div>
-    <div class="row g-3">
-      <div class="col-md-6">
-        <fpc-form-field
-          [forId]="prefix + 'EmployeeCountry'"
-          i18n-label="@@featureAdminEmployeeProfiles-country"
-          label="Country"
-        >
-          <fpc-form-control
-            controlType="select"
-            [controlId]="prefix + 'EmployeeCountry'"
-            [(ngModel)]="form.country"
-            [name]="prefix + 'EmployeeCountry'"
-          >
-            <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
-            @for (country of countryOptions; track country.code) {
-              <option [value]="country.code">{{ country.name }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          [forId]="prefix + 'EmployeePhone'"
-          i18n-label="@@featureAdminEmployeeProfiles-phone"
-          label="Phone"
-        >
-          <fpc-form-control
-            [controlId]="prefix + 'EmployeePhone'"
-            [(ngModel)]="form.phone"
-            [name]="prefix + 'EmployeePhone'"
-            maxLength="50"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
-  </div>
+    <fpc-form-field
+      [forId]="prefix + 'EmployeeCountry'"
+      i18n-label="@@featureAdminEmployeeProfiles-country"
+      label="Country"
+    >
+      <fpc-form-control
+        controlType="select"
+        [controlId]="prefix + 'EmployeeCountry'"
+        [(ngModel)]="form.country"
+        [name]="prefix + 'EmployeeCountry'"
+      >
+        <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+        @for (country of countryOptions; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
 </ng-template>

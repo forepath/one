@@ -104,7 +104,7 @@
         </fpc-panel>
         <fpc-panel [title]="monthlyTitle" [span]="2">
           <framework-cost-center-chart [loading]="statistics().loading" [chart]="monthlyChart()" />
-          @if (labour()) {
+          @if (labour() && monthlyChart()) {
             <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureCostCenterDetail-labourNote">
               Internal labour is calculated from the project hours and the employees' internal cost rates. It is never
               booked and not part of the expense.
@@ -121,14 +121,25 @@
 
         <fpc-panel [title]="budgetsTitle" data-testid="cost-center-budgets">
           @if (!readOnly()) {
-            <div class="d-flex justify-content-end mb-2">
-              <fpc-button variant="secondary" size="sm" (clicked)="openBudget()" data-testid="cost-center-add-budget">
-                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addBudgetLabel }}
-              </fpc-button>
-            </div>
+            <fpc-button
+              fpcPanelActions
+              variant="dark"
+              iconOnly
+              (clicked)="openBudget()"
+              [title]="addBudgetLabel"
+              [ariaLabel]="addBudgetLabel"
+              data-testid="cost-center-add-budget"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
           }
           @if (c.budgets.length === 0) {
-            <p class="small text-body-secondary mb-0" i18n="@@featureCostCenterDetail-noBudgets">No budgets yet.</p>
+            <fpc-empty-state
+              size="sm"
+              icon="piggy-bank"
+              i18n-message="@@featureCostCenterDetail-noBudgets"
+              message="No budgets yet."
+            />
           } @else {
             <table class="accounting-table">
               <thead>
@@ -179,12 +190,28 @@
           }
         </fpc-panel>
         <fpc-panel [title]="assignmentsTitle" data-testid="cost-center-assignments">
+          @if (!readOnly()) {
+            <fpc-button
+              fpcPanelActions
+              variant="dark"
+              iconOnly
+              (clicked)="openAssignments()"
+              [title]="manageAssignmentsLabel"
+              [ariaLabel]="manageAssignmentsLabel"
+              data-testid="cost-center-manage-assignments"
+            >
+              <i class="bi bi-link-45deg" aria-hidden="true"></i>
+            </fpc-button>
+          }
           @if (c.assignments.length === 0) {
-            <p class="small text-body-secondary mb-2" i18n="@@featureCostCenterDetail-noAssignments">
-              Not the default of any master data yet.
-            </p>
+            <fpc-empty-state
+              size="sm"
+              icon="link"
+              i18n-message="@@featureCostCenterDetail-noAssignments"
+              message="Not the default of any master data yet."
+            />
           } @else {
-            <ul class="list-unstyled mb-2">
+            <ul class="list-unstyled mb-0">
               @for (assignment of c.assignments; track assignment.targetType) {
                 <li class="d-flex justify-content-between py-1 border-bottom">
                   <a
@@ -197,20 +224,15 @@
               }
             </ul>
           }
-          @if (!readOnly()) {
-            <a
-              class="small"
-              routerLink="/administration/cost-centers/assignments"
-              i18n="@@featureCostCenterDetail-manageAssignments"
-              >Manage assignments</a
-            >
-          }
         </fpc-panel>
         <fpc-panel [title]="childrenTitle">
           @if (c.children.length === 0) {
-            <p class="small text-body-secondary mb-0" i18n="@@featureCostCenterDetail-noChildren">
-              No sub cost centers.
-            </p>
+            <fpc-empty-state
+              size="sm"
+              icon="diagram-3"
+              i18n-message="@@featureCostCenterDetail-noChildren"
+              message="No sub cost centers yet."
+            />
           } @else {
             <ul class="list-unstyled mb-0">
               @for (child of c.children; track child.id) {
@@ -248,9 +270,14 @@
             persistKey="decabill-cost-center-bookings"
             data-testid="cost-center-detail-bookings"
           >
-            <span fpcDataTableEmpty i18n="@@featureCostCenterDetail-noBookings"
-              >No bookings in the selected period.</span
-            >
+            <span fpcDataTableEmpty>
+              <fpc-empty-state
+                size="sm"
+                icon="journal-text"
+                i18n-message="@@featureCostCenterDetail-noBookings"
+                message="No bookings in the selected period."
+              />
+            </span>
           </fpc-data-table>
         </fpc-panel>
       </fpc-panel-grid>
@@ -258,56 +285,70 @@
   </div>
 </div>
 
-<fpc-modal [(open)]="budgetOpen" [title]="addBudgetLabel" data-testid="cost-center-budget-modal">
+<fpc-modal [(open)]="budgetOpen" size="lg" [title]="addBudgetLabel" data-testid="cost-center-budget-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
   }
-  <div class="row g-3 mb-3">
-    <div class="col-sm-4">
-      <fpc-form-field forId="costCenterBudgetYear" i18n-label="@@featureCostCenterDetail-year" label="Year" required>
-        <fpc-form-control
-          controlId="costCenterBudgetYear"
-          inputType="number"
-          [(ngModel)]="budgetForm.year"
-          name="costCenterBudgetYear"
-          data-testid="cost-center-budget-year"
-        />
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Budget"
+    i18n-title="@@featureCostCenterDetail-budgetAmountsCardTitle"
+    data-testid="cost-center-budget-amounts-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <fpc-form-field forId="costCenterBudgetYear" i18n-label="@@featureCostCenterDetail-year" label="Year" required>
+          <fpc-form-control
+            controlId="costCenterBudgetYear"
+            inputType="number"
+            [(ngModel)]="budgetForm.year"
+            name="costCenterBudgetYear"
+            data-testid="cost-center-budget-year"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="costCenterBudgetIncome"
+          i18n-label="@@featureCostCenterDetail-incomeBudgetNet"
+          label="Income budget (net)"
+        >
+          <fpc-form-control
+            controlId="costCenterBudgetIncome"
+            inputType="number"
+            [(ngModel)]="budgetForm.incomeBudget"
+            name="costCenterBudgetIncome"
+            data-testid="cost-center-budget-income"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="costCenterBudgetExpense"
+          i18n-label="@@featureCostCenterDetail-expenseBudgetNet"
+          label="Expense budget (net)"
+        >
+          <fpc-form-control
+            controlId="costCenterBudgetExpense"
+            inputType="number"
+            [(ngModel)]="budgetForm.expenseBudget"
+            name="costCenterBudgetExpense"
+            data-testid="cost-center-budget-expense"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-4">
-      <fpc-form-field
-        forId="costCenterBudgetIncome"
-        i18n-label="@@featureCostCenterDetail-incomeBudgetNet"
-        label="Income budget (net)"
-      >
-        <fpc-form-control
-          controlId="costCenterBudgetIncome"
-          inputType="number"
-          [(ngModel)]="budgetForm.incomeBudget"
-          name="costCenterBudgetIncome"
-          data-testid="cost-center-budget-income"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-4">
-      <fpc-form-field
-        forId="costCenterBudgetExpense"
-        i18n-label="@@featureCostCenterDetail-expenseBudgetNet"
-        label="Expense budget (net)"
-      >
-        <fpc-form-control
-          controlId="costCenterBudgetExpense"
-          inputType="number"
-          [(ngModel)]="budgetForm.expenseBudget"
-          name="costCenterBudgetExpense"
-          data-testid="cost-center-budget-expense"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field forId="costCenterBudgetNote" i18n-label="@@featureCostCenterDetail-note" label="Note">
-    <fpc-form-control controlId="costCenterBudgetNote" [(ngModel)]="budgetForm.note" name="costCenterBudgetNote" />
-  </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Notes"
+    i18n-title="@@featureCostCenterDetail-budgetNotesCardTitle"
+    data-testid="cost-center-budget-notes-card"
+  >
+    <fpc-form-field forId="costCenterBudgetNote" i18n-label="@@featureCostCenterDetail-note" label="Note">
+      <fpc-form-control controlId="costCenterBudgetNote" [(ngModel)]="budgetForm.note" name="costCenterBudgetNote" />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

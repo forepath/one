@@ -8,6 +8,8 @@
   isolation: isolate;
   // Native bottom edge stays for spacing; the visible stroke is redrawn above content below.
   border-bottom-color: transparent;
+  // The row's own width (a narrow side panel, a lane, a phone) decides when title and actions wrap, not the viewport.
+  container: fpc-list-item / inline-size;
 }
 
 // Redraw the separator above in-flow chips so opaque badge fills cannot mask a segment of it
@@ -169,9 +171,10 @@
   z-index: 1;
 }
 
-// Phones: keep a readable title column; wide action clusters move below the title and wrap
-// instead of shrinking the body to zero. A small icon cluster still fits on the title row.
-@media (max-width: 575.98px) {
+// Narrow rows (side panels, lanes, phones): keep a readable title column; a wide action cluster moves below the title
+// and wraps. Wrapped lines start at the title's left edge (one reading edge, like stacked table cards), never pushed
+// to the right on their own line. A small icon cluster still fits on the title row.
+@container fpc-list-item (max-width: 30rem) {
   .fpc-list-item__main {
     flex-wrap: wrap;
     row-gap: 0.5rem;
@@ -184,7 +187,9 @@
   .fpc-list-item__actions {
     flex: 0 1 auto;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     max-width: 100%;
+    // The growing body keeps the cluster at the end while it shares the title row; once wrapped it starts left.
+    margin-inline-start: 0;
   }
 }

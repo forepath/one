@@ -67,12 +67,7 @@
       ></ng-template
     >
     <span fpcDataTableEmpty>
-      <fpc-empty-state
-        size="sm"
-        icon="send"
-        i18n-message="@@featureShipmentsAdmin-empty"
-        message="No shipments yet. Add accepted withdrawal requests with a delivery address to a shipment from the inventory requests."
-      />
+      <fpc-empty-state size="sm" icon="send" i18n-message="@@featureShipmentsAdmin-empty" message="No shipments yet." />
     </span>
 
     <ng-template fpcTableRowDetail let-row>
@@ -97,7 +92,14 @@
               >{{ kindLabel(item.kind) }}</fpc-badge
             ></ng-template
           >
-          <span fpcDataTableEmpty i18n="@@featureShipmentsAdmin-contentsEmpty">This shipment has no articles.</span>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="inbox"
+              i18n-message="@@featureShipmentsAdmin-contentsEmpty"
+              message="This shipment has no articles."
+            />
+          </span>
         </fpc-data-table>
         <fpc-key-value-list [items]="detailItems(row)" [columns]="2">
           <ng-template fpcKeyValue="deliveryAddress">
@@ -136,7 +138,7 @@
 </div>
 
 <!-- Edit carrier and tracking (open shipments) -->
-<fpc-modal [(open)]="carrierOpen" [title]="editCarrierLabel" data-testid="admin-shipment-carrier-modal">
+<fpc-modal [(open)]="carrierOpen" size="lg" [title]="editCarrierLabel" data-testid="admin-shipment-carrier-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
       <fpc-alert class="d-block" variant="danger" [message]="message" />
@@ -157,7 +159,7 @@
 </fpc-modal>
 
 <!-- Carrier cost (any status): controlling only, booked as an expense of the goods' cost center -->
-<fpc-modal [(open)]="costOpen" [title]="carrierCostLabel" data-testid="admin-shipment-cost-modal">
+<fpc-modal [(open)]="costOpen" size="lg" [title]="carrierCostLabel" data-testid="admin-shipment-cost-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
       <fpc-alert class="d-block" variant="danger" [message]="message" />
@@ -167,52 +169,59 @@
       cost center of the goods; the carrier's invoice is still entered as a supplier invoice. Leave the amount empty to
       remove it.
     </p>
-    <div class="row g-3">
-      <div class="col-sm-6">
-        <fpc-form-field
-          forId="shipmentCarrierCost"
-          i18n-label="@@featureShipmentsAdmin-carrierCostAmount"
-          label="Amount (net)"
-        >
-          <fpc-form-control
-            controlId="shipmentCarrierCost"
-            name="shipmentCarrierCost"
-            inputType="number"
-            min="0"
-            step="0.01"
-            [value]="costForm().amount"
-            (valueChange)="patchCostForm({ amount: $event })"
-            [invalid]="!costFormValid()"
-            data-testid="admin-shipment-cost-amount"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-sm-6">
-        <fpc-form-field
-          forId="shipmentCarrierCostCurrency"
-          i18n-label="@@featureShipmentsAdmin-carrierCostCurrency"
-          label="Currency"
-        >
-          <framework-currency-select
-            inputId="shipmentCarrierCostCurrency"
-            [currency]="costForm().currency"
-            (currencyChange)="patchCostForm({ currency: $event })"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
-    <fpc-form-field
-      forId="shipmentCarrierCostCenter"
-      i18n-label="@@featureShipmentsAdmin-carrierCostCenter"
-      label="Cost center"
+    <fpc-item-card
+      class="d-block"
+      title="Cost"
+      i18n-title="@@featureShipmentsAdmin-carrierCostCardTitle"
+      data-testid="admin-shipment-cost-card"
     >
-      <framework-cost-center-select
-        inputId="shipmentCarrierCostCenter"
-        [costCenterId]="costForm().costCenterId"
-        (costCenterIdChange)="patchCostForm({ costCenterId: $event })"
-        [emptyLabel]="noCostCenterLabel"
-      />
-    </fpc-form-field>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="shipmentCarrierCost"
+            i18n-label="@@featureShipmentsAdmin-carrierCostAmount"
+            label="Amount (net)"
+          >
+            <fpc-form-control
+              controlId="shipmentCarrierCost"
+              name="shipmentCarrierCost"
+              inputType="number"
+              min="0"
+              step="0.01"
+              [value]="costForm().amount"
+              (valueChange)="patchCostForm({ amount: $event })"
+              [invalid]="!costFormValid()"
+              data-testid="admin-shipment-cost-amount"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="shipmentCarrierCostCurrency"
+            i18n-label="@@featureShipmentsAdmin-carrierCostCurrency"
+            label="Currency"
+          >
+            <framework-currency-select
+              inputId="shipmentCarrierCostCurrency"
+              [currency]="costForm().currency"
+              (currencyChange)="patchCostForm({ currency: $event })"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      <fpc-form-field
+        forId="shipmentCarrierCostCenter"
+        i18n-label="@@featureShipmentsAdmin-carrierCostCenter"
+        label="Cost center"
+      >
+        <framework-cost-center-select
+          inputId="shipmentCarrierCostCenter"
+          [costCenterId]="costForm().costCenterId"
+          (costCenterIdChange)="patchCostForm({ costCenterId: $event })"
+          [emptyLabel]="noCostCenterLabel"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
   </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -228,7 +237,7 @@
 </fpc-modal>
 
 <!-- Mark as shipped (open shipments): carrier data prefilled, ship rules apply -->
-<fpc-modal [(open)]="shipOpen" [title]="shipLabel" data-testid="admin-shipment-ship-modal">
+<fpc-modal [(open)]="shipOpen" size="lg" [title]="shipLabel" data-testid="admin-shipment-ship-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
       <fpc-alert class="d-block" variant="danger" [message]="message" />
@@ -259,23 +268,36 @@
     @if (candidatesError(); as message) {
       <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="admin-shipment-candidates-error" />
     } @else {
-      <fpc-data-table
-        nested
-        [ariaLabel]="candidatesLabel"
-        [columns]="candidateColumns"
-        [rows]="candidates()"
-        [searchable]="false"
-        [showColumnChooser]="false"
-        selectable
-        [(selected)]="selectedCandidates"
-        [loading]="candidatesLoading()"
-        emptyIcon="inbox"
-        data-testid="admin-shipment-candidates"
+      <fpc-item-card
+        class="d-block"
+        flush
+        title="Requests"
+        i18n-title="@@featureShipmentsAdmin-addRequestsCardTitle"
+        data-testid="admin-shipment-add-requests-card"
       >
-        <span fpcDataTableEmpty i18n="@@featureShipmentsAdmin-candidatesEmpty"
-          >No other withdrawn articles of this customer and delivery address are waiting for shipment.</span
+        <fpc-data-table
+          nested
+          [ariaLabel]="candidatesLabel"
+          [columns]="candidateColumns"
+          [rows]="candidates()"
+          [searchable]="false"
+          [showColumnChooser]="false"
+          selectable
+          [(selected)]="selectedCandidates"
+          [loading]="candidatesLoading()"
+          emptyIcon="inbox"
+          data-testid="admin-shipment-candidates"
         >
-      </fpc-data-table>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="inbox"
+              i18n-message="@@featureShipmentsAdmin-candidatesEmpty"
+              message="No other articles are waiting for shipment."
+            />
+          </span>
+        </fpc-data-table>
+      </fpc-item-card>
     }
   </div>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">

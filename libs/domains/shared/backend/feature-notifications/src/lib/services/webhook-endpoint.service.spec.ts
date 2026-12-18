@@ -68,6 +68,13 @@ describe('WebhookEndpointService', () => {
     expect(result.signingSecret).toBeDefined();
   });
 
+  it('lists one page of the current scope and forwards the search term', async () => {
+    endpointsRepository.findAllByScope.mockResolvedValue([]);
+
+    await expect(service.list(26, 25, 'billing')).resolves.toEqual([]);
+    expect(endpointsRepository.findAllByScope).toHaveBeenCalledWith('tenant-a', 26, 25, 'billing');
+  });
+
   it('rejects unsupported event types', async () => {
     await expect(
       service.create({

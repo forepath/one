@@ -107,6 +107,6 @@ describe('ChildAddonsPickerComponent', () => {
 
     host.addons.set([]);
     fixture.detectChanges();
-    expect(el.querySelector('[data-testid="child-addons-empty"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid$="ChildAddons-no-items"]')).not.toBeNull();
   });
 });

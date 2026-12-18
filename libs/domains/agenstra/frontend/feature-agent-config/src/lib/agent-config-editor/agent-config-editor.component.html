@@ -955,73 +955,59 @@
               (remove)="removeMapEntry('providers', $event)"
             />
             <ng-template #providerEntryTpl let-key let-entry="entry">
-              <h4
-                class="agent-config-editor__subsection-heading"
-                i18n="@@featureAgentConfig-providerCredentialsHeading"
-              >
-                Credentials (secrets)
-              </h4>
-              @for (envKey of providerEnvKeys(key); track envKey) {
-                <agenstra-agent-config-settings-row
-                  [title]="envKey"
-                  [forId]="'agentConfigProviderSecret_' + key + '_' + envKey"
-                  [description]="secretSet(envKey) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'"
-                  [dirty]="isSecretDirty(envKey)"
+              <div class="agent-config-editor__list-editor">
+                <fpc-list-editor
+                  layout="rows"
+                  [label]="credentialEnvListLabel"
+                  [itemLabel]="secretKeyItemLabel"
+                  [emptyText]="credentialEnvEmptyText"
+                  emptyIcon="key"
+                  [disabled]="entry.inherited || !canAddProviderCredentialEnv(key) || isLocked('/providers')"
+                  [items]="providerEnvKeyList(key)"
+                  (remove)="removeProviderEnvKey(key, providerEnvKeyList(key)[$event])"
                 >
-                  <div class="agent-config-editor__secret-row">
-                    <fpc-form-control
-                      [controlId]="'agentConfigProviderSecret_' + key + '_' + envKey"
-                      inputType="password"
-                      [ngModel]="secretDrafts()[envKey] ?? ''"
-                      (ngModelChange)="setSecretDraft(envKey, $event)"
-                    />
-                    @if (!entry.inherited && canAddProviderCredentialEnv(key)) {
+                  <ng-template fpcListEditorItem [fpcListEditorItemOf]="providerEnvKeyList(key)" let-envKey>
+                    <div class="row g-2">
+                      <div class="col-12" [class.agent-config-editor__secret-dirty]="isSecretDirty(envKey)">
+                        <fpc-form-field
+                          [forId]="'agentConfigProviderSecret_' + key + '_' + envKey"
+                          [label]="envKey"
+                          [hint]="secretSet(envKey) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'"
+                        >
+                          <fpc-form-control
+                            [controlId]="'agentConfigProviderSecret_' + key + '_' + envKey"
+                            inputType="password"
+                            [ngModel]="secretDrafts()[envKey] ?? ''"
+                            (ngModelChange)="setSecretDraft(envKey, $event)"
+                          />
+                        </fpc-form-field>
+                      </div>
+                    </div>
+                  </ng-template>
+                  @if (!entry.inherited && canAddProviderCredentialEnv(key) && !isLocked('/providers')) {
+                    <div fpcListEditorAdd class="d-flex gap-2 align-items-end">
+                      <fpc-form-control
+                        class="flex-grow-1"
+                        [ngModel]="draftProviderEnvName()"
+                        (ngModelChange)="draftProviderEnvName.set($event)"
+                        [ariaLabel]="credentialEnvNameAria"
+                        i18n-placeholder="@@featureAgentConfig-addCredentialEnvPlaceholder"
+                        placeholder="PROVIDER_API_KEY"
+                      />
                       <fpc-button
                         variant="secondary"
                         iconOnly
-                        [disabled]="isLocked('/providers')"
-                        (clicked)="removeProviderEnvKey(key, envKey)"
-                        i18n-ariaLabel="@@featureAgentConfig-removeCredentialEnv"
-                        ariaLabel="Remove credential env"
+                        [disabled]="!draftProviderEnvName().trim()"
+                        (clicked)="addProviderEnvKey(key)"
+                        i18n-ariaLabel="@@featureAgentConfig-addEntry"
+                        ariaLabel="Add"
                       >
-                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <i class="bi bi-plus" aria-hidden="true"></i>
                       </fpc-button>
-                    }
-                  </div>
-                </agenstra-agent-config-settings-row>
-              }
-              @if (!entry.inherited && canAddProviderCredentialEnv(key)) {
-                <agenstra-agent-config-settings-row
-                  i18n-title="@@featureAgentConfig-addCredentialEnvTitle"
-                  title="Add credential env"
-                  [forId]="'agentConfigProviderEnvAdd_' + key"
-                  i18n-description="@@featureAgentConfig-addCredentialEnvHelp"
-                  description="Env var name for this provider (value stored as a secret)"
-                  [dirty]="false"
-                >
-                  <fpc-input-group>
-                    <fpc-form-control
-                      [controlId]="'agentConfigProviderEnvAdd_' + key"
-                      [ngModel]="draftProviderEnvName()"
-                      (ngModelChange)="draftProviderEnvName.set($event)"
-                      i18n-placeholder="@@featureAgentConfig-addCredentialEnvPlaceholder"
-                      placeholder="PROVIDER_API_KEY"
-                      [disabled]="isLocked('/providers')"
-                    />
-                    <fpc-button
-                      fpcInputGroupSuffix
-                      variant="secondary"
-                      iconOnly
-                      [disabled]="isLocked('/providers') || !draftProviderEnvName().trim()"
-                      (clicked)="addProviderEnvKey(key)"
-                      i18n-ariaLabel="@@featureAgentConfig-addEntry"
-                      ariaLabel="Add"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
-                  </fpc-input-group>
-                </agenstra-agent-config-settings-row>
-              }
+                    </div>
+                  }
+                </fpc-list-editor>
+              </div>
               @if (canEditProviderModels(key)) {
                 @if (isRowVisible('/providers')) {
                   <agenstra-agent-config-settings-row
@@ -1634,129 +1620,121 @@
                   }
                 }
               }
-              <h4 class="agent-config-editor__subsection-heading" i18n="@@featureAgentConfig-mcpSecretsHeading">
-                Secrets
-              </h4>
-              @for (envKey of mcpSecretEnvKeys(key); track envKey) {
-                <agenstra-agent-config-settings-row
-                  [title]="envKey"
-                  [forId]="'agentConfigMcpSecretEnv_' + key + '_' + envKey"
-                  [description]="secretSet(envKey) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'"
-                  [dirty]="isSecretDirty(envKey)"
+              <div class="agent-config-editor__list-editor">
+                <fpc-list-editor
+                  layout="rows"
+                  [label]="mcpSecretEnvListLabel"
+                  [itemLabel]="secretKeyItemLabel"
+                  [emptyText]="mcpSecretEnvEmptyText"
+                  emptyIcon="key"
+                  [disabled]="entry.inherited || !canAddMcpSecretEnv(key) || isLocked('/mcp/servers')"
+                  [items]="mcpSecretEnvKeyList(key)"
+                  (remove)="removeMcpSecretEnvKey(key, mcpSecretEnvKeyList(key)[$event])"
                 >
-                  <div class="agent-config-editor__secret-row">
-                    <fpc-form-control
-                      [controlId]="'agentConfigMcpSecretEnv_' + key + '_' + envKey"
-                      inputType="password"
-                      [ngModel]="secretDrafts()[envKey] ?? ''"
-                      (ngModelChange)="setSecretDraft(envKey, $event)"
-                      [disabled]="entry.inherited"
-                    />
-                    @if (!entry.inherited && canAddMcpSecretEnv(key)) {
+                  <ng-template fpcListEditorItem [fpcListEditorItemOf]="mcpSecretEnvKeyList(key)" let-envKey>
+                    <div class="row g-2">
+                      <div class="col-12" [class.agent-config-editor__secret-dirty]="isSecretDirty(envKey)">
+                        <fpc-form-field
+                          [forId]="'agentConfigMcpSecretEnv_' + key + '_' + envKey"
+                          [label]="envKey"
+                          [hint]="secretSet(envKey) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'"
+                        >
+                          <fpc-form-control
+                            [controlId]="'agentConfigMcpSecretEnv_' + key + '_' + envKey"
+                            inputType="password"
+                            [ngModel]="secretDrafts()[envKey] ?? ''"
+                            (ngModelChange)="setSecretDraft(envKey, $event)"
+                            [disabled]="entry.inherited"
+                          />
+                        </fpc-form-field>
+                      </div>
+                    </div>
+                  </ng-template>
+                  @if (!entry.inherited && canAddMcpSecretEnv(key) && !isLocked('/mcp/servers')) {
+                    <div fpcListEditorAdd class="d-flex gap-2 align-items-end">
+                      <fpc-form-control
+                        class="flex-grow-1"
+                        [ngModel]="draftMcpSecretEnvName()"
+                        (ngModelChange)="draftMcpSecretEnvName.set($event)"
+                        [ariaLabel]="credentialEnvNameAria"
+                        i18n-placeholder="@@featureAgentConfig-addCredentialEnvPlaceholder"
+                        placeholder="ENV_NAME"
+                      />
                       <fpc-button
                         variant="secondary"
                         iconOnly
-                        [disabled]="isLocked('/mcp/servers')"
-                        (clicked)="removeMcpSecretEnvKey(key, envKey)"
-                        i18n-ariaLabel="@@featureAgentConfig-removeCredentialEnv"
-                        ariaLabel="Remove credential env"
+                        [disabled]="!draftMcpSecretEnvName().trim()"
+                        (clicked)="addMcpSecretEnvKey(key)"
+                        i18n-ariaLabel="@@featureAgentConfig-addEntry"
+                        ariaLabel="Add"
                       >
-                        <i class="bi bi-trash" aria-hidden="true"></i>
+                        <i class="bi bi-plus" aria-hidden="true"></i>
                       </fpc-button>
+                    </div>
+                  }
+                </fpc-list-editor>
+              </div>
+              @if (mapEntryString('mcp.servers', key, 'type') === 'remote' || mcpSecretHeaderKeyList(key).length > 0) {
+                <div class="agent-config-editor__list-editor">
+                  <fpc-list-editor
+                    layout="rows"
+                    [label]="mcpSecretHeaderListLabel"
+                    [itemLabel]="secretKeyItemLabel"
+                    [emptyText]="mcpSecretHeaderEmptyText"
+                    emptyIcon="key"
+                    [disabled]="entry.inherited || !canAddMcpSecretHeader(key) || isLocked('/mcp/servers')"
+                    [items]="mcpSecretHeaderKeyList(key)"
+                    (remove)="removeMcpSecretHeaderKey(key, mcpSecretHeaderKeyList(key)[$event])"
+                  >
+                    <ng-template fpcListEditorItem [fpcListEditorItemOf]="mcpSecretHeaderKeyList(key)" let-headerKey>
+                      <div class="row g-2">
+                        <div class="col-12" [class.agent-config-editor__secret-dirty]="isSecretDirty(headerKey)">
+                          <fpc-form-field
+                            [forId]="'agentConfigMcpSecretHeader_' + key + '_' + headerKey"
+                            [label]="headerKey"
+                            [hint]="
+                              secretSet(headerKey) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'
+                            "
+                          >
+                            <fpc-form-control
+                              [controlId]="'agentConfigMcpSecretHeader_' + key + '_' + headerKey"
+                              inputType="password"
+                              [ngModel]="secretDrafts()[headerKey] ?? ''"
+                              (ngModelChange)="setSecretDraft(headerKey, $event)"
+                              [disabled]="entry.inherited"
+                            />
+                          </fpc-form-field>
+                        </div>
+                      </div>
+                    </ng-template>
+                    @if (
+                      !entry.inherited &&
+                      canAddMcpSecretHeader(key) &&
+                      mapEntryString('mcp.servers', key, 'type') === 'remote' &&
+                      !isLocked('/mcp/servers')
+                    ) {
+                      <div fpcListEditorAdd class="d-flex gap-2 align-items-end">
+                        <fpc-form-control
+                          class="flex-grow-1"
+                          [ngModel]="draftMcpSecretHeaderName()"
+                          (ngModelChange)="draftMcpSecretHeaderName.set($event)"
+                          [ariaLabel]="secretHeaderNameAria"
+                          placeholder="Authorization"
+                        />
+                        <fpc-button
+                          variant="secondary"
+                          iconOnly
+                          [disabled]="!draftMcpSecretHeaderName().trim()"
+                          (clicked)="addMcpSecretHeaderKey(key)"
+                          i18n-ariaLabel="@@featureAgentConfig-addEntry"
+                          ariaLabel="Add"
+                        >
+                          <i class="bi bi-plus" aria-hidden="true"></i>
+                        </fpc-button>
+                      </div>
                     }
-                  </div>
-                </agenstra-agent-config-settings-row>
-              }
-              @if (!entry.inherited && canAddMcpSecretEnv(key)) {
-                <agenstra-agent-config-settings-row
-                  i18n-title="@@featureAgentConfig-addMcpSecretEnvTitle"
-                  title="Add secret env"
-                  i18n-description="@@featureAgentConfig-addMcpSecretEnvHelp"
-                  description="Env var name for this MCP server (value stored as a secret)"
-                  [dirty]="false"
-                >
-                  <fpc-input-group>
-                    <fpc-form-control
-                      [ngModel]="draftMcpSecretEnvName()"
-                      (ngModelChange)="draftMcpSecretEnvName.set($event)"
-                      i18n-placeholder="@@featureAgentConfig-addCredentialEnvPlaceholder"
-                      placeholder="ENV_NAME"
-                    />
-                    <fpc-button
-                      fpcInputGroupSuffix
-                      variant="secondary"
-                      iconOnly
-                      [disabled]="!draftMcpSecretEnvName().trim()"
-                      (clicked)="addMcpSecretEnvKey(key)"
-                      i18n-ariaLabel="@@featureAgentConfig-addEntry"
-                      ariaLabel="Add"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
-                  </fpc-input-group>
-                </agenstra-agent-config-settings-row>
-              }
-              @for (headerKey of mcpSecretHeaderKeys(key); track headerKey) {
-                <agenstra-agent-config-settings-row
-                  [title]="headerKey"
-                  [forId]="'agentConfigMcpSecretHeader_' + key + '_' + headerKey"
-                  [description]="secretSet(headerKey) ? 'Set (enter new value to rotate, clear to remove)' : 'Not set'"
-                  [dirty]="isSecretDirty(headerKey)"
-                >
-                  <div class="agent-config-editor__secret-row">
-                    <fpc-form-control
-                      [controlId]="'agentConfigMcpSecretHeader_' + key + '_' + headerKey"
-                      inputType="password"
-                      [ngModel]="secretDrafts()[headerKey] ?? ''"
-                      (ngModelChange)="setSecretDraft(headerKey, $event)"
-                      [disabled]="entry.inherited"
-                    />
-                    @if (!entry.inherited && canAddMcpSecretHeader(key)) {
-                      <fpc-button
-                        variant="secondary"
-                        iconOnly
-                        [disabled]="isLocked('/mcp/servers')"
-                        (clicked)="removeMcpSecretHeaderKey(key, headerKey)"
-                        i18n-ariaLabel="@@featureAgentConfig-removeCredentialEnv"
-                        ariaLabel="Remove credential env"
-                      >
-                        <i class="bi bi-trash" aria-hidden="true"></i>
-                      </fpc-button>
-                    }
-                  </div>
-                </agenstra-agent-config-settings-row>
-              }
-              @if (
-                !entry.inherited &&
-                canAddMcpSecretHeader(key) &&
-                mapEntryString('mcp.servers', key, 'type') === 'remote'
-              ) {
-                <agenstra-agent-config-settings-row
-                  i18n-title="@@featureAgentConfig-addMcpSecretHeaderTitle"
-                  title="Add secret header"
-                  i18n-description="@@featureAgentConfig-addMcpSecretHeaderHelp"
-                  description="Header name for this remote MCP server (value stored as a secret)"
-                  [dirty]="false"
-                >
-                  <fpc-input-group>
-                    <fpc-form-control
-                      [ngModel]="draftMcpSecretHeaderName()"
-                      (ngModelChange)="draftMcpSecretHeaderName.set($event)"
-                      placeholder="Authorization"
-                    />
-                    <fpc-button
-                      fpcInputGroupSuffix
-                      variant="secondary"
-                      iconOnly
-                      [disabled]="!draftMcpSecretHeaderName().trim()"
-                      (clicked)="addMcpSecretHeaderKey(key)"
-                      i18n-ariaLabel="@@featureAgentConfig-addEntry"
-                      ariaLabel="Add"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
-                  </fpc-input-group>
-                </agenstra-agent-config-settings-row>
+                  </fpc-list-editor>
+                </div>
               }
               @if (isRowVisible('/mcp/servers')) {
                 <agenstra-agent-config-settings-row

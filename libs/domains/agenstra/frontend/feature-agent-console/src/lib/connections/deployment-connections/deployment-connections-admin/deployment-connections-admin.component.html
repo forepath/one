@@ -183,199 +183,224 @@
     <fpc-alert variant="danger" class="mb-3" [message]="error()" />
   }
   @let f = form();
-  <div class="row g-2">
-    <div class="col-md-6">
-      <fpc-form-field forId="deploymentConnectionProvider" [label]="providerLabelText" required>
-        <fpc-form-control
-          controlId="deploymentConnectionProvider"
-          controlType="select"
-          [disabled]="!!editing()"
-          [ngModel]="f.provider"
-          (ngModelChange)="onProviderChange($event)"
-          data-testid="deployment-connection-provider"
-        >
-          @for (provider of providers; track provider) {
-            <option [value]="provider">{{ providerLabel(provider) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="deploymentConnectionLabel" [label]="labelLabel" required>
-        <fpc-form-control
-          controlId="deploymentConnectionLabel"
-          [maxLength]="limits.labelMaxLength"
-          [ngModel]="f.label"
-          (ngModelChange)="patchForm({ label: $event })"
-          data-testid="deployment-connection-label"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-
-  <fpc-form-field
-    forId="deploymentConnectionBaseUrl"
-    [label]="baseUrlLabel"
-    [hint]="baseUrlHint()"
-    [required]="baseUrlRequired()"
-    [error]="formError() === 'baseUrl' && !!f.baseUrl.trim() ? invalidBaseUrlLabel : null"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Connection"
+    i18n-title="@@featureDeploymentConnections-connectionCardTitle"
+    data-testid="deployment-connection-card-connection"
   >
-    <fpc-form-control
-      controlId="deploymentConnectionBaseUrl"
-      inputType="url"
-      controlClass="font-monospace"
-      [maxLength]="limits.baseUrlMaxLength"
-      [invalid]="formError() === 'baseUrl' && !!f.baseUrl.trim()"
-      [ngModel]="f.baseUrl"
-      (ngModelChange)="patchForm({ baseUrl: $event })"
-      data-testid="deployment-connection-base-url"
-    />
-  </fpc-form-field>
-
-  @if (authTypes().length > 1) {
-    <fpc-form-check-group class="d-block mb-3" legendId="deploymentConnectionAuthLegend" [label]="authTypeLabel">
-      @for (authType of authTypes(); track authType) {
-        <fpc-form-check
-          type="radio"
-          [inline]="true"
-          name="deploymentConnectionAuthType"
-          [checkId]="'deploymentConnectionAuth-' + authType"
-          [value]="authType"
-          [label]="authLabel(authType, f.provider)"
-          [checked]="f.authType === authType"
-          (checkedChange)="onAuthTypeChange(authType, $event)"
-          [attr.data-testid]="'deployment-connection-auth-' + authType"
-        />
-      }
-    </fpc-form-check-group>
-  } @else {
-    <div class="mb-3 small">
-      <span class="form-label d-block mb-1">{{ authTypeLabel }}</span>
-      <fpc-badge color="secondary">{{ authLabel(f.authType, f.provider) }}</fpc-badge>
-    </div>
-  }
-
-  @if (f.authType === 'app') {
-    <p class="small text-body-secondary">{{ appHint }}</p>
     <div class="row g-2">
       <div class="col-md-6">
-        <fpc-form-field forId="deploymentConnectionAppId" [label]="appIdLabel" required>
+        <fpc-form-field forId="deploymentConnectionProvider" [label]="providerLabelText" required>
           <fpc-form-control
-            controlId="deploymentConnectionAppId"
-            controlClass="font-monospace"
-            [maxLength]="limits.appIdMaxLength"
-            [ngModel]="f.appId"
-            (ngModelChange)="patchForm({ appId: $event })"
-            data-testid="deployment-connection-app-id"
-          />
+            controlId="deploymentConnectionProvider"
+            controlType="select"
+            [disabled]="!!editing()"
+            [ngModel]="f.provider"
+            (ngModelChange)="onProviderChange($event)"
+            data-testid="deployment-connection-provider"
+          >
+            @for (provider of providers; track provider) {
+              <option [value]="provider">{{ providerLabel(provider) }}</option>
+            }
+          </fpc-form-control>
         </fpc-form-field>
       </div>
       <div class="col-md-6">
-        <fpc-form-field forId="deploymentConnectionInstallationId" [label]="installationIdLabel" required>
+        <fpc-form-field forId="deploymentConnectionLabel" [label]="labelLabel" required>
           <fpc-form-control
-            controlId="deploymentConnectionInstallationId"
-            controlClass="font-monospace"
-            [maxLength]="limits.appIdMaxLength"
-            [ngModel]="f.installationId"
-            (ngModelChange)="patchForm({ installationId: $event })"
-            data-testid="deployment-connection-installation-id"
+            controlId="deploymentConnectionLabel"
+            [maxLength]="limits.labelMaxLength"
+            [ngModel]="f.label"
+            (ngModelChange)="patchForm({ label: $event })"
+            data-testid="deployment-connection-label"
           />
         </fpc-form-field>
       </div>
     </div>
+
     <fpc-form-field
-      forId="deploymentConnectionPrivateKey"
-      [label]="privateKeyLabel"
-      [hint]="secretsOptional() ? keepSecretHint : null"
-      [required]="!secretsOptional()"
+      forId="deploymentConnectionBaseUrl"
+      [label]="baseUrlLabel"
+      [hint]="baseUrlHint()"
+      [required]="baseUrlRequired()"
+      [error]="formError() === 'baseUrl' && !!f.baseUrl.trim() ? invalidBaseUrlLabel : null"
     >
       <fpc-form-control
-        controlId="deploymentConnectionPrivateKey"
-        controlType="textarea"
-        controlClass="deployment-connections__private-key small"
-        autocomplete="off"
-        [rows]="5"
-        [maxLength]="limits.privateKeyMaxLength"
-        placeholder="-----BEGIN RSA PRIVATE KEY-----"
-        [ngModel]="f.privateKey"
-        (ngModelChange)="patchForm({ privateKey: $event })"
-        data-testid="deployment-connection-private-key"
+        controlId="deploymentConnectionBaseUrl"
+        inputType="url"
+        controlClass="font-monospace"
+        [maxLength]="limits.baseUrlMaxLength"
+        [invalid]="formError() === 'baseUrl' && !!f.baseUrl.trim()"
+        [ngModel]="f.baseUrl"
+        (ngModelChange)="patchForm({ baseUrl: $event })"
+        data-testid="deployment-connection-base-url"
       />
     </fpc-form-field>
-  } @else {
-    <div class="row g-2">
-      @if (f.provider === 'jenkins') {
+  </fpc-item-card>
+
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Credentials"
+    i18n-title="@@featureDeploymentConnections-credentialsCardTitle"
+    data-testid="deployment-connection-card-credentials"
+  >
+    @if (authTypes().length > 1) {
+      <fpc-form-check-group class="d-block mb-3" legendId="deploymentConnectionAuthLegend" [label]="authTypeLabel">
+        @for (authType of authTypes(); track authType) {
+          <fpc-form-check
+            type="radio"
+            [inline]="true"
+            name="deploymentConnectionAuthType"
+            [checkId]="'deploymentConnectionAuth-' + authType"
+            [value]="authType"
+            [label]="authLabel(authType, f.provider)"
+            [checked]="f.authType === authType"
+            (checkedChange)="onAuthTypeChange(authType, $event)"
+            [attr.data-testid]="'deployment-connection-auth-' + authType"
+          />
+        }
+      </fpc-form-check-group>
+    } @else {
+      <div class="mb-3 small">
+        <span class="form-label d-block mb-1">{{ authTypeLabel }}</span>
+        <fpc-badge color="secondary">{{ authLabel(f.authType, f.provider) }}</fpc-badge>
+      </div>
+    }
+
+    @if (f.authType === 'app') {
+      <p class="small text-body-secondary">{{ appHint }}</p>
+      <div class="row g-2">
         <div class="col-md-6">
-          <fpc-form-field forId="deploymentConnectionUsername" [label]="usernameLabel" required>
+          <fpc-form-field forId="deploymentConnectionAppId" [label]="appIdLabel" required>
             <fpc-form-control
-              controlId="deploymentConnectionUsername"
-              autocomplete="off"
-              [maxLength]="limits.usernameMaxLength"
-              [ngModel]="f.username"
-              (ngModelChange)="patchForm({ username: $event })"
-              data-testid="deployment-connection-username"
+              controlId="deploymentConnectionAppId"
+              controlClass="font-monospace"
+              [maxLength]="limits.appIdMaxLength"
+              [ngModel]="f.appId"
+              (ngModelChange)="patchForm({ appId: $event })"
+              data-testid="deployment-connection-app-id"
             />
           </fpc-form-field>
         </div>
-      }
-      <div [class.col-md-6]="f.provider === 'jenkins'" [class.col-12]="f.provider !== 'jenkins'">
-        <fpc-form-field
-          forId="deploymentConnectionToken"
-          [label]="authLabel(f.authType, f.provider)"
-          [hint]="secretsOptional() ? keepSecretHint : tokenHint()"
-          [required]="!secretsOptional()"
-        >
-          <fpc-form-control
-            controlId="deploymentConnectionToken"
-            inputType="password"
-            autocomplete="new-password"
-            [maxLength]="limits.tokenMaxLength"
-            [ngModel]="f.token"
-            (ngModelChange)="patchForm({ token: $event })"
-            data-testid="deployment-connection-token"
-          />
-        </fpc-form-field>
+        <div class="col-md-6">
+          <fpc-form-field forId="deploymentConnectionInstallationId" [label]="installationIdLabel" required>
+            <fpc-form-control
+              controlId="deploymentConnectionInstallationId"
+              controlClass="font-monospace"
+              [maxLength]="limits.appIdMaxLength"
+              [ngModel]="f.installationId"
+              (ngModelChange)="patchForm({ installationId: $event })"
+              data-testid="deployment-connection-installation-id"
+            />
+          </fpc-form-field>
+        </div>
       </div>
-    </div>
-  }
+      <fpc-form-field
+        forId="deploymentConnectionPrivateKey"
+        [label]="privateKeyLabel"
+        [hint]="secretsOptional() ? keepSecretHint : null"
+        [required]="!secretsOptional()"
+      >
+        <fpc-form-control
+          controlId="deploymentConnectionPrivateKey"
+          controlType="textarea"
+          controlClass="deployment-connections__private-key small"
+          autocomplete="off"
+          [rows]="5"
+          [maxLength]="limits.privateKeyMaxLength"
+          placeholder="-----BEGIN RSA PRIVATE KEY-----"
+          [ngModel]="f.privateKey"
+          (ngModelChange)="patchForm({ privateKey: $event })"
+          data-testid="deployment-connection-private-key"
+        />
+      </fpc-form-field>
+    } @else {
+      <div class="row g-2">
+        @if (f.provider === 'jenkins') {
+          <div class="col-md-6">
+            <fpc-form-field forId="deploymentConnectionUsername" [label]="usernameLabel" required>
+              <fpc-form-control
+                controlId="deploymentConnectionUsername"
+                autocomplete="off"
+                [maxLength]="limits.usernameMaxLength"
+                [ngModel]="f.username"
+                (ngModelChange)="patchForm({ username: $event })"
+                data-testid="deployment-connection-username"
+              />
+            </fpc-form-field>
+          </div>
+        }
+        <div [class.col-md-6]="f.provider === 'jenkins'" [class.col-12]="f.provider !== 'jenkins'">
+          <fpc-form-field
+            forId="deploymentConnectionToken"
+            [label]="authLabel(f.authType, f.provider)"
+            [hint]="secretsOptional() ? keepSecretHint : tokenHint()"
+            [required]="!secretsOptional()"
+          >
+            <fpc-form-control
+              controlId="deploymentConnectionToken"
+              inputType="password"
+              autocomplete="new-password"
+              [maxLength]="limits.tokenMaxLength"
+              [ngModel]="f.token"
+              (ngModelChange)="patchForm({ token: $event })"
+              data-testid="deployment-connection-token"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    }
+  </fpc-item-card>
 
-  <fpc-form-check-group class="d-block mb-2" legendId="deploymentConnectionAccessLegend" [label]="workspaceAccessLabel">
-    <fpc-form-check
-      type="radio"
-      [inline]="true"
-      name="deploymentConnectionAccess"
-      checkId="deploymentConnectionAccessAll"
-      value="all"
-      [label]="accessAllLabel"
-      [checked]="f.workspaceAccess === 'all'"
-      (checkedChange)="$event && patchForm({ workspaceAccess: 'all' })"
-      data-testid="deployment-connection-access-all"
-    />
-    <fpc-form-check
-      type="radio"
-      [inline]="true"
-      name="deploymentConnectionAccess"
-      checkId="deploymentConnectionAccessSelected"
-      value="selected"
-      [label]="accessSelectedLabel"
-      [checked]="f.workspaceAccess === 'selected'"
-      (checkedChange)="$event && patchForm({ workspaceAccess: 'selected' })"
-      data-testid="deployment-connection-access-selected"
-    />
-  </fpc-form-check-group>
-  @if (f.workspaceAccess === 'selected') {
-    <fpc-form-field forId="deploymentConnectionWorkspaces" [label]="workspacesLabel" required>
-      <fpc-multi-select
-        controlId="deploymentConnectionWorkspaces"
-        [options]="workspaceOptions()"
-        [value]="f.allowedClientIds"
-        (valueChange)="patchForm({ allowedClientIds: [...$event] })"
-        [searchPlaceholder]="searchWorkspacesLabel"
-        [emptyLabel]="noWorkspacesLabel"
-        data-testid="deployment-connection-workspaces"
+  <fpc-item-card
+    class="d-block"
+    title="Access"
+    i18n-title="@@featureDeploymentConnections-accessCardTitle"
+    data-testid="deployment-connection-card-access"
+  >
+    <fpc-form-check-group
+      class="d-block mb-2"
+      legendId="deploymentConnectionAccessLegend"
+      [label]="workspaceAccessLabel"
+    >
+      <fpc-form-check
+        type="radio"
+        [inline]="true"
+        name="deploymentConnectionAccess"
+        checkId="deploymentConnectionAccessAll"
+        value="all"
+        [label]="accessAllLabel"
+        [checked]="f.workspaceAccess === 'all'"
+        (checkedChange)="$event && patchForm({ workspaceAccess: 'all' })"
+        data-testid="deployment-connection-access-all"
       />
-    </fpc-form-field>
-  }
+      <fpc-form-check
+        type="radio"
+        [inline]="true"
+        name="deploymentConnectionAccess"
+        checkId="deploymentConnectionAccessSelected"
+        value="selected"
+        [label]="accessSelectedLabel"
+        [checked]="f.workspaceAccess === 'selected'"
+        (checkedChange)="$event && patchForm({ workspaceAccess: 'selected' })"
+        data-testid="deployment-connection-access-selected"
+      />
+    </fpc-form-check-group>
+    @if (f.workspaceAccess === 'selected') {
+      <fpc-form-field forId="deploymentConnectionWorkspaces" [label]="workspacesLabel" required>
+        <fpc-multi-select
+          controlId="deploymentConnectionWorkspaces"
+          [options]="workspaceOptions()"
+          [value]="f.allowedClientIds"
+          (valueChange)="patchForm({ allowedClientIds: [...$event] })"
+          [searchPlaceholder]="searchWorkspacesLabel"
+          [emptyLabel]="noWorkspacesLabel"
+          data-testid="deployment-connection-workspaces"
+        />
+      </fpc-form-field>
+    }
+  </fpc-item-card>
 
   <div *fpcModalFooter>
     <fpc-button

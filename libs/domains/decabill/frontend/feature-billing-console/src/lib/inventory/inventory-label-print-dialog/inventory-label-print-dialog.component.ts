@@ -25,6 +25,7 @@ import {
   FpcButtonComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -47,6 +48,7 @@ const KINDS: InventoryLabelKind[] = ['article_number', 'ean', 'property'];
     FpcButtonComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
   ],

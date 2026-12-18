@@ -9,7 +9,7 @@ import {
   type WritableSignal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AddonsFacade,
@@ -35,7 +35,6 @@ import {
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
-  FpcFormSwitchComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -43,8 +42,10 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   FpcItemCardComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
-import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, of, skip, switchMap, take } from 'rxjs';
+import { catchError, firstValueFrom, of, switchMap, take } from 'rxjs';
 
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getUnavailableLabel } from '../billing-status-labels';
@@ -69,6 +70,7 @@ import {
   osImagePatternsLabel,
   osImagePatternsToInput,
 } from '../shared/os-image-patterns-field/os-image-patterns-field.component';
+import { dbPagedList } from '../shared/paged-list-loader';
 import { activeState } from '../shared/table-states';
 
 interface EnvVariableFormRow {
@@ -186,6 +188,8 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
   standalone: true,
   imports: [
     FpcItemCardComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     CommonModule,
     FormsModule,
     MonacoEditorWrapperComponent,
@@ -197,7 +201,6 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcFormFieldComponent,
     FpcLabelComponent,
     FpcConfirmDialogComponent,
-    FpcFormSwitchComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
@@ -213,6 +216,10 @@ export class ScriptsPageComponent implements OnInit {
   readonly createModalOpen = signal(false);
   readonly editModalOpen = signal(false);
   readonly deleteConfirmModalOpen = signal(false);
+  private readonly envVariableWord = $localize`:@@featureScripts-envVariableItem:Variable`;
+  /** Row names of the environment variable editors (screen readers): the key, else "Variable 2". */
+  readonly envVariableItemLabel = (row: EnvVariableFormRow, index: number): string =>
+    row.key.trim() || `${this.envVariableWord} ${index + 1}`;
 
   readonly pageTitle = $localize`:@@featureScripts-title:Scripts`;
   readonly addConfigAriaLabel = $localize`:@@featureScripts-add:Add script`;
@@ -236,12 +243,9 @@ export class ScriptsPageComponent implements OnInit {
   /** Active catalog addons offered as child addons. */
   readonly activeAddons = toSignal(this.addonsFacade.getActiveAddons$(), { initialValue: [] as AddonResponse[] });
 
-  readonly searchQuery = signal('');
-  readonly searchQuery$ = toObservable(this.searchQuery);
-  readonly scripts = toSignal(this.facade.getScripts$(), {
-    initialValue: [] as ScriptResponse[],
-  });
-  readonly loading$ = this.facade.getScriptsLoading$();
+  /** Search + page + size → `GET /scripts?limit&offset&search` (only the shown page; URL q / p / n). */
+  readonly list = dbPagedList((request) => this.scriptsService.listScripts(request), { url: '' });
+  readonly scripts = this.list.rows;
   readonly loadingAny$ = this.facade.getScriptsLoadingAny$();
   readonly error$ = this.facade.getScriptsError$();
   readonly creating$ = this.facade.getScriptsCreating$();
@@ -332,20 +336,14 @@ export class ScriptsPageComponent implements OnInit {
   configToDelete: ScriptResponse | null = null;
 
   ngOnInit(): void {
-    this.facade.loadScripts();
+    // Full add-on list for the child add-on picker of the create / edit forms.
     this.addonsFacade.loadAddons();
     this.registerModalCloseWatchers();
-
-    this.searchQuery$
-      .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((search) => {
-        this.facade.loadScripts({ search: search.trim() || undefined });
-      });
   }
 
-  /** Reloads the configs with the current search (table toolbar refresh). */
+  /** Reloads the shown page with the current search (table toolbar refresh). */
   onRefresh(): void {
-    this.facade.loadScripts({ search: this.searchQuery().trim() || undefined });
+    this.list.reload();
   }
 
   openCreateModal(): void {
@@ -438,7 +436,7 @@ export class ScriptsPageComponent implements OnInit {
   private finishBulk(result: DbBulkResult): void {
     this.bulkResult.set(result);
     this.selected.set([]);
-    this.facade.loadScripts({ search: this.searchQuery().trim() || undefined });
+    this.list.reload();
   }
 
   configKeyLabel(key: string | null | undefined): string {
@@ -840,14 +838,20 @@ export class ScriptsPageComponent implements OnInit {
       error$: this.error$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
-      onSuccess: () => this.resetCreateForm(),
+      onSuccess: () => {
+        this.resetCreateForm();
+        this.list.reload();
+      },
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
       error$: this.error$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
-      onSuccess: () => this.resetEditForm(),
+      onSuccess: () => {
+        this.resetEditForm();
+        this.list.reload();
+      },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
@@ -856,6 +860,7 @@ export class ScriptsPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.configToDelete = null;
+        this.list.reload();
       },
     });
   }

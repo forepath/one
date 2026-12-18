@@ -106,124 +106,137 @@
           <!-- Like the ticket details: content left, activity right; both columns scroll on their own (stacked below lg). -->
           <div class="row g-0 knowledge-board__detail-columns">
             <div class="col-lg-7 knowledge-board__detail-pane p-3">
-              <div class="d-flex flex-column gap-3">
-                <div>
-                  <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-2">
-                    <h3 class="h6 mb-0" i18n="@@featureKnowledgeBoard-descriptionHeading">Description</h3>
-                  </div>
-                  <framework-knowledge-editor
-                    [markdown]="editContent()"
-                    (markdownChange)="editContent.set($event)"
-                    (blurred)="onSavePage()"
-                  ></framework-knowledge-editor>
-                </div>
+              <fpc-item-card
+                class="d-block mb-3"
+                title="Description"
+                i18n-title="@@featureKnowledgeBoard-descriptionHeading"
+                data-testid="knowledge-detail-description-card"
+              >
+                <framework-knowledge-editor
+                  [markdown]="editContent()"
+                  (markdownChange)="editContent.set($event)"
+                  (blurred)="onSavePage()"
+                ></framework-knowledge-editor>
+              </fpc-item-card>
 
-                <div>
-                  <div
-                    class="fpc-lane-header__actions d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2"
+              <fpc-item-card
+                class="d-block mb-3"
+                flush
+                title="Attachments"
+                i18n-title="@@featureKnowledgeBoard-attachmentsHeading"
+                data-testid="knowledge-detail-attachments-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <input
+                    #pageAttachmentInput
+                    type="file"
+                    class="d-none"
+                    multiple
+                    (change)="onPageAttachmentSelected($event, selectedNode())"
+                  />
+                  <fpc-button
+                    variant="dark"
+                    iconOnly
+                    (clicked)="pageAttachmentInput.click()"
+                    i18n-title="@@featureKnowledgeBoard-addAttachment"
+                    title="Add attachment"
+                    i18n-ariaLabel="@@featureKnowledgeBoard-addAttachment"
+                    ariaLabel="Add attachment"
                   >
-                    <h3 class="h6 mb-0" i18n="@@featureKnowledgeBoard-attachmentsHeading">Attachments</h3>
-                    <input
-                      #pageAttachmentInput
-                      type="file"
-                      class="d-none"
-                      multiple
-                      (change)="onPageAttachmentSelected($event, selectedNode())"
-                    />
-                    <fpc-button
-                      variant="dark"
-                      iconOnly
-                      (clicked)="pageAttachmentInput.click()"
-                      i18n-title="@@featureKnowledgeBoard-addAttachment"
-                      title="Add attachment"
-                      i18n-ariaLabel="@@featureKnowledgeBoard-addAttachment"
-                      ariaLabel="Add attachment"
-                    >
-                      <i class="bi bi-paperclip" aria-hidden="true"></i>
-                    </fpc-button>
-                  </div>
-                  @if ((selectedNode()?.attachments ?? []).length === 0) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureKnowledgeBoard-attachmentsEmpty">
-                      No attachments yet.
-                    </p>
-                  } @else {
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+                @if ((selectedNode()?.attachments ?? []).length === 0) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="paperclip"
+                    i18n-message="@@featureKnowledgeBoard-attachmentsEmpty"
+                    message="No attachments yet."
+                  />
+                } @else {
+                  <div class="px-3 py-2">
                     <framework-attachment-chips
                       [attachments]="selectedNode()?.attachments ?? []"
                       (download)="downloadPageAttachment($event)"
                       (remove)="deletePageAttachment(selectedNode(), $event)"
                     />
-                  }
-                </div>
-
-                <div>
-                  <div
-                    class="fpc-lane-header__actions d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2"
-                  >
-                    <h3 class="h6 mb-0" i18n="@@featureKnowledgeBoard-relationsHeading">Relations</h3>
-                    <fpc-button
-                      variant="dark"
-                      [iconOnly]="true"
-                      (clicked)="openRelationsModal()"
-                      i18n-title="@@featureKnowledgeBoard-addRelations"
-                      title="Add relations"
-                      i18n-ariaLabel="@@featureKnowledgeBoard-addRelations"
-                      ariaLabel="Add relations"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
                   </div>
-                  @if (relationsLoading()) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureKnowledgeBoard-loadingRelations">
-                      Loading relations...
-                    </p>
-                  } @else if (relations().length === 0) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureKnowledgeBoard-relationsEmpty">
-                      No relations yet.
-                    </p>
-                  } @else {
-                    <ul
-                      class="list-group list-group-flush knowledge-board__detail-relations border rounded small mb-0"
-                      role="list"
-                    >
-                      @for (relation of relations(); track relation.id) {
-                        @let relationNode = relationNodeById(relation.targetNodeId);
-                        <li class="list-group-item knowledge-board__detail-relation-row py-2 px-3" role="listitem">
-                          <div class="d-flex align-items-center gap-2 min-width-0">
+                }
+              </fpc-item-card>
+
+              <fpc-item-card
+                class="d-block"
+                flush
+                title="Relations"
+                i18n-title="@@featureKnowledgeBoard-relationsHeading"
+                data-testid="knowledge-detail-relations-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <fpc-button
+                    variant="dark"
+                    [iconOnly]="true"
+                    (clicked)="openRelationsModal()"
+                    i18n-title="@@featureKnowledgeBoard-addRelations"
+                    title="Add relations"
+                    i18n-ariaLabel="@@featureKnowledgeBoard-addRelations"
+                    ariaLabel="Add relations"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+                @if (relationsLoading()) {
+                  <p class="text-body-secondary small px-3 py-2 mb-0" i18n="@@featureKnowledgeBoard-loadingRelations">
+                    Loading relations...
+                  </p>
+                } @else if (relations().length === 0) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="diagram-3"
+                    i18n-message="@@featureKnowledgeBoard-relationsEmpty"
+                    message="No relations yet."
+                  />
+                } @else {
+                  <ul class="list-group list-group-flush knowledge-board__detail-relations small mb-0" role="list">
+                    @for (relation of relations(); track relation.id) {
+                      @let relationNode = relationNodeById(relation.targetNodeId);
+                      <li class="list-group-item knowledge-board__detail-relation-row py-2 px-3" role="listitem">
+                        <div class="d-flex align-items-center gap-2 min-width-0">
+                          <fpc-button
+                            variant="link"
+                            [block]="true"
+                            btnClass="p-0 text-start text-decoration-none justify-content-start"
+                            class="knowledge-board__detail-relation-btn flex-grow-1 min-width-0"
+                            (clicked)="onRelationClick(relation)"
+                            i18n-title="@@featureKnowledgeBoard-openRelationTitle"
+                            title="Open relation"
+                          >
+                            <span class="d-flex align-items-center gap-2 w-100 min-width-0">
+                              <fpc-badge variant="info" color="secondary" class="flex-shrink-0">{{
+                                relation.targetType === 'folder'
+                                  ? 'Folder'
+                                  : relation.targetType === 'page'
+                                    ? 'Page'
+                                    : 'Ticket'
+                              }}</fpc-badge>
+                              @if (relation.targetType === 'ticket') {
+                                <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
+                                  relationTicketShortSha(relation.targetTicketLongSha)
+                                }}</small>
+                              } @else if (relationNode?.shas?.short) {
+                                <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
+                                  relationNode?.shas?.short
+                                }}</small>
+                              }
+                              <span class="fw-medium text-break flex-grow-1 min-width-0">{{
+                                relation.targetType === 'ticket'
+                                  ? relationTicketDisplay(relation.targetTicketLongSha)
+                                  : relationKnowledgeTitle($safeNavigationMigration(relationNode?.title))
+                              }}</span>
+                            </span>
+                          </fpc-button>
+                          <span class="fpc-row-actions flex-shrink-0">
                             <fpc-button
-                              variant="link"
-                              [block]="true"
-                              btnClass="p-0 text-start text-decoration-none justify-content-start"
-                              class="knowledge-board__detail-relation-btn flex-grow-1 min-width-0"
-                              (clicked)="onRelationClick(relation)"
-                              i18n-title="@@featureKnowledgeBoard-openRelationTitle"
-                              title="Open relation"
-                            >
-                              <span class="d-flex align-items-center gap-2 w-100 min-width-0">
-                                <fpc-badge variant="info" color="secondary" class="flex-shrink-0">{{
-                                  relation.targetType === 'folder'
-                                    ? 'Folder'
-                                    : relation.targetType === 'page'
-                                      ? 'Page'
-                                      : 'Ticket'
-                                }}</fpc-badge>
-                                @if (relation.targetType === 'ticket') {
-                                  <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
-                                    relationTicketShortSha(relation.targetTicketLongSha)
-                                  }}</small>
-                                } @else if (relationNode?.shas?.short) {
-                                  <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
-                                    relationNode?.shas?.short
-                                  }}</small>
-                                }
-                                <span class="fw-medium text-break flex-grow-1 min-width-0">{{
-                                  relation.targetType === 'ticket'
-                                    ? relationTicketDisplay(relation.targetTicketLongSha)
-                                    : relationKnowledgeTitle($safeNavigationMigration(relationNode?.title))
-                                }}</span>
-                              </span>
-                            </fpc-button>
-                            <fpc-button
-                              variant="danger"
+                              variant="outline-danger"
                               class="flex-shrink-0"
                               [iconOnly]="true"
                               (clicked)="onRemoveRelation(relation)"
@@ -234,20 +247,23 @@
                             >
                               <i class="bi bi-trash" aria-hidden="true"></i>
                             </fpc-button>
-                          </div>
-                        </li>
-                      }
-                    </ul>
-                  }
-                </div>
-              </div>
+                          </span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </fpc-item-card>
             </div>
 
             <div class="col-lg-5 knowledge-board__detail-pane knowledge-board__detail-sidebar p-3">
-              <div>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                  <h3 class="h6 mb-0" i18n="@@featureKnowledgeBoard-activityHeading">Activity</h3>
-                </div>
+              <fpc-item-card
+                class="d-block"
+                flush
+                title="Activity"
+                i18n-title="@@featureKnowledgeBoard-activityHeading"
+                data-testid="knowledge-activity-card"
+              >
                 <fpc-data-table
                   nested
                   [ariaLabel]="activityLabel"
@@ -261,7 +277,7 @@
                 >
                   <ng-template fpcTableCell="time" let-row>{{ row.occurredAt | fpcDate: 'datetime' }}</ng-template>
                 </fpc-data-table>
-              </div>
+              </fpc-item-card>
             </div>
           </div>
         } @else {

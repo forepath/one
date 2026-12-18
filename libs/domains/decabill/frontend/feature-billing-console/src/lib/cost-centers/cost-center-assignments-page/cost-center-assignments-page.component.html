@@ -11,7 +11,7 @@
     <fpc-empty-state
       icon="buildings"
       i18n-message="@@featureCostCenterAssignments-aggregate"
-      message="Assignments are master data of one tenant. Choose a tenant to manage them."
+      message="Assignments are master data of one tenant."
     />
   } @else {
     <!-- Coverage of every record type: stays the same when the record type tab changes. -->
@@ -89,7 +89,14 @@
           data-testid="cost-center-assignment-select"
         />
       </ng-template>
-      <span fpcDataTableEmpty i18n="@@featureCostCenterAssignments-empty">No records of this type.</span>
+      <span fpcDataTableEmpty>
+        <fpc-empty-state
+          size="sm"
+          icon="link-45deg"
+          i18n-message="@@featureCostCenterAssignments-empty"
+          message="No records of this type."
+        />
+      </span>
     </fpc-data-table>
   }
 </div>

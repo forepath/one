@@ -11,9 +11,10 @@ import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcItemCardComponent,
   FpcKeyValueListComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -23,6 +24,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
 import { formatBillingDateTime, formatBillingMoney } from '../../billing-format';
+import { type BillingModalSwapState } from '../../billing-modal';
 import { CostCenterSelectComponent } from '../../cost-centers/cost-center-select/cost-center-select.component';
 import { numberInputValue } from '../../optional-number-input.util';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
@@ -116,7 +118,7 @@ function emptyForm(vehicleId: string | null): FuelForm {
     FpcButtonComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
+    FpcItemCardComponent,
     FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -124,12 +126,16 @@ function emptyForm(vehicleId: string | null): FuelForm {
     VehicleLocationFieldComponent,
     VehicleRecordSelectComponent,
     VehicleSelectComponent,
+    FpcFormCheckComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './vehicle-fuel-form.component.html',
 })
 export class VehicleFuelFormComponent {
   readonly open = model(false);
+  readonly receiptsLabel = $localize`:@@featureVehiclesFuel-receipts:Receipts`;
+  /** Swap state shared with the attachments list, whose dialogs swap with this modal. */
+  readonly attachmentsSwap: BillingModalSwapState = { suspended: false };
   /** Entry to show / annotate (`null` = new entry). */
   readonly entry = input<VehicleFuelEntry | null>(null);
   readonly vehicleId = input<string | null>(null);
@@ -161,6 +167,13 @@ export class VehicleFuelFormComponent {
   constructor() {
     effect(() => {
       if (this.open()) {
+        // Back from the attachments' preview / delete dialog (modal swap): keep the edits in progress.
+        if (this.attachmentsSwap.restoring) {
+          this.attachmentsSwap.restoring = false;
+
+          return;
+        }
+
         untracked(() => {
           const entry = this.entry();
 

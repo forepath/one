@@ -49,6 +49,7 @@ import {
   FpcTabGroupComponent,
   type FpcKeyValueItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
@@ -91,6 +92,7 @@ interface FxForm {
   selector: 'framework-accounting-overview-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     CurrencySelectComponent,
     FormsModule,

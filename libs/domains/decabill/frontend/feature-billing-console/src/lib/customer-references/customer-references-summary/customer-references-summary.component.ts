@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { CustomerReferences } from '@forepath/decabill/frontend/data-access-billing-console';
-import { FpcLaneHeaderComponent } from '@forepath/shared/frontend/ui-components';
+import { FpcItemCardComponent } from '@forepath/shared/frontend/ui-components';
 
 import { formatBillingDate } from '../../billing-format';
 
@@ -8,7 +8,7 @@ import { formatBillingDate } from '../../billing-format';
 @Component({
   selector: 'framework-customer-references-summary',
   standalone: true,
-  imports: [FpcLaneHeaderComponent],
+  imports: [FpcItemCardComponent],
   templateUrl: './customer-references-summary.component.html',
   // `bare` rows are children of the host's `<dl>`.
   host: { style: 'display: contents' },

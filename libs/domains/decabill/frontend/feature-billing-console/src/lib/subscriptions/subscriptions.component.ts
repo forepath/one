@@ -80,6 +80,7 @@ import {
   fromNotificationRoutingForm,
   type NotificationRoutingForm,
   toNotificationRoutingForm,
+  type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import {
@@ -118,6 +119,9 @@ import {
   FpcStepStripComponent,
   FpcStepStripDirective,
   FpcFormTextDirective,
+  FpcItemCardComponent,
+  FpcInputGroupComponent,
+  FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import {
   combineLatest,
@@ -154,6 +158,7 @@ import {
   showBillingModal,
   watchBillingMutationModalClose,
   type BillingModalSwapState,
+  swapToOverlayBillingModal,
 } from '../billing-modal';
 import {
   getBackorderStatusBadgeTone,
@@ -168,6 +173,7 @@ import {
   getProvisioningStatusLabel,
   getSubscriptionStatusBadgeTone,
   getSubscriptionStatusLabel,
+  getVatIdValidationStatusIconClass,
   getVatIdValidationStatusLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
@@ -178,6 +184,7 @@ import {
   priceUnavailableHint,
   priceUnavailableLabel,
 } from '../customer-price.util';
+import { CustomerReferenceDialogsComponent } from '../customer-references/customer-reference-dialogs/customer-reference-dialogs.component';
 import { CustomerReferencesRegistryComponent } from '../customer-references/customer-references-registry/customer-references-registry.component';
 import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
 import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
@@ -224,7 +231,10 @@ import {
   type PricingTotalsSummary,
 } from '../pricing-totals-summary/pricing-totals.util';
 import { addonPickerItems, pickById } from '../shared/addon-picker-items';
-import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
+import {
+  BillingCurrencyFieldComponent,
+  billingCurrencyLockedLabel,
+} from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   dbBulkSummary,
   dbCopyIdItem,
@@ -356,11 +366,15 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    FpcInputGroupComponent,
     CustomerReferencesSummaryComponent,
     SubscriptionReferencesModalComponent,
     CustomerReferencesRegistryComponent,
+    CustomerReferenceDialogsComponent,
     StandingReferenceFieldsComponent,
     NotificationRoutingFieldsComponent,
+    FpcCollapsibleCardComponent,
+    FpcItemCardComponent,
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     FpcLabelComponent,
@@ -452,6 +466,13 @@ export class SubscriptionsComponent implements OnInit {
   readonly resumeConfirmModalOpen = signal(false);
   readonly cancelBackorderModalOpen = signal(false);
   readonly editProfileModalOpen = signal(false);
+  /** Reference registry card: open state kept across the dialog swap (the profile modal re-renders its content). */
+  readonly referenceRegistryOpen = signal(false);
+  readonly referenceRegistryReload = signal(0);
+  readonly referenceCreateOpen = signal(false);
+  readonly referenceDetailsOpen = signal(false);
+  readonly referenceDetailsItem = signal<CustomerReferenceItem | null>(null);
+  private readonly referenceDialogSwap: BillingModalSwapState = { suspended: false };
 
   @ViewChild('orderPlanModalScroll') private orderPlanModalScroll?: ElementRef<HTMLElement>;
   @ViewChild('modifyConfigModalScroll') private modifyConfigModalScroll?: ElementRef<HTMLElement>;
@@ -1222,6 +1243,8 @@ export class SubscriptionsComponent implements OnInit {
 
   profileForm: CustomerProfileDto = {};
   /** Custom notification routing of the profile form (recipient + carbon copies per group). */
+  /** Warning on the billing currency card while the currency cannot change. */
+  readonly currencyLockedLabel = billingCurrencyLockedLabel();
   profileRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
   /** Letters can be chosen as preferred delivery (tenant has a postal provider). */
   profilePostalAvailable = false;
@@ -1285,6 +1308,10 @@ export class SubscriptionsComponent implements OnInit {
 
   vatIdValidationStatusLabel(status: string | null | undefined): string {
     return getVatIdValidationStatusLabel(status);
+  }
+
+  vatIdValidationStatusIconClass(status: string | null | undefined): string {
+    return getVatIdValidationStatusIconClass(status);
   }
 
   /** Routed tabs: `/orders/subscriptions`, `/orders/articles`, `/orders/backorders`, `/orders/shipments`. */
@@ -4603,6 +4630,29 @@ export class SubscriptionsComponent implements OnInit {
     this.backordersFacade.cancelBackorder(this.backorderToCancel.id);
   }
 
+  /** Plus in the registry: the profile modal steps aside for the create dialog and comes back when it closes. */
+  openReferenceCreate(): void {
+    swapToOverlayBillingModal({
+      underlyingOpen: this.editProfileModalOpen,
+      overlayOpen: this.referenceCreateOpen,
+      swapState: this.referenceDialogSwap,
+    });
+  }
+
+  /** A registry row: same swap for the details dialog (documents, invoice recipient). */
+  openReferenceDetails(item: CustomerReferenceItem): void {
+    this.referenceDetailsItem.set(item);
+    swapToOverlayBillingModal({
+      underlyingOpen: this.editProfileModalOpen,
+      overlayOpen: this.referenceDetailsOpen,
+      swapState: this.referenceDialogSwap,
+    });
+  }
+
+  onReferenceDialogClosed(): void {
+    restoreUnderlyingBillingModal({ underlyingOpen: this.editProfileModalOpen, swapState: this.referenceDialogSwap });
+  }
+
   openEditProfileModal(): void {
     showBillingModal(this.editProfileModalOpen);
 
@@ -4653,6 +4703,11 @@ export class SubscriptionsComponent implements OnInit {
         this.profileCurrencyBlockers = profile?.currencyBlockers ?? [];
         this.cdr.markForCheck();
       });
+  }
+
+  /** The e-invoice address is empty or valid (an invalid one blocks saving, so its card opens). */
+  einvoiceEndpointValid(endpoint: string | null | undefined): boolean {
+    return isEinvoiceEndpointValid(endpoint);
   }
 
   onSubmitProfile(): void {

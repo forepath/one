@@ -1,4 +1,4 @@
-@if (label()) {
+@if (label() && layout() !== 'rows') {
   <div class="fpc-list-editor__heading">
     <span
       class="fpc-list-editor__label form-label mb-0"
@@ -15,100 +15,184 @@
     }
   </div>
 }
-@if (hint()) {
+@if (hint() && layout() !== 'rows') {
   <p class="fpc-list-editor__hint form-text mt-0 mb-2">{{ hint() }}</p>
 }
-@if (items().length > 0) {
-  <ol class="fpc-list-editor__items list-unstyled mb-0">
-    @for (item of items(); track $index; let index = $index, first = $first, last = $last) {
-      @let rowLabel = labelOf(item, index);
-      <li
-        class="fpc-list-editor__item"
-        [class.fpc-list-editor__item--card]="layout() === 'card'"
-        [attr.aria-label]="rowLabel"
-        [attr.data-index]="index"
-      >
-        @if (layout() === 'card') {
-          <div class="fpc-list-editor__item-head">
-            <span class="fpc-list-editor__item-title">{{ rowLabel }}</span>
-            <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ index, first, last, rowLabel }" />
-          </div>
-          <div class="fpc-list-editor__item-body">
-            @if (itemTemplate(); as row) {
-              <ng-container
-                [ngTemplateOutlet]="row.template"
-                [ngTemplateOutletContext]="{ $implicit: item, index, first, last, label: rowLabel }"
-              />
-            }
-          </div>
-        } @else {
-          <div class="fpc-list-editor__item-body">
-            @if (itemTemplate(); as row) {
-              <ng-container
-                [ngTemplateOutlet]="row.template"
-                [ngTemplateOutletContext]="{ $implicit: item, index, first, last, label: rowLabel }"
-              />
-            }
-          </div>
-          <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ index, first, last, rowLabel }" />
+@if (layout() === 'rows') {
+  <!-- Rows: one headerless box (entries, empty state, add row); every row = its fields + the remove action. -->
+  <div class="fpc-list-editor__box">
+    <!-- Header like a card's: what the list holds (no count, no hint lines around the box) and the muted add action,
+         in the column of the rows' remove buttons. -->
+    @if (label() || showHeaderAdd()) {
+      <div class="fpc-list-editor__box-header">
+        <span class="fpc-list-editor__box-title" [id]="headingId" fpcTruncateTitle
+          >{{ label() }}
+          @if (label() && required()) {
+            <span class="text-danger" aria-hidden="true">*</span>
+          }
+        </span>
+        @if (showHeaderAdd()) {
+          <span class="fpc-list-editor__box-actions">
+            <button
+              type="button"
+              class="btn btn-sm btn-dark fpc-list-editor__action fpc-list-editor__add-button"
+              [disabled]="!canAdd()"
+              [attr.aria-label]="addLabel() ?? text().add"
+              [title]="addLabel() ?? text().add"
+              (click)="addItem()"
+              data-testid="fpc-list-editor-add"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </button>
+          </span>
         }
-      </li>
+      </div>
     }
-  </ol>
-} @else if (emptyText()) {
-  <p class="fpc-list-editor__empty small text-body-secondary mb-0">{{ emptyText() }}</p>
-}
-@if (!disabled()) {
-  <button
-    type="button"
-    class="btn btn-sm fpc-list-editor__add"
-    [disabled]="!canAdd()"
-    (click)="addItem()"
-    data-testid="fpc-list-editor-add"
-  >
-    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addLabel() ?? text().add }}
-  </button>
+    @if (items().length > 0) {
+      <ol class="fpc-list-editor__items list-unstyled mb-0">
+        @for (item of items(); track $index; let index = $index, first = $first, last = $last) {
+          @let rowLabel = labelOf(item, index);
+          <li
+            class="fpc-list-editor__item fpc-list-editor__item--row"
+            [attr.aria-label]="rowLabel"
+            [attr.data-index]="index"
+          >
+            <div class="fpc-list-editor__item-body">
+              @if (itemTemplate(); as row) {
+                <ng-container
+                  [ngTemplateOutlet]="row.template"
+                  [ngTemplateOutletContext]="{ $implicit: item, index, first, last, label: rowLabel }"
+                />
+              }
+            </div>
+            <ng-container
+              [ngTemplateOutlet]="actions"
+              [ngTemplateOutletContext]="{ item, index, first, last, rowLabel }"
+            />
+          </li>
+        }
+      </ol>
+    } @else if (emptyTextShown()) {
+      <fpc-empty-state
+        class="fpc-list-editor__empty-state"
+        size="sm"
+        [icon]="emptyIcon()"
+        [message]="emptyTextShown()"
+      />
+    }
+    <!-- A custom add row (e.g. a picker + Attach) replaces the button: projected content closes the box. -->
+    <div class="fpc-list-editor__add-slot"><ng-content select="[fpcListEditorAdd]" /></div>
+  </div>
+} @else {
+  @if (items().length > 0) {
+    <ol class="fpc-list-editor__items list-unstyled mb-0">
+      @for (item of items(); track $index; let index = $index, first = $first, last = $last) {
+        @let rowLabel = labelOf(item, index);
+        <li
+          class="fpc-list-editor__item"
+          [class.fpc-list-editor__item--card]="layout() === 'card'"
+          [attr.aria-label]="rowLabel"
+          [attr.data-index]="index"
+        >
+          @if (layout() === 'card') {
+            <div class="fpc-list-editor__item-head">
+              <span class="fpc-list-editor__item-title">{{ rowLabel }}</span>
+              <ng-container
+                [ngTemplateOutlet]="actions"
+                [ngTemplateOutletContext]="{ item, index, first, last, rowLabel }"
+              />
+            </div>
+            <div class="fpc-list-editor__item-body">
+              @if (itemTemplate(); as row) {
+                <ng-container
+                  [ngTemplateOutlet]="row.template"
+                  [ngTemplateOutletContext]="{ $implicit: item, index, first, last, label: rowLabel }"
+                />
+              }
+            </div>
+          } @else {
+            <div class="fpc-list-editor__item-body">
+              @if (itemTemplate(); as row) {
+                <ng-container
+                  [ngTemplateOutlet]="row.template"
+                  [ngTemplateOutletContext]="{ $implicit: item, index, first, last, label: rowLabel }"
+                />
+              }
+            </div>
+            <ng-container
+              [ngTemplateOutlet]="actions"
+              [ngTemplateOutletContext]="{ item, index, first, last, rowLabel }"
+            />
+          }
+        </li>
+      }
+    </ol>
+  } @else if (emptyTextShown()) {
+    <p class="fpc-list-editor__empty small text-body-secondary mb-0">{{ emptyTextShown() }}</p>
+  }
+  @if (!disabled()) {
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-primary fpc-list-editor__add-button fpc-list-editor__add"
+      [disabled]="!canAdd()"
+      (click)="addItem()"
+      data-testid="fpc-list-editor-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i><span>{{ addLabel() ?? text().add }}</span>
+    </button>
+  }
 }
 <span class="visually-hidden" aria-live="polite">{{ announcement() }}</span>
 
-<ng-template #actions let-index="index" let-first="first" let-last="last" let-rowLabel="rowLabel">
-  @if (!disabled()) {
+<ng-template #actions let-item="item" let-index="index" let-first="first" let-last="last" let-rowLabel="rowLabel">
+  @if (!disabled() || itemActions()) {
     <span class="fpc-list-editor__actions">
-      @if (reorderable() && items().length > 1) {
-        <button
-          type="button"
-          class="btn btn-sm fpc-list-editor__action"
-          [disabled]="first"
-          [attr.aria-label]="fill(text().moveUp, rowLabel)"
-          [title]="fill(text().moveUp, rowLabel)"
-          (click)="moveItem(index, index - 1, 'up')"
-          data-testid="fpc-list-editor-up"
-        >
-          <i class="bi bi-arrow-up" aria-hidden="true"></i>
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm fpc-list-editor__action"
-          [disabled]="last"
-          [attr.aria-label]="fill(text().moveDown, rowLabel)"
-          [title]="fill(text().moveDown, rowLabel)"
-          (click)="moveItem(index, index + 1, 'down')"
-          data-testid="fpc-list-editor-down"
-        >
-          <i class="bi bi-arrow-down" aria-hidden="true"></i>
-        </button>
+      <!-- Extra row actions (e.g. download) stay available when the list is read only. -->
+      @if (itemActions(); as extra) {
+        <ng-container
+          [ngTemplateOutlet]="extra.template"
+          [ngTemplateOutletContext]="{ $implicit: item, index, first, last, label: rowLabel }"
+        />
       }
-      <button
-        type="button"
-        class="btn btn-sm fpc-list-editor__action fpc-list-editor__action--remove"
-        [disabled]="!canRemove()"
-        [attr.aria-label]="fill(text().remove, rowLabel)"
-        [title]="fill(text().remove, rowLabel)"
-        (click)="removeItem(index)"
-        data-testid="fpc-list-editor-remove"
-      >
-        <i class="bi bi-x-lg" aria-hidden="true"></i>
-      </button>
+      @if (!disabled()) {
+        @if (showReorder() && items().length > 1) {
+          <button
+            type="button"
+            class="btn btn-sm fpc-list-editor__action fpc-list-editor__action--move"
+            [disabled]="first"
+            [attr.aria-label]="fill(text().moveUp, rowLabel)"
+            [title]="fill(text().moveUp, rowLabel)"
+            (click)="moveItem(index, index - 1, 'up')"
+            data-testid="fpc-list-editor-up"
+          >
+            <i class="bi bi-arrow-up" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm fpc-list-editor__action fpc-list-editor__action--move"
+            [disabled]="last"
+            [attr.aria-label]="fill(text().moveDown, rowLabel)"
+            [title]="fill(text().moveDown, rowLabel)"
+            (click)="moveItem(index, index + 1, 'down')"
+            data-testid="fpc-list-editor-down"
+          >
+            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+          </button>
+        }
+        @if (isRemovable(item, index)) {
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-danger fpc-list-editor__action fpc-list-editor__action--remove"
+            [disabled]="!canRemove()"
+            [attr.aria-label]="fill(text().remove, rowLabel)"
+            [title]="fill(text().remove, rowLabel)"
+            (click)="removeItem(index)"
+            data-testid="fpc-list-editor-remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </button>
+        }
+      }
     </span>
   }
 </ng-template>

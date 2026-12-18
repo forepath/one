@@ -12,10 +12,9 @@ import {
   deleteProjectTimeEntry,
   deleteProjectTimeEntryFailure,
   deleteProjectTimeEntrySuccess,
-  loadProjectTicketTimeEntries,
-  loadProjectTicketTimeEntriesBatch,
   loadProjectTicketTimeEntriesFailure,
-  loadProjectTicketTimeEntriesSuccess,
+  loadProjectTicketTimeEntriesPage,
+  loadProjectTicketTimeEntriesPageSuccess,
   loadProjectTimeEntries,
   loadProjectTimeEntriesFailure,
   loadProjectTimeEntriesSuccess,
@@ -25,12 +24,17 @@ import {
   updateProjectTimeEntryFailure,
   updateProjectTimeEntrySuccess,
 } from './project-time-entries.actions';
-import { removeProjectTimeEntry, syncTicketScopeOnUpsert, upsertProjectTimeEntry } from './project-time-entries.utils';
+import { removeFromTicketScope, syncTicketScopeOnUpsert, upsertProjectTimeEntry } from './project-time-entries.utils';
 
 export interface ProjectTicketTimeEntriesScope {
   projectId: string | null;
   ticketId: string | null;
+  /** Current page of the ticket's time entries (paged load) or all of them (load-all). */
   entries: ProjectTimeEntryResponse[];
+  /** Server total of the ticket's time entries, 1-based page and its size (paged load). */
+  total: number;
+  page: number;
+  pageSize: number;
   loading: boolean;
   error: string | null;
 }
@@ -53,6 +57,9 @@ const initialTicketScope: ProjectTicketTimeEntriesScope = {
   projectId: null,
   ticketId: null,
   entries: [],
+  total: 0,
+  page: 1,
+  pageSize: BILLING_LIST_PAGE_SIZE,
   loading: false,
   error: null,
 };
@@ -89,31 +96,28 @@ export const projectTimeEntriesReducer = createReducer(
   }),
   on(loadProjectTimeEntriesSuccess, (state, { entries, total }) => ({ ...state, entries, total, loading: false })),
   on(loadProjectTimeEntriesFailure, (state, { error }) => ({ ...state, loading: false, error })),
-  on(loadProjectTicketTimeEntries, (state, { projectId, ticketId }) => ({
+  on(loadProjectTicketTimeEntriesPage, (state, { projectId, ticketId, page, pageSize }) => {
+    const window = billingPageWindow(page, pageSize ?? state.ticketScope.pageSize);
+    const sameTicket = state.ticketScope.projectId === projectId && state.ticketScope.ticketId === ticketId;
+
+    return {
+      ...state,
+      ticketScope: {
+        projectId,
+        ticketId,
+        // Another ticket starts empty; the same ticket keeps its rows until the page arrives.
+        entries: sameTicket ? state.ticketScope.entries : [],
+        total: sameTicket ? state.ticketScope.total : 0,
+        page: window.page,
+        pageSize: window.pageSize,
+        loading: true,
+        error: null,
+      },
+    };
+  }),
+  on(loadProjectTicketTimeEntriesPageSuccess, (state, { entries, total }) => ({
     ...state,
-    ticketScope: {
-      projectId,
-      ticketId,
-      entries: [],
-      loading: true,
-      error: null,
-    },
-  })),
-  on(loadProjectTicketTimeEntriesBatch, (state, { accumulatedEntries }) => ({
-    ...state,
-    ticketScope: {
-      ...state.ticketScope,
-      entries: accumulatedEntries,
-      loading: true,
-    },
-  })),
-  on(loadProjectTicketTimeEntriesSuccess, (state, { entries }) => ({
-    ...state,
-    ticketScope: {
-      ...state.ticketScope,
-      entries,
-      loading: false,
-    },
+    ticketScope: { ...state.ticketScope, entries, total, loading: false },
   })),
   on(loadProjectTicketTimeEntriesFailure, (state, { error }) => ({
     ...state,
@@ -123,9 +127,10 @@ export const projectTimeEntriesReducer = createReducer(
       error,
     },
   })),
+  // The chosen page size outlives the ticket (next detail opens with it).
   on(clearProjectTicketTimeEntries, closeProjectTicketDetail, (state) => ({
     ...state,
-    ticketScope: initialTicketScope,
+    ticketScope: { ...initialTicketScope, pageSize: state.ticketScope.pageSize },
   })),
   on(createProjectTimeEntry, updateProjectTimeEntry, deleteProjectTimeEntry, (state) => ({
     ...state,
@@ -137,10 +142,7 @@ export const projectTimeEntriesReducer = createReducer(
     ...state,
     saving: false,
     entries: upsertProjectTimeEntry(state.entries, entry),
-    ticketScope:
-      state.ticketScope.ticketId === entry.ticketId && state.ticketScope.projectId === entry.projectId
-        ? { ...state.ticketScope, entries: upsertProjectTimeEntry(state.ticketScope.entries, entry) }
-        : state.ticketScope,
+    ticketScope: syncTicketScopeOnUpsert(state.ticketScope, entry),
   })),
   on(updateProjectTimeEntrySuccess, (state, { entry }) => ({
     ...state,
@@ -152,10 +154,7 @@ export const projectTimeEntriesReducer = createReducer(
     ...state,
     saving: false,
     entries: state.entries.filter((e) => !(e.id === id && e.projectId === projectId)),
-    ticketScope:
-      state.ticketScope.projectId === projectId
-        ? { ...state.ticketScope, entries: removeProjectTimeEntry(state.ticketScope.entries, id) }
-        : state.ticketScope,
+    ticketScope: removeFromTicketScope(state.ticketScope, projectId, id),
   })),
   on(
     createProjectTimeEntryFailure,
@@ -175,9 +174,6 @@ export const projectTimeEntriesReducer = createReducer(
   on(projectBoardTimeEntryRemoved, (state, { id, projectId }) => ({
     ...state,
     entries: state.entries.filter((e) => !(e.id === id && e.projectId === projectId)),
-    ticketScope:
-      state.ticketScope.projectId === projectId
-        ? { ...state.ticketScope, entries: removeProjectTimeEntry(state.ticketScope.entries, id) }
-        : state.ticketScope,
+    ticketScope: removeFromTicketScope(state.ticketScope, projectId, id),
   })),
 );

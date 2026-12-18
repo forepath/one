@@ -487,181 +487,207 @@
   @if (error()) {
     <fpc-alert variant="danger" class="mb-3" [message]="error()" />
   }
-  <fpc-form-field
-    forId="agentTaskEditorAgent"
-    i18n-label="@@featureAgentTasks-environment"
-    label="Environment"
-    required
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Task"
+    i18n-title="@@featureAgentTasks-taskCardTitle"
+    data-testid="agent-task-editor-card-task"
   >
-    <fpc-form-control
-      controlType="select"
-      controlId="agentTaskEditorAgent"
-      [disabled]="editorMode() === 'edit'"
-      [ngModel]="editorAgentId() ?? ''"
-      (ngModelChange)="onEditorAgentChange($event)"
+    <fpc-form-field
+      forId="agentTaskEditorAgent"
+      i18n-label="@@featureAgentTasks-environment"
+      label="Environment"
+      required
     >
-      @for (agent of agents(); track agent.id) {
-        <option [value]="agent.id">{{ workspaceDisplayName(agent.name) }}</option>
-      }
-    </fpc-form-control>
-  </fpc-form-field>
-  <fpc-form-field forId="agentTaskEditorTitle" i18n-label="@@featureAgentTasks-titleLabel" label="Title" required>
-    <fpc-form-control
-      controlId="agentTaskEditorTitle"
-      maxLength="200"
-      [ngModel]="editorTitle()"
-      (ngModelChange)="editorTitle.set($event)"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="agentTaskEditorPrompt"
-    i18n-label="@@featureAgentTasks-promptLabel"
-    label="Instructions"
-    i18n-hint="@@featureAgentTasks-promptHint"
-    hint="Runs start without chat history; describe the task fully."
-    required
-  >
-    <fpc-form-control
-      controlType="textarea"
-      controlId="agentTaskEditorPrompt"
-      [rows]="6"
-      maxLength="20000"
-      [ngModel]="editorPrompt()"
-      (ngModelChange)="editorPrompt.set($event)"
-    />
-  </fpc-form-field>
-  <div class="row g-2">
-    <div class="col-md-6">
-      <fpc-form-field forId="agentTaskEditorPreset" i18n-label="@@featureAgentTasks-presetLabel" label="Schedule">
+      <fpc-form-control
+        controlType="select"
+        controlId="agentTaskEditorAgent"
+        [disabled]="editorMode() === 'edit'"
+        [ngModel]="editorAgentId() ?? ''"
+        (ngModelChange)="onEditorAgentChange($event)"
+      >
+        @for (agent of agents(); track agent.id) {
+          <option [value]="agent.id">{{ workspaceDisplayName(agent.name) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field forId="agentTaskEditorTitle" i18n-label="@@featureAgentTasks-titleLabel" label="Title" required>
+      <fpc-form-control
+        controlId="agentTaskEditorTitle"
+        maxLength="200"
+        [ngModel]="editorTitle()"
+        (ngModelChange)="editorTitle.set($event)"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="agentTaskEditorPrompt"
+      i18n-label="@@featureAgentTasks-promptLabel"
+      label="Instructions"
+      i18n-hint="@@featureAgentTasks-promptHint"
+      hint="Runs start without chat history; describe the task fully."
+      required
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="agentTaskEditorPrompt"
+        [rows]="6"
+        maxLength="20000"
+        [ngModel]="editorPrompt()"
+        (ngModelChange)="editorPrompt.set($event)"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="agentTaskEditorModel" i18n-label="@@featureAgentTasks-model" label="Model" required>
+      @if (editorModelOptions().length > 0) {
         <fpc-form-control
           controlType="select"
-          controlId="agentTaskEditorPreset"
-          [ngModel]="editorPresetValue()"
-          (ngModelChange)="onPresetChange($event)"
+          controlId="agentTaskEditorModel"
+          [ngModel]="editorModel()"
+          (ngModelChange)="editorModel.set($event)"
         >
-          <option value="" i18n="@@featureAgentTasks-presetCustom">Custom (cron)</option>
-          @for (preset of schedulePresets; track preset.cron) {
-            <option [value]="preset.cron">{{ preset.label }}</option>
+          @if (editorModel() && !editorModels()?.[editorModel()]) {
+            <option [value]="editorModel()">{{ editorModel() }}</option>
+          }
+          @for (option of editorModelOptions(); track option.id) {
+            <option [value]="option.id">{{ option.name }}</option>
           }
         </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="agentTaskEditorCron"
-        i18n-label="@@featureAgentTasks-cronLabel"
-        label="Cron expression"
-        i18n-hint="@@featureAgentTasks-cronHint"
-        hint="minute hour day-of-month month day-of-week"
-        required
-      >
+      } @else {
         <fpc-form-control
-          controlId="agentTaskEditorCron"
+          controlId="agentTaskEditorModel"
           controlClass="font-monospace"
-          maxLength="128"
-          [ngModel]="editorCron()"
-          (ngModelChange)="editorCron.set($event)"
+          placeholder="provider/model"
+          maxLength="256"
+          [ngModel]="editorModel()"
+          (ngModelChange)="editorModel.set($event)"
         />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="agentTaskEditorTimezone" i18n-label="@@featureAgentTasks-timezoneLabel" label="Time zone">
-        <fpc-form-control
-          controlId="agentTaskEditorTimezone"
-          maxLength="64"
-          placeholder="Europe/Berlin"
-          [ngModel]="editorTimezone()"
-          (ngModelChange)="editorTimezone.set($event)"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="agentTaskEditorModel" i18n-label="@@featureAgentTasks-model" label="Model" required>
-        @if (editorModelOptions().length > 0) {
+      }
+    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Schedule"
+    i18n-title="@@featureAgentTasks-scheduleCardTitle"
+    data-testid="agent-task-editor-card-schedule"
+  >
+    <div class="row g-2">
+      <div class="col-md-6">
+        <fpc-form-field forId="agentTaskEditorPreset" i18n-label="@@featureAgentTasks-presetLabel" label="Schedule">
           <fpc-form-control
             controlType="select"
-            controlId="agentTaskEditorModel"
-            [ngModel]="editorModel()"
-            (ngModelChange)="editorModel.set($event)"
+            controlId="agentTaskEditorPreset"
+            [ngModel]="editorPresetValue()"
+            (ngModelChange)="onPresetChange($event)"
           >
-            @if (editorModel() && !editorModels()?.[editorModel()]) {
-              <option [value]="editorModel()">{{ editorModel() }}</option>
-            }
-            @for (option of editorModelOptions(); track option.id) {
-              <option [value]="option.id">{{ option.name }}</option>
+            <option value="" i18n="@@featureAgentTasks-presetCustom">Custom (cron)</option>
+            @for (preset of schedulePresets; track preset.cron) {
+              <option [value]="preset.cron">{{ preset.label }}</option>
             }
           </fpc-form-control>
-        } @else {
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="agentTaskEditorCron"
+          i18n-label="@@featureAgentTasks-cronLabel"
+          label="Cron expression"
+          i18n-hint="@@featureAgentTasks-cronHint"
+          hint="minute hour day-of-month month day-of-week"
+          required
+        >
           <fpc-form-control
-            controlId="agentTaskEditorModel"
+            controlId="agentTaskEditorCron"
             controlClass="font-monospace"
-            placeholder="provider/model"
-            maxLength="256"
-            [ngModel]="editorModel()"
-            (ngModelChange)="editorModel.set($event)"
+            maxLength="128"
+            [ngModel]="editorCron()"
+            (ngModelChange)="editorCron.set($event)"
           />
-        }
-      </fpc-form-field>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="agentTaskEditorTimezone"
+          i18n-label="@@featureAgentTasks-timezoneLabel"
+          label="Time zone"
+        >
+          <fpc-form-control
+            controlId="agentTaskEditorTimezone"
+            maxLength="64"
+            placeholder="Europe/Berlin"
+            [ngModel]="editorTimezone()"
+            (ngModelChange)="editorTimezone.set($event)"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-  </div>
-  <fpc-form-check-group
-    class="d-block mb-3"
-    legendId="agentTaskEditorHandoffAgentsLegend"
-    [label]="allowedHandoffAgentsLabel"
-    [hint]="allowedHandoffAgentsHint"
+    <fpc-form-check
+      checkId="agentTaskEditorEnabled"
+      i18n-label="@@featureAgentTasks-enabledLabel"
+      label="Enabled"
+      [checked]="editorEnabled()"
+      (checkedChange)="editorEnabled.set($event)"
+    />
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Permissions"
+    i18n-title="@@featureAgentTasks-permissionsCardTitle"
+    data-testid="agent-task-editor-card-permissions"
   >
-    @if (editorHandoffAgentOptions().length > 0) {
-      <fpc-check-picker
-        idPrefix="agentTaskEditorHandoffAgent"
-        [items]="editorHandoffAgentPickerItems()"
-        [selected]="editorAllowedHandoffAgentIds()"
-        (selectedChange)="editorAllowedHandoffAgentIds.set($event)"
-        [searchPlaceholder]="handoffAgentSearchPlaceholder"
-        [noMatchesText]="handoffAgentNoMatches"
-      />
-    } @else {
-      <p class="small text-body-secondary mb-0" i18n="@@featureAgentTasks-noOtherAgents">
-        This workspace has no other environments.
-      </p>
-    }
-  </fpc-form-check-group>
-  <fpc-form-check-group
-    class="d-block mb-3"
-    legendId="agentTaskEditorContentWritesLegend"
-    [label]="allowedContentWritesLabel"
-    [hint]="allowedContentWritesHint"
-  >
-    @for (option of contentWriteOptions; track option.operation) {
-      <fpc-form-check
-        [checkId]="'agentTaskEditorContentWrite-' + option.operation"
-        [label]="option.label"
-        [checked]="isEditorContentWriteAllowed(option.operation)"
-        (checkedChange)="onToggleEditorContentWrite(option.operation, $event)"
-      />
-    }
-  </fpc-form-check-group>
-  <fpc-form-check-group
-    class="d-block mb-3"
-    legendId="agentTaskEditorDeploymentOperationsLegend"
-    [label]="allowedDeploymentOperationsLabel"
-    [hint]="allowedDeploymentOperationsHint"
-  >
-    @for (option of deploymentOperationOptions; track option.operation) {
-      <fpc-form-check
-        [checkId]="'agentTaskEditorDeploymentOperation-' + option.operation"
-        [label]="option.label"
-        [checked]="isEditorDeploymentOperationAllowed(option.operation)"
-        (checkedChange)="onToggleEditorDeploymentOperation(option.operation, $event)"
-      />
-    }
-  </fpc-form-check-group>
-  <fpc-form-switch
-    switchId="agentTaskEditorEnabled"
-    i18n-label="@@featureAgentTasks-enabledLabel"
-    label="Enabled"
-    [checked]="editorEnabled()"
-    (checkedChange)="editorEnabled.set($event)"
-  />
+    <fpc-form-check-group
+      class="d-block"
+      legendId="agentTaskEditorHandoffAgentsLegend"
+      [label]="allowedHandoffAgentsLabel"
+      [hint]="allowedHandoffAgentsHint"
+    >
+      @if (editorHandoffAgentOptions().length > 0) {
+        <fpc-check-picker
+          idPrefix="agentTaskEditorHandoffAgent"
+          [items]="editorHandoffAgentPickerItems()"
+          [selected]="editorAllowedHandoffAgentIds()"
+          (selectedChange)="editorAllowedHandoffAgentIds.set($event)"
+          [searchPlaceholder]="handoffAgentSearchPlaceholder"
+          [noMatchesText]="handoffAgentNoMatches"
+        />
+      } @else {
+        <fpc-empty-state
+          size="sm"
+          icon="hdd-network"
+          i18n-message="@@featureAgentTasks-noOtherAgents"
+          message="This workspace has no other environments."
+        />
+      }
+    </fpc-form-check-group>
+    <fpc-form-check-group
+      class="d-block mb-3"
+      legendId="agentTaskEditorContentWritesLegend"
+      [label]="allowedContentWritesLabel"
+      [hint]="allowedContentWritesHint"
+    >
+      @for (option of contentWriteOptions; track option.operation) {
+        <fpc-form-check
+          [checkId]="'agentTaskEditorContentWrite-' + option.operation"
+          [label]="option.label"
+          [checked]="isEditorContentWriteAllowed(option.operation)"
+          (checkedChange)="onToggleEditorContentWrite(option.operation, $event)"
+        />
+      }
+    </fpc-form-check-group>
+    <fpc-form-check-group
+      class="d-block mb-3"
+      legendId="agentTaskEditorDeploymentOperationsLegend"
+      [label]="allowedDeploymentOperationsLabel"
+      [hint]="allowedDeploymentOperationsHint"
+    >
+      @for (option of deploymentOperationOptions; track option.operation) {
+        <fpc-form-check
+          [checkId]="'agentTaskEditorDeploymentOperation-' + option.operation"
+          [label]="option.label"
+          [checked]="isEditorDeploymentOperationAllowed(option.operation)"
+          (checkedChange)="onToggleEditorDeploymentOperation(option.operation, $event)"
+        />
+      }
+    </fpc-form-check-group>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button
       variant="primary"

@@ -274,7 +274,7 @@
                   size="sm"
                   icon="bank"
                   i18n-message="@@featureAccountingBanking-txEmpty"
-                  message="No transactions. Upload a bank statement to get started."
+                  message="No transactions."
                 />
               </span>
             </fpc-data-table>
@@ -381,7 +381,7 @@
                   size="sm"
                   icon="filetype-csv"
                   i18n-message="@@featureAccountingBanking-mappingsEmpty"
-                  message="No saved CSV mappings. Built-in presets cover common banks."
+                  message="No saved CSV mappings."
                 />
               </span>
             </fpc-data-table>
@@ -415,7 +415,7 @@
                   size="sm"
                   icon="magic"
                   i18n-message="@@featureAccountingBanking-rulesEmpty"
-                  message="No match rules. Matching with “learn” creates them."
+                  message="No match rules."
                 />
               </span>
             </fpc-data-table>
@@ -436,156 +436,177 @@
 >
   @if (matchTx(); as tx) {
     @if (mutationError(); as err) {
-      <fpc-alert variant="danger" [message]="err" />
+      <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
     }
-    <p class="mb-2 d-flex flex-wrap align-items-baseline column-gap-3">
-      <strong>{{ money(tx.amount, tx.currency) }}</strong>
-      @for (detail of matchHeaderDetails(tx); track $index) {
-        <span class="text-body-secondary">{{ detail }}</span>
-      }
-    </p>
-    @if (tx.remittance) {
-      <p class="small text-body-secondary">{{ tx.remittance }}</p>
-    }
-
-    <h6 class="accounting-section-title" i18n="@@featureAccountingBanking-suggestions">Suggestions</h6>
-    @if (suggestions().loading) {
-      <fpc-empty-state size="sm" loading />
-    } @else if ((suggestions().data ?? []).length === 0) {
-      <p class="small text-body-secondary" i18n="@@featureAccountingBanking-noSuggestions">No suggestions found.</p>
-    } @else {
-      <ul class="list-unstyled mb-2">
-        @for (suggestion of suggestions().data ?? []; track $index) {
-          <li class="d-flex align-items-center gap-2 mb-1">
-            <span class="badge text-bg-secondary">{{ scorePercent(suggestion.score) }}</span>
-            <span class="flex-grow-1 small">{{ suggestionText(suggestion) }}</span>
-            <fpc-button variant="outline-primary" size="sm" (clicked)="applySuggestion(suggestion)">
-              <span i18n="@@featureAccountingBanking-apply">Apply</span>
-            </fpc-button>
-          </li>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Transaction"
+      i18n-title="@@featureAccountingBanking-matchTransactionCardTitle"
+      data-testid="accounting-banking-match-transaction-card"
+    >
+      <p class="mb-2 d-flex flex-wrap align-items-baseline column-gap-3">
+        <strong>{{ money(tx.amount, tx.currency) }}</strong>
+        @for (detail of matchHeaderDetails(tx); track $index) {
+          <span class="text-body-secondary">{{ detail }}</span>
         }
-      </ul>
-    }
+      </p>
+      @if (tx.remittance) {
+        <p class="small text-body-secondary">{{ tx.remittance }}</p>
+      }
+    </fpc-item-card>
 
-    <h6 class="accounting-section-title" i18n="@@featureAccountingBanking-targets">Targets</h6>
-    @for (target of matchTargets(); track $index; let index = $index) {
-      <div class="row g-3 mb-3 align-items-end" data-testid="accounting-banking-match-target">
-        <div class="col-md-3">
-          <fpc-form-field [forId]="'matchType' + index" i18n-label="@@featureAccountingBanking-targetType" label="Type">
-            <fpc-form-control
-              controlType="select"
-              [controlId]="'matchType' + index"
-              [ngModel]="target.type"
-              (ngModelChange)="patchTarget(index, { type: $event })"
-              [name]="'matchType' + index"
-            >
-              <option value="invoice" i18n="@@featureAccounting-sourceInvoice">Invoice</option>
-              <option value="supplier_invoice">{{ supplierInvoiceLabel }}</option>
-              <option value="account" i18n="@@featureAccountingBanking-targetAccount">Account</option>
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-        @if (target.type === 'account') {
-          <div class="col-md-2">
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Suggestions"
+      i18n-title="@@featureAccountingBanking-suggestions"
+      data-testid="accounting-banking-match-suggestions-card"
+    >
+      @if (suggestions().loading) {
+        <fpc-empty-state size="sm" loading />
+      } @else if ((suggestions().data ?? []).length === 0) {
+        <fpc-empty-state
+          size="sm"
+          icon="search"
+          i18n-message="@@featureAccountingBanking-noSuggestions"
+          message="No suggestions found."
+        />
+      } @else {
+        <ul class="list-unstyled mb-2">
+          @for (suggestion of suggestions().data ?? []; track $index) {
+            <li class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge text-bg-secondary">{{ scorePercent(suggestion.score) }}</span>
+              <span class="flex-grow-1 small">{{ suggestionText(suggestion) }}</span>
+              <fpc-button variant="outline-primary" size="sm" (clicked)="applySuggestion(suggestion)">
+                <span i18n="@@featureAccountingBanking-apply">Apply</span>
+              </fpc-button>
+            </li>
+          }
+        </ul>
+      }
+    </fpc-item-card>
+    <fpc-list-editor
+      layout="rows"
+      class="d-block"
+      label="Targets"
+      i18n-label="@@featureAccountingBanking-targets"
+      [addLabel]="addTargetLabel"
+      [itemLabel]="targetItemLabel"
+      [min]="1"
+      [items]="matchTargets()"
+      (add)="addTarget()"
+      (remove)="removeTarget($event)"
+      data-testid="accounting-banking-match-target-list"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="matchTargets()" let-target let-index="index">
+        <div class="row g-2 align-items-end" data-testid="accounting-banking-match-target">
+          <div class="col-md-3">
             <fpc-form-field
-              [forId]="'matchAccount' + index"
-              i18n-label="@@featureAccountingBanking-accountNumber"
-              label="Account no."
-            >
-              <fpc-form-control
-                [controlId]="'matchAccount' + index"
-                [ngModel]="target.accountNumber"
-                (ngModelChange)="patchTarget(index, { accountNumber: $event })"
-                [name]="'matchAccount' + index"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-2">
-            <fpc-form-field
-              [forId]="'matchTax' + index"
-              i18n-label="@@featureAccountingBanking-colTaxCode"
-              label="Tax code"
+              [forId]="'matchType' + index"
+              i18n-label="@@featureAccountingBanking-targetType"
+              label="Type"
             >
               <fpc-form-control
                 controlType="select"
-                [controlId]="'matchTax' + index"
-                [ngModel]="target.taxCode"
-                (ngModelChange)="patchTarget(index, { taxCode: $event })"
-                [name]="'matchTax' + index"
+                [controlId]="'matchType' + index"
+                [ngModel]="target.type"
+                (ngModelChange)="patchTarget(index, { type: $event })"
+                [name]="'matchType' + index"
               >
-                <option value="" i18n="@@featureAccountingBanking-noTaxCode">None</option>
-                @for (code of taxCodes().data ?? []; track code.id) {
-                  <option [value]="code.code">{{ code.code }} – {{ code.name }}</option>
-                }
+                <option value="invoice" i18n="@@featureAccounting-sourceInvoice">Invoice</option>
+                <option value="supplier_invoice">{{ supplierInvoiceLabel }}</option>
+                <option value="account" i18n="@@featureAccountingBanking-targetAccount">Account</option>
               </fpc-form-control>
             </fpc-form-field>
           </div>
-          <div class="col-md-2">
+          @if (target.type === 'account') {
+            <div class="col-md-2">
+              <fpc-form-field
+                [forId]="'matchAccount' + index"
+                i18n-label="@@featureAccountingBanking-accountNumber"
+                label="Account no."
+              >
+                <fpc-form-control
+                  [controlId]="'matchAccount' + index"
+                  [ngModel]="target.accountNumber"
+                  (ngModelChange)="patchTarget(index, { accountNumber: $event })"
+                  [name]="'matchAccount' + index"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-2">
+              <fpc-form-field
+                [forId]="'matchTax' + index"
+                i18n-label="@@featureAccountingBanking-colTaxCode"
+                label="Tax code"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="'matchTax' + index"
+                  [ngModel]="target.taxCode"
+                  (ngModelChange)="patchTarget(index, { taxCode: $event })"
+                  [name]="'matchTax' + index"
+                >
+                  <option value="" i18n="@@featureAccountingBanking-noTaxCode">None</option>
+                  @for (code of taxCodes().data ?? []; track code.id) {
+                    <option [value]="code.code">{{ code.code }} – {{ code.name }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+            <div class="col-md-2">
+              <fpc-form-field
+                [forId]="'matchDescription' + index"
+                i18n-label="@@featureAccountingBanking-description"
+                label="Text"
+              >
+                <fpc-form-control
+                  [controlId]="'matchDescription' + index"
+                  [ngModel]="target.description"
+                  (ngModelChange)="patchTarget(index, { description: $event })"
+                  [name]="'matchDescription' + index"
+                />
+              </fpc-form-field>
+            </div>
+          } @else {
+            <div class="col-md-6">
+              <fpc-form-field
+                [forId]="'matchId' + index"
+                i18n-label="@@featureAccountingBanking-documentId"
+                label="Invoice number"
+              >
+                <fpc-form-control
+                  [controlId]="'matchId' + index"
+                  [ngModel]="target.number"
+                  (ngModelChange)="patchTarget(index, { number: $event, id: '' })"
+                  [name]="'matchId' + index"
+                />
+              </fpc-form-field>
+            </div>
+          }
+          <div class="col-md-3">
             <fpc-form-field
-              [forId]="'matchDescription' + index"
-              i18n-label="@@featureAccountingBanking-description"
-              label="Text"
+              [forId]="'matchAmount' + index"
+              i18n-label="@@featureAccountingBanking-colAmount"
+              label="Amount"
             >
-              <fpc-form-control
-                [controlId]="'matchDescription' + index"
-                [ngModel]="target.description"
-                (ngModelChange)="patchTarget(index, { description: $event })"
-                [name]="'matchDescription' + index"
-              />
+              <fpc-input-group>
+                <fpc-form-control
+                  inputType="number"
+                  step="0.01"
+                  min="0"
+                  [controlId]="'matchAmount' + index"
+                  [ngModel]="target.amount"
+                  (ngModelChange)="patchTarget(index, { amount: $event })"
+                  [name]="'matchAmount' + index"
+                />
+                <span class="input-group-text" fpcInputGroupSuffix>{{ tx.currency }}</span>
+              </fpc-input-group>
             </fpc-form-field>
           </div>
-        } @else {
-          <div class="col-md-6">
-            <fpc-form-field
-              [forId]="'matchId' + index"
-              i18n-label="@@featureAccountingBanking-documentId"
-              label="Invoice number"
-            >
-              <fpc-form-control
-                [controlId]="'matchId' + index"
-                [ngModel]="target.number"
-                (ngModelChange)="patchTarget(index, { number: $event, id: '' })"
-                [name]="'matchId' + index"
-              />
-            </fpc-form-field>
-          </div>
-        }
-        <div class="col-md-2">
-          <fpc-form-field
-            [forId]="'matchAmount' + index"
-            i18n-label="@@featureAccountingBanking-colAmount"
-            label="Amount"
-          >
-            <fpc-form-control
-              inputType="number"
-              step="0.01"
-              min="0"
-              [controlId]="'matchAmount' + index"
-              [ngModel]="target.amount"
-              (ngModelChange)="patchTarget(index, { amount: $event })"
-              [name]="'matchAmount' + index"
-            />
-          </fpc-form-field>
         </div>
-        <div class="col-md-1">
-          <fpc-button
-            variant="outline-danger"
-            iconOnly
-            i18n-ariaLabel="@@featureAccountingBanking-removeTarget"
-            ariaLabel="Remove target"
-            [disabled]="matchTargets().length <= 1"
-            (clicked)="removeTarget(index)"
-          >
-            <i class="bi bi-x-lg" aria-hidden="true"></i>
-          </fpc-button>
-        </div>
-      </div>
-    }
-    <div class="d-flex align-items-center gap-3 mb-2">
-      <fpc-button variant="outline-secondary" size="sm" (clicked)="addTarget()">
-        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-        <span i18n="@@featureAccountingBanking-addTarget">Add target</span>
-      </fpc-button>
+      </ng-template>
+    </fpc-list-editor>
+    <div class="d-flex align-items-center gap-3 mt-2 mb-2">
       <span class="small" [class.text-danger]="!matchValid()">
         <span i18n="@@featureAccountingBanking-assigned">Assigned</span>: {{ money(matchSum(), tx.currency) }} /
         {{ money(matchExpected(), tx.currency) }}
@@ -619,130 +640,158 @@
 <!-- Upload -->
 <fpc-modal [(open)]="uploadOpen" size="lg" [title]="uploadLabel" data-testid="accounting-banking-upload-modal">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
   }
   @if (uploadDone() && importDetail().data; as result) {
     <fpc-alert
+      class="d-block mb-3"
       [variant]="result.status === 'failed' ? 'danger' : 'success'"
       [message]="result.errorMessage ?? null"
       [heading]="result.fileName"
     />
-    <fpc-key-value-list [items]="importDetailItems()" [columns]="2" />
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Import"
+      i18n-title="@@featureAccountingBanking-uploadImportCardTitle"
+      data-testid="accounting-banking-upload-import-card"
+    >
+      <fpc-key-value-list [items]="importDetailItems()" [columns]="2" />
+    </fpc-item-card>
     @if (result.warnings.length) {
-      <h6 class="accounting-section-title" i18n="@@featureAccountingBanking-warnings">Warnings</h6>
-      <ul class="small">
-        @for (warning of result.warnings; track $index) {
-          <li>{{ warning }}</li>
-        }
-      </ul>
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Warnings"
+        i18n-title="@@featureAccountingBanking-warnings"
+        data-testid="accounting-banking-upload-warnings-card"
+      >
+        <ul class="small">
+          @for (warning of result.warnings; track $index) {
+            <li>{{ warning }}</li>
+          }
+        </ul>
+      </fpc-item-card>
     }
   } @else {
-    <fpc-form-field
-      forId="bankUploadFile"
-      i18n-label="@@featureAccountingBanking-file"
-      label="Statement file"
-      [required]="true"
+    <fpc-item-card
+      class="d-block mb-3"
+      title="File"
+      i18n-title="@@featureAccountingBanking-uploadFileCardTitle"
+      data-testid="accounting-banking-upload-file-card"
     >
-      <input
-        id="bankUploadFile"
-        type="file"
-        class="form-control"
-        accept=".xml,.zip,.sta,.mt940,.mt942,.940,.942,.txt,.csv,.tsv,.cod,.coda,.n43,.aeb,.q43,.cfonb,.120,.cbi,.bai,.bai2,.ofx,.qfx,.qif,.dat"
-        (change)="onFileSelected($event)"
-      />
-    </fpc-form-field>
-    <div class="row g-3">
-      <div class="col-md-6">
-        <fpc-form-field forId="bankUploadFormat" i18n-label="@@featureAccountingBanking-colFormat" label="Format">
-          <fpc-form-control
-            controlType="select"
-            controlId="bankUploadFormat"
-            [(ngModel)]="uploadFormat"
-            name="bankUploadFormat"
-          >
-            <option value="auto" i18n="@@featureAccountingBanking-formatAuto">Detect automatically</option>
-            @for (format of formats; track format) {
-              <option [value]="format">{{ format }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          forId="bankUploadAccount"
-          i18n-label="@@featureAccountingBanking-targetAccountField"
-          label="Target account"
-        >
-          <fpc-form-control
-            controlType="select"
-            controlId="bankUploadAccount"
-            [(ngModel)]="uploadAccountId"
-            name="bankUploadAccount"
-          >
-            <option value="" i18n="@@featureAccountingBanking-accountByIban">By IBAN / account number</option>
-            @for (account of accounts().data ?? []; track account.id) {
-              <option [value]="account.id">{{ account.name }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      @if (showCsvOptions()) {
+      <fpc-form-field
+        forId="bankUploadFile"
+        i18n-label="@@featureAccountingBanking-file"
+        label="Statement file"
+        [required]="true"
+      >
+        <input
+          id="bankUploadFile"
+          type="file"
+          class="form-control"
+          accept=".xml,.zip,.sta,.mt940,.mt942,.940,.942,.txt,.csv,.tsv,.cod,.coda,.n43,.aeb,.q43,.cfonb,.120,.cbi,.bai,.bai2,.ofx,.qfx,.qif,.dat"
+          (change)="onFileSelected($event)"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Import options"
+      i18n-title="@@featureAccountingBanking-uploadOptionsCardTitle"
+      data-testid="accounting-banking-upload-options-card"
+    >
+      <div class="row g-3">
         <div class="col-md-6">
-          <fpc-form-field forId="bankUploadCsv" i18n-label="@@featureAccountingBanking-csvLayout" label="CSV layout">
+          <fpc-form-field forId="bankUploadFormat" i18n-label="@@featureAccountingBanking-colFormat" label="Format">
             <fpc-form-control
               controlType="select"
-              controlId="bankUploadCsv"
-              [(ngModel)]="uploadCsvSource"
-              name="bankUploadCsv"
+              controlId="bankUploadFormat"
+              [(ngModel)]="uploadFormat"
+              name="bankUploadFormat"
             >
-              <option value="" i18n="@@featureAccountingBanking-csvAuto">Detect automatically</option>
-              @if ((mappings().data ?? []).length > 0) {
-                <optgroup i18n-label="@@featureAccountingBanking-savedMappings" label="Saved mappings">
-                  @for (mapping of mappings().data ?? []; track mapping.id) {
-                    <option [value]="'mapping:' + mapping.id">{{ mapping.name }}</option>
+              <option value="auto" i18n="@@featureAccountingBanking-formatAuto">Detect automatically</option>
+              @for (format of formats; track format) {
+                <option [value]="format">{{ format }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="bankUploadAccount"
+            i18n-label="@@featureAccountingBanking-targetAccountField"
+            label="Target account"
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="bankUploadAccount"
+              [(ngModel)]="uploadAccountId"
+              name="bankUploadAccount"
+            >
+              <option value="" i18n="@@featureAccountingBanking-accountByIban">By IBAN / account number</option>
+              @for (account of accounts().data ?? []; track account.id) {
+                <option [value]="account.id">{{ account.name }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (showCsvOptions()) {
+          <div class="col-md-6">
+            <fpc-form-field forId="bankUploadCsv" i18n-label="@@featureAccountingBanking-csvLayout" label="CSV layout">
+              <fpc-form-control
+                controlType="select"
+                controlId="bankUploadCsv"
+                [(ngModel)]="uploadCsvSource"
+                name="bankUploadCsv"
+              >
+                <option value="" i18n="@@featureAccountingBanking-csvAuto">Detect automatically</option>
+                @if ((mappings().data ?? []).length > 0) {
+                  <optgroup i18n-label="@@featureAccountingBanking-savedMappings" label="Saved mappings">
+                    @for (mapping of mappings().data ?? []; track mapping.id) {
+                      <option [value]="'mapping:' + mapping.id">{{ mapping.name }}</option>
+                    }
+                  </optgroup>
+                }
+                <optgroup i18n-label="@@featureAccountingBanking-presets" label="Presets">
+                  @for (preset of presets().data ?? []; track preset.key) {
+                    <option [value]="'preset:' + preset.key">{{ preset.label }}</option>
                   }
                 </optgroup>
-              }
-              <optgroup i18n-label="@@featureAccountingBanking-presets" label="Presets">
-                @for (preset of presets().data ?? []; track preset.key) {
-                  <option [value]="'preset:' + preset.key">{{ preset.label }}</option>
-                }
-              </optgroup>
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-      }
-      <div class="col-md-3">
-        <fpc-form-field forId="bankUploadEncoding" i18n-label="@@featureAccountingBanking-encoding" label="Encoding">
-          <fpc-form-control
-            controlType="select"
-            controlId="bankUploadEncoding"
-            [(ngModel)]="uploadEncoding"
-            name="bankUploadEncoding"
-          >
-            @for (encoding of encodings; track encoding) {
-              <option [value]="encoding">{{ encoding }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      @if (showQifOptions()) {
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+        }
         <div class="col-md-3">
-          <fpc-form-field forId="bankUploadQif" i18n-label="@@featureAccountingBanking-qifDates" label="QIF dates">
+          <fpc-form-field forId="bankUploadEncoding" i18n-label="@@featureAccountingBanking-encoding" label="Encoding">
             <fpc-form-control
               controlType="select"
-              controlId="bankUploadQif"
-              [(ngModel)]="uploadQifDateFormat"
-              name="bankUploadQif"
+              controlId="bankUploadEncoding"
+              [(ngModel)]="uploadEncoding"
+              name="bankUploadEncoding"
             >
-              <option value="auto" i18n="@@featureAccountingBanking-qifAuto">Automatic</option>
-              <option value="DMY">DD/MM/YYYY</option>
-              <option value="MDY">MM/DD/YYYY</option>
+              @for (encoding of encodings; track encoding) {
+                <option [value]="encoding">{{ encoding }}</option>
+              }
             </fpc-form-control>
           </fpc-form-field>
         </div>
-      }
-    </div>
+        @if (showQifOptions()) {
+          <div class="col-md-3">
+            <fpc-form-field forId="bankUploadQif" i18n-label="@@featureAccountingBanking-qifDates" label="QIF dates">
+              <fpc-form-control
+                controlType="select"
+                controlId="bankUploadQif"
+                [(ngModel)]="uploadQifDateFormat"
+                name="bankUploadQif"
+              >
+                <option value="auto" i18n="@@featureAccountingBanking-qifAuto">Automatic</option>
+                <option value="DMY">DD/MM/YYYY</option>
+                <option value="MDY">MM/DD/YYYY</option>
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     @if (uploadDone()) {
@@ -804,96 +853,119 @@
 <!-- Financial account -->
 <fpc-modal [(open)]="accountOpen" size="lg" [title]="createAccountLabel">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
   }
-  <div class="row g-3 mb-3">
-    <div class="col-md-8">
-      <fpc-form-field forId="faName" i18n-label="@@featureAccountingBanking-colName" label="Name" [required]="true">
-        <fpc-form-control controlId="faName" [(ngModel)]="accountForm.name" name="faName" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field forId="faKind" i18n-label="@@featureAccountingBanking-colKind" label="Kind">
-        <fpc-form-control controlType="select" controlId="faKind" [(ngModel)]="accountForm.kind" name="faKind">
-          <option value="bank">{{ kindLabel('bank') }}</option>
-          <option value="cash">{{ kindLabel('cash') }}</option>
-          <option value="processor">{{ kindLabel('processor') }}</option>
-          <option value="other">{{ kindLabel('other') }}</option>
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="faIban" label="IBAN">
-        <fpc-form-control controlId="faIban" [(ngModel)]="accountForm.iban" name="faIban" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-3">
-      <fpc-form-field forId="faBic" label="BIC">
-        <fpc-form-control controlId="faBic" [(ngModel)]="accountForm.bic" name="faBic" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-3">
-      <fpc-form-field
-        forId="faNumber"
-        i18n-label="@@featureAccountingBanking-accountNumberField"
-        label="Account number"
-      >
-        <fpc-form-control controlId="faNumber" [(ngModel)]="accountForm.accountNumber" name="faNumber" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-3">
-      <fpc-form-field
-        forId="faCurrency"
-        i18n-label="@@featureAccountingBanking-currency"
-        label="Currency"
-        [required]="true"
-      >
-        <framework-currency-select inputId="faCurrency" [(currency)]="accountForm.currency" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-5">
-      <fpc-form-field
-        forId="faLedger"
-        i18n-label="@@featureAccountingBanking-colLedger"
-        label="Ledger account"
-        [required]="true"
-      >
-        <fpc-form-control controlId="faLedger" [(ngModel)]="accountForm.ledgerAccountNumber" name="faLedger" />
-      </fpc-form-field>
-    </div>
-    @if (accountForm.kind === 'processor') {
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAccountingBanking-accountDetailsCardTitle"
+    data-testid="accounting-banking-account-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-8">
+        <fpc-form-field forId="faName" i18n-label="@@featureAccountingBanking-colName" label="Name" [required]="true">
+          <fpc-form-control controlId="faName" [(ngModel)]="accountForm.name" name="faName" />
+        </fpc-form-field>
+      </div>
       <div class="col-md-4">
-        <fpc-form-field forId="faProcessor" i18n-label="@@featureAccountingBanking-processor" label="Processor">
-          <fpc-form-control
-            controlType="select"
-            controlId="faProcessor"
-            [(ngModel)]="accountForm.processor"
-            name="faProcessor"
-          >
-            <option value="" i18n="@@featureAccountingBanking-noProcessor">None</option>
-            <option value="stripe">Stripe</option>
-            <option value="paypal">PayPal</option>
-            <option value="mollie">Mollie</option>
-            <option value="adyen">Adyen</option>
+        <fpc-form-field forId="faKind" i18n-label="@@featureAccountingBanking-colKind" label="Kind">
+          <fpc-form-control controlType="select" controlId="faKind" [(ngModel)]="accountForm.kind" name="faKind">
+            <option value="bank">{{ kindLabel('bank') }}</option>
+            <option value="cash">{{ kindLabel('cash') }}</option>
+            <option value="processor">{{ kindLabel('processor') }}</option>
+            <option value="other">{{ kindLabel('other') }}</option>
           </fpc-form-control>
         </fpc-form-field>
       </div>
+      <div class="col-md-3">
+        <fpc-form-field
+          forId="faCurrency"
+          i18n-label="@@featureAccountingBanking-currency"
+          label="Currency"
+          [required]="true"
+        >
+          <framework-currency-select inputId="faCurrency" [(currency)]="accountForm.currency" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-5">
+        <fpc-form-field
+          forId="faLedger"
+          i18n-label="@@featureAccountingBanking-colLedger"
+          label="Ledger account"
+          [required]="true"
+        >
+          <fpc-form-control controlId="faLedger" [(ngModel)]="accountForm.ledgerAccountNumber" name="faLedger" />
+        </fpc-form-field>
+      </div>
+      @if (accountForm.kind === 'processor') {
+        <div class="col-md-4">
+          <fpc-form-field forId="faProcessor" i18n-label="@@featureAccountingBanking-processor" label="Processor">
+            <fpc-form-control
+              controlType="select"
+              controlId="faProcessor"
+              [(ngModel)]="accountForm.processor"
+              name="faProcessor"
+            >
+              <option value="" i18n="@@featureAccountingBanking-noProcessor">None</option>
+              <option value="stripe">Stripe</option>
+              <option value="paypal">PayPal</option>
+              <option value="mollie">Mollie</option>
+              <option value="adyen">Adyen</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Bank details"
+    i18n-title="@@featureAccountingBanking-accountBankCardTitle"
+    data-testid="accounting-banking-account-bank-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field forId="faIban" label="IBAN">
+          <fpc-form-control controlId="faIban" [(ngModel)]="accountForm.iban" name="faIban" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field forId="faBic" label="BIC">
+          <fpc-form-control controlId="faBic" [(ngModel)]="accountForm.bic" name="faBic" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-3">
+        <fpc-form-field
+          forId="faNumber"
+          i18n-label="@@featureAccountingBanking-accountNumberField"
+          label="Account number"
+        >
+          <fpc-form-control controlId="faNumber" [(ngModel)]="accountForm.accountNumber" name="faNumber" />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureAccountingBanking-accountOptionsCardTitle"
+    data-testid="accounting-banking-account-options-card"
+  >
+    @if (globalAccess()) {
+      <fpc-form-check
+        checkId="faShared"
+        [(checked)]="accountForm.shared"
+        i18n-label="@@featureAccountingBanking-sharedAccount"
+        label="Shared by all tenants"
+      />
     }
-  </div>
-  @if (globalAccess()) {
     <fpc-form-check
-      checkId="faShared"
-      [(checked)]="accountForm.shared"
-      i18n-label="@@featureAccountingBanking-sharedAccount"
-      label="Shared by all tenants"
+      checkId="faActive"
+      [(checked)]="accountForm.isActive"
+      i18n-label="@@featureAccountingBanking-colActive"
+      label="Active"
     />
-  }
-  <fpc-form-check
-    checkId="faActive"
-    [(checked)]="accountForm.isActive"
-    i18n-label="@@featureAccountingBanking-colActive"
-    label="Active"
-  />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitAccount()" [disabled]="mutating() || !accountFormValid()">
       @if (mutating()) {
@@ -908,55 +980,69 @@
 <!-- CSV mapping -->
 <fpc-modal [(open)]="mappingOpen" size="lg" [title]="createMappingLabel">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
   }
   @if (mappingError(); as err) {
-    <fpc-alert variant="warning" [message]="err" />
+    <fpc-alert class="d-block mb-3" variant="warning" [message]="err" />
   }
-  <div class="row g-3 mb-3">
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="mappingName"
-        i18n-label="@@featureAccountingBanking-colName"
-        label="Name"
-        [required]="true"
-      >
-        <fpc-form-control controlId="mappingName" [(ngModel)]="mappingName" name="mappingName" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="mappingPreset"
-        i18n-label="@@featureAccountingBanking-startFromPreset"
-        label="Start from preset"
-      >
-        <fpc-form-control
-          controlType="select"
-          controlId="mappingPreset"
-          [ngModel]="mappingPreset"
-          (ngModelChange)="applyPreset($event)"
-          name="mappingPreset"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAccountingBanking-mappingDetailsCardTitle"
+    data-testid="accounting-banking-mapping-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="mappingName"
+          i18n-label="@@featureAccountingBanking-colName"
+          label="Name"
+          [required]="true"
         >
-          <option value="" i18n="@@featureAccountingBanking-noPreset">–</option>
-          @for (preset of presets().data ?? []; track preset.key) {
-            <option [value]="preset.key">{{ preset.label }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
+          <fpc-form-control controlId="mappingName" [(ngModel)]="mappingName" name="mappingName" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="mappingPreset"
+          i18n-label="@@featureAccountingBanking-startFromPreset"
+          label="Start from preset"
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="mappingPreset"
+            [ngModel]="mappingPreset"
+            (ngModelChange)="applyPreset($event)"
+            name="mappingPreset"
+          >
+            <option value="" i18n="@@featureAccountingBanking-noPreset">–</option>
+            @for (preset of presets().data ?? []; track preset.key) {
+              <option [value]="preset.key">{{ preset.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
     </div>
-  </div>
-  <!-- Too long for a one-line field hint (hints truncate): the key list is a paragraph above the editor. -->
-  <p class="small text-body-secondary mb-2">{{ mappingHint }}</p>
-  <fpc-form-field forId="mappingJson" i18n-label="@@featureAccountingBanking-mappingJson" label="Mapping (JSON)">
-    <fpc-form-control
-      controlType="textarea"
-      controlId="mappingJson"
-      controlClass="font-monospace small"
-      [rows]="14"
-      [(ngModel)]="mappingJson"
-      name="mappingJson"
-    />
-  </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Column mapping"
+    i18n-title="@@featureAccountingBanking-mappingColumnsCardTitle"
+    data-testid="accounting-banking-mapping-columns-card"
+  >
+    <!-- Too long for a one-line field hint (hints truncate): the key list is a paragraph above the editor. -->
+    <p class="small text-body-secondary mb-2">{{ mappingHint }}</p>
+    <fpc-form-field forId="mappingJson" i18n-label="@@featureAccountingBanking-mappingJson" label="Mapping (JSON)">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="mappingJson"
+        controlClass="font-monospace small"
+        [rows]="14"
+        [(ngModel)]="mappingJson"
+        name="mappingJson"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitMapping()" [disabled]="mutating() || !mappingJson.trim()">
       @if (mutating()) {
@@ -969,55 +1055,69 @@
 </fpc-modal>
 
 <!-- Match rule -->
-<fpc-modal [(open)]="ruleOpen" [title]="createRuleLabel">
+<fpc-modal [(open)]="ruleOpen" size="lg" [title]="createRuleLabel">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
   }
-  <fpc-form-field forId="ruleKind" i18n-label="@@featureAccountingBanking-colRuleKind" label="Kind">
-    <fpc-form-control controlType="select" controlId="ruleKind" [(ngModel)]="ruleForm.kind" name="ruleKind">
-      <option value="iban">IBAN</option>
-      <option value="text" i18n="@@featureAccountingBanking-ruleText">Text</option>
-    </fpc-form-control>
-  </fpc-form-field>
-  <fpc-form-field
-    forId="rulePattern"
-    i18n-label="@@featureAccountingBanking-colPattern"
-    label="Pattern"
-    [required]="true"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Condition"
+    i18n-title="@@featureAccountingBanking-ruleConditionCardTitle"
+    data-testid="accounting-banking-rule-condition-card"
   >
-    <fpc-form-control controlId="rulePattern" [(ngModel)]="ruleForm.pattern" name="rulePattern" />
-  </fpc-form-field>
-  <div class="row g-3 mb-3">
-    <div class="col-md-5">
-      <fpc-form-field forId="ruleTargetType" i18n-label="@@featureAccountingBanking-colTarget" label="Target">
-        <fpc-form-control
-          controlType="select"
-          controlId="ruleTargetType"
-          [(ngModel)]="ruleForm.targetType"
-          name="ruleTargetType"
-        >
-          <option value="customer">{{ ruleTargetLabel('customer') }}</option>
-          <option value="supplier">{{ ruleTargetLabel('supplier') }}</option>
-          <option value="account">{{ ruleTargetLabel('account') }}</option>
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-7">
-      <fpc-form-field
-        forId="ruleTargetId"
-        i18n-label="@@featureAccountingBanking-targetId"
-        label="Customer / supplier number or account no."
-        [required]="true"
-      >
-        <fpc-form-control controlId="ruleTargetId" [(ngModel)]="ruleForm.targetId" name="ruleTargetId" />
-      </fpc-form-field>
-    </div>
-  </div>
-  @if (ruleForm.targetType === 'account') {
-    <fpc-form-field forId="ruleTaxCode" i18n-label="@@featureAccountingBanking-colTaxCode" label="Tax code">
-      <fpc-form-control controlId="ruleTaxCode" [(ngModel)]="ruleForm.taxCode" name="ruleTaxCode" />
+    <fpc-form-field forId="ruleKind" i18n-label="@@featureAccountingBanking-colRuleKind" label="Kind">
+      <fpc-form-control controlType="select" controlId="ruleKind" [(ngModel)]="ruleForm.kind" name="ruleKind">
+        <option value="iban">IBAN</option>
+        <option value="text" i18n="@@featureAccountingBanking-ruleText">Text</option>
+      </fpc-form-control>
     </fpc-form-field>
-  }
+    <fpc-form-field
+      forId="rulePattern"
+      i18n-label="@@featureAccountingBanking-colPattern"
+      label="Pattern"
+      [required]="true"
+    >
+      <fpc-form-control controlId="rulePattern" [(ngModel)]="ruleForm.pattern" name="rulePattern" />
+    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Assign to"
+    i18n-title="@@featureAccountingBanking-ruleTargetCardTitle"
+    data-testid="accounting-banking-rule-target-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-5">
+        <fpc-form-field forId="ruleTargetType" i18n-label="@@featureAccountingBanking-colTarget" label="Target">
+          <fpc-form-control
+            controlType="select"
+            controlId="ruleTargetType"
+            [(ngModel)]="ruleForm.targetType"
+            name="ruleTargetType"
+          >
+            <option value="customer">{{ ruleTargetLabel('customer') }}</option>
+            <option value="supplier">{{ ruleTargetLabel('supplier') }}</option>
+            <option value="account">{{ ruleTargetLabel('account') }}</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-7">
+        <fpc-form-field
+          forId="ruleTargetId"
+          i18n-label="@@featureAccountingBanking-targetId"
+          label="Customer / supplier number or account no."
+          [required]="true"
+        >
+          <fpc-form-control controlId="ruleTargetId" [(ngModel)]="ruleForm.targetId" name="ruleTargetId" />
+        </fpc-form-field>
+      </div>
+    </div>
+    @if (ruleForm.targetType === 'account') {
+      <fpc-form-field forId="ruleTaxCode" i18n-label="@@featureAccountingBanking-colTaxCode" label="Tax code">
+        <fpc-form-control controlId="ruleTaxCode" [(ngModel)]="ruleForm.taxCode" name="ruleTaxCode" />
+      </fpc-form-field>
+    }
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitRule()" [disabled]="mutating() || !ruleValid()">
       @if (mutating()) {

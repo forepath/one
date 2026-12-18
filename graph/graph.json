@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-18T08:20:07.679Z",
+  "generatedAt": "2026-12-18T21:30:11.025Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -134021,6 +134021,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/project-ticket-attachments.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-ticket-attachments.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/project-ticket-attachments.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-tickets.service.ts",
       "type": "injects"
     },
     {

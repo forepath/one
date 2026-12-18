@@ -50,8 +50,9 @@ import {
   FpcFormFieldComponent,
   FpcLabelComponent,
   FpcLaneHeaderComponent,
-  FpcListComponent,
-  FpcListItemComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemActionsDirective,
+  FpcListEditorItemDirective,
   FpcListToolbarComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -73,6 +74,7 @@ import {
   FpcSectionRowComponent,
   FpcSectionColumnComponent,
   FpcDatePipe,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { Actions, ofType } from '@ngrx/effects';
 import { filter, firstValueFrom, pairwise, take } from 'rxjs';
@@ -129,6 +131,7 @@ interface ProjectTicketDetailSubtaskRow {
   selector: 'framework-project-board',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     FpcDatePipe,
     FpcSectionRowComponent,
     FpcSectionColumnComponent,
@@ -152,8 +155,6 @@ interface ProjectTicketDetailSubtaskRow {
     FpcFormFieldComponent,
     FpcLabelComponent,
     FpcLaneHeaderComponent,
-    FpcListComponent,
-    FpcListItemComponent,
     FpcListToolbarComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -162,6 +163,9 @@ interface ProjectTicketDetailSubtaskRow {
     FpcSpinnerComponent,
     FpcTabComponent,
     FpcTabGroupComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
+    FpcListEditorItemActionsDirective,
   ],
   templateUrl: './project-board.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -404,16 +408,21 @@ export class ProjectBoardComponent implements OnInit {
       priority: 1,
     },
   ];
-  /** Time logged on the open ticket: State (billed) · Entry · date · time · duration. */
+  /**
+   * Time logged on the open ticket: State (billed), entry, date, time, duration. Server-paged in the server's
+   * order (newest first), so the columns don't sort.
+   */
   readonly timeColumns: FpcTableColumn<ProjectTimeEntryResponse>[] = [
     {
       id: 'billing',
+      sortable: false,
       label: $localize`:@@featureProjectDetail-colBilling:Billing`,
       type: 'state',
       state: (entry) => timeEntryBillingState(isProjectTimeEntryBilled(entry)),
     },
     {
       id: 'entry',
+      sortable: false,
       label: $localize`:@@featureProjectDetail-colEntry:Entry`,
       value: (entry) => this.timeEntryTitle(entry),
       required: true,
@@ -421,18 +430,21 @@ export class ProjectBoardComponent implements OnInit {
     },
     {
       id: 'date',
+      sortable: false,
       label: $localize`:@@featureProjectDetail-colDate:Date`,
       value: (entry) => entry.startedAt,
       priority: 1,
     },
     {
       id: 'time',
+      sortable: false,
       label: $localize`:@@featureProjectDetail-colTime:Time`,
       value: (entry) => this.formatTimeEntryClockRange(entry.startedAt, entry.endedAt),
       priority: 2,
     },
     {
       id: 'duration',
+      sortable: false,
       label: $localize`:@@featureProjectDetail-colDuration:Duration`,
       value: (entry) => this.formatMinutes(entry.durationMinutes),
       align: 'end',
@@ -466,6 +478,10 @@ export class ProjectBoardComponent implements OnInit {
     },
   ];
   readonly ticketTimeLoading = toSignal(this.ticketTimeLoading$, { initialValue: false });
+  /** Server paging of the open ticket's time entries (replace-page; the store loads page 1 when a ticket opens). */
+  readonly ticketTimeTotal = toSignal(this.timeEntriesFacade.ticketTotal$, { initialValue: 0 });
+  readonly ticketTimePage = toSignal(this.timeEntriesFacade.ticketPage$, { initialValue: 1 });
+  readonly ticketTimePageSize = toSignal(this.timeEntriesFacade.ticketPageSize$, { initialValue: 25 });
   readonly ticketTimeSaving = toSignal(this.ticketTimeSaving$, { initialValue: false });
   readonly milestones = toSignal(this.milestonesFacade.milestones$, {
     initialValue: [] as ProjectMilestoneResponse[],
@@ -566,6 +582,11 @@ export class ProjectBoardComponent implements OnInit {
       open: this.deleteTicketConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        // `saving$` is shared by every ticket mutation (update, lock, comment): only a confirmed delete closes the detail.
+        if (!this.ticketPendingDelete()) {
+          return;
+        }
+
         this.ticketPendingDelete.set(null);
         this.detailModalSwap.suspended = false;
         this.closeDetail();
@@ -998,6 +1019,26 @@ export class ProjectBoardComponent implements OnInit {
     });
   }
 
+  /** Loads another page / page size of the open ticket's time entries (pager of the nested table). */
+  loadTicketTimePage(page: number, pageSize = this.ticketTimePageSize()): void {
+    const ticketId = this.detail()?.id;
+
+    if (!ticketId) return;
+
+    if (page === this.ticketTimePage() && pageSize === this.ticketTimePageSize()) return;
+
+    this.timeEntriesFacade.loadTicketPage(this.projectId, ticketId, page, pageSize);
+  }
+
+  /** Reloads the current page of the open ticket's time entries (refresh of the nested table). */
+  reloadTicketTimePage(): void {
+    const ticketId = this.detail()?.id;
+
+    if (!ticketId) return;
+
+    this.timeEntriesFacade.loadTicketPage(this.projectId, ticketId, this.ticketTimePage(), this.ticketTimePageSize());
+  }
+
   timeEntryTitle(entry: ProjectTimeEntryResponse): string {
     const description = entry.description?.trim();
 
@@ -1109,6 +1150,9 @@ export class ProjectBoardComponent implements OnInit {
 
     input.value = '';
   }
+
+  /** Accessible row name of an attachment in the list editor (remove button, announcements). */
+  readonly attachmentItemLabel = (attachment: ProjectTicketAttachmentResponse): string => attachment.fileName;
 
   downloadTicketAttachment(attachment: ProjectTicketAttachmentResponse, ticket: ProjectTicketResponse): void {
     this.ticketsService

@@ -1,4 +1,3 @@
-export * from './lib/constants/admin-webhooks.constants';
 export * from './lib/tokens/notification-admin-environment';
 export * from './lib/tokens/notification-admin-client-provider';
 export * from './lib/types/webhook-endpoint.types';

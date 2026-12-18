@@ -1,8 +1,22 @@
+@use 'sass:list';
+
 :host {
+  // Row actions are exactly as tall as the controls next to them (and square), so a row never grows for its buttons;
+  // the label offset levels them with the first control of a labelled row (label line + its 0.25rem gap).
+  --fpc-list-editor-action-size: var(--fpc-control-height-md, 2.375rem);
+  // Label line (base font 0.875rem x line height 1.5) + the label's 0.25rem bottom margin.
+  --fpc-list-editor-label-offset: calc(1.5 * 0.875rem + 0.25rem);
+
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
+}
+
+:host(.fpc-list-editor--sm) {
+  --fpc-list-editor-action-size: var(--fpc-control-height-sm, 1.875rem);
+  // `sm` labels: 0.765625rem (0.875 x base) x 1.5 + 0.25rem.
+  --fpc-list-editor-label-offset: calc(1.5 * 0.765625rem + 0.25rem);
 }
 
 .fpc-list-editor__heading {
@@ -74,14 +88,36 @@
   gap: 0.125rem;
 }
 
-// Quiet square icon buttons (the header action tier).
+// Square icon buttons, all muted like header actions: move up / down quiet here, Remove (outline-danger trash) and the
+// header Add get the shared quiet tones from `styles/_controls.scss` (both slots are registered header action slots).
 .fpc-list-editor__action {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--fpc-list-editor-action-size);
+  height: var(--fpc-list-editor-action-size);
   padding: 0;
+  line-height: 1;
+
+  &:disabled {
+    opacity: 0.35;
+  }
+}
+
+// Extra row actions come from the consumer's template (`fpcListEditorItemActions`): same muted square as Remove.
+:host ::ng-deep .fpc-list-editor__actions > .btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--fpc-list-editor-action-size);
+  height: var(--fpc-list-editor-action-size);
+  padding: 0;
+  line-height: 1;
+}
+
+.fpc-list-editor__action--move {
   color: var(--bs-secondary-color);
   background: transparent;
   border: 0;
@@ -91,33 +127,110 @@
     color: var(--bs-emphasis-color);
     background-color: var(--bs-tertiary-bg);
   }
-
-  &:disabled {
-    opacity: 0.35;
-  }
 }
 
-.fpc-list-editor__action--remove:hover:not(:disabled) {
-  color: var(--bs-danger-text-emphasis);
+:host(.fpc-list-editor--inline) .fpc-list-editor__item {
+  align-items: center;
 }
 
-:host(.fpc-list-editor--inline) {
-  .fpc-list-editor__item {
-    align-items: center;
-  }
-
-  .fpc-list-editor__action {
-    height: 2.375rem;
-  }
-}
-
+// Card / inline layouts: the same outline add button, under the entries.
 .fpc-list-editor__add {
   align-self: flex-start;
-  color: var(--bs-body-color);
-  background-color: var(--bs-tertiary-bg);
-  border: var(--bs-border-width) dashed var(--bs-border-color);
+}
 
-  &:hover:not(:disabled) {
-    border-color: var(--bs-primary);
+// Rows: one box (header, entries, optional custom add row); the row's fields grow, its actions sit at the end,
+// level with the row's first controls (see the label offset below).
+:host(.fpc-list-editor--rows) .fpc-list-editor__items {
+  gap: 0;
+}
+
+.fpc-list-editor__box {
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.fpc-list-editor__item--row {
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color-translucent);
+
+  // The fields close flush with the row padding (their own bottom margin would push the remove button off level).
+  ::ng-deep .fpc-form-field:last-child {
+    margin-bottom: 0;
   }
+}
+
+.fpc-list-editor__empty-state {
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color-translucent);
+}
+
+// A row whose FIRST line is a labelled field: its actions drop by one label line, level with that control. Only the
+// first line counts (a field directly in the row, in its first grid column, or in up to two leading wrappers), so a row
+// that opens with plain text (a summary, a title) keeps its actions on that line even when labelled fields follow
+// (e.g. an expanded edit form). The row template is the consumer's content, hence the deep selector.
+$_body: '> .fpc-list-editor__item-body';
+$_lead: ('', ' > :first-child', ' > :first-child > :first-child');
+$_field: (
+  ' > fpc-form-field:first-child > fpc-label',
+  ' > .row:first-child > :first-child > fpc-form-field:first-child > fpc-label'
+);
+$_first-line-labelled: ();
+
+@each $lead in $_lead {
+  @each $field in $_field {
+    $_first-line-labelled: list.append($_first-line-labelled, ':has(#{$_body}#{$lead}#{$field})', comma);
+  }
+}
+
+:host ::ng-deep .fpc-list-editor__item--row:is(#{$_first-line-labelled}) > .fpc-list-editor__actions {
+  margin-top: var(--fpc-list-editor-label-offset);
+}
+
+// Without an add row (disabled, nothing projected) the last entry / the empty state ends at the box edge: no separator
+// on top of the box border.
+.fpc-list-editor__items:has(+ .fpc-list-editor__add-slot:empty:last-child) > .fpc-list-editor__item--row:last-child,
+.fpc-list-editor__empty-state:has(+ .fpc-list-editor__add-slot:empty:last-child) {
+  border-bottom: 0;
+}
+
+// Header: what the list holds, like a card header.
+.fpc-list-editor__box-header {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: var(--fpc-list-editor-action-size);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.fpc-list-editor__box-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fpc-list-editor__box-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.125rem;
+  margin-inline-start: auto;
+}
+
+// Custom add row (a projected picker): a footer tinted like the header.
+.fpc-list-editor__add-slot {
+  padding: 0.5rem 1rem;
+  background-color: var(--bs-tertiary-bg);
+}
+
+// Collapses when nothing is projected (then the last entry / the empty state closes the box).
+.fpc-list-editor__add-slot:empty {
+  display: none;
 }

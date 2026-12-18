@@ -76,7 +76,9 @@
           persistKey="decabill-vehicles-statistics-by-vehicle"
           data-testid="vehicles-statistics-by-vehicle"
         >
-          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="truck" [message]="noDataLabel" />
+          </span>
         </fpc-data-table>
       </fpc-panel>
       @if (aggregate()) {
@@ -91,7 +93,9 @@
             emptyIcon="buildings"
             persistKey="decabill-vehicles-statistics-by-tenant"
           >
-            <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+            <span fpcDataTableEmpty>
+              <fpc-empty-state size="sm" icon="buildings" [message]="noDataLabel" />
+            </span>
           </fpc-data-table>
         </fpc-panel>
       }

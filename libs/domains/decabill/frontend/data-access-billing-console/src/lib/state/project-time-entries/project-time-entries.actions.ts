@@ -68,25 +68,21 @@ export const projectBoardTimeEntryRemoved = createAction(
   props<{ id: string; projectId: string }>(),
 );
 
-export const loadProjectTicketTimeEntries = createAction(
-  '[ProjectTimeEntries] Load Ticket',
-  props<{ projectId: string; ticketId: string }>(),
-);
-export const loadProjectTicketTimeEntriesBatch = createAction(
-  '[ProjectTimeEntries] Load Ticket Batch',
-  props<{
-    projectId: string;
-    ticketId: string;
-    offset: number;
-    accumulatedEntries: ProjectTimeEntryResponse[];
-  }>(),
-);
-export const loadProjectTicketTimeEntriesSuccess = createAction(
-  '[ProjectTimeEntries] Load Ticket Success',
-  props<{ entries: ProjectTimeEntryResponse[] }>(),
-);
 export const loadProjectTicketTimeEntriesFailure = createAction(
   '[ProjectTimeEntries] Load Ticket Failure',
   props<{ error: string }>(),
 );
 export const clearProjectTicketTimeEntries = createAction('[ProjectTimeEntries] Clear Ticket Scope');
+
+/**
+ * One page of the open ticket's time entries (replace-page; 1-based page, `BILLING_LIST_PAGE_SIZE` by default). Feeds
+ * the paged time table of the ticket detail.
+ */
+export const loadProjectTicketTimeEntriesPage = createAction(
+  '[ProjectTimeEntries] Load Ticket Page',
+  props<{ projectId: string; ticketId: string; page?: number; pageSize?: number }>(),
+);
+export const loadProjectTicketTimeEntriesPageSuccess = createAction(
+  '[ProjectTimeEntries] Load Ticket Page Success',
+  props<{ entries: ProjectTimeEntryResponse[]; total: number }>(),
+);

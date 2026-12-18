@@ -189,7 +189,7 @@
       <fpc-empty-state
         icon="globe2"
         i18n-message="@@featureDnsManager-noGrants"
-        message="No zones are available for this service yet. Add a subdomain or your own domain."
+        message="No zones are available for this service yet."
         data-testid="dns-manager-empty"
       />
     }
@@ -198,64 +198,84 @@
 
 <fpc-modal
   [(open)]="recordOpen"
+  size="lg"
   [title]="editingRecord() ? editRecordLabel : addRecordLabel"
   data-testid="dns-record-modal"
 >
-  <fpc-form-field forId="dnsRecordType" i18n-label="@@featureDnsManager-type" label="Type" required>
-    <fpc-form-control controlType="select" controlId="dnsRecordType" [(ngModel)]="recordForm.type" name="dnsRecordType">
-      @for (type of recordTypes(); track type) {
-        <option [value]="type">{{ type }}</option>
-      }
-    </fpc-form-control>
-  </fpc-form-field>
-  <fpc-form-field forId="dnsRecordName" i18n-label="@@featureDnsManager-name" label="Name (@ for the zone itself)">
-    <fpc-form-control
-      controlId="dnsRecordName"
-      [(ngModel)]="recordForm.name"
-      name="dnsRecordName"
-      placeholder="@"
-      data-testid="dns-record-name"
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="dnsRecordContent" i18n-label="@@featureDnsManager-content" label="Content" required>
-    <fpc-form-control
-      controlId="dnsRecordContent"
-      [(ngModel)]="recordForm.content"
-      name="dnsRecordContent"
-      data-testid="dns-record-content"
-    />
-  </fpc-form-field>
-  @if (needsPriority()) {
-    <fpc-form-field forId="dnsRecordPriority" i18n-label="@@featureDnsManager-priority" label="Priority" required>
-      <fpc-form-control
-        controlId="dnsRecordPriority"
-        inputType="number"
-        min="0"
-        max="65535"
-        [(ngModel)]="recordForm.priority"
-        name="dnsRecordPriority"
-      />
-    </fpc-form-field>
-  }
-  <fpc-form-field forId="dnsRecordTtl" i18n-label="@@featureDnsManager-ttl" label="TTL (seconds)">
-    <fpc-form-control controlType="select" controlId="dnsRecordTtl" [(ngModel)]="recordForm.ttl" name="dnsRecordTtl">
-      @for (ttl of ttlOptions; track ttl) {
-        <option [value]="ttl">{{ ttl === 1 ? autoTtlLabel : ttl }}</option>
-      }
-    </fpc-form-control>
-  </fpc-form-field>
-  @if (canProxy()) {
-    <fpc-form-switch
-      switchId="dnsRecordProxied"
-      name="dnsRecordProxied"
-      [(ngModel)]="recordForm.proxied"
-      i18n-label="@@featureDnsManager-proxied"
-      label="Proxied by the DNS provider"
-    />
-  }
   @if (mutationError(); as err) {
     <fpc-alert variant="danger" [message]="err" />
   }
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Record"
+    i18n-title="@@featureDnsManager-recordCardTitle"
+    data-testid="dns-record-record-card"
+  >
+    <fpc-form-field forId="dnsRecordType" i18n-label="@@featureDnsManager-type" label="Type" required>
+      <fpc-form-control
+        controlType="select"
+        controlId="dnsRecordType"
+        [(ngModel)]="recordForm.type"
+        name="dnsRecordType"
+      >
+        @for (type of recordTypes(); track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    <fpc-form-field forId="dnsRecordName" i18n-label="@@featureDnsManager-name" label="Name (@ for the zone itself)">
+      <fpc-form-control
+        controlId="dnsRecordName"
+        [(ngModel)]="recordForm.name"
+        name="dnsRecordName"
+        placeholder="@"
+        data-testid="dns-record-name"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="dnsRecordContent" i18n-label="@@featureDnsManager-content" label="Content" required>
+      <fpc-form-control
+        controlId="dnsRecordContent"
+        [(ngModel)]="recordForm.content"
+        name="dnsRecordContent"
+        data-testid="dns-record-content"
+      />
+    </fpc-form-field>
+    @if (needsPriority()) {
+      <fpc-form-field forId="dnsRecordPriority" i18n-label="@@featureDnsManager-priority" label="Priority" required>
+        <fpc-form-control
+          controlId="dnsRecordPriority"
+          inputType="number"
+          min="0"
+          max="65535"
+          [(ngModel)]="recordForm.priority"
+          name="dnsRecordPriority"
+        />
+      </fpc-form-field>
+    }
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureDnsManager-recordOptionsCardTitle"
+    data-testid="dns-record-options-card"
+  >
+    <fpc-form-field forId="dnsRecordTtl" i18n-label="@@featureDnsManager-ttl" label="TTL (seconds)">
+      <fpc-form-control controlType="select" controlId="dnsRecordTtl" [(ngModel)]="recordForm.ttl" name="dnsRecordTtl">
+        @for (ttl of ttlOptions; track ttl) {
+          <option [value]="ttl">{{ ttl === 1 ? autoTtlLabel : ttl }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+    @if (canProxy()) {
+      <fpc-form-check
+        checkId="dnsRecordProxied"
+        name="dnsRecordProxied"
+        [(ngModel)]="recordForm.proxied"
+        i18n-label="@@featureDnsManager-proxied"
+        label="Proxied by the DNS provider"
+      />
+    }
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -290,7 +310,7 @@
 </fpc-modal>
 
 <!-- One "add domain" flow: the user picks the kind (subdomain of an offered zone, own domain, admin grant). -->
-<fpc-modal [(open)]="addDomainOpen" [title]="addDomainLabel" data-testid="dns-add-domain-modal">
+<fpc-modal [(open)]="addDomainOpen" size="lg" [title]="addDomainLabel" data-testid="dns-add-domain-modal">
   @if (addKinds().length > 1) {
     <div class="mb-3">
       <fpc-button-group [ariaLabel]="addKindLabel" data-testid="dns-add-kind">
@@ -306,113 +326,120 @@
       </fpc-button-group>
     </div>
   }
-  @switch (addKind()) {
-    @case ('subdomain') {
-      <fpc-form-field forId="dnsClaimZone" i18n-label="@@featureDnsManager-zone" label="Zone" required>
-        <fpc-form-control
-          controlType="select"
-          controlId="dnsClaimZone"
-          [ngModel]="claimZoneId"
-          (ngModelChange)="setClaimZone($event)"
-          name="dnsClaimZone"
-        >
-          @for (offer of claimableOffers(); track offer.zoneId) {
-            <option [value]="offer.zoneId">{{ offer.zoneName }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-      @if (selectedOffer(); as offer) {
-        <p class="small text-body-secondary">{{ offerModeLabel(offer) }}</p>
-        <!-- "Generate" only fills in a free name and holds it for this service; "Add subdomain" creates it. -->
-        <fpc-form-field forId="dnsClaimLabel" i18n-label="@@featureDnsManager-subdomain" label="Subdomain">
-          <fpc-input-group>
-            <fpc-form-control
-              controlId="dnsClaimLabel"
-              [(ngModel)]="claimLabelText"
-              (ngModelChange)="claimHeldUntil.set(null)"
-              name="dnsClaimLabel"
-              [placeholder]="offer.labelMode === 'generated' ? '' : 'my-shop'"
-              [readOnly]="offer.labelMode === 'generated'"
-              data-testid="dns-claim-label"
-            />
-            @if (offer.labelMode !== 'custom') {
-              <fpc-button
-                fpcInputGroupSuffix
-                variant="secondary"
-                [disabled]="mutating() || generating()"
-                [loading]="generating()"
-                (clicked)="generateClaimLabel()"
-                data-testid="dns-claim-generate"
-              >
-                <span i18n="@@featureDnsManager-generate">Generate</span>
-              </fpc-button>
+  <fpc-item-card
+    class="d-block"
+    title="Domain"
+    i18n-title="@@featureDnsManager-addDomainCardTitle"
+    data-testid="dns-add-domain-card"
+  >
+    @switch (addKind()) {
+      @case ('subdomain') {
+        <fpc-form-field forId="dnsClaimZone" i18n-label="@@featureDnsManager-zone" label="Zone" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsClaimZone"
+            [ngModel]="claimZoneId"
+            (ngModelChange)="setClaimZone($event)"
+            name="dnsClaimZone"
+          >
+            @for (offer of claimableOffers(); track offer.zoneId) {
+              <option [value]="offer.zoneId">{{ offer.zoneName }}</option>
             }
-          </fpc-input-group>
+          </fpc-form-control>
         </fpc-form-field>
-        @if (claimLabelText.trim()) {
-          <p class="small font-monospace mb-1">{{ claimLabelText.trim().toLowerCase() }}.{{ offer.zoneName }}</p>
-        }
-        @if (claimHeldUntil(); as until) {
-          <p class="small text-body-secondary mb-0" data-testid="dns-claim-held" i18n="@@featureDnsManager-heldUntil">
-            Reserved for you until {{ until | date: 'shortTime' }}. It is only added when you click Add subdomain.
-          </p>
-        }
-      }
-    }
-    @case ('own') {
-      <p class="small text-body-secondary" i18n="@@featureDnsManager-ownDomainHelp">
-        The domain is set up at our DNS provider. Afterwards, set the nameservers shown at your registrar to activate
-        it.
-      </p>
-      <fpc-form-field forId="dnsOwnDomain" i18n-label="@@featureDnsManager-domain" label="Domain" required>
-        <fpc-form-control
-          controlId="dnsOwnDomain"
-          [(ngModel)]="ownDomainName"
-          name="dnsOwnDomain"
-          placeholder="example.org"
-          data-testid="dns-own-domain-name"
-        />
-      </fpc-form-field>
-    }
-    @case ('grant') {
-      <fpc-form-field forId="dnsAdminGrantZone" i18n-label="@@featureDnsManager-zone" label="Zone" required>
-        <fpc-form-control
-          controlType="select"
-          controlId="dnsAdminGrantZone"
-          [(ngModel)]="adminGrantZoneId"
-          name="dnsAdminGrantZone"
-        >
-          @for (zone of adminZones(); track zone.id) {
-            <option [value]="zone.id">{{ zone.name }} ({{ zone.kind }})</option>
+        @if (selectedOffer(); as offer) {
+          <p class="small text-body-secondary">{{ offerModeLabel(offer) }}</p>
+          <!-- "Generate" only fills in a free name and holds it for this service; "Add subdomain" creates it. -->
+          <fpc-form-field forId="dnsClaimLabel" i18n-label="@@featureDnsManager-subdomain" label="Subdomain">
+            <fpc-input-group>
+              <fpc-form-control
+                controlId="dnsClaimLabel"
+                [(ngModel)]="claimLabelText"
+                (ngModelChange)="claimHeldUntil.set(null)"
+                name="dnsClaimLabel"
+                [placeholder]="offer.labelMode === 'generated' ? '' : 'my-shop'"
+                [readOnly]="offer.labelMode === 'generated'"
+                data-testid="dns-claim-label"
+              />
+              @if (offer.labelMode !== 'custom') {
+                <fpc-button
+                  fpcInputGroupSuffix
+                  variant="secondary"
+                  [disabled]="mutating() || generating()"
+                  [loading]="generating()"
+                  (clicked)="generateClaimLabel()"
+                  data-testid="dns-claim-generate"
+                >
+                  <span i18n="@@featureDnsManager-generate">Generate</span>
+                </fpc-button>
+              }
+            </fpc-input-group>
+          </fpc-form-field>
+          @if (claimLabelText.trim()) {
+            <p class="small font-monospace mb-1">{{ claimLabelText.trim().toLowerCase() }}.{{ offer.zoneName }}</p>
           }
-        </fpc-form-control>
-      </fpc-form-field>
-      @if (adminGrantZone()?.kind === 'platform') {
-        <fpc-form-field
-          forId="dnsAdminGrantLabel"
-          i18n-label="@@featureDnsManager-subdomainOptional"
-          label="Subdomain (empty: generated)"
-        >
-          <fpc-form-control controlId="dnsAdminGrantLabel" [(ngModel)]="adminGrantLabel" name="dnsAdminGrantLabel" />
+          @if (claimHeldUntil(); as until) {
+            <p class="small text-body-secondary mb-0" data-testid="dns-claim-held" i18n="@@featureDnsManager-heldUntil">
+              Reserved for you until {{ until | date: 'shortTime' }}. It is only added when you click Add subdomain.
+            </p>
+          }
+        }
+      }
+      @case ('own') {
+        <p class="small text-body-secondary" i18n="@@featureDnsManager-ownDomainHelp">
+          The domain is set up at our DNS provider. Afterwards, set the nameservers shown at your registrar to activate
+          it.
+        </p>
+        <fpc-form-field forId="dnsOwnDomain" i18n-label="@@featureDnsManager-domain" label="Domain" required>
+          <fpc-form-control
+            controlId="dnsOwnDomain"
+            [(ngModel)]="ownDomainName"
+            name="dnsOwnDomain"
+            placeholder="example.org"
+            data-testid="dns-own-domain-name"
+          />
         </fpc-form-field>
       }
-      <fpc-form-field
-        forId="dnsAdminGrantAccess"
-        i18n-label="@@featureDnsManager-customerAccessLabel"
-        label="Customer access"
-      >
-        <fpc-form-control
-          controlType="select"
-          controlId="dnsAdminGrantAccess"
-          [(ngModel)]="adminGrantAccess"
-          name="dnsAdminGrantAccess"
+      @case ('grant') {
+        <fpc-form-field forId="dnsAdminGrantZone" i18n-label="@@featureDnsManager-zone" label="Zone" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsAdminGrantZone"
+            [(ngModel)]="adminGrantZoneId"
+            name="dnsAdminGrantZone"
+          >
+            @for (zone of adminZones(); track zone.id) {
+              <option [value]="zone.id">{{ zone.name }} ({{ zone.kind }})</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        @if (adminGrantZone()?.kind === 'platform') {
+          <fpc-form-field
+            forId="dnsAdminGrantLabel"
+            i18n-label="@@featureDnsManager-subdomainOptional"
+            label="Subdomain (empty: generated)"
+          >
+            <fpc-form-control controlId="dnsAdminGrantLabel" [(ngModel)]="adminGrantLabel" name="dnsAdminGrantLabel" />
+          </fpc-form-field>
+        }
+        <fpc-form-field
+          forId="dnsAdminGrantAccess"
+          i18n-label="@@featureDnsManager-customerAccessLabel"
+          label="Customer access"
         >
-          <option value="write">{{ writeLabel }}</option>
-          <option value="read">{{ readLabel }}</option>
-        </fpc-form-control>
-      </fpc-form-field>
+          <fpc-form-control
+            controlType="select"
+            controlId="dnsAdminGrantAccess"
+            [(ngModel)]="adminGrantAccess"
+            name="dnsAdminGrantAccess"
+          >
+            <option value="write">{{ writeLabel }}</option>
+            <option value="read">{{ readLabel }}</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      }
     }
-  }
+  </fpc-item-card>
   @if (mutationError(); as err) {
     <fpc-alert variant="danger" [message]="err" />
   }

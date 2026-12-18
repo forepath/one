@@ -523,16 +523,23 @@
   </p>
 </fpc-confirm-dialog>
 
-<fpc-modal [(open)]="renameFileModalOpen" [title]="getRenameModalTitle()" (closed)="cancelRenameItem()">
+<fpc-modal [(open)]="renameFileModalOpen" [title]="getRenameModalTitle()" size="lg" (closed)="cancelRenameItem()">
   <p>{{ getRenameModalMessage() }}</p>
-  <fpc-form-field forId="renameNewName" i18n-label="@@featureFileTree-newNameLabel" label="New name">
-    <fpc-form-control
-      controlId="renameNewName"
-      [(ngModel)]="renameNewName"
-      (keydown.enter)="confirmRenameItem()"
-      (keydown.escape)="cancelRenameItem()"
-    />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Name"
+    i18n-title="@@featureFileTree-renameCardTitle"
+    data-testid="file-tree-rename-name-card"
+  >
+    <fpc-form-field forId="renameNewName" i18n-label="@@featureFileTree-newNameLabel" label="New name">
+      <fpc-form-control
+        controlId="renameNewName"
+        [(ngModel)]="renameNewName"
+        (keydown.enter)="confirmRenameItem()"
+        (keydown.escape)="cancelRenameItem()"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button
       variant="primary"
@@ -545,28 +552,35 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="moveFileModalOpen" [title]="getMoveModalTitle()" (closed)="cancelMoveItem()">
+<fpc-modal [(open)]="moveFileModalOpen" [title]="getMoveModalTitle()" size="lg" (closed)="cancelMoveItem()">
   <p>{{ getMoveModalMessage() }}</p>
-  <fpc-form-field
-    forId="moveDestinationPath"
-    i18n-label="@@featureFileTree-destinationPathLabel"
-    label="Destination path"
+  <fpc-item-card
+    class="d-block"
+    title="Location"
+    i18n-title="@@featureFileTree-moveCardTitle"
+    data-testid="file-tree-move-location-card"
   >
-    <fpc-form-control
-      controlId="moveDestinationPath"
-      [(ngModel)]="moveDestinationPath"
-      (keydown.enter)="confirmMoveItem()"
-      (keydown.escape)="cancelMoveItem()"
-      i18n-placeholder="@@featureFileTree-moveDestinationPlaceholder"
-      placeholder="Enter destination path (e.g., 'folder' or 'folder/subfolder')"
-    />
-    <span fpcFormFieldHint class="d-block" i18n="@@featureFileTree-moveDestinationHint">
-      Use '.' for the root or a relative path, e.g. 'folder/sub'.
-    </span>
-    <span fpcFormFieldHint class="d-block">
-      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ getMoveDestinationLabel() }}
-    </span>
-  </fpc-form-field>
+    <fpc-form-field
+      forId="moveDestinationPath"
+      i18n-label="@@featureFileTree-destinationPathLabel"
+      label="Destination path"
+    >
+      <fpc-form-control
+        controlId="moveDestinationPath"
+        [(ngModel)]="moveDestinationPath"
+        (keydown.enter)="confirmMoveItem()"
+        (keydown.escape)="cancelMoveItem()"
+        i18n-placeholder="@@featureFileTree-moveDestinationPlaceholder"
+        placeholder="Enter destination path (e.g., 'folder' or 'folder/subfolder')"
+      />
+      <span fpcFormFieldHint class="d-block" i18n="@@featureFileTree-moveDestinationHint">
+        Use '.' for the root or a relative path, e.g. 'folder/sub'.
+      </span>
+      <span fpcFormFieldHint class="d-block">
+        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ getMoveDestinationLabel() }}
+      </span>
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button
       variant="primary"

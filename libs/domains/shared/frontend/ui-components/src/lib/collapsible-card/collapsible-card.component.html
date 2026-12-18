@@ -1,0 +1,36 @@
+<fpc-item-card class="d-block" [title]="title()" (click)="onCardClick($event)">
+  @if (warning(); as warningText) {
+    <fpc-badge
+      fpcItemCardTitle
+      class="fpc-collapsible-card__warning"
+      tone="warning"
+      icon="exclamation-triangle"
+      iconOnly
+      [label]="warningText"
+      data-testid="collapsible-card-warning"
+    />
+  }
+  <ng-container ngProjectAs="[fpcItemCardTitle]"><ng-content select="[fpcCollapsibleCardTitle]" /></ng-container>
+  <span fpcItemCardActions class="d-flex align-items-center gap-1">
+    <ng-content select="[fpcCollapsibleCardActions]" />
+    <fpc-button
+      variant="link"
+      iconOnly
+      [attr.aria-controls]="collapseId()"
+      [attr.title]="toggleLabel()"
+      [ariaLabel]="toggleLabel()"
+      [ariaExpanded]="expanded()"
+      class="flex-shrink-0 fpc-collapsible-card__toggle"
+      data-testid="collapsible-card-toggle"
+    >
+      <i
+        class="bi bi-chevron-down fpc-collapsible-card__chevron"
+        [class.fpc-collapsible-card__chevron--open]="expanded()"
+        aria-hidden="true"
+      ></i>
+    </fpc-button>
+  </span>
+  <div class="collapse" [class.show]="expanded()" [id]="collapseId()">
+    <ng-content />
+  </div>
+</fpc-item-card>

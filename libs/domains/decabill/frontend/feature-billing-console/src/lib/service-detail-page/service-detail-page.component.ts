@@ -73,6 +73,7 @@ import {
   FpcBoardLaneComponent,
   FpcEmptyStateComponent,
   FpcFormTextDirective,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import type { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexStroke, ApexXAxis } from 'ng-apexcharts';
 import { NgApexchartsModule } from 'ng-apexcharts';
@@ -171,6 +172,7 @@ function isDashboardUrl(url: string | null | undefined): boolean {
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcLaneHeaderComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,

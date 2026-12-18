@@ -16,9 +16,11 @@ import {
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcMultiSelectComponent,
@@ -29,6 +31,7 @@ import {
   type FpcMenuItem,
   type FpcMultiSelectOption,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 
@@ -250,6 +253,7 @@ export function shippingCountryOptions(
   selector: 'framework-admin-shipping-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     ShipmentsNavComponent,
     CommonModule,
     FormsModule,
@@ -261,7 +265,6 @@ export function shippingCountryOptions(
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcMultiSelectComponent,
@@ -271,6 +274,9 @@ export function shippingCountryOptions(
     FpcTableCellDirective,
     CatalogCurrencyPricesComponent,
     CurrencySelectComponent,
+    FpcFormCheckComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
   ],
   templateUrl: './admin-shipping-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -293,7 +299,10 @@ export class AdminShippingPageComponent implements OnInit {
   readonly deleteTitle = $localize`:@@featureShipping-deleteTitle:Delete shipping zone?`;
   readonly createTitle = $localize`:@@featureShipping-createTitle:Add shipping zone`;
   readonly editTitle = $localize`:@@featureShipping-editTitle:Edit shipping zone`;
-  readonly removeRateLabel = $localize`:@@featureShipping-removeRate:Remove rate`;
+  readonly addRateLabel = $localize`:@@featureShipping-addRate:Add rate`;
+  private readonly rateWord = $localize`:@@featureShipping-rateWord:Rate`;
+  /** Accessible row name of the rate editor (remove button, announcements). */
+  readonly rateItemLabel = (_rate: ShippingRateRow, index: number): string => `${this.rateWord} ${index + 1}`;
   readonly weightLabel = $localize`:@@featureShipping-rateWeight:Up to (kg)`;
   readonly priceLabel = $localize`:@@featureShipping-ratePrice:Price (net)`;
   readonly anyWeightPlaceholder = $localize`:@@featureShipping-anyWeight:Any weight`;

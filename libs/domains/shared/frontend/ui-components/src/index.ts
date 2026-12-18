@@ -150,6 +150,12 @@ export { FpcFormControlComponent } from './lib/form-control/form-control.compone
 export type { FpcFormControlSize, FpcFormControlType } from './lib/form-control/form-control.component';
 export { FpcFormFieldComponent } from './lib/form-field/form-field.component';
 export { FpcItemCardComponent } from './lib/item-card/item-card.component';
+export {
+  FPC_COLLAPSIBLE_CARD_LABELS,
+  FpcCollapsibleCardComponent,
+  provideFpcCollapsibleCardLabels,
+} from './lib/collapsible-card/collapsible-card.component';
+export type { FpcCollapsibleCardLabels } from './lib/collapsible-card/collapsible-card.component';
 export { FpcFormCheckComponent } from './lib/form-check/form-check.component';
 export {
   FPC_CHECK_PICKER_LABELS,
@@ -169,10 +175,14 @@ export { FpcFormCheckGroupComponent } from './lib/form-check-group/form-check-gr
 export { FpcFormSwitchComponent } from './lib/form-switch/form-switch.component';
 export {
   FPC_LIST_EDITOR_DEFAULT_LABELS,
+  FPC_LIST_EDITOR_LABELS,
+  FpcListEditorAddDirective,
   FpcListEditorComponent,
+  FpcListEditorItemActionsDirective,
   FpcListEditorItemDirective,
   fpcListMove,
   fpcListRemove,
+  provideFpcListEditorLabels,
 } from './lib/list-editor/list-editor.component';
 export type { FpcListEditorItemContext, FpcListEditorLabels } from './lib/list-editor/list-editor.component';
 export {

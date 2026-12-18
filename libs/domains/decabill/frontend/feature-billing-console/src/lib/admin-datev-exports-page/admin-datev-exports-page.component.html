@@ -82,46 +82,71 @@
   </fpc-data-table>
 </div>
 
-<fpc-modal [(open)]="exportModalOpen" i18n-title="@@featureAdminDatevExports-exportModalTitle" title="Export month">
-  <fpc-form-field forId="datevYear" i18n-label="@@featureAdminDatevExports-year" label="Year">
-    <fpc-form-control controlId="datevYear" inputType="number" [(ngModel)]="triggerYear" name="datevYear" />
-  </fpc-form-field>
-  <fpc-form-field forId="datevMonth" i18n-label="@@featureAdminDatevExports-month" label="Month">
-    <fpc-form-control
-      controlId="datevMonth"
-      inputType="number"
-      min="1"
-      max="12"
-      [(ngModel)]="triggerMonth"
-      name="datevMonth"
-    />
-  </fpc-form-field>
+<fpc-modal
+  [(open)]="exportModalOpen"
+  size="lg"
+  i18n-title="@@featureAdminDatevExports-exportModalTitle"
+  title="Export month"
+>
+  <fpc-item-card
+    class="d-block"
+    title="Period"
+    i18n-title="@@featureAdminDatevExports-periodCardTitle"
+    data-testid="datev-export-period-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field forId="datevYear" i18n-label="@@featureAdminDatevExports-year" label="Year">
+          <fpc-form-control controlId="datevYear" inputType="number" [(ngModel)]="triggerYear" name="datevYear" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="datevMonth" i18n-label="@@featureAdminDatevExports-month" label="Month">
+          <fpc-form-control
+            controlId="datevMonth"
+            inputType="number"
+            min="1"
+            max="12"
+            [(ngModel)]="triggerMonth"
+            name="datevMonth"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
   @if (showViewTabs$ | async) {
-    <fpc-form-field forId="datevScope" i18n-label="@@featureAdminDatevExports-scope" label="Scope">
-      <fpc-form-control controlType="select" controlId="datevScope" [(ngModel)]="triggerScope" name="datevScope">
-        <option value="tenant" i18n="@@featureAdminDatevExports-scopeTenant">Tenant</option>
-        @if (unifiedExportAllowed$ | async) {
-          <option value="unified" i18n="@@featureAdminDatevExports-scopeUnified">Unified</option>
-        }
-      </fpc-form-control>
-    </fpc-form-field>
-    @if (triggerScope === 'tenant' && (globalViewsAllowed$ | async) && viewableTenants().length > 1) {
-      <fpc-form-field forId="datevViewTenant" i18n-label="@@featureAdminDatevExports-viewTenant" label="Tenant">
-        <fpc-form-control
-          controlType="select"
-          controlId="datevViewTenant"
-          [(ngModel)]="triggerViewTenantId"
-          name="datevViewTenant"
-        >
-          @for (tenantId of viewableTenants(); track tenantId) {
-            <option [value]="tenantId">{{ tenantTabLabel(tenantId) }}</option>
+    <fpc-item-card
+      class="d-block mt-3"
+      title="Scope"
+      i18n-title="@@featureAdminDatevExports-scopeCardTitle"
+      data-testid="datev-export-scope-card"
+    >
+      <fpc-form-field forId="datevScope" i18n-label="@@featureAdminDatevExports-scope" label="Scope">
+        <fpc-form-control controlType="select" controlId="datevScope" [(ngModel)]="triggerScope" name="datevScope">
+          <option value="tenant" i18n="@@featureAdminDatevExports-scopeTenant">Tenant</option>
+          @if (unifiedExportAllowed$ | async) {
+            <option value="unified" i18n="@@featureAdminDatevExports-scopeUnified">Unified</option>
           }
         </fpc-form-control>
       </fpc-form-field>
-    }
+      @if (triggerScope === 'tenant' && (globalViewsAllowed$ | async) && viewableTenants().length > 1) {
+        <fpc-form-field forId="datevViewTenant" i18n-label="@@featureAdminDatevExports-viewTenant" label="Tenant">
+          <fpc-form-control
+            controlType="select"
+            controlId="datevViewTenant"
+            [(ngModel)]="triggerViewTenantId"
+            name="datevViewTenant"
+          >
+            @for (tenantId of viewableTenants(); track tenantId) {
+              <option [value]="tenantId">{{ tenantTabLabel(tenantId) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+    </fpc-item-card>
   }
   @if (triggerError$ | async; as triggerErr) {
-    <fpc-alert variant="danger" [message]="triggerErr" />
+    <fpc-alert class="d-block mt-3" variant="danger" [message]="triggerErr" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitTriggerExport()" [disabled]="triggerLoading$ | async">

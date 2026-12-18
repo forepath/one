@@ -99,7 +99,7 @@
     <fpc-panel-grid [columns]="3" data-testid="cost-center-statistics-grid">
       <fpc-panel [title]="monthlyTitle" [span]="2">
         <framework-cost-center-chart [loading]="loading()" [chart]="monthlyChart()" />
-        @if (labour()) {
+        @if (labour() && monthlyChart()) {
           <p
             class="form-text fpc-form-text--wrap mb-0"
             data-testid="cost-center-statistics-labour-note"
@@ -123,7 +123,7 @@
 
       <fpc-panel [title]="byCenterTitle" [span]="aggregate() ? 2 : 3">
         <framework-cost-center-chart [loading]="loading()" [chart]="byCenterChart()" />
-        @if (labour()) {
+        @if (labour() && byCenterChart()) {
           <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureCostCenterStatistics-labourByCenterNote">
             Internal labour per cost center is calculated, never booked.
           </p>

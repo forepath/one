@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { FpcFormControlComponent, FpcFormFieldComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcFormControlComponent,
+  FpcFormFieldComponent,
+  FpcItemCardComponent,
+} from '@forepath/shared/frontend/ui-components';
 
 import {
   getShipmentCarrierLabel,
@@ -29,7 +33,7 @@ const NO_ERRORS: ShipmentCarrierFormErrors = {
 @Component({
   selector: 'framework-shipment-carrier-fields',
   standalone: true,
-  imports: [FormsModule, FpcFormControlComponent, FpcFormFieldComponent],
+  imports: [FormsModule, FpcFormControlComponent, FpcFormFieldComponent, FpcItemCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'd-flex flex-column gap-3' },
   templateUrl: './shipment-carrier-fields.component.html',

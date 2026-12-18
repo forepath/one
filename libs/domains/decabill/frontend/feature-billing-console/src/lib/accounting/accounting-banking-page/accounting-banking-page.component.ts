@@ -68,6 +68,10 @@ import {
   type FpcKeyValueItem,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
+  FpcInputGroupComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { NgApexchartsModule } from 'ng-apexcharts';
@@ -216,6 +220,7 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
   selector: 'framework-accounting-banking-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     CurrencySelectComponent,
     FormsModule,
@@ -247,6 +252,9 @@ export function buildMatchInput(targets: readonly BankingMatchTargetForm[], lear
     FpcTabComponent,
     FpcTabGroupComponent,
     FxNoticeComponent,
+    FpcInputGroupComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
   ],
   templateUrl: './accounting-banking-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -275,6 +283,10 @@ export class AccountingBankingPageComponent implements OnInit {
   readonly createRuleLabel = $localize`:@@featureAccountingBanking-createRule:Add rule`;
   readonly syncLabel = $localize`:@@featureAccountingBanking-processorSync:Processor sync`;
   readonly searchPlaceholder = $localize`:@@featureAccountingBanking-search:Search counterparty, reference, IBAN`;
+  readonly addTargetLabel = $localize`:@@featureAccountingBanking-addTarget:Add target`;
+  private readonly targetWord = $localize`:@@featureAccountingBanking-targetItem:Target`;
+  readonly targetItemLabel = (_target: BankingMatchTargetForm, index: number): string =>
+    `${this.targetWord} ${index + 1}`;
   readonly statuses = ACCOUNTING_MATCH_STATUSES;
   readonly formats = BANK_IMPORT_FORMATS;
   readonly encodings = BANK_IMPORT_ENCODINGS;

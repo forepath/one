@@ -32,6 +32,7 @@ import {
   FpcSummaryBarComponent,
   FpcSummaryCardComponent,
   type FpcKeyValueItem,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { map } from 'rxjs';
 
@@ -81,6 +82,7 @@ function toAmount(value: number | string | null | undefined): number {
   selector: 'framework-cost-center-detail-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     FxNoticeComponent,
     CommonModule,
     FormsModule,
@@ -136,6 +138,7 @@ export class CostCenterDetailPageComponent {
   readonly labourLabel = $localize`:@@featureCostCenterStatistics-kpiLabour:Internal labour (calculated)`;
   readonly resultAfterLabourLabel = $localize`:@@featureCostCenterStatistics-kpiResultAfterLabour:Result after labour`;
   readonly addBudgetLabel = $localize`:@@featureCostCenterDetail-addBudget:Set budget`;
+  readonly manageAssignmentsLabel = $localize`:@@featureCostCenterDetail-manageAssignments:Manage assignments`;
   readonly targetLabel = costCenterTargetLabel;
   readonly money = (value: number | null | undefined) =>
     value === null || value === undefined
@@ -357,6 +360,10 @@ export class CostCenterDetailPageComponent {
 
   openChild(id: string): void {
     void this.router.navigate(['/administration/cost-centers', id]);
+  }
+
+  openAssignments(): void {
+    void this.router.navigate(['/administration/cost-centers/assignments']);
   }
 
   assignmentsLink(targetType: string): Record<string, string> {

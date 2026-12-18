@@ -15,6 +15,7 @@ import {
   signal,
 } from '@angular/core';
 
+import { FpcEmptyStateComponent } from '../empty-state/empty-state.component';
 import { FpcFormCheckComponent } from '../form-check/form-check.component';
 import { FpcSearchFieldComponent } from '../search-field/search-field.component';
 
@@ -134,7 +135,7 @@ export function filterFpcCheckPickerItems(
 @Component({
   selector: 'fpc-check-picker',
   standalone: true,
-  imports: [NgTemplateOutlet, FpcFormCheckComponent, FpcSearchFieldComponent],
+  imports: [NgTemplateOutlet, FpcEmptyStateComponent, FpcFormCheckComponent, FpcSearchFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './check-picker.component.html',
   styleUrl: './check-picker.component.scss',
@@ -152,6 +153,12 @@ export class FpcCheckPickerComponent {
   readonly selectAll = input(true);
   readonly searchPlaceholder = input<string | null>(null);
   readonly noMatchesText = input<string | null>(null);
+  /**
+   * Shown when there are no items at all (not just no search matches): a small empty state inside the picker's own
+   * frame, without select-all and search, so an empty list keeps the bordered box instead of a bare line.
+   */
+  readonly emptyText = input<string | null>(null);
+  readonly emptyIcon = input('inbox');
   readonly selectAllAriaLabel = input<string | null>(null);
   /** Maximum height of the scrolling list. */
   readonly maxHeight = input('18rem');

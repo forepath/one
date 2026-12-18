@@ -6,6 +6,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   Param,
   ParseUUIDPipe,
   Post,
@@ -25,6 +26,7 @@ import {
   ProjectTicketAttachmentsService,
   type UploadedProjectTicketAttachment,
 } from '../services/project-ticket-attachments.service';
+import { ProjectTicketsService } from '../services/project-tickets.service';
 
 /**
  * Stored types served inline-capable with their own content type; everything else is served as
@@ -59,7 +61,12 @@ export function contentDispositionAttachment(filename: string): string {
 
 @Controller('projects/:projectId/tickets/:ticketId/attachments')
 export class ProjectTicketAttachmentsController {
-  constructor(private readonly attachments: ProjectTicketAttachmentsService) {}
+  private readonly logger = new Logger(ProjectTicketAttachmentsController.name);
+
+  constructor(
+    private readonly attachments: ProjectTicketAttachmentsService,
+    private readonly tickets: ProjectTicketsService,
+  ) {}
 
   @RequireScopes('attachments:read')
   @Get()
@@ -80,7 +87,11 @@ export class ProjectTicketAttachmentsController {
     @UploadedFile() file: UploadedProjectTicketAttachment,
     @Req() req: RequestWithUser,
   ): Promise<ProjectTicketAttachmentResponseDto> {
-    return await this.attachments.upload(projectId, ticketId, file, req);
+    const created = await this.attachments.upload(projectId, ticketId, file, req);
+
+    await this.broadcast(projectId, ticketId, req);
+
+    return created;
   }
 
   @RequireScopes('attachments:admin')
@@ -93,6 +104,7 @@ export class ProjectTicketAttachmentsController {
     @Req() req: RequestWithUser,
   ): Promise<void> {
     await this.attachments.delete(projectId, ticketId, attachmentId, req);
+    await this.broadcast(projectId, ticketId, req);
   }
 
   @RequireScopes('attachments:read')
@@ -112,5 +124,18 @@ export class ProjectTicketAttachmentsController {
     res.setHeader('Content-Disposition', contentDispositionAttachment(result.meta.fileName));
 
     return new StreamableFile(result.buffer);
+  }
+
+  /**
+   * Live board update after an attachment change: the ticket (its attachment list) and the new activity entry. The
+   * tickets service owns the room payloads (it depends on the attachments service, so the call is made here). A failed
+   * broadcast never fails the request: the attachment is stored and the next load shows it.
+   */
+  private async broadcast(projectId: string, ticketId: string, req: RequestWithUser): Promise<void> {
+    try {
+      await this.tickets.broadcastTicketChanged(projectId, ticketId, req);
+    } catch (error) {
+      this.logger.warn(`Attachment broadcast for ticket ${ticketId} failed: ${(error as Error).message}`);
+    }
   }
 }

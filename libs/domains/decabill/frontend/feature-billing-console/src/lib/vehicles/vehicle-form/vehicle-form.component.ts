@@ -11,6 +11,7 @@ import {
   FpcButtonComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -161,13 +162,13 @@ function formFromVehicle(v: Vehicle): VehicleForm {
     FpcButtonComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     VehicleRecordSelectComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './vehicle-form.component.html',
-  styleUrl: './vehicle-form.component.scss',
 })
 export class VehicleFormComponent {
   readonly open = model(false);

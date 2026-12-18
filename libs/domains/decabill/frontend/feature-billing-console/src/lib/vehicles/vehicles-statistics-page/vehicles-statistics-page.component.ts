@@ -22,6 +22,7 @@ import {
   FpcPanelGridComponent,
   type FpcKeyValueItem,
   type FpcTableColumn,
+  FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
 
 import { formatBillingDateRange, formatBillingMoney } from '../../billing-format';
@@ -58,6 +59,7 @@ type ByTenantRow = NonNullable<VehicleStatistics['byTenant']>[number] & { id: st
   selector: 'framework-vehicles-statistics-page',
   standalone: true,
   imports: [
+    FpcEmptyStateComponent,
     CommonModule,
     FormsModule,
     CostCenterChartComponent,

@@ -9,8 +9,12 @@ import {
   adminClearTotpSuccess,
   adminClearWebAuthnSuccess,
   canManageUserAccount,
+  confirmUserEmailSuccess,
   getUserRoleLabel,
   createUserSuccess,
+  deleteUserSuccess,
+  lockUserSuccess,
+  unlockUserSuccess,
   updateUserSuccess,
   type CreateUserDto,
   type UpdateUserDto,
@@ -28,10 +32,12 @@ import {
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
   FpcTableCellDirective,
+  FPC_DEFAULT_PAGE_SIZE,
   fpcCopyText,
   fpcRunBulk,
   type FpcMenuItem,
@@ -39,8 +45,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { Actions, ofType } from '@ngrx/effects';
-import { firstValueFrom } from 'rxjs';
-import { combineLatestWith, map } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, switchMap } from 'rxjs';
 
 import {
   SHARED_DL_DELETE,
@@ -50,6 +55,17 @@ import {
   sharedBulkSummary,
   sharedCopyIdItem,
 } from '../data-list';
+
+const SEARCH_DEBOUNCE_MS = 300;
+
+/** Readable message of a failed request (backend message first). */
+function requestErrorMessage(error: unknown): string {
+  return (
+    (error as { error?: { message?: string }; message?: string })?.error?.message ??
+    (error as { message?: string })?.message ??
+    $localize`:@@featureAppAuthorize-unexpectedError:Something went wrong. Please try again.`
+  );
+}
 
 @Component({
   selector: 'identity-auth-user-manager',
@@ -67,6 +83,7 @@ import {
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
@@ -98,20 +115,6 @@ export class IdentityUserManagerComponent implements OnInit {
   readonly noOtherUsersMessage = $localize`:@@featureUserManager-noOtherUsers:No other users yet`;
 
   readonly searchUserQuery = signal<string>('');
-  readonly searchUserQuery$ = toObservable(this.searchUserQuery);
-  readonly users$ = this.authFacade.users$.pipe(
-    combineLatestWith(this.searchUserQuery$),
-    map(([users, searchQuery]) => {
-      if (!searchQuery) {
-        return users;
-      }
-
-      const needle = searchQuery.trim().toLowerCase();
-
-      return users.filter((user) => `${user.email} ${getUserRoleLabel(user.role)}`.toLowerCase().includes(needle));
-    }),
-  );
-  readonly usersLoading$ = this.authFacade.usersLoading$;
   readonly usersError$ = this.authFacade.usersError$;
   readonly creatingUser$ = this.authFacade.creatingUser$;
   readonly updatingUser$ = this.authFacade.updatingUser$;
@@ -120,9 +123,39 @@ export class IdentityUserManagerComponent implements OnInit {
   readonly unlockingUser$ = this.authFacade.unlockingUser$;
   readonly confirmingUserEmail$ = this.authFacade.confirmingUserEmail$;
 
-  readonly users = toSignal(this.users$, { initialValue: [] as UserResponseDto[] });
   readonly currentUser = toSignal(this.authFacade.user$, { initialValue: null });
-  /** Users list excluding the current user (anti-lockout) */
+
+  /**
+   * Server paging: one page per request (`limit = pageSize + 1` tells whether a next page exists); the search
+   * (email or id) runs on the server, ordered newest first.
+   */
+  readonly page = signal(1);
+  readonly pageSize = signal(FPC_DEFAULT_PAGE_SIZE);
+  readonly users = signal<UserResponseDto[]>([]);
+  readonly hasNext = signal(false);
+  readonly usersLoading = signal(false);
+  readonly usersLoadError = signal<string | null>(null);
+  private readonly usersReload = signal(0);
+  private readonly debouncedSearch = toSignal(
+    toObservable(this.searchUserQuery).pipe(
+      map((query) => query.trim()),
+      debounceTime(SEARCH_DEBOUNCE_MS),
+      distinctUntilChanged(),
+    ),
+    { initialValue: '' },
+  );
+  private readonly usersRequest = computed(() => ({
+    search: this.debouncedSearch(),
+    page: this.page(),
+    pageSize: this.pageSize(),
+    reload: this.usersReload(),
+  }));
+  private readonly usersRequest$ = toObservable(this.usersRequest);
+
+  /**
+   * The loaded page without the current user (anti-lockout). The current user still counts on the server, so the
+   * page that contains it shows one row less; the following pages stay consistent.
+   */
   readonly usersExcludingSelf = computed(() => {
     const all = this.users();
     const self = this.currentUser();
@@ -132,6 +165,8 @@ export class IdentityUserManagerComponent implements OnInit {
     return all.filter((u) => u.id !== self.id);
   });
   readonly usersError = toSignal(this.usersError$, { initialValue: null as string | null });
+  /** Page load error first, then the last user mutation error of the store. */
+  readonly tableError = computed(() => this.usersLoadError() ?? this.usersError());
 
   /** Admins may grant every role; managers only `user` (the API enforces the same rule). */
   readonly canAssignPrivilegedRoles = computed(() => this.currentUser()?.role === 'admin');
@@ -162,9 +197,11 @@ export class IdentityUserManagerComponent implements OnInit {
     return this.usersExcludingSelf().filter((user) => ids.has(user.id) && this.canManage(user));
   });
 
+  /** Not sortable: the server orders the pages (newest first), sorting one page would mislead. */
   readonly columns: FpcTableColumn<UserResponseDto>[] = [
     {
       id: 'state',
+      sortable: false,
       label: $localize`:@@featureUserManager-colState:State`,
       type: 'state',
       state: (user) =>
@@ -180,6 +217,7 @@ export class IdentityUserManagerComponent implements OnInit {
     },
     {
       id: 'name',
+      sortable: false,
       label: $localize`:@@featureUserManager-emailLabel:Email`,
       value: (user) => user.email,
       required: true,
@@ -187,12 +225,14 @@ export class IdentityUserManagerComponent implements OnInit {
     },
     {
       id: 'role',
+      sortable: false,
       label: $localize`:@@featureUserManager-colRole:Role`,
       value: (user) => getUserRoleLabel(user.role),
       priority: 1,
     },
     {
       id: 'authenticator',
+      sortable: false,
       label: $localize`:@@featureUserManager-totpEnabled:Authenticator`,
       priority: 2,
       width: '7rem',
@@ -201,6 +241,7 @@ export class IdentityUserManagerComponent implements OnInit {
     },
     {
       id: 'created',
+      sortable: false,
       label: $localize`:@@featureUserManager-colCreated:Created`,
       value: (user) => user.createdAt,
       priority: 2,
@@ -265,7 +306,51 @@ export class IdentityUserManagerComponent implements OnInit {
   readonly clearWebAuthnModalOpen = signal(false);
 
   ngOnInit(): void {
-    this.authFacade.loadUsers();
+    // One users page per request (search, page, page size, reload); a newer request cancels the older one.
+    this.usersRequest$
+      .pipe(
+        switchMap(({ search, page, pageSize }) => {
+          this.usersLoading.set(true);
+          this.usersLoadError.set(null);
+
+          return this.authService
+            .listUsers({ limit: pageSize + 1, offset: (page - 1) * pageSize, search: search || undefined })
+            .pipe(
+              map((rows) => ({ rows, page, pageSize })),
+              catchError((error: unknown) => {
+                this.usersLoadError.set(requestErrorMessage(error));
+
+                return of(null);
+              }),
+            );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        this.usersLoading.set(false);
+
+        if (!result) {
+          return;
+        }
+
+        // The last rows of a later page were removed: show the previous page.
+        if (result.rows.length === 0 && result.page > 1) {
+          this.page.set(result.page - 1);
+
+          return;
+        }
+
+        this.users.set(result.rows.slice(0, result.pageSize));
+        this.hasNext.set(result.rows.length > result.pageSize);
+      });
+
+    // Single-user mutations through the store (row menu): reload the shown page.
+    this.actions$
+      .pipe(
+        ofType(deleteUserSuccess, lockUserSuccess, unlockUserSuccess, confirmUserEmailSuccess),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.reloadUsers());
 
     // Clear standalone loading overlay when user manager is shown (e.g. opened in new window)
     const isStandalone = !!this.route.snapshot.queryParams['standalone'];
@@ -280,25 +365,29 @@ export class IdentityUserManagerComponent implements OnInit {
         this.createUserModalOpen.set(false);
         this.editUserModalOpen.set(false);
         this.userToEdit = null;
-        this.authFacade.loadUsers();
+        this.reloadUsers();
       });
 
     this.actions$.pipe(ofType(adminClearTotpSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.clearTotpModalOpen.set(false);
       this.userToClearTotp = null;
-      this.authFacade.loadUsers();
+      this.reloadUsers();
     });
 
     this.actions$.pipe(ofType(adminClearWebAuthnSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.clearWebAuthnModalOpen.set(false);
       this.userToClearWebAuthn = null;
-      this.authFacade.loadUsers();
+      this.reloadUsers();
     });
   }
 
-  /** Reloads the users (table toolbar refresh). */
+  /** Reloads the shown page of users (table toolbar refresh). */
   onRefresh(): void {
-    this.authFacade.loadUsers();
+    this.reloadUsers();
+  }
+
+  private reloadUsers(): void {
+    this.usersReload.update((count) => count + 1);
   }
 
   onAddUser(): void {
@@ -394,7 +483,6 @@ export class IdentityUserManagerComponent implements OnInit {
       this.authFacade.deleteUser(this.userToDelete.id);
       this.deleteUserModalOpen.set(false);
       this.userToDelete = null;
-      this.authFacade.loadUsers();
     }
   }
 
@@ -503,7 +591,7 @@ export class IdentityUserManagerComponent implements OnInit {
 
       this.bulkResult.set(sharedBulkSummary(result, (user) => user.email));
       this.selectedUserIds.set(result.failed.concat(result.denied).map((user) => user.id));
-      this.authFacade.loadUsers();
+      this.reloadUsers();
     } finally {
       this.bulkBusy.set(false);
     }

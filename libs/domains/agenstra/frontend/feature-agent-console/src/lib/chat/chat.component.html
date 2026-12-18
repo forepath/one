@@ -1316,231 +1316,252 @@
   [(open)]="contextSelectionModalOpen"
   i18n-title="@@featureChat-selectContextModalTitle"
   title="Select context"
+  size="lg"
   (closed)="onCloseContextSelectionModal()"
 >
-  <fpc-form-switch
-    class="mb-3"
-    switchId="includeWorkspaceContext"
-    i18n-label="@@featureChat-includeWorkspaceContextLabel"
-    label="Include workspace context"
-    [checked]="includeWorkspaceContext()"
-    (checkedChange)="onWorkspaceContextToggle($event)"
-  />
-  <fpc-form-switch
-    class="mb-3"
-    switchId="autoEnrichmentEnabled"
-    label="Auto-enrich context"
-    [checked]="autoEnrichmentEnabled()"
-    (checkedChange)="onAutoEnrichmentToggle($event)"
-  />
-  <div>
-    <fpc-label i18n="@@featureChat-environmentContextLabel">Environment context</fpc-label>
-    <fpc-check-picker
-      idPrefix="contextEnvironment"
-      [items]="environmentContextItems()"
-      [selected]="selectedEnvironmentContextIds()"
-      (selectedChange)="selectedEnvironmentContextIds.set($event)"
-      [searchPlaceholder]="environmentContextSearchPlaceholder"
-      [noMatchesText]="environmentContextNoMatches"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Options"
+    i18n-title="@@featureChat-contextOptionsCardTitle"
+    data-testid="chat-context-card-options"
+  >
+    <fpc-form-check
+      checkId="includeWorkspaceContext"
+      i18n-label="@@featureChat-includeWorkspaceContextLabel"
+      label="Include workspace context"
+      [checked]="includeWorkspaceContext()"
+      (checkedChange)="onWorkspaceContextToggle($event)"
     />
-  </div>
-  <div class="mt-3">
-    <fpc-form-field forId="ticketContextShaInput" label="Ticket context (SHA)">
-      <fpc-typeahead-select
-        inputId="ticketContextShaInput"
-        listboxId="ticketContextShaInput-listbox"
-        [openOnFocus]="false"
-        placeholder="Title or short/long SHA"
-        [query]="ticketContextInput()"
-        (queryChange)="onTicketContextInputChange($event)"
-        [open]="ticketContextSuggestionsOpen()"
-        (openChange)="onTicketContextSuggestionsOpenChange($event)"
-        (cleared)="onTicketContextInputChange('')"
-      >
-        <div fpcTypeaheadSuggestions>
-          @for (ticket of ticketContextSuggestions(); track ticket.id) {
-            <button
-              type="button"
-              class="dropdown-item py-2 text-start"
-              (mousedown)="onPickTicketContextSuggestion(ticket, $event)"
-            >
-              <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                @if (ticket.shas?.short) {
-                  <span class="font-monospace text-body-secondary small flex-shrink-0">{{ ticket.shas.short }}</span>
-                }
-                <span class="text-truncate small flex-grow-1 min-width-0">{{ ticket.title }}</span>
-              </span>
-            </button>
-          }
-        </div>
-      </fpc-typeahead-select>
-    </fpc-form-field>
-    @if (selectedTicketContextShas().length > 0) {
-      <div class="d-flex flex-wrap gap-2 mt-2">
-        @for (sha of selectedTicketContextShas(); track sha) {
-          <fpc-badge variant="info" color="secondary" class="chat-context-chip">
-            <span class="text-truncate small">{{ ticketContextChipDisplay(sha) }}</span>
-            <button
-              type="button"
-              class="btn-close chat-context-chip-clear"
-              (click)="onRemoveTicketContextSha(sha)"
-              i18n-aria-label="@@featureChat-removeTicketContext"
-              aria-label="Remove ticket context"
-            ></button>
-          </fpc-badge>
-        }
-      </div>
-    }
-  </div>
-  <div class="mt-3">
-    <fpc-form-field
-      forId="knowledgeContextShaInput"
-      i18n-label="@@featureChat-knowledgeContextLabel"
-      label="Knowledge context (SHA)"
-    >
-      <fpc-typeahead-select
-        inputId="knowledgeContextShaInput"
-        listboxId="knowledgeContextShaInput-listbox"
-        [openOnFocus]="false"
-        i18n-placeholder="@@featureChat-knowledgeContextPlaceholder"
-        placeholder="Title or short/long SHA"
-        [query]="knowledgeContextInput()"
-        (queryChange)="onKnowledgeContextInputChange($event)"
-        [open]="knowledgeContextSuggestionsOpen()"
-        (openChange)="onKnowledgeContextSuggestionsOpenChange($event)"
-        (cleared)="onKnowledgeContextInputChange('')"
-      >
-        <div fpcTypeaheadSuggestions>
-          @for (node of knowledgeContextSuggestions(); track node.id) {
-            <button
-              type="button"
-              class="dropdown-item py-2 text-start"
-              (mousedown)="onPickKnowledgeContextSuggestion(node, $event)"
-            >
-              <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                @if (node.shas?.short) {
-                  <span class="font-monospace text-body-secondary small flex-shrink-0">{{ node.shas.short }}</span>
-                }
-                <span class="text-truncate small flex-grow-1 min-width-0">
-                  {{ node.nodeType === 'folder' ? 'Folder' : 'Page' }}: {{ node.title }}
+    <fpc-form-check
+      class="mb-3"
+      checkId="autoEnrichmentEnabled"
+      label="Auto-enrich context"
+      [checked]="autoEnrichmentEnabled()"
+      (checkedChange)="onAutoEnrichmentToggle($event)"
+    />
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Linked content"
+    i18n-title="@@featureChat-contextLinkedContentCardTitle"
+    data-testid="chat-context-card-linked-content"
+  >
+    <div>
+      <fpc-label i18n="@@featureChat-environmentContextLabel">Environment context</fpc-label>
+      <fpc-check-picker
+        idPrefix="contextEnvironment"
+        [items]="environmentContextItems()"
+        [selected]="selectedEnvironmentContextIds()"
+        (selectedChange)="selectedEnvironmentContextIds.set($event)"
+        [searchPlaceholder]="environmentContextSearchPlaceholder"
+        [noMatchesText]="environmentContextNoMatches"
+      />
+    </div>
+    <div class="mt-3">
+      <fpc-form-field forId="ticketContextShaInput" label="Ticket context (SHA)">
+        <fpc-typeahead-select
+          inputId="ticketContextShaInput"
+          listboxId="ticketContextShaInput-listbox"
+          [openOnFocus]="false"
+          placeholder="Title or short/long SHA"
+          [query]="ticketContextInput()"
+          (queryChange)="onTicketContextInputChange($event)"
+          [open]="ticketContextSuggestionsOpen()"
+          (openChange)="onTicketContextSuggestionsOpenChange($event)"
+          (cleared)="onTicketContextInputChange('')"
+        >
+          <div fpcTypeaheadSuggestions>
+            @for (ticket of ticketContextSuggestions(); track ticket.id) {
+              <button
+                type="button"
+                class="dropdown-item py-2 text-start"
+                (mousedown)="onPickTicketContextSuggestion(ticket, $event)"
+              >
+                <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                  @if (ticket.shas?.short) {
+                    <span class="font-monospace text-body-secondary small flex-shrink-0">{{ ticket.shas.short }}</span>
+                  }
+                  <span class="text-truncate small flex-grow-1 min-width-0">{{ ticket.title }}</span>
                 </span>
-              </span>
-            </button>
+              </button>
+            }
+          </div>
+        </fpc-typeahead-select>
+      </fpc-form-field>
+      @if (selectedTicketContextShas().length > 0) {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          @for (sha of selectedTicketContextShas(); track sha) {
+            <fpc-badge variant="info" color="secondary" class="chat-context-chip">
+              <span class="text-truncate small">{{ ticketContextChipDisplay(sha) }}</span>
+              <button
+                type="button"
+                class="btn-close chat-context-chip-clear"
+                (click)="onRemoveTicketContextSha(sha)"
+                i18n-aria-label="@@featureChat-removeTicketContext"
+                aria-label="Remove ticket context"
+              ></button>
+            </fpc-badge>
           }
         </div>
-      </fpc-typeahead-select>
-    </fpc-form-field>
-    @if (selectedKnowledgeContextShas().length > 0) {
-      <div class="d-flex flex-wrap gap-2 mt-2">
-        @for (sha of selectedKnowledgeContextShas(); track sha) {
-          <fpc-badge variant="info" color="secondary" class="chat-context-chip">
-            <span class="text-truncate small">{{ knowledgeContextChipDisplay(sha) }}</span>
-            <button
-              type="button"
-              class="btn-close chat-context-chip-clear"
-              (click)="onRemoveKnowledgeContextSha(sha)"
-              i18n-aria-label="@@featureChat-removeKnowledgeContext"
-              aria-label="Remove knowledge context"
-            ></button>
-          </fpc-badge>
-        }
-      </div>
-    }
-  </div>
-  <div class="mt-3">
-    <fpc-form-field
-      forId="planContextShaInput"
-      i18n-label="@@featureChat-planContextLabel"
-      label="Plan context (this environment)"
-      i18n-hint="@@featureChat-planContextHint"
-      hint="Plans are environment specific. Executed plans are linked as read-only history."
-    >
-      <fpc-typeahead-select
-        inputId="planContextShaInput"
-        listboxId="planContextShaInput-listbox"
-        [openOnFocus]="false"
-        i18n-placeholder="@@featureChat-planContextPlaceholder"
-        placeholder="Title or short/long SHA"
-        [query]="planContextInput()"
-        (queryChange)="onPlanContextInputChange($event)"
-        [open]="planContextSuggestionsOpen()"
-        (openChange)="onPlanContextSuggestionsOpenChange($event)"
-        (cleared)="onPlanContextInputChange('')"
+      }
+    </div>
+    <div class="mt-3">
+      <fpc-form-field
+        forId="knowledgeContextShaInput"
+        i18n-label="@@featureChat-knowledgeContextLabel"
+        label="Knowledge context (SHA)"
       >
-        <div fpcTypeaheadSuggestions>
-          @for (plan of planContextSuggestions(); track plan.id) {
-            <button
-              type="button"
-              class="dropdown-item py-2 text-start"
-              (mousedown)="onPickPlanContextSuggestion(plan, $event)"
-              data-testid="plan-context-suggestion"
-            >
-              <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                @if (plan.shas?.short) {
-                  <span class="font-monospace text-body-secondary small flex-shrink-0">{{ plan.shas?.short }}</span>
-                }
-                <span class="text-truncate small flex-grow-1 min-width-0">{{ getChatPlanTitle(plan) }}</span>
-                <fpc-badge class="flex-shrink-0" [color]="chatPlanStateBadgeColor(plan.status, plan.phase)">{{
-                  chatPlanStateLabel(plan.status, plan.phase)
-                }}</fpc-badge>
-              </span>
-            </button>
+        <fpc-typeahead-select
+          inputId="knowledgeContextShaInput"
+          listboxId="knowledgeContextShaInput-listbox"
+          [openOnFocus]="false"
+          i18n-placeholder="@@featureChat-knowledgeContextPlaceholder"
+          placeholder="Title or short/long SHA"
+          [query]="knowledgeContextInput()"
+          (queryChange)="onKnowledgeContextInputChange($event)"
+          [open]="knowledgeContextSuggestionsOpen()"
+          (openChange)="onKnowledgeContextSuggestionsOpenChange($event)"
+          (cleared)="onKnowledgeContextInputChange('')"
+        >
+          <div fpcTypeaheadSuggestions>
+            @for (node of knowledgeContextSuggestions(); track node.id) {
+              <button
+                type="button"
+                class="dropdown-item py-2 text-start"
+                (mousedown)="onPickKnowledgeContextSuggestion(node, $event)"
+              >
+                <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                  @if (node.shas?.short) {
+                    <span class="font-monospace text-body-secondary small flex-shrink-0">{{ node.shas.short }}</span>
+                  }
+                  <span class="text-truncate small flex-grow-1 min-width-0">
+                    {{ node.nodeType === 'folder' ? 'Folder' : 'Page' }}: {{ node.title }}
+                  </span>
+                </span>
+              </button>
+            }
+          </div>
+        </fpc-typeahead-select>
+      </fpc-form-field>
+      @if (selectedKnowledgeContextShas().length > 0) {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          @for (sha of selectedKnowledgeContextShas(); track sha) {
+            <fpc-badge variant="info" color="secondary" class="chat-context-chip">
+              <span class="text-truncate small">{{ knowledgeContextChipDisplay(sha) }}</span>
+              <button
+                type="button"
+                class="btn-close chat-context-chip-clear"
+                (click)="onRemoveKnowledgeContextSha(sha)"
+                i18n-aria-label="@@featureChat-removeKnowledgeContext"
+                aria-label="Remove knowledge context"
+              ></button>
+            </fpc-badge>
           }
         </div>
-      </fpc-typeahead-select>
-    </fpc-form-field>
-    @if (selectedPlanContextShas().length > 0) {
-      <div class="d-flex flex-wrap gap-2 mt-2">
-        @for (sha of selectedPlanContextShas(); track sha) {
-          <fpc-badge variant="info" color="secondary" class="chat-context-chip">
-            <span class="text-truncate small">{{ planContextChipDisplay(sha) }}</span>
-            <button
-              type="button"
-              class="btn-close chat-context-chip-clear"
-              (click)="onRemovePlanContextSha(sha)"
-              i18n-aria-label="@@featureChat-removePlanContext"
-              aria-label="Remove plan context"
-            ></button>
-          </fpc-badge>
-        }
-      </div>
-    }
-  </div>
-  <div class="mt-3">
-    <fpc-form-field
-      forId="attachmentContextInput"
-      i18n-label="@@featureChat-attachmentContextLabel"
-      label="File attachments"
-    >
-      <label class="btn btn-sm btn-outline-secondary mb-0">
-        <i class="bi bi-paperclip me-1" aria-hidden="true"></i>
-        <span i18n="@@featureChat-addAttachmentContext">Attach files</span>
-        <input
-          id="attachmentContextInput"
-          type="file"
-          class="d-none"
-          multiple
-          (change)="onChatAttachmentSelected($event)"
-        />
-      </label>
-    </fpc-form-field>
-    @if (selectedAttachmentContexts().length > 0) {
-      <div class="d-flex flex-wrap gap-2 mt-2">
-        @for (attachment of selectedAttachmentContexts(); track attachment.id) {
-          <fpc-badge variant="info" color="secondary" class="chat-context-chip">
-            <span class="text-truncate small">{{ attachment.fileName }}</span>
-            <button
-              type="button"
-              class="btn-close chat-context-chip-clear"
-              (click)="removeChatAttachment(attachment.id)"
-              i18n-aria-label="@@featureChat-removeAttachmentContext"
-              aria-label="Remove attachment"
-            ></button>
-          </fpc-badge>
-        }
-      </div>
-    }
-  </div>
+      }
+    </div>
+    <div class="mt-3">
+      <fpc-form-field
+        forId="planContextShaInput"
+        i18n-label="@@featureChat-planContextLabel"
+        label="Plan context (this environment)"
+        i18n-hint="@@featureChat-planContextHint"
+        hint="Plans are environment specific. Executed plans are linked as read-only history."
+      >
+        <fpc-typeahead-select
+          inputId="planContextShaInput"
+          listboxId="planContextShaInput-listbox"
+          [openOnFocus]="false"
+          i18n-placeholder="@@featureChat-planContextPlaceholder"
+          placeholder="Title or short/long SHA"
+          [query]="planContextInput()"
+          (queryChange)="onPlanContextInputChange($event)"
+          [open]="planContextSuggestionsOpen()"
+          (openChange)="onPlanContextSuggestionsOpenChange($event)"
+          (cleared)="onPlanContextInputChange('')"
+        >
+          <div fpcTypeaheadSuggestions>
+            @for (plan of planContextSuggestions(); track plan.id) {
+              <button
+                type="button"
+                class="dropdown-item py-2 text-start"
+                (mousedown)="onPickPlanContextSuggestion(plan, $event)"
+                data-testid="plan-context-suggestion"
+              >
+                <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                  @if (plan.shas?.short) {
+                    <span class="font-monospace text-body-secondary small flex-shrink-0">{{ plan.shas?.short }}</span>
+                  }
+                  <span class="text-truncate small flex-grow-1 min-width-0">{{ getChatPlanTitle(plan) }}</span>
+                  <fpc-badge class="flex-shrink-0" [color]="chatPlanStateBadgeColor(plan.status, plan.phase)">{{
+                    chatPlanStateLabel(plan.status, plan.phase)
+                  }}</fpc-badge>
+                </span>
+              </button>
+            }
+          </div>
+        </fpc-typeahead-select>
+      </fpc-form-field>
+      @if (selectedPlanContextShas().length > 0) {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          @for (sha of selectedPlanContextShas(); track sha) {
+            <fpc-badge variant="info" color="secondary" class="chat-context-chip">
+              <span class="text-truncate small">{{ planContextChipDisplay(sha) }}</span>
+              <button
+                type="button"
+                class="btn-close chat-context-chip-clear"
+                (click)="onRemovePlanContextSha(sha)"
+                i18n-aria-label="@@featureChat-removePlanContext"
+                aria-label="Remove plan context"
+              ></button>
+            </fpc-badge>
+          }
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Attachments"
+    i18n-title="@@featureChat-contextAttachmentsCardTitle"
+    data-testid="chat-context-card-attachments"
+  >
+    <div>
+      <fpc-form-field
+        forId="attachmentContextInput"
+        i18n-label="@@featureChat-attachmentContextLabel"
+        label="File attachments"
+      >
+        <label class="btn btn-sm btn-outline-secondary mb-0">
+          <i class="bi bi-paperclip me-1" aria-hidden="true"></i>
+          <span i18n="@@featureChat-addAttachmentContext">Attach files</span>
+          <input
+            id="attachmentContextInput"
+            type="file"
+            class="d-none"
+            multiple
+            (change)="onChatAttachmentSelected($event)"
+          />
+        </label>
+      </fpc-form-field>
+      @if (selectedAttachmentContexts().length > 0) {
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          @for (attachment of selectedAttachmentContexts(); track attachment.id) {
+            <fpc-badge variant="info" color="secondary" class="chat-context-chip">
+              <span class="text-truncate small">{{ attachment.fileName }}</span>
+              <button
+                type="button"
+                class="btn-close chat-context-chip-clear"
+                (click)="removeChatAttachment(attachment.id)"
+                i18n-aria-label="@@featureChat-removeAttachmentContext"
+                aria-label="Remove attachment"
+              ></button>
+            </fpc-badge>
+          }
+        </div>
+      }
+    </div>
+  </fpc-item-card>
 </fpc-modal>
 
 <!-- Chat Plan Detail Modal -->
@@ -1867,19 +1888,27 @@
   [(open)]="renameChatSessionModalOpen"
   i18n-title="@@featureChat-renameChatSessionModalTitle"
   title="Rename chat session"
+  size="lg"
   (closed)="cancelRenameChatSession()"
 >
   <form #renameChatSessionForm="ngForm" (ngSubmit)="onSubmitRenameChatSession()">
-    <fpc-form-field forId="renameChatSessionTitle" i18n-label="@@featureChat-nameLabel" label="Name" required>
-      <fpc-form-control
-        controlId="renameChatSessionTitle"
-        name="title"
-        [ngModel]="chatSessionToRenameTitle()"
-        (ngModelChange)="chatSessionToRenameTitle.set($event)"
-        required
-        [disabled]="(chatSessionUpdating$ | async) === true"
-      />
-    </fpc-form-field>
+    <fpc-item-card
+      class="d-block"
+      title="Details"
+      i18n-title="@@featureChat-renameChatSessionDetailsCardTitle"
+      data-testid="rename-chat-session-details-card"
+    >
+      <fpc-form-field forId="renameChatSessionTitle" i18n-label="@@featureChat-nameLabel" label="Name" required>
+        <fpc-form-control
+          controlId="renameChatSessionTitle"
+          name="title"
+          [ngModel]="chatSessionToRenameTitle()"
+          (ngModelChange)="chatSessionToRenameTitle.set($event)"
+          required
+          [disabled]="(chatSessionUpdating$ | async) === true"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
     <div *fpcModalFooter>
       <fpc-button
         variant="primary"
@@ -1901,275 +1930,300 @@
   (closed)="cancelAddClient()"
 >
   <form #addClientForm="ngForm" (ngSubmit)="onSubmitAddClient()">
-    <!-- Provisioning Toggle -->
-    <div class="mb-3">
-      <fpc-form-check-group [inline]="true">
-        <fpc-form-check
-          [type]="'radio'"
-          inline
-          name="clientCreationMode"
-          checkId="clientModeManual"
-          value="manual"
-          [checked]="!useProvisioning()"
-          (valueSelect)="onProvisioningToggle(false)"
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-          i18n-label="@@featureChat-existingWorkspace"
-          label="Existing workspace"
-        />
-        <fpc-form-check
-          [type]="'radio'"
-          inline
-          name="clientCreationMode"
-          checkId="clientModeProvision"
-          value="provision"
-          [checked]="useProvisioning()"
-          (valueSelect)="onProvisioningToggle(true)"
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-          i18n-label="@@featureChat-provisionServer"
-          label="Provision server"
-        />
-      </fpc-form-check-group>
-    </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureChat-detailsCardTitle"
+      data-testid="chat-add-workspace-card-details"
+    >
+      <!-- Provisioning Toggle -->
+      <div class="mb-3">
+        <fpc-form-check-group [inline]="true">
+          <fpc-form-check
+            [type]="'radio'"
+            inline
+            name="clientCreationMode"
+            checkId="clientModeManual"
+            value="manual"
+            [checked]="!useProvisioning()"
+            (valueSelect)="onProvisioningToggle(false)"
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+            i18n-label="@@featureChat-existingWorkspace"
+            label="Existing workspace"
+          />
+          <fpc-form-check
+            [type]="'radio'"
+            inline
+            name="clientCreationMode"
+            checkId="clientModeProvision"
+            value="provision"
+            [checked]="useProvisioning()"
+            (valueSelect)="onProvisioningToggle(true)"
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+            i18n-label="@@featureChat-provisionServer"
+            label="Provision server"
+          />
+        </fpc-form-check-group>
+      </div>
 
-    <fpc-form-field forId="clientName" i18n-label="@@featureChat-nameLabel" label="Name" required>
-      <fpc-form-control
-        controlId="clientName"
-        name="name"
-        [ngModel]="newClient().name"
-        (ngModelChange)="updateClientField('name', $event)"
-        required
-        [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="clientDescription" i18n-label="@@featureChat-descriptionLabel" label="Description">
-      <fpc-form-control
-        controlType="textarea"
-        controlId="clientDescription"
-        name="description"
-        [rows]="2"
-        [ngModel]="newClient().description"
-        (ngModelChange)="updateClientField('description', $event)"
-        [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-      />
-    </fpc-form-field>
+      <fpc-form-field forId="clientName" i18n-label="@@featureChat-nameLabel" label="Name" required>
+        <fpc-form-control
+          controlId="clientName"
+          name="name"
+          [ngModel]="newClient().name"
+          (ngModelChange)="updateClientField('name', $event)"
+          required
+          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="clientDescription" i18n-label="@@featureChat-descriptionLabel" label="Description">
+        <fpc-form-control
+          controlType="textarea"
+          controlId="clientDescription"
+          name="description"
+          [rows]="2"
+          [ngModel]="newClient().description"
+          (ngModelChange)="updateClientField('description', $event)"
+          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
 
     <!-- Provisioning Fields -->
     @if (useProvisioning()) {
-      <fpc-form-field forId="clientProvider" i18n-label="@@featureChat-providerLabel" label="Provider" required>
-        <fpc-form-control
-          controlType="select"
-          controlId="clientProvider"
-          name="provider"
-          [ngModel]="selectedProvider()"
-          (ngModelChange)="onProviderChange($event)"
-          required
-          [disabled]="
-            (clientsCreating$ | async) === true ||
-            (provisioning$ | async) === true ||
-            (loadingProviders$ | async) === true
-          "
-        >
-          <option value="" i18n="@@featureChat-selectProvider">Select provider</option>
-          @for (provider of provisioningProviders$ | async; track provider.type) {
-            <option [value]="provider.type">{{ provider.displayName }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-
-      @if (selectedProvider()) {
-        <fpc-form-field
-          forId="clientServerType"
-          i18n-label="@@featureChat-serverTypeLabel"
-          label="Server type"
-          required
-        >
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Server"
+        i18n-title="@@featureChat-serverCardTitle"
+        data-testid="chat-add-workspace-card-server"
+      >
+        <fpc-form-field forId="clientProvider" i18n-label="@@featureChat-providerLabel" label="Provider" required>
           <fpc-form-control
             controlType="select"
-            controlId="clientServerType"
-            name="serverType"
-            [ngModel]="selectedServerType()"
-            (ngModelChange)="selectedServerType.set($event)"
+            controlId="clientProvider"
+            name="provider"
+            [ngModel]="selectedProvider()"
+            (ngModelChange)="onProviderChange($event)"
             required
             [disabled]="
               (clientsCreating$ | async) === true ||
               (provisioning$ | async) === true ||
-              (loadingServerTypes$ | async) === true
+              (loadingProviders$ | async) === true
             "
           >
-            <option value="" i18n="@@featureChat-selectServerType">Select server type</option>
-            @for (serverType of serverTypes$ | async; track serverType.id) {
-              <option [value]="serverType.id">
-                {{ serverType.name }} - {{ serverType.cores }} vCPU, {{ serverType.memory }}GB RAM,
-                {{ serverType.disk }}GB Disk
-                @if (formatPrice(serverType.priceMonthly)) {
-                  - €{{ formatPrice(serverType.priceMonthly) }}/month
-                }
-              </option>
+            <option value="" i18n="@@featureChat-selectProvider">Select provider</option>
+            @for (provider of provisioningProviders$ | async; track provider.type) {
+              <option [value]="provider.type">{{ provider.displayName }}</option>
             }
           </fpc-form-control>
         </fpc-form-field>
 
         @if (selectedProvider()) {
-          <fpc-form-field forId="clientLocation" label="Location">
+          <fpc-form-field
+            forId="clientServerType"
+            i18n-label="@@featureChat-serverTypeLabel"
+            label="Server type"
+            required
+          >
             <fpc-form-control
               controlType="select"
-              controlId="clientLocation"
-              name="location"
-              [ngModel]="selectedLocation()"
-              (ngModelChange)="selectedLocation.set($event)"
-              [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+              controlId="clientServerType"
+              name="serverType"
+              [ngModel]="selectedServerType()"
+              (ngModelChange)="selectedServerType.set($event)"
+              required
+              [disabled]="
+                (clientsCreating$ | async) === true ||
+                (provisioning$ | async) === true ||
+                (loadingServerTypes$ | async) === true
+              "
             >
-              <option value="">
-                {{ defaultProvisioningLocationLabel(selectedProvider(), locations$ | async) }}
-              </option>
-              @for (location of locations$ | async; track location.id) {
-                <option [value]="location.id">{{ location.name }}</option>
+              <option value="" i18n="@@featureChat-selectServerType">Select server type</option>
+              @for (serverType of serverTypes$ | async; track serverType.id) {
+                <option [value]="serverType.id">
+                  {{ serverType.name }} - {{ serverType.cores }} vCPU, {{ serverType.memory }}GB RAM,
+                  {{ serverType.disk }}GB Disk
+                  @if (formatPrice(serverType.priceMonthly)) {
+                    - €{{ formatPrice(serverType.priceMonthly) }}/month
+                  }
+                </option>
               }
             </fpc-form-control>
           </fpc-form-field>
+
+          @if (selectedProvider()) {
+            <fpc-form-field forId="clientLocation" label="Location">
+              <fpc-form-control
+                controlType="select"
+                controlId="clientLocation"
+                name="location"
+                [ngModel]="selectedLocation()"
+                (ngModelChange)="selectedLocation.set($event)"
+                [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+              >
+                <option value="">
+                  {{ defaultProvisioningLocationLabel(selectedProvider(), locations$ | async) }}
+                </option>
+                @for (location of locations$ | async; track location.id) {
+                  <option [value]="location.id">{{ location.name }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          }
         }
-      }
+      </fpc-item-card>
     }
 
-    <!-- Manual Endpoint Field (only shown when not provisioning) -->
-    @if (!useProvisioning()) {
-      <fpc-form-field forId="clientEndpoint" i18n-label="@@featureChat-endpointLabel" label="Endpoint" required>
-        <fpc-form-control
-          controlId="clientEndpoint"
-          inputType="url"
-          name="endpoint"
-          [ngModel]="newClient().endpoint"
-          (ngModelChange)="updateClientField('endpoint', $event)"
-          required
-          i18n-placeholder="@@featureChat-endpointPlaceholder"
-          placeholder="https://example.com"
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-        />
-      </fpc-form-field>
-    }
-    <fpc-form-field
-      forId="clientAuthenticationType"
-      i18n-label="@@featureChat-authTypeLabel"
-      label="Authentication type"
-      required
+    <fpc-item-card
+      class="d-block"
+      [class.mb-3]="useProvisioning()"
+      title="Connection"
+      i18n-title="@@featureChat-connectionCardTitle"
+      data-testid="chat-add-workspace-card-connection"
     >
-      <fpc-form-control
-        controlType="select"
-        controlId="clientAuthenticationType"
-        name="authenticationType"
-        [ngModel]="newClient().authenticationType"
-        (ngModelChange)="updateClientField('authenticationType', $event); onClientAuthTypeChange()"
+      <!-- Manual Endpoint Field (only shown when not provisioning) -->
+      @if (!useProvisioning()) {
+        <fpc-form-field forId="clientEndpoint" i18n-label="@@featureChat-endpointLabel" label="Endpoint" required>
+          <fpc-form-control
+            controlId="clientEndpoint"
+            inputType="url"
+            name="endpoint"
+            [ngModel]="newClient().endpoint"
+            (ngModelChange)="updateClientField('endpoint', $event)"
+            required
+            i18n-placeholder="@@featureChat-endpointPlaceholder"
+            placeholder="https://example.com"
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+          />
+        </fpc-form-field>
+      }
+      <fpc-form-field
+        forId="clientAuthenticationType"
+        i18n-label="@@featureChat-authTypeLabel"
+        label="Authentication type"
         required
-        [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
       >
-        <option value="">Select authentication type</option>
-        <option value="api_key">API Key</option>
-        <option value="oidc">OIDC (client credentials)</option>
-        @if (!useProvisioning()) {
-          <option value="mtls">mTLS (client certificate)</option>
-        }
-      </fpc-form-control>
-    </fpc-form-field>
-
-    <!-- mTLS fields (shown when authenticationType is 'mtls'): client certificate for the agent-manager -->
-    @if (newClient().authenticationType === 'mtls') {
-      <fpc-form-field forId="clientMtlsCertificate" label="Client certificate (PEM)" required>
-        <input
-          id="clientMtlsCertificate"
-          type="file"
-          class="form-control"
-          accept=".pem,.crt,.cer"
+        <fpc-form-control
+          controlType="select"
+          controlId="clientAuthenticationType"
+          name="authenticationType"
+          [ngModel]="newClient().authenticationType"
+          (ngModelChange)="updateClientField('authenticationType', $event); onClientAuthTypeChange()"
           required
-          [disabled]="(clientsCreating$ | async) === true"
-          (change)="onClientMtlsFileSelected($event, 'mtlsCertificate', 'new')"
-        />
-        <span fpcFormFieldHint
-          >Leaf certificate first, intermediates may follow. Its CA must be trusted by the manager.</span
+          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
         >
+          <option value="">Select authentication type</option>
+          <option value="api_key">API Key</option>
+          <option value="oidc">OIDC (client credentials)</option>
+          @if (!useProvisioning()) {
+            <option value="mtls">mTLS (client certificate)</option>
+          }
+        </fpc-form-control>
       </fpc-form-field>
-      <fpc-form-field forId="clientMtlsPrivateKey" label="Private key (PEM)" required>
-        <input
-          id="clientMtlsPrivateKey"
-          type="file"
-          class="form-control"
-          accept=".pem,.key"
-          required
-          [disabled]="(clientsCreating$ | async) === true"
-          (change)="onClientMtlsFileSelected($event, 'mtlsPrivateKey', 'new')"
-        />
-        <span fpcFormFieldHint>Unencrypted key; stored encrypted by the controller and never shown again.</span>
-      </fpc-form-field>
-    }
 
-    <!-- API Key fields (shown when authenticationType is 'api_key') -->
-    @if (newClient().authenticationType === 'api_key') {
-      <fpc-form-field forId="clientApiKey" label="API key">
-        <fpc-form-control
-          controlId="clientApiKey"
-          name="apiKey"
-          [ngModel]="newClient().apiKey"
-          (ngModelChange)="updateClientField('apiKey', $event)"
-          i18n-placeholder="@@featureChat-apiKeyAutoGeneratePlaceholder"
-          placeholder="Leave empty to auto-generate"
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-        />
-        <span fpcFormFieldHint>Leave empty to auto-generate a secure API key</span>
-      </fpc-form-field>
-    }
+      <!-- mTLS fields (shown when authenticationType is 'mtls'): client certificate for the agent-manager -->
+      @if (newClient().authenticationType === 'mtls') {
+        <fpc-form-field forId="clientMtlsCertificate" label="Client certificate (PEM)" required>
+          <input
+            id="clientMtlsCertificate"
+            type="file"
+            class="form-control"
+            accept=".pem,.crt,.cer"
+            required
+            [disabled]="(clientsCreating$ | async) === true"
+            (change)="onClientMtlsFileSelected($event, 'mtlsCertificate', 'new')"
+          />
+          <span fpcFormFieldHint
+            >Leaf certificate first, intermediates may follow. Its CA must be trusted by the manager.</span
+          >
+        </fpc-form-field>
+        <fpc-form-field forId="clientMtlsPrivateKey" label="Private key (PEM)" required>
+          <input
+            id="clientMtlsPrivateKey"
+            type="file"
+            class="form-control"
+            accept=".pem,.key"
+            required
+            [disabled]="(clientsCreating$ | async) === true"
+            (change)="onClientMtlsFileSelected($event, 'mtlsPrivateKey', 'new')"
+          />
+          <span fpcFormFieldHint>Unencrypted key; stored encrypted by the controller and never shown again.</span>
+        </fpc-form-field>
+      }
 
-    <!-- OIDC fields (shown when authenticationType is 'oidc'): client credentials for the agent-manager -->
-    @if (newClient().authenticationType === 'oidc') {
-      <fpc-form-field forId="clientOidcClientId" label="OIDC client ID" required>
-        <fpc-form-control
-          controlId="clientOidcClientId"
-          name="oidcClientId"
-          [ngModel]="newClient().oidcClientId"
-          (ngModelChange)="updateClientField('oidcClientId', $event)"
-          required
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-        />
-      </fpc-form-field>
-      <fpc-form-field forId="clientOidcClientSecret" label="OIDC client secret" required>
-        <fpc-form-control
-          controlId="clientOidcClientSecret"
-          inputType="password"
-          name="oidcClientSecret"
-          [ngModel]="newClient().oidcClientSecret"
-          (ngModelChange)="updateClientField('oidcClientSecret', $event)"
-          required
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-        />
-      </fpc-form-field>
-      <fpc-form-field forId="clientOidcIssuer" label="OIDC issuer">
-        <fpc-form-control
-          controlId="clientOidcIssuer"
-          inputType="url"
-          name="oidcIssuer"
-          [ngModel]="newClient().oidcIssuer"
-          (ngModelChange)="updateClientField('oidcIssuer', $event)"
-          i18n-placeholder="@@featureChat-oidcIssuerPlaceholder"
-          placeholder="https://idp.example.com/realms/agenstra"
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-        />
-        <span fpcFormFieldHint>Optional. Defaults to the controller's OIDC issuer.</span>
-      </fpc-form-field>
-      <fpc-form-field forId="clientOidcScope" label="OIDC scope">
-        <fpc-form-control
-          controlId="clientOidcScope"
-          name="oidcScope"
-          [ngModel]="newClient().oidcScope"
-          (ngModelChange)="updateClientField('oidcScope', $event)"
-          [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
-        />
-        <span fpcFormFieldHint>Optional scope requested with the client credentials grant.</span>
-      </fpc-form-field>
-    }
+      <!-- API Key fields (shown when authenticationType is 'api_key') -->
+      @if (newClient().authenticationType === 'api_key') {
+        <fpc-form-field forId="clientApiKey" label="API key">
+          <fpc-form-control
+            controlId="clientApiKey"
+            name="apiKey"
+            [ngModel]="newClient().apiKey"
+            (ngModelChange)="updateClientField('apiKey', $event)"
+            i18n-placeholder="@@featureChat-apiKeyAutoGeneratePlaceholder"
+            placeholder="Leave empty to auto-generate"
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+          />
+          <span fpcFormFieldHint>Leave empty to auto-generate a secure API key</span>
+        </fpc-form-field>
+      }
+
+      <!-- OIDC fields (shown when authenticationType is 'oidc'): client credentials for the agent-manager -->
+      @if (newClient().authenticationType === 'oidc') {
+        <fpc-form-field forId="clientOidcClientId" label="OIDC client ID" required>
+          <fpc-form-control
+            controlId="clientOidcClientId"
+            name="oidcClientId"
+            [ngModel]="newClient().oidcClientId"
+            (ngModelChange)="updateClientField('oidcClientId', $event)"
+            required
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="clientOidcClientSecret" label="OIDC client secret" required>
+          <fpc-form-control
+            controlId="clientOidcClientSecret"
+            inputType="password"
+            name="oidcClientSecret"
+            [ngModel]="newClient().oidcClientSecret"
+            (ngModelChange)="updateClientField('oidcClientSecret', $event)"
+            required
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="clientOidcIssuer" label="OIDC issuer">
+          <fpc-form-control
+            controlId="clientOidcIssuer"
+            inputType="url"
+            name="oidcIssuer"
+            [ngModel]="newClient().oidcIssuer"
+            (ngModelChange)="updateClientField('oidcIssuer', $event)"
+            i18n-placeholder="@@featureChat-oidcIssuerPlaceholder"
+            placeholder="https://idp.example.com/realms/agenstra"
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+          />
+          <span fpcFormFieldHint>Optional. Defaults to the controller's OIDC issuer.</span>
+        </fpc-form-field>
+        <fpc-form-field forId="clientOidcScope" label="OIDC scope">
+          <fpc-form-control
+            controlId="clientOidcScope"
+            name="oidcScope"
+            [ngModel]="newClient().oidcScope"
+            (ngModelChange)="updateClientField('oidcScope', $event)"
+            [disabled]="(clientsCreating$ | async) === true || (provisioning$ | async) === true"
+          />
+          <span fpcFormFieldHint>Optional scope requested with the client credentials grant.</span>
+        </fpc-form-field>
+      }
+    </fpc-item-card>
 
     <!-- Provisioning-specific configuration fields -->
     @if (useProvisioning()) {
-      <div class="border-top pt-3 mt-3">
-        <h6 class="mb-3">Additional Configuration</h6>
-
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Agent settings"
+        i18n-title="@@featureChat-agentSettingsCardTitle"
+        data-testid="chat-add-workspace-card-agent-settings"
+      >
         <!-- Agent Configuration -->
         <fpc-form-field forId="clientAgentDefaultImage" label="Agent default image">
           <fpc-form-control
@@ -2225,7 +2279,13 @@
             >0 to 2 (pgvector &lt;=&gt;); only closer chunks are used. Default: 1.</span
           >
         </fpc-form-field>
-
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Repository"
+        i18n-title="@@featureChat-repositoryCardTitle"
+        data-testid="chat-add-workspace-card-repository"
+      >
         <!-- GIT Repository Configuration -->
         <fpc-form-field
           forId="clientGitRepositorySetupMode"
@@ -2334,7 +2394,7 @@
             >
           </fpc-form-field>
         }
-      </div>
+      </fpc-item-card>
     }
     <div *fpcModalFooter>
       <fpc-button
@@ -2361,149 +2421,170 @@
   (closed)="cancelAddAgent()"
 >
   <form #addAgentForm="ngForm" (ngSubmit)="onSubmitAddAgent()">
-    <fpc-form-field forId="agentName" i18n-label="@@featureChat-nameLabel" label="Name" required>
-      <fpc-form-control
-        controlId="agentName"
-        name="name"
-        [ngModel]="newAgent().name"
-        (ngModelChange)="updateAgentField('name', $event)"
-        required
-        [disabled]="(agentsCreating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="agentDescription" i18n-label="@@featureChat-descriptionLabel" label="Description">
-      <fpc-form-control
-        controlType="textarea"
-        controlId="agentDescription"
-        name="description"
-        [rows]="3"
-        [ngModel]="newAgent().description"
-        (ngModelChange)="updateAgentField('description', $event)"
-        [disabled]="(agentsCreating$ | async) === true"
-      />
-    </fpc-form-field>
-    @let addAgentIsolationRefreshing = (activeClientIsolationRefreshing$ | async) === true;
-    <fpc-form-check-group
+    <fpc-item-card
       class="d-block mb-3"
-      legendId="agentIsolationLevelLegend"
-      i18n-label="@@featureChat-isolationLabel"
-      label="Container isolation"
+      title="Details"
+      i18n-title="@@featureChat-detailsCardTitle"
+      data-testid="chat-add-environment-card-details"
     >
-      @for (level of addAgentIsolationLevels(); track level) {
-        @let levelUnavailableReason = level === 'standard' ? null : addAgentIsolationUnavailableReasons()[level];
-        <fpc-form-check
-          [type]="'radio'"
-          name="agentIsolationLevel"
-          [checkId]="isolationLevelCheckId(level)"
-          [value]="level"
-          [checked]="addAgentIsolationLevel() === level"
-          (valueSelect)="onAddAgentIsolationLevelSelect($event)"
-          [disabled]="(agentsCreating$ | async) === true || !!levelUnavailableReason"
-          [label]="isolationLevelLabel(level)"
-          class="px-3 py-2 border rounded"
-        >
-          @if (level !== 'standard' && addAgentRecommendedIsolationLevel() === level) {
-            <fpc-badge class="ms-2" color="success" [pill]="true" i18n="@@featureChat-isolationRecommended"
-              >Recommended</fpc-badge
-            >
-          }
-          <div class="form-text mt-0">{{ isolationLevelDescription(level) }}</div>
-          @if (levelUnavailableReason) {
-            <div class="form-text text-warning mt-0">
-              <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i
-              ><span i18n="@@featureChat-isolationSandboxedUnavailable">Not available on this workspace:</span>
-              {{ levelUnavailableReason }}
-            </div>
-          }
-        </fpc-form-check>
-      }
-    </fpc-form-check-group>
-    @switch (addAgentIsolationSubmission().blockedReason) {
-      @case ('review-required') {
-        <fpc-alert
-          class="d-block mb-3"
-          variant="warning"
-          i18n-message="@@featureChat-isolationCapabilitiesChanged"
-          message="The isolation capabilities of this workspace changed. Review the isolation level."
-        />
-      }
-      @case ('level-unavailable') {
-        <fpc-alert
-          class="d-block mb-3"
-          variant="warning"
-          i18n-message="@@featureChat-isolationSelectedLevelUnavailable"
-          message="The selected isolation level is no longer available on this workspace. Select an available level."
-        />
-      }
-      @case ('no-level-available') {
-        <fpc-alert
-          class="d-block mb-3"
-          variant="warning"
-          i18n-message="@@featureChat-isolationNoLevelAvailable"
-          message="No isolation level is ready on this workspace host, so no environment can be created right now."
-        />
-      }
-    }
-    @if (addAgentIsolationRefreshing) {
-      <div class="form-text mt-n2 mb-3" role="status" i18n="@@featureChat-isolationChecking">
-        Checking isolation support…
-      </div>
-    } @else if ((activeClient$ | async)?.isolation?.stale) {
-      <div class="form-text mt-n2 mb-3">
-        <span i18n="@@featureChat-isolationStaleHint">Host unreachable; isolation support may be outdated.</span>
-      </div>
-    }
-    <fpc-form-field
-      forId="agentGitRepositorySetupMode"
-      i18n-label="@@featureChat-repositorySetupLabel"
-      label="Repository setup"
-    >
-      <fpc-form-control
-        controlType="select"
-        controlId="agentGitRepositorySetupMode"
-        name="gitRepositorySetupMode"
-        [ngModel]="newAgent().gitRepositorySetupMode ?? 'clone'"
-        (ngModelChange)="onAgentGitSetupModeChange($event)"
-        [disabled]="(agentsCreating$ | async) === true"
-      >
-        <option value="clone" i18n="@@featureChat-gitSetupModeClone">Clone from remote</option>
-        <option value="empty" i18n="@@featureChat-gitSetupModeEmpty">Empty repository (git init)</option>
-      </fpc-form-control>
-      <span fpcFormFieldHint i18n="@@featureChat-agentGitSetupModeHint"
-        >Clone a repository or initialize an empty local one.</span
-      >
-      @if (activeClient$ | async; as activeClient) {
-        @if (activeClient.config?.gitRepositorySetupMode; as workspaceGitMode) {
-          <span fpcFormFieldHint class="d-block" i18n="@@featureChat-workspaceGitDefault"
-            >Workspace default: {{ getWorkspaceGitSetupModeDefaultLabel(workspaceGitMode) }}</span
-          >
-        }
-      }
-    </fpc-form-field>
-    @if (isAgentGitCloneMode()) {
-      <fpc-form-field
-        forId="agentGitRepositoryUrl"
-        i18n-label="@@featureChat-gitRepositoryUrlLabel"
-        label="Git repository URL"
-      >
+      <fpc-form-field forId="agentName" i18n-label="@@featureChat-nameLabel" label="Name" required>
         <fpc-form-control
-          controlId="agentGitRepositoryUrl"
-          inputType="url"
-          name="gitRepositoryUrl"
-          [ngModel]="newAgent().gitRepositoryUrl"
-          (ngModelChange)="updateAgentField('gitRepositoryUrl', $event)"
-          i18n-placeholder="@@featureChat-gitRepoPlaceholder"
-          placeholder="https://github.com/user/repo.git"
+          controlId="agentName"
+          name="name"
+          [ngModel]="newAgent().name"
+          (ngModelChange)="updateAgentField('name', $event)"
+          required
           [disabled]="(agentsCreating$ | async) === true"
         />
-        <span fpcFormFieldHint i18n="@@featureChat-agentGitRepoUrlHint"
-          >Optional. Defaults to the workspace repository URL.</span
-        >
       </fpc-form-field>
-    }
+      <fpc-form-field forId="agentDescription" i18n-label="@@featureChat-descriptionLabel" label="Description">
+        <fpc-form-control
+          controlType="textarea"
+          controlId="agentDescription"
+          name="description"
+          [rows]="3"
+          [ngModel]="newAgent().description"
+          (ngModelChange)="updateAgentField('description', $event)"
+          [disabled]="(agentsCreating$ | async) === true"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Isolation"
+      i18n-title="@@featureChat-isolationCardTitle"
+      data-testid="chat-add-environment-card-isolation"
+    >
+      @let addAgentIsolationRefreshing = (activeClientIsolationRefreshing$ | async) === true;
+      <fpc-form-check-group
+        class="d-block mb-3"
+        legendId="agentIsolationLevelLegend"
+        i18n-label="@@featureChat-isolationLabel"
+        label="Container isolation"
+      >
+        @for (level of addAgentIsolationLevels(); track level) {
+          @let levelUnavailableReason = level === 'standard' ? null : addAgentIsolationUnavailableReasons()[level];
+          <fpc-form-check
+            [type]="'radio'"
+            name="agentIsolationLevel"
+            [checkId]="isolationLevelCheckId(level)"
+            [value]="level"
+            [checked]="addAgentIsolationLevel() === level"
+            (valueSelect)="onAddAgentIsolationLevelSelect($event)"
+            [disabled]="(agentsCreating$ | async) === true || !!levelUnavailableReason"
+            [label]="isolationLevelLabel(level)"
+            class="px-3 py-2 border rounded"
+          >
+            @if (level !== 'standard' && addAgentRecommendedIsolationLevel() === level) {
+              <fpc-badge class="ms-2" color="success" [pill]="true" i18n="@@featureChat-isolationRecommended"
+                >Recommended</fpc-badge
+              >
+            }
+            <div class="form-text mt-0">{{ isolationLevelDescription(level) }}</div>
+            @if (levelUnavailableReason) {
+              <div class="form-text text-warning mt-0">
+                <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i
+                ><span i18n="@@featureChat-isolationSandboxedUnavailable">Not available on this workspace:</span>
+                {{ levelUnavailableReason }}
+              </div>
+            }
+          </fpc-form-check>
+        }
+      </fpc-form-check-group>
+      @switch (addAgentIsolationSubmission().blockedReason) {
+        @case ('review-required') {
+          <fpc-alert
+            class="d-block mb-3"
+            variant="warning"
+            i18n-message="@@featureChat-isolationCapabilitiesChanged"
+            message="The isolation capabilities of this workspace changed. Review the isolation level."
+          />
+        }
+        @case ('level-unavailable') {
+          <fpc-alert
+            class="d-block mb-3"
+            variant="warning"
+            i18n-message="@@featureChat-isolationSelectedLevelUnavailable"
+            message="The selected isolation level is no longer available on this workspace. Select an available level."
+          />
+        }
+        @case ('no-level-available') {
+          <fpc-alert
+            class="d-block mb-3"
+            variant="warning"
+            i18n-message="@@featureChat-isolationNoLevelAvailable"
+            message="No isolation level is ready on this workspace host, so no environment can be created right now."
+          />
+        }
+      }
+      @if (addAgentIsolationRefreshing) {
+        <div class="form-text mt-n2 mb-3" role="status" i18n="@@featureChat-isolationChecking">
+          Checking isolation support…
+        </div>
+      } @else if ((activeClient$ | async)?.isolation?.stale) {
+        <div class="form-text mt-n2 mb-3">
+          <span i18n="@@featureChat-isolationStaleHint">Host unreachable; isolation support may be outdated.</span>
+        </div>
+      }
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Repository"
+      i18n-title="@@featureChat-repositoryCardTitle"
+      data-testid="chat-add-environment-card-repository"
+    >
+      <fpc-form-field
+        forId="agentGitRepositorySetupMode"
+        i18n-label="@@featureChat-repositorySetupLabel"
+        label="Repository setup"
+      >
+        <fpc-form-control
+          controlType="select"
+          controlId="agentGitRepositorySetupMode"
+          name="gitRepositorySetupMode"
+          [ngModel]="newAgent().gitRepositorySetupMode ?? 'clone'"
+          (ngModelChange)="onAgentGitSetupModeChange($event)"
+          [disabled]="(agentsCreating$ | async) === true"
+        >
+          <option value="clone" i18n="@@featureChat-gitSetupModeClone">Clone from remote</option>
+          <option value="empty" i18n="@@featureChat-gitSetupModeEmpty">Empty repository (git init)</option>
+        </fpc-form-control>
+        <span fpcFormFieldHint i18n="@@featureChat-agentGitSetupModeHint"
+          >Clone a repository or initialize an empty local one.</span
+        >
+        @if (activeClient$ | async; as activeClient) {
+          @if (activeClient.config?.gitRepositorySetupMode; as workspaceGitMode) {
+            <span fpcFormFieldHint class="d-block" i18n="@@featureChat-workspaceGitDefault"
+              >Workspace default: {{ getWorkspaceGitSetupModeDefaultLabel(workspaceGitMode) }}</span
+            >
+          }
+        }
+      </fpc-form-field>
+      @if (isAgentGitCloneMode()) {
+        <fpc-form-field
+          forId="agentGitRepositoryUrl"
+          i18n-label="@@featureChat-gitRepositoryUrlLabel"
+          label="Git repository URL"
+        >
+          <fpc-form-control
+            controlId="agentGitRepositoryUrl"
+            inputType="url"
+            name="gitRepositoryUrl"
+            [ngModel]="newAgent().gitRepositoryUrl"
+            (ngModelChange)="updateAgentField('gitRepositoryUrl', $event)"
+            i18n-placeholder="@@featureChat-gitRepoPlaceholder"
+            placeholder="https://github.com/user/repo.git"
+            [disabled]="(agentsCreating$ | async) === true"
+          />
+          <span fpcFormFieldHint i18n="@@featureChat-agentGitRepoUrlHint"
+            >Optional. Defaults to the workspace repository URL.</span
+          >
+        </fpc-form-field>
+      }
+    </fpc-item-card>
     @if (addAgentSubmitAttempted() && (agentsCreating$ | async) !== true) {
       @if (agentsError$ | async; as createError) {
-        <fpc-alert variant="danger" [message]="createError" />
+        <fpc-alert class="d-block mt-3" variant="danger" [message]="createError" />
       }
     }
     <div *fpcModalFooter class="d-flex align-items-center justify-content-end gap-3 w-100">
@@ -2555,159 +2636,178 @@
         of every environment it hosts, across workspaces. Use a separate agent manager for each trust domain.
       </fpc-alert>
     }
-    <fpc-form-field forId="updateClientName" label="Name" required>
-      <fpc-form-control
-        controlId="updateClientName"
-        name="name"
-        [ngModel]="editingClient().name"
-        (ngModelChange)="updateEditingClientField('name', $event)"
-        required
-        [disabled]="(clientsUpdating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="updateClientDescription" label="Description">
-      <fpc-form-control
-        controlType="textarea"
-        controlId="updateClientDescription"
-        name="description"
-        [rows]="2"
-        [ngModel]="editingClient().description"
-        (ngModelChange)="updateEditingClientField('description', $event)"
-        [disabled]="(clientsUpdating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="updateClientEndpoint" label="Endpoint" required>
-      <fpc-form-control
-        controlId="updateClientEndpoint"
-        inputType="url"
-        name="endpoint"
-        [ngModel]="editingClient().endpoint"
-        (ngModelChange)="updateEditingClientField('endpoint', $event)"
-        required
-        i18n-placeholder="@@featureChat-endpointPlaceholder"
-        placeholder="https://example.com"
-        [disabled]="(clientsUpdating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="updateClientAuthenticationType" label="Authentication type" required>
-      <fpc-form-control
-        controlType="select"
-        controlId="updateClientAuthenticationType"
-        name="authenticationType"
-        [ngModel]="editingClient().authenticationType"
-        (ngModelChange)="updateEditingClientField('authenticationType', $event); onEditingClientAuthTypeChange()"
-        required
-        [disabled]="(clientsUpdating$ | async) === true"
-      >
-        <option value="">Select authentication type</option>
-        <option value="api_key">API Key</option>
-        <option value="oidc">OIDC (client credentials)</option>
-        <option value="mtls">mTLS (client certificate)</option>
-      </fpc-form-control>
-    </fpc-form-field>
-
-    <!-- Stored credentials are never sent to a changed endpoint / issuer: they must be entered again -->
-    @if (editingClientCredentialsRequired()) {
-      <fpc-alert class="d-block mb-3" variant="info" i18n="@@featureChat-updateWorkspaceCredentialsRequired">
-        The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are
-        never sent to a new endpoint.
-      </fpc-alert>
-    }
-
-    <!-- mTLS fields (shown when authenticationType is 'mtls'): select both files to replace the certificate -->
-    @if (editingClient().authenticationType === 'mtls') {
-      <fpc-form-field forId="updateClientMtlsCertificate" label="Client certificate (PEM)">
-        <input
-          id="updateClientMtlsCertificate"
-          type="file"
-          class="form-control"
-          accept=".pem,.crt,.cer"
-          [disabled]="(clientsUpdating$ | async) === true"
-          (change)="onClientMtlsFileSelected($event, 'mtlsCertificate', 'edit')"
-        />
-        <span fpcFormFieldHint
-          >Select certificate and key to replace the stored pair; leave both empty to keep it.</span
-        >
-      </fpc-form-field>
-      <fpc-form-field forId="updateClientMtlsPrivateKey" label="Private key (PEM)">
-        <input
-          id="updateClientMtlsPrivateKey"
-          type="file"
-          class="form-control"
-          accept=".pem,.key"
-          [disabled]="(clientsUpdating$ | async) === true"
-          (change)="onClientMtlsFileSelected($event, 'mtlsPrivateKey', 'edit')"
-        />
-      </fpc-form-field>
-    }
-
-    <!-- API Key fields (shown when authenticationType is 'api_key') -->
-    @if (editingClient().authenticationType === 'api_key') {
-      <fpc-form-field forId="updateClientApiKey" label="API key">
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureChat-detailsCardTitle"
+      data-testid="chat-edit-workspace-card-details"
+    >
+      <fpc-form-field forId="updateClientName" label="Name" required>
         <fpc-form-control
-          controlId="updateClientApiKey"
-          name="apiKey"
-          [ngModel]="editingClient().apiKey"
-          (ngModelChange)="updateEditingClientField('apiKey', $event)"
-          i18n-placeholder="@@featureChat-apiKeyKeepCurrentPlaceholder"
-          placeholder="Leave empty to keep current or auto-generate"
-          [disabled]="(clientsUpdating$ | async) === true"
-        />
-        <span fpcFormFieldHint>Leave empty to keep current API key or auto-generate a new one</span>
-      </fpc-form-field>
-    }
-
-    <!-- OIDC fields (shown when authenticationType is 'oidc'): client credentials for the agent-manager -->
-    @if (editingClient().authenticationType === 'oidc') {
-      <fpc-form-field forId="updateClientOidcClientId" label="OIDC client ID">
-        <fpc-form-control
-          controlId="updateClientOidcClientId"
-          name="oidcClientId"
-          [ngModel]="editingClient().oidcClientId"
-          (ngModelChange)="updateEditingClientField('oidcClientId', $event)"
+          controlId="updateClientName"
+          name="name"
+          [ngModel]="editingClient().name"
+          (ngModelChange)="updateEditingClientField('name', $event)"
+          required
           [disabled]="(clientsUpdating$ | async) === true"
         />
       </fpc-form-field>
-      <fpc-form-field forId="updateClientOidcClientSecret" label="OIDC client secret">
+      <fpc-form-field forId="updateClientDescription" label="Description">
         <fpc-form-control
-          controlId="updateClientOidcClientSecret"
-          inputType="password"
-          name="oidcClientSecret"
-          [ngModel]="editingClient().oidcClientSecret"
-          (ngModelChange)="updateEditingClientField('oidcClientSecret', $event)"
-          i18n-placeholder="@@featureChat-leaveEmptyKeepCurrentPlaceholder"
-          placeholder="Leave empty to keep current"
+          controlType="textarea"
+          controlId="updateClientDescription"
+          name="description"
+          [rows]="2"
+          [ngModel]="editingClient().description"
+          (ngModelChange)="updateEditingClientField('description', $event)"
           [disabled]="(clientsUpdating$ | async) === true"
         />
-        <span fpcFormFieldHint>Leave empty to keep current secret</span>
       </fpc-form-field>
-      <fpc-form-field forId="updateClientOidcIssuer" label="OIDC issuer">
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Connection"
+      i18n-title="@@featureChat-connectionCardTitle"
+      data-testid="chat-edit-workspace-card-connection"
+    >
+      <fpc-form-field forId="updateClientEndpoint" label="Endpoint" required>
         <fpc-form-control
-          controlId="updateClientOidcIssuer"
+          controlId="updateClientEndpoint"
           inputType="url"
-          name="oidcIssuer"
-          [ngModel]="editingClient().oidcIssuer"
-          (ngModelChange)="updateEditingClientField('oidcIssuer', $event)"
-          i18n-placeholder="@@featureChat-oidcIssuerPlaceholder"
-          placeholder="https://idp.example.com/realms/agenstra"
+          name="endpoint"
+          [ngModel]="editingClient().endpoint"
+          (ngModelChange)="updateEditingClientField('endpoint', $event)"
+          required
+          i18n-placeholder="@@featureChat-endpointPlaceholder"
+          placeholder="https://example.com"
           [disabled]="(clientsUpdating$ | async) === true"
         />
-        <span fpcFormFieldHint>Optional. Defaults to the controller's OIDC issuer.</span>
       </fpc-form-field>
-      <fpc-form-field forId="updateClientOidcScope" label="OIDC scope">
+      <fpc-form-field forId="updateClientAuthenticationType" label="Authentication type" required>
         <fpc-form-control
-          controlId="updateClientOidcScope"
-          name="oidcScope"
-          [ngModel]="editingClient().oidcScope"
-          (ngModelChange)="updateEditingClientField('oidcScope', $event)"
+          controlType="select"
+          controlId="updateClientAuthenticationType"
+          name="authenticationType"
+          [ngModel]="editingClient().authenticationType"
+          (ngModelChange)="updateEditingClientField('authenticationType', $event); onEditingClientAuthTypeChange()"
+          required
           [disabled]="(clientsUpdating$ | async) === true"
-        />
+        >
+          <option value="">Select authentication type</option>
+          <option value="api_key">API Key</option>
+          <option value="oidc">OIDC (client credentials)</option>
+          <option value="mtls">mTLS (client certificate)</option>
+        </fpc-form-control>
       </fpc-form-field>
-    }
+
+      <!-- Stored credentials are never sent to a changed endpoint / issuer: they must be entered again -->
+      @if (editingClientCredentialsRequired()) {
+        <fpc-alert class="d-block mb-3" variant="info" i18n="@@featureChat-updateWorkspaceCredentialsRequired">
+          The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are
+          never sent to a new endpoint.
+        </fpc-alert>
+      }
+
+      <!-- mTLS fields (shown when authenticationType is 'mtls'): select both files to replace the certificate -->
+      @if (editingClient().authenticationType === 'mtls') {
+        <fpc-form-field forId="updateClientMtlsCertificate" label="Client certificate (PEM)">
+          <input
+            id="updateClientMtlsCertificate"
+            type="file"
+            class="form-control"
+            accept=".pem,.crt,.cer"
+            [disabled]="(clientsUpdating$ | async) === true"
+            (change)="onClientMtlsFileSelected($event, 'mtlsCertificate', 'edit')"
+          />
+          <span fpcFormFieldHint
+            >Select certificate and key to replace the stored pair; leave both empty to keep it.</span
+          >
+        </fpc-form-field>
+        <fpc-form-field forId="updateClientMtlsPrivateKey" label="Private key (PEM)">
+          <input
+            id="updateClientMtlsPrivateKey"
+            type="file"
+            class="form-control"
+            accept=".pem,.key"
+            [disabled]="(clientsUpdating$ | async) === true"
+            (change)="onClientMtlsFileSelected($event, 'mtlsPrivateKey', 'edit')"
+          />
+        </fpc-form-field>
+      }
+
+      <!-- API Key fields (shown when authenticationType is 'api_key') -->
+      @if (editingClient().authenticationType === 'api_key') {
+        <fpc-form-field forId="updateClientApiKey" label="API key">
+          <fpc-form-control
+            controlId="updateClientApiKey"
+            name="apiKey"
+            [ngModel]="editingClient().apiKey"
+            (ngModelChange)="updateEditingClientField('apiKey', $event)"
+            i18n-placeholder="@@featureChat-apiKeyKeepCurrentPlaceholder"
+            placeholder="Leave empty to keep current or auto-generate"
+            [disabled]="(clientsUpdating$ | async) === true"
+          />
+          <span fpcFormFieldHint>Leave empty to keep current API key or auto-generate a new one</span>
+        </fpc-form-field>
+      }
+
+      <!-- OIDC fields (shown when authenticationType is 'oidc'): client credentials for the agent-manager -->
+      @if (editingClient().authenticationType === 'oidc') {
+        <fpc-form-field forId="updateClientOidcClientId" label="OIDC client ID">
+          <fpc-form-control
+            controlId="updateClientOidcClientId"
+            name="oidcClientId"
+            [ngModel]="editingClient().oidcClientId"
+            (ngModelChange)="updateEditingClientField('oidcClientId', $event)"
+            [disabled]="(clientsUpdating$ | async) === true"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="updateClientOidcClientSecret" label="OIDC client secret">
+          <fpc-form-control
+            controlId="updateClientOidcClientSecret"
+            inputType="password"
+            name="oidcClientSecret"
+            [ngModel]="editingClient().oidcClientSecret"
+            (ngModelChange)="updateEditingClientField('oidcClientSecret', $event)"
+            i18n-placeholder="@@featureChat-leaveEmptyKeepCurrentPlaceholder"
+            placeholder="Leave empty to keep current"
+            [disabled]="(clientsUpdating$ | async) === true"
+          />
+          <span fpcFormFieldHint>Leave empty to keep current secret</span>
+        </fpc-form-field>
+        <fpc-form-field forId="updateClientOidcIssuer" label="OIDC issuer">
+          <fpc-form-control
+            controlId="updateClientOidcIssuer"
+            inputType="url"
+            name="oidcIssuer"
+            [ngModel]="editingClient().oidcIssuer"
+            (ngModelChange)="updateEditingClientField('oidcIssuer', $event)"
+            i18n-placeholder="@@featureChat-oidcIssuerPlaceholder"
+            placeholder="https://idp.example.com/realms/agenstra"
+            [disabled]="(clientsUpdating$ | async) === true"
+          />
+          <span fpcFormFieldHint>Optional. Defaults to the controller's OIDC issuer.</span>
+        </fpc-form-field>
+        <fpc-form-field forId="updateClientOidcScope" label="OIDC scope">
+          <fpc-form-control
+            controlId="updateClientOidcScope"
+            name="oidcScope"
+            [ngModel]="editingClient().oidcScope"
+            (ngModelChange)="updateEditingClientField('oidcScope', $event)"
+            [disabled]="(clientsUpdating$ | async) === true"
+          />
+        </fpc-form-field>
+      }
+    </fpc-item-card>
 
     <!-- Container isolation of the workspace host (read-only, re-probe on demand) -->
     @let editingIsolationRefreshing = (editingClientIsolationRefreshing$ | async) === true;
-    <div class="mb-3">
+    <fpc-item-card
+      class="d-block"
+      title="Isolation"
+      i18n-title="@@featureChat-isolationCardTitle"
+      data-testid="chat-edit-workspace-card-isolation"
+    >
       <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
         <fpc-label i18n="@@featureChat-isolationLabel">Container isolation</fpc-label>
         <fpc-button
@@ -2768,7 +2868,7 @@
       @if (editingClientIsolationError$ | async; as editingIsolationError) {
         <fpc-alert class="mt-2" variant="danger" [message]="editingIsolationError" />
       }
-    </div>
+    </fpc-item-card>
 
     <div *fpcModalFooter>
       <fpc-button
@@ -2791,64 +2891,78 @@
   (closed)="cancelUpdateAgent()"
 >
   <form #updateAgentForm="ngForm" (ngSubmit)="onSubmitUpdateAgent()">
-    <fpc-form-field forId="updateAgentName" label="Name" required>
-      <fpc-form-control
-        controlId="updateAgentName"
-        name="name"
-        [ngModel]="editingAgent().name"
-        (ngModelChange)="updateEditingAgentField('name', $event)"
-        required
-        [disabled]="(agentsUpdating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="updateAgentDescription" i18n-label="@@featureChat-descriptionLabel" label="Description">
-      <fpc-form-control
-        controlType="textarea"
-        controlId="updateAgentDescription"
-        name="description"
-        [rows]="3"
-        [ngModel]="editingAgent().description"
-        (ngModelChange)="updateEditingAgentField('description', $event)"
-        [disabled]="(agentsUpdating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field
-      forId="updateAgentHandoffProfile"
-      i18n-label="@@featureChat-handoffProfileLabel"
-      label="Handoff profile"
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureChat-detailsCardTitle"
+      data-testid="chat-edit-environment-card-details"
     >
-      <span
-        fpcFormFieldHint
-        i18n="@@featureChat-handoffProfileHelp"
-        i18n-title="@@featureChat-handoffProfileHelpFull"
-        title="What this environment is responsible for and which tasks other environments of the workspace can hand over to it. The agent can also maintain it itself."
-        >Its duties and which tasks others may hand over to it.</span
+      <fpc-form-field forId="updateAgentName" label="Name" required>
+        <fpc-form-control
+          controlId="updateAgentName"
+          name="name"
+          [ngModel]="editingAgent().name"
+          (ngModelChange)="updateEditingAgentField('name', $event)"
+          required
+          [disabled]="(agentsUpdating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="updateAgentDescription" i18n-label="@@featureChat-descriptionLabel" label="Description">
+        <fpc-form-control
+          controlType="textarea"
+          controlId="updateAgentDescription"
+          name="description"
+          [rows]="3"
+          [ngModel]="editingAgent().description"
+          (ngModelChange)="updateEditingAgentField('description', $event)"
+          [disabled]="(agentsUpdating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field
+        forId="updateAgentHandoffProfile"
+        i18n-label="@@featureChat-handoffProfileLabel"
+        label="Handoff profile"
       >
-      <fpc-form-control
-        controlType="textarea"
-        controlId="updateAgentHandoffProfile"
-        name="handoffProfile"
-        [rows]="4"
-        [maxLength]="4000"
-        [ngModel]="editingAgent().handoffProfile"
-        (ngModelChange)="updateEditingAgentField('handoffProfile', $event)"
-        [disabled]="(agentsUpdating$ | async) === true"
-      />
-    </fpc-form-field>
-    @let editingIsolationLevel = editingAgentIsolation()?.level ?? 'standard';
-    <fpc-form-field i18n-label="@@featureChat-isolationLabel" label="Container isolation">
-      <div class="d-flex align-items-center gap-2">
-        <fpc-badge [color]="isolationBadgeColor(editingIsolationLevel)" [pill]="true">{{
-          isolationLevelLabel(editingIsolationLevel)
-        }}</fpc-badge>
-        @if (editingAgentIsolation()?.runtime; as editingIsolationRuntime) {
-          <small class="text-body-secondary font-monospace">{{ editingIsolationRuntime }}</small>
-        }
-      </div>
-      <span fpcFormFieldHint i18n="@@featureChat-isolationFixedHint"
-        >The isolation level is fixed when the environment is created.</span
-      >
-    </fpc-form-field>
+        <span
+          fpcFormFieldHint
+          i18n="@@featureChat-handoffProfileHelp"
+          i18n-title="@@featureChat-handoffProfileHelpFull"
+          title="What this environment is responsible for and which tasks other environments of the workspace can hand over to it. The agent can also maintain it itself."
+          >Its duties and which tasks others may hand over to it.</span
+        >
+        <fpc-form-control
+          controlType="textarea"
+          controlId="updateAgentHandoffProfile"
+          name="handoffProfile"
+          [rows]="4"
+          [maxLength]="4000"
+          [ngModel]="editingAgent().handoffProfile"
+          (ngModelChange)="updateEditingAgentField('handoffProfile', $event)"
+          [disabled]="(agentsUpdating$ | async) === true"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Isolation"
+      i18n-title="@@featureChat-isolationCardTitle"
+      data-testid="chat-edit-environment-card-isolation"
+    >
+      @let editingIsolationLevel = editingAgentIsolation()?.level ?? 'standard';
+      <fpc-form-field i18n-label="@@featureChat-isolationLabel" label="Container isolation">
+        <div class="d-flex align-items-center gap-2">
+          <fpc-badge [color]="isolationBadgeColor(editingIsolationLevel)" [pill]="true">{{
+            isolationLevelLabel(editingIsolationLevel)
+          }}</fpc-badge>
+          @if (editingAgentIsolation()?.runtime; as editingIsolationRuntime) {
+            <small class="text-body-secondary font-monospace">{{ editingIsolationRuntime }}</small>
+          }
+        </div>
+        <span fpcFormFieldHint i18n="@@featureChat-isolationFixedHint"
+          >The isolation level is fixed when the environment is created.</span
+        >
+      </fpc-form-field>
+    </fpc-item-card>
     <div *fpcModalFooter class="d-flex align-items-center justify-content-end gap-3 w-100">
       @if ((agentsUpdating$ | async) === true) {
         @if (updateAgentProgress$ | async; as progress) {
@@ -2893,135 +3007,136 @@
   @if (workspaceConfigurationError$ | async; as error) {
     <fpc-alert class="mb-3" variant="danger" [message]="error" />
   }
-  <div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h6 class="mb-0" i18n="@@featureChat-workspaceConfigurationSettings">Workspace Configuration Settings</h6>
+  <fpc-item-card
+    class="d-block"
+    flush
+    title="Workspace Configuration Settings"
+    i18n-title="@@featureChat-workspaceConfigurationSettings"
+  >
+    <ng-container ngProjectAs="[fpcItemCardActions]">
       @if (workspaceConfigurationLoading$ | async) {
         <fpc-spinner size="sm" variant="primary" label="Loading..." />
       }
-    </div>
-    <div class="card-body p-0">
-      @if (workspaceConfigurationLoading$ | async) {
-        <div class="d-flex justify-content-center align-items-center p-4">
-          <fpc-spinner variant="primary" label="Loading workspace configuration..." />
-        </div>
-      } @else {
-        @if (workspaceConfigurationSettings$ | async; as settings) {
-          @if (managingWorkspaceConfigurationClient(); as managedClient) {
-            <fpc-list [flush]="true">
-              @for (setting of settings; track setting.settingKey) {
-                @if (isWorkspaceConfigurationSettingVisible(setting.settingKey, settings, managedClient.config)) {
-                  <fpc-list-item>
-                    <div class="mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                      <fpc-label [forId]="'wc-' + setting.settingKey">
-                        {{ getWorkspaceConfigurationSettingTitle(setting.settingKey) }}
-                      </fpc-label>
-                      <fpc-badge
-                        variant="info"
-                        [color]="getWorkspaceConfigurationSourceBadgeColor(setting)"
-                        [pill]="true"
+    </ng-container>
+    @if (workspaceConfigurationLoading$ | async) {
+      <div class="d-flex justify-content-center align-items-center p-4">
+        <fpc-spinner variant="primary" label="Loading workspace configuration..." />
+      </div>
+    } @else {
+      @if (workspaceConfigurationSettings$ | async; as settings) {
+        @if (managingWorkspaceConfigurationClient(); as managedClient) {
+          <fpc-list [flush]="true">
+            @for (setting of settings; track setting.settingKey) {
+              @if (isWorkspaceConfigurationSettingVisible(setting.settingKey, settings, managedClient.config)) {
+                <fpc-list-item>
+                  <div class="mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <fpc-label [forId]="'wc-' + setting.settingKey">
+                      {{ getWorkspaceConfigurationSettingTitle(setting.settingKey) }}
+                    </fpc-label>
+                    <fpc-badge
+                      variant="info"
+                      [color]="getWorkspaceConfigurationSourceBadgeColor(setting)"
+                      [pill]="true"
+                    >
+                      {{ getWorkspaceConfigurationSourceLabel(setting) }}
+                    </fpc-badge>
+                  </div>
+                  <div class="form-text mt-0 mb-2">
+                    <code>{{ setting.envVarName }}</code>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="flex-grow-1 min-width-0">
+                      @if (setting.settingKey === 'autoEnrichEnabledGlobal') {
+                        <fpc-form-control
+                          [controlId]="'wc-' + setting.settingKey"
+                          controlType="select"
+                          [name]="'wc-autoEnrich-' + setting.settingKey"
+                          [ngModel]="getEditingWorkspaceConfigurationValue(setting)"
+                          (ngModelChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
+                        >
+                          <option value="true" i18n="@@featureChat-workspaceAutoEnrichEnabled">Enabled</option>
+                          <option value="false" i18n="@@featureChat-workspaceAutoEnrichDisabled">Disabled</option>
+                        </fpc-form-control>
+                      } @else if (setting.settingKey === 'gitRepositorySetupMode') {
+                        <fpc-form-control
+                          [controlId]="'wc-' + setting.settingKey"
+                          controlType="select"
+                          [name]="'wc-gitSetupMode-' + setting.settingKey"
+                          [ngModel]="getEditingWorkspaceConfigurationValue(setting) || 'clone'"
+                          (ngModelChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
+                        >
+                          <option value="clone" i18n="@@featureChat-gitSetupModeClone">Clone from remote</option>
+                          <option value="empty" i18n="@@featureChat-gitSetupModeEmpty">
+                            Empty repository (git init)
+                          </option>
+                        </fpc-form-control>
+                      } @else if (setting.settingKey === 'autoEnrichVectorMaxCosineDistance') {
+                        <fpc-form-control
+                          [controlId]="'wc-' + setting.settingKey"
+                          inputType="number"
+                          [name]="'wc-vectorMaxCos-' + setting.settingKey"
+                          min="0"
+                          max="2"
+                          step="0.01"
+                          [ngModel]="getEditingWorkspaceConfigurationValue(setting)"
+                          (ngModelChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
+                        />
+                      } @else if (setting.settingKey === 'gitPrivateKey') {
+                        <fpc-form-control
+                          [controlId]="'wc-' + setting.settingKey"
+                          controlType="textarea"
+                          [rows]="5"
+                          [value]="getEditingWorkspaceConfigurationValue(setting)"
+                          (valueChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
+                          [placeholder]="getWorkspaceConfigurationPlaceholder(setting)"
+                        />
+                      } @else {
+                        <fpc-form-control
+                          [controlId]="'wc-' + setting.settingKey"
+                          [value]="getEditingWorkspaceConfigurationValue(setting)"
+                          (valueChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
+                          [placeholder]="getWorkspaceConfigurationPlaceholder(setting)"
+                        />
+                      }
+                    </div>
+                    @let isSaving = (getWorkspaceConfigurationSettingSaving$(setting.settingKey) | async) === true;
+                    @let isDeleting = (getWorkspaceConfigurationSettingDeleting$(setting.settingKey) | async) === true;
+                    @let saveDisabled =
+                      mutationInProgress || getEditingWorkspaceConfigurationValue(setting).trim().length === 0;
+                    @let deleteDisabled = mutationInProgress || !setting.hasOverride;
+                    <fpc-button-group size="sm">
+                      <fpc-button
+                        variant="dark"
+                        iconOnly
+                        [disabled]="saveDisabled"
+                        [loading]="isSaving"
+                        (clicked)="onSaveWorkspaceConfigurationOverride(setting)"
+                        i18n-title="@@featureChat-saveWorkspaceConfigurationTitle"
+                        title="Save override"
                       >
-                        {{ getWorkspaceConfigurationSourceLabel(setting) }}
-                      </fpc-badge>
-                    </div>
-                    <div class="form-text mt-0 mb-2">
-                      <code>{{ setting.envVarName }}</code>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="flex-grow-1 min-width-0">
-                        @if (setting.settingKey === 'autoEnrichEnabledGlobal') {
-                          <fpc-form-control
-                            [controlId]="'wc-' + setting.settingKey"
-                            controlType="select"
-                            [name]="'wc-autoEnrich-' + setting.settingKey"
-                            [ngModel]="getEditingWorkspaceConfigurationValue(setting)"
-                            (ngModelChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                          >
-                            <option value="true" i18n="@@featureChat-workspaceAutoEnrichEnabled">Enabled</option>
-                            <option value="false" i18n="@@featureChat-workspaceAutoEnrichDisabled">Disabled</option>
-                          </fpc-form-control>
-                        } @else if (setting.settingKey === 'gitRepositorySetupMode') {
-                          <fpc-form-control
-                            [controlId]="'wc-' + setting.settingKey"
-                            controlType="select"
-                            [name]="'wc-gitSetupMode-' + setting.settingKey"
-                            [ngModel]="getEditingWorkspaceConfigurationValue(setting) || 'clone'"
-                            (ngModelChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                          >
-                            <option value="clone" i18n="@@featureChat-gitSetupModeClone">Clone from remote</option>
-                            <option value="empty" i18n="@@featureChat-gitSetupModeEmpty">
-                              Empty repository (git init)
-                            </option>
-                          </fpc-form-control>
-                        } @else if (setting.settingKey === 'autoEnrichVectorMaxCosineDistance') {
-                          <fpc-form-control
-                            [controlId]="'wc-' + setting.settingKey"
-                            inputType="number"
-                            [name]="'wc-vectorMaxCos-' + setting.settingKey"
-                            min="0"
-                            max="2"
-                            step="0.01"
-                            [ngModel]="getEditingWorkspaceConfigurationValue(setting)"
-                            (ngModelChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                          />
-                        } @else if (setting.settingKey === 'gitPrivateKey') {
-                          <fpc-form-control
-                            [controlId]="'wc-' + setting.settingKey"
-                            controlType="textarea"
-                            [rows]="5"
-                            [value]="getEditingWorkspaceConfigurationValue(setting)"
-                            (valueChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                            [placeholder]="getWorkspaceConfigurationPlaceholder(setting)"
-                          />
-                        } @else {
-                          <fpc-form-control
-                            [controlId]="'wc-' + setting.settingKey"
-                            [value]="getEditingWorkspaceConfigurationValue(setting)"
-                            (valueChange)="onWorkspaceConfigurationValueChange(setting.settingKey, $event)"
-                            [placeholder]="getWorkspaceConfigurationPlaceholder(setting)"
-                          />
-                        }
-                      </div>
-                      @let isSaving = (getWorkspaceConfigurationSettingSaving$(setting.settingKey) | async) === true;
-                      @let isDeleting =
-                        (getWorkspaceConfigurationSettingDeleting$(setting.settingKey) | async) === true;
-                      @let saveDisabled =
-                        mutationInProgress || getEditingWorkspaceConfigurationValue(setting).trim().length === 0;
-                      @let deleteDisabled = mutationInProgress || !setting.hasOverride;
-                      <fpc-button-group size="sm">
-                        <fpc-button
-                          variant="dark"
-                          iconOnly
-                          [disabled]="saveDisabled"
-                          [loading]="isSaving"
-                          (clicked)="onSaveWorkspaceConfigurationOverride(setting)"
-                          i18n-title="@@featureChat-saveWorkspaceConfigurationTitle"
-                          title="Save override"
-                        >
-                          <i class="bi bi-check-lg"></i>
-                        </fpc-button>
-                        <fpc-button
-                          variant="danger"
-                          iconOnly
-                          [disabled]="deleteDisabled"
-                          [loading]="isDeleting"
-                          (clicked)="onDeleteWorkspaceConfigurationOverride(setting.settingKey)"
-                          i18n-title="@@featureChat-deleteWorkspaceConfigurationOverrideTitle"
-                          title="Delete override"
-                        >
-                          <i class="bi bi-trash"></i>
-                        </fpc-button>
-                      </fpc-button-group>
-                    </div>
-                  </fpc-list-item>
-                }
+                        <i class="bi bi-check-lg"></i>
+                      </fpc-button>
+                      <fpc-button
+                        variant="danger"
+                        iconOnly
+                        [disabled]="deleteDisabled"
+                        [loading]="isDeleting"
+                        (clicked)="onDeleteWorkspaceConfigurationOverride(setting.settingKey)"
+                        i18n-title="@@featureChat-deleteWorkspaceConfigurationOverrideTitle"
+                        title="Delete override"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </fpc-button>
+                    </fpc-button-group>
+                  </div>
+                </fpc-list-item>
               }
-            </fpc-list>
-          }
+            }
+          </fpc-list>
         }
       }
-    </div>
-  </div>
+    }
+  </fpc-item-card>
 </fpc-modal>
 <!-- Agent configuration modal (workspace or environment layer) -->
 <fpc-modal
@@ -3069,150 +3184,137 @@
     <fpc-alert class="mb-3" variant="danger" [message]="error" />
   }
   <!-- Add New Environment Variable Form -->
-  <div class="card mb-3">
-    <div class="card-header">
-      <h6 class="mb-0" i18n="@@featureChat-addEnvVar">Add New Environment Variable</h6>
-    </div>
-    <div class="card-body">
-      <form #addEnvVarForm="ngForm" (ngSubmit)="onSubmitCreateEnvironmentVariable()">
-        <div class="row g-3">
-          <div class="col-md-5">
-            <fpc-form-field
-              forId="envVarName"
-              i18n-label="@@featureChat-envVarNameLabel"
-              label="Variable name"
+  <fpc-item-card class="d-block mb-3" title="Add New Environment Variable" i18n-title="@@featureChat-addEnvVar">
+    <form #addEnvVarForm="ngForm" (ngSubmit)="onSubmitCreateEnvironmentVariable()">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <fpc-form-field forId="envVarName" i18n-label="@@featureChat-envVarNameLabel" label="Variable name" required>
+            <fpc-form-control
+              controlId="envVarName"
+              name="variable"
+              [ngModel]="newEnvVar().variable"
+              (ngModelChange)="updateEnvVarField('variable', $event)"
               required
-            >
+              i18n-placeholder="@@featureChat-envVarNamePlaceholder"
+              placeholder="VARIABLE_NAME"
+              [disabled]="(environmentVariablesCreating$ | async) === true"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-7">
+          <fpc-form-field forId="envVarContent" i18n-label="@@featureChat-envVarValueLabel" label="Value" required>
+            <fpc-input-group>
               <fpc-form-control
-                controlId="envVarName"
-                name="variable"
-                [ngModel]="newEnvVar().variable"
-                (ngModelChange)="updateEnvVarField('variable', $event)"
+                controlId="envVarContent"
+                name="content"
+                [ngModel]="newEnvVar().content"
+                (ngModelChange)="updateEnvVarField('content', $event)"
                 required
-                i18n-placeholder="@@featureChat-envVarNamePlaceholder"
-                placeholder="VARIABLE_NAME"
+                i18n-placeholder="@@featureChat-envVarValuePlaceholder"
+                placeholder="variable value"
                 [disabled]="(environmentVariablesCreating$ | async) === true"
               />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-7">
-            <fpc-form-field forId="envVarContent" i18n-label="@@featureChat-envVarValueLabel" label="Value" required>
-              <fpc-input-group>
-                <fpc-form-control
-                  controlId="envVarContent"
-                  name="content"
-                  [ngModel]="newEnvVar().content"
-                  (ngModelChange)="updateEnvVarField('content', $event)"
-                  required
-                  i18n-placeholder="@@featureChat-envVarValuePlaceholder"
-                  placeholder="variable value"
-                  [disabled]="(environmentVariablesCreating$ | async) === true"
-                />
-                <fpc-button
-                  fpcInputGroupSuffix
-                  type="submit"
-                  variant="primary"
-                  iconOnly
-                  [disabled]="!addEnvVarForm.valid || (environmentVariablesCreating$ | async) === true"
-                  [loading]="(environmentVariablesCreating$ | async) === true"
-                  i18n-title="@@featureChat-addEnvVarTitle"
-                  title="Add environment variable"
-                >
-                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                </fpc-button>
-              </fpc-input-group>
-            </fpc-form-field>
-          </div>
+              <fpc-button
+                fpcInputGroupSuffix
+                type="submit"
+                variant="primary"
+                iconOnly
+                [disabled]="!addEnvVarForm.valid || (environmentVariablesCreating$ | async) === true"
+                [loading]="(environmentVariablesCreating$ | async) === true"
+                i18n-title="@@featureChat-addEnvVarTitle"
+                title="Add environment variable"
+              >
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              </fpc-button>
+            </fpc-input-group>
+          </fpc-form-field>
         </div>
-      </form>
-    </div>
-  </div>
+      </div>
+    </form>
+  </fpc-item-card>
 
   <!-- Environment Variables List -->
-  <div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h6 class="mb-0" i18n="@@featureChat-envVars">Environment Variables</h6>
+  <fpc-item-card class="d-block" flush title="Environment Variables" i18n-title="@@featureChat-envVars">
+    <ng-container ngProjectAs="[fpcItemCardActions]">
       @if (environmentVariablesLoading$ | async) {
         <fpc-spinner size="sm" variant="primary" label="Loading..." />
       }
-    </div>
-    <div class="card-body p-0">
-      @if (environmentVariablesLoading$ | async) {
-        <div class="d-flex justify-content-center align-items-center p-4">
-          <fpc-spinner variant="primary" label="Loading environment variables..." />
-        </div>
-      } @else {
-        @if (environmentVariables$ | async; as envVars) {
-          @if (envVars.length === 0) {
-            <fpc-empty-state size="sm" message="No environment variables yet" i18n-message="@@featureChat-noEnvVars" />
-          } @else {
-            <fpc-list [flush]="true">
-              @for (envVar of envVars; track envVar.id) {
-                <fpc-list-item>
-                  <div fpcListItemTitle class="fw-semibold">{{ envVar.variable }}</div>
-                  @if (editingEnvVarId() === envVar.id) {
-                    <fpc-input-group>
-                      <fpc-form-control
-                        [value]="editingEnvVarValue()"
-                        [ariaLabel]="envVar.variable"
-                        (valueChange)="editingEnvVarValue.set($event)"
-                        i18n-placeholder="@@featureChat-enterValuePlaceholder"
-                        placeholder="Enter value"
-                      />
-                      <fpc-button
-                        fpcInputGroupSuffix
-                        variant="success"
-                        iconOnly
-                        (clicked)="onSaveEnvironmentVariable(envVar)"
-                        i18n-title="@@featureChat-saveTitle"
-                        title="Save"
-                      >
-                        <i class="bi bi-check-lg"></i>
-                      </fpc-button>
-                      <fpc-button
-                        fpcInputGroupSuffix
-                        variant="dark"
-                        iconOnly
-                        (clicked)="onCancelEditEnvironmentVariable()"
-                        i18n-title="@@featureChat-cancelTitle"
-                        title="Cancel"
-                      >
-                        <i class="bi bi-x-lg"></i>
-                      </fpc-button>
-                    </fpc-input-group>
-                  } @else {
-                    <div fpcListItemMeta class="small font-monospace">{{ envVar.content }}</div>
+    </ng-container>
+    @if (environmentVariablesLoading$ | async) {
+      <div class="d-flex justify-content-center align-items-center p-4">
+        <fpc-spinner variant="primary" label="Loading environment variables..." />
+      </div>
+    } @else {
+      @if (environmentVariables$ | async; as envVars) {
+        @if (envVars.length === 0) {
+          <fpc-empty-state size="sm" message="No environment variables yet" i18n-message="@@featureChat-noEnvVars" />
+        } @else {
+          <fpc-list [flush]="true">
+            @for (envVar of envVars; track envVar.id) {
+              <fpc-list-item>
+                <div fpcListItemTitle class="fw-semibold">{{ envVar.variable }}</div>
+                @if (editingEnvVarId() === envVar.id) {
+                  <fpc-input-group>
+                    <fpc-form-control
+                      [value]="editingEnvVarValue()"
+                      [ariaLabel]="envVar.variable"
+                      (valueChange)="editingEnvVarValue.set($event)"
+                      i18n-placeholder="@@featureChat-enterValuePlaceholder"
+                      placeholder="Enter value"
+                    />
+                    <fpc-button
+                      fpcInputGroupSuffix
+                      variant="success"
+                      iconOnly
+                      (clicked)="onSaveEnvironmentVariable(envVar)"
+                      i18n-title="@@featureChat-saveTitle"
+                      title="Save"
+                    >
+                      <i class="bi bi-check-lg"></i>
+                    </fpc-button>
+                    <fpc-button
+                      fpcInputGroupSuffix
+                      variant="dark"
+                      iconOnly
+                      (clicked)="onCancelEditEnvironmentVariable()"
+                      i18n-title="@@featureChat-cancelTitle"
+                      title="Cancel"
+                    >
+                      <i class="bi bi-x-lg"></i>
+                    </fpc-button>
+                  </fpc-input-group>
+                } @else {
+                  <div fpcListItemMeta class="small font-monospace">{{ envVar.content }}</div>
+                }
+                <fpc-button-group fpcListItemActions size="sm">
+                  @if (editingEnvVarId() !== envVar.id) {
+                    <fpc-button
+                      variant="warning"
+                      iconOnly
+                      (clicked)="onEditEnvironmentVariableClick(envVar)"
+                      i18n-title="@@featureChat-editValueTitle"
+                      title="Edit value"
+                    >
+                      <i class="bi bi-pencil"></i>
+                    </fpc-button>
+                    <fpc-button
+                      variant="danger"
+                      iconOnly
+                      (clicked)="onDeleteEnvironmentVariable(envVar.id)"
+                      i18n-title="@@featureChat-deleteTitle"
+                      title="Delete"
+                    >
+                      <i class="bi bi-trash"></i>
+                    </fpc-button>
                   }
-                  <fpc-button-group fpcListItemActions size="sm">
-                    @if (editingEnvVarId() !== envVar.id) {
-                      <fpc-button
-                        variant="warning"
-                        iconOnly
-                        (clicked)="onEditEnvironmentVariableClick(envVar)"
-                        i18n-title="@@featureChat-editValueTitle"
-                        title="Edit value"
-                      >
-                        <i class="bi bi-pencil"></i>
-                      </fpc-button>
-                      <fpc-button
-                        variant="danger"
-                        iconOnly
-                        (clicked)="onDeleteEnvironmentVariable(envVar.id)"
-                        i18n-title="@@featureChat-deleteTitle"
-                        title="Delete"
-                      >
-                        <i class="bi bi-trash"></i>
-                      </fpc-button>
-                    }
-                  </fpc-button-group>
-                </fpc-list-item>
-              }
-            </fpc-list>
-          }
+                </fpc-button-group>
+              </fpc-list-item>
+            }
+          </fpc-list>
         }
       }
-    </div>
-  </div>
+    }
+  </fpc-item-card>
 </fpc-modal>
 <!-- Prototype autonomy modal -->
 <fpc-modal
@@ -3233,69 +3335,82 @@
     <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureTicketAutonomyManager-intro">
       Control whether this environment may run autonomous ticket prototyping, including scope and safety limits.
     </p>
-    <fpc-form-switch
-      class="mb-3"
-      switchId="ticketAutonomyEnabled"
-      i18n-label="@@featureTicketAutonomyManager-enabled"
-      label="Autonomy enabled"
-      [checked]="ticketAutonomyDraftEnabled()"
-      (checkedChange)="ticketAutonomyDraftEnabled.set($event)"
-    />
-    <fpc-form-switch
-      class="mb-3"
-      switchId="ticketAutonomyPreImprove"
-      i18n-label="@@featureTicketAutonomyManager-preImprove"
-      label="Pre-improve ticket before run"
-      [checked]="ticketAutonomyDraftPreImprove()"
-      (checkedChange)="ticketAutonomyDraftPreImprove.set($event)"
-    />
-    <div class="row g-2 mb-3">
-      <div class="col-md-6">
-        <fpc-form-field
-          forId="ticketAutonomyMaxRuntime"
-          i18n-label="@@featureTicketAutonomyManager-maxRuntime"
-          label="Max runtime (ms)"
-        >
-          <fpc-form-control
-            controlId="ticketAutonomyMaxRuntime"
-            inputType="number"
-            min="1"
-            [ngModel]="ticketAutonomyDraftMaxRuntimeMs()"
-            (ngModelChange)="ticketAutonomyDraftMaxRuntimeMs.set(+$event || 1)"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          forId="ticketAutonomyMaxIter"
-          i18n-label="@@featureTicketAutonomyManager-maxIterations"
-          label="Max iterations"
-        >
-          <fpc-form-control
-            controlId="ticketAutonomyMaxIter"
-            inputType="number"
-            min="1"
-            [ngModel]="ticketAutonomyDraftMaxIterations()"
-            (ngModelChange)="ticketAutonomyDraftMaxIterations.set(+$event || 1)"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
-    <fpc-form-field
-      forId="ticketAutonomyTokenBudget"
-      i18n-label="@@featureTicketAutonomyManager-tokenBudget"
-      label="Token budget limit (optional)"
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Options"
+      i18n-title="@@featureTicketAutonomyManager-optionsCardTitle"
+      data-testid="ticket-autonomy-options-card"
     >
-      <fpc-form-control
-        controlId="ticketAutonomyTokenBudget"
-        inputType="number"
-        min="0"
-        [ngModel]="ticketAutonomyDraftTokenBudgetText()"
-        (ngModelChange)="ticketAutonomyDraftTokenBudgetText.set($event)"
-        i18n-placeholder="@@featureTicketAutonomyManager-tokenBudgetPh"
-        placeholder="Leave empty for no limit"
+      <fpc-form-check
+        checkId="ticketAutonomyEnabled"
+        i18n-label="@@featureTicketAutonomyManager-enabled"
+        label="Autonomy enabled"
+        [checked]="ticketAutonomyDraftEnabled()"
+        (checkedChange)="ticketAutonomyDraftEnabled.set($event)"
       />
-    </fpc-form-field>
+      <fpc-form-check
+        class="mb-3"
+        checkId="ticketAutonomyPreImprove"
+        i18n-label="@@featureTicketAutonomyManager-preImprove"
+        label="Pre-improve ticket before run"
+        [checked]="ticketAutonomyDraftPreImprove()"
+        (checkedChange)="ticketAutonomyDraftPreImprove.set($event)"
+      />
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Limits"
+      i18n-title="@@featureTicketAutonomyManager-limitsCardTitle"
+      data-testid="ticket-autonomy-limits-card"
+    >
+      <div class="row g-2 mb-3">
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="ticketAutonomyMaxRuntime"
+            i18n-label="@@featureTicketAutonomyManager-maxRuntime"
+            label="Max runtime (ms)"
+          >
+            <fpc-form-control
+              controlId="ticketAutonomyMaxRuntime"
+              inputType="number"
+              min="1"
+              [ngModel]="ticketAutonomyDraftMaxRuntimeMs()"
+              (ngModelChange)="ticketAutonomyDraftMaxRuntimeMs.set(+$event || 1)"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="ticketAutonomyMaxIter"
+            i18n-label="@@featureTicketAutonomyManager-maxIterations"
+            label="Max iterations"
+          >
+            <fpc-form-control
+              controlId="ticketAutonomyMaxIter"
+              inputType="number"
+              min="1"
+              [ngModel]="ticketAutonomyDraftMaxIterations()"
+              (ngModelChange)="ticketAutonomyDraftMaxIterations.set(+$event || 1)"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+      <fpc-form-field
+        forId="ticketAutonomyTokenBudget"
+        i18n-label="@@featureTicketAutonomyManager-tokenBudget"
+        label="Token budget limit (optional)"
+      >
+        <fpc-form-control
+          controlId="ticketAutonomyTokenBudget"
+          inputType="number"
+          min="0"
+          [ngModel]="ticketAutonomyDraftTokenBudgetText()"
+          (ngModelChange)="ticketAutonomyDraftTokenBudgetText.set($event)"
+          i18n-placeholder="@@featureTicketAutonomyManager-tokenBudgetPh"
+          placeholder="Leave empty for no limit"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
   }
   <div *fpcModalFooter>
     <fpc-button-group>
@@ -3327,146 +3442,141 @@
   @if (clientUsersModalPermissions$ | async; as perms) {
     @if (perms.canAddUser) {
       <!-- Add New User Form -->
-      <div class="card mb-3">
-        <div class="card-header">
-          <h6 class="mb-0" i18n="@@featureChat-addClientUser">Add User to Workspace</h6>
-        </div>
-        <div class="card-body">
-          <form #addClientUserForm="ngForm" (ngSubmit)="onSubmitAddClientUser()">
-            <div class="row g-3">
-              <div class="col-md-6">
-                @if (canSearchUserDirectory() && !userDirectoryDenied()) {
-                  <fpc-form-field
-                    forId="clientUserEmail"
-                    i18n-label="@@featureChat-clientUserLabel"
-                    label="User"
-                    required
-                  >
-                    <framework-workspace-user-select
-                      inputId="clientUserEmail"
-                      [email]="newClientUser().email"
-                      (emailChange)="updateClientUserField('email', $event)"
-                      (denied)="userDirectoryDenied.set(true)"
-                      [disabled]="(clientUsersAdding$ | async) === true"
-                    />
-                  </fpc-form-field>
-                } @else {
-                  <fpc-form-field forId="clientUserEmail" label="Email" required>
-                    <fpc-form-control
-                      controlId="clientUserEmail"
-                      inputType="email"
-                      name="email"
-                      [ngModel]="newClientUser().email"
-                      (ngModelChange)="updateClientUserField('email', $event)"
-                      required
-                      i18n-placeholder="@@featureChat-clientUserEmailPlaceholder"
-                      placeholder="user&#64;example.com"
-                      [disabled]="(clientUsersAdding$ | async) === true"
-                    />
-                    @if (userDirectoryDenied()) {
-                      <span fpcFormFieldHint i18n="@@featureChat-clientUserDirectoryDenied"
-                        >You can't search the user directory. Type the user's email.</span
-                      >
-                    }
-                  </fpc-form-field>
-                }
-              </div>
-              <div class="col-md-6">
-                <fpc-form-field forId="clientUserRole" label="Role" required>
-                  <fpc-input-group>
-                    <fpc-form-control
-                      controlType="select"
-                      controlId="clientUserRole"
-                      name="role"
-                      [ngModel]="perms.canAddAdminRole ? newClientUser().role : 'user'"
-                      (ngModelChange)="updateClientUserField('role', perms.canAddAdminRole ? $event : 'user')"
-                      required
-                      [disabled]="(clientUsersAdding$ | async) === true"
-                    >
-                      <option value="user" i18n="@@featureChat-clientUserRoleUser">User</option>
-                      @if (perms.canAddAdminRole) {
-                        <option value="admin" i18n="@@featureChat-clientUserRoleAdmin">Admin</option>
-                      }
-                    </fpc-form-control>
-                    <fpc-button
-                      fpcInputGroupSuffix
-                      type="submit"
-                      variant="primary"
-                      iconOnly
-                      [disabled]="
-                        !addClientUserForm.valid ||
-                        !newClientUser().email.trim() ||
-                        (clientUsersAdding$ | async) === true
-                      "
-                      [loading]="(clientUsersAdding$ | async) === true"
-                      i18n-title="@@featureChat-addClientUserTitle"
-                      title="Add user"
-                    >
-                      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                    </fpc-button>
-                  </fpc-input-group>
+      <fpc-item-card class="d-block mb-3" title="Add User to Workspace" i18n-title="@@featureChat-addClientUser">
+        <form #addClientUserForm="ngForm" (ngSubmit)="onSubmitAddClientUser()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              @if (canSearchUserDirectory() && !userDirectoryDenied()) {
+                <fpc-form-field
+                  forId="clientUserEmail"
+                  i18n-label="@@featureChat-clientUserLabel"
+                  label="User"
+                  required
+                >
+                  <framework-workspace-user-select
+                    inputId="clientUserEmail"
+                    [email]="newClientUser().email"
+                    (emailChange)="updateClientUserField('email', $event)"
+                    (denied)="userDirectoryDenied.set(true)"
+                    [disabled]="(clientUsersAdding$ | async) === true"
+                  />
                 </fpc-form-field>
-              </div>
+              } @else {
+                <fpc-form-field forId="clientUserEmail" label="Email" required>
+                  <fpc-form-control
+                    controlId="clientUserEmail"
+                    inputType="email"
+                    name="email"
+                    [ngModel]="newClientUser().email"
+                    (ngModelChange)="updateClientUserField('email', $event)"
+                    required
+                    i18n-placeholder="@@featureChat-clientUserEmailPlaceholder"
+                    placeholder="user&#64;example.com"
+                    [disabled]="(clientUsersAdding$ | async) === true"
+                  />
+                  @if (userDirectoryDenied()) {
+                    <span fpcFormFieldHint i18n="@@featureChat-clientUserDirectoryDenied"
+                      >You can't search the user directory. Type the user's email.</span
+                    >
+                  }
+                </fpc-form-field>
+              }
             </div>
-          </form>
-        </div>
-      </div>
+            <div class="col-md-6">
+              <fpc-form-field forId="clientUserRole" label="Role" required>
+                <fpc-input-group>
+                  <fpc-form-control
+                    controlType="select"
+                    controlId="clientUserRole"
+                    name="role"
+                    [ngModel]="perms.canAddAdminRole ? newClientUser().role : 'user'"
+                    (ngModelChange)="updateClientUserField('role', perms.canAddAdminRole ? $event : 'user')"
+                    required
+                    [disabled]="(clientUsersAdding$ | async) === true"
+                  >
+                    <option value="user" i18n="@@featureChat-clientUserRoleUser">User</option>
+                    @if (perms.canAddAdminRole) {
+                      <option value="admin" i18n="@@featureChat-clientUserRoleAdmin">Admin</option>
+                    }
+                  </fpc-form-control>
+                  <fpc-button
+                    fpcInputGroupSuffix
+                    type="submit"
+                    variant="primary"
+                    iconOnly
+                    [disabled]="
+                      !addClientUserForm.valid || !newClientUser().email.trim() || (clientUsersAdding$ | async) === true
+                    "
+                    [loading]="(clientUsersAdding$ | async) === true"
+                    i18n-title="@@featureChat-addClientUserTitle"
+                    title="Add user"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                </fpc-input-group>
+              </fpc-form-field>
+            </div>
+          </div>
+        </form>
+      </fpc-item-card>
     }
   }
 
   <!-- Client Users List -->
-  <div class="card">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h6 class="mb-0" i18n="@@featureChat-clientUsers">Workspace Users</h6>
+  <fpc-item-card class="d-block" flush title="Workspace Users" i18n-title="@@featureChat-clientUsers">
+    <ng-container ngProjectAs="[fpcItemCardActions]">
       @if (clientUsersLoading$ | async) {
         <fpc-spinner size="sm" variant="primary" label="Loading..." />
       }
-    </div>
-    <div class="card-body p-0">
-      @if (clientUsersLoading$ | async) {
-        <div class="d-flex justify-content-center align-items-center p-4">
-          <fpc-spinner
-            variant="primary"
-            i18n-label="@@featureChat-loadingClientUsers"
-            label="Loading workspace users..."
-          />
-        </div>
-      } @else {
-        @if (clientUsers$ | async; as users) {
-          @if (users.length === 0) {
-            <div class="text-center text-body-secondary py-4">
-              <i class="bi bi-people fs-1 d-block mb-2"></i>
-              <p class="mb-0" i18n="@@featureChat-noClientUsers">No users assigned to this workspace</p>
-            </div>
-          } @else {
-            <fpc-list [flush]="true">
-              @for (user of users; track user.id) {
-                <fpc-list-item>
-                  <div fpcListItemTitle class="fw-semibold">{{ user.userEmail || user.userId }}</div>
-                  <div fpcListItemMeta class="small text-capitalize">{{ user.role }}</div>
-                  @if (clientUsersModalPermissions$ | async; as perms) {
-                    @if (perms.canRemoveUser(user)) {
-                      <div fpcListItemActions>
-                        <fpc-button
-                          variant="danger"
-                          iconOnly
-                          (clicked)="onRemoveClientUser(user.id)"
-                          [disabled]="(getRemovingClientUser$(user.id) | async) === true"
-                          [loading]="(getRemovingClientUser$(user.id) | async) === true"
-                          i18n-title="@@featureChat-removeClientUserTitle"
-                          title="Remove user"
-                        >
-                          <i class="bi bi-trash"></i>
-                        </fpc-button>
-                      </div>
-                    }
+    </ng-container>
+    @if (clientUsersLoading$ | async) {
+      <div class="d-flex justify-content-center align-items-center p-4">
+        <fpc-spinner
+          variant="primary"
+          i18n-label="@@featureChat-loadingClientUsers"
+          label="Loading workspace users..."
+        />
+      </div>
+    } @else {
+      @if (clientUsers$ | async; as users) {
+        @if (users.length === 0) {
+          <div class="text-center text-body-secondary py-4">
+            <i class="bi bi-people fs-1 d-block mb-2"></i>
+            <fpc-empty-state
+              size="sm"
+              icon="people"
+              i18n-message="@@featureChat-noClientUsers"
+              message="No users assigned to this workspace"
+            />
+          </div>
+        } @else {
+          <fpc-list [flush]="true">
+            @for (user of users; track user.id) {
+              <fpc-list-item>
+                <div fpcListItemTitle class="fw-semibold">{{ user.userEmail || user.userId }}</div>
+                <div fpcListItemMeta class="small text-capitalize">{{ user.role }}</div>
+                @if (clientUsersModalPermissions$ | async; as perms) {
+                  @if (perms.canRemoveUser(user)) {
+                    <div fpcListItemActions>
+                      <fpc-button
+                        variant="danger"
+                        iconOnly
+                        (clicked)="onRemoveClientUser(user.id)"
+                        [disabled]="(getRemovingClientUser$(user.id) | async) === true"
+                        [loading]="(getRemovingClientUser$(user.id) | async) === true"
+                        i18n-title="@@featureChat-removeClientUserTitle"
+                        title="Remove user"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </fpc-button>
+                    </div>
                   }
-                </fpc-list-item>
-              }
-            </fpc-list>
-          }
+                }
+              </fpc-list-item>
+            }
+          </fpc-list>
         }
       }
-    </div>
-  </div>
+    }
+  </fpc-item-card>
 </fpc-modal>

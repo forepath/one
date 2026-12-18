@@ -34,7 +34,8 @@
         }
       </fpc-badge>
     }
-    @if (signedIn()) {
+    <!-- The cart belongs to the customer view: no cart in admin (employee) mode. -->
+    @if (signedIn() && consoleMode() !== 'admin') {
       <framework-cart-toggle />
     }
     @if (actionCenterAvailable()) {
@@ -364,7 +365,7 @@
     <!-- Overlays the content: never wider than the content area (the rail stays visible). -->
     <shared-action-center-panel [style.--action-center-inset-start]="sidebarInset()" />
   }
-  @if (signedIn() && cartOpen() && !fileOnlyMode() && !onCheckoutPage()) {
+  @if (signedIn() && consoleMode() !== 'admin' && cartOpen() && !fileOnlyMode() && !onCheckoutPage()) {
     <framework-cart-panel [style.--fpc-side-panel-inset-start]="sidebarInset()" />
   }
 </div>

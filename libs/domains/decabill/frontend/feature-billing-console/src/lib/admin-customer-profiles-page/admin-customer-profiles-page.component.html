@@ -99,7 +99,6 @@
   [(open)]="trustScoreModalOpen"
   size="lg"
   [scrollable]="true"
-  [bodyScroll]="false"
   i18n-title="@@featureAdminProfiles-trustModalTitle"
   title="Customer trust score"
 >
@@ -108,7 +107,12 @@
       <fpc-spinner variant="primary" />
     </div>
   } @else if (trustScoreDetail(); as trustDetail) {
-    <div class="trust-score-summary border rounded p-3 mb-3 flex-shrink-0">
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Customer"
+      i18n-title="@@featureAdminProfiles-trustCustomerCardTitle"
+      data-testid="admin-profiles-trust-summary-card"
+    >
       <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
         <div>
           <div class="text-body-secondary small" i18n="@@featureAdminProfiles-trustFor">Trust score for</div>
@@ -147,25 +151,32 @@
           {{ formatDate(trustDetail.computedAt) }}
         </span>
       </div>
-    </div>
+    </fpc-item-card>
 
-    <!-- The factors scroll inside the capped modal (head and pager stay); the summary above keeps its size. -->
-    <fpc-data-table
-      class="flex-grow-1 min-h-0"
-      [ariaLabel]="trustFactorsLabel"
-      [columns]="trustFactorColumns"
-      [rows]="trustDetail.factors"
-      paging="client"
-      persistKey="decabill-customer-trust-factors"
-      [searchable]="false"
-      data-testid="admin-profiles-trust-factors"
+    <fpc-item-card
+      class="d-block"
+      flush
+      title="Trust factors"
+      i18n-title="@@featureAdminProfiles-trustFactors"
+      data-testid="admin-profiles-trust-factors-card"
     >
-      <ng-template fpcTableCell="points" let-row>
-        <span class="fw-semibold text-nowrap" [ngClass]="trustScorePointsClass(factorPoints(row))">{{
-          formatPoints(factorPoints(row))
-        }}</span>
-      </ng-template>
-    </fpc-data-table>
+      <fpc-data-table
+        nested
+        [ariaLabel]="trustFactorsLabel"
+        [columns]="trustFactorColumns"
+        [rows]="trustDetail.factors"
+        paging="client"
+        persistKey="decabill-customer-trust-factors"
+        [searchable]="false"
+        data-testid="admin-profiles-trust-factors"
+      >
+        <ng-template fpcTableCell="points" let-row>
+          <span class="fw-semibold text-nowrap" [ngClass]="trustScorePointsClass(factorPoints(row))">{{
+            formatPoints(factorPoints(row))
+          }}</span>
+        </ng-template>
+      </fpc-data-table>
+    </fpc-item-card>
   } @else {
     <fpc-alert class="mb-0" variant="dark">Trust details are currently unavailable.</fpc-alert>
   }
@@ -187,16 +198,23 @@
   i18n-title="@@featureAdminProfiles-createTitle"
   title="Create billing profile"
 >
-  <fpc-form-field forId="createProfileUser" i18n-label="@@featureAdminInvoices-user" label="Customer">
-    <framework-billing-admin-user-select
-      #createUserSelect
-      inputId="createProfileUser"
-      [users]="usersWithoutProfile()"
-      [(selectedUserId)]="createForm.userId"
-      [required]="true"
-    />
-  </fpc-form-field>
-  <ng-container *ngTemplateOutlet="profileFields; context: { form: createForm, prefix: 'create' }"></ng-container>
+  <ng-container
+    *ngTemplateOutlet="
+      profileFields;
+      context: { form: createForm, prefix: 'create', identityTop: createIdentityFields }
+    "
+  ></ng-container>
+  <ng-template #createIdentityFields>
+    <fpc-form-field forId="createProfileUser" i18n-label="@@featureAdminInvoices-user" label="Customer">
+      <framework-billing-admin-user-select
+        #createUserSelect
+        inputId="createProfileUser"
+        [users]="usersWithoutProfile()"
+        [(selectedUserId)]="createForm.userId"
+        [required]="true"
+      />
+    </fpc-form-field>
+  </ng-template>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -215,44 +233,76 @@
   i18n-title="@@featureAdminProfiles-editTitle"
   title="Edit billing profile"
 >
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="editCustomerNumber"
-        i18n-label="@@featureAdminProfiles-customerNumber"
-        label="Customer number"
-      >
-        <fpc-form-control controlId="editCustomerNumber" [value]="editForm.customerNumber || ''" readOnly disabled />
-      </fpc-form-field>
+  <ng-container
+    *ngTemplateOutlet="
+      profileFields;
+      context: { form: editForm, prefix: 'edit', beforeCards: editCurrencyField, identityTop: editIdentityFields }
+    "
+  ></ng-container>
+  <ng-template #editIdentityFields>
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="editCustomerNumber"
+          i18n-label="@@featureAdminProfiles-customerNumber"
+          label="Customer number"
+        >
+          <fpc-form-control controlId="editCustomerNumber" [value]="editForm.customerNumber || ''" readOnly disabled />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="editDatevDebtorNumber"
+          i18n-label="@@featureAdminProfiles-datevDebtorNumber"
+          label="DATEV debtor number"
+        >
+          <fpc-form-control
+            controlId="editDatevDebtorNumber"
+            [value]="datevDebtorNumberDisplay(editForm.datevDebtorNumber)"
+            readOnly
+            disabled
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="editDatevDebtorNumber"
-        i18n-label="@@featureAdminProfiles-datevDebtorNumber"
-        label="DATEV debtor number"
-      >
-        <fpc-form-control
-          controlId="editDatevDebtorNumber"
-          [value]="datevDebtorNumberDisplay(editForm.datevDebtorNumber)"
-          readOnly
-          disabled
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  </ng-template>
+  <ng-template #editCurrencyField>
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Billing currency"
+      i18n-title="@@featureAdminProfiles-billingCurrencyCardTitle"
+      collapseId="editBillingCurrencyCard"
+      [warning]="editCurrencyChangeable ? null : currencyLockedLabel"
+      data-testid="billing-currency-card"
+    >
+      <framework-billing-currency-field
+        controlId="editBillingCurrency"
+        [(currency)]="editCurrency"
+        [changeable]="editCurrencyChangeable"
+        [blockers]="editCurrencyBlockers"
+        [disabled]="(updating$ | async) === true"
+      />
+    </fpc-collapsible-card>
+  </ng-template>
   @if (editReferencesScope(); as referencesScope) {
-    <h6 class="mt-4 mb-2" i18n="@@featureAdminProfiles-referenceRegistryHeading">References and documents</h6>
-    <framework-customer-references-registry prefix="adminProfileRegistry" [scope]="referencesScope" />
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="References and documents"
+      i18n-title="@@featureAdminProfiles-referenceRegistryHeading"
+      collapseId="adminProfileReferenceRegistry"
+      [flush]="true"
+      [(expanded)]="referenceRegistryOpen"
+      data-testid="reference-registry-card"
+    >
+      <framework-customer-references-registry
+        prefix="adminProfileRegistry"
+        [scope]="referencesScope"
+        [reloadToken]="referenceRegistryReload()"
+        (createRequested)="openReferenceCreate()"
+        (detailsRequested)="openReferenceDetails($event)"
+      />
+    </fpc-collapsible-card>
   }
-  <framework-billing-currency-field
-    class="d-block mt-3"
-    controlId="editBillingCurrency"
-    [(currency)]="editCurrency"
-    [changeable]="editCurrencyChangeable"
-    [blockers]="editCurrencyBlockers"
-    [disabled]="(updating$ | async) === true"
-  />
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -264,6 +314,15 @@
     </fpc-button>
   </div>
 </fpc-modal>
+<framework-customer-reference-dialogs
+  prefix="adminReferenceDialog"
+  [scope]="editReferencesScope()"
+  [(createOpen)]="referenceCreateOpen"
+  [(detailsOpen)]="referenceDetailsOpen"
+  [(detailsItem)]="referenceDetailsItem"
+  (changed)="referenceRegistryReload.set(referenceRegistryReload() + 1)"
+  (closed)="onReferenceDialogClosed()"
+/>
 
 <fpc-confirm-dialog
   [(open)]="deleteModalOpen"
@@ -288,75 +347,62 @@
   i18n-title="@@featureAdminProfiles-customDataTitle"
   title="Custom data"
 >
-  <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAdminProfiles-customDataHelp">
-    Admin-only key/value pairs for linking this customer to external systems. Values are stored encrypted.
-  </p>
   @if (customDataProfile) {
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-      <div>
-        <div class="text-body-secondary small" i18n="@@featureAdminProfiles-customDataFor">Custom data for</div>
-        <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
-      </div>
-      <fpc-button
-        variant="primary"
-        iconOnly
-        (clicked)="addCustomDataRow()"
-        [disabled]="customDataLoading() || customDataSaving()"
-        title="Add line"
-        i18n-title="@@featureAdminProfiles-customDataAdd"
-        ariaLabel="Add line"
-        i18n-ariaLabel="@@featureAdminProfiles-customDataAdd"
-      >
-        <i class="bi bi-plus" aria-hidden="true"></i>
-      </fpc-button>
-    </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Customer"
+      i18n-title="@@featureAdminProfiles-customDataCustomerCardTitle"
+      data-testid="admin-customer-custom-data-customer-card"
+    >
+      <div class="text-body-secondary small" i18n="@@featureAdminProfiles-customDataFor">Custom data for</div>
+      <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
+    </fpc-item-card>
   }
   @if (customDataLoading()) {
     <div class="d-flex justify-content-center align-items-center py-4">
       <fpc-spinner variant="primary" />
     </div>
   } @else {
-    @if (customDataRows.length === 0) {
-      <p class="text-body-secondary mb-3" i18n="@@featureAdminProfiles-customDataEmpty">No custom data entries yet.</p>
-    }
-    @for (row of customDataRows; track $index; let i = $index) {
-      <div class="row g-2 align-items-center mb-2">
-        <div class="col-md-4">
-          <fpc-form-control
-            [controlId]="'customDataKey' + i"
-            [(ngModel)]="row.key"
-            [name]="'customDataKey' + i"
-            [readOnly]="row.existingKey"
-            placeholder="Key"
-            i18n-placeholder="@@featureAdminProfiles-customDataKeyPlaceholder"
-            [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
-          />
+    <fpc-list-editor
+      layout="rows"
+      class="d-block"
+      label="Entries"
+      i18n-label="@@featureAdminProfiles-customDataEntriesCardTitle"
+      [addLabel]="customDataAddLabel"
+      [itemLabel]="customDataItemLabel"
+      [emptyText]="customDataEmptyText"
+      emptyIcon="database"
+      [items]="customDataRows"
+      (add)="addCustomDataRow()"
+      (remove)="removeCustomDataRow($event)"
+      data-testid="admin-customer-custom-data-list"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="customDataRows" let-row let-i="index">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <fpc-form-control
+              [controlId]="'customDataKey' + i"
+              [(ngModel)]="row.key"
+              [name]="'customDataKey' + i"
+              [readOnly]="row.existingKey"
+              placeholder="Key"
+              i18n-placeholder="@@featureAdminProfiles-customDataKeyPlaceholder"
+              [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
+            />
+          </div>
+          <div class="col-md-8">
+            <fpc-form-control
+              [controlId]="'customDataValue' + i"
+              [(ngModel)]="row.value"
+              [name]="'customDataValue' + i"
+              placeholder="Value"
+              i18n-placeholder="@@featureAdminProfiles-customDataValuePlaceholder"
+              [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
+            />
+          </div>
         </div>
-        <div class="col">
-          <fpc-form-control
-            [controlId]="'customDataValue' + i"
-            [(ngModel)]="row.value"
-            [name]="'customDataValue' + i"
-            placeholder="Value"
-            i18n-placeholder="@@featureAdminProfiles-customDataValuePlaceholder"
-            [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
-          />
-        </div>
-        <div class="col-auto">
-          <fpc-button
-            variant="danger"
-            iconOnly
-            (clicked)="removeCustomDataRow(i)"
-            title="Remove entry"
-            i18n-title="@@featureAdminProfiles-customDataRemove"
-            i18n-ariaLabel="@@featureAdminProfiles-customDataRemove"
-            ariaLabel="Remove entry"
-          >
-            <i class="bi bi-trash" aria-hidden="true"></i>
-          </fpc-button>
-        </div>
-      </div>
-    }
+      </ng-template>
+    </fpc-list-editor>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -370,158 +416,229 @@
   </div>
 </fpc-modal>
 
-<ng-template #profileFields let-form="form" let-prefix="prefix">
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'FirstName'" i18n-label="@@featureAdminProfiles-firstName" label="First name">
-        <fpc-form-control
-          [controlId]="prefix + 'FirstName'"
-          [(ngModel)]="form.firstName"
-          [name]="prefix + 'FirstName'"
-        />
-      </fpc-form-field>
+<ng-template
+  #profileFields
+  let-form="form"
+  let-prefix="prefix"
+  let-beforeCards="beforeCards"
+  let-identityTop="identityTop"
+>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Profile details"
+    i18n-title="@@featureAdminProfiles-identityCardTitle"
+    data-testid="profile-identity-card"
+  >
+    @if (identityTop) {
+      <ng-container *ngTemplateOutlet="identityTop"></ng-container>
+    }
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'FirstName'" i18n-label="@@featureAdminProfiles-firstName" label="First name">
+          <fpc-form-control
+            [controlId]="prefix + 'FirstName'"
+            [(ngModel)]="form.firstName"
+            [name]="prefix + 'FirstName'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'LastName'" i18n-label="@@featureAdminProfiles-lastName" label="Last name">
+          <fpc-form-control
+            [controlId]="prefix + 'LastName'"
+            [(ngModel)]="form.lastName"
+            [name]="prefix + 'LastName'"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'LastName'" i18n-label="@@featureAdminProfiles-lastName" label="Last name">
-        <fpc-form-control [controlId]="prefix + 'LastName'" [(ngModel)]="form.lastName" [name]="prefix + 'LastName'" />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field [forId]="prefix + 'Company'" i18n-label="@@featureAdminProfiles-company" label="Company">
-    <fpc-form-control [controlId]="prefix + 'Company'" [(ngModel)]="form.company" [name]="prefix + 'Company'" />
-  </fpc-form-field>
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + 'CustomerType'"
-        i18n-label="@@featureAdminProfiles-customerType"
-        label="Customer type"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'CustomerType'"
-          [(ngModel)]="form.customerType"
-          [name]="prefix + 'CustomerType'"
+    <fpc-form-field [forId]="prefix + 'Company'" i18n-label="@@featureAdminProfiles-company" label="Company">
+      <fpc-form-control [controlId]="prefix + 'Company'" [(ngModel)]="form.company" [name]="prefix + 'Company'" />
+    </fpc-form-field>
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'CustomerType'"
+          i18n-label="@@featureAdminProfiles-customerType"
+          label="Customer type"
         >
-          <option value="consumer" i18n="@@featureBilling-customerTypeConsumer">Consumer</option>
-          <option value="business" i18n="@@featureBilling-customerTypeBusiness">Business</option>
-        </fpc-form-control>
-      </fpc-form-field>
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + 'CustomerType'"
+            [(ngModel)]="form.customerType"
+            [name]="prefix + 'CustomerType'"
+          >
+            <option value="consumer" i18n="@@featureBilling-customerTypeConsumer">Consumer</option>
+            <option value="business" i18n="@@featureBilling-customerTypeBusiness">Business</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'VatId'" i18n-label="@@featureAdminProfiles-vatId" label="VAT ID">
+          <fpc-form-control
+            [controlId]="prefix + 'VatId'"
+            [(ngModel)]="form.vatId"
+            [name]="prefix + 'VatId'"
+            autocomplete="off"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'VatId'" i18n-label="@@featureAdminProfiles-vatId" label="VAT ID">
-        <fpc-form-control
-          [controlId]="prefix + 'VatId'"
-          [(ngModel)]="form.vatId"
-          [name]="prefix + 'VatId'"
-          autocomplete="off"
-        />
+    @if (prefix === 'edit') {
+      <fpc-form-field
+        forId="editVatIdValidation"
+        i18n-label="@@featureAdminProfiles-vatIdValidationStatus"
+        label="VAT ID validation"
+      >
+        <fpc-input-group>
+          <span class="input-group-text" fpcInputGroupPrefix data-testid="vat-id-validation-icon">
+            <i [class]="vatIdValidationStatusIconClass(editForm.vatIdValidationStatus)" aria-hidden="true"></i>
+          </span>
+          <fpc-form-control
+            controlId="editVatIdValidation"
+            [value]="vatIdValidationStatusLabel(editForm.vatIdValidationStatus)"
+            readOnly
+            disabled
+          />
+        </fpc-input-group>
+        @if (editForm.vatIdValidatedAt) {
+          <div fpcFormFieldHint>
+            <span i18n="@@featureAdminProfiles-vatIdValidatedAt">Validated at:</span>
+            {{ formatDate(editForm.vatIdValidatedAt) }}
+          </div>
+        }
       </fpc-form-field>
+    }
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Contact"
+    i18n-title="@@featureAdminProfiles-contactCardTitle"
+    data-testid="profile-contact-card"
+  >
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'Email'" i18n-label="@@featureAdminProfiles-email" label="Email">
+          <fpc-form-control
+            inputType="email"
+            [controlId]="prefix + 'Email'"
+            [(ngModel)]="form.email"
+            [name]="prefix + 'Email'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'Phone'" i18n-label="@@featureAdminProfiles-phone" label="Phone">
+          <fpc-form-control [controlId]="prefix + 'Phone'" [(ngModel)]="form.phone" [name]="prefix + 'Phone'" />
+        </fpc-form-field>
+      </div>
     </div>
-  </div>
-  @if (prefix === 'edit') {
+    @if (postalAvailable() || form.preferredDeliveryChannel === 'letter') {
+      <framework-delivery-preference-field
+        class="d-block"
+        [controlId]="prefix + 'PreferredDelivery'"
+        [available]="postalAvailable()"
+        [value]="form.preferredDeliveryChannel ?? 'email'"
+        (valueChange)="form.preferredDeliveryChannel = $event"
+      />
+    }
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Address"
+    i18n-title="@@featureAdminProfiles-addressCardTitle"
+    data-testid="profile-address-card"
+  >
     <fpc-form-field
-      forId="editVatIdValidation"
-      i18n-label="@@featureAdminProfiles-vatIdValidationStatus"
-      label="VAT ID validation"
+      [forId]="prefix + 'Address1'"
+      i18n-label="@@featureAdminProfiles-addressLine1"
+      label="Address line 1"
     >
       <fpc-form-control
-        controlId="editVatIdValidation"
-        [value]="vatIdValidationStatusLabel(editForm.vatIdValidationStatus)"
-        readOnly
-        disabled
+        [controlId]="prefix + 'Address1'"
+        [(ngModel)]="form.addressLine1"
+        [name]="prefix + 'Address1'"
       />
-      @if (editForm.vatIdValidatedAt) {
-        <div fpcFormFieldHint>
-          <span i18n="@@featureAdminProfiles-vatIdValidatedAt">Validated at:</span>
-          {{ formatDate(editForm.vatIdValidatedAt) }}
-        </div>
-      }
     </fpc-form-field>
-  }
-  <fpc-form-field [forId]="prefix + 'Email'" i18n-label="@@featureAdminProfiles-email" label="Email">
-    <fpc-form-control
-      inputType="email"
-      [controlId]="prefix + 'Email'"
-      [(ngModel)]="form.email"
-      [name]="prefix + 'Email'"
-    />
-  </fpc-form-field>
-  <fpc-form-field [forId]="prefix + 'Address1'" i18n-label="@@featureAdminProfiles-addressLine1" label="Address line 1">
-    <fpc-form-control [controlId]="prefix + 'Address1'" [(ngModel)]="form.addressLine1" [name]="prefix + 'Address1'" />
-  </fpc-form-field>
-  <fpc-form-field [forId]="prefix + 'Address2'" i18n-label="@@featureAdminProfiles-addressLine2" label="Address line 2">
-    <fpc-form-control [controlId]="prefix + 'Address2'" [(ngModel)]="form.addressLine2" [name]="prefix + 'Address2'" />
-  </fpc-form-field>
-  <div class="row">
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'PostalCode'"
-        i18n-label="@@featureAdminProfiles-postalCode"
-        label="Postal code"
-      >
-        <fpc-form-control
-          [controlId]="prefix + 'PostalCode'"
-          [(ngModel)]="form.postalCode"
-          [name]="prefix + 'PostalCode'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + 'City'" i18n-label="@@featureAdminProfiles-city" label="City">
-        <fpc-form-control [controlId]="prefix + 'City'" [(ngModel)]="form.city" [name]="prefix + 'City'" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + 'State'" i18n-label="@@featureAdminProfiles-state" label="State / region">
-        <fpc-form-control [controlId]="prefix + 'State'" [(ngModel)]="form.state" [name]="prefix + 'State'" />
-      </fpc-form-field>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'Country'" i18n-label="@@featureAdminProfiles-country" label="Country">
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'Country'"
-          [(ngModel)]="form.country"
-          [name]="prefix + 'Country'"
+    <fpc-form-field
+      [forId]="prefix + 'Address2'"
+      i18n-label="@@featureAdminProfiles-addressLine2"
+      label="Address line 2"
+    >
+      <fpc-form-control
+        [controlId]="prefix + 'Address2'"
+        [(ngModel)]="form.addressLine2"
+        [name]="prefix + 'Address2'"
+      />
+    </fpc-form-field>
+    <div class="row">
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'PostalCode'"
+          i18n-label="@@featureAdminProfiles-postalCode"
+          label="Postal code"
         >
-          <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
-          @for (country of countryOptions; track country.code) {
-            <option [value]="country.code">{{ country.name }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
+          <fpc-form-control
+            [controlId]="prefix + 'PostalCode'"
+            [(ngModel)]="form.postalCode"
+            [name]="prefix + 'PostalCode'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'City'" i18n-label="@@featureAdminProfiles-city" label="City">
+          <fpc-form-control [controlId]="prefix + 'City'" [(ngModel)]="form.city" [name]="prefix + 'City'" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'State'" i18n-label="@@featureAdminProfiles-state" label="State / region">
+          <fpc-form-control [controlId]="prefix + 'State'" [(ngModel)]="form.state" [name]="prefix + 'State'" />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'Phone'" i18n-label="@@featureAdminProfiles-phone" label="Phone">
-        <fpc-form-control [controlId]="prefix + 'Phone'" [(ngModel)]="form.phone" [name]="prefix + 'Phone'" />
-      </fpc-form-field>
-    </div>
-  </div>
-  <h6 class="mt-3 mb-2" i18n="@@featureAdminProfiles-einvoiceHeading">E-invoicing</h6>
-  <framework-einvoice-settings-fields
-    [prefix]="prefix"
-    [formats]="einvoiceFormats()"
-    [defaultFormat]="einvoiceDefaultFormat()"
-    [(format)]="form.einvoiceFormat"
-    [(buyerReference)]="form.buyerReference"
-    [(endpoint)]="form.einvoiceEndpoint"
-  />
-  <h6 class="mt-3 mb-2" i18n="@@featureAdminProfiles-orderReferencesHeading">Order references</h6>
-  <framework-standing-reference-fields
-    [prefix]="prefix"
-    [(standingOrderReference)]="form.standingOrderReference"
-    [(orderReferenceRequired)]="form.orderReferenceRequired"
-  />
-  <framework-delivery-preference-field
+    <fpc-form-field [forId]="prefix + 'Country'" i18n-label="@@featureAdminProfiles-country" label="Country">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="prefix + 'Country'"
+        [(ngModel)]="form.country"
+        [name]="prefix + 'Country'"
+      >
+        <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+        @for (country of countryOptions; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
+  @if (beforeCards) {
+    <ng-container *ngTemplateOutlet="beforeCards"></ng-container>
+  }
+  <fpc-collapsible-card
     class="d-block mt-3"
-    [controlId]="prefix + 'PreferredDelivery'"
-    [available]="postalAvailable()"
-    [value]="form.preferredDeliveryChannel ?? 'email'"
-    (valueChange)="form.preferredDeliveryChannel = $event"
-  />
+    title="E-invoicing and order references"
+    i18n-title="@@featureAdminProfiles-referencesCardTitle"
+    [collapseId]="prefix + 'ReferenceSettings'"
+    [forceOpen]="!einvoiceEndpointValid(form.einvoiceEndpoint)"
+    data-testid="reference-settings-card"
+  >
+    <fpc-item-card class="d-block mb-3" data-testid="reference-settings-einvoice">
+      <framework-einvoice-settings-fields
+        [prefix]="prefix"
+        [formats]="einvoiceFormats()"
+        [defaultFormat]="einvoiceDefaultFormat()"
+        [(format)]="form.einvoiceFormat"
+        [(buyerReference)]="form.buyerReference"
+        [(endpoint)]="form.einvoiceEndpoint"
+      />
+    </fpc-item-card>
+    <fpc-item-card class="d-block" data-testid="reference-settings-order">
+      <framework-standing-reference-fields
+        [prefix]="prefix"
+        [(standingOrderReference)]="form.standingOrderReference"
+        [(orderReferenceRequired)]="form.orderReferenceRequired"
+      />
+    </fpc-item-card>
+  </fpc-collapsible-card>
   <framework-notification-routing-fields
     [prefix]="prefix + 'Profile'"
     [routing]="routingFor(prefix)"

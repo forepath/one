@@ -10,6 +10,7 @@ import {
 import { of, throwError } from 'rxjs';
 
 import { toggleChildAddon, toggleMandatoryChildAddon } from '../shared/child-addons-picker/child-addon-selection';
+import { isMeterDraftRow } from '../shared/meter-attachments/meter-attachments';
 
 import { AddonsPageComponent } from './addons-page.component';
 
@@ -39,21 +40,29 @@ const addon = (id: string, isActive = true): AddonResponse =>
 
 describe('AddonsPageComponent (data list)', () => {
   let service: {
+    listAddons: jest.Mock;
     updateAddon: jest.Mock;
     deleteAddon: jest.Mock;
     getAddon: jest.Mock;
     listAddonMeters: jest.Mock;
     listAddonModules: jest.Mock;
+    attachAddonMeter: jest.Mock;
+    updateAddonMeter: jest.Mock;
+    detachAddonMeter: jest.Mock;
   };
   let facade: Record<string, jest.Mock>;
   let component: AddonsPageComponent;
 
   beforeEach(() => {
     service = {
+      listAddons: jest.fn(() => of([addon('a1'), addon('a2'), addon('a3', false)])),
       updateAddon: jest.fn(),
       deleteAddon: jest.fn(),
       getAddon: jest.fn(),
       listAddonMeters: jest.fn(() => of([])),
+      attachAddonMeter: jest.fn(() => of({})),
+      updateAddonMeter: jest.fn(() => of({})),
+      detachAddonMeter: jest.fn(() => of(undefined)),
       listAddonModules: jest.fn(() =>
         of([
           { key: 'stack', displayName: 'Stack', meters: [], childAddons: [{ addonKey: 'addon_a2', mandatory: true }] },
@@ -61,9 +70,7 @@ describe('AddonsPageComponent (data list)', () => {
       ),
     };
     facade = {
-      getAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a3', false)])),
       getActiveAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a4')])),
-      getAddonsLoading$: jest.fn(() => of(false)),
       getAddonsLoadingAny$: jest.fn(() => of(false)),
       getAddonsCreating$: jest.fn(() => of(false)),
       getAddonsUpdating$: jest.fn(() => of(false)),
@@ -109,6 +116,7 @@ describe('AddonsPageComponent (data list)', () => {
       ],
     });
     component = TestBed.runInInjectionContext(() => new AddonsPageComponent());
+    TestBed.tick();
   });
 
   it('shows State + name columns, readable price / providers and no raw id column', () => {
@@ -145,12 +153,60 @@ describe('AddonsPageComponent (data list)', () => {
     expect(service.deleteAddon).toHaveBeenCalledTimes(2);
     expect(component.bulkResult()?.message).toContain('1 done');
     expect(component.bulkResult()?.message).toContain('1 not allowed');
-    expect(facade['loadAddons']).toHaveBeenCalled();
+    // The shown page is reloaded (not the full list).
+    expect(service.listAddons).toHaveBeenLastCalledWith({ search: undefined, limit: 26, offset: 0 });
+    expect(facade['loadAddons']).not.toHaveBeenCalled();
+  });
+
+  it('loads only the shown page (limit page size + 1 for hasNext) and passes the search to the API', async () => {
+    expect(service.listAddons).toHaveBeenCalledTimes(1);
+    expect(service.listAddons).toHaveBeenCalledWith({ search: undefined, limit: 26, offset: 0 });
+    expect(component.list.hasNext()).toBe(false);
+    expect(facade['loadAddons']).not.toHaveBeenCalled();
+
+    service.listAddons.mockReturnValue(of(Array.from({ length: 11 }, (_, index) => addon(`p${index}`))));
+    component.list.pageSize.set(10);
+    component.list.page.set(3);
+    TestBed.tick();
+
+    expect(service.listAddons).toHaveBeenLastCalledWith({ search: undefined, limit: 11, offset: 20 });
+    expect(component.addons()).toHaveLength(10);
+    expect(component.list.hasNext()).toBe(true);
+
+    component.list.search.set(' backup ');
+    component.list.page.set(1); // the table resets the page on a new search
+    TestBed.tick();
+    await new Promise((resolve) => setTimeout(resolve, 350)); // search debounce
+    TestBed.tick();
+
+    expect(service.listAddons).toHaveBeenLastCalledWith({ search: 'backup', limit: 11, offset: 0 });
+  });
+
+  it('falls back to the previous page when a reload finds the current page empty', () => {
+    component.list.page.set(2);
+    TestBed.tick();
+    service.listAddons.mockReturnValueOnce(of([]));
+
+    component.onRefresh();
+    TestBed.tick();
+
+    expect(component.list.page()).toBe(1);
+    expect(service.listAddons).toHaveBeenLastCalledWith({ search: undefined, limit: 26, offset: 0 });
+    expect(component.addons()).toHaveLength(3);
+  });
+
+  it('loads the full add-on list for the child add-on picker only when a form opens', () => {
+    expect(facade['loadAddons']).not.toHaveBeenCalled();
+
+    component.openCreateModal();
+
+    expect(facade['loadAddons']).toHaveBeenCalledWith();
   });
 
   it('keeps integrated add-ons: no Delete action, skipped by bulk Deactivate and Delete', async () => {
-    facade['getAddons$'].mockReturnValue(of([{ ...addon('a1'), integrated: true }, addon('a2')]));
+    service.listAddons.mockReturnValue(of([{ ...addon('a1'), integrated: true }, addon('a2')]));
     component = TestBed.runInInjectionContext(() => new AddonsPageComponent());
+    TestBed.tick();
     const [integrated, regular] = component.addons();
 
     expect(component.rowMenu(integrated).map((item) => item.id)).not.toContain('delete');
@@ -316,5 +372,160 @@ describe('AddonsPageComponent (data list)', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+  describe('usage meters (saved with the modal)', () => {
+    const catalogMeter = (id: string) =>
+      ({
+        id,
+        key: `meter_${id}`,
+        name: `Meter ${id}`,
+        aggregator: 'sum',
+        defaultUnitPriceNet: 0.5,
+        defaultIncludedUsage: 0,
+        isActive: true,
+      }) as never;
+    const attached = (meterId: string, extra: Record<string, unknown> = {}) => ({
+      meterId,
+      key: `meter_${meterId}`,
+      name: `Meter ${meterId}`,
+      aggregator: 'sum',
+      defaultUnitPriceNet: 0.5,
+      unitPriceNetOverride: null,
+      effectiveUnitPriceNet: 0.5,
+      defaultIncludedUsage: 0,
+      includedUsageOverride: null,
+      effectiveIncludedUsage: 0,
+      isActive: true,
+      source: 'manual',
+      required: false,
+      ...extra,
+    });
+
+    function openEdit(): void {
+      service.getAddon.mockReturnValue(of({ ...addon('a1'), configSchema: {}, moduleKey: 'backup', prices: [] }));
+      service.listAddonMeters.mockReturnValue(
+        of([attached('m1'), attached('m2'), attached('m3', { required: true, source: 'module' })]),
+      );
+      component.openEditModal(addon('a1'));
+    }
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    });
+
+    it('adds a picked draft meter as a local row without calling the API', () => {
+      openEdit();
+      component.openMeterDraft('edit');
+      expect(component.meterRowsFor('edit').some((row) => isMeterDraftRow(row))).toBe(true);
+
+      component.pickDraftMeter('edit', 'm4', [catalogMeter('m4')]);
+
+      const rows = component.meterRowsFor('edit');
+
+      expect(rows.some((row) => isMeterDraftRow(row))).toBe(false);
+      expect(rows.map((row) => (isMeterDraftRow(row) ? 'draft' : row.meterId))).toEqual(['m1', 'm2', 'm3', 'm4']);
+      expect(service.attachAddonMeter).not.toHaveBeenCalled();
+      expect(service.updateAddonMeter).not.toHaveBeenCalled();
+    });
+
+    it('edits overrides in the working copy and toggles the row fields with the pencil', () => {
+      openEdit();
+
+      const meter = component.editAttachedMeters[0];
+
+      expect(component.isMeterRowOpen('edit', meter)).toBe(false);
+      component.toggleMeterRow('edit', meter);
+      expect(component.isMeterRowOpen('edit', meter)).toBe(true);
+
+      component.setMeterEdit('edit', meter, 'price', '0.8');
+      component.setMeterEdit('edit', meter, 'included', '100');
+
+      expect(meter).toEqual(
+        expect.objectContaining({
+          unitPriceNetOverride: 0.8,
+          effectiveUnitPriceNet: 0.8,
+          includedUsageOverride: 100,
+          effectiveIncludedUsage: 100,
+        }),
+      );
+      expect(component.meterEditValue('edit', meter, 'price')).toBe('0.8');
+      expect(service.updateAddonMeter).not.toHaveBeenCalled();
+
+      component.toggleMeterRow('edit', meter);
+      expect(component.isMeterRowOpen('edit', meter)).toBe(false);
+      // Collapsing keeps the edit.
+      expect(meter.unitPriceNetOverride).toBe(0.8);
+    });
+
+    it('keeps required meters and discards a draft with the trash', () => {
+      openEdit();
+      component.removeMeterRow('edit', 2);
+      expect(component.editAttachedMeters.map((meter) => meter.meterId)).toEqual(['m1', 'm2', 'm3']);
+
+      component.openMeterDraft('edit');
+      component.removeMeterRow('edit', 3);
+      expect(component.meterDraftOpen['edit']).toBe(false);
+    });
+
+    it('sends detach, attach and update on Save, then saves the add-on and reloads the meters', () => {
+      openEdit();
+      service.listAddonMeters.mockClear();
+
+      component.removeMeterRow('edit', 1);
+      component.pickDraftMeter('edit', 'm4', [catalogMeter('m4')]);
+      component.setMeterEdit('edit', component.editAttachedMeters[2], 'price', '1.5');
+      component.setMeterPrices('edit', component.editAttachedMeters[2], [{ currency: 'CHF', amount: '1.4' }]);
+      component.setMeterEdit('edit', component.editAttachedMeters[0], 'included', '25');
+
+      component.onSubmitEdit();
+
+      expect(service.detachAddonMeter).toHaveBeenCalledTimes(1);
+      expect(service.detachAddonMeter).toHaveBeenCalledWith('a1', 'm2');
+      expect(service.attachAddonMeter).toHaveBeenCalledTimes(1);
+      expect(service.attachAddonMeter).toHaveBeenCalledWith('a1', {
+        meterId: 'm4',
+        unitPriceNet: 1.5,
+        includedUsage: undefined,
+        prices: [{ currency: 'CHF', amount: 1.4 }],
+      });
+      expect(service.updateAddonMeter).toHaveBeenCalledTimes(1);
+      expect(service.updateAddonMeter).toHaveBeenCalledWith('a1', 'm1', {
+        unitPriceNet: null,
+        includedUsage: 25,
+        prices: undefined,
+      });
+      expect(facade['updateAddon']).toHaveBeenCalledWith('a1', expect.anything());
+      expect(service.listAddonMeters).toHaveBeenCalledWith('a1');
+    });
+
+    it('saves without meter calls when nothing changed', () => {
+      openEdit();
+      component.onSubmitEdit();
+      expect(service.attachAddonMeter).not.toHaveBeenCalled();
+      expect(service.updateAddonMeter).not.toHaveBeenCalled();
+      expect(service.detachAddonMeter).not.toHaveBeenCalled();
+      expect(facade['updateAddon']).toHaveBeenCalled();
+    });
+
+    it('shows a meter error and does not save the add-on when a meter call fails', () => {
+      openEdit();
+      service.detachAddonMeter.mockReturnValue(throwError(() => ({ error: { message: 'Meter in use' } })));
+      component.removeMeterRow('edit', 0);
+
+      component.onSubmitEdit();
+
+      expect(component.addonMeterAttachError).toBe('Meter in use');
+      expect(facade['updateAddon']).not.toHaveBeenCalled();
+      expect(component.addonMeterSaving).toBe(false);
+    });
+
+    it('drops unsaved meter changes when the modal is reopened', () => {
+      openEdit();
+      component.removeMeterRow('edit', 0);
+      openEdit();
+      expect(component.editAttachedMeters.map((meter) => meter.meterId)).toEqual(['m1', 'm2', 'm3']);
+    });
   });
 });

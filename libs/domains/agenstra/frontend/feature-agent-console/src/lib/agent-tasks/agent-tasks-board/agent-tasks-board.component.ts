@@ -58,6 +58,7 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcFormSwitchComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -129,6 +130,7 @@ const RUNNING_HISTORY_REFRESH_MS = 10_000;
   selector: 'framework-agent-tasks-board',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     FpcSectionRowComponent,
     FpcSectionColumnComponent,
     CommonModule,

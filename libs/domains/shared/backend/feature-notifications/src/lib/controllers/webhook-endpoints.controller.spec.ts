@@ -56,3 +56,37 @@ describe('WebhookEndpointsController rotate-secret', () => {
     expect(webhookEndpointService.rotateSigningSecret).not.toHaveBeenCalled();
   });
 });
+
+describe('WebhookEndpointsController list', () => {
+  const webhookEndpointService = { list: jest.fn() };
+  const options = { assertAdmin: jest.fn() };
+  let controller: WebhookEndpointsController;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    controller = new WebhookEndpointsController(
+      webhookEndpointService as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      options as never,
+    );
+  });
+
+  it('passes limit, offset and search to the service', async () => {
+    webhookEndpointService.list.mockResolvedValue([]);
+
+    await controller.list({} as Request, 26, 50, 'billing');
+
+    expect(options.assertAdmin).toHaveBeenCalled();
+    expect(webhookEndpointService.list).toHaveBeenCalledWith(26, 50, 'billing');
+  });
+
+  it('defaults to the first ten endpoints without a search', async () => {
+    webhookEndpointService.list.mockResolvedValue([]);
+
+    await controller.list({} as Request);
+
+    expect(webhookEndpointService.list).toHaveBeenCalledWith(10, 0, undefined);
+  });
+});

@@ -334,7 +334,7 @@
     />
   }
   <fpc-form-check
-    class="d-block mt-2"
+    class="d-block"
     checkId="archiveNotifyOnExpiry"
     [(checked)]="archiveNotifyOnExpiry"
     i18n-label="@@featureAdminOffers-archiveNotifyOnExpiry"
@@ -436,7 +436,7 @@
     data-testid="admin-offers-accept-notify"
   />
   <fpc-form-check
-    class="d-block mt-2"
+    class="d-block"
     checkId="acceptNotifyInvoices"
     [(checked)]="acceptNotifyInvoices"
     i18n-label="@@featureAdminOffers-acceptNotifyInvoices"
@@ -560,31 +560,37 @@
 </fpc-confirm-dialog>
 
 <fpc-modal [(open)]="createModalOpen" size="lg" i18n-title="@@featureAdminOffers-createTitle" title="Create offer">
-  <fpc-form-field forId="createOfferCustomer" i18n-label="@@featureAdminOffers-customer" label="Customer">
-    <framework-billing-admin-user-select
-      inputId="createOfferCustomer"
-      #createOfferUserSelect
-      [(selectedUserId)]="createUserId"
-    ></framework-billing-admin-user-select>
-  </fpc-form-field>
-  <fpc-form-field forId="createExpiresAt" i18n-label="@@featureAdminOffers-expiresAt" label="Expires at">
-    <fpc-form-control
-      controlId="createExpiresAt"
-      inputType="datetime-local"
-      [(ngModel)]="createForm.expiresAt"
-      name="createExpiresAt"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAdminOffers-createDetailsCardTitle"
+    data-testid="admin-offers-create-details-card"
+  >
+    <fpc-form-field forId="createOfferCustomer" i18n-label="@@featureAdminOffers-customer" label="Customer">
+      <framework-billing-admin-user-select
+        inputId="createOfferCustomer"
+        #createOfferUserSelect
+        [(selectedUserId)]="createUserId"
+      ></framework-billing-admin-user-select>
+    </fpc-form-field>
+    <fpc-form-field forId="createExpiresAt" i18n-label="@@featureAdminOffers-expiresAt" label="Expires at">
+      <fpc-form-control
+        controlId="createExpiresAt"
+        inputType="datetime-local"
+        [(ngModel)]="createForm.expiresAt"
+        name="createExpiresAt"
+      />
+    </fpc-form-field>
+    <fpc-form-check
+      checkId="createBillToOpenPositions"
+      [(ngModel)]="createForm.billToOpenPositions"
+      name="createBillToOpenPositions"
+      i18n-label="@@featureAdminOffers-billToOpenPositions"
+      label="Bill accepted charges to open positions"
+      [disabled]="!isEurOffer(createForm.currency)"
+      [hint]="isEurOffer(createForm.currency) ? null : eurOnlyOpenPositionsHint"
     />
-  </fpc-form-field>
-  <fpc-form-check
-    class="mb-3"
-    checkId="createBillToOpenPositions"
-    [(ngModel)]="createForm.billToOpenPositions"
-    name="createBillToOpenPositions"
-    i18n-label="@@featureAdminOffers-billToOpenPositions"
-    label="Bill accepted charges to open positions"
-    [disabled]="!isEurOffer(createForm.currency)"
-    [hint]="isEurOffer(createForm.currency) ? null : eurOnlyOpenPositionsHint"
-  />
+  </fpc-item-card>
   <fpc-item-card
     class="d-block mb-3"
     title="Payment and delivery terms"
@@ -615,7 +621,14 @@
     [currency]="createForm.currency"
     [customerUserId]="createUserId"
   ></framework-admin-offer-line-editor>
-  <framework-document-note-field class="d-block mt-3" controlId="createOfferNote" [(value)]="createNote" />
+  <fpc-item-card
+    class="d-block mt-3"
+    title="Notes"
+    i18n-title="@@featureAdminOffers-createNoteCardTitle"
+    data-testid="admin-offers-create-note-card"
+  >
+    <framework-document-note-field controlId="createOfferNote" [(value)]="createNote" />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     <framework-pricing-totals-summary
       variant="primary"
@@ -641,24 +654,30 @@
       <fpc-spinner variant="primary" />
     </div>
   } @else {
-    <fpc-form-field forId="editExpiresAt" i18n-label="@@featureAdminOffers-expiresAt" label="Expires at">
-      <fpc-form-control
-        controlId="editExpiresAt"
-        inputType="datetime-local"
-        [(ngModel)]="editForm.expiresAt"
-        name="editExpiresAt"
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureAdminOffers-editDetailsCardTitle"
+      data-testid="admin-offers-edit-details-card"
+    >
+      <fpc-form-field forId="editExpiresAt" i18n-label="@@featureAdminOffers-expiresAt" label="Expires at">
+        <fpc-form-control
+          controlId="editExpiresAt"
+          inputType="datetime-local"
+          [(ngModel)]="editForm.expiresAt"
+          name="editExpiresAt"
+        />
+      </fpc-form-field>
+      <fpc-form-check
+        checkId="editBillToOpenPositions"
+        [(ngModel)]="editForm.billToOpenPositions"
+        name="editBillToOpenPositions"
+        i18n-label="@@featureAdminOffers-billToOpenPositions"
+        label="Bill accepted charges to open positions"
+        [disabled]="!isEurOffer(editForm.currency)"
+        [hint]="isEurOffer(editForm.currency) ? null : eurOnlyOpenPositionsHint"
       />
-    </fpc-form-field>
-    <fpc-form-check
-      class="mb-3"
-      checkId="editBillToOpenPositions"
-      [(ngModel)]="editForm.billToOpenPositions"
-      name="editBillToOpenPositions"
-      i18n-label="@@featureAdminOffers-billToOpenPositions"
-      label="Bill accepted charges to open positions"
-      [disabled]="!isEurOffer(editForm.currency)"
-      [hint]="isEurOffer(editForm.currency) ? null : eurOnlyOpenPositionsHint"
-    />
+    </fpc-item-card>
     <fpc-item-card
       class="d-block mb-3"
       title="Payment and delivery terms"
@@ -689,7 +708,14 @@
       [currency]="editForm.currency"
       [customerUserId]="editForm.userId"
     ></framework-admin-offer-line-editor>
-    <framework-document-note-field class="d-block mt-3" controlId="editOfferNote" [(value)]="editNote" />
+    <fpc-item-card
+      class="d-block mt-3"
+      title="Notes"
+      i18n-title="@@featureAdminOffers-editNoteCardTitle"
+      data-testid="admin-offers-edit-note-card"
+    >
+      <framework-document-note-field controlId="editOfferNote" [(value)]="editNote" />
+    </fpc-item-card>
   }
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     @if (!editDetailLoading) {
@@ -732,26 +758,39 @@
   title="Audit history"
 >
   @if (auditLogsError$ | async; as auditErr) {
-    <fpc-alert variant="danger" [message]="auditErr" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="auditErr" />
   }
   @if (auditOfferId()) {
-    <fpc-data-table
-      nested
-      [ariaLabel]="auditHistoryLabel"
-      [columns]="auditColumns"
-      [rows]="selectedAuditLogs()"
-      paging="server"
-      [total]="auditLogsTotal()"
-      [(page)]="auditPage"
-      [(pageSize)]="auditPageSize"
-      persistKey="decabill-offer-audit"
-      [searchable]="false"
-      [loading]="(auditLogsLoading$ | async) === true"
-      data-testid="admin-offer-audit"
+    <fpc-item-card
+      class="d-block"
+      flush
+      title="Entries"
+      i18n-title="@@featureAdminOffers-auditEntriesCardTitle"
+      data-testid="admin-offer-audit-card"
     >
-      <span fpcDataTableEmpty i18n="@@featureAdminOffers-noAuditLogs">No audit entries.</span>
-      <ng-template fpcTableCell="time" let-row>{{ formatDate(auditTime(row)) }}</ng-template>
-    </fpc-data-table>
+      <fpc-data-table
+        nested
+        [ariaLabel]="auditHistoryLabel"
+        [columns]="auditColumns"
+        [rows]="selectedAuditLogs()"
+        paging="server"
+        [total]="auditLogsTotal()"
+        [(page)]="auditPage"
+        [(pageSize)]="auditPageSize"
+        persistKey="decabill-offer-audit"
+        [searchable]="false"
+        [loading]="(auditLogsLoading$ | async) === true"
+        data-testid="admin-offer-audit"
+      >
+        <fpc-empty-state
+          size="sm"
+          icon="clock-history"
+          i18n-message="@@featureAdminOffers-noAuditLogs"
+          message="No audit entries."
+        />
+        <ng-template fpcTableCell="time" let-row>{{ formatDate(auditTime(row)) }}</ng-template>
+      </fpc-data-table>
+    </fpc-item-card>
   }
 </fpc-modal>
 
@@ -770,36 +809,39 @@
     </div>
   } @else if (previewDetail(); as detail) {
     <article class="offer-preview d-flex flex-column gap-3" data-testid="admin-offer-preview">
-      <div class="card">
-        <div class="card-body">
-          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-            <div>
-              <h6 class="card-title fs-5 mb-2">{{ offerDisplayTitle(detail) }}</h6>
-              <fpc-badge class="d-inline-flex align-self-start" [tone]="offerStatusBadgeTone(detail.status)">
-                {{ offerStatusLabel(detail.status) }}
-              </fpc-badge>
+      <fpc-item-card
+        class="d-block"
+        title="Offer"
+        i18n-title="@@featureOffers-previewOfferCardTitle"
+        data-testid="admin-offer-preview-offer-card"
+      >
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <h6 class="fs-5 mb-2">{{ offerDisplayTitle(detail) }}</h6>
+            <fpc-badge class="d-inline-flex align-self-start" [tone]="offerStatusBadgeTone(detail.status)">
+              {{ offerStatusLabel(detail.status) }}
+            </fpc-badge>
+          </div>
+          <div class="row g-3 mb-0">
+            <div class="col-auto">
+              <div class="small text-body-secondary" i18n="@@featureAdminOffers-customer">Customer</div>
+              <div class="fw-medium" [attr.title]="customerTitle(detail)">{{ customerLabel(detail) }}</div>
             </div>
-            <div class="row g-3 mb-0">
-              <div class="col-auto">
-                <div class="small text-body-secondary" i18n="@@featureAdminOffers-customer">Customer</div>
-                <div class="fw-medium" [attr.title]="customerTitle(detail)">{{ customerLabel(detail) }}</div>
-              </div>
-              <div class="col-auto">
-                <div class="small text-body-secondary" i18n="@@featureAdminOffers-colCreated">Created</div>
-                <div class="fw-medium">{{ formatDate(detail.createdAt) }}</div>
-              </div>
-              <div class="col-auto">
-                <div class="small text-body-secondary" i18n="@@featureOffers-colExpires">Expires</div>
-                <div class="fw-medium">{{ formatDate(detail.expiresAt) }}</div>
-              </div>
-              <div class="col-auto">
-                <div class="small text-body-secondary" i18n="@@featureInvoices-currency">Currency</div>
-                <div class="fw-medium">{{ detail.currency }}</div>
-              </div>
+            <div class="col-auto">
+              <div class="small text-body-secondary" i18n="@@featureAdminOffers-colCreated">Created</div>
+              <div class="fw-medium">{{ formatDate(detail.createdAt) }}</div>
+            </div>
+            <div class="col-auto">
+              <div class="small text-body-secondary" i18n="@@featureOffers-colExpires">Expires</div>
+              <div class="fw-medium">{{ formatDate(detail.expiresAt) }}</div>
+            </div>
+            <div class="col-auto">
+              <div class="small text-body-secondary" i18n="@@featureInvoices-currency">Currency</div>
+              <div class="fw-medium">{{ detail.currency }}</div>
             </div>
           </div>
         </div>
-      </div>
+      </fpc-item-card>
 
       <framework-document-terms-summary [terms]="detail.effectiveDocumentTerms ?? detail" />
 
@@ -807,11 +849,13 @@
 
       <framework-document-note-summary [note]="detail.note" />
 
-      <div class="card" data-testid="admin-offer-preview-order">
-        <fpc-lane-header>
-          <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-orderTitle">Order and invoicing</span>
-        </fpc-lane-header>
-        <dl class="row mb-0 p-3">
+      <fpc-item-card
+        class="d-block"
+        title="Order and invoicing"
+        i18n-title="@@featureAdminOffers-orderTitle"
+        data-testid="admin-offer-preview-order"
+      >
+        <dl class="row mb-0">
           <dt class="col-sm-4" i18n="@@featureOfferInvoicing-title">Invoicing</dt>
           <dd class="col-sm-8" data-testid="admin-offer-preview-invoicing">{{ offerInvoicingLabel(detail) }}</dd>
           @if (detail.confirmationNumber) {
@@ -822,13 +866,16 @@
             </dd>
           }
         </dl>
-      </div>
+      </fpc-item-card>
 
       @if (detail.heldInvoices?.length) {
-        <div class="card" data-testid="admin-offer-preview-held-invoices">
-          <fpc-lane-header>
-            <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-heldInvoices">Held invoices</span>
-          </fpc-lane-header>
+        <fpc-item-card
+          class="d-block"
+          flush
+          title="Held invoices"
+          i18n-title="@@featureAdminOffers-heldInvoices"
+          data-testid="admin-offer-preview-held-invoices"
+        >
           <ul class="list-group list-group-flush">
             @for (invoice of detail.heldInvoices; track invoice.invoiceId) {
               <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -861,13 +908,10 @@
               </li>
             }
           </ul>
-        </div>
+        </fpc-item-card>
       }
 
-      <div class="card">
-        <fpc-lane-header>
-          <span fpcLaneHeaderTitle i18n="@@featureInvoices-lineItems">Line items</span>
-        </fpc-lane-header>
+      <fpc-item-card class="d-block" flush title="Line items" i18n-title="@@featureInvoices-lineItems">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
             <thead>
@@ -903,27 +947,21 @@
             </tbody>
           </table>
         </div>
-      </div>
+      </fpc-item-card>
 
       <div class="row g-3 justify-content-end">
         @if (previewTaxItems().length > 0) {
           <div class="col-md-6 col-lg-5">
-            <div class="card bg-body-tertiary h-100">
-              <fpc-lane-header>
-                <span fpcLaneHeaderTitle i18n="@@featureInvoices-taxBreakdown">Tax breakdown</span>
-              </fpc-lane-header>
-              <fpc-key-value-list class="d-block p-3" [items]="previewTaxItems()" />
-            </div>
+            <fpc-item-card class="d-block h-100" title="Tax breakdown" i18n-title="@@featureInvoices-taxBreakdown">
+              <fpc-key-value-list [items]="previewTaxItems()" />
+            </fpc-item-card>
           </div>
         }
 
         <div class="col-md-6 col-lg-4">
-          <div class="card bg-body-tertiary h-100">
-            <fpc-lane-header>
-              <span fpcLaneHeaderTitle i18n="@@featureInvoices-summary">Summary</span>
-            </fpc-lane-header>
-            <fpc-key-value-list class="d-block p-3" [items]="previewSummaryItems()" />
-          </div>
+          <fpc-item-card class="d-block h-100" title="Summary" i18n-title="@@featureInvoices-summary">
+            <fpc-key-value-list [items]="previewSummaryItems()" />
+          </fpc-item-card>
         </div>
       </div>
     </article>

@@ -72,6 +72,24 @@ describe('FpcCheckPickerComponent', () => {
     expect((host.querySelector('#pick-c') as HTMLInputElement).disabled).toBe(true);
   });
 
+  it('shows an empty list as an empty state inside the bordered frame (no select-all, no search)', () => {
+    const { host } = create({ items: [], emptyText: 'No environments yet.', emptyIcon: 'hdd-network' });
+    const frame = host.querySelector('[data-testid=pick-picker]') as HTMLElement;
+
+    expect(frame.classList).toContain('border');
+    expect(frame.querySelector('[data-testid=pick-no-items]')?.textContent).toContain('No environments yet.');
+    expect(frame.querySelector('.bi-hdd-network')).not.toBeNull();
+    expect(host.querySelector('[data-testid=pick-search]')).toBeNull();
+    expect(host.querySelector('[data-testid=pick-all]')).toBeNull();
+  });
+
+  it('keeps the normal picker when items exist, and without emptyText for an empty list', () => {
+    expect(
+      create({ items: ITEMS, emptyText: 'No environments yet.' }).host.querySelector('[data-testid=pick-no-items]'),
+    ).toBeNull();
+    expect(create({ items: [] }).host.querySelector('[data-testid=pick-search]')).not.toBeNull();
+  });
+
   it('emits single toggles and never toggles disabled rows', () => {
     const { fixture, changes, toggles } = create({ items: ITEMS, selected: ['a'] });
 

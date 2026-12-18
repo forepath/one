@@ -151,6 +151,52 @@ describe('ProjectTicketsService', () => {
     expect(projectBoardSummary.emitSummaryChanged).toHaveBeenCalledWith({ id: 'p1', userId: 'admin-1' });
   });
 
+  it('broadcastTicketChanged pushes the ticket and its newest activity to the project room', async () => {
+    const ticket = {
+      id: 't1',
+      projectId: 'p1',
+      title: 'Root',
+      content: '',
+      status: ProjectTicketStatus.TODO,
+      priority: 'medium',
+      milestoneId: null,
+      parentId: null,
+      locked: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    const activity = {
+      id: 'act-1',
+      ticketId: 't1',
+      actorType: 'HUMAN',
+      actorUserId: 'admin-1',
+      actionType: ProjectTicketActionType.ATTACHMENT_ADDED,
+      payload: { fileName: 'spec.pdf' },
+      occurredAt: new Date(),
+    };
+
+    projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'admin-1' });
+    ticketsRepository.findByIdOrThrow.mockResolvedValue(ticket);
+    ticketsRepository.findAllByProject.mockResolvedValue([ticket]);
+    activitiesRepository.findAllByTicket.mockResolvedValue([activity]);
+
+    await service.broadcastTicketChanged('p1', 't1', {
+      user: { id: 'admin-1', roles: [UserRole.ADMIN] },
+      apiKeyAuthenticated: false,
+    } as never);
+
+    expect(projectBoardRealtime.emitToProject).toHaveBeenCalledWith(
+      'p1',
+      'ticketUpsert',
+      expect.objectContaining({ id: 't1' }),
+    );
+    expect(projectBoardRealtime.emitToProject).toHaveBeenCalledWith(
+      'p1',
+      'ticketActivityCreated',
+      expect.objectContaining({ actionType: ProjectTicketActionType.ATTACHMENT_ADDED }),
+    );
+  });
+
   it('update rejects locked ticket', async () => {
     projectsRepository.findByIdOrThrow.mockResolvedValue({ id: 'p1', userId: 'admin-1' });
     ticketsRepository.findByIdOrThrow.mockResolvedValue({

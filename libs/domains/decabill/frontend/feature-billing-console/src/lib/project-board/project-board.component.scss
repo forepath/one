@@ -43,10 +43,6 @@ fpc-modal.modal-ticket-detail {
   min-height: 0;
 }
 
-.project-board__ticket-detail-toolbar {
-  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
-}
-
 .project-board__ticket-detail-body {
   min-height: 0;
 }
@@ -99,15 +95,6 @@ fpc-modal.modal-ticket-detail {
   max-width: 100%;
 }
 
-.project-board__hierarchy-box {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: 2rem;
-  min-height: 2rem;
-  overflow: hidden;
-}
-
 .modal-ticket-detail ::ng-deep fpc-breadcrumb-item {
   max-width: min(14rem, 35vw);
 }
@@ -158,10 +145,6 @@ fpc-modal.modal-ticket-detail {
 
 .project-board__detail-time-entries {
   max-height: 16rem;
-  overflow-y: auto;
-}
-
-.project-board__scroll {
   overflow-y: auto;
 }
 
@@ -219,10 +202,6 @@ fpc-modal.modal-ticket-detail {
     }
   }
 
-  .project-board__hierarchy-box {
-    flex-basis: 100%;
-  }
-
   .modal-ticket-detail ::ng-deep fpc-breadcrumb-item {
     max-width: 45vw;
   }
@@ -262,4 +241,9 @@ fpc-modal.modal-ticket-detail {
   border-top: var(--bs-border-width) solid var(--bs-border-color);
   left: 0;
   z-index: 1;
+}
+
+// Attachment rows (list editor): one text line, centred against the row's square action buttons.
+.project-board__attachment {
+  min-height: var(--fpc-list-editor-action-size);
 }

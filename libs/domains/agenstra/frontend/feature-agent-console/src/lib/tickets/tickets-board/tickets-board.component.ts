@@ -80,6 +80,7 @@ import {
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
+  FpcCollapsibleCardComponent,
   FpcBoardLaneComponent,
   FpcBreadcrumbItemComponent,
   FpcBreadcrumbsComponent,
@@ -98,9 +99,11 @@ import {
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
   FpcFormTextDirective,
+  FpcItemCardComponent,
   FpcLaneHeaderComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   fpcListQueryState,
   FpcListToolbarComponent,
   FpcModalComponent,
@@ -319,6 +322,7 @@ const AUTOMATION_RUN_ICON: Record<TicketAutomationRunStatus, string> = {
     AgentSelectComponent,
     FpcAlertComponent,
     FpcBadgeComponent,
+    FpcCollapsibleCardComponent,
     FpcBoardLaneComponent,
     FpcBreadcrumbItemComponent,
     FpcBreadcrumbsComponent,
@@ -332,9 +336,11 @@ const AUTOMATION_RUN_ICON: Record<TicketAutomationRunStatus, string> = {
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
     FpcFormTextDirective,
+    FpcItemCardComponent,
     FpcLaneHeaderComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     FpcListToolbarComponent,
     FpcPageHeaderComponent,
     FpcProgressComponent,
@@ -929,6 +935,11 @@ export class TicketsBoardComponent implements OnInit {
   readonly automationBranchEmpty = $localize`:@@featureTicketsBoard-automationBranchEmpty:No branches found in this environment.`;
   automationDraftForceNewBranchNextRun = signal(false);
   automationVerifierRows = signal<Array<{ cmd: string; cwd: string }>>([{ cmd: '', cwd: '' }]);
+  readonly automationVerifierListLabel = $localize`:@@featureTicketsBoard-automationVerifierListLabel:Verifier commands`;
+  readonly automationVerifierAddLabel = $localize`:@@featureTicketsBoard-automationVerifierAddLabel:Add command`;
+  private readonly automationVerifierItemWord = $localize`:@@featureTicketsBoard-automationVerifierItem:Command`;
+  readonly automationVerifierItemLabel = (_row: { cmd: string; cwd: string }, index: number): string =>
+    `${this.automationVerifierItemWord} ${index + 1}`;
   /** Lanes view drawer: only the priority filter applies (the lanes are the statuses). */
   readonly laneFiltersActive = computed(() => (this.ticketPriorityFilter() ? 1 : 0));
   private readonly laneRowsByStatus = toSignal(this.ticketsBoardRowsByStatus$, { initialValue: null });
@@ -2300,10 +2311,6 @@ export class TicketsBoardComponent implements OnInit {
 
   onDismissTicketAutomationError(): void {
     this.ticketAutomationFacade.clearError();
-  }
-
-  toggleTicketAutomationAccordion(): void {
-    this.ticketAutomationAccordionExpanded.update((open) => !open);
   }
 
   private tryAutosaveTicketAutomationSettings(): void {

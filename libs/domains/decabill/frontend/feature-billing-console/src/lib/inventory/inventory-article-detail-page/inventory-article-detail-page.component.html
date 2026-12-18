@@ -155,8 +155,11 @@
               <p class="small mb-0 inventory-shop-description">{{ current.shopDescription }}</p>
             }
             <div class="d-flex flex-column gap-2">
-              <span class="fw-semibold small">{{ picturesTitle }}</span>
-              <framework-inventory-article-images [articleId]="current.id" />
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <span class="fw-semibold small">{{ picturesTitle }}</span>
+                <ng-container [ngTemplateOutlet]="articlePictures.uploadAction()" />
+              </div>
+              <framework-inventory-article-images #articlePictures [articleId]="current.id" />
             </div>
           </div>
         </fpc-panel>
@@ -195,9 +198,14 @@
             >
               <i class="bi bi-plus-lg" aria-hidden="true"></i>
             </fpc-button>
-            <span fpcDataTableEmpty i18n="@@featureInventoryArticleDetail-noLocations"
-              >Not stored anywhere yet. Add a location or put new goods away.</span
-            >
+            <span fpcDataTableEmpty>
+              <fpc-empty-state
+                size="sm"
+                icon="geo-alt"
+                i18n-message="@@featureInventoryArticleDetail-noLocations"
+                message="Not stored anywhere yet."
+              />
+            </span>
           </fpc-data-table>
         </fpc-panel>
 
@@ -262,9 +270,14 @@
               >
                 <i class="bi bi-printer" aria-hidden="true"></i>
               </fpc-button>
-              <span fpcDataTableEmpty i18n="@@featureInventorySerials-empty"
-                >No serial numbers yet. Putaways register them.</span
-              >
+              <span fpcDataTableEmpty>
+                <fpc-empty-state
+                  size="sm"
+                  icon="upc"
+                  i18n-message="@@featureInventorySerials-empty"
+                  message="No serial numbers yet."
+                />
+              </span>
             </fpc-data-table>
           </fpc-panel>
         }
@@ -295,7 +308,14 @@
             <ng-template fpcTableCell="route" let-row>
               <framework-inventory-route-cell [source]="row.source" [target]="row.target" />
             </ng-template>
-            <span fpcDataTableEmpty i18n="@@featureInventory-noMovements">No movements yet.</span>
+            <span fpcDataTableEmpty>
+              <fpc-empty-state
+                size="sm"
+                icon="file-earmark-text"
+                i18n-message="@@featureInventory-noMovements"
+                message="No movements yet."
+              />
+            </span>
           </fpc-data-table>
         </fpc-panel>
       </fpc-panel-grid>
@@ -323,44 +343,51 @@
   [presetTarget]="moveTarget()"
 />
 
-<fpc-modal [(open)]="addLocationOpen" [title]="addLocationLabel" data-testid="inventory-add-location-modal">
+<fpc-modal [(open)]="addLocationOpen" size="lg" [title]="addLocationLabel" data-testid="inventory-add-location-modal">
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
-  <fpc-form-field
-    forId="inventoryAddLocation"
-    i18n-label="@@featureInventory-colCompartment"
-    label="Compartment"
-    required
+  <fpc-item-card
+    class="d-block"
+    title="Location"
+    i18n-title="@@featureInventory-addLocationCardTitle"
+    data-testid="inventory-add-location-card"
   >
-    <framework-inventory-compartment-select
-      inputId="inventoryAddLocation"
-      [selected]="addLocationCompartment()"
-      (picked)="addLocationCompartment.set($event)"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="inventoryAddLocationQuantity"
-    i18n-label="@@featureInventory-newQuantity"
-    label="New goods (putaway)"
-    i18n-hint="@@featureInventory-newQuantityHint"
-    hint="Leave empty or 0 to map the location without stock."
-  >
-    <fpc-input-group>
-      <fpc-form-control
-        controlId="inventoryAddLocationQuantity"
-        inputType="number"
-        min="0"
-        step="any"
-        [(ngModel)]="addLocationQuantity"
-        name="inventoryAddLocationQuantity"
-        data-testid="inventory-add-location-quantity"
+    <fpc-form-field
+      forId="inventoryAddLocation"
+      i18n-label="@@featureInventory-colCompartment"
+      label="Compartment"
+      required
+    >
+      <framework-inventory-compartment-select
+        inputId="inventoryAddLocation"
+        [selected]="addLocationCompartment()"
+        (picked)="addLocationCompartment.set($event)"
       />
-      <span class="input-group-text" fpcInputGroupSuffix>{{
-        unitLabelOf($safeNavigationMigration(article()?.unit))
-      }}</span>
-    </fpc-input-group>
-  </fpc-form-field>
+    </fpc-form-field>
+    <fpc-form-field
+      forId="inventoryAddLocationQuantity"
+      i18n-label="@@featureInventory-newQuantity"
+      label="New goods (putaway)"
+      i18n-hint="@@featureInventory-newQuantityHint"
+      hint="Leave empty or 0 to map the location without stock."
+    >
+      <fpc-input-group>
+        <fpc-form-control
+          controlId="inventoryAddLocationQuantity"
+          inputType="number"
+          min="0"
+          step="any"
+          [(ngModel)]="addLocationQuantity"
+          name="inventoryAddLocationQuantity"
+          data-testid="inventory-add-location-quantity"
+        />
+        <span class="input-group-text" fpcInputGroupSuffix>{{
+          unitLabelOf($safeNavigationMigration(article()?.unit))
+        }}</span>
+      </fpc-input-group>
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
     <fpc-button
       variant="secondary"

@@ -15,10 +15,6 @@ import {
   deleteExternalImportConfig,
   deleteExternalImportConfigFailure,
   deleteExternalImportConfigSuccess,
-  loadAtlassianContextImport,
-  loadAtlassianContextImportBatch,
-  loadAtlassianContextImportFailure,
-  loadAtlassianContextImportSuccess,
   runExternalImportConfig,
   runExternalImportConfigFailure,
   runExternalImportConfigSuccess,
@@ -70,48 +66,6 @@ describe('atlassianContextImportReducer', () => {
     );
   });
 
-  it('handles load lifecycle', () => {
-    const seeded = {
-      ...initialAtlassianContextImportState,
-      connections: [conn({ id: 'seed-c' })],
-      configs: [cfg({ id: 'seed-f' })],
-    };
-    let s = atlassianContextImportReducer(seeded, loadAtlassianContextImport({}));
-
-    expect(s.loading).toBe(true);
-    expect(s.connections).toEqual([]);
-    expect(s.configs).toEqual([]);
-
-    s = atlassianContextImportReducer(
-      s,
-      loadAtlassianContextImportSuccess({ connections: [conn()], configs: [cfg()] }),
-    );
-    expect(s.loading).toBe(false);
-    expect(s.connections.length).toBe(1);
-    expect(s.configs.length).toBe(1);
-
-    s = atlassianContextImportReducer(s, loadAtlassianContextImportFailure({ error: 'x' }));
-    expect(s.error).toBe('x');
-  });
-
-  it('loadAtlassianContextImportBatch keeps partial connections and configs visible while loading', () => {
-    const accumulated = [conn({ id: 'a' }), conn({ id: 'b' })];
-    const accumulatedCfgs = [cfg({ id: 'c1' })];
-    const s = atlassianContextImportReducer(
-      { ...initialAtlassianContextImportState, configs: [cfg()] },
-      loadAtlassianContextImportBatch({
-        accumulatedConnections: accumulated,
-        accumulatedConfigs: accumulatedCfgs,
-        nextConnectionOffset: 10,
-        nextConfigOffset: null,
-      }),
-    );
-
-    expect(s.connections).toEqual(accumulated);
-    expect(s.configs).toEqual(accumulatedCfgs);
-    expect(s.loading).toBe(true);
-  });
-
   it('clears runningConfigId on run success', () => {
     let s = atlassianContextImportReducer(initialAtlassianContextImportState, runExternalImportConfig({ id: 'cfg-1' }));
 
@@ -149,7 +103,7 @@ describe('atlassianContextImportReducer', () => {
     expect(s.error).toBe('e1');
 
     s = atlassianContextImportReducer(
-      { ...s, error: null, connections: [cEarly], configs: [] },
+      { ...s, error: null, connections: [cEarly] },
       deleteAtlassianConnection({ id: 'early' }),
     );
     expect(s.deleting).toBe(true);
@@ -166,7 +120,6 @@ describe('atlassianContextImportReducer', () => {
     let s: ReturnType<typeof atlassianContextImportReducer> = {
       ...initialAtlassianContextImportState,
       connections: [conn()],
-      configs: [],
     };
     const createCfgDto = {
       provider: 'atlassian' as const,
@@ -182,14 +135,14 @@ describe('atlassianContextImportReducer', () => {
     const older = cfg({ id: 'n1', createdAt: '2024-01-01T00:00:00Z' });
 
     s = atlassianContextImportReducer(s, createExternalImportConfigSuccess({ config: newer }));
+    expect(s.saving).toBe(false);
     s = atlassianContextImportReducer(s, createExternalImportConfigSuccess({ config: older }));
-    expect(s.configs.map((c) => c.id)).toEqual(['n1', 'n2']);
 
     s = atlassianContextImportReducer(s, updateExternalImportConfig({ id: 'n1', dto: { enabled: false } }));
     expect(s.saving).toBe(true);
 
     s = atlassianContextImportReducer(s, updateExternalImportConfigSuccess({ config: { ...older, enabled: false } }));
-    expect(s.configs.find((c) => c.id === 'n1')?.enabled).toBe(false);
+    expect(s.saving).toBe(false);
 
     s = atlassianContextImportReducer(s, updateExternalImportConfigFailure({ error: 'u1' }));
     expect(s.error).toBe('u1');
@@ -198,7 +151,7 @@ describe('atlassianContextImportReducer', () => {
     expect(s.deleting).toBe(true);
 
     s = atlassianContextImportReducer(s, deleteExternalImportConfigSuccess({ id: 'n1' }));
-    expect(s.configs.every((c) => c.id !== 'n1')).toBe(true);
+    expect(s.deleting).toBe(false);
 
     s = atlassianContextImportReducer(s, deleteExternalImportConfigFailure({ error: 'df' }));
     expect(s.error).toBe('df');
@@ -271,20 +224,5 @@ describe('atlassianContextImportReducer', () => {
 
     s = atlassianContextImportReducer(s, clearAtlassianConnectionTestResult());
     expect(s.lastConnectionTest).toBeNull();
-  });
-
-  it('removes configs tied to deleted connection', () => {
-    const connection = conn({ id: 'conn-a' });
-    const orphanCfg = cfg({ id: 'keep', atlassianConnectionId: 'other' });
-    const linkedCfg = cfg({ id: 'gone', atlassianConnectionId: 'conn-a' });
-    let s: ReturnType<typeof atlassianContextImportReducer> = {
-      ...initialAtlassianContextImportState,
-      connections: [connection],
-      configs: [linkedCfg, orphanCfg],
-    };
-
-    s = atlassianContextImportReducer(s, deleteAtlassianConnectionSuccess({ id: 'conn-a' }));
-    expect(s.connections).toEqual([]);
-    expect(s.configs).toEqual([orphanCfg]);
   });
 });

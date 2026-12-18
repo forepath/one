@@ -39,7 +39,7 @@
         <source>Pages</source>
         </trans-unit>
       <trans-unit id="featureDocsSearch-noResults" datatype="html">
-        <source>No search results</source>
+        <source>No search results.</source>
         </trans-unit>
       <trans-unit id="featureDocsSearch-typeToSearch" datatype="html">
         <source>Type to search the documentation.</source>
@@ -60,13 +60,13 @@
         <source>Loading...</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-noResultsFor" datatype="html">
-        <source>No search results</source>
+        <source>No search results.</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-title" datatype="html">
         <source>Search Documentation</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-enterQueryHint" datatype="html">
-        <source>No search query yet</source>
+        <source>No search query yet.</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-resultsAriaLabel" datatype="html">
         <source>Search results</source>

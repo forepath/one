@@ -22,6 +22,7 @@ import {
   FpcAlertComponent,
   FpcButtonComponent,
   FpcButtonGroupComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -47,6 +48,7 @@ import {
     FpcAlertComponent,
     FpcButtonComponent,
     FpcButtonGroupComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
   ],

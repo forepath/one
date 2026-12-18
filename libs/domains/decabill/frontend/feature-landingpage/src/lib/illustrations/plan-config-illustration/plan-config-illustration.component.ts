@@ -7,9 +7,10 @@ import {
 } from '@forepath/shared/frontend/feature-landingpage';
 import {
   FpcBadgeComponent,
+  FpcButtonComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcFormCheckComponent,
   FpcLaneHeaderComponent,
   FpcListComponent,
   FpcListItemComponent,
@@ -25,9 +26,10 @@ import { currencyMinorUnits } from '@forepath/shared/shared/util-currency';
     SharedAppIllustrationComponent,
     LandingPricePipe,
     FpcBadgeComponent,
+    FpcButtonComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
+    FpcFormCheckComponent,
     FpcLaneHeaderComponent,
     FpcListComponent,
     FpcListItemComponent,

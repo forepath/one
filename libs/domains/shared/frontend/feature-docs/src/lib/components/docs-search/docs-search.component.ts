@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import {
   FpcCommandPaletteComponent,
+  FpcEmptyStateComponent,
   type FpcCommandActivateEvent,
   type FpcCommandGroup,
 } from '@forepath/shared/frontend/ui-components';
@@ -17,7 +18,7 @@ import { DocsSearchService, SearchResult } from '../../services';
  */
 @Component({
   selector: 'framework-docs-search',
-  imports: [FpcCommandPaletteComponent],
+  imports: [FpcCommandPaletteComponent, FpcEmptyStateComponent],
   templateUrl: './docs-search.component.html',
   styleUrl: './docs-search.component.scss',
   standalone: true,
@@ -36,7 +37,7 @@ export class DocsSearchComponent {
   readonly searchTitle = $localize`:@@featureDocsSearch-searchTitle:Search documentation (Ctrl / ⌘ + K)`;
   readonly searchLabel = $localize`:@@featureDocsSearch-searchLabel:Search`;
   readonly pagesLabel = $localize`:@@featureDocsSearch-pagesGroup:Pages`;
-  readonly noResultsMessage = $localize`:@@featureDocsSearch-noResults:No search results`;
+  readonly noResultsMessage = $localize`:@@featureDocsSearch-noResults:No search results.`;
   readonly typeToSearchMessage = $localize`:@@featureDocsSearch-typeToSearch:Type to search the documentation.`;
   readonly viewAllResultsLabel = $localize`:@@featureDocsSearch-viewAllResults:View all results`;
 

@@ -18,16 +18,9 @@ import {
   deleteExternalImportConfig,
   deleteExternalImportConfigFailure,
   deleteExternalImportConfigSuccess,
-  loadAtlassianContextImportBatch,
-  loadAtlassianContextImport,
-  loadAtlassianContextImportFailure,
-  loadAtlassianContextImportSuccess,
   loadAtlassianConnections,
   loadAtlassianConnectionsFailure,
   loadAtlassianConnectionsSuccess,
-  loadExternalImportConfigsList,
-  loadExternalImportConfigsListFailure,
-  loadExternalImportConfigsListSuccess,
   runExternalImportConfig,
   runExternalImportConfigFailure,
   runExternalImportConfigSuccess,
@@ -41,15 +34,10 @@ import {
   updateExternalImportConfigFailure,
   updateExternalImportConfigSuccess,
 } from './context-import.actions';
-import type {
-  AtlassianConnectionTestResultDto,
-  AtlassianSiteConnectionDto,
-  ExternalImportConfigDto,
-} from './context-import.types';
+import type { AtlassianConnectionTestResultDto, AtlassianSiteConnectionDto } from './context-import.types';
 
 export interface AtlassianContextImportState {
   connections: AtlassianSiteConnectionDto[];
-  configs: ExternalImportConfigDto[];
   loading: boolean;
   saving: boolean;
   deleting: boolean;
@@ -62,7 +50,6 @@ export interface AtlassianContextImportState {
 
 export const initialAtlassianContextImportState: AtlassianContextImportState = {
   connections: [],
-  configs: [],
   loading: false,
   saving: false,
   deleting: false,
@@ -75,32 +62,6 @@ export const initialAtlassianContextImportState: AtlassianContextImportState = {
 
 export const atlassianContextImportReducer = createReducer(
   initialAtlassianContextImportState,
-  on(loadAtlassianContextImport, (state) => ({
-    ...state,
-    connections: [],
-    configs: [],
-    loading: true,
-    error: null,
-  })),
-  on(loadAtlassianContextImportBatch, (state, { accumulatedConnections, accumulatedConfigs }) => ({
-    ...state,
-    connections: accumulatedConnections,
-    configs: accumulatedConfigs,
-    loading: true,
-    error: null,
-  })),
-  on(loadAtlassianContextImportSuccess, (state, { connections, configs }) => ({
-    ...state,
-    loading: false,
-    connections,
-    configs,
-    error: null,
-  })),
-  on(loadAtlassianContextImportFailure, (state, { error }) => ({
-    ...state,
-    loading: false,
-    error,
-  })),
   on(loadAtlassianConnections, (state) => ({
     ...state,
     loading: true,
@@ -113,22 +74,6 @@ export const atlassianContextImportReducer = createReducer(
     error: null,
   })),
   on(loadAtlassianConnectionsFailure, (state, { error }) => ({
-    ...state,
-    loading: false,
-    error,
-  })),
-  on(loadExternalImportConfigsList, (state) => ({
-    ...state,
-    loading: true,
-    error: null,
-  })),
-  on(loadExternalImportConfigsListSuccess, (state, { configs }) => ({
-    ...state,
-    loading: false,
-    configs,
-    error: null,
-  })),
-  on(loadExternalImportConfigsListFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
@@ -152,16 +97,9 @@ export const atlassianContextImportReducer = createReducer(
     connections: state.connections.map((c) => (c.id === connection.id ? connection : c)),
     error: null,
   })),
-  on(createExternalImportConfigSuccess, (state, { config }) => ({
+  on(createExternalImportConfigSuccess, updateExternalImportConfigSuccess, (state) => ({
     ...state,
     saving: false,
-    configs: [...state.configs, config].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-    error: null,
-  })),
-  on(updateExternalImportConfigSuccess, (state, { config }) => ({
-    ...state,
-    saving: false,
-    configs: state.configs.map((c) => (c.id === config.id ? config : c)),
     error: null,
   })),
   on(
@@ -180,13 +118,11 @@ export const atlassianContextImportReducer = createReducer(
     ...state,
     deleting: false,
     connections: state.connections.filter((c) => c.id !== id),
-    configs: state.configs.filter((c) => c.atlassianConnectionId !== id),
     error: null,
   })),
-  on(deleteExternalImportConfigSuccess, (state, { id }) => ({
+  on(deleteExternalImportConfigSuccess, (state) => ({
     ...state,
     deleting: false,
-    configs: state.configs.filter((c) => c.id !== id),
     error: null,
   })),
   on(deleteAtlassianConnectionFailure, deleteExternalImportConfigFailure, (state, { error }) => ({

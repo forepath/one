@@ -36,6 +36,8 @@ import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access
 import {
   provideFpcDataTableLabels,
   provideFpcCheckPickerLabels,
+  provideFpcCollapsibleCardLabels,
+  provideFpcListEditorLabels,
   provideFpcListToolbarLabels,
   provideFpcTabGroupLabels,
   provideFpcControlSize,
@@ -101,6 +103,20 @@ export const appConfig: ApplicationConfig = {
       selectAll: $localize`:@@fpcCheckPicker-selectAll:Select all shown entries`,
       selectedCount: (selected: number, total: number) =>
         $localize`:@@fpcCheckPicker-selectedCount:${selected}:selected: of ${total}:total: selected`,
+    }),
+    provideFpcListEditorLabels({
+      add: $localize`:@@fpcListEditor-add:Add`,
+      remove: $localize`:@@fpcListEditor-remove:Remove {label}`,
+      moveUp: $localize`:@@fpcListEditor-moveUp:Move {label} up`,
+      moveDown: $localize`:@@fpcListEditor-moveDown:Move {label} down`,
+      empty: $localize`:@@fpcListEditor-empty:No entries yet.`,
+      added: $localize`:@@fpcListEditor-added:{label} added`,
+      removed: $localize`:@@fpcListEditor-removed:{label} removed`,
+      moved: $localize`:@@fpcListEditor-moved:{label} moved`,
+    }),
+    provideFpcCollapsibleCardLabels({
+      show: $localize`:@@fpcCollapsibleCard-show:Show`,
+      hide: $localize`:@@fpcCollapsibleCard-hide:Hide`,
     }),
     provideFpcListToolbarLabels({
       filters: $localize`:@@fpcListToolbar-filters:Filters`,

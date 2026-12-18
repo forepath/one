@@ -20,6 +20,10 @@ export function projectTicketActivityActionLabel(actionType: string): string {
       return $localize`:@@featureProjectBoard-activityActionLocked:Locked`;
     case 'FIELD_UPDATED':
       return $localize`:@@featureProjectBoard-activityActionFieldUpdated:Details updated`;
+    case 'ATTACHMENT_ADDED':
+      return $localize`:@@featureProjectBoard-activityActionAttachmentAdded:Attachment added`;
+    case 'ATTACHMENT_REMOVED':
+      return $localize`:@@featureProjectBoard-activityActionAttachmentRemoved:Attachment removed`;
     default:
       return $localize`:@@featureProjectBoard-activityActionUnknown:Unknown activity`;
   }
@@ -32,7 +36,10 @@ export function projectTicketActivityActionBadgeTone(actionType: string): FpcBad
     case 'DELETED':
       return 'danger';
     case 'COMMENT_ADDED':
+    case 'ATTACHMENT_ADDED':
       return 'info';
+    case 'ATTACHMENT_REMOVED':
+      return 'neutral';
     case 'STATUS_CHANGED':
       return 'primary';
     case 'PRIORITY_CHANGED':

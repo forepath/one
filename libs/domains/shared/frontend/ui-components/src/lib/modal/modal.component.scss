@@ -121,6 +121,21 @@ $modal-close-size: var(--fpc-control-height-sm, 1.875rem);
   }
 }
 
+// Scrolling body (`bodyScroll`, the default): its flex items keep their natural height, so long content makes the body
+// scroll instead of squeezing the sections (cards clip with `overflow: hidden`, which lets a flex item shrink below its
+// content). Same for the items of a projected `<form>` column. A `bodyScroll` false body keeps shrinkable regions.
+.modal-dialog-scrollable .modal-body:not(.fpc-modal__body--fixed) {
+  ::ng-deep > *,
+  ::ng-deep > form > * {
+    flex-shrink: 0;
+  }
+
+  // The form takes its natural height too (the body is the scroller), so its end padding stays in the scroll area.
+  ::ng-deep > form {
+    max-height: none;
+  }
+}
+
 // `bodyScroll` false: the content scrolls its own regions inside the body's bounded height, so the body never does.
 .fpc-modal__dialog--capped > .modal-content > .modal-body.fpc-modal__body--fixed,
 .modal-dialog-scrollable .modal-body.fpc-modal__body--fixed {

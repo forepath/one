@@ -18,14 +18,18 @@
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="servicePlans()"
-    paging="client"
+    [clientSort]="false"
+    paging="server"
+    [hasNext]="plansHasNext()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
     persistKey="decabill-service-plans"
-    [(query)]="searchQuery"
+    [(query)]="paging.search"
     [searchPlaceholder]="searchPlaceholder"
-    [loading]="(loading$ | async) === true"
+    [loading]="plansLoading()"
     refreshable
     (refresh)="onRefresh()"
-    [error]="(error$ | async) ?? null"
+    [error]="plansError() ?? (error$ | async) ?? null"
     selectable
     [(selected)]="selected"
     [rowMenu]="rowMenu"
@@ -112,64 +116,103 @@
 >
   <form (ngSubmit)="onSubmitCreate()">
     @if (typesAndProviders$ | async; as data) {
-      <fpc-form-field forId="createServiceTypeId" i18n-label="@@featureServicePlans-serviceType" label="Service type">
-        <fpc-form-control
-          controlType="select"
-          controlId="createServiceTypeId"
-          name="serviceTypeId"
-          [(ngModel)]="createForm.serviceTypeId"
-          [disabled]="(creating$ | async) === true"
-          (ngModelChange)="onCreateServiceTypeIdChange(data.serviceTypes, data.providerDetails)"
-        >
-          <option value="" i18n="@@featureServicePlans-noneType">None (no deployment)</option>
-          @for (st of data.serviceTypes; track st.id) {
-            <option [value]="st.id">{{ st.name }} ({{ st.key }})</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-      <fpc-form-field forId="createName" i18n-label="@@featureServicePlans-name" label="Name" required>
-        <fpc-form-control
-          controlId="createName"
-          name="name"
-          [(ngModel)]="createForm.name"
-          required
-          [disabled]="(creating$ | async) === true"
-        />
-      </fpc-form-field>
-      <fpc-form-field forId="createDescription" i18n-label="@@featureServicePlans-description" label="Description">
-        <fpc-form-control
-          controlType="textarea"
-          controlId="createDescription"
-          [rows]="3"
-          name="description"
-          [(ngModel)]="createForm.description"
-          [disabled]="(creating$ | async) === true"
-        />
-      </fpc-form-field>
       <fpc-item-card
         class="d-block mb-3"
-        title="Ordering highlights"
-        i18n-title="@@featureServicePlans-orderingHighlights"
+        title="Details"
+        i18n-title="@@featureServicePlans-detailsCardTitle"
+        data-testid="create-plan-details-card"
       >
-        <span fpcItemCardActions class="d-flex align-items-center gap-1">
-          <fpc-button
-            variant="dark"
-            iconOnly
-            (clicked)="addOrderingHighlight('create')"
+        <fpc-form-field forId="createServiceTypeId" i18n-label="@@featureServicePlans-serviceType" label="Service type">
+          <fpc-form-control
+            controlType="select"
+            controlId="createServiceTypeId"
+            name="serviceTypeId"
+            [(ngModel)]="createForm.serviceTypeId"
             [disabled]="(creating$ | async) === true"
-            title="Add line"
-            i18n-title="@@featureServicePlans-addHighlight"
-            ariaLabel="Add line"
-            i18n-ariaLabel="@@featureServicePlans-addHighlight"
+            (ngModelChange)="onCreateServiceTypeIdChange(data.serviceTypes, data.providerDetails)"
           >
-            <i class="bi bi-plus" aria-hidden="true"></i>
-          </fpc-button>
-        </span>
-        <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-orderingHighlightsHint">
-          Optional icon key and label text for the order page (in addition to the description).
-        </p>
-        @for (row of createForm.orderingHighlights!; track $index; let i = $index) {
-          <div class="row g-2 mb-2 align-items-end">
+            <option value="" i18n="@@featureServicePlans-noneType">None (no deployment)</option>
+            @for (st of data.serviceTypes; track st.id) {
+              <option [value]="st.id">{{ st.name }} ({{ st.key }})</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        <fpc-form-field forId="createName" i18n-label="@@featureServicePlans-name" label="Name" required>
+          <fpc-form-control
+            controlId="createName"
+            name="name"
+            [(ngModel)]="createForm.name"
+            required
+            [disabled]="(creating$ | async) === true"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="createDescription" i18n-label="@@featureServicePlans-description" label="Description">
+          <fpc-form-control
+            controlType="textarea"
+            controlId="createDescription"
+            [rows]="3"
+            name="description"
+            [(ngModel)]="createForm.description"
+            [disabled]="(creating$ | async) === true"
+          />
+        </fpc-form-field>
+        <div class="mb-3">
+          <fpc-form-check-group
+            legendId="createOrderHandlingLegend"
+            i18n-label="@@featureServicePlans-orderHandling"
+            label="Order handling"
+          >
+            @for (option of orderHandlingOptions; track option.value) {
+              <fpc-form-check
+                type="radio"
+                name="createOrderHandling"
+                [checkId]="'createOrderHandling_' + option.value"
+                [value]="option.value"
+                [checked]="(createForm.orderHandling ?? 'instant') === option.value"
+                (valueSelect)="createForm.orderHandling = $any($event)"
+                [disabled]="(creating$ | async) === true"
+                [label]="option.label"
+              />
+            }
+          </fpc-form-check-group>
+          <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-orderHandlingHelp">
+            With confirmation, orders of this plan wait until an administrator confirms or declines them.
+          </div>
+        </div>
+        <fpc-form-check
+          checkId="createIsActive"
+          name="isActive"
+          [(ngModel)]="createForm.isActive"
+          [disabled]="(creating$ | async) === true"
+          i18n-label="@@featureServicePlans-active"
+          label="Active"
+        />
+      </fpc-item-card>
+      <fpc-list-editor
+        layout="rows"
+        reorderable
+        addLabel="Add highlight"
+        i18n-addLabel="@@featureServicePlans-addOrderingHighlight"
+        emptyText="No highlights yet."
+        i18n-emptyText="@@featureServicePlans-noHighlights"
+        emptyIcon="stars"
+        [itemLabel]="highlightItemLabel"
+        [disabled]="(creating$ | async) === true"
+        [items]="createForm.orderingHighlights ?? []"
+        (add)="addOrderingHighlight('create')"
+        (remove)="removeOrderingHighlight('create', $event)"
+        (move)="moveOrderingHighlight('create', $event.from, $event.to > $event.from ? 1 : -1)"
+        class="d-block mb-3"
+        label="Ordering highlights"
+        i18n-label="@@featureServicePlans-orderingHighlights"
+      >
+        <ng-template
+          fpcListEditorItem
+          [fpcListEditorItemOf]="createForm.orderingHighlights ?? []"
+          let-row
+          let-i="index"
+        >
+          <div class="row g-2 align-items-end">
             <div class="col-12 col-md-3">
               <fpc-form-field
                 [forId]="'createHighlightIcon' + i"
@@ -185,7 +228,7 @@
                 />
               </fpc-form-field>
             </div>
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-9">
               <fpc-form-field
                 [forId]="'createHighlightText' + i"
                 i18n-label="@@featureServicePlans-highlightText"
@@ -200,233 +243,294 @@
                 />
               </fpc-form-field>
             </div>
-            <div class="col-12 col-md-3 d-flex gap-1 flex-wrap justify-content-md-end">
-              <fpc-button
-                variant="dark"
-                (clicked)="moveOrderingHighlight('create', i, -1)"
-                [disabled]="i === 0 || (creating$ | async) === true"
-                title="Move up"
-                i18n-title="@@featureServicePlans-moveHighlightUp"
-                ariaLabel="Move up"
-                i18n-ariaLabel="@@featureServicePlans-moveHighlightUp"
-                iconOnly
-              >
-                <i class="bi bi-arrow-up" aria-hidden="true"></i>
-              </fpc-button>
-              <fpc-button
-                variant="dark"
-                (clicked)="moveOrderingHighlight('create', i, 1)"
-                [disabled]="i === createForm.orderingHighlights!.length - 1 || (creating$ | async) === true"
-                title="Move down"
-                i18n-title="@@featureServicePlans-moveHighlightDown"
-                ariaLabel="Move down"
-                i18n-ariaLabel="@@featureServicePlans-moveHighlightDown"
-                iconOnly
-              >
-                <i class="bi bi-arrow-down" aria-hidden="true"></i>
-              </fpc-button>
-              <fpc-button
-                variant="danger"
-                iconOnly
-                (clicked)="removeOrderingHighlight('create', i)"
-                [disabled]="(creating$ | async) === true"
-                title="Remove"
-                i18n-title="@@featureServicePlans-removeHighlight"
-                ariaLabel="Remove"
-                i18n-ariaLabel="@@featureServicePlans-removeHighlight"
-              >
-                <i class="bi bi-trash" aria-hidden="true"></i>
-              </fpc-button>
-            </div>
           </div>
+        </ng-template>
+      </fpc-list-editor>
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Billing"
+        i18n-title="@@featureServicePlans-billingCardTitle"
+        data-testid="create-plan-billing-card"
+      >
+        <div class="row">
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="createBillingIntervalType"
+              i18n-label="@@featureServicePlans-billingIntervalType"
+              label="Interval type"
+            >
+              <fpc-form-control
+                controlType="select"
+                controlId="createBillingIntervalType"
+                name="billingIntervalType"
+                [ngModel]="createForm.billingIntervalType"
+                (ngModelChange)="onIntervalTypeChange('create', $event)"
+                [disabled]="(creating$ | async) === true"
+              >
+                @for (t of billingIntervalTypes; track t) {
+                  <option [value]="t">{{ intervalTypeLabel(t) }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (!isOnceInterval('create')) {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="createBillingIntervalValue"
+                i18n-label="@@featureServicePlans-billingIntervalValue"
+                label="Interval value"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="createBillingIntervalValue"
+                  name="billingIntervalValue"
+                  [(ngModel)]="createForm.billingIntervalValue"
+                  min="1"
+                  [disabled]="(creating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+        <div class="row">
+          @if (!isOnceInterval('create')) {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="createBillingDayOfMonth"
+                i18n-label="@@featureServicePlans-billingDayOfMonth"
+                label="Billing day of month (1 to 31)"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="createBillingDayOfMonth"
+                  name="billingDayOfMonth"
+                  [(ngModel)]="createForm.billingDayOfMonth"
+                  min="1"
+                  max="31"
+                  [disabled]="(creating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
+          @if (!isOnceInterval('create')) {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="createMinCommitmentDays"
+                i18n-label="@@featureServicePlans-minCommitmentDays"
+                label="Min commitment days"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="createMinCommitmentDays"
+                  name="minCommitmentDays"
+                  [(ngModel)]="createForm.minCommitmentDays"
+                  min="0"
+                  [disabled]="(creating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+        @if (!isOnceInterval('create')) {
+          <fpc-form-check
+            checkId="createCancelAtPeriodEnd"
+            name="cancelAtPeriodEnd"
+            [(ngModel)]="createForm.cancelAtPeriodEnd"
+            [disabled]="(creating$ | async) === true"
+            i18n-label="@@featureServicePlans-cancelAtPeriodEnd"
+            label="Cancel at period end"
+          >
+            <div
+              class="form-text"
+              i18n="@@featureServicePlans-cancelAtPeriodEndHelp"
+              i18n-title="@@featureServicePlans-cancelAtPeriodEndHelpFull"
+              title="Cancellation will be scheduled for the end of the current billing period. Unchecking this allows immediate cancellation mid-period."
+            >
+              Cancellations take effect at the end of the billing period.
+            </div>
+          </fpc-form-check>
+        }
+        @if (!isOnceInterval('create')) {
+          <fpc-form-check
+            class="mb-3"
+            checkId="createBillInAdvance"
+            name="billInAdvance"
+            [(ngModel)]="createForm.billInAdvance"
+            [disabled]="(creating$ | async) === true"
+            i18n-label="@@featureServicePlans-billInAdvance"
+            label="Bill in advance"
+          >
+            <div
+              class="form-text"
+              i18n="@@featureServicePlans-billInAdvanceHelp"
+              i18n-title="@@featureServicePlans-billInAdvanceHelpFull"
+              title="Charge the full period at its start (prepaid). Usage-based metering cannot be used with advance billing. Cancellation always takes effect at the end of the already-billed period."
+            >
+              Prepaid: bills each period upfront, without usage meters.
+            </div>
+          </fpc-form-check>
+        }
+        @if (!isOnceInterval('create') && !isNoneServiceType(createForm.serviceTypeId)) {
+          <fpc-form-check
+            class="mb-3"
+            checkId="createAutoRecalculatePriceDaily"
+            name="autoRecalculatePriceDaily"
+            [(ngModel)]="createForm.autoRecalculatePriceDaily"
+            [disabled]="(creating$ | async) === true"
+            i18n-label="@@featureServicePlans-autoRecalculatePriceDaily"
+            label="Automatic daily price recalculation"
+          >
+            <div
+              class="form-text"
+              i18n="@@featureServicePlans-autoRecalculatePriceDailyHelp"
+              i18n-title="@@featureServicePlans-autoRecalculatePriceDailyHelpFull"
+              title="Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
+            >
+              Only for EU compliance: reprices nightly from the provider catalog.
+            </div>
+          </fpc-form-check>
         }
       </fpc-item-card>
-      <div class="row">
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="createBillingIntervalType"
-            i18n-label="@@featureServicePlans-billingIntervalType"
-            label="Interval type"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="createBillingIntervalType"
-              name="billingIntervalType"
-              [ngModel]="createForm.billingIntervalType"
-              (ngModelChange)="onIntervalTypeChange('create', $event)"
-              [disabled]="(creating$ | async) === true"
-            >
-              @for (t of billingIntervalTypes; track t) {
-                <option [value]="t">{{ intervalTypeLabel(t) }}</option>
-              }
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-        @if (!isOnceInterval('create')) {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="createBillingIntervalValue"
-              i18n-label="@@featureServicePlans-billingIntervalValue"
-              label="Interval value"
-            >
-              <fpc-form-control
-                inputType="number"
-                controlId="createBillingIntervalValue"
-                name="billingIntervalValue"
-                [(ngModel)]="createForm.billingIntervalValue"
-                min="1"
-                [disabled]="(creating$ | async) === true"
-              />
-            </fpc-form-field>
-          </div>
-        }
-      </div>
-      <div class="row">
-        @if (!isOnceInterval('create')) {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="createBillingDayOfMonth"
-              i18n-label="@@featureServicePlans-billingDayOfMonth"
-              label="Billing day of month (1 to 31)"
-            >
-              <fpc-form-control
-                inputType="number"
-                controlId="createBillingDayOfMonth"
-                name="billingDayOfMonth"
-                [(ngModel)]="createForm.billingDayOfMonth"
-                min="1"
-                max="31"
-                [disabled]="(creating$ | async) === true"
-              />
-            </fpc-form-field>
-          </div>
-        }
-        @if (!isOnceInterval('create')) {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="createMinCommitmentDays"
-              i18n-label="@@featureServicePlans-minCommitmentDays"
-              label="Min commitment days"
-            >
-              <fpc-form-control
-                inputType="number"
-                controlId="createMinCommitmentDays"
-                name="minCommitmentDays"
-                [(ngModel)]="createForm.minCommitmentDays"
-                min="0"
-                [disabled]="(creating$ | async) === true"
-              />
-            </fpc-form-field>
-          </div>
-        }
-      </div>
-      <fpc-form-field
-        forId="createPlanBaseCurrency"
-        i18n-label="@@featureServicePlans-baseCurrency"
-        label="Price currency"
-        [hint]="isPlanProviderPriced('create') ? providerPricedCurrencyHint : baseCurrencyHint"
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Prices"
+        i18n-title="@@featureServicePlans-pricesCardTitle"
+        data-testid="create-plan-prices-card"
       >
-        <framework-currency-select
-          inputId="createPlanBaseCurrency"
-          [currency]="planBaseCurrency('create')"
-          (currencyChange)="setPlanBaseCurrency('create', $event)"
-          [disabled]="(creating$ | async) === true || isPlanProviderPriced('create')"
-          data-testid="plan-base-currency"
-        />
-      </fpc-form-field>
-      <div class="row">
-        @if (!isOnceInterval('create')) {
+        <fpc-form-field
+          forId="createPlanBaseCurrency"
+          i18n-label="@@featureServicePlans-baseCurrency"
+          label="Price currency"
+          [hint]="isPlanProviderPriced('create') ? providerPricedCurrencyHint : baseCurrencyHint"
+        >
+          <framework-currency-select
+            inputId="createPlanBaseCurrency"
+            [currency]="planBaseCurrency('create')"
+            (currencyChange)="setPlanBaseCurrency('create', $event)"
+            [disabled]="(creating$ | async) === true || isPlanProviderPriced('create')"
+            data-testid="plan-base-currency"
+          />
+        </fpc-form-field>
+        <div class="row">
+          @if (!isOnceInterval('create')) {
+            <div class="col-md-4">
+              <fpc-form-field
+                forId="createNoticeDays"
+                i18n-label="@@featureServicePlans-noticeDays"
+                label="Notice days"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="createNoticeDays"
+                  name="noticeDays"
+                  [(ngModel)]="createForm.noticeDays"
+                  min="0"
+                  [disabled]="(creating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
           <div class="col-md-4">
-            <fpc-form-field forId="createNoticeDays" i18n-label="@@featureServicePlans-noticeDays" label="Notice days">
+            <fpc-form-field forId="createBasePrice" i18n-label="@@featureServicePlans-basePrice" label="Base price">
+              <fpc-input-group>
+                <fpc-form-control
+                  controlId="createBasePrice"
+                  name="basePrice"
+                  [(ngModel)]="createForm.basePrice"
+                  [disabled]="(creating$ | async) === true"
+                />
+                <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('create') }}</span>
+              </fpc-input-group>
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="createMarginPercent"
+              i18n-label="@@featureServicePlans-marginPercent"
+              label="Margin %"
+            >
               <fpc-form-control
-                inputType="number"
-                controlId="createNoticeDays"
-                name="noticeDays"
-                [(ngModel)]="createForm.noticeDays"
-                min="0"
+                controlId="createMarginPercent"
+                name="marginPercent"
+                [(ngModel)]="createForm.marginPercent"
                 [disabled]="(creating$ | async) === true"
               />
             </fpc-form-field>
           </div>
-        }
-        <div class="col-md-4">
-          <fpc-form-field forId="createBasePrice" i18n-label="@@featureServicePlans-basePrice" label="Base price">
-            <fpc-input-group>
-              <fpc-form-control
-                controlId="createBasePrice"
-                name="basePrice"
-                [(ngModel)]="createForm.basePrice"
-                [disabled]="(creating$ | async) === true"
-              />
-              <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('create') }}</span>
-            </fpc-input-group>
-          </fpc-form-field>
         </div>
-        <div class="col-md-4">
-          <fpc-form-field forId="createMarginPercent" i18n-label="@@featureServicePlans-marginPercent" label="Margin %">
+        <fpc-form-field forId="createMarginFixed" i18n-label="@@featureServicePlans-marginFixed" label="Margin fixed">
+          <fpc-input-group>
             <fpc-form-control
-              controlId="createMarginPercent"
-              name="marginPercent"
-              [(ngModel)]="createForm.marginPercent"
+              controlId="createMarginFixed"
+              name="marginFixed"
+              [(ngModel)]="createForm.marginFixed"
               [disabled]="(creating$ | async) === true"
             />
-          </fpc-form-field>
+            <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('create') }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+        <div class="mb-3">
+          <fpc-form-check-group
+            legendId="createTaxCategoryLegend"
+            i18n-label="@@featureServicePlans-taxCategory"
+            label="VAT rate"
+          >
+            @for (option of taxCategoryOptions(); track option.value) {
+              <fpc-form-check
+                type="radio"
+                name="createTaxCategory"
+                [checkId]="'createTaxCategory_' + option.value"
+                [value]="option.value"
+                [checked]="createForm.taxCategory === option.value"
+                (valueSelect)="createForm.taxCategory = $any($event)"
+                [disabled]="(creating$ | async) === true"
+                [label]="option.label"
+              />
+            }
+          </fpc-form-check-group>
         </div>
-      </div>
-      <fpc-form-field forId="createMarginFixed" i18n-label="@@featureServicePlans-marginFixed" label="Margin fixed">
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="createMarginFixed"
-            name="marginFixed"
-            [(ngModel)]="createForm.marginFixed"
+        <div class="mb-3">
+          @if (showPerTypePriceEstimates('create')) {
+            <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrices">Estimated prices</span>
+            <ul class="list-unstyled mb-0 mt-2">
+              @for (st of getServerTypesForEstimates('create'); track st.id) {
+                <li class="small">
+                  <strong>{{ formatServerTypeOptionLabel(st) }}</strong>
+                  <span class="ms-2">{{
+                    formatEstimatedPriceBreakdown(
+                      st.priceMonthly,
+                      createForm.marginPercent,
+                      createForm.marginFixed,
+                      createForm.taxCategory
+                    )
+                  }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrice">Estimated price</span>
+            <strong class="ms-2">{{
+              formatEstimatedPriceBreakdown(
+                createForm.basePrice,
+                createForm.marginPercent,
+                createForm.marginFixed,
+                createForm.taxCategory,
+                planBaseCurrency('create')
+              )
+            }}</strong>
+          }
+        </div>
+        <div class="mb-3">
+          <framework-catalog-currency-prices
+            targetType="service_plan"
+            idPrefix="createPlanPrices"
+            [baseCurrency]="planBaseCurrency('create')"
+            [eurAmount]="getEstimatedPrice(createForm.basePrice, createForm.marginPercent, createForm.marginFixed)"
+            [(rows)]="createCurrencyPrices"
             [disabled]="(creating$ | async) === true"
           />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('create') }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-      <div class="mb-3">
-        <fpc-form-check-group
-          legendId="createTaxCategoryLegend"
-          i18n-label="@@featureServicePlans-taxCategory"
-          label="VAT rate"
-        >
-          @for (option of taxCategoryOptions(); track option.value) {
-            <fpc-form-check
-              type="radio"
-              name="createTaxCategory"
-              [checkId]="'createTaxCategory_' + option.value"
-              [value]="option.value"
-              [checked]="createForm.taxCategory === option.value"
-              (valueSelect)="createForm.taxCategory = $any($event)"
-              [disabled]="(creating$ | async) === true"
-              [label]="option.label"
-            />
-          }
-        </fpc-form-check-group>
-      </div>
-      <div class="mb-3">
-        <fpc-form-check-group
-          legendId="createOrderHandlingLegend"
-          i18n-label="@@featureServicePlans-orderHandling"
-          label="Order handling"
-        >
-          @for (option of orderHandlingOptions; track option.value) {
-            <fpc-form-check
-              type="radio"
-              name="createOrderHandling"
-              [checkId]="'createOrderHandling_' + option.value"
-              [value]="option.value"
-              [checked]="(createForm.orderHandling ?? 'instant') === option.value"
-              (valueSelect)="createForm.orderHandling = $any($event)"
-              [disabled]="(creating$ | async) === true"
-              [label]="option.label"
-            />
-          }
-        </fpc-form-check-group>
-        <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-orderHandlingHelp">
-          With confirmation, orders of this plan wait until an administrator confirms or declines them.
         </div>
-      </div>
+      </fpc-item-card>
       <ng-container
         *ngTemplateOutlet="planInventoryArticles; context: { form: 'create', disabled: (creating$ | async) === true }"
       ></ng-container>
@@ -442,152 +546,147 @@
           [disabled]="(creating$ | async) === true"
         />
       </fpc-item-card>
-      <div class="mb-3">
-        @if (showPerTypePriceEstimates('create')) {
-          <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrices">Estimated prices</span>
-          <ul class="list-unstyled mb-0 mt-2">
-            @for (st of getServerTypesForEstimates('create'); track st.id) {
-              <li class="small">
-                <strong>{{ formatServerTypeOptionLabel(st) }}</strong>
-                <span class="ms-2">{{
-                  formatEstimatedPriceBreakdown(
-                    st.priceMonthly,
-                    createForm.marginPercent,
-                    createForm.marginFixed,
-                    createForm.taxCategory
-                  )
-                }}</span>
-              </li>
+      @if (
+        supportsCustomerProviderSelection(data.serviceTypes, createForm.serviceTypeId) ||
+        supportsCustomerLocationSelection(
+          data.serviceTypes,
+          data.providerDetails,
+          createForm.serviceTypeId,
+          'create'
+        ) ||
+        supportsCustomerServerTypeSelection(
+          data.serviceTypes,
+          data.providerDetails,
+          createForm.serviceTypeId,
+          'create'
+        ) ||
+        supportsOsImageSelection('create', data.serviceTypes, data.providerDetails)
+      ) {
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Customer choices"
+          i18n-title="@@featureServicePlans-customerChoicesCardTitle"
+          data-testid="create-plan-customer-choices-card"
+        >
+          @if (supportsCustomerProviderSelection(data.serviceTypes, createForm.serviceTypeId)) {
+            <fpc-form-check
+              class="mb-3"
+              checkId="createAllowCustomerProvider"
+              name="allowCustomerProviderSelection"
+              [(ngModel)]="createForm.allowCustomerProviderSelection"
+              (ngModelChange)="
+                onAllowCustomerProviderSelectionChange('create', data.serviceTypes, data.providerDetails)
+              "
+              [disabled]="(creating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowCustomerProviderSelection"
+              label="Allow provider selection"
+            >
+              <div class="form-text" i18n="@@featureServicePlans-allowCustomerProviderSelectionHelp">
+                Customers can pick a provider from the selected options.
+              </div>
+            </fpc-form-check>
+            @if (createForm.allowCustomerProviderSelection === true) {
+              <fpc-form-field
+                forId="createAllowedProviders"
+                i18n-label="@@featureServicePlans-allowedProviders"
+                label="Allowed providers"
+              >
+                <fpc-multi-select
+                  controlId="createAllowedProviders"
+                  name="createAllowedProviders"
+                  [options]="allowedProviderOptions(data.serviceTypes, createForm.serviceTypeId, data.providerDetails)"
+                  [ngModel]="createAllowedProviders"
+                  (ngModelChange)="onAllowedProvidersChangeCreate($event, data.serviceTypes, data.providerDetails)"
+                  [disabled]="(creating$ | async) === true"
+                  [searchPlaceholder]="multiSelectSearchLabel"
+                  [emptyLabel]="multiSelectEmptyLabel"
+                />
+              </fpc-form-field>
+            } @else {
+              <fpc-form-field
+                forId="createPinnedProvider"
+                i18n-label="@@featureServicePlans-pinnedProvider"
+                label="Plan provider"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="createPinnedProvider"
+                  name="createPinnedProvider"
+                  [ngModel]="pinnedProviderId(createAllowedProviders)"
+                  [disabled]="(creating$ | async) === true"
+                  (ngModelChange)="onPinnedProviderChangeCreate($event, data.serviceTypes, data.providerDetails)"
+                >
+                  @for (
+                    providerId of getServiceTypeAllowedProviders(data.serviceTypes, createForm.serviceTypeId);
+                    track providerId
+                  ) {
+                    <option [value]="providerId">
+                      {{ providerLabel(providerId, data.providerDetails) }}
+                    </option>
+                  }
+                </fpc-form-control>
+                <span fpcFormFieldHint i18n="@@featureServicePlans-pinnedProviderHelp"
+                  >Customers cannot choose a provider. This provider is used for all orders on this plan.</span
+                >
+              </fpc-form-field>
             }
-          </ul>
-        } @else {
-          <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrice">Estimated price</span>
-          <strong class="ms-2">{{
-            formatEstimatedPriceBreakdown(
-              createForm.basePrice,
-              createForm.marginPercent,
-              createForm.marginFixed,
-              createForm.taxCategory,
-              planBaseCurrency('create')
+          }
+          @if (
+            supportsCustomerLocationSelection(
+              data.serviceTypes,
+              data.providerDetails,
+              createForm.serviceTypeId,
+              'create'
             )
-          }}</strong>
-        }
-      </div>
-      <div class="mb-3">
-        <framework-catalog-currency-prices
-          targetType="service_plan"
-          idPrefix="createPlanPrices"
-          [baseCurrency]="planBaseCurrency('create')"
-          [eurAmount]="getEstimatedPrice(createForm.basePrice, createForm.marginPercent, createForm.marginFixed)"
-          [(rows)]="createCurrencyPrices"
-          [disabled]="(creating$ | async) === true"
-        />
-      </div>
-      @if (supportsCustomerProviderSelection(data.serviceTypes, createForm.serviceTypeId)) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createAllowCustomerProvider"
-          name="allowCustomerProviderSelection"
-          [(ngModel)]="createForm.allowCustomerProviderSelection"
-          (ngModelChange)="onAllowCustomerProviderSelectionChange('create', data.serviceTypes, data.providerDetails)"
-          [disabled]="(creating$ | async) === true"
-          i18n-label="@@featureServicePlans-allowCustomerProviderSelection"
-          label="Allow provider selection"
-        >
-          <div class="form-text" i18n="@@featureServicePlans-allowCustomerProviderSelectionHelp">
-            Customers can pick a provider from the selected options.
-          </div>
-        </fpc-form-check>
-        @if (createForm.allowCustomerProviderSelection === true) {
-          <fpc-form-field
-            forId="createAllowedProviders"
-            i18n-label="@@featureServicePlans-allowedProviders"
-            label="Allowed providers"
-          >
-            <fpc-multi-select
-              controlId="createAllowedProviders"
-              name="createAllowedProviders"
-              [options]="allowedProviderOptions(data.serviceTypes, createForm.serviceTypeId, data.providerDetails)"
-              [ngModel]="createAllowedProviders"
-              (ngModelChange)="onAllowedProvidersChangeCreate($event, data.serviceTypes, data.providerDetails)"
+          ) {
+            <fpc-form-check
+              checkId="createAllowCustomerLocation"
+              name="allowCustomerLocationSelection"
+              [(ngModel)]="createForm.allowCustomerLocationSelection"
               [disabled]="(creating$ | async) === true"
-              [searchPlaceholder]="multiSelectSearchLabel"
-              [emptyLabel]="multiSelectEmptyLabel"
-            />
-          </fpc-form-field>
-        } @else {
-          <fpc-form-field
-            forId="createPinnedProvider"
-            i18n-label="@@featureServicePlans-pinnedProvider"
-            label="Plan provider"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="createPinnedProvider"
-              name="createPinnedProvider"
-              [ngModel]="pinnedProviderId(createAllowedProviders)"
+              label="Allow location selection"
+            >
+              <div class="form-text">Customers may override the region if the provider supports it.</div>
+            </fpc-form-check>
+          }
+          @if (
+            supportsCustomerServerTypeSelection(
+              data.serviceTypes,
+              data.providerDetails,
+              createForm.serviceTypeId,
+              'create'
+            )
+          ) {
+            <fpc-form-check
+              checkId="createAllowCustomerServerType"
+              name="allowCustomerServerTypeSelection"
+              [(ngModel)]="createForm.allowCustomerServerTypeSelection"
+              (ngModelChange)="onAllowCustomerServerTypeSelectionChange('create')"
               [disabled]="(creating$ | async) === true"
-              (ngModelChange)="onPinnedProviderChangeCreate($event, data.serviceTypes, data.providerDetails)"
+              label="Allow server type selection"
             >
-              @for (
-                providerId of getServiceTypeAllowedProviders(data.serviceTypes, createForm.serviceTypeId);
-                track providerId
-              ) {
-                <option [value]="providerId">
-                  {{ providerLabel(providerId, data.providerDetails) }}
-                </option>
-              }
-            </fpc-form-control>
-            <span fpcFormFieldHint i18n="@@featureServicePlans-pinnedProviderHelp"
-              >Customers cannot choose a provider. This provider is used for all orders on this plan.</span
+              <div class="form-text">Customers can pick a server type from the selected options.</div>
+            </fpc-form-check>
+          }
+          @if (supportsOsImageSelection('create', data.serviceTypes, data.providerDetails)) {
+            <fpc-form-check
+              class="mb-3"
+              checkId="createAllowCustomerOsImage"
+              name="allowCustomerOsImageSelection"
+              [(ngModel)]="createForm.allowCustomerOsImageSelection"
+              (ngModelChange)="onAllowCustomerOsImageSelectionChange('create')"
+              [disabled]="(creating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowCustomerOsImageSelection"
+              label="Allow operating system selection"
             >
-          </fpc-form-field>
-        }
-      }
-      @if (
-        supportsCustomerLocationSelection(data.serviceTypes, data.providerDetails, createForm.serviceTypeId, 'create')
-      ) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createAllowCustomerLocation"
-          name="allowCustomerLocationSelection"
-          [(ngModel)]="createForm.allowCustomerLocationSelection"
-          [disabled]="(creating$ | async) === true"
-          label="Allow location selection"
-        >
-          <div class="form-text">Customers may override the region if the provider supports it.</div>
-        </fpc-form-check>
-      }
-      @if (
-        supportsCustomerServerTypeSelection(data.serviceTypes, data.providerDetails, createForm.serviceTypeId, 'create')
-      ) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createAllowCustomerServerType"
-          name="allowCustomerServerTypeSelection"
-          [(ngModel)]="createForm.allowCustomerServerTypeSelection"
-          (ngModelChange)="onAllowCustomerServerTypeSelectionChange('create')"
-          [disabled]="(creating$ | async) === true"
-          label="Allow server type selection"
-        >
-          <div class="form-text">Customers can pick a server type from the selected options.</div>
-        </fpc-form-check>
+              <div class="form-text" i18n="@@featureServicePlans-allowCustomerOsImageSelectionHelp">
+                Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
+              </div>
+            </fpc-form-check>
+          }
+        </fpc-item-card>
       }
       @if (supportsOsImageSelection('create', data.serviceTypes, data.providerDetails)) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createAllowCustomerOsImage"
-          name="allowCustomerOsImageSelection"
-          [(ngModel)]="createForm.allowCustomerOsImageSelection"
-          (ngModelChange)="onAllowCustomerOsImageSelectionChange('create')"
-          [disabled]="(creating$ | async) === true"
-          i18n-label="@@featureServicePlans-allowCustomerOsImageSelection"
-          label="Allow operating system selection"
-        >
-          <div class="form-text" i18n="@@featureServicePlans-allowCustomerOsImageSelectionHelp">
-            Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
-          </div>
-        </fpc-form-check>
         <fpc-item-card
           class="d-block mb-3"
           title="Operating system"
@@ -822,8 +921,11 @@
           'create'
         )
       ) {
-        <div class="d-block mb-3">
-          <fpc-label i18n="@@featureServicePlans-provisioningOptions">Customer-selectable options</fpc-label>
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Customer-selectable options"
+          i18n-title="@@featureServicePlans-provisioningOptions"
+        >
           <fpc-check-picker
             idPrefix="createProvisioning"
             [items]="
@@ -836,181 +938,154 @@
             (toggled)="toggleProvisioningOption('create', $event.id, $event.checked)"
             (selectAllChanged)="toggleProvisioningOptions('create', $event.ids, $event.checked)"
           />
-        </div>
+        </fpc-item-card>
       }
       @if (getProviderSchema(data.serviceTypes, data.providerDetails, createForm.serviceTypeId, 'create'); as schema) {
         @if (scripts$ | async; as scripts) {
           @if (hasProductDefaultsSection('create', schema, scripts)) {
-            <fpc-item-card
+            <fpc-collapsible-card
               class="d-block mb-3"
               title="Product defaults"
               i18n-title="@@featureServicePlans-productDefaults"
+              collapseId="createProductDefaults"
+              [(expanded)]="createProductDefaultsExpanded"
             >
-              <span fpcItemCardActions class="d-flex align-items-center gap-1">
-                <fpc-button
-                  variant="dark"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#createProductDefaults"
-                  [attr.aria-expanded]="createProductDefaultsExpanded()"
-                  aria-controls="createProductDefaults"
-                  [attr.title]="createProductDefaultsExpanded() ? hideProductDefaultsLabel : showProductDefaultsLabel"
-                  [ariaLabel]="createProductDefaultsExpanded() ? hideProductDefaultsLabel : showProductDefaultsLabel"
-                  class="flex-shrink-0"
-                >
-                  @if (createProductDefaultsExpanded()) {
-                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                  } @else {
-                    <i class="bi bi-eye" aria-hidden="true"></i>
-                  }
-                </fpc-button>
-              </span>
-              <div
-                class="collapse"
-                id="createProductDefaults"
-                (shown.bs.collapse)="createProductDefaultsExpanded.set(true)"
-                (hidden.bs.collapse)="createProductDefaultsExpanded.set(false)"
-              >
-                <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-productDefaultsHelp">
-                  Defaults for integrated stacks and script environment variables required by the selected customer
-                  options.
-                </p>
-                @for (key of getProductProviderConfigKeysForForm('create', schema); track key) {
-                  @if (isProductObjectField(schema, key)) {
-                    <div class="mb-3 border rounded p-3">
-                      <fieldset class="mb-0">
-                        <legend class="fs-6 mb-1 fw-semibold">{{ getProductConfigFieldLabel(key) }}</legend>
-                        @if (getProviderConfigPropertyDescription(schema, key); as desc) {
-                          @if (desc.trim()) {
-                            <p class="form-text fpc-form-text--wrap mb-2">{{ desc }}</p>
-                          }
-                        }
-                        @for (nestedKey of getProductObjectFieldKeys(schema, key); track nestedKey) {
-                          <fpc-form-field
-                            [forId]="'createProductConfig_' + key + '_' + nestedKey"
-                            [label]="getProductConfigFieldLabel(nestedKey)"
-                          >
-                            @if (getProductNestedPropertyDescription(schema, key, nestedKey); as nestedDesc) {
-                              @if (nestedDesc.trim()) {
-                                <span fpcFormFieldHint>{{ nestedDesc }}</span>
-                              }
-                            }
-                            @if (getProductNestedPropertyEnum(schema, key, nestedKey); as nestedEnum) {
-                              <fpc-form-control
-                                controlType="select"
-                                [controlId]="'createProductConfig_' + key + '_' + nestedKey"
-                                [name]="'createProductConfig_' + key + '_' + nestedKey"
-                                [ngModel]="getProductNestedValue('create', key, nestedKey)"
-                                (ngModelChange)="setProductNestedValue('create', key, nestedKey, $event)"
-                                [disabled]="(creating$ | async) === true"
-                              >
-                                <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                                @for (opt of nestedEnum; track opt) {
-                                  <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
-                                }
-                              </fpc-form-control>
-                            } @else if (getProductNestedPropertyType(schema, key, nestedKey) === 'number') {
-                              <fpc-form-control
-                                inputType="number"
-                                [controlId]="'createProductConfig_' + key + '_' + nestedKey"
-                                [name]="'createProductConfig_' + key + '_' + nestedKey"
-                                [ngModel]="getProductNestedValue('create', key, nestedKey)"
-                                (ngModelChange)="setProductNestedValue('create', key, nestedKey, $event)"
-                                [disabled]="(creating$ | async) === true"
-                              />
-                            } @else {
-                              <fpc-form-control
-                                [inputType]="isSensitiveProductConfigField(nestedKey) ? 'password' : 'text'"
-                                [controlId]="'createProductConfig_' + key + '_' + nestedKey"
-                                [name]="'createProductConfig_' + key + '_' + nestedKey"
-                                [ngModel]="getProductNestedValue('create', key, nestedKey)"
-                                (ngModelChange)="setProductNestedValue('create', key, nestedKey, $event)"
-                                [disabled]="(creating$ | async) === true"
-                                [autocomplete]="isSensitiveProductConfigField(nestedKey) ? 'new-password' : 'off'"
-                              />
-                            }
-                          </fpc-form-field>
-                        }
-                      </fieldset>
-                    </div>
-                  } @else if (getProviderConfigPropertyType(schema, key) === 'boolean') {
-                    <div class="mb-3 border rounded p-3">
-                      <fpc-form-check
-                        class="mb-0"
-                        [checkId]="'createProductConfig_' + key"
-                        [(ngModel)]="createForm.providerConfigDefaults![key]"
-                        [name]="'createProductConfig_' + key"
-                        [disabled]="(creating$ | async) === true"
-                        [label]="getProductConfigFieldLabel(key)"
-                      >
-                        @if (getProviderConfigPropertyDescription(schema, key); as desc) {
-                          @if (desc.trim()) {
-                            <div class="form-text">{{ desc }}</div>
-                          }
-                        }
-                      </fpc-form-check>
-                    </div>
-                  } @else {
-                    <div class="mb-3 border rounded p-3">
-                      <fpc-form-field [forId]="'createProductConfig_' + key" [label]="getProductConfigFieldLabel(key)">
-                        @if (getProviderConfigPropertyDescription(schema, key); as desc) {
-                          <span fpcFormFieldHint>{{ desc }}</span>
-                        }
-                        @if (getProviderConfigEnum(schema, key); as enumValues) {
-                          <fpc-form-control
-                            controlType="select"
-                            [controlId]="'createProductConfig_' + key"
-                            [name]="'createProductConfig_' + key"
-                            [(ngModel)]="createForm.providerConfigDefaults![key]"
-                            [disabled]="(creating$ | async) === true"
-                          >
-                            <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                            @for (opt of enumValues; track opt) {
-                              <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
-                            }
-                          </fpc-form-control>
-                        } @else if (getProviderConfigPropertyType(schema, key) === 'number') {
-                          <fpc-form-control
-                            inputType="number"
-                            [controlId]="'createProductConfig_' + key"
-                            [name]="'createProductConfig_' + key"
-                            [(ngModel)]="createForm.providerConfigDefaults![key]"
-                            [disabled]="(creating$ | async) === true"
-                          />
-                        } @else {
-                          <fpc-form-control
-                            [inputType]="isSensitiveProductConfigField(key) ? 'password' : 'text'"
-                            [controlId]="'createProductConfig_' + key"
-                            [name]="'createProductConfig_' + key"
-                            [(ngModel)]="createForm.providerConfigDefaults![key]"
-                            [disabled]="(creating$ | async) === true"
-                            [autocomplete]="isSensitiveProductConfigField(key) ? 'new-password' : 'off'"
-                          />
-                        }
-                      </fpc-form-field>
-                    </div>
-                  }
-                }
-                @for (field of getProductCustomEnvFields('create', scripts); track field.key) {
+              @for (key of getProductProviderConfigKeysForForm('create', schema); track key) {
+                @if (isProductObjectField(schema, key)) {
                   <div class="mb-3 border rounded p-3">
-                    <fpc-form-field [forId]="'createProductEnv_' + field.key" [label]="field.label">
-                      <span fpcFormFieldHint>{{ field.configName }}</span>
-                      @if (field.description?.trim()) {
-                        <span fpcFormFieldHint>{{ field.description }}</span>
+                    <fieldset class="mb-0">
+                      <legend class="fs-6 mb-1 fw-semibold">{{ getProductConfigFieldLabel(key) }}</legend>
+                      @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+                        @if (desc.trim()) {
+                          <p class="form-text fpc-form-text--wrap mb-2">{{ desc }}</p>
+                        }
                       }
-                      <fpc-form-control
-                        inputType="password"
-                        [controlId]="'createProductEnv_' + field.key"
-                        [name]="'createProductEnv_' + field.key"
-                        [ngModel]="getProductEnvValue('create', field.key)"
-                        (ngModelChange)="setProductEnvValue('create', field.key, $event)"
-                        [disabled]="(creating$ | async) === true"
-                        autocomplete="new-password"
-                      />
+                      @for (nestedKey of getProductObjectFieldKeys(schema, key); track nestedKey) {
+                        <fpc-form-field
+                          [forId]="'createProductConfig_' + key + '_' + nestedKey"
+                          [label]="getProductConfigFieldLabel(nestedKey)"
+                        >
+                          @if (getProductNestedPropertyDescription(schema, key, nestedKey); as nestedDesc) {
+                            @if (nestedDesc.trim()) {
+                              <span fpcFormFieldHint>{{ nestedDesc }}</span>
+                            }
+                          }
+                          @if (getProductNestedPropertyEnum(schema, key, nestedKey); as nestedEnum) {
+                            <fpc-form-control
+                              controlType="select"
+                              [controlId]="'createProductConfig_' + key + '_' + nestedKey"
+                              [name]="'createProductConfig_' + key + '_' + nestedKey"
+                              [ngModel]="getProductNestedValue('create', key, nestedKey)"
+                              (ngModelChange)="setProductNestedValue('create', key, nestedKey, $event)"
+                              [disabled]="(creating$ | async) === true"
+                            >
+                              <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                              @for (opt of nestedEnum; track opt) {
+                                <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
+                              }
+                            </fpc-form-control>
+                          } @else if (getProductNestedPropertyType(schema, key, nestedKey) === 'number') {
+                            <fpc-form-control
+                              inputType="number"
+                              [controlId]="'createProductConfig_' + key + '_' + nestedKey"
+                              [name]="'createProductConfig_' + key + '_' + nestedKey"
+                              [ngModel]="getProductNestedValue('create', key, nestedKey)"
+                              (ngModelChange)="setProductNestedValue('create', key, nestedKey, $event)"
+                              [disabled]="(creating$ | async) === true"
+                            />
+                          } @else {
+                            <fpc-form-control
+                              [inputType]="isSensitiveProductConfigField(nestedKey) ? 'password' : 'text'"
+                              [controlId]="'createProductConfig_' + key + '_' + nestedKey"
+                              [name]="'createProductConfig_' + key + '_' + nestedKey"
+                              [ngModel]="getProductNestedValue('create', key, nestedKey)"
+                              (ngModelChange)="setProductNestedValue('create', key, nestedKey, $event)"
+                              [disabled]="(creating$ | async) === true"
+                              [autocomplete]="isSensitiveProductConfigField(nestedKey) ? 'new-password' : 'off'"
+                            />
+                          }
+                        </fpc-form-field>
+                      }
+                    </fieldset>
+                  </div>
+                } @else if (getProviderConfigPropertyType(schema, key) === 'boolean') {
+                  <div class="mb-3 border rounded p-3">
+                    <fpc-form-check
+                      class="mb-0"
+                      [checkId]="'createProductConfig_' + key"
+                      [(ngModel)]="createForm.providerConfigDefaults![key]"
+                      [name]="'createProductConfig_' + key"
+                      [disabled]="(creating$ | async) === true"
+                      [label]="getProductConfigFieldLabel(key)"
+                    >
+                      @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+                        @if (desc.trim()) {
+                          <div class="form-text">{{ desc }}</div>
+                        }
+                      }
+                    </fpc-form-check>
+                  </div>
+                } @else {
+                  <div class="mb-3 border rounded p-3">
+                    <fpc-form-field [forId]="'createProductConfig_' + key" [label]="getProductConfigFieldLabel(key)">
+                      @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+                        <span fpcFormFieldHint>{{ desc }}</span>
+                      }
+                      @if (getProviderConfigEnum(schema, key); as enumValues) {
+                        <fpc-form-control
+                          controlType="select"
+                          [controlId]="'createProductConfig_' + key"
+                          [name]="'createProductConfig_' + key"
+                          [(ngModel)]="createForm.providerConfigDefaults![key]"
+                          [disabled]="(creating$ | async) === true"
+                        >
+                          <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                          @for (opt of enumValues; track opt) {
+                            <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
+                          }
+                        </fpc-form-control>
+                      } @else if (getProviderConfigPropertyType(schema, key) === 'number') {
+                        <fpc-form-control
+                          inputType="number"
+                          [controlId]="'createProductConfig_' + key"
+                          [name]="'createProductConfig_' + key"
+                          [(ngModel)]="createForm.providerConfigDefaults![key]"
+                          [disabled]="(creating$ | async) === true"
+                        />
+                      } @else {
+                        <fpc-form-control
+                          [inputType]="isSensitiveProductConfigField(key) ? 'password' : 'text'"
+                          [controlId]="'createProductConfig_' + key"
+                          [name]="'createProductConfig_' + key"
+                          [(ngModel)]="createForm.providerConfigDefaults![key]"
+                          [disabled]="(creating$ | async) === true"
+                          [autocomplete]="isSensitiveProductConfigField(key) ? 'new-password' : 'off'"
+                        />
+                      }
                     </fpc-form-field>
                   </div>
                 }
-              </div>
-            </fpc-item-card>
+              }
+              @for (field of getProductCustomEnvFields('create', scripts); track field.key) {
+                <div class="mb-3 border rounded p-3">
+                  <fpc-form-field [forId]="'createProductEnv_' + field.key" [label]="field.label">
+                    <span fpcFormFieldHint>{{ field.configName }}</span>
+                    @if (field.description?.trim()) {
+                      <span fpcFormFieldHint>{{ field.description }}</span>
+                    }
+                    <fpc-form-control
+                      inputType="password"
+                      [controlId]="'createProductEnv_' + field.key"
+                      [name]="'createProductEnv_' + field.key"
+                      [ngModel]="getProductEnvValue('create', field.key)"
+                      (ngModelChange)="setProductEnvValue('create', field.key, $event)"
+                      [disabled]="(creating$ | async) === true"
+                      autocomplete="new-password"
+                    />
+                  </fpc-form-field>
+                </div>
+              }
+            </fpc-collapsible-card>
           }
         }
       }
@@ -1027,8 +1102,11 @@
             as availableAddons
           ) {
             @if (availableAddons.length > 0) {
-              <div class="d-block mb-3">
-                <fpc-label i18n="@@featureServicePlans-addons">Customer-selectable add-ons</fpc-label>
+              <fpc-item-card
+                class="d-block mb-3"
+                title="Customer-selectable add-ons"
+                i18n-title="@@featureServicePlans-addons"
+              >
                 <fpc-check-picker
                   idPrefix="createAddons"
                   [items]="addonPickerItems('create', availableAddons)"
@@ -1060,7 +1138,7 @@
                       </fpc-form-check>
                       @if (isAddonSelected('create', addon.id)) {
                         <fpc-form-check
-                          class="ms-4 mt-1"
+                          class="ms-4"
                           [checkId]="'createAddonMandatory_' + addon.id"
                           [checked]="isAddonMandatory('create', addon.id)"
                           (checkedChange)="toggleMandatoryAddon('create', addon.id, $event)"
@@ -1077,7 +1155,7 @@
                     }
                   </ng-template>
                 </fpc-check-picker>
-              </div>
+              </fpc-item-card>
             }
           }
         }
@@ -1097,74 +1175,6 @@
           }
         "
       ></ng-container>
-      @if (!isOnceInterval('create')) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createCancelAtPeriodEnd"
-          name="cancelAtPeriodEnd"
-          [(ngModel)]="createForm.cancelAtPeriodEnd"
-          [disabled]="(creating$ | async) === true"
-          i18n-label="@@featureServicePlans-cancelAtPeriodEnd"
-          label="Cancel at period end"
-        >
-          <div
-            class="form-text"
-            i18n="@@featureServicePlans-cancelAtPeriodEndHelp"
-            i18n-title="@@featureServicePlans-cancelAtPeriodEndHelpFull"
-            title="Cancellation will be scheduled for the end of the current billing period. Unchecking this allows immediate cancellation mid-period."
-          >
-            Cancellations take effect at the end of the billing period.
-          </div>
-        </fpc-form-check>
-      }
-      @if (!isOnceInterval('create')) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createBillInAdvance"
-          name="billInAdvance"
-          [(ngModel)]="createForm.billInAdvance"
-          [disabled]="(creating$ | async) === true"
-          i18n-label="@@featureServicePlans-billInAdvance"
-          label="Bill in advance"
-        >
-          <div
-            class="form-text"
-            i18n="@@featureServicePlans-billInAdvanceHelp"
-            i18n-title="@@featureServicePlans-billInAdvanceHelpFull"
-            title="Charge the full period at its start (prepaid). Usage-based metering cannot be used with advance billing. Cancellation always takes effect at the end of the already-billed period."
-          >
-            Prepaid: bills each period upfront, without usage meters.
-          </div>
-        </fpc-form-check>
-      }
-      @if (!isOnceInterval('create') && !isNoneServiceType(createForm.serviceTypeId)) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="createAutoRecalculatePriceDaily"
-          name="autoRecalculatePriceDaily"
-          [(ngModel)]="createForm.autoRecalculatePriceDaily"
-          [disabled]="(creating$ | async) === true"
-          i18n-label="@@featureServicePlans-autoRecalculatePriceDaily"
-          label="Automatic daily price recalculation"
-        >
-          <div
-            class="form-text"
-            i18n="@@featureServicePlans-autoRecalculatePriceDailyHelp"
-            i18n-title="@@featureServicePlans-autoRecalculatePriceDailyHelpFull"
-            title="Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
-          >
-            Only for EU compliance: reprices nightly from the provider catalog.
-          </div>
-        </fpc-form-check>
-      }
-      <fpc-form-switch
-        switchId="createIsActive"
-        name="isActive"
-        [(ngModel)]="createForm.isActive"
-        [disabled]="(creating$ | async) === true"
-        i18n-label="@@featureServicePlans-active"
-        label="Active"
-      />
     }
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
@@ -1194,24 +1204,62 @@
 >
   <form (ngSubmit)="onSubmitEdit()">
     @if (typesAndProviders$ | async; as data) {
-      <fpc-form-field forId="editName" i18n-label="@@featureServicePlans-name" label="Name">
-        <fpc-form-control
-          controlId="editName"
-          name="name"
-          [(ngModel)]="editForm.name"
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Details"
+        i18n-title="@@featureServicePlans-detailsCardTitle"
+        data-testid="edit-plan-details-card"
+      >
+        <fpc-form-field forId="editName" i18n-label="@@featureServicePlans-name" label="Name">
+          <fpc-form-control
+            controlId="editName"
+            name="name"
+            [(ngModel)]="editForm.name"
+            [disabled]="(updating$ | async) === true"
+          />
+        </fpc-form-field>
+        <fpc-form-field forId="editDescription" i18n-label="@@featureServicePlans-description" label="Description">
+          <fpc-form-control
+            controlType="textarea"
+            controlId="editDescription"
+            [rows]="3"
+            name="description"
+            [(ngModel)]="editForm.description"
+            [disabled]="(updating$ | async) === true"
+          />
+        </fpc-form-field>
+        <div class="mb-3">
+          <fpc-form-check-group
+            legendId="editOrderHandlingLegend"
+            i18n-label="@@featureServicePlans-orderHandling"
+            label="Order handling"
+          >
+            @for (option of orderHandlingOptions; track option.value) {
+              <fpc-form-check
+                type="radio"
+                name="editOrderHandling"
+                [checkId]="'editOrderHandling_' + option.value"
+                [value]="option.value"
+                [checked]="(editForm.orderHandling ?? 'instant') === option.value"
+                (valueSelect)="editForm.orderHandling = $any($event)"
+                [disabled]="(updating$ | async) === true"
+                [label]="option.label"
+              />
+            }
+          </fpc-form-check-group>
+          <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-orderHandlingHelp">
+            With confirmation, orders of this plan wait until an administrator confirms or declines them.
+          </div>
+        </div>
+        <fpc-form-check
+          checkId="editIsActive"
+          name="isActive"
+          [(ngModel)]="editForm.isActive"
           [disabled]="(updating$ | async) === true"
+          i18n-label="@@featureServicePlans-active"
+          label="Active"
         />
-      </fpc-form-field>
-      <fpc-form-field forId="editDescription" i18n-label="@@featureServicePlans-description" label="Description">
-        <fpc-form-control
-          controlType="textarea"
-          controlId="editDescription"
-          [rows]="3"
-          name="description"
-          [(ngModel)]="editForm.description"
-          [disabled]="(updating$ | async) === true"
-        />
-      </fpc-form-field>
+      </fpc-item-card>
       @if (editingPlan; as plan) {
         <fpc-item-card
           class="d-block mb-3"
@@ -1219,36 +1267,35 @@
           i18n-title="@@featureServicePlans-pictures"
           data-testid="service-plan-pictures"
         >
-          <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-picturesHint">
-            Shown on the plan in the order catalog; the first picture is the cover.
-          </p>
-          <framework-inventory-article-images kind="plan" [articleId]="plan.id" />
+          <ng-container fpcItemCardActions [ngTemplateOutlet]="planPictures.uploadAction()" />
+          <framework-inventory-article-images
+            #planPictures
+            kind="plan"
+            [articleId]="plan.id"
+            [hostModalOpen]="editModalOpen"
+          />
         </fpc-item-card>
       }
-      <fpc-item-card
+      <fpc-list-editor
+        layout="rows"
+        reorderable
+        addLabel="Add highlight"
+        i18n-addLabel="@@featureServicePlans-addOrderingHighlight"
+        emptyText="No highlights yet."
+        i18n-emptyText="@@featureServicePlans-noHighlights"
+        emptyIcon="stars"
+        [itemLabel]="highlightItemLabel"
+        [disabled]="(updating$ | async) === true"
+        [items]="editForm.orderingHighlights ?? []"
+        (add)="addOrderingHighlight('edit')"
+        (remove)="removeOrderingHighlight('edit', $event)"
+        (move)="moveOrderingHighlight('edit', $event.from, $event.to > $event.from ? 1 : -1)"
         class="d-block mb-3"
-        title="Ordering highlights"
-        i18n-title="@@featureServicePlans-orderingHighlights"
+        label="Ordering highlights"
+        i18n-label="@@featureServicePlans-orderingHighlights"
       >
-        <span fpcItemCardActions class="d-flex align-items-center gap-1">
-          <fpc-button
-            variant="dark"
-            iconOnly
-            (clicked)="addOrderingHighlight('edit')"
-            [disabled]="(updating$ | async) === true"
-            title="Add line"
-            i18n-title="@@featureServicePlans-addHighlight"
-            ariaLabel="Add line"
-            i18n-ariaLabel="@@featureServicePlans-addHighlight"
-          >
-            <i class="bi bi-plus" aria-hidden="true"></i>
-          </fpc-button>
-        </span>
-        <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-orderingHighlightsHint">
-          Optional icon key and label text for the order page (in addition to the description).
-        </p>
-        @for (row of editForm.orderingHighlights!; track $index; let i = $index) {
-          <div class="row g-2 mb-2 align-items-end">
+        <ng-template fpcListEditorItem [fpcListEditorItemOf]="editForm.orderingHighlights ?? []" let-row let-i="index">
+          <div class="row g-2 align-items-end">
             <div class="col-12 col-md-3">
               <fpc-form-field
                 [forId]="'editHighlightIcon' + i"
@@ -1264,7 +1311,7 @@
                 />
               </fpc-form-field>
             </div>
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-md-9">
               <fpc-form-field
                 [forId]="'editHighlightText' + i"
                 i18n-label="@@featureServicePlans-highlightText"
@@ -1279,233 +1326,299 @@
                 />
               </fpc-form-field>
             </div>
-            <div class="col-12 col-md-3 d-flex gap-1 flex-wrap justify-content-md-end">
-              <fpc-button
-                variant="dark"
-                (clicked)="moveOrderingHighlight('edit', i, -1)"
-                [disabled]="i === 0 || (updating$ | async) === true"
-                title="Move up"
-                i18n-title="@@featureServicePlans-moveHighlightUp"
-                ariaLabel="Move up"
-                i18n-ariaLabel="@@featureServicePlans-moveHighlightUp"
-                iconOnly
-              >
-                <i class="bi bi-arrow-up" aria-hidden="true"></i>
-              </fpc-button>
-              <fpc-button
-                variant="dark"
-                (clicked)="moveOrderingHighlight('edit', i, 1)"
-                [disabled]="i === editForm.orderingHighlights!.length - 1 || (updating$ | async) === true"
-                title="Move down"
-                i18n-title="@@featureServicePlans-moveHighlightDown"
-                ariaLabel="Move down"
-                i18n-ariaLabel="@@featureServicePlans-moveHighlightDown"
-                iconOnly
-              >
-                <i class="bi bi-arrow-down" aria-hidden="true"></i>
-              </fpc-button>
-              <fpc-button
-                variant="danger"
-                iconOnly
-                (clicked)="removeOrderingHighlight('edit', i)"
-                [disabled]="(updating$ | async) === true"
-                title="Remove"
-                i18n-title="@@featureServicePlans-removeHighlight"
-                ariaLabel="Remove"
-                i18n-ariaLabel="@@featureServicePlans-removeHighlight"
-              >
-                <i class="bi bi-trash" aria-hidden="true"></i>
-              </fpc-button>
-            </div>
           </div>
+        </ng-template>
+      </fpc-list-editor>
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Billing"
+        i18n-title="@@featureServicePlans-billingCardTitle"
+        data-testid="edit-plan-billing-card"
+      >
+        <div class="row">
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="editBillingIntervalType"
+              i18n-label="@@featureServicePlans-billingIntervalType"
+              label="Interval type"
+            >
+              <fpc-form-control
+                controlType="select"
+                controlId="editBillingIntervalType"
+                name="billingIntervalType"
+                [ngModel]="editForm.billingIntervalType"
+                (ngModelChange)="onIntervalTypeChange('edit', $event)"
+                [disabled]="(updating$ | async) === true"
+              >
+                @for (t of billingIntervalTypes; track t) {
+                  <option [value]="t">{{ intervalTypeLabel(t) }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (!isOnceInterval('edit')) {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editBillingIntervalValue"
+                i18n-label="@@featureServicePlans-billingIntervalValue"
+                label="Interval value"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="editBillingIntervalValue"
+                  name="billingIntervalValue"
+                  [(ngModel)]="editForm.billingIntervalValue"
+                  min="1"
+                  [disabled]="(updating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+        <div class="row">
+          @if (!isOnceInterval('edit')) {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editBillingDayOfMonth"
+                i18n-label="@@featureServicePlans-billingDayOfMonth"
+                label="Billing day of month (1 to 31)"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="editBillingDayOfMonth"
+                  name="billingDayOfMonth"
+                  [(ngModel)]="editForm.billingDayOfMonth"
+                  min="1"
+                  max="31"
+                  [disabled]="(updating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
+          @if (!isOnceInterval('edit')) {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editMinCommitmentDays"
+                i18n-label="@@featureServicePlans-minCommitmentDays"
+                label="Min commitment days"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  controlId="editMinCommitmentDays"
+                  name="minCommitmentDays"
+                  [(ngModel)]="editForm.minCommitmentDays"
+                  min="0"
+                  [disabled]="(updating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+        @if (!isOnceInterval('edit')) {
+          <fpc-form-check
+            checkId="editCancelAtPeriodEnd"
+            name="cancelAtPeriodEnd"
+            [(ngModel)]="editForm.cancelAtPeriodEnd"
+            [disabled]="(updating$ | async) === true"
+            i18n-label="@@featureServicePlans-cancelAtPeriodEnd"
+            label="Cancel at period end"
+          >
+            <div
+              class="form-text"
+              i18n="@@featureServicePlans-cancelAtPeriodEndHelp"
+              i18n-title="@@featureServicePlans-cancelAtPeriodEndHelpFull"
+              title="Cancellation will be scheduled for the end of the current billing period. Unchecking this allows immediate cancellation mid-period."
+            >
+              Cancellations take effect at the end of the billing period.
+            </div>
+          </fpc-form-check>
+        }
+        @if (!isOnceInterval('edit')) {
+          <fpc-form-check
+            class="mb-3"
+            checkId="editBillInAdvance"
+            name="billInAdvance"
+            [(ngModel)]="editForm.billInAdvance"
+            [disabled]="(updating$ | async) === true"
+            i18n-label="@@featureServicePlans-billInAdvance"
+            label="Bill in advance"
+          >
+            <div
+              class="form-text"
+              i18n="@@featureServicePlans-billInAdvanceHelp"
+              i18n-title="@@featureServicePlans-billInAdvanceHelpFull"
+              title="Charge the full period at its start (prepaid). Usage-based metering cannot be used with advance billing. Cancellation always takes effect at the end of the already-billed period."
+            >
+              Prepaid: bills each period upfront, without usage meters.
+            </div>
+          </fpc-form-check>
+        }
+        @if (!isOnceInterval('edit') && editingPlan && !isNoneServiceType(editingPlan.serviceTypeId)) {
+          <fpc-form-check
+            class="mb-3"
+            checkId="editAutoRecalculatePriceDaily"
+            name="autoRecalculatePriceDaily"
+            [(ngModel)]="editForm.autoRecalculatePriceDaily"
+            [disabled]="(updating$ | async) === true"
+            i18n-label="@@featureServicePlans-autoRecalculatePriceDaily"
+            label="Automatic daily price recalculation"
+          >
+            <div
+              class="form-text"
+              i18n="@@featureServicePlans-autoRecalculatePriceDailyHelp"
+              i18n-title="@@featureServicePlans-autoRecalculatePriceDailyHelpFull"
+              title="Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
+            >
+              Only for EU compliance: reprices nightly from the provider catalog.
+            </div>
+          </fpc-form-check>
         }
       </fpc-item-card>
-      <div class="row">
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="editBillingIntervalType"
-            i18n-label="@@featureServicePlans-billingIntervalType"
-            label="Interval type"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="editBillingIntervalType"
-              name="billingIntervalType"
-              [ngModel]="editForm.billingIntervalType"
-              (ngModelChange)="onIntervalTypeChange('edit', $event)"
-              [disabled]="(updating$ | async) === true"
-            >
-              @for (t of billingIntervalTypes; track t) {
-                <option [value]="t">{{ intervalTypeLabel(t) }}</option>
-              }
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-        @if (!isOnceInterval('edit')) {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="editBillingIntervalValue"
-              i18n-label="@@featureServicePlans-billingIntervalValue"
-              label="Interval value"
-            >
-              <fpc-form-control
-                inputType="number"
-                controlId="editBillingIntervalValue"
-                name="billingIntervalValue"
-                [(ngModel)]="editForm.billingIntervalValue"
-                min="1"
-                [disabled]="(updating$ | async) === true"
-              />
-            </fpc-form-field>
-          </div>
-        }
-      </div>
-      <div class="row">
-        @if (!isOnceInterval('edit')) {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="editBillingDayOfMonth"
-              i18n-label="@@featureServicePlans-billingDayOfMonth"
-              label="Billing day of month (1 to 31)"
-            >
-              <fpc-form-control
-                inputType="number"
-                controlId="editBillingDayOfMonth"
-                name="billingDayOfMonth"
-                [(ngModel)]="editForm.billingDayOfMonth"
-                min="1"
-                max="31"
-                [disabled]="(updating$ | async) === true"
-              />
-            </fpc-form-field>
-          </div>
-        }
-        @if (!isOnceInterval('edit')) {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="editMinCommitmentDays"
-              i18n-label="@@featureServicePlans-minCommitmentDays"
-              label="Min commitment days"
-            >
-              <fpc-form-control
-                inputType="number"
-                controlId="editMinCommitmentDays"
-                name="minCommitmentDays"
-                [(ngModel)]="editForm.minCommitmentDays"
-                min="0"
-                [disabled]="(updating$ | async) === true"
-              />
-            </fpc-form-field>
-          </div>
-        }
-      </div>
-      <fpc-form-field
-        forId="editPlanBaseCurrency"
-        i18n-label="@@featureServicePlans-baseCurrency"
-        label="Price currency"
-        [hint]="isPlanProviderPriced('edit') ? providerPricedCurrencyHint : baseCurrencyHint"
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Prices"
+        i18n-title="@@featureServicePlans-pricesCardTitle"
+        data-testid="edit-plan-prices-card"
       >
-        <framework-currency-select
-          inputId="editPlanBaseCurrency"
-          [currency]="planBaseCurrency('edit')"
-          (currencyChange)="setPlanBaseCurrency('edit', $event)"
-          [disabled]="(updating$ | async) === true || isPlanProviderPriced('edit')"
-          data-testid="plan-base-currency"
-        />
-      </fpc-form-field>
-      <div class="row">
-        @if (!isOnceInterval('edit')) {
+        <fpc-form-field
+          forId="editPlanBaseCurrency"
+          i18n-label="@@featureServicePlans-baseCurrency"
+          label="Price currency"
+          [hint]="isPlanProviderPriced('edit') ? providerPricedCurrencyHint : baseCurrencyHint"
+        >
+          <framework-currency-select
+            inputId="editPlanBaseCurrency"
+            [currency]="planBaseCurrency('edit')"
+            (currencyChange)="setPlanBaseCurrency('edit', $event)"
+            [disabled]="(updating$ | async) === true || isPlanProviderPriced('edit')"
+            data-testid="plan-base-currency"
+          />
+        </fpc-form-field>
+        <div class="row">
+          @if (!isOnceInterval('edit')) {
+            <div class="col-md-4">
+              <fpc-form-field forId="editNoticeDays" i18n-label="@@featureServicePlans-noticeDays" label="Notice days">
+                <fpc-form-control
+                  inputType="number"
+                  controlId="editNoticeDays"
+                  name="noticeDays"
+                  [(ngModel)]="editForm.noticeDays"
+                  min="0"
+                  [disabled]="(updating$ | async) === true"
+                />
+              </fpc-form-field>
+            </div>
+          }
           <div class="col-md-4">
-            <fpc-form-field forId="editNoticeDays" i18n-label="@@featureServicePlans-noticeDays" label="Notice days">
+            <fpc-form-field forId="editBasePrice" i18n-label="@@featureServicePlans-basePrice" label="Base price">
+              <fpc-input-group>
+                <fpc-form-control
+                  controlId="editBasePrice"
+                  name="basePrice"
+                  [(ngModel)]="editForm.basePrice"
+                  [disabled]="(updating$ | async) === true"
+                />
+                <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('edit') }}</span>
+              </fpc-input-group>
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field forId="editMarginPercent" i18n-label="@@featureServicePlans-marginPercent" label="Margin %">
               <fpc-form-control
-                inputType="number"
-                controlId="editNoticeDays"
-                name="noticeDays"
-                [(ngModel)]="editForm.noticeDays"
-                min="0"
+                controlId="editMarginPercent"
+                name="marginPercent"
+                [(ngModel)]="editForm.marginPercent"
                 [disabled]="(updating$ | async) === true"
               />
             </fpc-form-field>
           </div>
-        }
-        <div class="col-md-4">
-          <fpc-form-field forId="editBasePrice" i18n-label="@@featureServicePlans-basePrice" label="Base price">
-            <fpc-input-group>
-              <fpc-form-control
-                controlId="editBasePrice"
-                name="basePrice"
-                [(ngModel)]="editForm.basePrice"
-                [disabled]="(updating$ | async) === true"
-              />
-              <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('edit') }}</span>
-            </fpc-input-group>
-          </fpc-form-field>
         </div>
-        <div class="col-md-4">
-          <fpc-form-field forId="editMarginPercent" i18n-label="@@featureServicePlans-marginPercent" label="Margin %">
+        <fpc-form-field forId="editMarginFixed" i18n-label="@@featureServicePlans-marginFixed" label="Margin fixed">
+          <fpc-input-group>
             <fpc-form-control
-              controlId="editMarginPercent"
-              name="marginPercent"
-              [(ngModel)]="editForm.marginPercent"
+              controlId="editMarginFixed"
+              name="marginFixed"
+              [(ngModel)]="editForm.marginFixed"
               [disabled]="(updating$ | async) === true"
             />
-          </fpc-form-field>
+            <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('edit') }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+        <div class="mb-3">
+          <fpc-form-check-group
+            legendId="editTaxCategoryLegend"
+            i18n-label="@@featureServicePlans-taxCategory"
+            label="VAT rate"
+          >
+            @for (option of taxCategoryOptions(); track option.value) {
+              <fpc-form-check
+                type="radio"
+                name="editTaxCategory"
+                [checkId]="'editTaxCategory_' + option.value"
+                [value]="option.value"
+                [checked]="editForm.taxCategory === option.value"
+                (valueSelect)="editForm.taxCategory = $any($event)"
+                [disabled]="(updating$ | async) === true"
+                [label]="option.label"
+              />
+            }
+          </fpc-form-check-group>
         </div>
-      </div>
-      <fpc-form-field forId="editMarginFixed" i18n-label="@@featureServicePlans-marginFixed" label="Margin fixed">
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="editMarginFixed"
-            name="marginFixed"
-            [(ngModel)]="editForm.marginFixed"
+        <fpc-alert class="mb-3" [variant]="editForm.migrateExistingSubscriptions === true ? 'primary' : 'warning'">
+          <fpc-form-check
+            class="mb-0"
+            checkId="editMigrateExistingSubscriptions"
+            name="migrateExistingSubscriptions"
+            [(ngModel)]="editForm.migrateExistingSubscriptions"
+            [disabled]="(updating$ | async) === true"
+            i18n-label="@@featureServicePlans-migrateExistingSubscriptions"
+            label="Apply base price, margin, and VAT changes to existing subscriptions"
+            i18n-hint="@@featureServicePlans-migrateExistingSubscriptionsHelp"
+            hint="When checked, changing base price, margins, or VAT rate queues a job that migrates eligible subscriptions (differential billing, statutory withdrawal restart, and customer email). Leave unchecked to update the catalog only for new orders."
+          />
+        </fpc-alert>
+        <div class="mb-3">
+          @if (showPerTypePriceEstimates('edit')) {
+            <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrices">Estimated prices</span>
+            <ul class="list-unstyled mb-0 mt-2">
+              @for (st of getServerTypesForEstimates('edit'); track st.id) {
+                <li class="small">
+                  <strong>{{ formatServerTypeOptionLabel(st) }}</strong>
+                  <span class="ms-2">{{
+                    formatEstimatedPriceBreakdown(
+                      st.priceMonthly,
+                      editForm.marginPercent,
+                      editForm.marginFixed,
+                      editForm.taxCategory
+                    )
+                  }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrice">Estimated price</span>
+            <strong class="ms-2">{{
+              formatEstimatedPriceBreakdown(
+                editForm.basePrice,
+                editForm.marginPercent,
+                editForm.marginFixed,
+                editForm.taxCategory,
+                planBaseCurrency('edit')
+              )
+            }}</strong>
+          }
+        </div>
+        <div class="mb-3">
+          <framework-catalog-currency-prices
+            targetType="service_plan"
+            idPrefix="editPlanPrices"
+            [baseCurrency]="planBaseCurrency('edit')"
+            [eurAmount]="getEstimatedPrice(editForm.basePrice, editForm.marginPercent, editForm.marginFixed)"
+            [(rows)]="editCurrencyPrices"
             [disabled]="(updating$ | async) === true"
           />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ planBaseCurrency('edit') }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-      <div class="mb-3">
-        <fpc-form-check-group
-          legendId="editTaxCategoryLegend"
-          i18n-label="@@featureServicePlans-taxCategory"
-          label="VAT rate"
-        >
-          @for (option of taxCategoryOptions(); track option.value) {
-            <fpc-form-check
-              type="radio"
-              name="editTaxCategory"
-              [checkId]="'editTaxCategory_' + option.value"
-              [value]="option.value"
-              [checked]="editForm.taxCategory === option.value"
-              (valueSelect)="editForm.taxCategory = $any($event)"
-              [disabled]="(updating$ | async) === true"
-              [label]="option.label"
-            />
-          }
-        </fpc-form-check-group>
-      </div>
-      <div class="mb-3">
-        <fpc-form-check-group
-          legendId="editOrderHandlingLegend"
-          i18n-label="@@featureServicePlans-orderHandling"
-          label="Order handling"
-        >
-          @for (option of orderHandlingOptions; track option.value) {
-            <fpc-form-check
-              type="radio"
-              name="editOrderHandling"
-              [checkId]="'editOrderHandling_' + option.value"
-              [value]="option.value"
-              [checked]="(editForm.orderHandling ?? 'instant') === option.value"
-              (valueSelect)="editForm.orderHandling = $any($event)"
-              [disabled]="(updating$ | async) === true"
-              [label]="option.label"
-            />
-          }
-        </fpc-form-check-group>
-        <div class="form-text fpc-form-text--wrap" i18n="@@featureServicePlans-orderHandlingHelp">
-          With confirmation, orders of this plan wait until an administrator confirms or declines them.
         </div>
-      </div>
+      </fpc-item-card>
       <ng-container
         *ngTemplateOutlet="planInventoryArticles; context: { form: 'edit', disabled: (updating$ | async) === true }"
       ></ng-container>
@@ -1521,167 +1634,148 @@
           [disabled]="(updating$ | async) === true"
         />
       </fpc-item-card>
-      <fpc-alert class="mb-3" [variant]="editForm.migrateExistingSubscriptions === true ? 'primary' : 'warning'">
-        <fpc-form-check
-          class="mb-0"
-          checkId="editMigrateExistingSubscriptions"
-          name="migrateExistingSubscriptions"
-          [(ngModel)]="editForm.migrateExistingSubscriptions"
-          [disabled]="(updating$ | async) === true"
-          i18n-label="@@featureServicePlans-migrateExistingSubscriptions"
-          label="Apply base price, margin, and VAT changes to existing subscriptions"
-          i18n-hint="@@featureServicePlans-migrateExistingSubscriptionsHelp"
-          hint="When checked, changing base price, margins, or VAT rate queues a job that migrates eligible subscriptions (differential billing, statutory withdrawal restart, and customer email). Leave unchecked to update the catalog only for new orders."
-        />
-      </fpc-alert>
-      <div class="mb-3">
-        @if (showPerTypePriceEstimates('edit')) {
-          <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrices">Estimated prices</span>
-          <ul class="list-unstyled mb-0 mt-2">
-            @for (st of getServerTypesForEstimates('edit'); track st.id) {
-              <li class="small">
-                <strong>{{ formatServerTypeOptionLabel(st) }}</strong>
-                <span class="ms-2">{{
-                  formatEstimatedPriceBreakdown(
-                    st.priceMonthly,
-                    editForm.marginPercent,
-                    editForm.marginFixed,
-                    editForm.taxCategory
-                  )
-                }}</span>
-              </li>
+      @if (
+        editingPlan &&
+        (supportsCustomerProviderSelection(data.serviceTypes, editingPlan.serviceTypeId) ||
+          supportsCustomerLocationSelection(
+            data.serviceTypes,
+            data.providerDetails,
+            editingPlan.serviceTypeId,
+            'edit'
+          ) ||
+          supportsCustomerServerTypeSelection(
+            data.serviceTypes,
+            data.providerDetails,
+            editingPlan.serviceTypeId,
+            'edit'
+          ) ||
+          supportsOsImageSelection('edit', data.serviceTypes, data.providerDetails))
+      ) {
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Customer choices"
+          i18n-title="@@featureServicePlans-customerChoicesCardTitle"
+          data-testid="edit-plan-customer-choices-card"
+        >
+          @if (editingPlan && supportsCustomerProviderSelection(data.serviceTypes, editingPlan.serviceTypeId)) {
+            <fpc-form-check
+              class="mb-3"
+              checkId="editAllowCustomerProvider"
+              name="allowCustomerProviderSelection"
+              [(ngModel)]="editForm.allowCustomerProviderSelection"
+              (ngModelChange)="onAllowCustomerProviderSelectionChange('edit', data.serviceTypes, data.providerDetails)"
+              [disabled]="(updating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowCustomerProviderSelection"
+              label="Allow provider selection"
+            >
+              <div class="form-text" i18n="@@featureServicePlans-allowCustomerProviderSelectionHelp">
+                Customers can pick a provider from the selected options.
+              </div>
+            </fpc-form-check>
+            @if (editForm.allowCustomerProviderSelection === true) {
+              <fpc-form-field
+                forId="editAllowedProviders"
+                i18n-label="@@featureServicePlans-allowedProviders"
+                label="Allowed providers"
+              >
+                <fpc-multi-select
+                  controlId="editAllowedProviders"
+                  name="editAllowedProviders"
+                  [options]="allowedProviderOptions(data.serviceTypes, editingPlan.serviceTypeId, data.providerDetails)"
+                  [ngModel]="editAllowedProviders"
+                  (ngModelChange)="onAllowedProvidersChangeEdit($event, data.serviceTypes, data.providerDetails)"
+                  [disabled]="(updating$ | async) === true"
+                  [searchPlaceholder]="multiSelectSearchLabel"
+                  [emptyLabel]="multiSelectEmptyLabel"
+                />
+              </fpc-form-field>
+            } @else {
+              <fpc-form-field
+                forId="editPinnedProvider"
+                i18n-label="@@featureServicePlans-pinnedProvider"
+                label="Plan provider"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="editPinnedProvider"
+                  name="editPinnedProvider"
+                  [ngModel]="pinnedProviderId(editAllowedProviders)"
+                  [disabled]="(updating$ | async) === true"
+                  (ngModelChange)="onPinnedProviderChangeEdit($event, data.serviceTypes, data.providerDetails)"
+                >
+                  @for (
+                    providerId of getServiceTypeAllowedProviders(data.serviceTypes, editingPlan.serviceTypeId);
+                    track providerId
+                  ) {
+                    <option [value]="providerId">
+                      {{ providerLabel(providerId, data.providerDetails) }}
+                    </option>
+                  }
+                </fpc-form-control>
+                <span fpcFormFieldHint i18n="@@featureServicePlans-pinnedProviderHelp"
+                  >Customers cannot choose a provider. This provider is used for all orders on this plan.</span
+                >
+              </fpc-form-field>
             }
-          </ul>
-        } @else {
-          <span class="text-body-secondary" i18n="@@featureServicePlans-estimatedPrice">Estimated price</span>
-          <strong class="ms-2">{{
-            formatEstimatedPriceBreakdown(
-              editForm.basePrice,
-              editForm.marginPercent,
-              editForm.marginFixed,
-              editForm.taxCategory,
-              planBaseCurrency('edit')
+          }
+          @if (
+            editingPlan &&
+            supportsCustomerLocationSelection(
+              data.serviceTypes,
+              data.providerDetails,
+              editingPlan.serviceTypeId,
+              'edit'
             )
-          }}</strong>
-        }
-      </div>
-      <div class="mb-3">
-        <framework-catalog-currency-prices
-          targetType="service_plan"
-          idPrefix="editPlanPrices"
-          [baseCurrency]="planBaseCurrency('edit')"
-          [eurAmount]="getEstimatedPrice(editForm.basePrice, editForm.marginPercent, editForm.marginFixed)"
-          [(rows)]="editCurrencyPrices"
-          [disabled]="(updating$ | async) === true"
-        />
-      </div>
-      @if (editingPlan && supportsCustomerProviderSelection(data.serviceTypes, editingPlan.serviceTypeId)) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editAllowCustomerProvider"
-          name="allowCustomerProviderSelection"
-          [(ngModel)]="editForm.allowCustomerProviderSelection"
-          (ngModelChange)="onAllowCustomerProviderSelectionChange('edit', data.serviceTypes, data.providerDetails)"
-          [disabled]="(updating$ | async) === true"
-          i18n-label="@@featureServicePlans-allowCustomerProviderSelection"
-          label="Allow provider selection"
-        >
-          <div class="form-text" i18n="@@featureServicePlans-allowCustomerProviderSelectionHelp">
-            Customers can pick a provider from the selected options.
-          </div>
-        </fpc-form-check>
-        @if (editForm.allowCustomerProviderSelection === true) {
-          <fpc-form-field
-            forId="editAllowedProviders"
-            i18n-label="@@featureServicePlans-allowedProviders"
-            label="Allowed providers"
-          >
-            <fpc-multi-select
-              controlId="editAllowedProviders"
-              name="editAllowedProviders"
-              [options]="allowedProviderOptions(data.serviceTypes, editingPlan.serviceTypeId, data.providerDetails)"
-              [ngModel]="editAllowedProviders"
-              (ngModelChange)="onAllowedProvidersChangeEdit($event, data.serviceTypes, data.providerDetails)"
+          ) {
+            <fpc-form-check
+              checkId="editAllowCustomerLocation"
+              name="allowCustomerLocationSelection"
+              [(ngModel)]="editForm.allowCustomerLocationSelection"
               [disabled]="(updating$ | async) === true"
-              [searchPlaceholder]="multiSelectSearchLabel"
-              [emptyLabel]="multiSelectEmptyLabel"
-            />
-          </fpc-form-field>
-        } @else {
-          <fpc-form-field
-            forId="editPinnedProvider"
-            i18n-label="@@featureServicePlans-pinnedProvider"
-            label="Plan provider"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="editPinnedProvider"
-              name="editPinnedProvider"
-              [ngModel]="pinnedProviderId(editAllowedProviders)"
+              label="Allow location selection"
+            >
+              <div class="form-text">Customers may override the region if the provider supports it.</div>
+            </fpc-form-check>
+          }
+          @if (
+            editingPlan &&
+            supportsCustomerServerTypeSelection(
+              data.serviceTypes,
+              data.providerDetails,
+              editingPlan.serviceTypeId,
+              'edit'
+            )
+          ) {
+            <fpc-form-check
+              checkId="editAllowCustomerServerType"
+              name="allowCustomerServerTypeSelection"
+              [(ngModel)]="editForm.allowCustomerServerTypeSelection"
+              (ngModelChange)="onAllowCustomerServerTypeSelectionChange('edit')"
               [disabled]="(updating$ | async) === true"
-              (ngModelChange)="onPinnedProviderChangeEdit($event, data.serviceTypes, data.providerDetails)"
+              label="Allow server type selection"
             >
-              @for (
-                providerId of getServiceTypeAllowedProviders(data.serviceTypes, editingPlan.serviceTypeId);
-                track providerId
-              ) {
-                <option [value]="providerId">
-                  {{ providerLabel(providerId, data.providerDetails) }}
-                </option>
-              }
-            </fpc-form-control>
-            <span fpcFormFieldHint i18n="@@featureServicePlans-pinnedProviderHelp"
-              >Customers cannot choose a provider. This provider is used for all orders on this plan.</span
+              <div class="form-text">Customers can pick a server type from the selected options.</div>
+            </fpc-form-check>
+          }
+          @if (editingPlan && supportsOsImageSelection('edit', data.serviceTypes, data.providerDetails)) {
+            <fpc-form-check
+              class="mb-3"
+              checkId="editAllowCustomerOsImage"
+              name="allowCustomerOsImageSelection"
+              [(ngModel)]="editForm.allowCustomerOsImageSelection"
+              (ngModelChange)="onAllowCustomerOsImageSelectionChange('edit')"
+              [disabled]="(updating$ | async) === true"
+              i18n-label="@@featureServicePlans-allowCustomerOsImageSelection"
+              label="Allow operating system selection"
             >
-          </fpc-form-field>
-        }
-      }
-      @if (
-        editingPlan &&
-        supportsCustomerLocationSelection(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit')
-      ) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editAllowCustomerLocation"
-          name="allowCustomerLocationSelection"
-          [(ngModel)]="editForm.allowCustomerLocationSelection"
-          [disabled]="(updating$ | async) === true"
-          label="Allow location selection"
-        >
-          <div class="form-text">Customers may override the region if the provider supports it.</div>
-        </fpc-form-check>
-      }
-      @if (
-        editingPlan &&
-        supportsCustomerServerTypeSelection(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit')
-      ) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editAllowCustomerServerType"
-          name="allowCustomerServerTypeSelection"
-          [(ngModel)]="editForm.allowCustomerServerTypeSelection"
-          (ngModelChange)="onAllowCustomerServerTypeSelectionChange('edit')"
-          [disabled]="(updating$ | async) === true"
-          label="Allow server type selection"
-        >
-          <div class="form-text">Customers can pick a server type from the selected options.</div>
-        </fpc-form-check>
+              <div class="form-text" i18n="@@featureServicePlans-allowCustomerOsImageSelectionHelp">
+                Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
+              </div>
+            </fpc-form-check>
+          }
+        </fpc-item-card>
       }
       @if (editingPlan && supportsOsImageSelection('edit', data.serviceTypes, data.providerDetails)) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editAllowCustomerOsImage"
-          name="allowCustomerOsImageSelection"
-          [(ngModel)]="editForm.allowCustomerOsImageSelection"
-          (ngModelChange)="onAllowCustomerOsImageSelectionChange('edit')"
-          [disabled]="(updating$ | async) === true"
-          i18n-label="@@featureServicePlans-allowCustomerOsImageSelection"
-          label="Allow operating system selection"
-        >
-          <div class="form-text" i18n="@@featureServicePlans-allowCustomerOsImageSelectionHelp">
-            Customers can pick the operating system of their server at checkout. It cannot be changed afterwards.
-          </div>
-        </fpc-form-check>
         <fpc-item-card
           class="d-block mb-3"
           title="Operating system"
@@ -1916,8 +2010,11 @@
         editingPlan &&
         supportsProvisioningOptionsSelection(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit')
       ) {
-        <div class="d-block mb-3">
-          <fpc-label i18n="@@featureServicePlans-provisioningOptions">Customer-selectable options</fpc-label>
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Customer-selectable options"
+          i18n-title="@@featureServicePlans-provisioningOptions"
+        >
           @if (editStaleCustomConfigIds.length > 0) {
             <fpc-alert class="py-2 small mb-3" variant="warning"
               ><span i18n="@@featureServicePlans-inactiveCustomConfigWarning"
@@ -1938,7 +2035,7 @@
             (toggled)="toggleProvisioningOption('edit', $event.id, $event.checked)"
             (selectAllChanged)="toggleProvisioningOptions('edit', $event.ids, $event.checked)"
           />
-        </div>
+        </fpc-item-card>
       }
       @if (
         editingPlan && getProviderSchema(data.serviceTypes, data.providerDetails, editingPlan.serviceTypeId, 'edit');
@@ -1946,176 +2043,149 @@
       ) {
         @if (scripts$ | async; as scripts) {
           @if (hasProductDefaultsSection('edit', schema, scripts)) {
-            <fpc-item-card
+            <fpc-collapsible-card
               class="d-block mb-3"
               title="Product defaults"
               i18n-title="@@featureServicePlans-productDefaults"
+              collapseId="editProductDefaults"
+              [(expanded)]="editProductDefaultsExpanded"
             >
-              <span fpcItemCardActions class="d-flex align-items-center gap-1">
-                <fpc-button
-                  variant="dark"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#editProductDefaults"
-                  [attr.aria-expanded]="editProductDefaultsExpanded()"
-                  aria-controls="editProductDefaults"
-                  [attr.title]="editProductDefaultsExpanded() ? hideProductDefaultsLabel : showProductDefaultsLabel"
-                  [ariaLabel]="editProductDefaultsExpanded() ? hideProductDefaultsLabel : showProductDefaultsLabel"
-                  class="flex-shrink-0"
-                >
-                  @if (editProductDefaultsExpanded()) {
-                    <i class="bi bi-eye-slash" aria-hidden="true"></i>
-                  } @else {
-                    <i class="bi bi-eye" aria-hidden="true"></i>
-                  }
-                </fpc-button>
-              </span>
-              <div
-                class="collapse"
-                id="editProductDefaults"
-                (shown.bs.collapse)="editProductDefaultsExpanded.set(true)"
-                (hidden.bs.collapse)="editProductDefaultsExpanded.set(false)"
-              >
-                <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-productDefaultsHelp">
-                  Defaults for integrated stacks and script environment variables required by the selected customer
-                  options.
-                </p>
-                @for (key of getProductProviderConfigKeysForForm('edit', schema); track key) {
-                  @if (isProductObjectField(schema, key)) {
-                    <div class="mb-3 border rounded p-3">
-                      <fieldset class="mb-0">
-                        <legend class="fs-6 mb-1 fw-semibold">{{ getProductConfigFieldLabel(key) }}</legend>
-                        @if (getProviderConfigPropertyDescription(schema, key); as desc) {
-                          @if (desc.trim()) {
-                            <p class="form-text fpc-form-text--wrap mb-2">{{ desc }}</p>
-                          }
-                        }
-                        @for (nestedKey of getProductObjectFieldKeys(schema, key); track nestedKey) {
-                          <fpc-form-field
-                            [forId]="'editProductConfig_' + key + '_' + nestedKey"
-                            [label]="getProductConfigFieldLabel(nestedKey)"
-                          >
-                            @if (getProductNestedPropertyDescription(schema, key, nestedKey); as nestedDesc) {
-                              @if (nestedDesc.trim()) {
-                                <span fpcFormFieldHint>{{ nestedDesc }}</span>
-                              }
-                            }
-                            @if (getProductNestedPropertyEnum(schema, key, nestedKey); as nestedEnum) {
-                              <fpc-form-control
-                                controlType="select"
-                                [controlId]="'editProductConfig_' + key + '_' + nestedKey"
-                                [name]="'editProductConfig_' + key + '_' + nestedKey"
-                                [ngModel]="getProductNestedValue('edit', key, nestedKey)"
-                                (ngModelChange)="setProductNestedValue('edit', key, nestedKey, $event)"
-                                [disabled]="(updating$ | async) === true"
-                              >
-                                <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                                @for (opt of nestedEnum; track opt) {
-                                  <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
-                                }
-                              </fpc-form-control>
-                            } @else if (getProductNestedPropertyType(schema, key, nestedKey) === 'number') {
-                              <fpc-form-control
-                                inputType="number"
-                                [controlId]="'editProductConfig_' + key + '_' + nestedKey"
-                                [name]="'editProductConfig_' + key + '_' + nestedKey"
-                                [ngModel]="getProductNestedValue('edit', key, nestedKey)"
-                                (ngModelChange)="setProductNestedValue('edit', key, nestedKey, $event)"
-                                [disabled]="(updating$ | async) === true"
-                              />
-                            } @else {
-                              <fpc-form-control
-                                [inputType]="isSensitiveProductConfigField(nestedKey) ? 'password' : 'text'"
-                                [controlId]="'editProductConfig_' + key + '_' + nestedKey"
-                                [name]="'editProductConfig_' + key + '_' + nestedKey"
-                                [ngModel]="getProductNestedValue('edit', key, nestedKey)"
-                                (ngModelChange)="setProductNestedValue('edit', key, nestedKey, $event)"
-                                [disabled]="(updating$ | async) === true"
-                                [autocomplete]="isSensitiveProductConfigField(nestedKey) ? 'new-password' : 'off'"
-                              />
-                            }
-                          </fpc-form-field>
-                        }
-                      </fieldset>
-                    </div>
-                  } @else if (getProviderConfigPropertyType(schema, key) === 'boolean') {
-                    <div class="mb-3 border rounded p-3">
-                      <fpc-form-check
-                        class="mb-0"
-                        [checkId]="'editProductConfig_' + key"
-                        [(ngModel)]="editForm.providerConfigDefaults![key]"
-                        [name]="'editProductConfig_' + key"
-                        [disabled]="(updating$ | async) === true"
-                        [label]="getProductConfigFieldLabel(key)"
-                      >
-                        @if (getProviderConfigPropertyDescription(schema, key); as desc) {
-                          @if (desc.trim()) {
-                            <div class="form-text">{{ desc }}</div>
-                          }
-                        }
-                      </fpc-form-check>
-                    </div>
-                  } @else {
-                    <div class="mb-3 border rounded p-3">
-                      <fpc-form-field [forId]="'editProductConfig_' + key" [label]="getProductConfigFieldLabel(key)">
-                        @if (getProviderConfigPropertyDescription(schema, key); as desc) {
-                          <span fpcFormFieldHint>{{ desc }}</span>
-                        }
-                        @if (getProviderConfigEnum(schema, key); as enumValues) {
-                          <fpc-form-control
-                            controlType="select"
-                            [controlId]="'editProductConfig_' + key"
-                            [name]="'editProductConfig_' + key"
-                            [(ngModel)]="editForm.providerConfigDefaults![key]"
-                            [disabled]="(updating$ | async) === true"
-                          >
-                            <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
-                            @for (opt of enumValues; track opt) {
-                              <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
-                            }
-                          </fpc-form-control>
-                        } @else if (getProviderConfigPropertyType(schema, key) === 'number') {
-                          <fpc-form-control
-                            inputType="number"
-                            [controlId]="'editProductConfig_' + key"
-                            [name]="'editProductConfig_' + key"
-                            [(ngModel)]="editForm.providerConfigDefaults![key]"
-                            [disabled]="(updating$ | async) === true"
-                          />
-                        } @else {
-                          <fpc-form-control
-                            [inputType]="isSensitiveProductConfigField(key) ? 'password' : 'text'"
-                            [controlId]="'editProductConfig_' + key"
-                            [name]="'editProductConfig_' + key"
-                            [(ngModel)]="editForm.providerConfigDefaults![key]"
-                            [disabled]="(updating$ | async) === true"
-                            [autocomplete]="isSensitiveProductConfigField(key) ? 'new-password' : 'off'"
-                          />
-                        }
-                      </fpc-form-field>
-                    </div>
-                  }
-                }
-                @for (field of getProductCustomEnvFields('edit', scripts); track field.key) {
+              @for (key of getProductProviderConfigKeysForForm('edit', schema); track key) {
+                @if (isProductObjectField(schema, key)) {
                   <div class="mb-3 border rounded p-3">
-                    <fpc-form-field [forId]="'editProductEnv_' + field.key" [label]="field.label">
-                      <span fpcFormFieldHint>{{ field.configName }}</span>
-                      @if (field.description?.trim()) {
-                        <span fpcFormFieldHint>{{ field.description }}</span>
+                    <fieldset class="mb-0">
+                      <legend class="fs-6 mb-1 fw-semibold">{{ getProductConfigFieldLabel(key) }}</legend>
+                      @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+                        @if (desc.trim()) {
+                          <p class="form-text fpc-form-text--wrap mb-2">{{ desc }}</p>
+                        }
                       }
-                      <fpc-form-control
-                        inputType="password"
-                        [controlId]="'editProductEnv_' + field.key"
-                        [name]="'editProductEnv_' + field.key"
-                        [ngModel]="getProductEnvValue('edit', field.key)"
-                        (ngModelChange)="setProductEnvValue('edit', field.key, $event)"
-                        [disabled]="(updating$ | async) === true"
-                        autocomplete="new-password"
-                      />
+                      @for (nestedKey of getProductObjectFieldKeys(schema, key); track nestedKey) {
+                        <fpc-form-field
+                          [forId]="'editProductConfig_' + key + '_' + nestedKey"
+                          [label]="getProductConfigFieldLabel(nestedKey)"
+                        >
+                          @if (getProductNestedPropertyDescription(schema, key, nestedKey); as nestedDesc) {
+                            @if (nestedDesc.trim()) {
+                              <span fpcFormFieldHint>{{ nestedDesc }}</span>
+                            }
+                          }
+                          @if (getProductNestedPropertyEnum(schema, key, nestedKey); as nestedEnum) {
+                            <fpc-form-control
+                              controlType="select"
+                              [controlId]="'editProductConfig_' + key + '_' + nestedKey"
+                              [name]="'editProductConfig_' + key + '_' + nestedKey"
+                              [ngModel]="getProductNestedValue('edit', key, nestedKey)"
+                              (ngModelChange)="setProductNestedValue('edit', key, nestedKey, $event)"
+                              [disabled]="(updating$ | async) === true"
+                            >
+                              <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                              @for (opt of nestedEnum; track opt) {
+                                <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
+                              }
+                            </fpc-form-control>
+                          } @else if (getProductNestedPropertyType(schema, key, nestedKey) === 'number') {
+                            <fpc-form-control
+                              inputType="number"
+                              [controlId]="'editProductConfig_' + key + '_' + nestedKey"
+                              [name]="'editProductConfig_' + key + '_' + nestedKey"
+                              [ngModel]="getProductNestedValue('edit', key, nestedKey)"
+                              (ngModelChange)="setProductNestedValue('edit', key, nestedKey, $event)"
+                              [disabled]="(updating$ | async) === true"
+                            />
+                          } @else {
+                            <fpc-form-control
+                              [inputType]="isSensitiveProductConfigField(nestedKey) ? 'password' : 'text'"
+                              [controlId]="'editProductConfig_' + key + '_' + nestedKey"
+                              [name]="'editProductConfig_' + key + '_' + nestedKey"
+                              [ngModel]="getProductNestedValue('edit', key, nestedKey)"
+                              (ngModelChange)="setProductNestedValue('edit', key, nestedKey, $event)"
+                              [disabled]="(updating$ | async) === true"
+                              [autocomplete]="isSensitiveProductConfigField(nestedKey) ? 'new-password' : 'off'"
+                            />
+                          }
+                        </fpc-form-field>
+                      }
+                    </fieldset>
+                  </div>
+                } @else if (getProviderConfigPropertyType(schema, key) === 'boolean') {
+                  <div class="mb-3 border rounded p-3">
+                    <fpc-form-check
+                      class="mb-0"
+                      [checkId]="'editProductConfig_' + key"
+                      [(ngModel)]="editForm.providerConfigDefaults![key]"
+                      [name]="'editProductConfig_' + key"
+                      [disabled]="(updating$ | async) === true"
+                      [label]="getProductConfigFieldLabel(key)"
+                    >
+                      @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+                        @if (desc.trim()) {
+                          <div class="form-text">{{ desc }}</div>
+                        }
+                      }
+                    </fpc-form-check>
+                  </div>
+                } @else {
+                  <div class="mb-3 border rounded p-3">
+                    <fpc-form-field [forId]="'editProductConfig_' + key" [label]="getProductConfigFieldLabel(key)">
+                      @if (getProviderConfigPropertyDescription(schema, key); as desc) {
+                        <span fpcFormFieldHint>{{ desc }}</span>
+                      }
+                      @if (getProviderConfigEnum(schema, key); as enumValues) {
+                        <fpc-form-control
+                          controlType="select"
+                          [controlId]="'editProductConfig_' + key"
+                          [name]="'editProductConfig_' + key"
+                          [(ngModel)]="editForm.providerConfigDefaults![key]"
+                          [disabled]="(updating$ | async) === true"
+                        >
+                          <option value="" i18n="@@featureServicePlans-chooseOption">Choose...</option>
+                          @for (opt of enumValues; track opt) {
+                            <option [value]="opt">{{ formatProviderConfigEnumLabel(key, opt) }}</option>
+                          }
+                        </fpc-form-control>
+                      } @else if (getProviderConfigPropertyType(schema, key) === 'number') {
+                        <fpc-form-control
+                          inputType="number"
+                          [controlId]="'editProductConfig_' + key"
+                          [name]="'editProductConfig_' + key"
+                          [(ngModel)]="editForm.providerConfigDefaults![key]"
+                          [disabled]="(updating$ | async) === true"
+                        />
+                      } @else {
+                        <fpc-form-control
+                          [inputType]="isSensitiveProductConfigField(key) ? 'password' : 'text'"
+                          [controlId]="'editProductConfig_' + key"
+                          [name]="'editProductConfig_' + key"
+                          [(ngModel)]="editForm.providerConfigDefaults![key]"
+                          [disabled]="(updating$ | async) === true"
+                          [autocomplete]="isSensitiveProductConfigField(key) ? 'new-password' : 'off'"
+                        />
+                      }
                     </fpc-form-field>
                   </div>
                 }
-              </div>
-            </fpc-item-card>
+              }
+              @for (field of getProductCustomEnvFields('edit', scripts); track field.key) {
+                <div class="mb-3 border rounded p-3">
+                  <fpc-form-field [forId]="'editProductEnv_' + field.key" [label]="field.label">
+                    <span fpcFormFieldHint>{{ field.configName }}</span>
+                    @if (field.description?.trim()) {
+                      <span fpcFormFieldHint>{{ field.description }}</span>
+                    }
+                    <fpc-form-control
+                      inputType="password"
+                      [controlId]="'editProductEnv_' + field.key"
+                      [name]="'editProductEnv_' + field.key"
+                      [ngModel]="getProductEnvValue('edit', field.key)"
+                      (ngModelChange)="setProductEnvValue('edit', field.key, $event)"
+                      [disabled]="(updating$ | async) === true"
+                      autocomplete="new-password"
+                    />
+                  </fpc-form-field>
+                </div>
+              }
+            </fpc-collapsible-card>
           }
         }
       }
@@ -2133,8 +2203,11 @@
             as availableAddons
           ) {
             @if (availableAddons.length > 0) {
-              <div class="d-block mb-3">
-                <fpc-label i18n="@@featureServicePlans-addons">Customer-selectable add-ons</fpc-label>
+              <fpc-item-card
+                class="d-block mb-3"
+                title="Customer-selectable add-ons"
+                i18n-title="@@featureServicePlans-addons"
+              >
                 <fpc-check-picker
                   idPrefix="editAddons"
                   [items]="addonPickerItems('edit', availableAddons)"
@@ -2166,7 +2239,7 @@
                       </fpc-form-check>
                       @if (isAddonSelected('edit', addon.id)) {
                         <fpc-form-check
-                          class="ms-4 mt-1"
+                          class="ms-4"
                           [checkId]="'editAddonMandatory_' + addon.id"
                           [checked]="isAddonMandatory('edit', addon.id)"
                           (checkedChange)="toggleMandatoryAddon('edit', addon.id, $event)"
@@ -2183,7 +2256,7 @@
                     }
                   </ng-template>
                 </fpc-check-picker>
-              </div>
+              </fpc-item-card>
             }
           }
         }
@@ -2199,81 +2272,16 @@
           context: { mode: 'edit', billInAdvance: editForm.billInAdvance, disabled: (updating$ | async) === true }
         "
       ></ng-container>
-      @if (!isOnceInterval('edit')) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editCancelAtPeriodEnd"
-          name="cancelAtPeriodEnd"
-          [(ngModel)]="editForm.cancelAtPeriodEnd"
-          [disabled]="(updating$ | async) === true"
-          i18n-label="@@featureServicePlans-cancelAtPeriodEnd"
-          label="Cancel at period end"
-        >
-          <div
-            class="form-text"
-            i18n="@@featureServicePlans-cancelAtPeriodEndHelp"
-            i18n-title="@@featureServicePlans-cancelAtPeriodEndHelpFull"
-            title="Cancellation will be scheduled for the end of the current billing period. Unchecking this allows immediate cancellation mid-period."
-          >
-            Cancellations take effect at the end of the billing period.
-          </div>
-        </fpc-form-check>
-      }
-      @if (!isOnceInterval('edit')) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editBillInAdvance"
-          name="billInAdvance"
-          [(ngModel)]="editForm.billInAdvance"
-          [disabled]="(updating$ | async) === true"
-          i18n-label="@@featureServicePlans-billInAdvance"
-          label="Bill in advance"
-        >
-          <div
-            class="form-text"
-            i18n="@@featureServicePlans-billInAdvanceHelp"
-            i18n-title="@@featureServicePlans-billInAdvanceHelpFull"
-            title="Charge the full period at its start (prepaid). Usage-based metering cannot be used with advance billing. Cancellation always takes effect at the end of the already-billed period."
-          >
-            Prepaid: bills each period upfront, without usage meters.
-          </div>
-        </fpc-form-check>
-      }
-      @if (!isOnceInterval('edit') && editingPlan && !isNoneServiceType(editingPlan.serviceTypeId)) {
-        <fpc-form-check
-          class="mb-3"
-          checkId="editAutoRecalculatePriceDaily"
-          name="autoRecalculatePriceDaily"
-          [(ngModel)]="editForm.autoRecalculatePriceDaily"
-          [disabled]="(updating$ | async) === true"
-          i18n-label="@@featureServicePlans-autoRecalculatePriceDaily"
-          label="Automatic daily price recalculation"
-        >
-          <div
-            class="form-text"
-            i18n="@@featureServicePlans-autoRecalculatePriceDailyHelp"
-            i18n-title="@@featureServicePlans-autoRecalculatePriceDailyHelpFull"
-            title="Opt in only when required for EU compliance. When enabled, the package price is recalculated nightly at midnight from the provider catalog. Checkout must disclose this and the statutory withdrawal restart when the price changes."
-          >
-            Only for EU compliance: reprices nightly from the provider catalog.
-          </div>
-        </fpc-form-check>
-      }
-      <fpc-form-switch
-        switchId="editIsActive"
-        name="isActive"
-        [(ngModel)]="editForm.isActive"
-        [disabled]="(updating$ | async) === true"
-        i18n-label="@@featureServicePlans-active"
-        label="Active"
-      />
     }
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
         type="submit"
         [disabled]="
-          !isDocumentTermsFormValid(editTermsForm) || !isInventoryArticlesValid('edit') || (updating$ | async) === true
+          !isDocumentTermsFormValid(editTermsForm) ||
+          !isInventoryArticlesValid('edit') ||
+          (updating$ | async) === true ||
+          planMeterSaving
         "
         i18n="@@featureServicePlans-save"
       >
@@ -2308,8 +2316,12 @@
 <!-- Platform zones customers get subdomains of (the way back of the plan offers on the DNS zones page). -->
 <ng-template #planDnsZonesSection let-mode="mode" let-disabled="disabled">
   @if (dnsZoneOffers.zones().length > 0) {
-    <div class="d-block mb-3" [attr.data-testid]="mode + '-plan-dns-zones'">
-      <fpc-label i18n="@@featureServicePlans-dnsZones">Customer-selectable DNS zones</fpc-label>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Customer-selectable DNS zones"
+      i18n-title="@@featureServicePlans-dnsZones"
+      [attr.data-testid]="mode + '-plan-dns-zones'"
+    >
       <fpc-check-picker
         [idPrefix]="mode + 'DnsZones'"
         [items]="dnsZoneOffers.pickerItems()"
@@ -2358,307 +2370,192 @@
           }
         </ng-template>
       </fpc-check-picker>
-    </div>
+    </fpc-item-card>
   }
 </ng-template>
 
 <ng-template #planMetersSection let-mode="mode" let-billInAdvance="billInAdvance" let-disabled="disabled">
-  <fpc-item-card class="d-block mb-3" title="Usage meters" i18n-title="@@featureServicePlans-meters">
-    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-metersHelp">
-      Attach usage meters billed in arrears. Optional unit price and included usage override catalog defaults.
-    </p>
-    @if (billInAdvance) {
-      <fpc-alert class="py-2 small" variant="warning"
-        >Prepaid plans cannot record or bill metered usage. Detach meters or disable bill-in-advance before using
-        meters.</fpc-alert
-      >
-    }
-    @if (mode === 'edit' && planMeterAttachError) {
-      <fpc-alert class="py-2" variant="danger" [message]="planMeterAttachError" />
-    }
-    @if (mode === 'edit' && planMeterAttachLoading && attachedMetersFor(mode).length === 0) {
-      <div class="text-body-secondary small mb-2" i18n="@@featureServicePlans-metersLoading">Loading meters...</div>
-    }
-    @for (attached of attachedMetersFor(mode); track attached.meterId) {
-      <div class="row g-2 mb-2 align-items-end">
-        <div class="col-12 col-md-4">
-          <div class="fw-semibold">{{ attached.name }}</div>
-          <div class="d-flex flex-wrap align-items-center gap-2 small">
-            <span class="font-monospace text-break">{{ attached.key }}</span>
-            <span class="text-body-secondary">{{ attached.aggregator }}</span>
-            <span class="text-body-secondary"
-              >{{ attached.effectiveUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
-              @if (attached.unitLabel) {
-                / {{ attached.unitLabel }}
+  @if (billInAdvance) {
+    <fpc-alert class="py-2 small" variant="warning"
+      >Prepaid plans cannot record or bill metered usage. Detach meters or disable bill-in-advance before using
+      meters.</fpc-alert
+    >
+  }
+  @if (mode === 'edit' && planMeterAttachError) {
+    <fpc-alert class="py-2" variant="danger" [message]="planMeterAttachError" />
+  }
+  @if (mode === 'edit' && planMeterAttachLoading && attachedMetersFor(mode).length === 0) {
+    <div class="text-body-secondary small mb-2" i18n="@@featureServicePlans-metersLoading">Loading meters...</div>
+  }
+  @let planMeterBusy = mode === 'edit' && (planMeterAttachLoading || planMeterSaving);
+  @let planCatalogMeters = activeMeters$ | async;
+  @let planAttachableMeters = availableMetersForPlanAttach(planCatalogMeters ?? null, mode);
+  <!-- Meter changes stay in the working copy until the modal's Save. -->
+  <fpc-list-editor
+    class="d-block"
+    layout="rows"
+    label="Usage meters"
+    i18n-label="@@featureServicePlans-meters"
+    [removable]="meterRemovable"
+    addLabel="Attach meter"
+    i18n-addLabel="@@featureServicePlans-attachMeterAction"
+    [emptyText]="planMeterBusy ? null : noMetersAttachedText"
+    emptyIcon="speedometer2"
+    [itemLabel]="meterItemLabel"
+    [disabled]="disabled === true"
+    [max]="
+      meterDraftOpen[mode] || planMeterBusy || planAttachableMeters.length === 0 ? meterRowsFor(mode).length : null
+    "
+    [items]="meterRowsFor(mode)"
+    (add)="openMeterDraft(mode)"
+    (remove)="removeMeterRow(mode, $event)"
+    [attr.data-testid]="mode + '-plan-meters'"
+  >
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="meterRowsFor(mode)" let-row>
+      @if (isMeterDraft(row)) {
+        <!-- New meter: picking one adds it as a row (saved with the modal); the trash discards the draft. -->
+        <div class="w-100" [attr.data-testid]="mode + '-plan-meter-draft'">
+          <fpc-form-field
+            [forId]="mode + 'AttachMeter'"
+            i18n-label="@@featureServicePlans-attachMeter"
+            label="Attach meter"
+          >
+            <fpc-form-control
+              controlType="select"
+              [controlId]="mode + 'AttachMeter'"
+              value=""
+              (valueChange)="pickDraftMeter(mode, $event, planAttachableMeters)"
+              [disabled]="planMeterBusy"
+            >
+              <option value="" i18n="@@featureServicePlans-selectMeter">Select meter</option>
+              @for (meter of planAttachableMeters; track meter.id) {
+                <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      } @else {
+        <div class="w-100" [attr.data-testid]="mode + '-plan-meter-row'">
+          <div class="fw-semibold">{{ row.name }}</div>
+          <div class="d-flex flex-wrap align-items-center column-gap-2 small text-body-secondary">
+            <span class="font-monospace text-break">{{ row.key }}</span>
+            <span>{{ row.aggregator }}</span>
+            <span
+              >{{ row.effectiveUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
+              @if (row.unitLabel) {
+                / {{ row.unitLabel }}
               }
             </span>
+            @if (meterIncludedUsageText(row); as included) {
+              <span>{{ included }}</span>
+            }
+            @if (meterExtraCurrenciesText(row); as currencies) {
+              <span>{{ currencies }}</span>
+            }
+            @if (row.inherited) {
+              <fpc-badge tone="neutral" i18n="@@featureServicePlans-meterFromServiceType">From service type</fpc-badge>
+            } @else if (row.required) {
+              <fpc-badge tone="neutral" i18n="@@featureServicePlans-requiredMeter">Required</fpc-badge>
+            }
           </div>
-          @if (attached.inherited) {
-            <div class="small text-body-secondary" i18n="@@featureServicePlans-meterFromServiceType">
-              From service type
-            </div>
-          }
-        </div>
-        <div class="col-12 col-md-5">
-          <div class="row g-2">
-            <div class="col-12 col-md-6">
-              <fpc-form-field
-                [forId]="mode + 'PlanMeterOverride' + attached.meterId"
-                i18n-label="@@featureServicePlans-meterUnitPriceOverride"
-                label="Unit price override (net)"
-              >
-                <fpc-input-group>
-                  <fpc-form-control
-                    #planMeterOverride
-                    inputType="number"
-                    [controlId]="mode + 'PlanMeterOverride' + attached.meterId"
-                    [value]="attachedMeterOverrideInput(attached)"
-                    [disabled]="disabled || attached.inherited === true || (mode === 'edit' && planMeterAttachLoading)"
-                    min="0"
-                    step="0.0001"
-                  />
-                  <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
-                </fpc-input-group>
-              </fpc-form-field>
-            </div>
-            <div class="col-12 col-md-6">
-              <fpc-form-field
-                [forId]="mode + 'PlanMeterIncludedUsage' + attached.meterId"
-                i18n-label="@@featureServicePlans-meterIncludedUsageOverride"
-                label="Included usage override"
-              >
-                <fpc-form-control
-                  #planMeterIncludedUsage
-                  inputType="number"
-                  [controlId]="mode + 'PlanMeterIncludedUsage' + attached.meterId"
-                  [value]="attachedMeterIncludedUsageOverrideInput(attached)"
-                  [disabled]="disabled || attached.inherited === true || (mode === 'edit' && planMeterAttachLoading)"
-                  min="0"
-                  step="1"
-                />
-              </fpc-form-field>
-            </div>
-          </div>
-        </div>
-        <div class="col-12 col-md-3 d-flex gap-1 flex-wrap justify-content-md-end">
-          @if (!attached.inherited) {
-            <fpc-button
-              (clicked)="
-                updateAttachedPlanMeter(mode, attached, planMeterOverride.value(), planMeterIncludedUsage.value())
-              "
-              variant="primary"
-              iconOnly
-              [disabled]="disabled || (mode === 'edit' && planMeterAttachLoading)"
-              title="Update price"
-              i18n-title="@@featureServicePlans-updateMeterPrice"
-              ariaLabel="Update price"
-              i18n-ariaLabel="@@featureServicePlans-updateMeterPrice"
-            >
-              <i class="bi bi-check-lg" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              (clicked)="detachPlanMeter(mode, attached.meterId)"
-              variant="danger"
-              iconOnly
-              [disabled]="disabled || attached.required === true || (mode === 'edit' && planMeterAttachLoading)"
-              title="Detach meter"
-              i18n-title="@@featureServicePlans-detachMeter"
-              ariaLabel="Detach meter"
-              i18n-ariaLabel="@@featureServicePlans-detachMeter"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
-          }
-        </div>
-        @if (!attached.inherited && planMeterOverride.value().trim()) {
-          <div class="col-12">
-            <framework-catalog-currency-prices
-              targetType="service_plan_meter"
-              [idPrefix]="mode + 'PlanMeterPrices' + attached.meterId"
-              [eurAmount]="planMeterOverride.value()"
-              [rows]="overridePrices.get(mode, attached)"
-              (rowsChange)="overridePrices.set(mode, attached.meterId, $event)"
-              [disabled]="disabled === true || (mode === 'edit' && planMeterAttachLoading)"
-            />
-          </div>
-        }
-      </div>
-    } @empty {
-      @if (mode === 'create' || !planMeterAttachLoading) {
-        <p class="text-body-secondary small mb-3" i18n="@@featureServicePlans-noMetersAttached">
-          No meters attached to this plan yet.
-        </p>
-      }
-    }
-    @if (activeMeters$ | async; as meters) {
-      @if (availableMetersForPlanAttach(meters, mode); as availableMeters) {
-        @if (availableMeters.length > 0) {
-          <!-- DB-07 / DB-08 d: one control line (gutter-grid fields have no bottom margin), so the "+" carries none either; the row spaces itself. -->
-          <div class="row g-2 gy-3 mb-3 align-items-end">
-            <div class="col-12 col-md-5">
-              <fpc-form-field
-                [forId]="mode + 'AttachMeter'"
-                i18n-label="@@featureServicePlans-attachMeter"
-                label="Attach meter"
-              >
-                @if (mode === 'create') {
-                  <fpc-form-control
-                    controlType="select"
-                    [controlId]="mode + 'AttachMeter'"
-                    [name]="mode + 'AttachMeter'"
-                    [(ngModel)]="createPlanMeterAttachMeterId"
-                    [disabled]="disabled"
-                  >
-                    <option value="" i18n="@@featureServicePlans-selectMeter">Select meter</option>
-                    @for (meter of availableMeters; track meter.id) {
-                      <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
-                    }
-                  </fpc-form-control>
-                } @else {
-                  <fpc-form-control
-                    controlType="select"
-                    [controlId]="mode + 'AttachMeter'"
-                    [name]="mode + 'AttachMeter'"
-                    [(ngModel)]="editPlanMeterAttachMeterId"
-                    [disabled]="disabled || planMeterAttachLoading"
-                  >
-                    <option value="" i18n="@@featureServicePlans-selectMeter">Select meter</option>
-                    @for (meter of availableMeters; track meter.id) {
-                      <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
-                    }
-                  </fpc-form-control>
-                }
-              </fpc-form-field>
-            </div>
-            <div class="col-12 col-md-5">
-              <div class="row g-2 gy-3">
-                <div class="col-12 col-md-6">
+          @if (isMeterRowOpen(mode, row) && row.inherited !== true) {
+            <!-- Overrides (row pencil): full row width, edits the working copy. -->
+            <div class="w-100 mt-2" [attr.data-testid]="mode + '-plan-meter-fields'">
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
                   <fpc-form-field
-                    [forId]="mode + 'AttachMeterPrice'"
-                    i18n-label="@@featureServicePlans-attachMeterPrice"
-                    label="Override price (optional)"
+                    [forId]="mode + 'PlanMeterOverride' + row.meterId"
+                    i18n-label="@@featureServicePlans-meterUnitPriceOverride"
+                    label="Unit price override (net)"
                   >
-                    @if (mode === 'create') {
+                    <fpc-input-group>
                       <fpc-form-control
                         inputType="number"
-                        [controlId]="mode + 'AttachMeterPrice'"
-                        [name]="mode + 'AttachMeterPrice'"
-                        [(ngModel)]="createPlanMeterAttachUnitPrice"
-                        [disabled]="disabled"
                         min="0"
                         step="0.0001"
+                        [controlId]="mode + 'PlanMeterOverride' + row.meterId"
+                        [value]="meterEditValue(mode, row, 'price')"
+                        (valueChange)="setMeterEdit(mode, row, 'price', $event)"
+                        [disabled]="disabled || planMeterBusy"
                       />
-                    } @else {
-                      <fpc-form-control
-                        inputType="number"
-                        [controlId]="mode + 'AttachMeterPrice'"
-                        [name]="mode + 'AttachMeterPrice'"
-                        [(ngModel)]="editPlanMeterAttachUnitPrice"
-                        [disabled]="disabled || planMeterAttachLoading"
-                        min="0"
-                        step="0.0001"
-                      />
-                    }
+                      <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+                    </fpc-input-group>
                   </fpc-form-field>
                 </div>
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-sm-6">
                   <fpc-form-field
-                    [forId]="mode + 'AttachMeterIncludedUsage'"
-                    i18n-label="@@featureServicePlans-attachMeterIncludedUsage"
-                    label="Override included usage (optional)"
+                    [forId]="mode + 'PlanMeterIncludedUsage' + row.meterId"
+                    i18n-label="@@featureServicePlans-meterIncludedUsageOverride"
+                    label="Included usage override"
                   >
-                    @if (mode === 'create') {
-                      <fpc-form-control
-                        inputType="number"
-                        [controlId]="mode + 'AttachMeterIncludedUsage'"
-                        [name]="mode + 'AttachMeterIncludedUsage'"
-                        [(ngModel)]="createPlanMeterAttachIncludedUsage"
-                        [disabled]="disabled"
-                        min="0"
-                        step="1"
-                      />
-                    } @else {
-                      <fpc-form-control
-                        inputType="number"
-                        [controlId]="mode + 'AttachMeterIncludedUsage'"
-                        [name]="mode + 'AttachMeterIncludedUsage'"
-                        [(ngModel)]="editPlanMeterAttachIncludedUsage"
-                        [disabled]="disabled || planMeterAttachLoading"
-                        min="0"
-                        step="1"
-                      />
-                    }
+                    <fpc-form-control
+                      inputType="number"
+                      min="0"
+                      step="1"
+                      [controlId]="mode + 'PlanMeterIncludedUsage' + row.meterId"
+                      [value]="meterEditValue(mode, row, 'included')"
+                      (valueChange)="setMeterEdit(mode, row, 'included', $event)"
+                      [disabled]="disabled || planMeterBusy"
+                    />
                   </fpc-form-field>
                 </div>
               </div>
+              @if (meterEditValue(mode, row, 'price').trim()) {
+                <framework-catalog-currency-prices
+                  class="d-block mt-2"
+                  targetType="service_plan_meter"
+                  [idPrefix]="mode + 'PlanMeterPrices' + row.meterId"
+                  [eurAmount]="meterEditValue(mode, row, 'price')"
+                  [rows]="overridePrices.get(mode, row)"
+                  (rowsChange)="setMeterPrices(mode, row, $event)"
+                  [disabled]="disabled === true || planMeterBusy"
+                />
+              }
             </div>
-            <div class="col-12 col-md-2 d-flex justify-content-md-end">
-              <fpc-button
-                variant="primary"
-                iconOnly
-                (clicked)="attachPlanMeter(mode)"
-                [disabled]="
-                  disabled ||
-                  (mode === 'edit' && planMeterAttachLoading) ||
-                  (mode === 'create' ? !createPlanMeterAttachMeterId : !editPlanMeterAttachMeterId)
-                "
-                title="Attach meter"
-                i18n-title="@@featureServicePlans-attachMeterAction"
-                ariaLabel="Attach meter"
-                i18n-ariaLabel="@@featureServicePlans-attachMeterAction"
-              >
-                <i class="bi bi-plus" aria-hidden="true"></i>
-              </fpc-button>
-            </div>
-          </div>
-        } @else if (meters.length === 0) {
-          <p class="text-body-secondary small mb-0 mt-3" i18n="@@featureServicePlans-noCatalogMeters">
-            No active meters in the catalog. Create meters under Administration &gt; Usage meters first.
-          </p>
-        } @else {
-          <p class="text-body-secondary small mb-0 mt-3" i18n="@@featureServicePlans-allMetersAttached">
-            All active catalog meters are already attached to this plan.
-          </p>
-        }
+          }
+        </div>
       }
-    } @else {
-      <p class="text-body-secondary small mb-0" i18n="@@featureServicePlans-metersCatalogLoading">
-        Loading meter catalog...
-      </p>
-    }
-  </fpc-item-card>
+    </ng-template>
+    <ng-template fpcListEditorItemActions [fpcListEditorItemActionsOf]="meterRowsFor(mode)" let-row>
+      @if (!isMeterDraft(row) && row.inherited !== true) {
+        <button
+          type="button"
+          class="btn btn-sm btn-dark"
+          (click)="toggleMeterRow(mode, row)"
+          [attr.aria-expanded]="isMeterRowOpen(mode, row)"
+          [title]="editMeterLabel"
+          [attr.aria-label]="editMeterLabel"
+          [attr.data-testid]="mode + '-meter-edit'"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </button>
+      }
+    </ng-template>
+  </fpc-list-editor>
 </ng-template>
 
 <ng-template #planInventoryArticles let-form="form" let-disabled="disabled">
-  <fpc-item-card
+  <fpc-list-editor
+    layout="rows"
+    addLabel="Add article"
+    i18n-addLabel="@@featureServicePlans-addInventoryArticle"
+    emptyText="No articles yet."
+    i18n-emptyText="@@featureServicePlans-noInventoryArticles"
+    emptyIcon="box-seam"
+    [itemLabel]="inventoryArticleItemLabel"
+    [disabled]="disabled === true"
+    [max]="inventoryArticlesMax"
+    [items]="inventoryArticleRows(form)"
+    (add)="addInventoryArticleRow(form)"
+    (remove)="removeInventoryArticleRow(form, $event)"
     class="d-block mb-3"
-    title="Articles"
-    i18n-title="@@featureServicePlans-planArticles"
+    label="Articles"
+    i18n-label="@@featureServicePlans-planArticles"
     [attr.data-testid]="form + '-plan-inventory-articles'"
   >
-    <span fpcItemCardActions class="d-flex align-items-center gap-1">
-      <fpc-button
-        variant="dark"
-        iconOnly
-        (clicked)="addInventoryArticleRow(form)"
-        [disabled]="disabled || inventoryArticleRows(form).length >= inventoryArticlesMax"
-        title="Add article"
-        i18n-title="@@featureServicePlans-addInventoryArticle"
-        ariaLabel="Add article"
-        i18n-ariaLabel="@@featureServicePlans-addInventoryArticle"
-        [attr.data-testid]="form + '-plan-inventory-article-add'"
-      >
-        <i class="bi bi-plus" aria-hidden="true"></i>
-      </fpc-button>
-    </span>
-    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServicePlans-planArticlesHint">
-      Per billing period: every issued period invoice raises a withdrawal request. One time: one withdrawal request when
-      the subscription starts. Lending: one lending request when the subscription starts. Requests are accepted in the
-      inventory.
-    </p>
-    @for (row of inventoryArticleRows(form); track $index; let i = $index) {
-      <div class="row g-2 mb-2 align-items-end">
-        <div class="col-12 col-md-7">
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="inventoryArticleRows(form)" let-row let-i="index">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-8">
           <fpc-form-field
             [forId]="form + 'PlanInventoryArticle' + i"
             i18n-label="@@featureServicePlans-inventoryArticle"
@@ -2674,7 +2571,7 @@
             />
           </fpc-form-field>
         </div>
-        <div class="col-8 col-md-3">
+        <div class="col-12 col-md-4">
           <fpc-form-field
             [forId]="form + 'PlanInventoryQuantity' + i"
             i18n-label="@@featureServicePlans-inventoryQuantity"
@@ -2692,20 +2589,6 @@
               required
             />
           </fpc-form-field>
-        </div>
-        <div class="col-4 col-md-2 d-flex justify-content-end">
-          <fpc-button
-            variant="danger"
-            iconOnly
-            (clicked)="removeInventoryArticleRow(form, i)"
-            [disabled]="disabled"
-            title="Remove"
-            i18n-title="@@featureServicePlans-removeInventoryArticle"
-            ariaLabel="Remove"
-            i18n-ariaLabel="@@featureServicePlans-removeInventoryArticle"
-          >
-            <i class="bi bi-trash" aria-hidden="true"></i>
-          </fpc-button>
         </div>
         <div class="col-12">
           <fpc-form-check-group
@@ -2729,6 +2612,6 @@
           </fpc-form-check-group>
         </div>
       </div>
-    }
-  </fpc-item-card>
+    </ng-template>
+  </fpc-list-editor>
 </ng-template>

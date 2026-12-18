@@ -9,7 +9,7 @@ import {
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import {
@@ -17,6 +17,8 @@ import {
   clearExternalImportMarkersSuccess,
   ClientsFacade,
   ContextImportAdminService,
+  runExternalImportConfigSuccess,
+  testAtlassianConnectionSuccess,
   createAtlassianConnectionSuccess,
   createExternalImportConfigSuccess,
   deleteAtlassianConnectionSuccess,
@@ -46,7 +48,7 @@ import {
   FpcFormCheckGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -64,7 +66,7 @@ import {
   FpcDatePipe,
 } from '@forepath/shared/frontend/ui-components';
 import { Actions, ofType } from '@ngrx/effects';
-import { debounceTime, distinctUntilChanged, firstValueFrom, skip } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { resolveNamedDisplayLabel } from '../display-name.util';
 import {
@@ -76,6 +78,7 @@ import {
   agBulkSummary,
   agCopyIdItem,
 } from '../shared/data-list';
+import { agServerPage } from '../shared/server-page';
 
 import {
   type AtlassianConnectionFormErrors,
@@ -114,7 +117,7 @@ export type AtlassianImportAdminLane = 'connections' | 'configs';
     FpcFormCheckGroupComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
@@ -153,8 +156,15 @@ export class AtlassianImportAdminComponent implements OnInit {
   readonly searchConnectionsPlaceholder = $localize`:@@featureAtlassianImportAdmin-searchConnectionsPlaceholder:Search connections`;
   readonly searchConfigsPlaceholder = $localize`:@@featureAtlassianImportAdmin-searchConfigsPlaceholder:Search import configs`;
 
+  /**
+   * Full connection list (one bounded request, not the table): the config editors' connection select and the
+   * config table's connection names. The tables below load only their shown page.
+   */
   readonly connections = toSignal(this.facade.connections$, { initialValue: [] as AtlassianSiteConnectionDto[] });
-  readonly configs = toSignal(this.facade.configs$, { initialValue: [] as ExternalImportConfigDto[] });
+  /** Connections table: server page (`limit: pageSize + 1`, `offset`, `search`). */
+  readonly connectionsPage = agServerPage((query) => this.adminService.listConnections(query));
+  /** Import configs table: server page (`limit: pageSize + 1`, `offset`, `search`). */
+  readonly configsPage = agServerPage((query) => this.adminService.listConfigs(query));
   readonly clients = toSignal(this.clientsFacade.clients$, { initialValue: [] as ClientResponseDto[] });
   readonly tickets = toSignal(this.ticketsFacade.tickets$, { initialValue: [] as TicketResponseDto[] });
   readonly knowledgeTree = toSignal(this.knowledgeFacade.tree$, { initialValue: [] as KnowledgeNodeDto[] });
@@ -190,12 +200,12 @@ export class AtlassianImportAdminComponent implements OnInit {
   readonly selectedConnections = computed(() => {
     const ids = new Set(this.selectedConnectionIds());
 
-    return this.connections().filter((c) => ids.has(c.id));
+    return this.connectionsPage.rows().filter((c) => ids.has(c.id));
   });
   readonly selectedConfigs = computed(() => {
     const ids = new Set(this.selectedConfigIds());
 
-    return this.configs().filter((c) => ids.has(c.id));
+    return this.configsPage.rows().filter((c) => ids.has(c.id));
   });
   readonly selectedEnabledConfigs = computed(() => this.selectedConfigs().filter((c) => c.enabled));
 
@@ -323,11 +333,6 @@ export class AtlassianImportAdminComponent implements OnInit {
   ];
   readonly selectedLane = signal<AtlassianImportAdminLane>('connections');
 
-  readonly connectionsSearchQuery = signal('');
-  readonly configsSearchQuery = signal('');
-  readonly connectionsSearchQuery$ = toObservable(this.connectionsSearchQuery);
-  readonly configsSearchQuery$ = toObservable(this.configsSearchQuery);
-
   readonly jiraSwimlaneOptions: { value: TicketStatus; label: string }[] = [
     { value: 'draft', label: $localize`:@@featureAtlassianImportAdmin-swimlaneDraft:Draft` },
     { value: 'todo', label: $localize`:@@featureAtlassianImportAdmin-swimlaneTodo:To do` },
@@ -380,7 +385,9 @@ export class AtlassianImportAdminComponent implements OnInit {
   configPendingClearMarkers: ExternalImportConfigDto | null = null;
 
   refresh(): void {
-    this.facade.load();
+    this.facade.loadConnections();
+    this.connectionsPage.reload();
+    this.configsPage.reload();
   }
 
   connectionNameForConfig(cfg: ExternalImportConfigDto): string {
@@ -394,20 +401,10 @@ export class AtlassianImportAdminComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.facade.load();
+    // The tables load their pages themselves (`connectionsPage` / `configsPage`); the full connection list feeds the
+    // config editors' connection select and the config table's connection names.
+    this.facade.loadConnections();
     this.clientsFacade.loadClients({ limit: 500, offset: 0 });
-
-    this.connectionsSearchQuery$
-      .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((search) => {
-        this.facade.loadConnections(search.trim() || undefined);
-      });
-
-    this.configsSearchQuery$
-      .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((search) => {
-        this.facade.loadConfigs(search.trim() || undefined);
-      });
 
     this.actions$
       .pipe(
@@ -419,7 +416,16 @@ export class AtlassianImportAdminComponent implements OnInit {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((action) => {
+        if (
+          action.type === createAtlassianConnectionSuccess.type ||
+          action.type === updateAtlassianConnectionSuccess.type
+        ) {
+          this.connectionsPage.reload();
+        } else {
+          this.configsPage.reload();
+        }
+
         this.createConnectionModalOpen.set(false);
         this.createConfigModalOpen.set(false);
         this.editConnectionModalOpen.set(false);
@@ -432,6 +438,9 @@ export class AtlassianImportAdminComponent implements OnInit {
       .pipe(ofType(deleteAtlassianConnectionSuccess), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ id }) => {
         this.connectionToEdit = null;
+        // Deleting a connection also removes its import configs.
+        this.connectionsPage.reload();
+        this.configsPage.reload();
 
         if (this.connectionPendingDelete?.id === id) {
           this.deleteConnectionModalOpen.set(false);
@@ -443,12 +452,22 @@ export class AtlassianImportAdminComponent implements OnInit {
       .pipe(ofType(deleteExternalImportConfigSuccess), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ id }) => {
         this.configToEdit = null;
+        this.configsPage.reload();
 
         if (this.configPendingDelete?.id === id) {
           this.deleteConfigModalOpen.set(false);
           this.configPendingDelete = null;
         }
       });
+
+    // The persisted test status / last run show up in the table rows.
+    this.actions$
+      .pipe(ofType(testAtlassianConnectionSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.connectionsPage.reload());
+
+    this.actions$
+      .pipe(ofType(runExternalImportConfigSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.configsPage.reload());
 
     this.actions$
       .pipe(ofType(clearExternalImportMarkersSuccess), takeUntilDestroyed(this.destroyRef))
@@ -1160,7 +1179,8 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   /**
    * Bulk action as a client fan-out over the single-item endpoints (3.38 D8: the server checks every item); the
-   * lists reload afterwards (unless `reload` is false), failed / denied items stay selected.
+   * current table pages and the full connection list reload afterwards (unless `reload` is false), failed / denied
+   * items stay selected.
    */
   private async runBulk<T extends { id: string }>(
     items: readonly T[],
@@ -1183,10 +1203,7 @@ export class AtlassianImportAdminComponent implements OnInit {
       selection.set(result.failed.concat(result.denied).map((item) => item.id));
 
       if (reload) {
-        this.facade.load({
-          connectionsSearch: this.connectionsSearchQuery().trim() || undefined,
-          configsSearch: this.configsSearchQuery().trim() || undefined,
-        });
+        this.refresh();
       }
     } finally {
       this.bulkBusy.set(false);

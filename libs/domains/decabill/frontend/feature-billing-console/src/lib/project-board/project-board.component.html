@@ -424,59 +424,6 @@
     }
   </div>
   <div class="project-board__ticket-detail-layout d-flex flex-column flex-grow-1 min-h-0 overflow-hidden w-100">
-    @if (detail(); as d) {
-      <div
-        class="project-board__ticket-detail-toolbar d-flex w-100 flex-wrap align-items-center gap-2 px-3 pt-2 pb-2 flex-shrink-0 min-width-0"
-      >
-        <!-- Hierarchy only for sub-tickets: a root ticket's single crumb repeated the modal title (DB-14 a). -->
-        @let crumbs = (detailBreadcrumb$ | async) ?? [];
-        @if (crumbs.length > 1) {
-          <div class="project-board__hierarchy-box flex-grow-1 min-width-0 border rounded px-3">
-            <fpc-breadcrumbs
-              size="sm"
-              divider="›"
-              i18n-ariaLabel="@@featureProjectBoard-breadcrumbNavAria"
-              ariaLabel="Ticket hierarchy"
-            >
-              @for (crumb of crumbs; track crumb.id) {
-                @if (crumb.id === d.id) {
-                  <fpc-breadcrumb-item [label]="crumb.title" [title]="crumb.title" [active]="true" />
-                } @else {
-                  <fpc-breadcrumb-item
-                    [label]="crumb.title"
-                    [title]="crumb.title"
-                    href="#"
-                    (selected)="onHierarchyBreadcrumbSelected($event, crumb.id)"
-                  />
-                }
-              }
-            </fpc-breadcrumbs>
-          </div>
-        } @else {
-          <span class="flex-grow-1"></span>
-        }
-        @if (d.locked) {
-          <span class="text-secondary small flex-shrink-0"
-            ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ lockedTicketLabel() }}</span
-          >
-        }
-        @if (isAdmin && !d.locked) {
-          <fpc-button
-            (clicked)="lockTicket(d.id)"
-            variant="dark"
-            [iconOnly]="true"
-            [disabled]="saving()"
-            i18n-title="@@featureProjectBoard-lockTicketTitle"
-            i18n-ariaLabel="@@featureProjectBoard-lockTicketTitle"
-            title="Lock ticket"
-            ariaLabel="Lock ticket"
-            class="flex-shrink-0"
-          >
-            <i class="bi bi-lock" aria-hidden="true"></i>
-          </fpc-button>
-        }
-      </div>
-    }
     <div class="project-board__ticket-detail-body d-flex overflow-hidden w-100 flex-grow-1 min-h-0">
       @if (loadingDetail$ | async) {
         <div class="d-flex justify-content-center py-5 w-100">
@@ -485,402 +432,476 @@
       } @else if (detail(); as d) {
         <div class="row g-0 w-100 project-board__ticket-detail-columns">
           <div class="col-lg-7 project-board__ticket-detail-pane p-3">
-            <dl class="row small mb-3 align-items-center project-board__detail-fields">
-              @if (d.shas.short || d.shas.long) {
-                <dt class="col-sm-3 mb-2" i18n="@@featureProjectBoard-fieldShas">SHAs</dt>
-                <dd class="col-sm-9 mb-2 d-flex align-items-center gap-2">
-                  @if (d.shas.short) {
-                    <fpc-badge tone="neutral">{{ d.shas.short }}</fpc-badge>
-                  }
-                  @if (d.shas.long) {
-                    <!-- Full hash via Copy instead of a 40-character badge (DB-14 b). -->
-                    <fpc-button
-                      variant="link"
-                      iconOnly
-                      class="p-0"
-                      [title]="copyFullShaLabel"
-                      [ariaLabel]="copyFullShaLabel"
-                      (clicked)="copyText(d.shas.long)"
-                    >
-                      <i class="bi bi-copy" aria-hidden="true"></i>
-                    </fpc-button>
-                  }
-                </dd>
+            <fpc-item-card
+              class="d-block mb-3"
+              title="Details"
+              i18n-title="@@featureProjectBoard-createDetailsCardTitle"
+              data-testid="project-board-detail-details-card"
+            >
+              <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                @if (d.locked) {
+                  <span class="text-secondary small flex-shrink-0"
+                    ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ lockedTicketLabel() }}</span
+                  >
+                }
+                @if (isAdmin && !d.locked) {
+                  <fpc-button
+                    (clicked)="lockTicket(d.id)"
+                    variant="dark"
+                    [iconOnly]="true"
+                    [disabled]="saving()"
+                    i18n-title="@@featureProjectBoard-lockTicketTitle"
+                    i18n-ariaLabel="@@featureProjectBoard-lockTicketTitle"
+                    title="Lock ticket"
+                    ariaLabel="Lock ticket"
+                    class="flex-shrink-0"
+                  >
+                    <i class="bi bi-lock" aria-hidden="true"></i>
+                  </fpc-button>
+                }
+              </span>
+              <!-- Hierarchy only for sub-tickets: a root ticket's single crumb repeated the modal title (DB-14 a). -->
+              @let crumbs = (detailBreadcrumb$ | async) ?? [];
+              @if (crumbs.length > 1) {
+                <div class="min-width-0 mb-3">
+                  <fpc-breadcrumbs
+                    size="sm"
+                    divider="›"
+                    i18n-ariaLabel="@@featureProjectBoard-breadcrumbNavAria"
+                    ariaLabel="Ticket hierarchy"
+                  >
+                    @for (crumb of crumbs; track crumb.id) {
+                      @if (crumb.id === d.id) {
+                        <fpc-breadcrumb-item [label]="crumb.title" [title]="crumb.title" [active]="true" />
+                      } @else {
+                        <fpc-breadcrumb-item
+                          [label]="crumb.title"
+                          [title]="crumb.title"
+                          href="#"
+                          (selected)="onHierarchyBreadcrumbSelected($event, crumb.id)"
+                        />
+                      }
+                    }
+                  </fpc-breadcrumbs>
+                </div>
               }
-              <dt class="col-sm-3">
-                <label for="detailTicketStatus" i18n="@@featureProjectBoard-statusLabel">Status</label>
-              </dt>
-              <dd class="col-sm-9 mb-0">
-                @if (isAdmin && !d.locked) {
-                  <fpc-form-control
-                    controlType="select"
-                    controlId="detailTicketStatus"
-                    [ngModel]="d.status"
-                    (ngModelChange)="onDetailStatusChange(d.id, $event)"
-                    [disabled]="saving()"
-                  >
-                    @for (s of statusOptions; track s) {
-                      <option [value]="s">{{ laneLabel(s) }}</option>
+              <dl class="row small mb-0 align-items-center project-board__detail-fields">
+                @if (d.shas.short || d.shas.long) {
+                  <dt class="col-sm-3 mb-2" i18n="@@featureProjectBoard-fieldShas">SHAs</dt>
+                  <dd class="col-sm-9 mb-2 d-flex align-items-center gap-2">
+                    @if (d.shas.short) {
+                      <fpc-badge tone="neutral">{{ d.shas.short }}</fpc-badge>
                     }
-                  </fpc-form-control>
-                } @else {
-                  <fpc-badge [tone]="ticketStatusBadgeTone(d.status)">{{ laneLabel(d.status) }}</fpc-badge>
-                }
-              </dd>
-              <dt class="col-sm-3 mt-2">
-                <label for="detailTicketPriority" i18n="@@featureProjectBoard-priorityLabel">Priority</label>
-              </dt>
-              <dd class="col-sm-9 mt-2 mb-0">
-                @if (isAdmin && !d.locked) {
-                  <fpc-form-control
-                    controlType="select"
-                    controlId="detailTicketPriority"
-                    [ngModel]="d.priority"
-                    (ngModelChange)="onDetailPriorityChange(d.id, $event)"
-                    [disabled]="saving()"
-                  >
-                    @for (p of priorityOptions; track p) {
-                      <option [value]="p">{{ priorityLabel(p) }}</option>
+                    @if (d.shas.long) {
+                      <!-- Full hash via Copy instead of a 40-character badge (DB-14 b). -->
+                      <fpc-button
+                        variant="link"
+                        iconOnly
+                        class="p-0"
+                        [title]="copyFullShaLabel"
+                        [ariaLabel]="copyFullShaLabel"
+                        (clicked)="copyText(d.shas.long)"
+                      >
+                        <i class="bi bi-copy" aria-hidden="true"></i>
+                      </fpc-button>
                     }
-                  </fpc-form-control>
-                } @else {
-                  <fpc-badge [tone]="ticketPriorityBadgeTone(d.priority)">{{ priorityLabel(d.priority) }}</fpc-badge>
+                  </dd>
                 }
-              </dd>
-              <dt class="col-sm-3 mt-2">
-                <label for="detailTicketMilestone" i18n="@@featureProjectBoard-milestoneLabel">Milestone</label>
-              </dt>
-              <dd class="col-sm-9 mt-2 mb-0">
-                @if (isAdmin && !d.locked) {
-                  <framework-project-milestone-select
-                    inputId="detailTicketMilestone"
-                    [projectId]="projectId"
-                    [milestones]="milestones()"
-                    [selectedMilestoneId]="d.milestoneId ?? null"
-                    (selectedMilestoneIdChange)="onDetailMilestoneChange(d.id, $event)"
-                    [disabled]="saving()"
-                  />
-                } @else {
-                  <span class="text-body-secondary">{{ milestoneLabel(d.milestoneId) }}</span>
-                }
-              </dd>
-              @let acceptanceTotal = d.tasks.open + d.tasks.children.open + d.tasks.done + d.tasks.children.done;
-              @if (acceptanceTotal > 0) {
-                @let acceptancePct = ((d.tasks.done + d.tasks.children.done) / acceptanceTotal) * 100;
-                <dt
-                  class="col-sm-3 mt-2"
-                  id="projectTicketAcceptanceLabel"
-                  i18n="@@featureProjectBoard-acceptanceLabel"
-                >
-                  Acceptance
-                  <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="acceptancePct + '%'"
-                    >{{ acceptancePct | number: '1.0-0' }}%</span
-                  >
+                <dt class="col-sm-3">
+                  <label for="detailTicketStatus" i18n="@@featureProjectBoard-statusLabel">Status</label>
                 </dt>
-                <dd class="col-sm-9 mt-2 mb-0 d-flex align-items-center gap-2">
-                  <fpc-progress
-                    class="project-board__progress w-100"
-                    height="var(--bs-progress-height)"
-                    [value]="acceptancePct"
-                    i18n-ariaLabel="@@featureProjectBoard-acceptanceProgressAria"
-                    ariaLabel="Acceptance progress"
-                  />
+                <dd class="col-sm-9 mb-0">
+                  @if (isAdmin && !d.locked) {
+                    <fpc-form-control
+                      controlType="select"
+                      controlId="detailTicketStatus"
+                      [ngModel]="d.status"
+                      (ngModelChange)="onDetailStatusChange(d.id, $event)"
+                      [disabled]="saving()"
+                    >
+                      @for (s of statusOptions; track s) {
+                        <option [value]="s">{{ laneLabel(s) }}</option>
+                      }
+                    </fpc-form-control>
+                  } @else {
+                    <fpc-badge [tone]="ticketStatusBadgeTone(d.status)">{{ laneLabel(d.status) }}</fpc-badge>
+                  }
                 </dd>
-              }
-              @if (d.subtaskCounts; as st) {
-                @let stTotal = st.open + st.done;
-                @if (stTotal > 0) {
-                  @let stPct = (st.done / stTotal) * 100;
+                <dt class="col-sm-3 mt-2">
+                  <label for="detailTicketPriority" i18n="@@featureProjectBoard-priorityLabel">Priority</label>
+                </dt>
+                <dd class="col-sm-9 mt-2 mb-0">
+                  @if (isAdmin && !d.locked) {
+                    <fpc-form-control
+                      controlType="select"
+                      controlId="detailTicketPriority"
+                      [ngModel]="d.priority"
+                      (ngModelChange)="onDetailPriorityChange(d.id, $event)"
+                      [disabled]="saving()"
+                    >
+                      @for (p of priorityOptions; track p) {
+                        <option [value]="p">{{ priorityLabel(p) }}</option>
+                      }
+                    </fpc-form-control>
+                  } @else {
+                    <fpc-badge [tone]="ticketPriorityBadgeTone(d.priority)">{{ priorityLabel(d.priority) }}</fpc-badge>
+                  }
+                </dd>
+                <dt class="col-sm-3 mt-2">
+                  <label for="detailTicketMilestone" i18n="@@featureProjectBoard-milestoneLabel">Milestone</label>
+                </dt>
+                <dd class="col-sm-9 mt-2 mb-0">
+                  @if (isAdmin && !d.locked) {
+                    <framework-project-milestone-select
+                      inputId="detailTicketMilestone"
+                      [projectId]="projectId"
+                      [milestones]="milestones()"
+                      [selectedMilestoneId]="d.milestoneId ?? null"
+                      (selectedMilestoneIdChange)="onDetailMilestoneChange(d.id, $event)"
+                      [disabled]="saving()"
+                    />
+                  } @else {
+                    <span class="text-body-secondary">{{ milestoneLabel(d.milestoneId) }}</span>
+                  }
+                </dd>
+                @let acceptanceTotal = d.tasks.open + d.tasks.children.open + d.tasks.done + d.tasks.children.done;
+                @if (acceptanceTotal > 0) {
+                  @let acceptancePct = ((d.tasks.done + d.tasks.children.done) / acceptanceTotal) * 100;
                   <dt
                     class="col-sm-3 mt-2"
-                    id="projectTicketSubtaskProgressLabel"
-                    i18n="@@featureProjectBoard-subtaskProgressLabel"
+                    id="projectTicketAcceptanceLabel"
+                    i18n="@@featureProjectBoard-acceptanceLabel"
                   >
-                    Subtasks
-                    <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="stPct + '%'"
-                      >{{ stPct | number: '1.0-0' }}%</span
+                    Acceptance
+                    <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="acceptancePct + '%'"
+                      >{{ acceptancePct | number: '1.0-0' }}%</span
                     >
                   </dt>
                   <dd class="col-sm-9 mt-2 mb-0 d-flex align-items-center gap-2">
                     <fpc-progress
                       class="project-board__progress w-100"
                       height="var(--bs-progress-height)"
-                      variant="secondary"
-                      [value]="stPct"
-                      i18n-ariaLabel="@@featureProjectBoard-subtaskProgressAria"
-                      ariaLabel="Subtask progress"
+                      [value]="acceptancePct"
+                      i18n-ariaLabel="@@featureProjectBoard-acceptanceProgressAria"
+                      ariaLabel="Acceptance progress"
                     />
                   </dd>
                 }
-              }
-            </dl>
-
-            <div class="d-flex flex-column gap-3">
-              <div>
-                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-2">
-                  <h3 class="h6 mb-0" i18n="@@featureProjectBoard-contentLabel">Description</h3>
-                </div>
-                <framework-project-ticket-editor
-                  [markdown]="isAdmin && !d.locked ? descriptionDraft() : (d.content ?? '')"
-                  [readonly]="!isAdmin || d.locked"
-                  (markdownChange)="descriptionDraft.set($event)"
-                  (blurred)="onDescriptionDraftCommit()"
-                ></framework-project-ticket-editor>
-              </div>
-
-              <div>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                  <h3 class="h6 mb-0" i18n="@@featureProjectBoard-attachmentsHeading">Attachments</h3>
-                  @if (isAdmin && !d.locked) {
-                    <input
-                      #projectTicketAttachmentInput
-                      type="file"
-                      class="d-none"
-                      multiple
-                      (change)="onTicketAttachmentSelected($event, d)"
-                    />
-                    <fpc-button
-                      variant="dark"
-                      iconOnly
-                      (clicked)="projectTicketAttachmentInput.click()"
-                      i18n-title="@@featureProjectBoard-addAttachment"
-                      title="Add attachment"
-                      i18n-ariaLabel="@@featureProjectBoard-addAttachment"
-                      ariaLabel="Add attachment"
+                @if (d.subtaskCounts; as st) {
+                  @let stTotal = st.open + st.done;
+                  @if (stTotal > 0) {
+                    @let stPct = (st.done / stTotal) * 100;
+                    <dt
+                      class="col-sm-3 mt-2"
+                      id="projectTicketSubtaskProgressLabel"
+                      i18n="@@featureProjectBoard-subtaskProgressLabel"
                     >
-                      <i class="bi bi-paperclip" aria-hidden="true"></i>
-                    </fpc-button>
-                  }
-                </div>
-                @if ((d.attachments ?? []).length === 0) {
-                  <p class="text-body-secondary small mb-0" i18n="@@featureProjectBoard-attachmentsEmpty">
-                    No attachments yet.
-                  </p>
-                } @else {
-                  <fpc-list class="small mb-0">
-                    @for (attachment of d.attachments ?? []; track attachment.id) {
-                      <fpc-list-item variant="condensed">
-                        <div fpcListItemTitle class="fw-normal text-truncate" [title]="attachment.fileName">
-                          <i class="bi bi-paperclip me-1" aria-hidden="true"></i>{{ attachment.fileName }}
-                        </div>
-                        <div fpcListItemMeta>
-                          <i class="bi bi-hdd me-1" aria-hidden="true"></i>{{ attachment.byteSize | number }} B
-                        </div>
-                        <span fpcListItemActions class="d-inline-flex align-items-center gap-1 flex-shrink-0">
-                          <fpc-button
-                            variant="outline-secondary"
-                            iconOnly
-                            (clicked)="downloadTicketAttachment(attachment, d)"
-                            i18n-title="@@featureProjectBoard-downloadAttachment"
-                            title="Download attachment"
-                            i18n-ariaLabel="@@featureProjectBoard-downloadAttachment"
-                            ariaLabel="Download attachment"
-                          >
-                            <i class="bi bi-download" aria-hidden="true"></i>
-                          </fpc-button>
-                          @if (isAdmin && !d.locked) {
-                            <fpc-button
-                              variant="outline-danger"
-                              iconOnly
-                              (clicked)="deleteTicketAttachment(attachment, d)"
-                              i18n-title="@@featureProjectBoard-deleteAttachment"
-                              title="Delete attachment"
-                              i18n-ariaLabel="@@featureProjectBoard-deleteAttachment"
-                              ariaLabel="Delete attachment"
-                            >
-                              <i class="bi bi-trash" aria-hidden="true"></i>
-                            </fpc-button>
-                          }
-                        </span>
-                      </fpc-list-item>
-                    }
-                  </fpc-list>
-                }
-              </div>
-
-              <div>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                  <h3 class="h6 mb-0" i18n="@@featureProjectBoard-subtasksHeading">Subtasks</h3>
-                  @if (isAdmin && !d.locked) {
-                    <fpc-button
-                      variant="dark"
-                      iconOnly
-                      (clicked)="showCreateSubtaskModal()"
-                      [disabled]="saving()"
-                      i18n-title="@@featureProjectBoard-addSubtask"
-                      title="Add subtask"
-                      i18n-ariaLabel="@@featureProjectBoard-addSubtask"
-                      ariaLabel="Add subtask"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
-                  }
-                </div>
-                @if (detailSubtaskRows().length === 0) {
-                  <p class="text-body-secondary small mb-0" i18n="@@featureProjectBoard-subtasksEmpty">
-                    No subtasks yet.
-                  </p>
-                } @else {
-                  <!-- Nested table: State (lane) · Ticket (indented by depth) · Priority; row click opens the subtask. -->
-                  <fpc-data-table
-                    nested
-                    [ariaLabel]="subtasksLabel"
-                    [columns]="subtaskColumns"
-                    [rows]="detailSubtaskRows()"
-                    [rowId]="subtaskRowId"
-                    [searchable]="false"
-                    (rowActivate)="openSubtaskDetail($event.ticket.id)"
-                    data-testid="project-board-subtasks"
-                  >
-                    <ng-template fpcTableCell="ticket" let-row>
-                      <span
-                        class="project-board__ticket-cell d-inline-flex align-items-center gap-2"
-                        [style.padding-inline-start.rem]="subtaskDepth(row)"
-                        [title]="subtaskTitle(row)"
+                      Subtasks
+                      <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="stPct + '%'"
+                        >{{ stPct | number: '1.0-0' }}%</span
                       >
-                        @if (subtaskShortSha(row); as sha) {
-                          <small class="text-body-secondary fw-medium flex-shrink-0">{{ sha }}</small>
-                        }
-                        <span class="fw-medium text-truncate">{{ subtaskTitle(row) }}</span>
-                      </span>
-                    </ng-template>
-                  </fpc-data-table>
-                }
-              </div>
-
-              <div>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                  <h3 class="h6 mb-0" i18n="@@featureProjectBoard-timeEntriesHeading">Time entries</h3>
-                  @if (isAdmin && !d.locked) {
-                    <fpc-button
-                      variant="dark"
-                      iconOnly
-                      (clicked)="showCreateTimeEntryModal()"
-                      [disabled]="ticketTimeSaving()"
-                      i18n-title="@@featureProjectBoard-addTimeEntry"
-                      title="Add time"
-                      i18n-ariaLabel="@@featureProjectBoard-addTimeEntry"
-                      ariaLabel="Add time"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
+                    </dt>
+                    <dd class="col-sm-9 mt-2 mb-0 d-flex align-items-center gap-2">
+                      <fpc-progress
+                        class="project-board__progress w-100"
+                        height="var(--bs-progress-height)"
+                        variant="secondary"
+                        [value]="stPct"
+                        i18n-ariaLabel="@@featureProjectBoard-subtaskProgressAria"
+                        ariaLabel="Subtask progress"
+                      />
+                    </dd>
                   }
+                }
+              </dl>
+            </fpc-item-card>
+
+            <fpc-item-card
+              class="d-block mb-3"
+              title="Description"
+              i18n-title="@@featureProjectBoard-contentLabel"
+              data-testid="project-board-detail-description-card"
+            >
+              <framework-project-ticket-editor
+                [markdown]="isAdmin && !d.locked ? descriptionDraft() : (d.content ?? '')"
+                [readonly]="!isAdmin || d.locked"
+                (markdownChange)="descriptionDraft.set($event)"
+                (blurred)="onDescriptionDraftCommit()"
+              ></framework-project-ticket-editor>
+            </fpc-item-card>
+
+            <input
+              #projectTicketAttachmentInput
+              type="file"
+              class="d-none"
+              multiple
+              (change)="onTicketAttachmentSelected($event, d)"
+            />
+            <fpc-list-editor
+              class="d-block mb-3"
+              layout="rows"
+              label="Attachments"
+              i18n-label="@@featureProjectBoard-attachmentsHeading"
+              addLabel="Add attachment"
+              i18n-addLabel="@@featureProjectBoard-addAttachment"
+              emptyText="No attachments yet."
+              i18n-emptyText="@@featureProjectBoard-attachmentsEmpty"
+              emptyIcon="paperclip"
+              [itemLabel]="attachmentItemLabel"
+              [disabled]="!isAdmin || d.locked"
+              [items]="d.attachments ?? []"
+              (add)="projectTicketAttachmentInput.click()"
+              (remove)="deleteTicketAttachment((d.attachments ?? [])[$event], d)"
+              data-testid="project-board-detail-attachments-card"
+            >
+              <ng-template fpcListEditorItem [fpcListEditorItemOf]="d.attachments ?? []" let-attachment>
+                <div class="d-flex align-items-center gap-2 small project-board__attachment">
+                  <i class="bi bi-paperclip text-body-secondary" aria-hidden="true"></i>
+                  <span class="text-truncate" [title]="attachment.fileName">{{ attachment.fileName }}</span>
+                  <span class="ms-auto text-body-secondary text-nowrap">{{ attachment.byteSize | number }} B</span>
                 </div>
-                @if (ticketTimeError$ | async; as ticketTimeError) {
-                  <fpc-alert class="py-2 small mb-2" variant="danger" [message]="ticketTimeError" />
-                }
-                @if (ticketTimeLoading()) {
-                  <div class="d-flex justify-content-center py-3">
-                    <fpc-spinner
-                      variant="primary"
-                      size="sm"
-                      i18n-label="@@featureProjectBoard-timeEntriesLoading"
-                      label="Loading time..."
-                    />
-                  </div>
-                } @else if (ticketTimeEntries().length === 0) {
-                  <p class="text-body-secondary small mb-0" i18n="@@featureProjectBoard-timeEntriesEmpty">
-                    No time logged on this ticket yet.
-                  </p>
-                } @else {
-                  <!-- Nested table: State (billed) · Entry · date · time · duration. -->
-                  <fpc-data-table
-                    nested
-                    [ariaLabel]="timeEntriesLabel"
-                    [columns]="timeColumns"
-                    [rows]="ticketTimeEntries()"
-                    paging="client"
-                    persistKey="decabill-ticket-time-entries"
-                    [searchable]="false"
-                    data-testid="project-board-time-entries"
+              </ng-template>
+              <ng-template fpcListEditorItemActions [fpcListEditorItemActionsOf]="d.attachments ?? []" let-attachment>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-dark"
+                  (click)="downloadTicketAttachment(attachment, d)"
+                  i18n-title="@@featureProjectBoard-downloadAttachment"
+                  title="Download attachment"
+                  i18n-aria-label="@@featureProjectBoard-downloadAttachment"
+                  aria-label="Download attachment"
+                  data-testid="project-board-attachment-download"
+                >
+                  <i class="bi bi-download" aria-hidden="true"></i>
+                </button>
+              </ng-template>
+            </fpc-list-editor>
+
+            <fpc-item-card
+              class="d-block mb-3"
+              flush
+              title="Subtasks"
+              i18n-title="@@featureProjectBoard-subtasksHeading"
+              data-testid="project-board-detail-subtasks-card"
+            >
+              <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                @if (isAdmin && !d.locked) {
+                  <fpc-button
+                    variant="dark"
+                    iconOnly
+                    (clicked)="showCreateSubtaskModal()"
+                    [disabled]="saving()"
+                    i18n-title="@@featureProjectBoard-addSubtask"
+                    title="Add subtask"
+                    i18n-ariaLabel="@@featureProjectBoard-addSubtask"
+                    ariaLabel="Add subtask"
                   >
-                    <ng-template fpcTableCell="date" let-row>{{ timeEntryStart(row) | fpcDate }}</ng-template>
-                  </fpc-data-table>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
                 }
-              </div>
-            </div>
+              </span>
+              @if (detailSubtaskRows().length === 0) {
+                <fpc-empty-state
+                  size="sm"
+                  icon="list-check"
+                  i18n-message="@@featureProjectBoard-subtasksEmpty"
+                  message="No subtasks yet."
+                />
+              } @else {
+                <!-- Nested table: State (lane) · Ticket (indented by depth) · Priority; row click opens the subtask. -->
+                <fpc-data-table
+                  nested
+                  [ariaLabel]="subtasksLabel"
+                  [columns]="subtaskColumns"
+                  [rows]="detailSubtaskRows()"
+                  [rowId]="subtaskRowId"
+                  [searchable]="false"
+                  (rowActivate)="openSubtaskDetail($event.ticket.id)"
+                  data-testid="project-board-subtasks"
+                >
+                  <ng-template fpcTableCell="ticket" let-row>
+                    <span
+                      class="project-board__ticket-cell d-inline-flex align-items-center gap-2"
+                      [style.padding-inline-start.rem]="subtaskDepth(row)"
+                      [title]="subtaskTitle(row)"
+                    >
+                      @if (subtaskShortSha(row); as sha) {
+                        <small class="text-body-secondary fw-medium flex-shrink-0">{{ sha }}</small>
+                      }
+                      <span class="fw-medium text-truncate">{{ subtaskTitle(row) }}</span>
+                    </span>
+                  </ng-template>
+                  <ng-template fpcTableCell="priority" let-row>
+                    <fpc-badge [tone]="ticketPriorityBadgeTone(row.ticket.priority)">{{
+                      priorityLabel(row.ticket.priority)
+                    }}</fpc-badge>
+                  </ng-template>
+                </fpc-data-table>
+              }
+            </fpc-item-card>
+
+            @if (ticketTimeError$ | async; as ticketTimeError) {
+              <fpc-alert class="py-2 small mb-2" variant="danger" [message]="ticketTimeError" />
+            }
+            <fpc-item-card
+              class="d-block"
+              flush
+              title="Time entries"
+              i18n-title="@@featureProjectBoard-timeEntriesHeading"
+              data-testid="project-board-detail-time-entries-card"
+            >
+              <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                @if (isAdmin && !d.locked) {
+                  <fpc-button
+                    variant="dark"
+                    iconOnly
+                    (clicked)="showCreateTimeEntryModal()"
+                    [disabled]="ticketTimeSaving()"
+                    i18n-title="@@featureProjectBoard-addTimeEntry"
+                    title="Add time"
+                    i18n-ariaLabel="@@featureProjectBoard-addTimeEntry"
+                    ariaLabel="Add time"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                }
+              </span>
+              @if (ticketTimeLoading() && ticketTimeEntries().length === 0) {
+                <div class="d-flex justify-content-center py-3">
+                  <fpc-spinner
+                    variant="primary"
+                    size="sm"
+                    i18n-label="@@featureProjectBoard-timeEntriesLoading"
+                    label="Loading time..."
+                  />
+                </div>
+              } @else if (ticketTimeEntries().length === 0 && ticketTimeTotal() === 0) {
+                <fpc-empty-state
+                  size="sm"
+                  icon="stopwatch"
+                  i18n-message="@@featureProjectBoard-timeEntriesEmpty"
+                  message="No time logged on this ticket yet."
+                />
+              } @else {
+                <!-- Nested table: State (billed) · Entry · date · time · duration. -->
+                <fpc-data-table
+                  nested
+                  [ariaLabel]="timeEntriesLabel"
+                  [columns]="timeColumns"
+                  [rows]="ticketTimeEntries()"
+                  paging="server"
+                  [total]="ticketTimeTotal()"
+                  [page]="ticketTimePage()"
+                  (pageChange)="loadTicketTimePage($event)"
+                  [pageSize]="ticketTimePageSize()"
+                  (pageSizeChange)="loadTicketTimePage(1, $event)"
+                  [clientSort]="false"
+                  [loading]="ticketTimeLoading()"
+                  refreshable
+                  (refresh)="reloadTicketTimePage()"
+                  persistKey="decabill-ticket-time-entries"
+                  [searchable]="false"
+                  data-testid="project-board-time-entries"
+                >
+                  <ng-template fpcTableCell="date" let-row>{{ timeEntryStart(row) | fpcDate }}</ng-template>
+                </fpc-data-table>
+              }
+            </fpc-item-card>
           </div>
           <div class="col-lg-5 project-board__detail-sidebar project-board__ticket-detail-pane p-3">
             @if (comments$ | async; as comments) {
               @if (comments.length > 0 || !d.locked) {
-                <h3 class="h6" i18n="@@featureProjectBoard-commentsHeading">Comments</h3>
-              }
-              @if (!d.locked) {
-                <div class="project-board__comment-composer mb-3">
-                  <div class="form-control form-control-sm project-board__comment-shell">
-                    <textarea
-                      class="project-board__comment-textarea"
-                      rows="3"
-                      [value]="commentBody()"
-                      (input)="commentBody.set($any($event.target).value)"
-                      i18n-placeholder="@@featureProjectBoard-commentPlaceholder"
-                      placeholder="Add a comment..."
-                      [attr.aria-label]="commentInputAriaLabel"
-                    ></textarea>
-                  </div>
-                  <div class="project-board__comment-send">
-                    <fpc-button
-                      variant="primary"
-                      iconOnly
-                      (clicked)="submitComment()"
-                      [disabled]="saving() || !commentBody().trim()"
-                      i18n-ariaLabel="@@featureProjectBoard-addComment"
-                      ariaLabel="Add"
-                      i18n-title="@@featureProjectBoard-addComment"
-                      title="Add"
-                    >
-                      <i class="bi bi-send" aria-hidden="true"></i>
-                    </fpc-button>
-                  </div>
-                </div>
-              }
-              @if (comments.length > 0) {
-                <ul class="list-unstyled small project-board__scroll">
-                  @for (c of comments; track c.id) {
-                    <li class="mb-2 py-2 px-3 bg-body-tertiary rounded">
-                      <div
-                        class="project-board__activity-line d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-1 small"
-                      >
-                        <span class="text-body-secondary">{{ c.createdAt | date: activityOccurredAtFormat }}</span>
-                        @if (c.userEmail) {
-                          <span class="text-body-secondary text-truncate project-board__activity-actor">{{
-                            c.userEmail
-                          }}</span>
-                        } @else if (c.authorIsStaff) {
-                          <span
-                            class="text-body-secondary project-board__activity-actor"
-                            i18n="@@featureProjectBoard-commentAuthorSupport"
-                            >Support</span
-                          >
-                        } @else {
-                          <span
-                            class="text-body-secondary project-board__activity-actor project-board__comment-author-unknown"
-                            i18n="@@featureProjectBoard-commentAuthorDash"
-                            >-</span
-                          >
-                        }
+                <fpc-item-card
+                  class="d-block mb-3"
+                  title="Comments"
+                  i18n-title="@@featureProjectBoard-commentsHeading"
+                  data-testid="project-board-detail-comments-card"
+                >
+                  @if (!d.locked) {
+                    <div class="project-board__comment-composer" [class.mb-3]="comments.length > 0">
+                      <div class="form-control form-control-sm project-board__comment-shell">
+                        <textarea
+                          class="project-board__comment-textarea"
+                          rows="3"
+                          [value]="commentBody()"
+                          (input)="commentBody.set($any($event.target).value)"
+                          i18n-placeholder="@@featureProjectBoard-commentPlaceholder"
+                          placeholder="Add a comment..."
+                          [attr.aria-label]="commentInputAriaLabel"
+                        ></textarea>
                       </div>
-                      <div class="text-break">{{ c.body }}</div>
-                    </li>
+                      <div class="project-board__comment-send">
+                        <fpc-button
+                          variant="primary"
+                          iconOnly
+                          (clicked)="submitComment()"
+                          [disabled]="saving() || !commentBody().trim()"
+                          i18n-ariaLabel="@@featureProjectBoard-addComment"
+                          ariaLabel="Add"
+                          i18n-title="@@featureProjectBoard-addComment"
+                          title="Add"
+                        >
+                          <i class="bi bi-send" aria-hidden="true"></i>
+                        </fpc-button>
+                      </div>
+                    </div>
                   }
-                </ul>
+                  @if (comments.length > 0) {
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                      @for (c of comments; track c.id) {
+                        <li class="py-2 px-3 bg-body-tertiary rounded">
+                          <div
+                            class="project-board__activity-line d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-1 small"
+                          >
+                            <span class="text-body-secondary">{{ c.createdAt | date: activityOccurredAtFormat }}</span>
+                            @if (c.userEmail) {
+                              <span class="text-body-secondary text-truncate project-board__activity-actor">{{
+                                c.userEmail
+                              }}</span>
+                            } @else if (c.authorIsStaff) {
+                              <span
+                                class="text-body-secondary project-board__activity-actor"
+                                i18n="@@featureProjectBoard-commentAuthorSupport"
+                                >Support</span
+                              >
+                            } @else {
+                              <span
+                                class="text-body-secondary project-board__activity-actor project-board__comment-author-unknown"
+                                i18n="@@featureProjectBoard-commentAuthorDash"
+                                >-</span
+                              >
+                            }
+                          </div>
+                          <div class="text-break">{{ c.body }}</div>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </fpc-item-card>
               }
             }
 
-            <h3 class="h6 mt-3" i18n="@@featureProjectBoard-activityHeading">Activity</h3>
-            <!-- Activity feed as a nested table: State (action) · Time · Actor. -->
-            <fpc-data-table
-              nested
-              [ariaLabel]="activityLabel"
-              [columns]="activityColumns"
-              [rows]="activity()"
-              paging="client"
-              persistKey="decabill-ticket-activity"
-              [searchable]="false"
-              data-testid="project-board-activity"
+            <fpc-item-card
+              class="d-block"
+              flush
+              title="Activity"
+              i18n-title="@@featureProjectBoard-activityHeading"
+              data-testid="project-board-detail-activity-card"
             >
-              <ng-template fpcTableCell="time" let-row>{{ activityTime(row) | fpcDate: 'datetime' }}</ng-template>
-            </fpc-data-table>
+              <!-- Activity feed as a nested table: State (action) · Time · Actor. -->
+              <fpc-data-table
+                nested
+                [ariaLabel]="activityLabel"
+                [columns]="activityColumns"
+                [rows]="activity()"
+                paging="client"
+                persistKey="decabill-ticket-activity"
+                [searchable]="false"
+                data-testid="project-board-activity"
+              >
+                <ng-template fpcTableCell="time" let-row>{{ activityTime(row) | fpcDate: 'datetime' }}</ng-template>
+              </fpc-data-table>
+            </fpc-item-card>
           </div>
         </div>
       }
@@ -939,61 +960,79 @@
       <span i18n="@@featureProjectBoard-createTitle">New ticket</span>
     }
   </div>
-  <fpc-form-field forId="createTicketTitle" i18n-label="@@featureProjectBoard-titleLabel" label="Title" required>
-    <fpc-form-control
-      controlId="createTicketTitle"
-      [(ngModel)]="createForm.title"
-      name="createTitle"
-      i18n-placeholder="@@featureProjectBoard-createTitlePlaceholder"
-      placeholder="Short summary"
-      required
-    />
-  </fpc-form-field>
-  <div class="mb-2">
-    <fpc-label i18n="@@featureProjectBoard-contentLabel">Description</fpc-label>
-    <framework-project-ticket-editor [(markdown)]="createForm.content"></framework-project-ticket-editor>
-  </div>
-  <div class="row g-2">
-    <div class="col-sm-6">
-      <fpc-form-field forId="createTicketStatus" i18n-label="@@featureProjectBoard-statusLabel" label="Status">
-        <fpc-form-control
-          controlType="select"
-          controlId="createTicketStatus"
-          [(ngModel)]="createForm.status"
-          name="createStatus"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Content"
+    i18n-title="@@featureProjectBoard-createContentCardTitle"
+    data-testid="project-board-create-content-card"
+  >
+    <fpc-form-field forId="createTicketTitle" i18n-label="@@featureProjectBoard-titleLabel" label="Title" required>
+      <fpc-form-control
+        controlId="createTicketTitle"
+        [(ngModel)]="createForm.title"
+        name="createTitle"
+        i18n-placeholder="@@featureProjectBoard-createTitlePlaceholder"
+        placeholder="Short summary"
+        required
+      />
+    </fpc-form-field>
+    <div class="mb-2">
+      <fpc-label i18n="@@featureProjectBoard-contentLabel">Description</fpc-label>
+      <framework-project-ticket-editor [(markdown)]="createForm.content"></framework-project-ticket-editor>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureProjectBoard-createDetailsCardTitle"
+    data-testid="project-board-create-details-card"
+  >
+    <div class="row g-2">
+      <div class="col-sm-6">
+        <fpc-form-field forId="createTicketStatus" i18n-label="@@featureProjectBoard-statusLabel" label="Status">
+          <fpc-form-control
+            controlType="select"
+            controlId="createTicketStatus"
+            [(ngModel)]="createForm.status"
+            name="createStatus"
+          >
+            @for (s of statusOptions; track s) {
+              <option [value]="s">{{ laneLabel(s) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="createTicketPriority" i18n-label="@@featureProjectBoard-priorityLabel" label="Priority">
+          <fpc-form-control
+            controlType="select"
+            controlId="createTicketPriority"
+            [(ngModel)]="createForm.priority"
+            name="createPriority"
+          >
+            @for (p of priorityOptions; track p) {
+              <option [value]="p">{{ priorityLabel(p) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="createTicketMilestone"
+          i18n-label="@@featureProjectBoard-milestoneLabel"
+          label="Milestone"
         >
-          @for (s of statusOptions; track s) {
-            <option [value]="s">{{ laneLabel(s) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
+          <framework-project-milestone-select
+            inputId="createTicketMilestone"
+            [projectId]="projectId"
+            [milestones]="milestones()"
+            [selectedMilestoneId]="createForm.milestoneId ?? null"
+            (selectedMilestoneIdChange)="onCreateMilestoneChange($event)"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-6">
-      <fpc-form-field forId="createTicketPriority" i18n-label="@@featureProjectBoard-priorityLabel" label="Priority">
-        <fpc-form-control
-          controlType="select"
-          controlId="createTicketPriority"
-          [(ngModel)]="createForm.priority"
-          name="createPriority"
-        >
-          @for (p of priorityOptions; track p) {
-            <option [value]="p">{{ priorityLabel(p) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field forId="createTicketMilestone" i18n-label="@@featureProjectBoard-milestoneLabel" label="Milestone">
-        <framework-project-milestone-select
-          inputId="createTicketMilestone"
-          [projectId]="projectId"
-          [milestones]="milestones()"
-          [selectedMilestoneId]="createForm.milestoneId ?? null"
-          (selectedMilestoneIdChange)="onCreateMilestoneChange($event)"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitCreate()" [disabled]="saving()" i18n="@@featureProjectBoard-create">
       Create
@@ -1003,32 +1042,45 @@
 
 <fpc-modal
   [(open)]="createTimeModalOpen"
+  size="lg"
   i18n-title="@@featureProjectBoard-createTimeEntryTitle"
   title="Create time entry"
   [closeOnBackdrop]="false"
   (closed)="onCreateTimeModalClosed()"
 >
-  <fpc-form-field forId="ticketTimeStartedAt" i18n-label="@@featureProjectBoard-timeStartLabel" label="Start" required>
-    <fpc-form-control
-      controlId="ticketTimeStartedAt"
-      inputType="datetime-local"
-      [(ngModel)]="timeFormStartedAt"
-      name="ticketTimeStartedAt"
+  <fpc-item-card
+    class="d-block"
+    title="Time entry"
+    i18n-title="@@featureProjectBoard-timeEntryCardTitle"
+    data-testid="project-board-time-entry-card"
+  >
+    <fpc-form-field
+      forId="ticketTimeStartedAt"
+      i18n-label="@@featureProjectBoard-timeStartLabel"
+      label="Start"
       required
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="ticketTimeEndedAt" i18n-label="@@featureProjectBoard-timeEndLabel" label="End" required>
-    <fpc-form-control
-      controlId="ticketTimeEndedAt"
-      inputType="datetime-local"
-      [(ngModel)]="timeFormEndedAt"
-      name="ticketTimeEndedAt"
-      required
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="ticketTimeDesc" i18n-label="@@featureProjectBoard-timeDescriptionLabel" label="Description">
-    <fpc-form-control controlId="ticketTimeDesc" [(ngModel)]="timeFormDescription" name="ticketTimeDescription" />
-  </fpc-form-field>
+    >
+      <fpc-form-control
+        controlId="ticketTimeStartedAt"
+        inputType="datetime-local"
+        [(ngModel)]="timeFormStartedAt"
+        name="ticketTimeStartedAt"
+        required
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="ticketTimeEndedAt" i18n-label="@@featureProjectBoard-timeEndLabel" label="End" required>
+      <fpc-form-control
+        controlId="ticketTimeEndedAt"
+        inputType="datetime-local"
+        [(ngModel)]="timeFormEndedAt"
+        name="ticketTimeEndedAt"
+        required
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="ticketTimeDesc" i18n-label="@@featureProjectBoard-timeDescriptionLabel" label="Description">
+      <fpc-form-control controlId="ticketTimeDesc" [(ngModel)]="timeFormDescription" name="ticketTimeDescription" />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

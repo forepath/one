@@ -772,7 +772,12 @@
   } @else if (logs()?.logs) {
     <pre class="deployments-logs mb-0" data-testid="deployment-logs">{{ logs()?.logs }}</pre>
   } @else {
-    <p class="text-body-secondary small mb-0" i18n="@@featureDeployments-noLogs">No logs available yet.</p>
+    <fpc-empty-state
+      size="sm"
+      icon="terminal"
+      i18n-message="@@featureDeployments-noLogs"
+      message="No logs available yet."
+    />
   }
 </fpc-modal>
 

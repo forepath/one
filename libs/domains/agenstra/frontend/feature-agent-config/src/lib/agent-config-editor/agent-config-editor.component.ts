@@ -80,6 +80,9 @@ import {
   FpcFormTextDirective,
   FpcInputGroupComponent,
   FpcListComponent,
+  FpcListEditorAddDirective,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcListItemComponent,
   FpcSpinnerComponent,
   FpcTabComponent,
@@ -185,6 +188,9 @@ function isPlainObject(value: unknown): value is JsonObject {
     FpcFormTextDirective,
     FpcInputGroupComponent,
     FpcListComponent,
+    FpcListEditorAddDirective,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     FpcListItemComponent,
     FpcSpinnerComponent,
     FpcTabComponent,
@@ -324,6 +330,18 @@ export class AgentConfigEditorComponent implements OnInit {
   readonly draftDefaultModelProviderId = signal('');
   readonly draftDefaultModelId = signal('');
   readonly draftProviderEnvName = signal('');
+  readonly credentialEnvListLabel = $localize`:@@featureAgentConfig-credentialEnvListLabel:Credentials`;
+  readonly credentialEnvEmptyText = $localize`:@@featureAgentConfig-credentialEnvEmpty:No credentials yet.`;
+  readonly credentialEnvNameAria = $localize`:@@featureAgentConfig-credentialEnvNameAria:Variable name`;
+  readonly mcpSecretEnvListLabel = $localize`:@@featureAgentConfig-mcpSecretEnvListLabel:Secret environment variables`;
+  readonly mcpSecretEnvEmptyText = $localize`:@@featureAgentConfig-mcpSecretEnvEmpty:No secret variables yet.`;
+  readonly mcpSecretHeaderListLabel = $localize`:@@featureAgentConfig-mcpSecretHeaderListLabel:Secret headers`;
+  readonly mcpSecretHeaderEmptyText = $localize`:@@featureAgentConfig-mcpSecretHeaderEmpty:No secret headers yet.`;
+  readonly secretHeaderNameAria = $localize`:@@featureAgentConfig-secretHeaderNameAria:Header name`;
+  /** Rows of the secret key list editors are named after their key. */
+  readonly secretKeyItemLabel = (secretKey: string): string => secretKey;
+  /** Last list instance per secret key list: list editors track `[items]` by reference. */
+  private readonly stableSecretKeyLists = new Map<string, string[]>();
   readonly providerMapExpandedKey = signal<string | null>(null);
   private readonly providerCatalogCache = signal(new Map<string, OpencodeBuiltinProvider>());
   /** Providers loaded on demand (config references + typeahead picks). */
@@ -1629,6 +1647,31 @@ export class AgentConfigEditorComponent implements OnInit {
     }
 
     return env.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+  }
+
+  providerEnvKeyList(providerId: string): string[] {
+    return this.stableSecretKeyList(`provider:${providerId}`, this.providerEnvKeys(providerId));
+  }
+
+  mcpSecretEnvKeyList(configKey: string): string[] {
+    return this.stableSecretKeyList(`mcpEnv:${configKey}`, this.mcpSecretEnvKeys(configKey));
+  }
+
+  mcpSecretHeaderKeyList(configKey: string): string[] {
+    return this.stableSecretKeyList(`mcpHeader:${configKey}`, this.mcpSecretHeaderKeys(configKey));
+  }
+
+  /** The previous list instance while the keys are unchanged (no new array per change detection). */
+  private stableSecretKeyList(cacheKey: string, keys: string[]): string[] {
+    const previous = this.stableSecretKeyLists.get(cacheKey);
+
+    if (previous && previous.length === keys.length && previous.every((item, index) => item === keys[index])) {
+      return previous;
+    }
+
+    this.stableSecretKeyLists.set(cacheKey, keys);
+
+    return keys;
   }
 
   /**

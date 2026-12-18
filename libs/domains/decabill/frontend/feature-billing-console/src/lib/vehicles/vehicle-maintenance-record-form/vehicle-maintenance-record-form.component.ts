@@ -23,6 +23,7 @@ import {
   FpcButtonComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcKeyValueListComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -30,6 +31,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { formatBillingDate, formatBillingMoney } from '../../billing-format';
+import { type BillingModalSwapState } from '../../billing-modal';
 import { numberInputValue } from '../../optional-number-input.util';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { VehicleAttachmentsComponent } from '../vehicle-attachments/vehicle-attachments.component';
@@ -93,6 +95,7 @@ function emptyForm(vehicleId: string | null): RecordForm {
     FpcButtonComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -105,6 +108,9 @@ function emptyForm(vehicleId: string | null): RecordForm {
 })
 export class VehicleMaintenanceRecordFormComponent {
   readonly open = model(false);
+  readonly reportsLabel = $localize`:@@featureVehiclesMaintenance-reports:Reports and photos`;
+  /** Swap state shared with the attachments list, whose dialogs swap with this modal. */
+  readonly attachmentsSwap: BillingModalSwapState = { suspended: false };
   /** Schedule item to mark done. */
   readonly item = input<VehicleMaintenanceItem | null>(null);
   /** Existing record to view. */
@@ -176,6 +182,13 @@ export class VehicleMaintenanceRecordFormComponent {
   constructor() {
     effect(() => {
       if (this.open()) {
+        // Back from the attachments' preview / delete dialog (modal swap): keep the edits in progress.
+        if (this.attachmentsSwap.restoring) {
+          this.attachmentsSwap.restoring = false;
+
+          return;
+        }
+
         untracked(() => {
           const item = this.item();
 

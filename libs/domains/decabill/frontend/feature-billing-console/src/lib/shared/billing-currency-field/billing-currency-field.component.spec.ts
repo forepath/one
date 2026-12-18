@@ -29,10 +29,12 @@ describe('BillingCurrencyFieldComponent', () => {
       ],
     });
     const items = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('[data-testid="billing-currency-blocked"] li'),
+      (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '[data-testid="billing-currency-blocked"] fpc-key-value-list [data-key]',
+      ),
     );
 
-    expect(items.map((item) => item.getAttribute('data-reason'))).toEqual(['subscriptions', 'invoices']);
+    expect(items.map((item) => item.getAttribute('data-key'))).toEqual(['subscriptions', 'invoices']);
     expect(items[0].textContent).toContain('2');
     expect(fixture.componentInstance.blockerItems()[0].label).toBe('Subscriptions that have not ended');
   });

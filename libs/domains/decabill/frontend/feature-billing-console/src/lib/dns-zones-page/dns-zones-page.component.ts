@@ -20,9 +20,9 @@ import {
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -30,6 +30,9 @@ import {
   type FpcBadgeTone,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { forkJoin, type Observable } from 'rxjs';
 
@@ -97,6 +100,7 @@ export function dnsZoneStatusTone(status: DnsZone['status']): FpcBadgeTone {
   selector: 'framework-dns-zones-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     FpcAlertComponent,
@@ -106,12 +110,14 @@ export function dnsZoneStatusTone(status: DnsZone['status']): FpcBadgeTone {
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,
     FpcTableCellDirective,
     ProvidersNavComponent,
+    FpcFormCheckComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
   ],
   templateUrl: './dns-zones-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -208,6 +214,11 @@ export class DnsZonesPageComponent implements OnInit {
   editSubdomains = false;
   editDescription = '';
   offers: DnsZonePlanOffer[] = [];
+  readonly addOfferLabel = $localize`:@@featureDnsZones-addOffer:Offer in a plan`;
+  readonly offersEmptyText = $localize`:@@featureDnsZones-offersEmpty:No plan offers yet.`;
+  private readonly planWord = $localize`:@@featureDnsZones-plan:Plan`;
+  readonly offerItemLabel = (offer: DnsZonePlanOffer, index: number): string =>
+    this.plans().find((plan) => plan.id === offer.planId)?.name ?? `${this.planWord} ${index + 1}`;
   readonly offersLoading = signal(false);
 
   // ---- Delete ----

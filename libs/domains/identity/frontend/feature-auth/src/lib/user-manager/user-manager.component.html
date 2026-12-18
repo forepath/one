@@ -17,15 +17,19 @@
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="usersExcludingSelf()"
-    paging="client"
+    paging="server"
+    [(page)]="page"
+    [(pageSize)]="pageSize"
+    [hasNext]="hasNext()"
+    [clientSort]="false"
     persistKey="shared-users"
     [(query)]="searchUserQuery"
     [searchPlaceholder]="searchUsersPlaceholder"
     [filtered]="!!searchUserQuery().trim()"
-    [loading]="(usersLoading$ | async) === true && usersExcludingSelf().length === 0"
+    [loading]="usersLoading()"
     refreshable
     (refresh)="onRefresh()"
-    [error]="usersError()"
+    [error]="tableError()"
     selectable
     [(selected)]="selectedUserIds"
     [rowMenu]="userRowMenu"
@@ -130,80 +134,94 @@
   [(open)]="createUserModalOpen"
   i18n-title="@@featureUserManager-createUserTitle"
   title="Create user"
-  size="md"
+  size="lg"
   [closable]="(creatingUser$ | async) !== true"
 >
   <form (ngSubmit)="onSubmitCreateUser()">
-    <fpc-form-field forId="createUserEmail" i18n-label="@@featureUserManager-emailLabel" label="Email" required>
-      <fpc-form-control
-        controlId="createUserEmail"
-        inputType="email"
-        [(ngModel)]="createForm.email"
-        name="email"
-        required
-        i18n-placeholder="@@featureUserManager-emailPlaceholder"
-        placeholder="user@example.com"
-        [disabled]="(creatingUser$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field
-      forId="createUserPassword"
-      i18n-label="@@featureUserManager-passwordLabel"
-      label="Password"
-      required
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Account"
+      i18n-title="@@featureUserManager-accountCardTitle"
+      data-testid="create-user-account-card"
     >
-      <fpc-form-control
-        controlId="createUserPassword"
-        inputType="password"
-        [(ngModel)]="createForm.password"
-        name="password"
+      <fpc-form-field forId="createUserEmail" i18n-label="@@featureUserManager-emailLabel" label="Email" required>
+        <fpc-form-control
+          controlId="createUserEmail"
+          inputType="email"
+          [(ngModel)]="createForm.email"
+          name="email"
+          required
+          i18n-placeholder="@@featureUserManager-emailPlaceholder"
+          placeholder="user@example.com"
+          [disabled]="(creatingUser$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field
+        forId="createUserPassword"
+        i18n-label="@@featureUserManager-passwordLabel"
+        label="Password"
         required
-        i18n-placeholder="@@featureUserManager-passwordPlaceholder"
-        placeholder="Min. 8 characters"
-        [disabled]="(creatingUser$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="createUserRole" i18n-label="@@featureUserManager-roleLabel" label="Role">
-      <fpc-form-control
-        controlType="select"
-        controlId="createUserRole"
-        [(ngModel)]="createForm.role"
-        name="role"
-        [disabled]="(creatingUser$ | async) === true"
       >
-        <option value="user" i18n="@@featureUserManager-roleUser">User</option>
-        @if (canAssignPrivilegedRoles()) {
-          <option value="manager" i18n="@@featureUserManager-roleManager">Manager</option>
-          <option value="admin" i18n="@@featureUserManager-roleAdmin">Admin</option>
-        }
-      </fpc-form-control>
-    </fpc-form-field>
-    <fpc-form-check
-      class="d-block mb-2"
-      checkId="createUserEmailConfirmed"
-      name="emailConfirmed"
-      [(ngModel)]="createForm.emailConfirmed"
-      [disabled]="(creatingUser$ | async) === true"
-      i18n-label="@@featureUserManager-emailConfirmedLabel"
-      label="Email already confirmed"
-      i18n-hint="@@featureUserManager-emailConfirmedHint"
-      hint="The user can sign in right away and receives no confirmation email."
-      data-testid="create-user-email-confirmed"
-    />
-    @if (!createForm.emailConfirmed) {
+        <fpc-form-control
+          controlId="createUserPassword"
+          inputType="password"
+          [(ngModel)]="createForm.password"
+          name="password"
+          required
+          i18n-placeholder="@@featureUserManager-passwordPlaceholder"
+          placeholder="Min. 8 characters"
+          [disabled]="(creatingUser$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="createUserRole" i18n-label="@@featureUserManager-roleLabel" label="Role">
+        <fpc-form-control
+          controlType="select"
+          controlId="createUserRole"
+          [(ngModel)]="createForm.role"
+          name="role"
+          [disabled]="(creatingUser$ | async) === true"
+        >
+          <option value="user" i18n="@@featureUserManager-roleUser">User</option>
+          @if (canAssignPrivilegedRoles()) {
+            <option value="manager" i18n="@@featureUserManager-roleManager">Manager</option>
+            <option value="admin" i18n="@@featureUserManager-roleAdmin">Admin</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Email confirmation"
+      i18n-title="@@featureUserManager-emailConfirmationCardTitle"
+      data-testid="create-user-email-confirmation-card"
+    >
       <fpc-form-check
         class="d-block"
-        checkId="createUserSendConfirmation"
-        name="sendConfirmationEmail"
-        [(ngModel)]="createForm.sendConfirmationEmail"
+        checkId="createUserEmailConfirmed"
+        name="emailConfirmed"
+        [(ngModel)]="createForm.emailConfirmed"
         [disabled]="(creatingUser$ | async) === true"
-        i18n-label="@@featureUserManager-sendConfirmationEmailLabel"
-        label="Send confirmation email"
-        i18n-hint="@@featureUserManager-sendConfirmationEmailHint"
-        hint="Without it, the email stays unconfirmed until an admin confirms it."
-        data-testid="create-user-send-confirmation"
+        i18n-label="@@featureUserManager-emailConfirmedLabel"
+        label="Email already confirmed"
+        i18n-hint="@@featureUserManager-emailConfirmedHint"
+        hint="The user can sign in right away and receives no confirmation email."
+        data-testid="create-user-email-confirmed"
       />
-    }
+      @if (!createForm.emailConfirmed) {
+        <fpc-form-check
+          class="d-block"
+          checkId="createUserSendConfirmation"
+          name="sendConfirmationEmail"
+          [(ngModel)]="createForm.sendConfirmationEmail"
+          [disabled]="(creatingUser$ | async) === true"
+          i18n-label="@@featureUserManager-sendConfirmationEmailLabel"
+          label="Send confirmation email"
+          i18n-hint="@@featureUserManager-sendConfirmationEmailHint"
+          hint="Without it, the email stays unconfirmed until an admin confirms it."
+          data-testid="create-user-send-confirmation"
+        />
+      }
+    </fpc-item-card>
     <div *fpcModalFooter>
       <fpc-button
         type="submit"
@@ -226,78 +244,92 @@
   [(open)]="editUserModalOpen"
   i18n-title="@@featureUserManager-editUserModalTitle"
   title="Edit user"
-  size="md"
+  size="lg"
   [closable]="(updatingUser$ | async) !== true"
 >
   <form (ngSubmit)="onSubmitEditUser()">
-    <fpc-form-field forId="editUserEmail" i18n-label="@@featureUserManager-emailLabel" label="Email" required>
-      <fpc-form-control
-        controlId="editUserEmail"
-        inputType="email"
-        [(ngModel)]="editForm.email"
-        name="email"
-        required
-        i18n-placeholder="@@featureUserManager-emailPlaceholder"
-        placeholder="user@example.com"
-        [disabled]="(updatingUser$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="editUserPassword" i18n-label="@@featureUserManager-newPasswordLabel" label="New password">
-      <fpc-form-control
-        controlId="editUserPassword"
-        inputType="password"
-        [(ngModel)]="editForm.password"
-        name="password"
-        i18n-placeholder="@@featureUserManager-passwordKeepCurrentPlaceholder"
-        placeholder="Leave empty to keep current"
-        [disabled]="(updatingUser$ | async) === true"
-      />
-      <div fpcFormFieldHint i18n="@@featureUserManager-passwordKeepCurrentHint">
-        Leave empty to keep the current password
-      </div>
-    </fpc-form-field>
-    <fpc-form-field forId="editUserRole" i18n-label="@@featureUserManager-roleLabel" label="Role">
-      <fpc-form-control
-        controlType="select"
-        controlId="editUserRole"
-        [(ngModel)]="editForm.role"
-        name="role"
-        [disabled]="(updatingUser$ | async) === true"
-      >
-        <option value="user" i18n="@@featureUserManager-roleUser">User</option>
-        @if (canAssignPrivilegedRoles()) {
-          <option value="manager" i18n="@@featureUserManager-roleManager">Manager</option>
-          <option value="admin" i18n="@@featureUserManager-roleAdmin">Admin</option>
-        }
-      </fpc-form-control>
-    </fpc-form-field>
+    <fpc-item-card
+      class="d-block"
+      title="Account"
+      i18n-title="@@featureUserManager-accountCardTitle"
+      data-testid="edit-user-account-card"
+    >
+      <fpc-form-field forId="editUserEmail" i18n-label="@@featureUserManager-emailLabel" label="Email" required>
+        <fpc-form-control
+          controlId="editUserEmail"
+          inputType="email"
+          [(ngModel)]="editForm.email"
+          name="email"
+          required
+          i18n-placeholder="@@featureUserManager-emailPlaceholder"
+          placeholder="user@example.com"
+          [disabled]="(updatingUser$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="editUserPassword" i18n-label="@@featureUserManager-newPasswordLabel" label="New password">
+        <fpc-form-control
+          controlId="editUserPassword"
+          inputType="password"
+          [(ngModel)]="editForm.password"
+          name="password"
+          i18n-placeholder="@@featureUserManager-passwordKeepCurrentPlaceholder"
+          placeholder="Leave empty to keep current"
+          [disabled]="(updatingUser$ | async) === true"
+        />
+        <div fpcFormFieldHint i18n="@@featureUserManager-passwordKeepCurrentHint">
+          Leave empty to keep the current password
+        </div>
+      </fpc-form-field>
+      <fpc-form-field forId="editUserRole" i18n-label="@@featureUserManager-roleLabel" label="Role">
+        <fpc-form-control
+          controlType="select"
+          controlId="editUserRole"
+          [(ngModel)]="editForm.role"
+          name="role"
+          [disabled]="(updatingUser$ | async) === true"
+        >
+          <option value="user" i18n="@@featureUserManager-roleUser">User</option>
+          @if (canAssignPrivilegedRoles()) {
+            <option value="manager" i18n="@@featureUserManager-roleManager">Manager</option>
+            <option value="admin" i18n="@@featureUserManager-roleAdmin">Admin</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </fpc-item-card>
     @if (editEmailChanged()) {
-      <fpc-form-check
-        class="d-block mb-2"
-        checkId="editUserEmailConfirmed"
-        name="emailConfirmed"
-        [(ngModel)]="editForm.emailConfirmed"
-        [disabled]="(updatingUser$ | async) === true"
-        i18n-label="@@featureUserManager-newEmailConfirmedLabel"
-        label="New email already confirmed"
-        i18n-hint="@@featureUserManager-newEmailConfirmedHint"
-        hint="The user keeps signing in and receives no confirmation email."
-        data-testid="edit-user-email-confirmed"
-      />
-      @if (!editForm.emailConfirmed) {
+      <fpc-item-card
+        class="d-block mt-3"
+        title="Email confirmation"
+        i18n-title="@@featureUserManager-emailConfirmationCardTitle"
+        data-testid="edit-user-email-confirmation-card"
+      >
         <fpc-form-check
           class="d-block"
-          checkId="editUserSendConfirmation"
-          name="sendConfirmationEmail"
-          [(ngModel)]="editForm.sendConfirmationEmail"
+          checkId="editUserEmailConfirmed"
+          name="emailConfirmed"
+          [(ngModel)]="editForm.emailConfirmed"
           [disabled]="(updatingUser$ | async) === true"
-          i18n-label="@@featureUserManager-sendConfirmationEmailLabel"
-          label="Send confirmation email"
-          i18n-hint="@@featureUserManager-sendConfirmationEmailHint"
-          hint="Without it, the email stays unconfirmed until an admin confirms it."
-          data-testid="edit-user-send-confirmation"
+          i18n-label="@@featureUserManager-newEmailConfirmedLabel"
+          label="New email already confirmed"
+          i18n-hint="@@featureUserManager-newEmailConfirmedHint"
+          hint="The user keeps signing in and receives no confirmation email."
+          data-testid="edit-user-email-confirmed"
         />
-      }
+        @if (!editForm.emailConfirmed) {
+          <fpc-form-check
+            class="d-block"
+            checkId="editUserSendConfirmation"
+            name="sendConfirmationEmail"
+            [(ngModel)]="editForm.sendConfirmationEmail"
+            [disabled]="(updatingUser$ | async) === true"
+            i18n-label="@@featureUserManager-sendConfirmationEmailLabel"
+            label="Send confirmation email"
+            i18n-hint="@@featureUserManager-sendConfirmationEmailHint"
+            hint="Without it, the email stays unconfirmed until an admin confirms it."
+            data-testid="edit-user-send-confirmation"
+          />
+        }
+      </fpc-item-card>
     }
     <div *fpcModalFooter>
       <fpc-button

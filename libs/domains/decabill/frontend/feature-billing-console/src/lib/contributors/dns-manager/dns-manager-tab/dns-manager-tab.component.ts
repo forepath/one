@@ -25,9 +25,9 @@ import {
   FpcButtonGroupComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
   FpcInputGroupComponent,
   FpcLaneHeaderComponent,
   FpcModalComponent,
@@ -35,6 +35,7 @@ import {
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
@@ -105,6 +106,7 @@ export function dnsAddKinds(options: {
   selector: 'framework-dns-manager-tab',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     FpcAlertComponent,
@@ -115,12 +117,12 @@ export function dnsAddKinds(options: {
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
     FpcInputGroupComponent,
     FpcLaneHeaderComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcTableCellDirective,
+    FpcFormCheckComponent,
   ],
   templateUrl: './dns-manager-tab.component.html',
   styleUrl: './dns-manager-tab.component.scss',

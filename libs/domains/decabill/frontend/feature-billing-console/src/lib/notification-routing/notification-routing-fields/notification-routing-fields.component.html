@@ -1,49 +1,48 @@
-<fpc-item-card class="d-block mt-3" [title]="title" data-testid="notification-routing">
-  @if (configuredCount() > 0) {
-    <fpc-badge fpcItemCardTitle class="ms-2" tone="neutral" size="sm" data-testid="notification-routing-count">{{
-      configuredCount()
-    }}</fpc-badge>
-  }
-  <span fpcItemCardActions class="d-flex align-items-center gap-1">
-    <fpc-button
-      variant="dark"
-      data-bs-toggle="collapse"
-      [attr.data-bs-target]="'#' + collapseId()"
-      [attr.aria-expanded]="expanded()"
-      [attr.aria-controls]="collapseId()"
-      [attr.title]="expanded() ? hideLabel : showLabel"
-      [ariaLabel]="expanded() ? hideLabel : showLabel"
-      class="flex-shrink-0"
-      data-testid="notification-routing-toggle"
-    >
-      @if (expanded()) {
-        <i class="bi bi-eye-slash" aria-hidden="true"></i>
-      } @else {
-        <i class="bi bi-eye" aria-hidden="true"></i>
-      }
-    </fpc-button>
-  </span>
-  <div
-    class="collapse"
-    [id]="collapseId()"
-    (shown.bs.collapse)="expanded.set(true)"
-    (hidden.bs.collapse)="expanded.set(false)"
-  >
-    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureNotificationRouting-help">
-      Send the emails of a group to another address, with optional carbon copies. Groups left empty go to the profile
-      email. Every change is confirmed to the previous profile email and the account email.
-    </p>
-    @for (group of groups; track group; let last = $last) {
-      <div [class.mb-3]="!last" [attr.data-testid]="'notification-routing-group-' + group">
+<fpc-collapsible-card
+  class="d-block mt-3"
+  [title]="title"
+  [collapseId]="collapseId()"
+  (collapsed)="onCollapsed()"
+  data-testid="notification-routing"
+>
+  @for (group of groups; track group; let last = $last) {
+    <fpc-item-card class="d-block" [class.mb-3]="!last" [attr.data-testid]="'notification-routing-group-' + group">
+      <div class="d-flex align-items-start gap-2" [class.mb-3]="isActive(group)" [class.mb-2]="!isActive(group)">
+        <p class="form-text fpc-form-text--wrap flex-grow-1 my-0">{{ groupHints[group] }}</p>
+        @if (isActive(group)) {
+          <fpc-button
+            variant="outline-danger"
+            size="sm"
+            iconOnly
+            class="flex-shrink-0"
+            [disabled]="disabled()"
+            [attr.title]="removeLabel"
+            [ariaLabel]="removeLabel"
+            (clicked)="remove(group)"
+            data-testid="notification-routing-remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        }
+      </div>
+      @if (isActive(group)) {
         <framework-notification-route-fields
           [prefix]="prefix() + 'Routing' + group"
           [disabled]="disabled()"
-          [label]="groupLabels[group]"
-          [hint]="groupHints[group]"
           [route]="routeOf(group)"
           (routeChange)="setRoute(group, $event)"
         />
-      </div>
-    }
-  </div>
-</fpc-item-card>
+      } @else {
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          [disabled]="disabled()"
+          (clicked)="activate(group)"
+          data-testid="notification-routing-add"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addLabel }}
+        </fpc-button>
+      }
+    </fpc-item-card>
+  }
+</fpc-collapsible-card>

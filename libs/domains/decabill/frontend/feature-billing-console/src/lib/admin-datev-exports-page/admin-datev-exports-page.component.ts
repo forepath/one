@@ -40,6 +40,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   type FpcTableState,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
 
@@ -63,6 +64,7 @@ import {
   selector: 'framework-admin-datev-exports-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     FpcAlertComponent,

@@ -46,57 +46,67 @@
     }
   </ng-template>
   <span fpcDataTableEmpty>
-    <fpc-empty-state
-      size="sm"
-      icon="truck"
-      i18n-message="@@featureShipments-empty"
-      message="No shipments yet. Shipped articles appear here with their tracking link."
-    />
+    <fpc-empty-state size="sm" icon="truck" i18n-message="@@featureShipments-empty" message="No shipments yet." />
   </span>
 </fpc-data-table>
 
 <fpc-modal [(open)]="detailsOpen" size="lg" [title]="detailsTitle" data-testid="shipment-details-modal">
   @if (selected(); as shipment) {
     <div class="d-flex flex-column gap-3">
-      <fpc-key-value-list [items]="detailItems()" [columns]="2">
-        <ng-template fpcKeyValue="status">
-          <fpc-badge [tone]="statusTone(shipment.status)" size="sm">{{ statusLabel(shipment.status) }}</fpc-badge>
-        </ng-template>
-        <ng-template fpcKeyValue="trackingNumber">
-          @if (shipment.trackingNumber) {
-            <span class="font-monospace">{{ shipment.trackingNumber }}</span>
-          } @else {
-            <span>—</span>
-          }
-        </ng-template>
-        <ng-template fpcKeyValue="trackingUrl">
-          @if (shipment.trackingUrl) {
-            <a
-              [href]="shipment.trackingUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              data-testid="shipment-details-tracking-link"
-              i18n="@@featureShipments-trackParcel"
-              >Track parcel</a
-            >
-          } @else {
-            <span>—</span>
-          }
-        </ng-template>
-        <ng-template fpcKeyValue="deliveryAddress">
-          <framework-delivery-address-lines [address]="shipment.deliveryAddress" />
-        </ng-template>
-      </fpc-key-value-list>
-      <fpc-data-table
-        nested
-        [ariaLabel]="articlesLabel"
-        [columns]="itemColumns"
-        [rows]="shipment.items"
-        [rowId]="itemRowId"
-        [searchable]="false"
-        [showColumnChooser]="false"
-        data-testid="shipment-details-items"
-      />
+      <fpc-item-card
+        class="d-block"
+        title="Shipment"
+        i18n-title="@@featureShipments-detailsShipmentCardTitle"
+        data-testid="shipment-details-shipment-card"
+      >
+        <fpc-key-value-list [items]="detailItems()" [columns]="2">
+          <ng-template fpcKeyValue="status">
+            <fpc-badge [tone]="statusTone(shipment.status)" size="sm">{{ statusLabel(shipment.status) }}</fpc-badge>
+          </ng-template>
+          <ng-template fpcKeyValue="trackingNumber">
+            @if (shipment.trackingNumber) {
+              <span class="font-monospace">{{ shipment.trackingNumber }}</span>
+            } @else {
+              <span>—</span>
+            }
+          </ng-template>
+          <ng-template fpcKeyValue="trackingUrl">
+            @if (shipment.trackingUrl) {
+              <a
+                [href]="shipment.trackingUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="shipment-details-tracking-link"
+                i18n="@@featureShipments-trackParcel"
+                >Track parcel</a
+              >
+            } @else {
+              <span>—</span>
+            }
+          </ng-template>
+          <ng-template fpcKeyValue="deliveryAddress">
+            <framework-delivery-address-lines [address]="shipment.deliveryAddress" />
+          </ng-template>
+        </fpc-key-value-list>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        flush
+        title="Articles"
+        i18n-title="@@featureShipments-articles"
+        data-testid="shipment-details-items-card"
+      >
+        <fpc-data-table
+          nested
+          [ariaLabel]="articlesLabel"
+          [columns]="itemColumns"
+          [rows]="shipment.items"
+          [rowId]="itemRowId"
+          [searchable]="false"
+          [showColumnChooser]="false"
+          data-testid="shipment-details-items"
+        />
+      </fpc-item-card>
     </div>
   }
 </fpc-modal>

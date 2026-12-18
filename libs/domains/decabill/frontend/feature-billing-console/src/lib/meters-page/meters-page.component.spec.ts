@@ -22,15 +22,17 @@ const meter = (id: string, isActive = true): MeterResponse =>
   }) as MeterResponse;
 
 describe('MetersPageComponent (data list)', () => {
-  let service: { updateMeter: jest.Mock; deleteMeter: jest.Mock };
+  let service: { listMeters: jest.Mock; updateMeter: jest.Mock; deleteMeter: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: MetersPageComponent;
 
   beforeEach(() => {
-    service = { updateMeter: jest.fn(), deleteMeter: jest.fn() };
+    service = {
+      listMeters: jest.fn(() => of([meter('m1'), meter('m2'), meter('m3', false)])),
+      updateMeter: jest.fn(),
+      deleteMeter: jest.fn(),
+    };
     facade = {
-      getMeters$: jest.fn(() => of([meter('m1'), meter('m2'), meter('m3', false)])),
-      getMetersLoading$: jest.fn(() => of(false)),
       getMetersLoadingAny$: jest.fn(() => of(false)),
       getMetersCreating$: jest.fn(() => of(false)),
       getMetersUpdating$: jest.fn(() => of(false)),
@@ -45,6 +47,25 @@ describe('MetersPageComponent (data list)', () => {
       ],
     });
     component = TestBed.runInInjectionContext(() => new MetersPageComponent());
+    TestBed.tick();
+  });
+
+  it('loads only the shown page (limit page size + 1 for hasNext), never the full list', () => {
+    component.ngOnInit();
+
+    expect(service.listMeters).toHaveBeenCalledTimes(1);
+    expect(service.listMeters).toHaveBeenCalledWith({ search: undefined, limit: 26, offset: 0 });
+    expect(component.meters()).toHaveLength(3);
+    expect(component.list.hasNext()).toBe(false);
+    expect(facade['loadMeters']).not.toHaveBeenCalled();
+
+    service.listMeters.mockReturnValue(of(Array.from({ length: 26 }, (_, index) => meter(`p${index}`))));
+    component.list.page.set(2);
+    TestBed.tick();
+
+    expect(service.listMeters).toHaveBeenLastCalledWith({ search: undefined, limit: 26, offset: 25 });
+    expect(component.meters()).toHaveLength(25);
+    expect(component.list.hasNext()).toBe(true);
   });
 
   it('has a State column first, the meter name as required name column, and no raw id column', () => {
@@ -67,7 +88,8 @@ describe('MetersPageComponent (data list)', () => {
     expect(component.bulkResult()?.message).toContain('1 done');
     expect(component.bulkResult()?.message).toContain('1 not allowed');
     expect(component.selected()).toEqual([]);
-    expect(facade['loadMeters']).toHaveBeenCalled();
+    expect(service.listMeters).toHaveBeenCalledTimes(2);
+    expect(facade['loadMeters']).not.toHaveBeenCalled();
   });
 
   it('bulk Delete calls deleteMeter per meter', async () => {

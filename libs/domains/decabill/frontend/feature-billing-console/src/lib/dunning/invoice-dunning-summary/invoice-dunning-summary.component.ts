@@ -6,7 +6,7 @@ import {
   FpcButtonComponent,
   FpcDatePipe,
   FpcKeyValueListComponent,
-  FpcLaneHeaderComponent,
+  FpcItemCardComponent,
   FpcMoneyPipe,
   type FpcKeyValueItem,
 } from '@forepath/shared/frontend/ui-components';
@@ -38,7 +38,7 @@ export interface DunningNoticeActionEvent {
     FpcButtonComponent,
     FpcDatePipe,
     FpcKeyValueListComponent,
-    FpcLaneHeaderComponent,
+    FpcItemCardComponent,
     FpcMoneyPipe,
   ],
   templateUrl: './invoice-dunning-summary.component.html',

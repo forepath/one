@@ -26,3 +26,9 @@ export const selectProjectTicketTimeEntriesLoading = createSelector(
 );
 
 export const selectProjectTicketTimeEntriesError = createSelector(selectProjectTicketTimeEntriesScope, (s) => s.error);
+export const selectProjectTicketTimeEntriesTotal = createSelector(selectProjectTicketTimeEntriesScope, (s) => s.total);
+export const selectProjectTicketTimeEntriesPage = createSelector(selectProjectTicketTimeEntriesScope, (s) => s.page);
+export const selectProjectTicketTimeEntriesPageSize = createSelector(
+  selectProjectTicketTimeEntriesScope,
+  (s) => s.pageSize,
+);

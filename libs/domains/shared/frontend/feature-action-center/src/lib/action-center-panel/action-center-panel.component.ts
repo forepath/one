@@ -94,7 +94,7 @@ export class ActionCenterPanelComponent {
   protected readonly silencedTabLabel = $localize`:@@featureActionCenter-tabSilenced:Silenced`;
   protected readonly tabsLabel = $localize`:@@featureActionCenter-tabsLabel:To-do views`;
   protected readonly emptyTitle = $localize`:@@featureActionCenter-emptyTitle:All done`;
-  protected readonly emptyMessage = $localize`:@@featureActionCenter-emptyMessage:Nothing needs your attention right now. New to-dos appear here as soon as they come up.`;
+  protected readonly emptyMessage = $localize`:@@featureActionCenter-emptyMessage:Nothing needs your attention right now.`;
   protected readonly noSilencesTitle = $localize`:@@featureActionCenter-noSilencesTitle:Nothing silenced`;
   protected readonly noSilencesMessage = $localize`:@@featureActionCenter-noSilencesMessage:Silence a to-do with the bell icon to hide it for you or (admins) for everyone.`;
   protected readonly loadingLabel = $localize`:@@featureActionCenter-loading:Loading to-dos`;

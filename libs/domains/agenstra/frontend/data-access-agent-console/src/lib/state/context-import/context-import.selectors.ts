@@ -7,8 +7,6 @@ export const selectAtlassianContextImportState =
 
 export const selectAtlassianConnections = createSelector(selectAtlassianContextImportState, (s) => s.connections);
 
-export const selectExternalImportConfigs = createSelector(selectAtlassianContextImportState, (s) => s.configs);
-
 export const selectAtlassianContextImportLoading = createSelector(selectAtlassianContextImportState, (s) => s.loading);
 
 export const selectAtlassianContextImportError = createSelector(selectAtlassianContextImportState, (s) => s.error);

@@ -13,10 +13,6 @@ import {
   deleteAdminWebhook,
   deleteAdminWebhookFailure,
   deleteAdminWebhookSuccess,
-  loadAdminWebhooks,
-  loadAdminWebhooksBatch,
-  loadAdminWebhooksFailure,
-  loadAdminWebhooksSuccess,
   rotateAdminWebhookSigningSecret,
   rotateAdminWebhookSigningSecretFailure,
   rotateAdminWebhookSigningSecretSuccess,
@@ -48,34 +44,6 @@ describe('adminWebhooksReducer', () => {
     expect(adminWebhooksReducer(undefined, { type: 'UNKNOWN' } as never)).toEqual(initialAdminWebhooksState);
   });
 
-  it('handles load lifecycle', () => {
-    const seeded = { ...initialAdminWebhooksState, endpoints: [baseEndpoint({ id: 'seed' })] };
-    let state = adminWebhooksReducer(seeded, loadAdminWebhooks());
-
-    expect(state.loading).toBe(true);
-    expect(state.endpoints).toEqual([]);
-
-    const endpoints = [baseEndpoint({ id: 'b', name: 'Beta' }), baseEndpoint({ id: 'a', name: 'Alpha' })];
-
-    state = adminWebhooksReducer(state, loadAdminWebhooksSuccess({ endpoints }));
-    expect(state.loading).toBe(false);
-    expect(state.endpoints.map((item) => item.id)).toEqual(['a', 'b']);
-    state = adminWebhooksReducer(state, loadAdminWebhooksFailure({ error: 'failed' }));
-    expect(state.loading).toBe(false);
-    expect(state.error).toBe('failed');
-  });
-
-  it('stores accumulated endpoints during batch load', () => {
-    const accumulated = [baseEndpoint({ id: '1' }), baseEndpoint({ id: '2' })];
-    const state = adminWebhooksReducer(
-      initialAdminWebhooksState,
-      loadAdminWebhooksBatch({ offset: 10, accumulatedEndpoints: accumulated }),
-    );
-
-    expect(state.endpoints).toEqual(accumulated);
-    expect(state.loading).toBe(true);
-  });
-
   it('stores signing secret on create success', () => {
     const endpoint = baseEndpoint({ signingSecret: 'secret-value' });
     let state = adminWebhooksReducer(initialAdminWebhooksState, createAdminWebhook({ dto: {} as never }));
@@ -88,17 +56,13 @@ describe('adminWebhooksReducer', () => {
     expect(state.lastCreatedSigningSecret).toBeNull();
   });
 
-  it('updates and deletes endpoints', () => {
+  it('tracks the delete lifecycle', () => {
     const endpoint = baseEndpoint();
-    let state = adminWebhooksReducer(
-      { ...initialAdminWebhooksState, endpoints: [endpoint] },
-      deleteAdminWebhook({ id: endpoint.id }),
-    );
+    let state = adminWebhooksReducer(initialAdminWebhooksState, deleteAdminWebhook({ id: endpoint.id }));
 
     expect(state.deleting).toBe(true);
     state = adminWebhooksReducer(state, deleteAdminWebhookSuccess({ id: endpoint.id }));
     expect(state.deleting).toBe(false);
-    expect(state.endpoints).toEqual([]);
     state = adminWebhooksReducer({ ...state, deleting: true }, deleteAdminWebhookFailure({ error: 'denied' }));
     expect(state.deleting).toBe(false);
     expect(state.error).toBe('denied');
@@ -123,24 +87,23 @@ describe('adminWebhooksReducer', () => {
     expect(state.lastTestDelivery).toEqual(delivery);
   });
 
-  it('replaces endpoint on update success', () => {
+  it('tracks the update lifecycle', () => {
     const endpoint = baseEndpoint({ name: 'Old' });
     let state = adminWebhooksReducer(
-      { ...initialAdminWebhooksState, endpoints: [endpoint], saving: true },
+      { ...initialAdminWebhooksState, saving: true },
       updateAdminWebhookSuccess({ endpoint: { ...endpoint, name: 'New' } }),
     );
 
     expect(state.saving).toBe(false);
-    expect(state.endpoints[0].name).toBe('New');
     state = adminWebhooksReducer(state, updateAdminWebhookFailure({ error: 'bad request' }));
     expect(state.saving).toBe(false);
     expect(state.error).toBe('bad request');
   });
 
-  it('reveals the rotated signing secret once and keeps it out of the endpoint list', () => {
+  it('reveals the rotated signing secret once', () => {
     const endpoint = baseEndpoint();
     let state = adminWebhooksReducer(
-      { ...initialAdminWebhooksState, endpoints: [endpoint] },
+      initialAdminWebhooksState,
       rotateAdminWebhookSigningSecret({ id: endpoint.id, dto: { overlapHours: 24 } }),
     );
 
@@ -157,8 +120,6 @@ describe('adminWebhooksReducer', () => {
       signingSecret: 'rotated',
       previousSigningSecretExpiresAt: '2024-01-03T00:00:00Z',
     });
-    expect(state.endpoints[0].signingSecret).toBeUndefined();
-    expect(state.endpoints[0].previousSigningSecretExpiresAt).toBe('2024-01-03T00:00:00Z');
     state = adminWebhooksReducer(state, clearAdminWebhookRotatedSigningSecret());
     expect(state.lastRotatedSigningSecret).toBeNull();
   });

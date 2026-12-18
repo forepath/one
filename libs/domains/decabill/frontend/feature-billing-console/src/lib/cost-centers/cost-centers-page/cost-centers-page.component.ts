@@ -20,6 +20,7 @@ import {
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcFormSwitchComponent,
@@ -38,6 +39,7 @@ import {
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 
 import { accountingMoney, accountingToday, accountingYearStart } from '../../accounting/accounting-ui';
@@ -138,6 +140,7 @@ export function costCenterTree(items: readonly CostCenterListItem[]): CostCenter
   selector: 'framework-cost-centers-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     CostCenterChartComponent,
@@ -167,6 +170,7 @@ export function costCenterTree(items: readonly CostCenterListItem[]): CostCenter
     FpcTabComponent,
     FpcTabGroupComponent,
     FpcTableCellDirective,
+    FpcFormCheckComponent,
   ],
   templateUrl: './cost-centers-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

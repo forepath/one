@@ -37,9 +37,9 @@ export class WebhookEndpointService {
     return this.options.eventCatalog.map((type) => ({ type, description: type }));
   }
 
-  async list(limit: number, offset: number): Promise<WebhookEndpointResponseDto[]> {
+  async list(limit: number, offset: number, search?: string): Promise<WebhookEndpointResponseDto[]> {
     const scopeKey = this.options.resolveScopeKey();
-    const rows = await this.endpointsRepository.findAllByScope(scopeKey, limit, offset);
+    const rows = await this.endpointsRepository.findAllByScope(scopeKey, limit, offset, search);
 
     return rows.map((row) => this.toResponse(row));
   }
