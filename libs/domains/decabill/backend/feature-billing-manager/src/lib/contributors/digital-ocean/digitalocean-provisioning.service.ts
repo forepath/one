@@ -427,7 +427,7 @@ export class DigitaloceanProvisioningService {
           name: config.name,
           region: config.location,
           size: config.serverType,
-          image: 'ubuntu-22-04-x64',
+          image: 'ubuntu-26-04-x64',
           user_data: userDataPlain,
           ...(sshKeyId ? { ssh_keys: [sshKeyId] } : {}),
         },
