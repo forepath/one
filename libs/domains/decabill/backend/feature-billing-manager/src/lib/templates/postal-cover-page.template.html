@@ -181,6 +181,9 @@
     <div class="content">
       <h1 class="title">{{documentTitle}}</h1>
       <p class="meta">{{documentNumber}}{{#if dateLabel}} &ndash; {{dateLabel}}{{/if}}</p>
+      {{#if customerReference}}
+      <p class="meta">Your reference: {{customerReference}}</p>
+      {{/if}}
       <p class="note">{{coverNote}}</p>
     </div>
     <div class="footer">{{footerLine}}</div>

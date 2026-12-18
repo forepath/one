@@ -224,6 +224,7 @@ export class AccountingPostingService implements AccountingPostingPort {
       return this.entry({
         documentDate: date,
         documentNumber: credit.documentNumber,
+        externalReference: invoice.customerOrderReference ?? null,
         description: `Credit note ${credit.documentNumber} for ${invoice.invoiceNumber ?? invoice.id}`,
         sourceType: JournalSourceType.CREDIT_DOCUMENT,
         sourceId: credit.id,
@@ -640,6 +641,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     return this.entry({
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
+      externalReference: invoice.customerOrderReference ?? null,
       description: `${sign === 1 ? 'Invoice' : 'Cancellation of invoice'} ${invoice.invoiceNumber ?? invoice.id}`,
       sourceType: JournalSourceType.INVOICE,
       sourceId: invoice.id,
@@ -824,6 +826,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     return this.entry({
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
+      externalReference: invoice.customerOrderReference ?? null,
       description: description.trim(),
       sourceType: JournalSourceType.SETTLEMENT,
       sourceId: settlement.id,
@@ -977,6 +980,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     return this.entry({
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
+      externalReference: invoice.ourOrderReference ?? null,
       description:
         `${sign === 1 ? 'Supplier invoice' : 'Cancellation of supplier invoice'} ${invoice.invoiceNumber ?? ''}`.trim(),
       sourceType: JournalSourceType.SUPPLIER_INVOICE,
@@ -1095,6 +1099,7 @@ export class AccountingPostingService implements AccountingPostingPort {
     return this.entry({
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
+      externalReference: invoice.ourOrderReference ?? null,
       description: `Supplier ${settlement.type.replace('_', ' ')} ${invoice.invoiceNumber ?? ''}`.trim(),
       sourceType: JournalSourceType.SETTLEMENT,
       sourceId: settlement.id,

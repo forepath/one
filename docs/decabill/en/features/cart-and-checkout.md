@@ -78,6 +78,10 @@ The result lists every component with its status (`placed`, `awaiting_confirmati
 
 Plan lines keep their `requestedConfig`, including the chosen operating system (`osImage`, see [Customer operating system selection](./customer-os-image-selection.md)). The image is resolved and validated when the subscription is placed at checkout, with the same rules as `POST /subscriptions`: an image that is not (or no longer) selectable for the plan and the line's addons makes that component fail, and it stays in the cart with the error.
 
+### Customer references
+
+`PUT /cart` accepts `customerReferences` (purchase order number, order date, contract, project, buyer reference). The checkout carries them to the article order and every subscription it creates and clears them once the cart is empty. Customers with `orderReferenceRequired` in their profile cannot check out without an order reference (400; a standing order reference satisfies it). See [Customer references](./customer-references.md).
+
 ## Promotion codes
 
 The checkout page has one code field:

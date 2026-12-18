@@ -308,6 +308,11 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'vehicle.maintenance_record.deleted',
   'vehicle.licence_check.deleted',
   'vehicle.licence_check.overdue',
+  'customer_reference.created',
+  'customer_reference.updated',
+  'customer_reference.deleted',
+  'reference_document.uploaded',
+  'reference_document.deleted',
 ] as const;
 
 export type BillingNotificationEventType = (typeof BILLING_NOTIFICATION_EVENTS)[number];

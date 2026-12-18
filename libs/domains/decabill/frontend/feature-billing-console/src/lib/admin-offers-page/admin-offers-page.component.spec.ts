@@ -4,6 +4,7 @@ import {
   AdminOffersFacade,
   AdminBillingService,
   AdminOffersService,
+  CustomerReferencesService,
   type AdminOfferListItem,
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
@@ -75,6 +76,7 @@ describe('AdminOffersPageComponent (data list)', () => {
         DecimalPipe,
         { provide: AdminOffersFacade, useValue: facade },
         { provide: AdminOffersService, useValue: service },
+        { provide: CustomerReferencesService, useValue: { list: jest.fn(() => of({ items: [], total: 0 })) } },
         {
           provide: AdminBillingService,
           useValue: {
@@ -222,6 +224,15 @@ describe('AdminOffersPageComponent (data list)', () => {
     component.confirmAccept();
     expect(facade['acceptOffer']).toHaveBeenCalledWith('p2', { notifyCustomer: true, notifyInvoices: false });
     expect(component.pendingAccept()).toBeNull();
+
+    // References the customer gave outside the system are recorded with the acceptance.
+    component.onRowAction(open, 'accept');
+    component.acceptReferences.update((form) => ({ ...form, orderReference: 'PO-77' }));
+    component.confirmAccept();
+    expect(facade['acceptOffer']).toHaveBeenLastCalledWith(
+      'p2',
+      expect.objectContaining({ customerReferences: expect.objectContaining({ orderReference: 'PO-77' }) }),
+    );
 
     component.onRowAction(expired, 'decline');
     expect(component.pendingDecline()?.id).toBe('p3');

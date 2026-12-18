@@ -11,6 +11,7 @@ import { CustomerDeliveryAddressesRepository } from '../../shop/repositories/cus
 import { InventoryReservationService } from '../../shop/services/inventory-reservation.service';
 import { planGoodsBackorderable, planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { assertShopQuantity } from '../../shop/utils/shop-quantity.util';
+import { customerReferencesFromPayload, EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { CART_MAX_LINES, CART_MAX_PLAN_LINES, CartItemKind } from '../constants/cart.constants';
 import type {
   AddCartItemDto,
@@ -187,7 +188,7 @@ export class CartService {
         cart.id,
         (cart.items ?? []).map((item) => item.id),
       );
-      await this.carts.updateCart(manager, cart.id, { customerNote: null });
+      await this.carts.updateCart(manager, cart.id, { customerNote: null, ...EMPTY_CUSTOMER_REFERENCES });
     });
 
     return await this.get(userId);
@@ -203,6 +204,7 @@ export class CartService {
       await this.carts.updateCart(manager, cart.id, {
         ...(dto.deliveryAddressId !== undefined ? { deliveryAddressId: dto.deliveryAddressId } : {}),
         ...(dto.customerNote !== undefined ? { customerNote: dto.customerNote } : {}),
+        ...(dto.customerReferences !== undefined ? customerReferencesFromPayload(dto.customerReferences) : {}),
       });
     });
 

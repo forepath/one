@@ -64,6 +64,13 @@ export class SupplierProfileFieldsDto {
   @ValidateIf((_, value) => value !== null && value !== '')
   @Matches(/^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$/, { message: 'Invalid account number' })
   defaultExpenseAccountNumber?: string | null;
+
+  /** Our customer / account number at the supplier (printed on their documents, used for payment matching). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Customer number at the supplier must be a string' })
+  @MaxLength(64, { message: 'Customer number at the supplier must be at most 64 characters' })
+  ourCustomerNumber?: string | null;
 }
 
 export class CreateAdminSupplierProfileDto extends SupplierProfileFieldsDto {}

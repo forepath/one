@@ -390,7 +390,12 @@
           <span class="meta-label">Originally due</span>
           <span class="meta-value">{{invoiceDueDate}}</span>
         </div>
-        {{/if}}
+        {{/if}} {{#each referenceCards}}
+        <div class="meta-card">
+          <span class="meta-label">{{label}}</span>
+          <span class="meta-value">{{value}}</span>
+        </div>
+        {{/each}}
       </div>
 
       <div class="addresses">

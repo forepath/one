@@ -180,6 +180,13 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 `supplier_profile.custom_data_*` events include `profileId` and `key` only (no values).
 
+### Customer references
+
+- `customer_reference.created`, `customer_reference.updated`, `customer_reference.deleted`: registry entries of a customer's references (`customerReference`: `id`, `userId`, `kind`, `value`, `issuedOn`, `validUntil`, `createdByAdmin`)
+- `reference_document.uploaded`, `reference_document.deleted`: documents backing a reference or a supplier invoice (`referenceDocument`: `id`, `ownerType` `customer_reference` | `supplier_invoice`, `ownerId`, `userId`, `contentType`, `byteSize`, `uploadedByAdmin`; no file name)
+
+Payloads of `offer.*`, `invoice.*`, `subscription.*`, `project.*` and `article_order.*` events include `customerReferences` (`orderReference`, `orderDate`, `contractReference`, `projectReference`, `buyerReference`, or `null`). Unlike other free text, reference values are part of payloads on purpose: a purchase order number is the business identifier integrations (ERP, procurement) match documents by. See [Customer references](./customer-references.md).
+
 ### Identity
 
 - `user.created`, `user.updated`, `user.deleted` (shared identity events, same names as Agenstra; `client_id` is omitted)

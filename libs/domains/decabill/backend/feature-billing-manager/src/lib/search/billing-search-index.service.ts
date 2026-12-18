@@ -235,6 +235,7 @@ export class BillingSearchIndexService {
           number: { type: 'text', fields: { keyword: { type: 'keyword' } } },
           invoiceNumber: { type: 'text', fields: { keyword: { type: 'keyword' } } },
           offerNumber: { type: 'text', fields: { keyword: { type: 'keyword' } } },
+          customerOrderReference: { type: 'text', fields: { keyword: { type: 'keyword' } } },
           subscriptionNumber: { type: 'text', fields: { keyword: { type: 'keyword' } } },
           name: { type: 'text' },
           title: { type: 'text' },

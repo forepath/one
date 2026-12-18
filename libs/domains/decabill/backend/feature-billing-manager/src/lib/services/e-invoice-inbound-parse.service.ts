@@ -8,6 +8,7 @@ import type {
   SupplierInvoiceParsePreviewLineDto,
   SupplierInvoiceParsePreviewResponseDto,
 } from '../dto/supplier-invoice.dto';
+import { normalizeCustomerReference } from '../utils/customer-reference.utils';
 
 /** Largest document the parser accepts (same as the supplier invoice upload limit). */
 export const E_INVOICE_PARSE_MAX_INPUT_BYTES = 15 * 1024 * 1024;
@@ -156,6 +157,18 @@ export class EInvoiceInboundParseService {
     }
 
     return {
+      // Document references of the supplier invoice: its number (BT-1), our references (BT-10 / BT-13) and the contract
+      // (BT-12); prefilled, the admin confirms them.
+      invoiceNumber: this.extractReference(this.extractBlock(xml, 'rsm:ExchangedDocument'), 'ID'),
+      buyerReference: this.extractReference(xml, 'BuyerReference'),
+      orderReference: this.extractReference(
+        this.extractBlock(xml, 'ram:BuyerOrderReferencedDocument'),
+        'IssuerAssignedID',
+      ),
+      contractReference: this.extractReference(
+        this.extractBlock(xml, 'ram:ContractReferencedDocument'),
+        'IssuerAssignedID',
+      ),
       issueDate: issueDate ? this.normalizeDate(issueDate) : null,
       dueDate: dueDate ? this.normalizeDate(dueDate) : null,
       currency,
@@ -200,6 +213,43 @@ export class EInvoiceInboundParseService {
     }
 
     return items;
+  }
+
+  /** First `<tag>…</tag>` element (namespace prefix included in `tag`); null when absent. */
+  private extractBlock(xml: string, tag: string): string | null {
+    // The tag must end at `>` or whitespace (`<rsm:ExchangedDocument` must not match `<rsm:ExchangedDocumentContext`).
+    const start = xml.search(new RegExp(`<${tag.replace(':', '\\:')}[\\s>]`));
+
+    if (start < 0) {
+      return null;
+    }
+
+    const end = xml.indexOf(`</${tag}>`, start);
+
+    return end < 0 ? null : xml.slice(start, end + tag.length + 3);
+  }
+
+  /** Text of a reference element, XML entities decoded, normalized to a single line of at most 64 characters. */
+  private extractReference(xml: string | null, tag: string): string | null {
+    if (!xml) {
+      return null;
+    }
+
+    const pattern = new RegExp(`<(?:ram:)?${tag}(?:\\s[^>]*)?>([^<]{1,512})<`, 'i');
+    const raw = xml.match(pattern)?.[1];
+
+    if (!raw) {
+      return null;
+    }
+
+    const decoded = raw
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&');
+
+    return normalizeCustomerReference(decoded);
   }
 
   private extractTagValue(xml: string, tag: string): string | null {

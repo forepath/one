@@ -19,6 +19,8 @@ import {
   BillingCapabilitiesFacade,
   AdminBillingService,
   AdminOffersService,
+  CustomerReferencesService,
+  type CustomerReferenceScope,
   type EffectiveDocumentTerms,
   fillPeriodSeriesPoints,
   type AdminOfferDetailResponse,
@@ -96,6 +98,18 @@ import {
 } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getOfferStatusBadgeTone, getOfferStatusLabel, getUnavailableLabel } from '../billing-status-labels';
+import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
+import { CustomerReferencesOrderFormComponent } from '../customer-references/customer-references-order-form/customer-references-order-form.component';
+import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
+import {
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasCustomerReferences,
+  isCustomerReferencesFormValid,
+  referencesErrorMessage,
+  uploadOrderReferenceDocument,
+} from '../customer-references/customer-references.util';
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
@@ -170,6 +184,9 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   selector: 'framework-admin-offers-page',
   standalone: true,
   imports: [
+    CustomerReferencesFieldsComponent,
+    CustomerReferencesOrderFormComponent,
+    CustomerReferencesSummaryComponent,
     DeliveryChoiceComponent,
     FxNoticeComponent,
     FpcMoneyPipe,
@@ -234,6 +251,7 @@ export class AdminOffersPageComponent implements OnInit {
 
   private readonly facade = inject(AdminOffersFacade);
   private readonly adminOffersService = inject(AdminOffersService);
+  private readonly customerReferencesService = inject(CustomerReferencesService);
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly datePipe = inject(DatePipe);
@@ -421,6 +439,13 @@ export class AdminOffersPageComponent implements OnInit {
       value: (offer) => (offer.expiresAt ? this.formatDate(offer.expiresAt) : ''),
       priority: 3,
     },
+    {
+      id: 'orderReference',
+      label: $localize`:@@featureAdminOffers-colOrderReference:Customer reference`,
+      value: (offer) => offer.customerReferences?.orderReference ?? '',
+      priority: 3,
+      hidden: true,
+    },
   ];
 
   readonly auditLabel = $localize`:@@featureAdminOffers-audit:Audit log`;
@@ -533,6 +558,16 @@ export class AdminOffersPageComponent implements OnInit {
   readonly pendingAccept = signal<AdminOfferListItem | null>(null);
   acceptNotifyCustomer = true;
   acceptNotifyInvoices = true;
+  /** References the customer gave with the acceptance (purchase order) and its document. */
+  readonly acceptReferences = signal(emptyCustomerReferencesForm());
+  readonly acceptDocument = signal<File | null>(null);
+  readonly acceptUploading = signal(false);
+  readonly acceptError = signal<string | null>(null);
+  readonly acceptScope = computed<CustomerReferenceScope | null>(() => {
+    const offer = this.pendingAccept();
+
+    return offer ? { kind: 'admin', userId: offer.userId } : null;
+  });
   readonly acceptConfirmTitle = $localize`:@@featureAdminOffers-acceptTitle:Accept offer for the customer?`;
   readonly acceptConfirmMessage = computed(() => {
     const offer = this.pendingAccept();
@@ -611,6 +646,12 @@ export class AdminOffersPageComponent implements OnInit {
   /** Document note printed on the offer (not carried to the resulting invoice). */
   createNote = '';
   editNote = '';
+  /** The customer's references known before acceptance and whether acceptance needs an order reference. */
+  readonly createReferences = signal(emptyCustomerReferencesForm());
+  readonly editReferences = signal(emptyCustomerReferencesForm());
+  createReferenceRequired = false;
+  editReferenceRequired = false;
+  readonly orderReferenceColumnLabel = $localize`:@@featureAdminOffers-colOrderReference:Customer reference`;
   /** Global default terms (inherited when an offer leaves its terms empty). */
   readonly documentTermsDefaults = signal<EffectiveDocumentTerms | null>(null);
   editLineItems: OfferFormLineItem[] = [createEmptyOfferFormLine()];
@@ -901,21 +942,63 @@ export class AdminOffersPageComponent implements OnInit {
     this.previewOfferModalOpen.set(false);
     this.acceptNotifyCustomer = true;
     this.acceptNotifyInvoices = true;
+    this.acceptReferences.set(customerReferencesToForm(offer.customerReferences));
+    this.acceptDocument.set(null);
+    this.acceptError.set(null);
     this.pendingAccept.set(offer);
   }
 
+  /** Stores the purchase order document (if any) in the customer's registry first, then records the acceptance. */
   confirmAccept(): void {
     const offer = this.pendingAccept();
 
-    this.pendingAccept.set(null);
+    if (!offer || this.acceptUploading()) return;
 
-    if (offer) {
+    if (!isCustomerReferencesFormValid(this.acceptReferences(), offer.customerReferenceRequired ?? false)) {
+      this.acceptError.set(this.acceptReferenceMissing);
+      // The dialog closes on confirm: keep it open for the correction.
+      queueMicrotask(() => this.pendingAccept.set(offer));
+
+      return;
+    }
+
+    const input = customerReferencesFormToInput(this.acceptReferences());
+    const document = this.acceptDocument();
+    const accept = () => {
+      this.pendingAccept.set(null);
       this.facade.acceptOffer(offer.id, {
         notifyCustomer: this.acceptNotifyCustomer,
         notifyInvoices: this.acceptNotifyInvoices,
+        ...(hasCustomerReferences(input) ? { customerReferences: input } : {}),
       });
+    };
+
+    if (!document || !input.orderReference) {
+      accept();
+
+      return;
     }
+
+    this.acceptUploading.set(true);
+    this.acceptError.set(null);
+    uploadOrderReferenceDocument(
+      this.customerReferencesService,
+      { kind: 'admin', userId: offer.userId },
+      input,
+      document,
+    ).subscribe({
+      next: () => {
+        this.acceptUploading.set(false);
+        accept();
+      },
+      error: (error: unknown) => {
+        this.acceptUploading.set(false);
+        this.acceptError.set(referencesErrorMessage(error));
+      },
+    });
   }
+
+  readonly acceptReferenceMissing = $localize`:@@featureAdminOffers-acceptReferenceMissing:This offer needs the customer's order reference.`;
 
   openDeclineDialog(offer: AdminOfferListItem): void {
     if (!this.canDeclineOffer(offer)) return;
@@ -1000,6 +1083,8 @@ export class AdminOffersPageComponent implements OnInit {
     this.createTermsForm = emptyDocumentTermsForm();
     this.createInvoicingForm = emptyOfferInvoicingForm();
     this.createNote = '';
+    this.createReferences.set(emptyCustomerReferencesForm());
+    this.createReferenceRequired = false;
     this.createUserId = '';
     this.createLineItems = [createEmptyOfferFormLine()];
     showBillingModal(this.createModalOpen);
@@ -1020,6 +1105,8 @@ export class AdminOffersPageComponent implements OnInit {
     this.editTermsForm = emptyDocumentTermsForm();
     this.editInvoicingForm = emptyOfferInvoicingForm();
     this.editNote = '';
+    this.editReferences.set(emptyCustomerReferencesForm());
+    this.editReferenceRequired = false;
     showBillingModal(this.editModalOpen);
 
     this.adminOffersService
@@ -1038,6 +1125,8 @@ export class AdminOffersPageComponent implements OnInit {
           this.editTermsForm = documentTermsFormFromTerms(detail);
           this.editInvoicingForm = offerInvoicingFormFromOffer(detail);
           this.editNote = detail.note ?? '';
+          this.editReferences.set(customerReferencesToForm(detail.customerReferences));
+          this.editReferenceRequired = detail.customerReferenceRequired ?? false;
           this.editLineItems =
             detail.lineItems.length > 0 ? mapOfferDetailLinesToForm(detail.lineItems) : [createEmptyOfferFormLine()];
           this.editDetailLoading = false;
@@ -1118,6 +1207,8 @@ export class AdminOffersPageComponent implements OnInit {
       ...offerInvoicingFormToDto(this.createInvoicingForm),
       lineItems: mapOfferFormLinesToDto(this.createLineItems),
       note: documentNoteToInput(this.createNote),
+      customerReferences: customerReferencesFormToInput(this.createReferences()),
+      customerReferenceRequired: this.createReferenceRequired,
     });
   }
 
@@ -1134,6 +1225,8 @@ export class AdminOffersPageComponent implements OnInit {
       ...offerInvoicingFormToDto(this.editInvoicingForm),
       lineItems: mapOfferFormLinesToDto(this.editLineItems),
       note: documentNoteToInput(this.editNote),
+      customerReferences: customerReferencesFormToInput(this.editReferences()),
+      customerReferenceRequired: this.editReferenceRequired,
     });
   }
 
@@ -1142,6 +1235,7 @@ export class AdminOffersPageComponent implements OnInit {
       Boolean(this.createUserId) &&
       isOfferFormValid(this.createLineItems) &&
       isDocumentTermsFormValid(this.createTermsForm) &&
+      isCustomerReferencesFormValid(this.createReferences()) &&
       !getOfferInvoiceDelayDaysError(this.createInvoicingForm) &&
       this.linesFitOfferCurrency(this.createForm.currency, this.createLineItems)
     );
@@ -1151,6 +1245,7 @@ export class AdminOffersPageComponent implements OnInit {
     return (
       isOfferFormValid(this.editLineItems) &&
       isDocumentTermsFormValid(this.editTermsForm) &&
+      isCustomerReferencesFormValid(this.editReferences()) &&
       !getOfferInvoiceDelayDaysError(this.editInvoicingForm) &&
       !this.editDetailLoading &&
       this.linesFitOfferCurrency(this.editForm.currency, this.editLineItems)

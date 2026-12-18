@@ -141,6 +141,26 @@ describe('AccountingDatevLedgerService', () => {
     expect([oss[0], oss[7], oss[39], oss[40]]).toEqual(['119,00', '8331', 'AT', '19,00']);
   });
 
+  it('exports the external reference as Beleginfo 1 (customer reference, or our order on supplier documents)', async () => {
+    entries = [{ ...invoiceEntry, externalReference: 'PO-4711' }];
+
+    const [customerRow] = (await service.buildRows(params)).rows;
+
+    expect([customerRow[20], customerRow[21]]).toEqual(['Kundenreferenz', 'PO-4711']);
+
+    links = [{ entryId: 'e1', linkType: JournalLinkType.SUPPLIER_INVOICE, targetId: 'sinv-1' }];
+
+    const [supplierRow] = (await service.buildRows(params)).rows;
+
+    expect(supplierRow[20]).toBe('Bestellnummer');
+
+    entries = [invoiceEntry];
+
+    const [withoutReference] = (await service.buildRows(params)).rows;
+
+    expect([withoutReference[20], withoutReference[21]]).toEqual(['', '']);
+  });
+
   it('can leave out bank postings (the advisor imports bank data directly)', async () => {
     links = [{ entryId: 'e1', linkType: JournalLinkType.BANK_TRANSACTION, targetId: 'bt-1' }];
 

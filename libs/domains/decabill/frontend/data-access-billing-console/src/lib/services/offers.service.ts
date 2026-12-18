@@ -5,6 +5,7 @@ import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
 import type {
+  AcceptOfferDto,
   CustomerOfferDetailResponse,
   CustomerOfferListItem,
   OffersSummaryResponse,
@@ -58,8 +59,8 @@ export class OffersService {
     return this.http.get(`${this.apiUrl}/offers/${id}/confirmation/pdf`, { responseType: 'blob' });
   }
 
-  acceptOffer(id: string): Observable<CustomerOfferDetailResponse> {
-    return this.http.post<CustomerOfferDetailResponse>(`${this.apiUrl}/offers/${id}/accept`, {});
+  acceptOffer(id: string, dto: AcceptOfferDto = {}): Observable<CustomerOfferDetailResponse> {
+    return this.http.post<CustomerOfferDetailResponse>(`${this.apiUrl}/offers/${id}/accept`, dto);
   }
 
   declineOffer(id: string): Observable<CustomerOfferDetailResponse> {

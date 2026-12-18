@@ -4,7 +4,8 @@ Dear {{recipientName}},
 
 We have not yet received full payment for invoice {{invoiceNumber}}.
 
-Amount due: {{amountLabel}}{{#if chargesLabel}} (including {{chargesLabel}} of charges){{/if}}
+Amount due: {{amountLabel}}{{#if chargesLabel}} (including {{chargesLabel}} of charges){{/if}}{{#if customerReference}}
+Your reference: {{customerReference}}{{/if}}
 Please pay by {{deadlineLabel}}.
 
 The notice {{noticeNumber}} is attached to this email. You can also view it and pay from your billing account.

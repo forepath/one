@@ -103,6 +103,25 @@ export class EInvoiceUblService {
       cbc(billing, 'ID', options.referencedInvoiceNumber);
     }
 
+    // BT-12 contract, BG-24 supporting documents and (invoices only) BT-11 project, in the UBL sequence.
+    if (options.contractReference?.trim()) {
+      cbc(doc.ele(NS_CAC, 'cac:ContractDocumentReference'), 'ID', options.contractReference.trim());
+    }
+
+    for (const supporting of options.supportingDocuments ?? []) {
+      const reference = doc.ele(NS_CAC, 'cac:AdditionalDocumentReference');
+
+      cbc(reference, 'ID', supporting.id);
+
+      if (supporting.description?.trim()) {
+        cbc(reference, 'DocumentDescription', supporting.description.trim());
+      }
+    }
+
+    if (!isCredit && options.projectReference?.trim()) {
+      cbc(doc.ele(NS_CAC, 'cac:ProjectReference'), 'ID', options.projectReference.trim());
+    }
+
     this.party(doc, 'cac:AccountingSupplierParty', {
       name: issuer.name,
       street: issuer.addressLine1,

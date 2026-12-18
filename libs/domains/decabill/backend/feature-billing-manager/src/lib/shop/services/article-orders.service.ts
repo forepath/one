@@ -35,6 +35,11 @@ import { SHIPPING_LINE_DESCRIPTION, SHIPPING_LINE_KIND } from '../../shipping/co
 import { ShippingQuoteService } from '../../shipping/services/shipping-quote.service';
 import { goodsWeightKg, splitShippingByTaxCategory } from '../../shipping/utils/shipping-split.util';
 import {
+  customerReferencesFromPayload,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '../../utils/customer-reference.utils';
+import {
   ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES,
   ARTICLE_ORDER_CANCELLABLE_STATUSES,
   ARTICLE_ORDER_NUMBER_PREFIX,
@@ -186,6 +191,7 @@ export class ArticleOrdersService implements OnModuleInit {
             totalNet: totalNet.toFixed(4),
             shippingNet: shippingNet > 0 ? shippingNet.toFixed(4) : null,
             customerNote: dto.customerNote ?? null,
+            ...customerReferencesFromPayload(dto.customerReferences),
             backorderReason,
           },
           lines,
@@ -814,6 +820,7 @@ export class ArticleOrdersService implements OnModuleInit {
           lineInputs: [...articleLines, ...promotions.discountLines, ...this.shippingLines(order, orderLines)],
           promotionApplications: promotions.applications,
           note: `Order ${order.orderNumber}`,
+          customerReferences: pickCustomerReferences(order),
         });
 
         draftId = draft.id;
@@ -961,6 +968,7 @@ export class ArticleOrdersService implements OnModuleInit {
       totalNet: Number(order.totalNet),
       shippingNet: order.shippingNet === null || order.shippingNet === undefined ? null : Number(order.shippingNet),
       customerNote: order.customerNote ?? null,
+      customerReferences: toCustomerReferencesPayload(order),
       invoiceId: order.invoiceId ?? null,
       confirmedAt: order.confirmedAt?.toISOString() ?? null,
       decisionNote: order.decisionNote ?? null,

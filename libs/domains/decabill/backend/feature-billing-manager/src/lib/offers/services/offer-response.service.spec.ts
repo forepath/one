@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
+import { EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { OfferStatus } from '../constants/offer-status.constants';
 
 import { OfferResponseService } from './offer-response.service';
@@ -60,6 +61,7 @@ describe('OfferResponseService', () => {
       status: OfferStatus.ACCEPTED,
       acceptedAt: expect.any(Date),
       acceptedByAdmin: true,
+      ...EMPTY_CUSTOMER_REFERENCES,
     });
     expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalledWith('offer-1', {
       skipInvoiceNotification: false,
@@ -82,6 +84,83 @@ describe('OfferResponseService', () => {
         }),
       }),
     );
+  });
+
+  describe('customer references', () => {
+    const customerReferences = { registerSnapshot: jest.fn() };
+    const withReferences = new OfferResponseService(
+      offersRepository as never,
+      customerProfilesService as never,
+      offerFulfillmentService as never,
+      offerConfirmationService as never,
+      billingEmailPublisher as never,
+      billingNotificationPublisher as never,
+      billingSearchIndexService as never,
+      auditLog as never,
+      customerReferences as never,
+    );
+
+    beforeEach(() => {
+      offersRepository.findByIdOrThrow.mockResolvedValue({ ...archived, status: OfferStatus.ACCEPTED });
+    });
+
+    it('freezes the given references over the offer and the standing order reference', async () => {
+      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1', standingOrderReference: 'FRAME' });
+
+      await withReferences.accept(
+        { ...archived, customerContractReference: 'C-OFFER', customerProjectReference: 'P-OFFER' } as never,
+        { kind: 'customer' },
+        { customerReferences: { orderReference: ' PO-4711 ', orderDate: '2026-12-10', projectReference: 'P-NEW' } },
+      );
+
+      const frozen = {
+        customerOrderReference: 'PO-4711',
+        customerOrderDate: '2026-12-10',
+        customerContractReference: 'C-OFFER',
+        customerProjectReference: 'P-NEW',
+        buyerReference: null,
+      };
+
+      expect(offersRepository.claimResponse).toHaveBeenCalledWith('offer-1', expect.objectContaining(frozen));
+      expect(customerReferences.registerSnapshot).toHaveBeenCalledWith('user-1', frozen, {
+        userId: 'user-1',
+        isAdmin: false,
+      });
+    });
+
+    it('falls back to the profile standing order reference', async () => {
+      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1', standingOrderReference: 'FRAME' });
+
+      await withReferences.accept(archived as never, admin);
+
+      expect(offersRepository.claimResponse).toHaveBeenCalledWith(
+        'offer-1',
+        expect.objectContaining({ customerOrderReference: 'FRAME', customerOrderDate: null }),
+      );
+    });
+
+    it('refuses acceptance without an order reference when the offer or the profile requires one', async () => {
+      await expect(
+        withReferences.accept({ ...archived, customerReferenceRequired: true } as never, { kind: 'customer' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      customerProfilesService.getByUserId.mockResolvedValue({ id: 'profile-1', orderReferenceRequired: true });
+      await expect(withReferences.accept(archived as never, admin)).rejects.toBeInstanceOf(BadRequestException);
+      expect(offersRepository.claimResponse).not.toHaveBeenCalled();
+
+      await expect(
+        withReferences.accept(archived as never, admin, { customerReferences: { orderReference: 'PO-1' } }),
+      ).resolves.toBeDefined();
+    });
+
+    it('accepts even when registering the references fails', async () => {
+      customerReferences.registerSnapshot.mockRejectedValueOnce(new Error('db down'));
+
+      await expect(
+        withReferences.accept(archived as never, admin, { customerReferences: { orderReference: 'PO-1' } }),
+      ).resolves.toBeDefined();
+      expect(offerFulfillmentService.fulfillAcceptedOffer).toHaveBeenCalled();
+    });
   });
 
   it('suppresses the confirmation and the invoice emails separately', async () => {

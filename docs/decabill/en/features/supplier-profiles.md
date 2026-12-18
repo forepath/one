@@ -64,6 +64,10 @@ Creditor numbers are allocated lazily during monthly DATEV export (same pattern 
 
 When the creditor range is exhausted, the export emits webhook `datev.creditor_range_exhausted`. When a new creditor is assigned, `supplier_creditor.allocated` fires.
 
+## Our customer number
+
+`ourCustomerNumber` stores our customer / account number at the supplier (printed on their documents); it helps matching their invoices and our payments.
+
 ## Webhook Events
 
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`

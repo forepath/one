@@ -22,6 +22,7 @@ import {
   resolveServiceDisplayLabel,
   resolveSubscriptionItemProvisioningDisplayStatus,
   type AdminSubscriptionListItem,
+  type CustomerReferenceScope,
   type CreateUsageMeterEntryDto,
   type MeterResponse,
   type SubscriptionItemResponse,
@@ -71,6 +72,7 @@ import {
   getUnavailableLabel,
   resolveNamedLabel,
 } from '../billing-status-labels';
+import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
 import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
 import {
   dbBulkSummary,
@@ -117,6 +119,7 @@ export function adminSuspendedServiceState(cause: string | null | undefined): Fp
   selector: 'framework-admin-subscriptions-page',
   standalone: true,
   imports: [
+    SubscriptionReferencesModalComponent,
     FpcItemCardComponent,
     CommonModule,
     FormsModule,
@@ -359,6 +362,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   readonly rowMenu = (sub: AdminSubscriptionListItem): FpcMenuItem[] => [
     { id: 'meters', label: DB_DL_METERS, icon: 'speedometer2' },
+    ...(sub.status !== 'canceled' ? [{ id: 'references', label: this.referencesMenuLabel, icon: 'tag' }] : []),
     ...(sub.withdrawalEligibility?.canWithdraw
       ? [{ id: 'withdraw', label: DB_DL_WITHDRAW, icon: 'box-arrow-left', dividerBefore: true }]
       : []),
@@ -428,8 +432,20 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     this.expandedId.update((id) => (id === sub.id ? null : sub.id));
   }
 
+  readonly referencesMenuLabel = $localize`:@@featureCustomerReferences-menuReferences:References`;
+  /** Subscription whose references are edited (references of its future invoices). */
+  readonly referencesSubscription = signal<AdminSubscriptionListItem | null>(null);
+  readonly referencesModalOpen = signal(false);
+  readonly referencesScope = computed<CustomerReferenceScope>(() => ({
+    kind: 'admin',
+    userId: this.referencesSubscription()?.userId ?? '',
+  }));
+
   onRowAction(sub: AdminSubscriptionListItem, action: string): void {
-    if (action === 'meters') this.openMetersModal(sub);
+    if (action === 'references') {
+      this.referencesSubscription.set(sub);
+      this.referencesModalOpen.set(true);
+    } else if (action === 'meters') this.openMetersModal(sub);
     else if (action === 'withdraw') this.openWithdrawConfirm(sub);
     else if (action === 'instant-cancel') this.openInstantCancelConfirm(sub);
     else if (action === 'cancel') this.openCancelConfirm(sub);

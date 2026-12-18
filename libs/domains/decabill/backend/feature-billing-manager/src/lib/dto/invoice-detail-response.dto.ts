@@ -2,6 +2,8 @@ import { DeliveryTermsCode } from '../constants/document-terms.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 
+import type { CustomerReferencesResponseDto } from './customer-reference.dto';
+
 export class InvoiceLineItemResponseDto {
   description!: string;
   quantity!: number;
@@ -53,6 +55,8 @@ export class InvoiceDetailResponseDto {
   deliveryTermsText!: string | null;
   /** Free-text document note (printed on the PDF and embedded as BT-22); null when none. */
   note!: string | null;
+  /** The customer's references ("your reference", BT-13 / BT-12 / BT-11 / BT-10); null when none. */
+  customerReferences!: CustomerReferencesResponseDto | null;
   paidAt?: Date | null;
   createdAt!: Date;
   canPay!: boolean;

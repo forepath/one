@@ -96,6 +96,10 @@ export class SupplierProfileEntity {
   @Column({ type: 'varchar', length: 20, nullable: true, name: 'default_expense_account_number' })
   defaultExpenseAccountNumber?: string | null;
 
+  /** Our customer / account number at the supplier (printed on their documents, used for matching). */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'our_customer_number' })
+  ourCustomerNumber?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

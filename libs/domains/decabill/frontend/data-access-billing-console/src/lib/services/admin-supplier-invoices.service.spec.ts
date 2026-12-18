@@ -34,6 +34,26 @@ describe('AdminSupplierInvoicesService', () => {
     httpMock.verify();
   });
 
+  it('lists, uploads, downloads and deletes supporting documents', () => {
+    const base = `${apiUrl}/admin/billing/supplier-invoices/si-1/supporting-documents`;
+
+    service.listSupportingDocuments('si-1').subscribe();
+    httpMock.expectOne(base).flush([]);
+
+    service.uploadSupportingDocument('si-1', new File(['%PDF'], 'note.pdf'), 'Delivery note').subscribe();
+
+    const upload = httpMock.expectOne(base);
+
+    expect(upload.request.method).toBe('POST');
+    expect((upload.request.body as FormData).get('caption')).toBe('Delivery note');
+    upload.flush({});
+
+    service.downloadSupportingDocument('si-1', 'd1').subscribe();
+    expect(httpMock.expectOne(`${base}/d1/download`).request.responseType).toBe('blob');
+    service.deleteSupportingDocument('si-1', 'd1').subscribe();
+    expect(httpMock.expectOne(`${base}/d1`).request.method).toBe('DELETE');
+  });
+
   it('lists supplier invoices with filters', (done) => {
     service.list({ limit: 10, offset: 0, search: 'INV', status: 'draft' }).subscribe((res) => {
       expect(res.total).toBe(0);

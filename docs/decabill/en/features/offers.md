@@ -159,6 +159,12 @@ Webhook events: `offer.created`, `offer.updated` (draft edited), `offer.deleted`
 
 The `offer.archived` webhook fires on archive whether or not the offer was sent to the customer.
 
+## Customer references
+
+Offers carry the customer's references ("your reference": purchase order, contract, project and buyer reference; see [Customer references](./customer-references.md)). Admins set known references and `customerReferenceRequired` on the draft; the customer gives or changes them when accepting (`POST /offers/:id/accept` with an optional `{ customerReferences }` body, or the admin acceptance with `customerReferences`). Given references are merged over the offer's own and the profile's standing order reference and frozen with the acceptance. 400 when an order reference is required (offer `customerReferenceRequired` or profile `orderReferenceRequired`) and none results.
+
+The offer and the order confirmation print them as header cards ("Your reference", "Your order of", "Contract", "Project reference", "Buyer reference"); the embedded XML carries the order reference as BT-13 (instead of the document number), the contract as BT-12, the project as BT-11 and the buyer reference as BT-10. The fulfillment passes the references to the created subscriptions, projects, open positions and invoices. Responses (admin and customer) and `offer.*` webhook payloads include `customerReferences` and `customerReferenceRequired`.
+
 ## Search
 
 Offers are indexed in the billing OpenSearch index (`entityType: offers`) with fields `offerNumber`, `status`, `userEmail`, `userId`, `id`. Reindex runs via the standard billing search reindex coordinator.

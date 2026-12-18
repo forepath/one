@@ -8,12 +8,14 @@ const SEARCH_FIELD_COLUMNS: Partial<
 > = {
   subscriptions: {
     number: (a) => `${a}.number`,
+    customerOrderReference: (a) => `${a}.customer_order_reference`,
     status: (a) => `${a}.status::text`,
     userId: (a) => `CAST(${a}.user_id AS text)`,
     id: (a) => `CAST(${a}.id AS text)`,
   },
   invoices: {
     invoiceNumber: (a) => `${a}.invoice_number`,
+    customerOrderReference: (a) => `${a}.customer_order_reference`,
     status: (a) => `${a}.status::text`,
     userId: (a) => `CAST(${a}.user_id AS text)`,
     id: (a) => `CAST(${a}.id AS text)`,
@@ -21,6 +23,7 @@ const SEARCH_FIELD_COLUMNS: Partial<
   projects: {
     name: (a) => `${a}.name`,
     description: (a) => `${a}.description`,
+    customerOrderReference: (a) => `${a}.customer_order_reference`,
     status: (a) => `${a}.status::text`,
     userId: (a) => `CAST(${a}.user_id AS text)`,
     id: (a) => `CAST(${a}.id AS text)`,
@@ -117,6 +120,7 @@ const SEARCH_FIELD_COLUMNS: Partial<
   },
   offers: {
     offerNumber: (a) => `${a}.offer_number`,
+    customerOrderReference: (a) => `${a}.customer_order_reference`,
     status: (a) => `${a}.status::text`,
     userId: (a) => `CAST(${a}.user_id AS text)`,
     id: (a) => `CAST(${a}.id AS text)`,

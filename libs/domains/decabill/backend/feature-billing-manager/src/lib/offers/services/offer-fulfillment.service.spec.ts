@@ -1,4 +1,5 @@
 import { ProjectPricingModel } from '../../projects/entities/project.enums';
+import { EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferLineType } from '../constants/offer-line-type.constants';
 import { OfferStatus } from '../constants/offer-status.constants';
@@ -363,6 +364,35 @@ describe('OfferFulfillmentService currency guard', () => {
     );
   });
 
+  it("carries the accepted offer's references to its subscription and open positions", async () => {
+    const references = {
+      customerOrderReference: 'PO-4711',
+      customerOrderDate: '2026-12-10',
+      customerContractReference: 'FRAME',
+      customerProjectReference: null,
+      buyerReference: null,
+    };
+    const service = build({
+      id: 'o1',
+      userId: 'u1',
+      currency: 'EUR',
+      status: OfferStatus.ACCEPTED,
+      billToOpenPositions: true,
+      lineItems: [planLine, standardLine],
+      ...references,
+    });
+
+    await service.fulfillAcceptedOffer('o1');
+    expect(subscriptionService.createSubscriptionFromPrepared).toHaveBeenCalledWith(
+      'u1',
+      {},
+      expect.objectContaining({ customerReferences: references }),
+    );
+    expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+      expect.objectContaining({ subscriptionId: 'sub-1', ...references }),
+    );
+  });
+
   it('EUR offers create subscriptions without currency options (unchanged)', async () => {
     const service = build(
       { id: 'o1', userId: 'u1', currency: 'EUR', status: OfferStatus.ACCEPTED, lineItems: [planLine] },
@@ -373,7 +403,7 @@ describe('OfferFulfillmentService currency guard', () => {
     expect(subscriptionService.createSubscriptionFromPrepared).toHaveBeenCalledWith(
       'u1',
       {},
-      { promotionCode: undefined, autoBackorder: undefined },
+      { promotionCode: undefined, autoBackorder: undefined, customerReferences: EMPTY_CUSTOMER_REFERENCES },
     );
   });
 
@@ -399,6 +429,7 @@ describe('OfferFulfillmentService currency guard', () => {
         autoBackorder: undefined,
         currency: 'USD',
         fixedPeriodNet: 24.5,
+        customerReferences: EMPTY_CUSTOMER_REFERENCES,
       },
     );
     expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(

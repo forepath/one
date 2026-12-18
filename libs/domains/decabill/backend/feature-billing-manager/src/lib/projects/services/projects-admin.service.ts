@@ -10,7 +10,9 @@ import { mapProjectToSearchDocument } from '../../search/billing-search-document
 import { BillingSearchIndexService } from '../../search/billing-search-index.service';
 import { CatalogPricesService } from '../../services/catalog-prices.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
+import { CustomerReferencesService } from '../../services/customer-references.service';
 import { resolveCustomerNamesByUserId } from '../../utils/customer-display-name.util';
+import { customerReferencesFromPayload } from '../../utils/customer-reference.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import type {
   BillProjectTimeDto,
@@ -47,7 +49,17 @@ export class ProjectsAdminService {
     @Optional() private readonly catalogPrices?: CatalogPricesService,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
     @Optional() private readonly customerCurrency?: CustomerCurrencyService,
+    @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
+
+  /** Registry entries for the project's references (best effort; the project keeps its own values). */
+  private async registerCustomerReferences(project: ProjectEntity): Promise<void> {
+    try {
+      await this.customerReferences?.registerSnapshot(project.userId, project, { isAdmin: true });
+    } catch {
+      // The registry is a convenience only.
+    }
+  }
 
   async list(
     limit: number,
@@ -133,8 +145,10 @@ export class ProjectsAdminService {
       currency,
       travelPricePerKmNet: dto.travelPricePerKmNet ?? null,
       travelPricePerHourNet: dto.travelPricePerHourNet ?? null,
+      ...customerReferencesFromPayload(dto.customerReferences),
     });
 
+    await this.registerCustomerReferences(project);
     await this.saveRatePrices(project.id, currency, ratePrices);
 
     this.billingNotificationPublisher.publishProject('project.created', project);
@@ -223,7 +237,13 @@ export class ProjectsAdminService {
       currency: dto.currency,
       travelPricePerKmNet: dto.travelPricePerKmNet,
       travelPricePerHourNet: dto.travelPricePerHourNet,
+      // References apply to invoices issued from now on (issued invoices keep theirs).
+      ...(dto.customerReferences !== undefined ? customerReferencesFromPayload(dto.customerReferences) : {}),
     });
+
+    if (dto.customerReferences !== undefined) {
+      await this.registerCustomerReferences(updated);
+    }
 
     await this.saveRatePrices(id, nextCurrency, ratePrices, normalizeCurrency(project.currency) !== nextCurrency);
 

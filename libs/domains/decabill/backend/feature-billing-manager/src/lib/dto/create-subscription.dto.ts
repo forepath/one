@@ -1,5 +1,7 @@
 import { IsArray, IsBoolean, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, ValidateIf } from 'class-validator';
 
+import { CustomerReferencesField, CustomerReferencesInputDto } from './customer-reference.dto';
+
 export class CreateSubscriptionDto {
   @IsNotEmpty({ message: 'Plan ID is required' })
   @IsString({ message: 'Plan ID must be a string' })
@@ -46,4 +48,8 @@ export class CreateSubscriptionDto {
   @ValidateIf((_, value) => value !== null)
   @IsUUID('4', { message: 'Delivery address ID must be a UUID' })
   deliveryAddressId?: string | null;
+
+  /** The customer's references of the order (purchase order number, ...), used by the subscription's invoices. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }

@@ -1,5 +1,6 @@
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
+import { EMPTY_CUSTOMER_REFERENCES } from '../utils/customer-reference.utils';
 import { BILLING_CURRENCY_PRICING_CONFIG_KEY } from '../utils/subscription-currency-pricing.util';
 
 import { BillingScheduleService } from './billing-schedule.service';
@@ -156,6 +157,7 @@ describe('subscription billing per currency (order → open position → accumul
     expect(openPositionsRepository.create).toHaveBeenCalledWith(expect.objectContaining({ currency: 'USD' }));
     expect(result).toEqual({ invoiceRefId: 'inv-1' });
     expect(invoiceService.createAndIssue).toHaveBeenCalledWith({
+      customerReferences: EMPTY_CUSTOMER_REFERENCES,
       subscriptionId: 'sub-1',
       userId: 'user-1',
       currency: 'USD',
@@ -186,6 +188,7 @@ describe('subscription billing per currency (order → open position → accumul
     expect(fx.findRate).not.toHaveBeenCalled();
     expect(result).toEqual({ invoiceRefId: 'inv-1' });
     expect(invoiceService.createAndIssue).toHaveBeenCalledWith({
+      customerReferences: EMPTY_CUSTOMER_REFERENCES,
       subscriptionId: 'sub-1',
       userId: 'user-1',
       lineInputs: [

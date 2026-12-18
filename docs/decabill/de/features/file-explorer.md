@@ -61,6 +61,8 @@ Ist die Signierung aktiviert, tragen neu erzeugte PDFs von Rechnungen, Stornos, 
 
 Ist `BILLING_FILE_SIGNING_SECRET` gesetzt, zeigt der Datei-Explorer vor „Aktualisieren“ ein Prüfelement. Admins laden eine Datei hoch; die API berechnet den Hash im Arbeitsspeicher, sucht `content_sha256`, prüft die HMAC und liefert ein Ergebnis (`authentic` / `unknown` / `unsigned` / `signing_disabled`). Der Upload wird nie in den Speicher oder die Datenbank geschrieben. Betreibermandanten mit globaler Ansicht können Zeilen mandantenübergreifend finden.
 
+Referenzdokumente (Bestellungen von Kunden und Belege zu Lieferantenrechnungen, siehe [Kundenreferenzen](./customer-references.md)) erscheinen aus der signierten Registrierung unter `reference/documents`.
+
 ## Suche nach Dokument-ID
 
 Bei aktivierter Signierung zeigt der Datei-Explorer zusätzlich ein Suchfeld. Admins geben die 7-stellige Dokument-ID ein, die auf einem PDF aufgedruckt ist (oder den vollständigen 40-stelligen Identitäts-Hash). Die API ermittelt die Registerzeile, schränkt nach Mandant ein (bzw. mandantenübergreifend für Betreiber mit globaler Ansicht) und streamt die Dateibytes. Mehrdeutige Kurz-IDs, die zu mehr als einer Zeile passen, erfordern den vollständigen Hash.

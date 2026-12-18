@@ -139,6 +139,17 @@ export class CustomerProfileEntity {
   @Column({ type: 'varchar', length: 3, nullable: true, name: 'billing_currency' })
   billingCurrency?: string | null;
 
+  /**
+   * Standing order reference of the customer (e.g. a framework purchase order): used as "your reference" (BT-13) on
+   * documents that carry no order reference of their own.
+   */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'standing_order_reference' })
+  standingOrderReference?: string | null;
+
+  /** The customer requires an order reference on every order (offer acceptance and checkout refuse without one). */
+  @Column({ type: 'boolean', default: false, name: 'order_reference_required' })
+  orderReferenceRequired!: boolean;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

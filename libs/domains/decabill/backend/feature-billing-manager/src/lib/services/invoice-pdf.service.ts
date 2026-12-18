@@ -9,10 +9,12 @@ import type { CustomerProfileEntity } from '../entities/customer-profile.entity'
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
+import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
 import { vatAccountingCurrency } from '../utils/vat-accounting-currency.util';
 
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
+import { CustomerReferencesService } from './customer-references.service';
 import {
   buildCreditNoteDocumentOptions,
   buildCreditNoteNumber,
@@ -22,6 +24,7 @@ import {
   buildZeroBalancePromotionalInvoiceDocumentOptions,
   type EInvoiceDocumentOptions,
   type EInvoiceTaxCurrency,
+  withCustomerReferenceDocumentOptions,
 } from './e-invoice-document-options';
 import { EInvoiceEmbedService, type FacturXDocumentMetadata } from './e-invoice-embed.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
@@ -66,7 +69,12 @@ export class InvoicePdfService {
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly ublService?: EInvoiceUblService,
     @Optional() private readonly fx?: AccountingFxService,
+    @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
+
+  private async supportingDocumentsFor(document: CustomerReferenceSnapshot & { userId: string }) {
+    return (await this.customerReferences?.supportingDocumentsFor(document)) ?? [];
+  }
 
   /**
    * BT-6 / BT-111 for invoices whose currency differs from the issuer's VAT accounting currency (EUR in euro
@@ -125,9 +133,15 @@ export class InvoicePdfService {
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
   ): Promise<{ xml: string; format: string; fileName: string }> {
+    ({ buyer, purchaseOrderReference } = applyDocumentCustomerReferences(invoice, buyer, purchaseOrderReference));
+
     const definition = this.formatDefinition(invoice, buyer);
     const documentOptions = await this.withTaxCurrency(
-      buildInvoiceDocumentOptions(invoice),
+      withCustomerReferenceDocumentOptions(
+        buildInvoiceDocumentOptions(invoice),
+        invoice,
+        await this.supportingDocumentsFor(invoice),
+      ),
       invoice,
       issuer,
       invoice.taxTotal,
@@ -203,14 +217,20 @@ export class InvoicePdfService {
     purchaseOrderReference: string,
     invoicingPeriod: InvoicingPeriod,
   ): Promise<string> {
+    ({ buyer, purchaseOrderReference } = applyDocumentCustomerReferences(invoice, buyer, purchaseOrderReference));
+
     const hasPromotionApplications = await this.invoicePromotionApplicationsRepository.hasApplicationsForInvoice(
       invoice.id,
     );
     const zeroBalancePromotional = Number(invoice.balanceDue) === 0 && hasPromotionApplications;
     const documentOptions = await this.withTaxCurrency(
-      zeroBalancePromotional
-        ? buildZeroBalancePromotionalInvoiceDocumentOptions(invoice)
-        : buildInvoiceDocumentOptions(invoice),
+      withCustomerReferenceDocumentOptions(
+        zeroBalancePromotional
+          ? buildZeroBalancePromotionalInvoiceDocumentOptions(invoice)
+          : buildInvoiceDocumentOptions(invoice),
+        invoice,
+        await this.supportingDocumentsFor(invoice),
+      ),
       invoice,
       issuer,
       invoice.taxTotal,
@@ -261,6 +281,8 @@ export class InvoicePdfService {
     invoicingPeriod: InvoicingPeriod,
     note?: string | null,
   ): Promise<VoidDocumentGenerationResult> {
+    ({ buyer, purchaseOrderReference } = applyDocumentCustomerReferences(invoice, buyer, purchaseOrderReference));
+
     const originalInvoiceNumber = invoice.invoiceNumber;
 
     if (!originalInvoiceNumber) {
@@ -269,7 +291,11 @@ export class InvoicePdfService {
 
     const documentNumber = buildCreditNoteNumber(originalInvoiceNumber);
     const documentOptions = await this.withTaxCurrency(
-      buildCreditNoteDocumentOptions(documentNumber, voidedAt, originalInvoiceNumber, note),
+      withCustomerReferenceDocumentOptions(
+        buildCreditNoteDocumentOptions(documentNumber, voidedAt, originalInvoiceNumber, note),
+        invoice,
+        await this.supportingDocumentsFor(invoice),
+      ),
       invoice,
       issuer,
       invoice.taxTotal,
@@ -324,6 +350,8 @@ export class InvoicePdfService {
     suffix: string,
     taxCategory: TaxCategory = TaxCategory.STANDARD,
   ): Promise<{ storageKey: string; documentNumber: string }> {
+    ({ buyer, purchaseOrderReference } = applyDocumentCustomerReferences(invoice, buyer, purchaseOrderReference));
+
     const originalInvoiceNumber = invoice.invoiceNumber;
 
     if (!originalInvoiceNumber) {
@@ -354,7 +382,11 @@ export class InvoicePdfService {
       resolvedTaxRate: syntheticLine.taxRate,
     } as InvoiceEntity;
     const documentOptions = await this.withTaxCurrency(
-      buildPartialCreditNoteDocumentOptions(documentNumber, issuedAt, originalInvoiceNumber, creditGross),
+      withCustomerReferenceDocumentOptions(
+        buildPartialCreditNoteDocumentOptions(documentNumber, issuedAt, originalInvoiceNumber, creditGross),
+        invoice,
+        await this.supportingDocumentsFor(invoice),
+      ),
       invoice,
       issuer,
       syntheticLine.lineTax,
@@ -440,4 +472,23 @@ export class InvoicePdfService {
 
     return await this.invoicePdfHtmlRendererService.renderHtmlToPdf(html);
   }
+}
+
+/**
+ * The customer's references of an invoice (and its credit documents): its own order reference replaces the derived
+ * purchase order reference (BT-13; subscription / order number otherwise) and its buyer reference overrides the
+ * profile value (BT-10).
+ */
+export function applyDocumentCustomerReferences(
+  document: Pick<InvoiceEntity, 'customerOrderReference' | 'buyerReference'>,
+  buyer: CustomerProfileEntity,
+  purchaseOrderReference: string,
+): { buyer: CustomerProfileEntity; purchaseOrderReference: string } {
+  const orderReference = document.customerOrderReference?.trim();
+  const buyerReference = document.buyerReference?.trim();
+
+  return {
+    buyer: buyerReference ? ({ ...buyer, buyerReference } as CustomerProfileEntity) : buyer,
+    purchaseOrderReference: orderReference || purchaseOrderReference,
+  };
 }

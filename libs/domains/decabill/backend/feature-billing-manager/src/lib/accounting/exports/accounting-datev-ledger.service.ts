@@ -2,11 +2,19 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, In } from 'typeorm';
 
 import { DATEV_BOOKING_FIELD, DATEV_BOOKING_ROW_FIELD_COUNT } from '../../constants/datev-export.constants';
-import { datevFreeText, formatDatevAmount, truncateDatevText } from '../../utils/datev-format.util';
+import {
+  applyDatevDocumentInfo,
+  DATEV_DOCUMENT_INFO_CUSTOMER_REFERENCE,
+  DATEV_DOCUMENT_INFO_ORDER_REFERENCE,
+  datevFreeText,
+  formatDatevAmount,
+  truncateDatevText,
+} from '../../utils/datev-format.util';
 import {
   AccountingPeriodStatus,
   CounterpartyType,
   JournalLinkType,
+  JournalSourceType,
   TaxCodeKind,
 } from '../constants/accounting.constants';
 import { AccountingAccountEntity } from '../entities/accounting-account.entity';
@@ -176,6 +184,16 @@ export class AccountingDatevLedgerService {
         if (link) {
           fields[DATEV_BOOKING_FIELD.documentLink] = link;
         }
+
+        // Beleginfo 1: the external reference (customer purchase order / our order at the supplier).
+        applyDatevDocumentInfo(
+          fields,
+          entry.sourceType === JournalSourceType.SUPPLIER_INVOICE ||
+            entryLinks.some((l) => l.linkType === JournalLinkType.SUPPLIER_INVOICE)
+            ? DATEV_DOCUMENT_INFO_ORDER_REFERENCE
+            : DATEV_DOCUMENT_INFO_CUSTOMER_REFERENCE,
+          entry.externalReference,
+        );
 
         // KOST1 = cost center of the counter line (internal controlling); unified exports carry the tenant in KOST2.
         // The anchor's cost center applies when the counter line has none (e.g. COGS withdrawals, two-line entries).

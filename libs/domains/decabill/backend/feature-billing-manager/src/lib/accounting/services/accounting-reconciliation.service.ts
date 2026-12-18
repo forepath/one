@@ -57,6 +57,11 @@ export interface MatchSuggestion {
   label?: string;
 }
 
+/** Comparable form of an order reference (upper case, separators removed like invoice numbers). */
+function orderReferenceKey(value: string | null | undefined): string {
+  return (value ?? '').toUpperCase().replace(/[\s./_-]/g, '');
+}
+
 interface OpenDoc {
   id: string;
   number: string | null;
@@ -68,6 +73,11 @@ interface OpenDoc {
   dueAmounts?: number[];
   party: string;
   reference: string | null;
+  /**
+   * The order reference of the document: the customer's purchase order on customer invoices, our purchase order on
+   * supplier invoices. Payers often quote it instead of the invoice number.
+   */
+  orderReference?: string | null;
   currency: string;
   name: string | null;
 }
@@ -218,6 +228,22 @@ export class AccountingReconciliationService {
     const docType: 'invoice' | 'supplier_invoice' = incoming ? 'invoice' : 'supplier_invoice';
     // 1) Structured creditor reference / end-to-end id = our RF reference or invoice number.
     const ref = (tx.structuredReference ?? '').toUpperCase();
+    // Order references shared by several open documents (partial deliveries) identify none of them on their own.
+    const orderReferenceCounts = new Map<string, number>();
+
+    for (const doc of docs) {
+      const key = orderReferenceKey(doc.orderReference);
+
+      if (key) {
+        orderReferenceCounts.set(key, (orderReferenceCounts.get(key) ?? 0) + 1);
+      }
+    }
+
+    const isUniqueOrderReference = (doc: OpenDoc): boolean => {
+      const key = orderReferenceKey(doc.orderReference);
+
+      return key.length >= 5 && orderReferenceCounts.get(key) === 1;
+    };
 
     for (const doc of docs) {
       const reasons: string[] = [];
@@ -233,6 +259,9 @@ export class AccountingReconciliationService {
       } else if (number && number.length >= 5 && containsToken(number)) {
         score = 0.9;
         reasons.push('invoice number in remittance');
+      } else if (isUniqueOrderReference(doc) && containsToken(orderReferenceKey(doc.orderReference))) {
+        score = 0.85;
+        reasons.push('order reference in remittance');
       }
 
       if (score > 0) {
@@ -943,7 +972,7 @@ export class AccountingReconciliationService {
   private async openCustomerDocs(currency: string, tenantId: string | null): Promise<OpenDoc[]> {
     const rows: Array<Record<string, string | null>> = await this.dataSource.query(
       `SELECT i.id, i.invoice_number AS number, i.balance_due AS balance, i.user_id AS party, i.payment_reference AS reference,
-              i.currency, COALESCE(NULLIF(cp.company, ''), TRIM(CONCAT(cp.first_name, ' ', cp.last_name))) AS name,
+              i.customer_order_reference AS order_reference, i.currency, COALESCE(NULLIF(cp.company, ''), TRIM(CONCAT(cp.first_name, ' ', cp.last_name))) AS name,
               CASE WHEN dc.id IS NULL OR dc.charges_waived_at IS NOT NULL THEN 0
                    ELSE GREATEST(0, dc.interest_accrued + dc.fees_total - dc.charges_collected - dc.charges_waived) END AS charges,
               (SELECT n.total_due FROM billing_dunning_notices n WHERE n.case_id = dc.id ORDER BY n.level DESC LIMIT 1) AS notice_due
@@ -972,6 +1001,7 @@ export class AccountingReconciliationService {
         ],
         party: r['party']!,
         reference: r['reference'],
+        orderReference: r['order_reference'] ?? null,
         currency: r['currency']!,
         name: r['name'],
       };
@@ -981,7 +1011,7 @@ export class AccountingReconciliationService {
   private async openSupplierDocs(currency: string, tenantId: string | null): Promise<OpenDoc[]> {
     const rows: Array<Record<string, string | null>> = await this.dataSource.query(
       `SELECT s.id, s.invoice_number AS number, s.balance_due AS balance, s.supplier_id AS party, NULL AS reference,
-              s.currency, COALESCE(NULLIF(p.company, ''), TRIM(CONCAT(p.first_name, ' ', p.last_name))) AS name
+              s.our_order_reference AS order_reference, s.currency, COALESCE(NULLIF(p.company, ''), TRIM(CONCAT(p.first_name, ' ', p.last_name))) AS name
        FROM billing_supplier_invoices s
        LEFT JOIN billing_supplier_profiles p ON p.id = s.supplier_id
        WHERE s.status IN ('issued', 'overdue', 'partially_paid') AND s.balance_due > 0 AND s.currency = $1
@@ -996,6 +1026,7 @@ export class AccountingReconciliationService {
       balance: Number(r['balance']),
       party: r['party']!,
       reference: null,
+      orderReference: r['order_reference'] ?? null,
       currency: r['currency']!,
       name: r['name'],
     }));

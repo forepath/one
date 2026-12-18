@@ -5,6 +5,7 @@ import {
   HttpException,
   Injectable,
   Logger,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 
@@ -14,6 +15,7 @@ import { SubscriptionStatus } from '../../entities/subscription.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
+import { CustomerReferencesService } from '../../services/customer-references.service';
 import { PromotionValidationService } from '../../services/promotion-validation.service';
 import { SubscriptionBackorderedException } from '../../services/subscription-backordered.exception';
 import { SubscriptionService } from '../../services/subscription.service';
@@ -22,6 +24,12 @@ import { ArticleOrdersRepository } from '../../shop/repositories/article-orders.
 import { ArticleOrdersService } from '../../shop/services/article-orders.service';
 import { DeliveryAddressesService } from '../../shop/services/delivery-addresses.service';
 import type { UserInfoFromRequest } from '../../utils/billing-access.utils';
+import {
+  type CustomerReferenceSnapshot,
+  EMPTY_CUSTOMER_REFERENCES,
+  pickCustomerReferences,
+  toCustomerReferencesPayload,
+} from '../../utils/customer-reference.utils';
 import { CartItemKind, CheckoutComponentKind, CheckoutComponentStatus } from '../constants/cart.constants';
 import type {
   CartResponseDto,
@@ -70,6 +78,7 @@ export class CheckoutService {
     private readonly promotionValidation: PromotionValidationService,
     private readonly notifications: BillingNotificationPublisher,
     private readonly auditLog: BillingAuditLogService,
+    @Optional() private readonly customerReferences?: CustomerReferencesService,
   ) {}
 
   /**
@@ -102,6 +111,11 @@ export class CheckoutService {
         );
       }
 
+      // The cart's references (else the standing order reference) go to every order of the checkout.
+      const references = pickCustomerReferences(cart);
+
+      await this.customerReferences?.assertOrderReferenceForCustomer(userId, references);
+
       const preview = await this.precheck(userId, items, cart.deliveryAddressId ?? null);
       const lostCodes = await this.unredeemableCodes(userId, items);
       const components: ComponentResult[] = [];
@@ -118,7 +132,7 @@ export class CheckoutService {
         components.push(
           await this.removePlaced(
             userId,
-            await this.placePlan(userId, item, cart.deliveryAddressId ?? null, lostCodes),
+            await this.placePlan(userId, item, cart.deliveryAddressId ?? null, lostCodes, references),
           ),
         );
       }
@@ -139,8 +153,20 @@ export class CheckoutService {
         level: 'info',
         message: `Checkout of ${items.length} cart line(s): ${summarize(components)}`,
         userId,
-        context: { checkoutId: record.id, components: components.map(toRecord), estimatedTotals: preview.totals },
+        context: {
+          checkoutId: record.id,
+          components: components.map(toRecord),
+          estimatedTotals: preview.totals,
+          customerReferences: toCustomerReferencesPayload(references),
+        },
       });
+
+      try {
+        await this.customerReferences?.registerSnapshot(userId, references, { userId, isAdmin: false });
+      } catch (error) {
+        this.logger.warn(`Registering the checkout references failed for ${userId}: ${(error as Error).message}`);
+      }
+
       this.notifications.publish(
         'checkout.completed',
         {
@@ -246,7 +272,7 @@ export class CheckoutService {
   private async placeArticles(
     userId: string,
     items: CartItemEntity[],
-    cart: { deliveryAddressId?: string | null; customerNote?: string | null },
+    cart: { deliveryAddressId?: string | null; customerNote?: string | null } & CustomerReferenceSnapshot,
     lostCodes: Set<string>,
   ): Promise<ComponentResult> {
     const cartItemIds = items.map((item) => item.id);
@@ -267,6 +293,7 @@ export class CheckoutService {
           // Fixed rule: short articles that allow backorders are backordered.
           autoBackorder: true,
           customerNote: cart.customerNote ?? null,
+          customerReferences: toCustomerReferencesPayload(cart) ?? undefined,
         },
         promotions,
       );
@@ -297,6 +324,7 @@ export class CheckoutService {
     item: CartItemEntity,
     deliveryAddressId: string | null,
     lostCodes: Set<string>,
+    references?: CustomerReferenceSnapshot,
   ): Promise<ComponentResult> {
     const result = emptyResult(CheckoutComponentKind.SUBSCRIPTION, [item.id]);
     const code = item.promotionCode && !lostCodes.has(item.promotionCode) ? item.promotionCode : undefined;
@@ -312,6 +340,7 @@ export class CheckoutService {
         item.addonIds ?? [],
         item.addonConfigs ?? undefined,
         deliveryAddressId,
+        references,
       );
 
     result.promotionCode = item.promotionCode ?? null;
@@ -375,6 +404,11 @@ export class CheckoutService {
 
           if (component.kind === CheckoutComponentKind.ARTICLE_ORDER) {
             await this.carts.updateCart(manager, locked.id, { customerNote: null });
+          }
+
+          // The references belong to this checkout: cleared once nothing is left in the cart.
+          if ((locked.items ?? []).every((item) => ids.has(item.id))) {
+            await this.carts.updateCart(manager, locked.id, EMPTY_CUSTOMER_REFERENCES);
           }
         },
         { duringCheckout: true },

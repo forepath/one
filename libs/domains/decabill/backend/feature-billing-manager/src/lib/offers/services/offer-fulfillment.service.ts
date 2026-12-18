@@ -15,6 +15,7 @@ import { InvoiceIssuanceService } from '../../services/invoice-issuance.service'
 import { InvoiceService } from '../../services/invoice.service';
 import { SubscriptionService } from '../../services/subscription.service';
 import { openPositionCurrency } from '../../utils/currency-amount.util';
+import { pickCustomerReferences, toCustomerReferencesPayload } from '../../utils/customer-reference.utils';
 import { documentTermsLayerFromFields } from '../../utils/document-terms.utils';
 import { OfferFulfillmentStatus } from '../constants/offer-fulfillment-status.constants';
 import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
@@ -195,6 +196,8 @@ export class OfferFulfillmentService {
         promotionCode: line.promotionCode ?? undefined,
         autoBackorder: line.autoBackorder,
         ...(currency !== DEFAULT_CURRENCY ? { currency, fixedPeriodNet: Number(line.unitPriceNet) } : {}),
+        // The accepted offer's (frozen) references carry over to the subscription and its invoices.
+        customerReferences: pickCustomerReferences(offer),
       });
 
       await this.completeLine(offer, line, { resultSubscriptionId: subscription.id });
@@ -222,6 +225,7 @@ export class OfferFulfillmentService {
         // Payloads stored before pricing models existed carry neither key and stay hourly.
         pricingModel: parseProjectPricingModel(payload.pricingModel),
         priceLimitNet: payload.priceLimitNet != null ? Number(payload.priceLimitNet) : null,
+        customerReferences: toCustomerReferencesPayload(offer) ?? undefined,
       };
       const project = await this.projectsAdminService.create(dto);
 
@@ -266,6 +270,7 @@ export class OfferFulfillmentService {
             adjustmentKind: 'offer_standard_line',
             sourceRef: `offer:${offer.id}:line:${line.id}`,
             ...openPositionCurrency(offer.currency),
+            ...pickCustomerReferences(offer),
           });
 
           await this.completeLine(offer, line, {});
@@ -290,6 +295,7 @@ export class OfferFulfillmentService {
         userId: offer.userId,
         currency: offer.currency,
         offerId: offer.id,
+        customerReferences: pickCustomerReferences(offer),
         lineInputs: lines.map((line) => ({
           description: line.description,
           quantity: Number(line.quantity),

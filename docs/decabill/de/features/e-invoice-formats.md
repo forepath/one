@@ -31,6 +31,17 @@ Weicht die Währung einer Rechnung (BT-5) von der Umsatzsteuer-Buchungswährung 
 - **Fehlt beim Ausstellen ein Kurs**, wird das Dokument trotzdem ausgestellt, allerdings ohne BT-6/BT-111 (beide sind in EN 16931 optional), und eine Warnung wird protokolliert. Erfassen Sie den Kurs (Buchhaltung, Wechselkurse) und laden Sie die E-Rechnung erneut herunter, um beide Angaben zu erhalten: Das eigenständige XML wird beim Download aus der festgeschriebenen Rechnung erzeugt, während das im archivierten PDF eingebettete XML so bleibt, wie es ausgestellt wurde.
 - Rechnungen in der Umsatzsteuer-Buchungswährung (EUR-Rechnungen von Ausstellern aus Euroländern) bleiben unverändert.
 
+## Kundenreferenzen (BT-10 / BT-11 / BT-12 / BT-13)
+
+| Geschäftsbegriff       | Quelle                                                                                          | CII                                | UBL                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------- |
+| BT-10 Käuferreferenz   | Dokumenteigener Wert, sonst `buyerReference` des Profils (XRechnung: sonst die Bestellreferenz) | `ram:BuyerReference`               | `cbc:BuyerReference`                    |
+| BT-11 Projektreferenz  | `projectReference` des Dokuments                                                                | `ram:SpecifiedProcuringProject`    | `cac:ProjectReference` (nur Rechnungen) |
+| BT-12 Vertragsreferenz | `contractReference` des Dokuments                                                               | `ram:ContractReferencedDocument`   | `cac:ContractDocumentReference`         |
+| BT-13 Bestellreferenz  | `orderReference` des Dokuments, sonst die Abonnementnummer (Angebote: die Dokumentnummer)       | `ram:BuyerOrderReferencedDocument` | `cac:OrderReference`                    |
+
+Siehe [Kundenreferenzen](./customer-references.md).
+
 ## Weiterführende Dokumentation
 
 - [Rechnungen](./invoices.md)

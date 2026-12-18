@@ -42,6 +42,7 @@ import {
   type SupplierInvoiceLineItemDto,
   type TaxPreviewRates,
   type DocumentTerms,
+  type CustomerReferences,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import {
@@ -125,6 +126,17 @@ import {
   isBalanceIncreasingSettlement,
 } from '../billing-status-labels';
 import { CostCenterSelectComponent } from '../cost-centers/cost-center-select/cost-center-select.component';
+import { CustomerReferencesFieldsComponent } from '../customer-references/customer-references-fields/customer-references-fields.component';
+import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
+import {
+  customerReferencesFormToInput,
+  customerReferencesToForm,
+  emptyCustomerReferencesForm,
+  hasCustomerReferences,
+  isCustomerReferencesFormValid,
+} from '../customer-references/customer-references.util';
+import { SupplierOrderReferencesFieldsComponent } from '../customer-references/supplier-order-references-fields/supplier-order-references-fields.component';
+import { SupplierSupportingDocumentsComponent } from '../customer-references/supplier-supporting-documents/supplier-supporting-documents.component';
 import {
   DeliveryChoiceComponent,
   type DeliveryChoice,
@@ -262,6 +274,10 @@ interface InvoicePreviewView {
   terms?: Partial<DocumentTerms> | null;
   /** Document note (customer invoices only). */
   note?: string | null;
+  /** The customer's references (customer invoices) or our order references (supplier invoices). */
+  customerReferences?: CustomerReferences | null;
+  /** Supplier invoices: the references are ours (title "Our references"). */
+  supplierReferences?: boolean;
 }
 
 type AdminBillingMobilePanel = 'overview' | 'invoices';
@@ -271,6 +287,10 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   selector: 'framework-admin-billing-page',
   standalone: true,
   imports: [
+    SupplierOrderReferencesFieldsComponent,
+    SupplierSupportingDocumentsComponent,
+    CustomerReferencesFieldsComponent,
+    CustomerReferencesSummaryComponent,
     DeliveryChoiceComponent,
     FxNoticeComponent,
     FpcMoneyPipe,
@@ -1010,6 +1030,10 @@ export class AdminBillingPageComponent implements OnInit {
   createSupplierId = '';
   createContractNumber = '';
   createInvoiceNumber = '';
+  /** Our purchase order the supplier invoices against (BT-13), its date and the buyer reference (BT-10). */
+  readonly createOurOrderReference = signal<string | null>('');
+  readonly createOurOrderDate = signal<string | null>('');
+  readonly createSupplierBuyerReference = signal<string | null>('');
   createIssueDate = '';
   createDueDate = '';
   createSupplierFile: File | null = null;
@@ -1022,6 +1046,9 @@ export class AdminBillingPageComponent implements OnInit {
   editSupplierLineItems: SupplierInvoiceFormLineItem[] = [this.emptySupplierLineItem()];
   editSupplierContractNumber = '';
   editSupplierInvoiceNumber = '';
+  readonly editOurOrderReference = signal<string | null>('');
+  readonly editOurOrderDate = signal<string | null>('');
+  readonly editSupplierBuyerReference = signal<string | null>('');
   editSupplierIssueDate = '';
   editSupplierDueDate = '';
   issueSupplierInvoiceId = '';
@@ -1032,6 +1059,10 @@ export class AdminBillingPageComponent implements OnInit {
   createLineItems: InvoiceFormLineItem[] = [this.emptyLineItem()];
   /** Document note of the manual invoice (printed on the PDF, embedded as BT-22). */
   createNote = '';
+  /** The customer's references of the manual invoice (empty: the subscription's). */
+  readonly createReferences = signal(emptyCustomerReferencesForm());
+  readonly ourReferencesHeading = $localize`:@@featureSupplierReferences-previewTitle:Our references`;
+  readonly editReferences = signal(emptyCustomerReferencesForm());
   editInvoiceId = '';
   editLineItems: InvoiceFormLineItem[] = [this.emptyLineItem()];
   editNote = '';
@@ -1072,6 +1103,21 @@ export class AdminBillingPageComponent implements OnInit {
         if (!preview) return;
 
         if (preview.issueDate) this.createIssueDate = preview.issueDate.slice(0, 10);
+
+        // References of the e-invoice fill empty fields only (typed values win).
+        if (preview.invoiceNumber && !this.createInvoiceNumber.trim()) this.createInvoiceNumber = preview.invoiceNumber;
+
+        if (preview.orderReference && !this.createOurOrderReference()?.trim()) {
+          this.createOurOrderReference.set(preview.orderReference);
+        }
+
+        if (preview.buyerReference && !this.createSupplierBuyerReference()?.trim()) {
+          this.createSupplierBuyerReference.set(preview.buyerReference);
+        }
+
+        if (preview.contractReference && !this.createContractNumber.trim()) {
+          this.createContractNumber = preview.contractReference;
+        }
 
         if (preview.dueDate) this.createDueDate = preview.dueDate.slice(0, 10);
 
@@ -1190,6 +1236,7 @@ export class AdminBillingPageComponent implements OnInit {
               }))
             : [this.emptyLineItem()];
         this.editNote = detail.note ?? '';
+        this.editReferences.set(customerReferencesToForm(detail.customerReferences));
         showBillingModal(this.editModalOpen);
       },
     });
@@ -1232,6 +1279,17 @@ export class AdminBillingPageComponent implements OnInit {
         formData.append('invoiceNumber', this.createInvoiceNumber.trim());
       }
 
+      const ourOrderReference = this.createOurOrderReference()?.trim();
+      const buyerReference = this.createSupplierBuyerReference()?.trim();
+
+      if (ourOrderReference) {
+        formData.append('ourOrderReference', ourOrderReference);
+
+        if (this.createOurOrderDate()) formData.append('ourOrderDate', this.createOurOrderDate() as string);
+      }
+
+      if (buyerReference) formData.append('buyerReference', buyerReference);
+
       if (this.createIssueDate) formData.append('issueDate', this.createIssueDate);
 
       if (this.createDueDate) formData.append('dueDate', this.createDueDate);
@@ -1247,13 +1305,23 @@ export class AdminBillingPageComponent implements OnInit {
       return;
     }
 
-    if (!this.createUserId || !this.hasValidLineItems(this.createLineItems)) return;
+    if (
+      !this.createUserId ||
+      !this.hasValidLineItems(this.createLineItems) ||
+      !isCustomerReferencesFormValid(this.createReferences())
+    ) {
+      return;
+    }
+
+    const customerReferences = customerReferencesFormToInput(this.createReferences());
 
     this.invoiceManagerFacade.createManualInvoice({
       userId: this.createUserId,
       subscriptionId: this.createSubscriptionId.trim() || undefined,
       lineItems: this.mapLineItemsForSubmit(this.createLineItems),
       note: documentNoteToInput(this.createNote),
+      // Empty: the invoice takes the subscription's references.
+      ...(hasCustomerReferences(customerReferences) ? { customerReferences } : {}),
     });
   }
 
@@ -1279,6 +1347,9 @@ export class AdminBillingPageComponent implements OnInit {
         this.editDocumentCurrency = detail.currency ?? invoice.currency ?? null;
         this.editSupplierContractNumber = detail.contractNumber ?? '';
         this.editSupplierInvoiceNumber = detail.invoiceNumber ?? '';
+        this.editOurOrderReference.set(detail.ourOrderReference ?? '');
+        this.editOurOrderDate.set(detail.ourOrderDate?.slice(0, 10) ?? '');
+        this.editSupplierBuyerReference.set(detail.buyerReference ?? '');
         this.editSupplierIssueDate = detail.issueDate?.slice(0, 10) ?? '';
         this.editSupplierDueDate = detail.dueDate?.slice(0, 10) ?? '';
         this.editSupplierLineItems =
@@ -1296,6 +1367,9 @@ export class AdminBillingPageComponent implements OnInit {
     this.supplierInvoiceManagerFacade.updateInvoice(this.editSupplierInvoiceId, {
       contractNumber: this.editSupplierContractNumber.trim() || null,
       invoiceNumber: this.editSupplierInvoiceNumber.trim() || null,
+      ourOrderReference: this.editOurOrderReference()?.trim() || null,
+      ourOrderDate: this.editOurOrderReference()?.trim() ? this.editOurOrderDate() || null : null,
+      buyerReference: this.editSupplierBuyerReference()?.trim() || null,
       issueDate: this.editSupplierIssueDate || null,
       dueDate: this.editSupplierDueDate || null,
       lineItems: this.mapSupplierLineItemsForSubmit(this.editSupplierLineItems),
@@ -1549,11 +1623,18 @@ export class AdminBillingPageComponent implements OnInit {
       return;
     }
 
-    if (!this.editInvoiceId || !this.hasValidLineItems(this.editLineItems)) return;
+    if (
+      !this.editInvoiceId ||
+      !this.hasValidLineItems(this.editLineItems) ||
+      !isCustomerReferencesFormValid(this.editReferences())
+    ) {
+      return;
+    }
 
     this.invoiceManagerFacade.updateManualInvoice(this.editInvoiceId, {
       lineItems: this.mapLineItemsForSubmit(this.editLineItems),
       note: documentNoteToInput(this.editNote),
+      customerReferences: customerReferencesFormToInput(this.editReferences()),
     });
   }
 
@@ -2374,11 +2455,15 @@ export class AdminBillingPageComponent implements OnInit {
     this.createSupplierId = '';
     this.createContractNumber = '';
     this.createInvoiceNumber = '';
+    this.createOurOrderReference.set('');
+    this.createOurOrderDate.set('');
+    this.createSupplierBuyerReference.set('');
     this.createIssueDate = '';
     this.createDueDate = '';
     this.createSupplierFile = null;
     this.createLineItems = [this.emptyLineItem()];
     this.createNote = '';
+    this.createReferences.set(emptyCustomerReferencesForm());
     this.createSupplierLineItems = [this.emptySupplierLineItem()];
     this.supplierInvoiceManagerFacade.clearParsePreview();
     this.createInvoiceSubscriptions.set([]);
@@ -2411,6 +2496,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.editInvoiceId = '';
     this.editLineItems = [this.emptyLineItem()];
     this.editNote = '';
+    this.editReferences.set(emptyCustomerReferencesForm());
   }
 
   private registerModalCloseWatchers(): void {
@@ -2771,6 +2857,7 @@ export class AdminBillingPageComponent implements OnInit {
       balanceDue: detail.balanceDue,
       terms: detail,
       note: detail.note ?? null,
+      customerReferences: detail.customerReferences ?? null,
     };
   }
 
@@ -2801,6 +2888,17 @@ export class AdminBillingPageComponent implements OnInit {
       taxTotal: detail.taxTotal,
       totalGross: detail.totalGross,
       balanceDue: detail.balanceDue,
+      customerReferences:
+        detail.ourOrderReference || detail.buyerReference
+          ? {
+              orderReference: detail.ourOrderReference ?? null,
+              orderDate: detail.ourOrderDate ?? null,
+              contractReference: null,
+              projectReference: null,
+              buyerReference: detail.buyerReference ?? null,
+            }
+          : null,
+      supplierReferences: true,
     };
   }
 

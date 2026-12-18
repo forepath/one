@@ -71,6 +71,14 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-promotion-updated-label:Promotion updated`,
       description: $localize`:@@webhookEvent-promotion-updated-description:Sent when the settings of a promotion are changed.`,
     },
+    'reference_document.deleted': {
+      label: $localize`:@@webhookEvent-reference_document-deleted-label:Reference document deleted`,
+      description: $localize`:@@webhookEvent-reference_document-deleted-description:Sent when a document backing a customer reference or a supplier invoice is deleted.`,
+    },
+    'reference_document.uploaded': {
+      label: $localize`:@@webhookEvent-reference_document-uploaded-label:Reference document uploaded`,
+      description: $localize`:@@webhookEvent-reference_document-uploaded-description:Sent when a document (e.g. a signed purchase order) is uploaded for a customer reference or a supplier invoice.`,
+    },
     'script.created': {
       label: $localize`:@@webhookEvent-script-created-label:Script created`,
       description: $localize`:@@webhookEvent-script-created-description:Sent when a script is added to the catalog, including the integrated script of a newly loaded integrated stack.`,

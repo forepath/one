@@ -70,6 +70,7 @@ import {
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getInvoiceStatusBadgeTone, getInvoiceStatusLabel } from '../billing-status-labels';
+import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
 import { DocumentNoteSummaryComponent } from '../document-note/document-note-summary/document-note-summary.component';
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { DunningBadgesComponent } from '../dunning/dunning-badges/dunning-badges.component';
@@ -105,6 +106,7 @@ type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
   selector: 'framework-billing-invoices',
   standalone: true,
   imports: [
+    CustomerReferencesSummaryComponent,
     FpcMoneyPipe,
     CommonModule,
     FormsModule,

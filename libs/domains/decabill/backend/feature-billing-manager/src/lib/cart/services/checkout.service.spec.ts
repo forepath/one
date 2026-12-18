@@ -4,6 +4,7 @@ import { PROMOTION_INVALID_CODE_MESSAGE } from '../../constants/promotion.consta
 import { SubscriptionStatus } from '../../entities/subscription.entity';
 import { SubscriptionBackorderedException } from '../../services/subscription-backordered.exception';
 import { ArticleOrderStatus } from '../../shop/constants/shop.constants';
+import { EMPTY_CUSTOMER_REFERENCES } from '../../utils/customer-reference.utils';
 import { CartItemKind, CheckoutComponentKind, CheckoutComponentStatus } from '../constants/cart.constants';
 import type { CartItemEntity } from '../entities/cart-item.entity';
 import type { CartEntity } from '../entities/cart.entity';
@@ -189,6 +190,7 @@ describe('CheckoutService', () => {
       [],
       undefined,
       'addr-1',
+      EMPTY_CUSTOMER_REFERENCES,
     );
     expect(result.components.map((component) => [component.kind, component.status])).toEqual([
       [CheckoutComponentKind.ARTICLE_ORDER, CheckoutComponentStatus.PLACED],

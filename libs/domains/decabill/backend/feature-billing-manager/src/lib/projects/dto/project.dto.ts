@@ -18,6 +18,11 @@ import {
 } from 'class-validator';
 
 import { CatalogPriceInputDto, type CatalogPriceDto } from '../../dto/catalog-price.dto';
+import {
+  CustomerReferencesField,
+  CustomerReferencesInputDto,
+  type CustomerReferencesResponseDto,
+} from '../../dto/customer-reference.dto';
 import { IsOptionalNotifyFlag } from '../../dto/document-delivery.dto';
 import { IsOptionalDocumentNote } from '../../dto/document-note.dto';
 import { ManualInvoiceLineItemDto } from '../../dto/manual-invoice.dto';
@@ -112,6 +117,10 @@ export class CreateAdminProjectDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   travelPricePerHourPrices?: CatalogPriceInputDto[];
+
+  /** The customer's references (order / contract / project / buyer reference) printed on the project's invoices. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 export class UpdateAdminProjectDto {
@@ -205,6 +214,10 @@ export class UpdateAdminProjectDto {
   @ValidateNested({ each: true })
   @Type(() => CatalogPriceInputDto)
   travelPricePerHourPrices?: CatalogPriceInputDto[];
+
+  /** The customer's references (order / contract / project / buyer reference) printed on the project's invoices. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 export class ProjectResponseDto {
@@ -229,6 +242,8 @@ export class ProjectResponseDto {
   hourlyRatePrices?: CatalogPriceDto[];
   travelPricePerKmPrices?: CatalogPriceDto[];
   travelPricePerHourPrices?: CatalogPriceDto[];
+  /** The customer's references ("your reference") used by the project's invoices; null when none. */
+  customerReferences!: CustomerReferencesResponseDto | null;
   createdAt!: Date;
   updatedAt!: Date;
 }

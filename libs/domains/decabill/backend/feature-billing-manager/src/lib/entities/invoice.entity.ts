@@ -189,6 +189,26 @@ export class InvoiceEntity {
   @Column({ type: 'timestamp', nullable: true, name: 'auto_payment_next_retry_at' })
   autoPaymentNextRetryAt?: Date | null;
 
+  /** Customer's purchase order reference ("your reference", BT-13); see `CustomerReferenceSnapshot`. */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'customer_order_reference' })
+  customerOrderReference?: string | null;
+
+  /** Date of the customer's order (printed with the order reference). */
+  @Column({ type: 'date', nullable: true, name: 'customer_order_date' })
+  customerOrderDate?: string | null;
+
+  /** Customer's contract reference (BT-12). */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'customer_contract_reference' })
+  customerContractReference?: string | null;
+
+  /** Customer's project reference (BT-11). */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'customer_project_reference' })
+  customerProjectReference?: string | null;
+
+  /** Buyer reference (BT-10) of this document; overrides the customer profile value. */
+  @Column({ type: 'varchar', length: 64, nullable: true, name: 'buyer_reference' })
+  buyerReference?: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

@@ -41,9 +41,10 @@ flowchart TB
     Payments["Payment orchestration<br/>processor factory, checkout, auto-billing,<br/>webhook events, payment attempts, refunds"]
     Offers["Offers<br/>draft, archive (PDF), accept / decline,<br/>fulfillment: subscriptions, projects, invoices"]
     Projects["Projects<br/>milestones, tickets + comments + attachments,<br/>time entries, time reports, bill unbilled hours"]
-    Suppliers["Accounts payable<br/>supplier profiles + contracts, supplier invoices,<br/>inbound e-invoice parse"]
+    Suppliers["Accounts payable<br/>supplier profiles + contracts, supplier invoices,<br/>inbound e-invoice parse,<br/>our order references, supporting documents"]
     DatevExport["DATEV export<br/>debtor / creditor accounts, booking mapper, document archive"]
-    Profiles["Customer profiles<br/>billing data, VAT id, trust score"]
+    Profiles["Customer profiles<br/>billing data, VAT id, trust score,<br/>standing order reference, reference required"]
+    References["Customer references<br/>registry (order, contract, project, buyer reference),<br/>reference documents (signed POs), snapshots on offers / OC,<br/>subscriptions, projects, invoices (e-invoice BT-10 to BT-13)"]
     FileExplorer["Stored files + file explorer<br/>signed document registry, ZIP download"]
     Search["Search<br/>OpenSearch indexes, SQL ILIKE fallback"]
     Notify["Notifications + updates<br/>email templates, webhooks, release checks"]
@@ -54,7 +55,7 @@ flowchart TB
     BPg[("Postgres<br/>tenants, users, catalog, subscriptions + items, invoices,<br/>open positions, payments, offers, projects, suppliers,<br/>usage records, container stats, DATEV, audit log")]
     Valkey[("Valkey<br/>BullMQ, caches, update state")]
     OpenSearch[("OpenSearch<br/>billing entity indexes")]
-    Files[("File storage<br/>local or S3: invoice, offer, time report,<br/>supplier and DATEV documents")]
+    Files[("File storage<br/>local or S3: invoice, offer, time report,<br/>supplier, reference and DATEV documents")]
   end
 
   Console -->|"REST /api + X-Tenant"| BApi
@@ -66,7 +67,7 @@ flowchart TB
   StatusGw --> BAuth
   BoardGw --> BAuth
   BAuth -.OIDC / SAML.-> IdP
-  BApi --> Catalog & Subs & Invoicing & Payments & Offers & Projects & Suppliers & DatevExport & Profiles & FileExplorer & Search
+  BApi --> Catalog & Subs & Invoicing & Payments & Offers & Projects & Suppliers & DatevExport & Profiles & References & FileExplorer & Search
   BoardGw --> Projects
   StatusGw -.poll provisioned items.-> Provisioning
   Subs --> Provisioning
@@ -75,11 +76,12 @@ flowchart TB
   Projects -.billable hours.-> Invoicing
   Invoicing --> Tax
   Invoicing --> Payments
-  Invoicing & Offers & Projects & Suppliers & DatevExport --> Files
+  Invoicing & Offers & Projects & Suppliers & DatevExport & References --> Files
+  Offers & Subs & Invoicing -.customer reference snapshots.-> References
   Provisioning --> Contributors
   Contributors --> BuiltIn
   BuiltIn --> Ssh
-  Catalog & Subs & Invoicing & Payments & Offers & Projects & Suppliers & Profiles & Contributors --> BPg
+  Catalog & Subs & Invoicing & Payments & Offers & Projects & Suppliers & Profiles & References & Contributors --> BPg
   Search --> OpenSearch
   Queue --> Valkey
   Notify --> Valkey

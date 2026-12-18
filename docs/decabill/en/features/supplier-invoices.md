@@ -85,6 +85,14 @@ Line items use standard/reduced tax categories. Tax is computed from the **suppl
 
 Each line item takes an optional `vehicleId` (fuel card statement, repair, leasing; `null` = none), returned on the line items of the detail. The vehicle must belong to the invoice's tenant (`400 Unknown vehicle`). In the [cost accounting defaults chain](./cost-accounting.md#defaults-chain), the vehicle's cost center comes right after an explicit line cost center, and the fleet statistics count the line as vehicle cost. Fuel entries paid by `supplier_invoice` can reference the covering invoice. See [Vehicles and logbook](./vehicles.md#bookkeeping-and-controlling).
 
+## References and supporting documents
+
+- `ourOrderReference` (our purchase order the supplier invoices against, BT-13 of their invoice), `ourOrderDate` and `buyerReference` (BT-10, our reference at the supplier) on create / update and in details.
+- The parse preview (`POST /admin/billing/supplier-invoices/parse-document`) also extracts `invoiceNumber` (BT-1), `buyerReference` (BT-10), `orderReference` (BT-13) and `contractReference` (BT-12) of an EN 16931 e-invoice to prefill the form.
+- Supplier invoice numbers are unique per supplier (two suppliers may both issue `1001`).
+- Supporting documents (delivery note, our purchase order, ...) next to the invoice document: `GET` / `POST /admin/billing/supplier-invoices/:id/supporting-documents`, `GET .../supporting-documents/:documentId/download`, `DELETE .../supporting-documents/:documentId` (`supplier_invoices:admin`). PDF, PNG, JPEG or XML detected from the content, at most 10 per invoice; deletable while the invoice is a draft.
+- Bank reconciliation also matches outgoing payments by our order reference; DATEV exports it as document info (`Beleginfo-Art 1` / `Beleginfo-Inhalt 1`).
+
 ## DATEV Export
 
 Issued (and voided) supplier invoices are included in monthly DATEV Buchungsstapel exports alongside AR invoices. Bookings use **AP polarity** (haben on creditor account, expense account on soll). Creditor numbers are resolved per supplier via [Supplier profiles](./supplier-profiles.md).

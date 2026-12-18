@@ -45,6 +45,8 @@ Files in `export/accounting`, `export/cost-centers` and `vehicles/reports` are w
 
 A default-on layout migrator copies objects from the previous segments (`invoices/`, `supplier-invoices/`, `datev-exports/`) into this layout (local + S3). Dual-read remains enabled until cutover.
 
+Reference documents (customer purchase orders and supplier supporting documents, see [Customer references](./customer-references.md)) are listed under `reference/documents` from the signed registry.
+
 ## Registry, hashes, and signatures
 
 Every managed file has a `billing_stored_files` row with:

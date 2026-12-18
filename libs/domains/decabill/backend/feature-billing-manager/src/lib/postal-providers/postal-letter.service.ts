@@ -93,6 +93,34 @@ export class PostalLetterService {
     @Optional() private readonly notifications?: BillingNotificationPublisher,
   ) {}
 
+  /** The customer's order reference of the posted document (invoice, credit note, offer, confirmation, notice). */
+  private async customerReferenceOf(params: DispatchPostalLetterParams): Promise<string | null> {
+    try {
+      switch (params.documentType) {
+        case DeliverableDocumentType.INVOICE:
+        case DeliverableDocumentType.CREDIT_NOTE:
+          return (await this.invoicesRepository.findById(params.documentId))?.customerOrderReference ?? null;
+        case DeliverableDocumentType.OFFER:
+        case DeliverableDocumentType.ORDER_CONFIRMATION:
+          return (await this.offersRepository.findByIdOrThrow(params.documentId)).customerOrderReference ?? null;
+
+        case DeliverableDocumentType.DUNNING_NOTICE: {
+          const notice = await this.dunningNoticesRepository.findById(params.documentId);
+
+          return notice?.invoiceId
+            ? ((await this.invoicesRepository.findById(notice.invoiceId))?.customerOrderReference ?? null)
+            : null;
+        }
+
+        default:
+          return null;
+      }
+    } catch {
+      // The cover page is printed without the reference rather than failing the letter.
+      return null;
+    }
+  }
+
   /** Whether letters can be sent in the current tenant (default provider registered and configured). */
   getAvailability(): PostalDeliveryAvailability {
     const provider = this.providers.getDefaultConfiguredProvider();
@@ -145,6 +173,7 @@ export class PostalLetterService {
       documentTitle: DOCUMENT_TITLES[params.documentType],
       documentNumber: params.documentNumber,
       documentDate: params.documentDate,
+      customerReference: await this.customerReferenceOf(params),
       addressPosition,
       coverPage,
       duplex: provider.printsDuplex(),

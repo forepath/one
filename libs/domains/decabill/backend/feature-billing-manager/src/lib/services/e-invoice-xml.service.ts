@@ -223,7 +223,47 @@ export class EInvoiceXmlService {
       .ele('ram:IssuerAssignedID')
       .txt(purchaseOrderReference.trim())
       .up()
-      .up()
+      .up();
+
+    // BT-12 contract, BG-24 supporting documents and BT-11 project, in the CII header trade agreement sequence.
+    const contractReference = documentOptions.contractReference?.trim();
+
+    if (contractReference) {
+      chain = chain.ele('ram:ContractReferencedDocument').ele('ram:IssuerAssignedID').txt(contractReference).up().up();
+    }
+
+    for (const supporting of documentOptions.supportingDocuments ?? []) {
+      let reference = chain
+        .ele('ram:AdditionalReferencedDocument')
+        .ele('ram:IssuerAssignedID')
+        .txt(supporting.id)
+        .up()
+        .ele('ram:TypeCode')
+        .txt('916')
+        .up();
+
+      if (supporting.description?.trim()) {
+        reference = reference.ele('ram:Name').txt(supporting.description.trim()).up();
+      }
+
+      chain = reference.up();
+    }
+
+    const projectReference = documentOptions.projectReference?.trim();
+
+    if (projectReference) {
+      chain = chain
+        .ele('ram:SpecifiedProcuringProject')
+        .ele('ram:ID')
+        .txt(projectReference)
+        .up()
+        .ele('ram:Name')
+        .txt('Project reference')
+        .up()
+        .up();
+    }
+
+    chain = chain
       .up()
       .ele('ram:ApplicableHeaderTradeDelivery')
       .ele('ram:ActualDeliverySupplyChainEvent')

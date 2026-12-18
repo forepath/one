@@ -8454,6 +8454,10 @@
         <source>Back to projects</source>
         <target>Zurück zu Projekten</target>
       </trans-unit>
+      <trans-unit id="featureProjectDetail-customerReference" datatype="html">
+        <source>Customer reference</source>
+        <target>Kundenreferenz</target>
+      </trans-unit>
       <trans-unit id="featureProjectBoard-copyFullSha" datatype="html">
         <source>Copy full hash</source>
         <target>Vollständigen Hash kopieren</target>
@@ -30695,6 +30699,382 @@
       <trans-unit id="featureAdminOffers-issueHeldNotifyHint" datatype="html">
         <source>By email, and also by post to customers who prefer letters.</source>
         <target>Per E-Mail und an Kunden, die Briefe bevorzugen, zusätzlich per Post.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-referencesHint" datatype="html">
+        <source> Leave empty to use the references of the selected subscription. </source>
+        <target>Leer lassen, um die Referenzen des gewählten Abonnements zu verwenden.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-referencesTitle" datatype="html">
+        <source>Customer references</source>
+        <target>Kundenreferenzen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-acceptReferenceMissing" datatype="html">
+        <source>This offer needs the customer's order reference.</source>
+        <target>Für dieses Angebot wird die Bestellreferenz des Kunden benötigt.</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-colOrderReference" datatype="html">
+        <source>Customer reference</source>
+        <target>Kundenreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-referenceRequired" datatype="html">
+        <source>The customer must give an order reference to accept</source>
+        <target>Der Kunde muss zur Annahme eine Bestellreferenz angeben</target>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-referencesTitle" datatype="html">
+        <source>Customer references</source>
+        <target>Kundenreferenzen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-orderReferencesHeading" datatype="html">
+        <source>Order references</source>
+        <target>Bestellreferenzen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-referenceRegistryHeading" datatype="html">
+        <source>References and documents</source>
+        <target>Referenzen und Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-referencesTitle" datatype="html">
+        <source>Customer references</source>
+        <target>Kundenreferenzen</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-ourCustomerNumber" datatype="html">
+        <source>Our customer number (optional)</source>
+        <target>Unsere Kundennummer (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-ourCustomerNumberHint" datatype="html">
+        <source>Our customer or account number at this supplier, as printed on their documents.</source>
+        <target>Unsere Kunden- oder Kontonummer bei diesem Lieferanten, wie auf seinen Dokumenten angegeben.</target>
+      </trans-unit>
+      <trans-unit id="featureCart-referencesIntro" datatype="html">
+        <source> Optional: your purchase order number and other references, printed on the order documents and invoices. </source>
+        <target>Optional: Ihre Bestellnummer und weitere Referenzen, die auf den Bestelldokumenten und Rechnungen erscheinen.</target>
+      </trans-unit>
+      <trans-unit id="featureCart-referencesTitle" datatype="html">
+        <source>Your references</source>
+        <target>Ihre Referenzen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-add" datatype="html">
+        <source>Add reference</source>
+        <target>Referenz hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-buyerReference" datatype="html">
+        <source>Buyer reference</source>
+        <target>Käuferreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-buyerReferenceHint" datatype="html">
+        <source>Overrides the customer profile value for this document.</source>
+        <target>Ersetzt für dieses Dokument den Wert aus dem Kundenprofil.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-buyerReferenceLabel" datatype="html">
+        <source>Buyer reference / Leitweg-ID</source>
+        <target>Käuferreferenz / Leitweg-ID</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-byAdmin" datatype="html">
+        <source>Recorded by us</source>
+        <target>Von uns erfasst</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-contractReference" datatype="html">
+        <source>Contract reference</source>
+        <target>Vertragsreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-contractReferenceLabel" datatype="html">
+        <source>Contract reference</source>
+        <target>Vertragsreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-datedOn" datatype="html">
+        <source>Dated <x id="INTERPOLATION" equiv-text="{{ date(item.issuedOn) }}"/></source>
+        <target>Vom <x id="INTERPOLATION" equiv-text="{{ date(item.issuedOn) }}"/></target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-deleteDocumentTitle" datatype="html">
+        <source>Delete document?</source>
+        <target>Dokument löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-deleteMessage" datatype="html">
+        <source>Delete <x id="value" equiv-text="target.value"/> and its documents? Orders and invoices keep their copy of the reference.</source>
+        <target><x id="value" equiv-text="target.value"/> und die zugehörigen Dokumente löschen? Bestellungen und Rechnungen behalten ihre Kopie der Referenz.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-deleteTitle" datatype="html">
+        <source>Delete reference?</source>
+        <target>Referenz löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-documentHint" datatype="html">
+        <source>PDF, PNG, JPEG or XML, e.g. the signed purchase order.</source>
+        <target>PDF, PNG, JPEG oder XML, z. B. die unterschriebene Bestellung.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-documentLabel" datatype="html">
+        <source>Document (optional)</source>
+        <target>Dokument (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-empty" datatype="html">
+        <source>No references yet.</source>
+        <target>Noch keine Referenzen.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-genericError" datatype="html">
+        <source>The request failed. Please try again.</source>
+        <target>Die Anfrage ist fehlgeschlagen. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-inUse" datatype="html">
+        <source>In use</source>
+        <target>In Verwendung</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-issuedOnLabel" datatype="html">
+        <source>Dated</source>
+        <target>Datiert</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-kindBuyer" datatype="html">
+        <source>Buyer reference</source>
+        <target>Käuferreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-kindContract" datatype="html">
+        <source>Contract</source>
+        <target>Vertrag</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-kindLabel" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-kindOrder" datatype="html">
+        <source>Purchase order</source>
+        <target>Bestellung</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-kindProject" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-labelLabel" datatype="html">
+        <source>Label</source>
+        <target>Bezeichnung</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-menuReferences" datatype="html">
+        <source>References</source>
+        <target>Referenzen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderDate" datatype="html">
+        <source>Your order of</source>
+        <target>Ihre Bestellung vom</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderDateLabel" datatype="html">
+        <source>Order date</source>
+        <target>Bestelldatum</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderDocumentHint" datatype="html">
+        <source>PDF, PNG, JPEG or XML. Archived with your order reference.</source>
+        <target>PDF, PNG, JPEG oder XML. Wird mit Ihrer Bestellreferenz archiviert.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderDocumentLabel" datatype="html">
+        <source>Purchase order document (optional)</source>
+        <target>Bestelldokument (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderReference" datatype="html">
+        <source>Your reference</source>
+        <target>Ihr Zeichen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderReferenceHint" datatype="html">
+        <source>Purchase order number of the customer, printed on the order confirmation and the invoices.</source>
+        <target>Bestellnummer des Kunden, gedruckt auf der Auftragsbestätigung und den Rechnungen.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderReferenceLabel" datatype="html">
+        <source>Your reference (purchase order number)</source>
+        <target>Ihr Zeichen (Bestellnummer)</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderReferenceRequiredHint" datatype="html">
+        <source>Required: the purchase order number of the customer.</source>
+        <target>Pflichtfeld: die Bestellnummer des Kunden.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-projectReference" datatype="html">
+        <source>Project reference</source>
+        <target>Projektreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-projectReferenceLabel" datatype="html">
+        <source>Project reference</source>
+        <target>Projektreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-recent" datatype="html">
+        <source>Recently used:</source>
+        <target>Zuletzt verwendet:</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-requiredHint" datatype="html">
+        <source>Offers can only be accepted and orders only be placed with a purchase order number (the standing order reference counts).</source>
+        <target>Angebote können nur mit Bestellnummer angenommen und Bestellungen nur mit Bestellnummer aufgegeben werden (die Dauerbestellreferenz zählt).</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-requiredLabel" datatype="html">
+        <source>Every order needs an order reference</source>
+        <target>Jede Bestellung benötigt eine Bestellreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-searchLabel" datatype="html">
+        <source>Search</source>
+        <target>Suche</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-standingHint" datatype="html">
+        <source>Printed as your reference on documents without an order reference of their own, e.g. a framework order.</source>
+        <target>Wird als Ihr Zeichen auf Dokumenten ohne eigene Bestellreferenz gedruckt, z. B. eine Rahmenbestellung.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-standingLabel" datatype="html">
+        <source>Standing order reference (optional)</source>
+        <target>Dauerbestellreferenz (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-subscriptionIntro" datatype="html">
+        <source> Applies to the invoices of this subscription issued from now on. Issued invoices keep their references. </source>
+        <target>Gilt für die ab jetzt ausgestellten Rechnungen dieses Abonnements. Bereits ausgestellte Rechnungen behalten ihre Referenzen.</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-subscriptionTitle" datatype="html">
+        <source>References for future invoices</source>
+        <target>Referenzen für künftige Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-title" datatype="html">
+        <source>Your references</source>
+        <target>Ihre Referenzen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-upload" datatype="html">
+        <source>Upload</source>
+        <target>Hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-uploadAria" datatype="html">
+        <source>Document for this reference</source>
+        <target>Dokument zu dieser Referenz</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-validUntilLabel" datatype="html">
+        <source>Valid until</source>
+        <target>Gültig bis</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-validUntilOn" datatype="html">
+        <source>Valid until <x id="INTERPOLATION" equiv-text="{{ date(item.validUntil) }}"/></source>
+        <target>Gültig bis <x id="INTERPOLATION" equiv-text="{{ date(item.validUntil) }}"/></target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-valueLabel" datatype="html">
+        <source>Reference</source>
+        <target>Referenz</target>
+      </trans-unit>
+      <trans-unit id="featureOffers-acceptDialogCancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureOffers-acceptDialogConfirm" datatype="html">
+        <source>Accept offer</source>
+        <target>Angebot annehmen</target>
+      </trans-unit>
+      <trans-unit id="featureOffers-acceptDialogIntro" datatype="html">
+        <source> Add your own references so they appear on the order confirmation and the invoices. </source>
+        <target>Ergänzen Sie Ihre eigenen Referenzen, damit sie auf der Auftragsbestätigung und den Rechnungen erscheinen.</target>
+      </trans-unit>
+      <trans-unit id="featureOffers-acceptDialogTitle" datatype="html">
+        <source>Accept offer</source>
+        <target>Angebot annehmen</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderReferencesHeading" datatype="html">
+        <source>Order references</source>
+        <target>Bestellreferenzen</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-referenceRegistryHeading" datatype="html">
+        <source>Your references and documents</source>
+        <target>Ihre Referenzen und Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-referenceRegistryHint" datatype="html">
+        <source> Purchase orders, contracts and other references you used on orders, with the documents backing them. They are offered again on your next order. </source>
+        <target>Bestellungen, Verträge und andere Referenzen, die Sie bei Bestellungen verwendet haben, mit den zugehörigen Dokumenten. Sie werden bei Ihrer nächsten Bestellung erneut angeboten.</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-buyerReference" datatype="html">
+        <source>Buyer reference</source>
+        <target>Käuferreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-ourOrderDate" datatype="html">
+        <source>Order date</source>
+        <target>Bestelldatum</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-ourOrderReference" datatype="html">
+        <source>Our order reference</source>
+        <target>Unsere Bestellreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-ourOrderReferenceHint" datatype="html">
+        <source>The purchase order number we gave the supplier.</source>
+        <target>Die Bestellnummer, die wir dem Lieferanten gegeben haben.</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-supportingEmpty" datatype="html">
+        <source> No supporting documents yet. </source>
+        <target>Noch keine Belege.</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-supportingHint" datatype="html">
+        <source>PDF, PNG, JPEG or XML, e.g. the delivery note or our purchase order.</source>
+        <target>PDF, PNG, JPEG oder XML, z. B. der Lieferschein oder unsere Bestellung.</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-supportingTitle" datatype="html">
+        <source>Supporting documents</source>
+        <target>Belege</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-supportingUpload" datatype="html">
+        <source>Add document</source>
+        <target>Dokument hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-supportingUploadButton" datatype="html">
+        <source>Upload</source>
+        <target>Hochladen</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-references-description" datatype="html">
+        <source>Purchase order and other references of customers and their documents</source>
+        <target>Bestell- und andere Referenzen von Kunden und ihre Dokumente</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-references-label" datatype="html">
+        <source>Customer references</source>
+        <target>Kundenreferenzen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-created-description" datatype="html">
+        <source>Sent when a reference of a customer (purchase order, contract, project or buyer reference) is registered.</source>
+        <target>Wird gesendet, wenn eine Referenz eines Kunden (Bestellung, Vertrag, Projekt oder Käuferreferenz) erfasst wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-created-label" datatype="html">
+        <source>Customer reference registered</source>
+        <target>Kundenreferenz erfasst</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-deleted-description" datatype="html">
+        <source>Sent when an unused reference of a customer is deleted.</source>
+        <target>Wird gesendet, wenn eine nicht verwendete Referenz eines Kunden gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-deleted-label" datatype="html">
+        <source>Customer reference deleted</source>
+        <target>Kundenreferenz gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-updated-description" datatype="html">
+        <source>Sent when the date, validity or label of a customer reference changes.</source>
+        <target>Wird gesendet, wenn Datum, Gültigkeit oder Bezeichnung einer Kundenreferenz geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-updated-label" datatype="html">
+        <source>Customer reference updated</source>
+        <target>Kundenreferenz geändert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-deleted-description" datatype="html">
+        <source>Sent when a document backing a customer reference or a supplier invoice is deleted.</source>
+        <target>Wird gesendet, wenn ein Dokument zu einer Kundenreferenz oder einer Lieferantenrechnung gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-deleted-label" datatype="html">
+        <source>Reference document deleted</source>
+        <target>Referenzdokument gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-uploaded-description" datatype="html">
+        <source>Sent when a document (e.g. a signed purchase order) is uploaded for a customer reference or a supplier invoice.</source>
+        <target>Wird gesendet, wenn ein Dokument (z. B. eine unterschriebene Bestellung) zu einer Kundenreferenz oder einer Lieferantenrechnung hochgeladen wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-uploaded-label" datatype="html">
+        <source>Reference document uploaded</source>
+        <target>Referenzdokument hochgeladen</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderDateNeutral" datatype="html">
+        <source>Order date</source>
+        <target>Bestelldatum</target>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-orderReferenceNeutral" datatype="html">
+        <source>Order reference</source>
+        <target>Bestellreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureSupplierReferences-previewTitle" datatype="html">
+        <source>Our references</source>
+        <target>Unsere Referenzen</target>
       </trans-unit>
     </body>
   </file>

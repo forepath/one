@@ -229,6 +229,8 @@ export class SupplierProfilesAdminService {
       country: profile.country,
       email: profile.email,
       phone: profile.phone,
+      defaultExpenseAccountNumber: profile.defaultExpenseAccountNumber ?? null,
+      ourCustomerNumber: profile.ourCustomerNumber ?? null,
       isComplete: this.supplierProfilesService.isProfileComplete(profile),
       customData: this.normalizeCustomData(profile.customData),
       createdAt: profile.createdAt,

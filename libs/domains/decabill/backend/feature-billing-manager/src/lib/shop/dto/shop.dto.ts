@@ -18,6 +18,11 @@ import {
 
 import type { TaxCategory } from '../../constants/tax-category.constants';
 import {
+  CustomerReferencesField,
+  CustomerReferencesInputDto,
+  type CustomerReferencesResponseDto,
+} from '../../dto/customer-reference.dto';
+import {
   ARTICLE_ORDER_MAX_LINES,
   ARTICLE_ORDER_MAX_QUANTITY_PER_LINE,
   ArticleOrderStatus,
@@ -159,6 +164,10 @@ export class CreateArticleOrderDto {
   @IsString()
   @MaxLength(2000)
   customerNote?: string | null;
+
+  /** The customer's references of the order (purchase order number, ...), carried to the order's invoice. */
+  @CustomerReferencesField()
+  customerReferences?: CustomerReferencesInputDto;
 }
 
 /** Cart lines to price (same rules as an order, nothing is stored). */
@@ -254,6 +263,8 @@ export interface ArticleOrderResponseDto {
   /** Shipping charge (net) on the order's invoice; null: free or no shipping costs configured. */
   shippingNet: number | null;
   customerNote: string | null;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences: CustomerReferencesResponseDto | null;
   invoiceId: string | null;
   confirmedAt: string | null;
   decisionNote: string | null;

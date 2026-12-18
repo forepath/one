@@ -387,7 +387,12 @@
           <span class="meta-label">Due date</span>
           <span class="meta-value">{{dueDate}}</span>
         </div>
-        {{/if}} {{/if}}
+        {{/if}} {{/if}} {{#each referenceCards}}
+        <div class="meta-card">
+          <span class="meta-label">{{label}}</span>
+          <span class="meta-value">{{value}}</span>
+        </div>
+        {{/each}}
       </div>
 
       <div class="addresses">

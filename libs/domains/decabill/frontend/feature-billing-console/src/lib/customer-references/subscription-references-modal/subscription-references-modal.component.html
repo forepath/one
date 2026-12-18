@@ -1,0 +1,38 @@
+<fpc-modal
+  [(open)]="open"
+  size="lg"
+  i18n-title="@@featureCustomerReferences-subscriptionTitle"
+  title="References for future invoices"
+  data-testid="subscription-references-modal"
+>
+  <p class="small text-body-secondary" i18n="@@featureCustomerReferences-subscriptionIntro">
+    Applies to the invoices of this subscription issued from now on. Issued invoices keep their references.
+  </p>
+  @if (error(); as message) {
+    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+  }
+  @if (open()) {
+    <framework-customer-references-fields
+      prefix="subscriptionRefs"
+      [suggestionScope]="scope()"
+      [disabled]="saving()"
+      [(value)]="form"
+    />
+  }
+  <div *fpcModalFooter>
+    <fpc-button-group>
+      <fpc-button variant="secondary" (clicked)="open.set(false)" i18n="@@featureCustomerReferences-cancel"
+        >Cancel</fpc-button
+      >
+      <fpc-button
+        variant="primary"
+        [disabled]="!valid()"
+        [loading]="saving()"
+        (clicked)="save()"
+        data-testid="subscription-references-save"
+        i18n="@@featureCustomerReferences-save"
+        >Save</fpc-button
+      >
+    </fpc-button-group>
+  </div>
+</fpc-modal>

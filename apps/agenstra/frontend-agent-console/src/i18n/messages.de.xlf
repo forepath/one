@@ -16820,6 +16820,54 @@
         <source>A held invoice of an accepted offer was issued.</source>
         <target>Eine zurückgehaltene Rechnung eines angenommenen Angebots wurde ausgestellt.</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-references-description" datatype="html">
+        <source>Purchase order and other references of customers and their documents</source>
+        <target>Bestell- und andere Referenzen von Kunden und ihre Dokumente</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-references-label" datatype="html">
+        <source>Customer references</source>
+        <target>Kundenreferenzen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-created-description" datatype="html">
+        <source>Sent when a reference of a customer (purchase order, contract, project or buyer reference) is registered.</source>
+        <target>Wird gesendet, wenn eine Referenz eines Kunden (Bestellung, Vertrag, Projekt oder Käuferreferenz) erfasst wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-created-label" datatype="html">
+        <source>Customer reference registered</source>
+        <target>Kundenreferenz erfasst</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-deleted-description" datatype="html">
+        <source>Sent when an unused reference of a customer is deleted.</source>
+        <target>Wird gesendet, wenn eine nicht verwendete Referenz eines Kunden gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-deleted-label" datatype="html">
+        <source>Customer reference deleted</source>
+        <target>Kundenreferenz gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-updated-description" datatype="html">
+        <source>Sent when the date, validity or label of a customer reference changes.</source>
+        <target>Wird gesendet, wenn Datum, Gültigkeit oder Bezeichnung einer Kundenreferenz geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-customer_reference-updated-label" datatype="html">
+        <source>Customer reference updated</source>
+        <target>Kundenreferenz geändert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-deleted-description" datatype="html">
+        <source>Sent when a document backing a customer reference or a supplier invoice is deleted.</source>
+        <target>Wird gesendet, wenn ein Dokument zu einer Kundenreferenz oder einer Lieferantenrechnung gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-deleted-label" datatype="html">
+        <source>Reference document deleted</source>
+        <target>Referenzdokument gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-uploaded-description" datatype="html">
+        <source>Sent when a document (e.g. a signed purchase order) is uploaded for a customer reference or a supplier invoice.</source>
+        <target>Wird gesendet, wenn ein Dokument (z. B. eine unterschriebene Bestellung) zu einer Kundenreferenz oder einer Lieferantenrechnung hochgeladen wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-reference_document-uploaded-label" datatype="html">
+        <source>Reference document uploaded</source>
+        <target>Referenzdokument hochgeladen</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

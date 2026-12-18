@@ -12,6 +12,7 @@ import { OfferInvoiceReleaseService } from '../offers/services/offer-invoice-rel
 import { InvoiceLineItemsRepository } from '../repositories/invoice-line-items.repository';
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
+import { customerReferencesFromPayload } from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { normalizeDeliveryTermsInput, normalizePaymentDueDaysInput } from '../utils/document-terms.utils';
 import { invoiceDeliveryFields, invoiceOfferHoldFields } from '../utils/invoice-delivery.util';
@@ -73,6 +74,9 @@ export class ManualInvoiceService {
       lineInputs,
       currency: dto.currency,
       note: dto.note,
+      ...(dto.customerReferences !== undefined
+        ? { customerReferences: customerReferencesFromPayload(dto.customerReferences) }
+        : {}),
     };
     const draft = await this.invoiceService.createDraft(draftParams);
 
@@ -148,6 +152,7 @@ export class ManualInvoiceService {
       issuerCountry: taxContext.issuerCountry,
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       ...(dto.note !== undefined ? { note: normalizeDocumentNote(dto.note) } : {}),
+      ...(dto.customerReferences !== undefined ? customerReferencesFromPayload(dto.customerReferences) : {}),
     });
 
     await this.auditLog.log({

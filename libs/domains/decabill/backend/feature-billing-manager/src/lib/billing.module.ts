@@ -109,6 +109,7 @@ import { AdminBillingController } from './controllers/admin-billing.controller';
 import { AdminCatalogPricesController } from './controllers/admin-catalog-prices.controller';
 import { AdminCustomerAutoBillingController } from './controllers/admin-customer-auto-billing.controller';
 import { AdminCustomerProfilesController } from './controllers/admin-customer-profiles.controller';
+import { AdminCustomerReferencesController } from './controllers/admin-customer-references.controller';
 import { AdminDatevExportsController } from './controllers/admin-datev-exports.controller';
 import { AdminEmployeeProfilesController } from './controllers/admin-employee-profiles.controller';
 import { AdminExchangeRatesController } from './controllers/admin-exchange-rates.controller';
@@ -117,6 +118,7 @@ import { AdminOverviewController } from './controllers/admin-overview.controller
 import { AdminPromotionsController } from './controllers/admin-promotions.controller';
 import { AdminSubscriptionItemsController } from './controllers/admin-subscription-items.controller';
 import { AdminSubscriptionMetersController } from './controllers/admin-subscription-meters.controller';
+import { AdminSubscriptionReferencesController } from './controllers/admin-subscription-references.controller';
 import { AdminSupplierInvoicesController } from './controllers/admin-supplier-invoices.controller';
 import { AdminSupplierProfilesController } from './controllers/admin-supplier-profiles.controller';
 import { AdminUsageController } from './controllers/admin-usage.controller';
@@ -124,6 +126,7 @@ import { AvailabilityController } from './controllers/availability.controller';
 import { BackordersController } from './controllers/backorders.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
 import { CustomerProfilesController } from './controllers/customer-profiles.controller';
+import { CustomerReferencesController } from './controllers/customer-references.controller';
 import { EmployeeProfileController } from './controllers/employee-profile.controller';
 import { IntegratedStacksController } from './controllers/integrated-stacks.controller';
 import { InvoicesController } from './controllers/invoices.controller';
@@ -212,6 +215,7 @@ import { CatalogPriceEntity } from './entities/catalog-price.entity';
 import { ContributorJobRunEntity } from './entities/contributor-job-run.entity';
 import { CustomerNumberSequenceEntity } from './entities/customer-number-sequence.entity';
 import { CustomerProfileEntity } from './entities/customer-profile.entity';
+import { CustomerReferenceEntity } from './entities/customer-reference.entity';
 import { DatevCreditorAccountEntity } from './entities/datev-creditor-account.entity';
 import { DatevDebtorAccountEntity } from './entities/datev-debtor-account.entity';
 import { DatevExportEntity } from './entities/datev-export.entity';
@@ -235,6 +239,7 @@ import { PromotionRedemptionEntity } from './entities/promotion-redemption.entit
 import { PromotionEntity } from './entities/promotion.entity';
 import { ProviderPriceSnapshotEntity } from './entities/provider-price-snapshot.entity';
 import { PublicWithdrawalRequestEntity } from './entities/public-withdrawal-request.entity';
+import { ReferenceDocumentEntity } from './entities/reference-document.entity';
 import { ReservedHostnameEntity } from './entities/reserved-hostname.entity';
 import { ScriptPayloadEntity } from './entities/script-payload.entity';
 import { ScriptEntity } from './entities/script.entity';
@@ -497,6 +502,7 @@ import { CustomerCatalogPricingService } from './services/customer-catalog-prici
 import { CustomerCurrencyService } from './services/customer-currency.service';
 import { CustomerProfilesAdminService } from './services/customer-profiles-admin.service';
 import { CustomerProfilesService } from './services/customer-profiles.service';
+import { CustomerReferencesService } from './services/customer-references.service';
 import { DatevBookingMapperService } from './services/datev-booking-mapper.service';
 import { DatevCreditorAccountService } from './services/datev-creditor-account.service';
 import { DatevCreditorMapperService } from './services/datev-creditor-mapper.service';
@@ -561,6 +567,7 @@ import { ProviderServerTypesService } from './services/provider-server-types.ser
 import { ProviderSettingsService } from './services/provider-settings.service';
 import { ProvisioningDispatchService } from './services/provisioning-dispatch.service';
 import { PublicWithdrawalService } from './services/public-withdrawal.service';
+import { ReferenceDocumentsService } from './services/reference-documents.service';
 import { ScriptDeliveryService } from './services/script-delivery.service';
 import { ScriptDispatchService } from './services/script-dispatch.service';
 import type { ScriptModule } from './services/script-module-registry.service';
@@ -585,6 +592,7 @@ import { SubscriptionItemServerService } from './services/subscription-item-serv
 import { SubscriptionItemUpdateJobHandler } from './services/subscription-item-update.job-handler';
 import { SubscriptionPeriodChargeService } from './services/subscription-period-charge.service';
 import { SubscriptionProvisioningJobHandler } from './services/subscription-provisioning.job-handler';
+import { SubscriptionReferencesService } from './services/subscription-references.service';
 import { SubscriptionRenewalReminderJobHandler } from './services/subscription-renewal-reminder.job-handler';
 import { SubscriptionTeardownService } from './services/subscription-teardown.service';
 import { SubscriptionWithdrawalJobHandler } from './services/subscription-withdrawal.job-handler';
@@ -815,6 +823,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       ProjectMilestoneEntity,
       ProjectTicketEntity,
       ProjectTicketAttachmentEntity,
+      CustomerReferenceEntity,
+      ReferenceDocumentEntity,
       ProjectTicketCommentEntity,
       ProjectTicketActivityEntity,
       ProjectTimeEntryEntity,
@@ -916,6 +926,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectMilestonesController,
     ProjectTicketsController,
     ProjectTicketAttachmentsController,
+    CustomerReferencesController,
+    AdminCustomerReferencesController,
+    AdminSubscriptionReferencesController,
     ProjectTimeEntriesController,
   ],
   providers: [
@@ -1393,6 +1406,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ProjectMilestonesService,
     ProjectTicketsService,
     ProjectTicketAttachmentsService,
+    CustomerReferencesService,
+    ReferenceDocumentsService,
+    SubscriptionReferencesService,
     ProjectTimeEntriesService,
     ProjectBillingService,
     ProjectBillingTermsService,

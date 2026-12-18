@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 
 import { ACCOUNTING_POSTING_PORT, type AccountingPostingPort } from '../accounting/ports/accounting-posting.port';
 import { AccountingFxService } from '../accounting/services/accounting-fx.service';
+import { ReferenceDocumentOwner } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SettlementDocumentType, SettlementSource, SettlementType } from '../constants/settlement.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
@@ -29,6 +30,7 @@ import { SupplierInvoiceLineItemsRepository } from '../repositories/supplier-inv
 import { SupplierInvoiceNumberSequencesRepository } from '../repositories/supplier-invoice-number-sequences.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
+import { normalizeCustomerReference, normalizeCustomerReferenceDate } from '../utils/customer-reference.utils';
 import { maxUnconverted } from '../utils/fx-report.util';
 import { mapSupplierInvoiceLineItemsToInputs } from '../utils/map-supplier-invoice-line-items.util';
 import { fillMeterHistoryPeriodSeries } from '../utils/meter-history-date.util';
@@ -40,6 +42,7 @@ import { getRequiredTenantId } from '../utils/tenant-query.utils';
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { DocumentSettlementService } from './document-settlement.service';
+import { ReferenceDocumentsService, sniffReferenceDocumentType } from './reference-documents.service';
 import { StoredFileRegistryService } from './stored-file-registry.service';
 import { SupplierContractsService } from './supplier-contracts.service';
 import { SupplierInvoicePdfService } from './supplier-invoice-pdf.service';
@@ -47,12 +50,8 @@ import { SupplierProfilesService } from './supplier-profiles.service';
 import { TaxCalculationService } from './tax-calculation.service';
 
 const MARK_PAID_ALLOWED: InvoiceStatus[] = [InvoiceStatus.ISSUED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE];
-const ALLOWED_SUPPLIER_DOCUMENT_MIME_TYPES = new Set([
-  'application/pdf',
-  'application/xml',
-  'text/xml',
-  'application/octet-stream',
-]);
+/** Supplier invoice documents: PDF (incl. hybrid ZUGFeRD / Factur-X) or e-invoice XML, detected from the content. */
+const ALLOWED_SUPPLIER_DOCUMENT_TYPES = new Set(['application/pdf', 'application/xml']);
 
 /** Largest supplier invoice document (upload limit of the admin routes and the parser). */
 export const MAX_SUPPLIER_DOCUMENT_BYTES = 15 * 1024 * 1024;
@@ -85,6 +84,7 @@ export class SupplierInvoicesAdminService {
     private readonly documentSettlementService: DocumentSettlementService,
     private readonly fx: AccountingFxService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
+    @Optional() private readonly referenceDocuments?: ReferenceDocumentsService,
   ) {}
 
   async list(params: {
@@ -105,7 +105,14 @@ export class SupplierInvoicesAdminService {
   }
 
   async getById(id: string): Promise<SupplierInvoiceDetailResponseDto> {
-    return await this.mapDetail(await this.supplierInvoicesRepository.findByIdOrThrow(id));
+    const detail = await this.mapDetail(await this.supplierInvoicesRepository.findByIdOrThrow(id));
+
+    return {
+      ...detail,
+      supportingDocuments: this.referenceDocuments
+        ? await this.referenceDocuments.list(ReferenceDocumentOwner.SUPPLIER_INVOICE, id, { isAdmin: true })
+        : [],
+    };
   }
 
   async getStatistics(params: {
@@ -159,12 +166,13 @@ export class SupplierInvoicesAdminService {
   ): Promise<SupplierInvoiceDetailResponseDto> {
     const supplier = await this.supplierProfilesRepository.findByIdOrThrow(dto.supplierId);
     const contractId = await this.resolveContractId(dto.supplierId, dto.contractNumber);
-    const invoiceNumber = await this.resolveManualInvoiceNumber(dto.invoiceNumber);
+    const invoiceNumber = await this.resolveManualInvoiceNumber(dto.invoiceNumber, dto.supplierId);
     const totals = this.computeTotals(dto.lineItems, supplier.country);
     const draft = await this.supplierInvoicesRepository.create({
       supplierId: dto.supplierId,
       contractId,
       invoiceNumber,
+      ...supplierInvoiceReferences(dto),
       status: InvoiceStatus.DRAFT,
       currency: normalizeCurrency(dto.currency),
       issueDate: dto.issueDate ?? null,
@@ -194,6 +202,7 @@ export class SupplierInvoicesAdminService {
     this.billingNotificationPublisher.publishSupplierInvoiceCreated({
       invoiceId: draft.id,
       supplierId: dto.supplierId,
+      ...supplierInvoiceReferences(draft),
     });
 
     return await this.getById(draft.id);
@@ -220,7 +229,8 @@ export class SupplierInvoicesAdminService {
     const invoiceNumber =
       dto.invoiceNumber === undefined
         ? invoice.invoiceNumber
-        : await this.resolveManualInvoiceNumber(dto.invoiceNumber, id);
+        : await this.resolveManualInvoiceNumber(dto.invoiceNumber, invoice.supplierId, id);
+    const references = { ...supplierInvoiceReferences(invoice), ...supplierInvoiceReferences(dto, true) };
 
     await this.supplierInvoiceLineItemsRepository.deleteByInvoiceId(id);
     await this.persistLineItems(id, totals.lines, dto.lineItems, supplier.tenantId);
@@ -228,6 +238,7 @@ export class SupplierInvoicesAdminService {
     await this.supplierInvoicesRepository.update(id, {
       contractId,
       invoiceNumber,
+      ...references,
       issueDate: dto.issueDate === undefined ? invoice.issueDate : dto.issueDate,
       dueDate: dto.dueDate === undefined ? invoice.dueDate : dto.dueDate,
       subtotalNet: totals.subtotalNet,
@@ -247,11 +258,16 @@ export class SupplierInvoicesAdminService {
       process: 'supplier_invoice.update',
       level: 'info',
       message: 'Admin updated supplier invoice draft',
-      context: { supplierInvoiceId: id, adminUserId },
+      context: {
+        supplierInvoiceId: id,
+        adminUserId,
+        ...referenceChanges(supplierInvoiceReferences(invoice), references),
+      },
     });
     this.billingNotificationPublisher.publishSupplierInvoiceDraft('supplier_invoice.updated', {
       invoiceId: id,
       supplierId: invoice.supplierId,
+      ...references,
     });
 
     return await this.getById(id);
@@ -264,6 +280,11 @@ export class SupplierInvoicesAdminService {
 
     await this.supplierInvoiceLineItemsRepository.deleteByInvoiceId(id);
     await this.supplierInvoicesRepository.delete(id);
+    // Supporting documents of a deleted draft are not kept (the stored files stay in the signed registry).
+    await this.dataSource.query(
+      `DELETE FROM billing_reference_documents WHERE owner_type = $1 AND owner_id = $2 AND tenant_id = $3`,
+      [ReferenceDocumentOwner.SUPPLIER_INVOICE, id, getRequiredTenantId()],
+    );
 
     await this.auditLog.log({
       process: 'supplier_invoice.delete',
@@ -296,6 +317,7 @@ export class SupplierInvoicesAdminService {
 
     const supplier = await this.supplierProfilesRepository.findByIdOrThrow(invoice.supplierId);
     const invoiceNumber = await this.resolveIssueInvoiceNumber(invoice, dto, issueDate);
+    const references = { ...supplierInvoiceReferences(invoice), ...supplierInvoiceReferences(dto ?? {}, true) };
     const issuedAt = new Date();
     let documentStorageKey = invoice.documentStorageKey;
     let documentSource = invoice.documentSource;
@@ -304,7 +326,7 @@ export class SupplierInvoicesAdminService {
     if (!hasUploadedDocument || !documentStorageKey) {
       this.billingIssuerConfigService.assertConfigured();
       documentStorageKey = await this.supplierInvoicePdfService.generateAndStore(
-        { ...invoice, invoiceNumber, issueDate, dueDate, issuedAt },
+        { ...invoice, ...references, invoiceNumber, issueDate, dueDate, issuedAt },
         lineItems,
         supplier,
         this.billingIssuerConfigService.getConfig(),
@@ -316,6 +338,7 @@ export class SupplierInvoicesAdminService {
     await this.dataSource.transaction(async (manager) => {
       await manager.getRepository(SupplierInvoiceEntity).update(id, {
         invoiceNumber,
+        ...references,
         status: InvoiceStatus.ISSUED,
         issueDate,
         dueDate,
@@ -334,13 +357,19 @@ export class SupplierInvoicesAdminService {
       process: 'supplier_invoice.issue',
       level: 'info',
       message: 'Admin issued supplier invoice',
-      context: { supplierInvoiceId: id, invoiceNumber, adminUserId },
+      context: {
+        supplierInvoiceId: id,
+        invoiceNumber,
+        adminUserId,
+        ...referenceChanges(supplierInvoiceReferences(invoice), references),
+      },
     });
 
     this.billingNotificationPublisher.publishSupplierInvoiceIssued({
       invoiceId: updated.id,
       supplierId: updated.supplierId,
       invoiceNumber,
+      ...supplierInvoiceReferences(updated),
     });
 
     return await this.mapDetail(updated);
@@ -547,8 +576,8 @@ export class SupplierInvoicesAdminService {
     document: UploadedSupplierDocument,
     adminUserId: string,
   ): Promise<void> {
-    this.assertValidUploadedDocument(document);
-    const storageKey = `${randomUUID()}${this.extensionForMime(document.mimetype)}`;
+    const contentType = this.assertValidUploadedDocument(document);
+    const storageKey = `${randomUUID()}${this.extensionForMime(contentType)}`;
 
     await this.fileStorage.writeSupplierInvoiceFile(storageKey, document.buffer);
     await this.storedFileRegistry.registerFromBuffer({
@@ -568,7 +597,7 @@ export class SupplierInvoicesAdminService {
       process: 'supplier_invoice.document_upload',
       level: 'info',
       message: 'Admin uploaded supplier invoice document',
-      context: { supplierInvoiceId: invoiceId, adminUserId, mimeType: document.mimetype },
+      context: { supplierInvoiceId: invoiceId, adminUserId, mimeType: contentType },
     });
 
     this.billingNotificationPublisher.publishSupplierInvoiceDocumentUploaded({
@@ -576,7 +605,8 @@ export class SupplierInvoicesAdminService {
     });
   }
 
-  private assertValidUploadedDocument(document: UploadedSupplierDocument): void {
+  /** Validates an uploaded document and returns its content type, detected from the content (never the client's). */
+  private assertValidUploadedDocument(document: UploadedSupplierDocument): string {
     const size = document.size ?? document.buffer?.length ?? 0;
 
     if (!document.buffer?.length || size <= 0) {
@@ -587,11 +617,13 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Document exceeds maximum allowed size');
     }
 
-    const mime = (document.mimetype ?? '').toLowerCase();
+    const detected = sniffReferenceDocumentType(document.buffer);
 
-    if (!ALLOWED_SUPPLIER_DOCUMENT_MIME_TYPES.has(mime) && !mime.includes('pdf') && !mime.includes('xml')) {
-      throw new BadRequestException('Unsupported document type');
+    if (!detected || !ALLOWED_SUPPLIER_DOCUMENT_TYPES.has(detected)) {
+      throw new BadRequestException('Unsupported document type: upload a PDF or an XML e-invoice');
     }
+
+    return detected;
   }
 
   private extensionForMime(mimeType: string): string {
@@ -608,6 +640,7 @@ export class SupplierInvoicesAdminService {
 
   private async resolveManualInvoiceNumber(
     value: string | null | undefined,
+    supplierId: string,
     excludeId?: string,
   ): Promise<string | null> {
     if (value == null) {
@@ -624,7 +657,7 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Invoice number must be at most 64 characters');
     }
 
-    await this.assertInvoiceNumberAvailable(invoiceNumber, excludeId);
+    await this.assertInvoiceNumberAvailable(invoiceNumber, supplierId, excludeId);
 
     return invoiceNumber;
   }
@@ -635,7 +668,7 @@ export class SupplierInvoicesAdminService {
     issueDate: string,
   ): Promise<string> {
     const candidate = dto?.invoiceNumber !== undefined ? dto.invoiceNumber : invoice.invoiceNumber;
-    const manual = await this.resolveManualInvoiceNumber(candidate ?? null, invoice.id);
+    const manual = await this.resolveManualInvoiceNumber(candidate ?? null, invoice.supplierId, invoice.id);
 
     if (manual) {
       return manual;
@@ -646,11 +679,20 @@ export class SupplierInvoicesAdminService {
     return await this.supplierInvoiceNumberSequencesRepository.nextInvoiceNumber(year);
   }
 
-  private async assertInvoiceNumberAvailable(invoiceNumber: string, excludeId?: string): Promise<void> {
-    const existingId = await this.supplierInvoicesRepository.findIdByInvoiceNumber(invoiceNumber, excludeId);
+  /** The supplier's invoice numbers are unique per supplier (two suppliers may both issue "1001"). */
+  private async assertInvoiceNumberAvailable(
+    invoiceNumber: string,
+    supplierId: string,
+    excludeId?: string,
+  ): Promise<void> {
+    const existingId = await this.supplierInvoicesRepository.findIdByInvoiceNumber(
+      invoiceNumber,
+      supplierId,
+      excludeId,
+    );
 
     if (existingId) {
-      throw new BadRequestException('Invoice number is already in use');
+      throw new BadRequestException('Invoice number is already in use for this supplier');
     }
   }
 
@@ -763,6 +805,9 @@ export class SupplierInvoicesAdminService {
       contractId: full.contractId ?? null,
       contractNumber: full.contract?.contractNumber ?? null,
       invoiceNumber: full.invoiceNumber,
+      ourOrderReference: full.ourOrderReference ?? null,
+      ourOrderDate: full.ourOrderDate ?? null,
+      buyerReference: full.buyerReference ?? null,
       status: full.status,
       currency: full.currency,
       subtotalNet: Number(full.subtotalNet),
@@ -854,4 +899,57 @@ export class SupplierInvoicesAdminService {
       throw new BadRequestException('Unknown vehicle');
     }
   }
+}
+
+type SupplierInvoiceReferenceFields = Pick<
+  SupplierInvoiceEntity,
+  'ourOrderReference' | 'ourOrderDate' | 'buyerReference'
+>;
+
+/**
+ * Our references of a supplier invoice from a DTO / entity (normalized). `onlyGiven`: fields that are undefined are
+ * left out (update keeps the stored value); null / blank clears.
+ */
+export function supplierInvoiceReferences(
+  source: {
+    ourOrderReference?: string | null;
+    ourOrderDate?: string | null;
+    buyerReference?: string | null;
+  },
+  onlyGiven = false,
+): Partial<SupplierInvoiceReferenceFields> {
+  const result: Partial<SupplierInvoiceReferenceFields> = {};
+
+  if (!onlyGiven || source.ourOrderReference !== undefined) {
+    result.ourOrderReference = normalizeCustomerReference(source.ourOrderReference);
+  }
+
+  if (!onlyGiven || source.ourOrderDate !== undefined) {
+    result.ourOrderDate = normalizeCustomerReferenceDate(source.ourOrderDate);
+  }
+
+  if (!onlyGiven || source.buyerReference !== undefined) {
+    result.buyerReference = normalizeCustomerReference(source.buyerReference);
+  }
+
+  return result;
+}
+
+/** Audit context: from / to of the references that changed (empty when none did). */
+function referenceChanges(
+  before: Partial<SupplierInvoiceReferenceFields>,
+  after: Partial<SupplierInvoiceReferenceFields>,
+): { referenceChanges?: Record<string, { from: string | null; to: string | null }> } {
+  const changes: Record<string, { from: string | null; to: string | null }> = {};
+
+  for (const key of ['ourOrderReference', 'ourOrderDate', 'buyerReference'] as const) {
+    const from = before[key] ?? null;
+    const to = after[key] ?? null;
+
+    if (from !== to) {
+      changes[key] = { from, to };
+    }
+  }
+
+  return Object.keys(changes).length > 0 ? { referenceChanges: changes } : {};
 }

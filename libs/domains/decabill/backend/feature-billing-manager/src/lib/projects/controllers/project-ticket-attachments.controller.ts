@@ -50,7 +50,7 @@ export function attachmentResponseContentType(storedType: string | null | undefi
   return normalized === 'text/plain' ? 'text/plain; charset=utf-8' : normalized;
 }
 
-function contentDispositionAttachment(filename: string): string {
+export function contentDispositionAttachment(filename: string): string {
   const fallback = filename.replace(/[^A-Za-z0-9._-]/g, '_') || 'attachment';
   const encoded = encodeURIComponent(filename).replace(/['()]/g, escape).replace(/\*/g, '%2A');
 

@@ -149,6 +149,10 @@ Zahlungsbedingungen (zahlbar innerhalb von N Tagen) und Lieferbedingungen (Incot
 
 Optionale Freitextnotizen auf manuellen Rechnungen und Projektrechnungen, Gutschriften und Angeboten. Sie werden auf den PDFs gedruckt und als Rechnungshinweis nach EN 16931 (BT-22) eingebettet.
 
+### [Kundenreferenzen](./customer-references.md)
+
+Die eigenen Referenzen des Kunden (Bestellung, Vertrag, Projekt, Käuferreferenz) vom Angebot oder Checkout über Auftragsbestätigungen, Abonnements, Projekte und Rechnungen bis in die PDFs und die E-Rechnung (BT-13 / BT-12 / BT-11 / BT-10), mit wiederverwendbarem Register und archivierten Referenzdokumenten wie der unterschriebenen Bestellung.
+
 ### [Dokument-Branding](./document-branding.md)
 
 Logo und Markenfarbe auf erzeugten PDFs (Rechnungen, Gutschriften, Angebote, Aufwandsberichte, Lagerbewegungsbelege), festgelegt pro Mandant, für alle Mandanten oder über die Umgebung.

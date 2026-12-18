@@ -24,6 +24,43 @@ export interface EInvoiceDocumentOptions {
    * invoice currency (BT-5). Without it no BT-6/BT-111 is written (documents in the VAT currency stay unchanged).
    */
   taxCurrency?: EInvoiceTaxCurrency;
+  /** Customer's contract reference (BT-12). */
+  contractReference?: string | null;
+  /** Customer's project reference (BT-11). */
+  projectReference?: string | null;
+  /** Supporting documents (BG-24) referenced by id and description (never embedded). */
+  supportingDocuments?: EInvoiceSupportingDocument[];
+}
+
+export interface EInvoiceSupportingDocument {
+  /** BT-122 supporting document reference. */
+  id: string;
+  /** BT-123 supporting document description. */
+  description?: string | null;
+}
+
+/** Adds the customer's contract / project references of a document (BT-12 / BT-11) to its e-invoice options. */
+export function withCustomerReferenceDocumentOptions<T extends EInvoiceDocumentOptions>(
+  options: T,
+  references:
+    | { customerContractReference?: string | null; customerProjectReference?: string | null }
+    | null
+    | undefined,
+  supportingDocuments?: EInvoiceSupportingDocument[],
+): T {
+  const contractReference = references?.customerContractReference?.trim() || null;
+  const projectReference = references?.customerProjectReference?.trim() || null;
+
+  if (!contractReference && !projectReference && !supportingDocuments?.length) {
+    return options;
+  }
+
+  return {
+    ...options,
+    contractReference,
+    projectReference,
+    ...(supportingDocuments?.length ? { supportingDocuments } : {}),
+  };
 }
 
 export interface EInvoiceTaxCurrency {

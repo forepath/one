@@ -1,0 +1,29 @@
+<fpc-form-field
+  [forId]="prefix() + 'StandingOrderReference'"
+  i18n-label="@@featureCustomerReferences-standingLabel"
+  label="Standing order reference (optional)"
+  i18n-hint="@@featureCustomerReferences-standingHint"
+  hint="Printed as your reference on documents without an order reference of their own, e.g. a framework order."
+>
+  <fpc-form-control
+    [controlId]="prefix() + 'StandingOrderReference'"
+    [name]="prefix() + 'StandingOrderReference'"
+    [maxLength]="maxLength"
+    [disabled]="disabled()"
+    autocomplete="off"
+    [ngModel]="standingOrderReference() ?? ''"
+    (ngModelChange)="standingOrderReference.set($event)"
+    data-testid="standing-order-reference"
+  />
+</fpc-form-field>
+<fpc-form-check
+  [checkId]="prefix() + 'OrderReferenceRequired'"
+  [disabled]="disabled()"
+  [checked]="orderReferenceRequired() ?? false"
+  (checkedChange)="orderReferenceRequired.set($event)"
+  i18n-label="@@featureCustomerReferences-requiredLabel"
+  label="Every order needs an order reference"
+  i18n-hint="@@featureCustomerReferences-requiredHint"
+  hint="Offers can only be accepted and orders only be placed with a purchase order number (the standing order reference counts)."
+  data-testid="order-reference-required"
+/>

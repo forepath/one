@@ -957,6 +957,11 @@
 
       <framework-document-terms-summary [terms]="detail.terms" />
 
+      <framework-customer-references-summary
+        [references]="detail.customerReferences"
+        [heading]="detail.supplierReferences ? ourReferencesHeading : null"
+      />
+
       <framework-document-note-summary [note]="detail.note" />
 
       <div class="card">
@@ -1195,6 +1200,11 @@
       <span i18n="@@featureAdminInvoices-addLineItem">Add line item</span>
     </fpc-button>
     <framework-document-note-field class="d-block mt-3" controlId="createInvoiceNote" [(value)]="createNote" />
+    <h3 class="h6 mt-3" i18n="@@featureAdminInvoices-referencesTitle">Customer references</h3>
+    <p class="small text-body-secondary" i18n="@@featureAdminInvoices-referencesHint">
+      Leave empty to use the references of the selected subscription.
+    </p>
+    <framework-customer-references-fields prefix="createInvoiceRefs" [(value)]="createReferences" />
   } @else {
     <fpc-form-field forId="createSupplier" i18n-label="@@featureAdminSupplierInvoices-supplier" label="Supplier">
       <framework-billing-admin-supplier-select
@@ -1231,6 +1241,12 @@
         placeholder="Leave blank to auto-assign on archive"
       />
     </fpc-form-field>
+    <framework-supplier-order-references-fields
+      prefix="createSupplierRefs"
+      [(orderReference)]="createOurOrderReference"
+      [(orderDate)]="createOurOrderDate"
+      [(buyerReference)]="createSupplierBuyerReference"
+    />
     <div class="row g-2 mb-3">
       <div class="col-md-6">
         <fpc-form-field
@@ -1347,6 +1363,15 @@
         placeholder="Leave blank to auto-assign on archive"
       />
     </fpc-form-field>
+    <framework-supplier-order-references-fields
+      prefix="editSupplierRefs"
+      [(orderReference)]="editOurOrderReference"
+      [(orderDate)]="editOurOrderDate"
+      [(buyerReference)]="editSupplierBuyerReference"
+    />
+    @if (editSupplierInvoiceId) {
+      <framework-supplier-supporting-documents [invoiceId]="editSupplierInvoiceId" />
+    }
     <div class="row g-2">
       <div class="col-md-6">
         <fpc-form-field
@@ -1409,6 +1434,8 @@
       <span i18n="@@featureAdminInvoices-addLineItem">Add line item</span>
     </fpc-button>
     <framework-document-note-field class="d-block mt-3" controlId="editInvoiceNote" [(value)]="editNote" />
+    <h3 class="h6 mt-3" i18n="@@featureAdminInvoices-referencesTitle">Customer references</h3>
+    <framework-customer-references-fields prefix="editInvoiceRefs" [(value)]="editReferences" />
   }
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     <framework-pricing-totals-summary

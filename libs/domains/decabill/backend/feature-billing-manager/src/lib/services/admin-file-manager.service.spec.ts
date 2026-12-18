@@ -87,6 +87,7 @@ describe('AdminFileManagerService', () => {
       'export',
       'inventory',
       'project',
+      'reference',
       'supplier',
       'vehicles',
     ]);

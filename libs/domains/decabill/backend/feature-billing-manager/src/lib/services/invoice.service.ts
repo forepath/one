@@ -31,6 +31,11 @@ import { BillingSearchIndexService } from '../search/billing-search-index.servic
 import { PreferredLetterService } from '../spooler/preferred-letter.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { recordDocumentIssued } from '../utils/billing-metrics.utils';
+import {
+  type CustomerReferenceSnapshot,
+  mergeCustomerReferences,
+  toCustomerReferencesPayload,
+} from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
@@ -62,6 +67,11 @@ export interface CreateInvoiceDraftParams {
   offerId?: string;
   /** Optional free-text document note (manual invoices, project bill-time); normalized before it is stored. */
   note?: string | null;
+  /**
+   * The customer's references of the invoice (offer, project, article order, manual input, open position group).
+   * Omitted: taken from the subscription. Missing order reference: the profile's standing order reference.
+   */
+  customerReferences?: CustomerReferenceSnapshot | null;
 }
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
@@ -134,6 +144,7 @@ export class InvoiceService {
       forceChargeNonEuIssuerEuB2b: taxContext.forceChargeNonEuIssuerEuB2b,
     });
     const balanceDue = Math.max(0, totals.totalGross);
+    const customerReferences = await this.resolveDraftCustomerReferences(params);
     const invoice = await this.invoicesRepository.create({
       subscriptionId: params.subscriptionId,
       projectId: params.projectId,
@@ -156,6 +167,7 @@ export class InvoiceService {
       issuerCountry: taxContext.issuerCountry,
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       note: normalizeDocumentNote(params.note),
+      ...customerReferences,
     });
 
     await this.invoiceLineItemsRepository.createMany(
@@ -204,6 +216,21 @@ export class InvoiceService {
     );
 
     return invoice;
+  }
+
+  /** References of a new invoice: given ones (else the subscription's), the standing order reference as fallback. */
+  private async resolveDraftCustomerReferences(
+    params: CreateInvoiceDraftParams,
+  ): Promise<Required<CustomerReferenceSnapshot>> {
+    const source =
+      params.customerReferences !== undefined
+        ? params.customerReferences
+        : params.subscriptionId
+          ? await this.subscriptionsRepository.findById(params.subscriptionId)
+          : null;
+    const profile = await this.customerProfilesRepository.findByUserId(params.userId);
+
+    return mergeCustomerReferences(source, { customerOrderReference: profile?.standingOrderReference ?? null });
   }
 
   async voidInvoice(
@@ -478,6 +505,7 @@ export class InvoiceService {
       dueDate: invoice.dueDate,
       ...mapDocumentTermsToResponse(invoice),
       note: invoice.note ?? null,
+      customerReferences: toCustomerReferencesPayload(invoice),
       paidAt: invoice.paidAt ?? null,
       createdAt: invoice.createdAt,
       autoPaymentStatus: invoice.autoPaymentStatus,
@@ -834,6 +862,7 @@ export class InvoiceService {
       paidAt: invoice.paidAt ?? null,
       dunningLevel: invoice.dunningLevel ?? 0,
       dunningStatus: invoice.dunningStatus ?? null,
+      customerReferences: toCustomerReferencesPayload(invoice),
       ...this.capabilityFlags(invoice),
     };
   }

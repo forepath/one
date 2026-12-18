@@ -10,6 +10,7 @@ import { buildPostalRecipient } from '../postal-providers/postal-letter.service'
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
 import { CustomerNumberSequencesRepository } from '../repositories/customer-number-sequences.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { normalizeCustomerReference } from '../utils/customer-reference.utils';
 import { normalizeVatId } from '../utils/vat-id.utils';
 
 import { resolveTenantDefaultCurrency } from './customer-currency.service';
@@ -206,6 +207,14 @@ export class CustomerProfilesService {
 
     if ('vatId' in dto) {
       patch.vatId = normalizeVatId(dto.vatId as string | null | undefined);
+    }
+
+    if ('standingOrderReference' in dto) {
+      patch.standingOrderReference = normalizeCustomerReference(dto.standingOrderReference);
+    }
+
+    if ('buyerReference' in dto) {
+      patch.buyerReference = normalizeCustomerReference(dto.buyerReference);
     }
 
     return patch;

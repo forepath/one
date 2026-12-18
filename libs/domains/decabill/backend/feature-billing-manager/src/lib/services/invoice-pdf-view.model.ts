@@ -33,6 +33,8 @@ export interface InvoicePdfViewModel {
   issueDate: string;
   dueDate?: string;
   referencedInvoiceNumber?: string;
+  /** The customer's references ("your reference", order date, contract, project, buyer reference). */
+  referenceCards?: Array<{ label: string; value: string }>;
   showDueDate: boolean;
   showBalanceDue: boolean;
   statusLabel: string;

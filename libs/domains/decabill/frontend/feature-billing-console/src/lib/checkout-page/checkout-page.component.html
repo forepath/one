@@ -411,6 +411,28 @@
               </div>
             </section>
 
+            <!-- (c2) Customer references -->
+            <section
+              class="card bg-body-tertiary border"
+              data-testid="checkout-references"
+              (focusout)="saveCustomerReferences()"
+            >
+              <div class="card-body">
+                <h2 class="h6" i18n="@@featureCart-referencesTitle">Your references</h2>
+                <p class="small text-body-secondary" i18n="@@featureCart-referencesIntro">
+                  Optional: your purchase order number and other references, printed on the order documents and
+                  invoices.
+                </p>
+                <framework-customer-references-fields
+                  prefix="checkoutRefs"
+                  [requireOrderReference]="orderReferenceRequired()"
+                  [suggestionScope]="ownReferences"
+                  [disabled]="checkingOut()"
+                  [(value)]="customerReferences"
+                />
+              </div>
+            </section>
+
             <!-- (d) Promotion code -->
             <section class="card bg-body-tertiary border" data-testid="checkout-promotion">
               <div class="card-body d-flex flex-column gap-3">

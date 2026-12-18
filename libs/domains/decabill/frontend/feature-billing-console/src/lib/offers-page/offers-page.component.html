@@ -223,6 +223,8 @@
     <div class="mt-3">
       <framework-document-terms-summary [terms]="detail" />
 
+      <framework-customer-references-summary [references]="detail.customerReferences" />
+
       <framework-document-note-summary [note]="detail.note" />
 
       @if (detail.invoicing && hasOneOffLines(detail)) {
@@ -260,7 +262,7 @@
           </fpc-button>
           <fpc-button
             variant="success"
-            (clicked)="acceptOffer(detail.id)"
+            (clicked)="acceptOffer(detail)"
             [disabled]="(respondingOfferId$ | async) === detail.id"
             i18n="@@featureOffers-accept"
           >
@@ -283,3 +285,45 @@
   [danger]="true"
   (confirmed)="confirmDecline()"
 />
+
+<fpc-modal
+  [(open)]="acceptModalOpen"
+  (closed)="onAcceptModalClosed()"
+  size="lg"
+  i18n-title="@@featureOffers-acceptDialogTitle"
+  title="Accept offer"
+  data-testid="offers-accept-dialog"
+>
+  <p class="small text-body-secondary" i18n="@@featureOffers-acceptDialogIntro">
+    Add your own references so they appear on the order confirmation and the invoices.
+  </p>
+  @if (acceptError(); as message) {
+    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+  }
+  @if (acceptModalOpen()) {
+    <framework-customer-references-order-form
+      prefix="offerAccept"
+      [requireOrderReference]="acceptTarget()?.customerReferenceRequired ?? false"
+      [suggestionScope]="ownReferences"
+      [disabled]="acceptUploading()"
+      [(value)]="acceptReferences"
+      [(file)]="acceptDocument"
+    />
+  }
+  <div *fpcModalFooter>
+    <fpc-button-group>
+      <fpc-button variant="secondary" (clicked)="acceptModalOpen.set(false)" i18n="@@featureOffers-acceptDialogCancel"
+        >Cancel</fpc-button
+      >
+      <fpc-button
+        variant="success"
+        [disabled]="!acceptValid()"
+        [loading]="acceptUploading()"
+        (clicked)="confirmAccept()"
+        data-testid="offers-accept-confirm"
+        i18n="@@featureOffers-acceptDialogConfirm"
+        >Accept offer</fpc-button
+      >
+    </fpc-button-group>
+  </div>
+</fpc-modal>

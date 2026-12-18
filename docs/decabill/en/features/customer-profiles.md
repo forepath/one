@@ -103,6 +103,13 @@ Storage: `custom_data` column on `billing_customer_profiles`, encrypted at rest 
 
 Webhook events (values never included): `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`. See [Webhooks](./webhooks.md).
 
+## Order references
+
+- `standingOrderReference`: the customer's standing order reference (e.g. a framework purchase order), used as "your reference" (BT-13) on documents without an order reference of their own.
+- `orderReferenceRequired`: every order needs an order reference; offer acceptance, checkout and direct orders refuse without one (a standing order reference satisfies it).
+
+Both are part of the customer and admin profile routes. Profile responses also return the e-invoice settings `einvoiceFormat`, `buyerReference` (BT-10, e.g. Leitweg-ID) and `einvoiceEndpoint`. See [Customer references](./customer-references.md).
+
 ## Validation Flow
 
 ```mermaid

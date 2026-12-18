@@ -174,6 +174,10 @@ import {
   priceUnavailableHint,
   priceUnavailableLabel,
 } from '../customer-price.util';
+import { CustomerReferencesRegistryComponent } from '../customer-references/customer-references-registry/customer-references-registry.component';
+import { CustomerReferencesSummaryComponent } from '../customer-references/customer-references-summary/customer-references-summary.component';
+import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
+import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
@@ -347,6 +351,10 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    CustomerReferencesSummaryComponent,
+    SubscriptionReferencesModalComponent,
+    CustomerReferencesRegistryComponent,
+    StandingReferenceFieldsComponent,
     FpcCheckPickerComponent,
     FpcCheckPickerRowDirective,
     FpcLabelComponent,
@@ -750,9 +758,20 @@ export class SubscriptionsComponent implements OnInit {
       ...(sub.status === 'active' || sub.status === 'pending_confirmation'
         ? [{ id: 'cancel', label: DB_DL_CANCEL_SUBSCRIPTION, icon: 'x-circle', danger: true }]
         : []),
+      ...(sub.status !== 'canceled' ? [{ id: 'references', label: this.referencesMenuLabel, icon: 'tag' }] : []),
       dbCopyIdItem(),
     ];
   };
+  readonly referencesMenuLabel = $localize`:@@featureCustomerReferences-menuReferences:References`;
+  /** Subscription whose references are edited (references of its future invoices). */
+  readonly referencesSubscription = signal<SubscriptionResponse | null>(null);
+  readonly referencesModalOpen = signal(false);
+  readonly ownReferences = { kind: 'customer' } as const;
+
+  openReferencesModal(sub: SubscriptionResponse): void {
+    this.referencesSubscription.set(sub);
+    this.referencesModalOpen.set(true);
+  }
 
   isSubscriptionSuspended(sub: SubscriptionResponse): boolean {
     return !!this.suspensionCauses()[sub.id];
@@ -1506,6 +1525,7 @@ export class SubscriptionsComponent implements OnInit {
     else if (action === 'resume') this.openResumeConfirm(sub);
     else if (action === 'withdraw') this.openWithdrawConfirm(sub);
     else if (action === 'cancel') this.openCancelConfirm(sub);
+    else if (action === 'references') this.openReferencesModal(sub);
     else if (action === 'copy-id') fpcCopyText(sub.id);
   }
 
@@ -4604,6 +4624,8 @@ export class SubscriptionsComponent implements OnInit {
           phone: profile?.phone ?? undefined,
           buyerReference: profile?.buyerReference ?? '',
           einvoiceEndpoint: profile?.einvoiceEndpoint ?? '',
+          standingOrderReference: profile?.standingOrderReference ?? '',
+          orderReferenceRequired: profile?.orderReferenceRequired ?? false,
           preferredDeliveryChannel: profile?.preferredDeliveryChannel ?? 'email',
         };
         this.profilePostalAvailable = profile?.postalDeliveryAvailable === true;
@@ -4621,7 +4643,12 @@ export class SubscriptionsComponent implements OnInit {
     // The e-invoice format stays an admin setting; customers maintain their reference and address.
     // The billing currency is only sent when it was changed (and may change: nothing open).
     const currencyChanged = this.profileCurrencyChangeable && this.profileCurrency !== this.profileCurrencyInitial;
-    const profile = withOptionalCountry({ ...this.profileForm, ...einvoiceSettingsPayload(this.profileForm) });
+    const profile = withOptionalCountry({
+      ...this.profileForm,
+      ...einvoiceSettingsPayload(this.profileForm),
+      standingOrderReference: this.profileForm.standingOrderReference?.trim() || null,
+      orderReferenceRequired: this.profileForm.orderReferenceRequired === true,
+    });
 
     if (currencyChanged) {
       this.customerProfileFacade.updateCustomerProfile(profile, this.profileCurrency);

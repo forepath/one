@@ -23,6 +23,8 @@ export interface BuildPostalLetterParams {
   documentTitle: string;
   documentNumber: string;
   documentDate?: Date | null;
+  /** The customer's order reference of the document ("Your reference" on the cover page). */
+  customerReference?: string | null;
   addressPosition: PostalAddressPosition;
   /** Prepend a cover page with the address in the envelope window (`BILLING_POSTAL_COVER_PAGE`). */
   coverPage: boolean;
@@ -110,6 +112,7 @@ export class PostalLetterDocumentService {
       documentTitle: params.documentTitle,
       documentNumber: params.documentNumber,
       dateLabel: params.documentDate ? formatDate(params.documentDate) : null,
+      customerReference: params.customerReference?.trim() || null,
       coverNote: `Please find the ${params.documentTitle.toLowerCase()} ${params.documentNumber} enclosed.`,
       footerLine: [issuer.name, issuer.vatId ? `VAT ID ${issuer.vatId}` : '', issuer.email ?? '']
         .map((part) => part.trim())

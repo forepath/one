@@ -232,6 +232,10 @@ Active subscriptions can change server type and addons without switching plans. 
 - `POST /availability/check` - Check whether requested config is available at the provider
 - `POST /availability/alternatives` - Suggest alternative regions or server types
 
+## Customer references
+
+Subscriptions keep the customer's references of their order (checkout, accepted offer or `customerReferences` on `POST /subscriptions`) and print them on every invoice. `PUT /subscriptions/:id/references` (customer, `subscriptions:write`) and `PUT /admin/billing/subscriptions/:subscriptionId/references` (`subscriptions:admin`) replace them for the invoices issued from then on, e.g. with a new purchase order per contract year; issued invoices keep theirs. See [Customer references](./customer-references.md).
+
 ## API Endpoints
 
 | Method | Path                                                             | Purpose                                                              |

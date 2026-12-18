@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 
+import type { CustomerReferencesInput } from '../../types/customer-references.types';
 import type {
   CustomerOfferDetailResponse,
   CustomerOfferListItem,
@@ -49,7 +50,10 @@ export const loadOfferDetailsSuccess = createAction(
 );
 export const loadOfferDetailsFailure = createAction('[Offers] Load Offer Details Failure', props<{ error: string }>());
 
-export const acceptOffer = createAction('[Offers] Accept Offer', props<{ offerId: string }>());
+export const acceptOffer = createAction(
+  '[Offers] Accept Offer',
+  props<{ offerId: string; customerReferences?: CustomerReferencesInput }>(),
+);
 export const acceptOfferSuccess = createAction(
   '[Offers] Accept Offer Success',
   props<{ offer: CustomerOfferDetailResponse }>(),

@@ -14,6 +14,7 @@ import type { OfferEntity } from '../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 import type { ShipmentResponseDto } from '../shipments/dto/shipment.dto';
 import { formatCurrencyAmount } from '../utils/currency-amount.util';
+import { type CustomerReferenceSnapshot, normalizeCustomerReference } from '../utils/customer-reference.utils';
 
 @Injectable()
 export class BillingEmailPublisher {
@@ -62,6 +63,7 @@ export class BillingEmailPublisher {
         invoiceNumber: invoice.invoiceNumber,
         amountLabel: this.formatAmount(Number(invoice.totalGross), invoice.currency),
         ...(dueDateLabel ? { dueDateLabel } : {}),
+        ...customerReferenceContext(invoice),
       },
       attachments,
     });
@@ -98,6 +100,7 @@ export class BillingEmailPublisher {
         deadlineLabel: this.formatDueDate(notice.deadline) ?? notice.deadline,
         chargesLabel:
           Number(notice.chargesOpen) > 0 ? this.formatAmount(Number(notice.chargesOpen), notice.currency) : '',
+        ...customerReferenceContext(invoice),
       },
       attachments: [{ storageKey: pdfStorageKey, filename: `${notice.number}.pdf` }],
       correlationId: notice.id,
@@ -231,6 +234,7 @@ export class BillingEmailPublisher {
         recipientName: this.greeting(profile),
         offerNumber: offer.offerNumber,
         amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency),
+        ...customerReferenceContext(offer),
         ...(extra?.context ?? {}),
       },
       ...(extra?.attachments.length ? { attachments: extra.attachments } : {}),
@@ -867,4 +871,11 @@ export class BillingEmailPublisher {
 /** Whole numbers without decimals, fractions with up to three. */
 function formatShipmentQuantity(quantity: number): string {
   return Number.isInteger(quantity) ? String(quantity) : String(Number(quantity.toFixed(3)));
+}
+
+/** "Your reference" line of a document email (the customer's order reference), omitted when none. */
+function customerReferenceContext(document: CustomerReferenceSnapshot): { customerReference?: string } {
+  const customerReference = normalizeCustomerReference(document.customerOrderReference);
+
+  return customerReference ? { customerReference } : {};
 }

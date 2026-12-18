@@ -5,6 +5,7 @@ import type {
   VatIdValidationSource,
   VatIdValidationStatus,
 } from './billing.types';
+import type { ReferenceDocument } from './customer-references.types';
 
 export interface AdminSupplierProfileListItem {
   id: string;
@@ -42,6 +43,8 @@ export interface SupplierProfileDto {
   phone?: string;
   /** Default expense account number for this supplier's invoices (accounting). */
   defaultExpenseAccountNumber?: string | null;
+  /** Our customer / account number at the supplier. */
+  ourCustomerNumber?: string | null;
 }
 
 export type CreateAdminSupplierProfileDto = SupplierProfileDto;
@@ -103,6 +106,12 @@ export interface CreateSupplierInvoiceDto {
   dueDate?: string;
   lineItems: SupplierInvoiceLineItemDto[];
   currency?: string;
+  /** Our purchase order reference the supplier invoices against (BT-13 of their invoice). */
+  ourOrderReference?: string | null;
+  /** Date of our purchase order (`YYYY-MM-DD`). */
+  ourOrderDate?: string | null;
+  /** Buyer reference on the supplier invoice (BT-10). */
+  buyerReference?: string | null;
 }
 
 export interface UpdateSupplierInvoiceDto {
@@ -111,6 +120,12 @@ export interface UpdateSupplierInvoiceDto {
   issueDate?: string | null;
   dueDate?: string | null;
   lineItems: SupplierInvoiceLineItemDto[];
+  /** Our purchase order reference the supplier invoices against (BT-13 of their invoice). */
+  ourOrderReference?: string | null;
+  /** Date of our purchase order (`YYYY-MM-DD`). */
+  ourOrderDate?: string | null;
+  /** Buyer reference on the supplier invoice (BT-10). */
+  buyerReference?: string | null;
 }
 
 export interface IssueSupplierInvoiceDto {
@@ -167,6 +182,12 @@ export interface AdminSupplierInvoiceListItem {
   canDownload: boolean;
   canPreview: boolean;
   documentSource?: string | null;
+  /** Our purchase order reference the supplier invoices against (BT-13 of their invoice). */
+  ourOrderReference?: string | null;
+  /** Date of our purchase order (`YYYY-MM-DD`). */
+  ourOrderDate?: string | null;
+  /** Buyer reference on the supplier invoice (BT-10). */
+  buyerReference?: string | null;
 }
 
 export interface SupplierInvoiceDetailResponse extends AdminSupplierInvoiceListItem {
@@ -178,6 +199,8 @@ export interface SupplierInvoiceDetailResponse extends AdminSupplierInvoiceListI
   paidAt?: string | null;
   documentSource?: string | null;
   lineItems: SupplierInvoiceLineItemResponse[];
+  /** Supporting documents (delivery note, our purchase order) next to the invoice document. */
+  supportingDocuments?: ReferenceDocument[];
 }
 
 export interface PaginatedAdminSupplierInvoicesResponse {
@@ -213,6 +236,14 @@ export interface SupplierInvoiceParsePreviewResponse {
   totalGross?: number | null;
   lineItems: SupplierInvoiceParsePreviewLine[];
   warnings: string[];
+  /** Supplier's invoice number (BT-1). */
+  invoiceNumber?: string | null;
+  /** Buyer reference (BT-10). */
+  buyerReference?: string | null;
+  /** Our purchase order reference (BT-13). */
+  orderReference?: string | null;
+  /** Contract reference (BT-12). */
+  contractReference?: string | null;
 }
 
 export interface SupplierExpenseStatisticsParams {

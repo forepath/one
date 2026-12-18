@@ -1,5 +1,6 @@
 /** Shop and orders: shop articles, article orders, delivery addresses (customer and admin). */
 
+import type { CustomerReferences, CustomerReferencesInput } from './customer-references.types';
 import type { InventoryTaxCategory } from './inventory.types';
 
 /** `confirmation`: orders wait for an administrator. */
@@ -178,6 +179,8 @@ export interface ArticleOrder {
   /** Shipping charge (net) on the order's invoice; null: free or no shipping costs configured. */
   shippingNet?: number | null;
   customerNote: string | null;
+  /** The customer's references ("your reference"); null when none. */
+  customerReferences?: CustomerReferences | null;
   invoiceId: string | null;
   confirmedAt: string | null;
   decisionNote: string | null;
@@ -222,6 +225,8 @@ export interface CreateArticleOrderDto {
   /** Short articles become a backorder (articles must allow backorders). */
   autoBackorder?: boolean;
   customerNote?: string | null;
+  /** The customer's references (purchase order number, ...). */
+  customerReferences?: CustomerReferencesInput;
 }
 
 /** Price breakdown of a cart (`POST /article-orders/preview`): the taxes the invoice will carry. */

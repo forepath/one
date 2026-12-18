@@ -1,0 +1,48 @@
+<h3 class="h6 mt-3" i18n="@@featureSupplierReferences-supportingTitle">Supporting documents</h3>
+@if (error(); as message) {
+  <fpc-alert variant="danger" class="mb-2" [message]="message" />
+}
+@if (documents().length === 0) {
+  <p class="small text-body-secondary" i18n="@@featureSupplierReferences-supportingEmpty">
+    No supporting documents yet.
+  </p>
+}
+<ul class="list-unstyled small mb-2" data-testid="supplier-supporting-documents">
+  @for (document of documents(); track document.id) {
+    <li class="d-flex flex-wrap align-items-center gap-2">
+      <span class="text-break">{{ document.caption || document.fileName }}</span>
+      <span class="text-body-secondary">({{ size(document.byteSize) }})</span>
+      <fpc-button size="xs" variant="link" [disabled]="busy()" (clicked)="download(document)">{{
+        downloadLabel
+      }}</fpc-button>
+      @if (document.deletable) {
+        <fpc-button size="xs" variant="link" [disabled]="busy()" (clicked)="remove(document)">{{
+          deleteLabel
+        }}</fpc-button>
+      }
+    </li>
+  }
+</ul>
+<fpc-form-field
+  [forId]="'supportingDocument' + invoiceId()"
+  i18n-label="@@featureSupplierReferences-supportingUpload"
+  label="Add document"
+  i18n-hint="@@featureSupplierReferences-supportingHint"
+  hint="PDF, PNG, JPEG or XML, e.g. the delivery note or our purchase order."
+>
+  <fpc-form-control
+    [controlId]="'supportingDocument' + invoiceId()"
+    inputType="file"
+    [accept]="accept"
+    (filesChange)="file.set($event?.[0] ?? null)"
+  />
+</fpc-form-field>
+<fpc-button
+  size="sm"
+  variant="outline-primary"
+  [disabled]="!file() || busy()"
+  (clicked)="upload()"
+  data-testid="supplier-supporting-upload"
+  i18n="@@featureSupplierReferences-supportingUploadButton"
+  >Upload</fpc-button
+>

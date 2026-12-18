@@ -54,6 +54,8 @@ export interface PostEntryInput {
   /** Belegdatum (ISO); decides the period unless that period is locked. */
   documentDate: string;
   documentNumber?: string | null;
+  /** External reference of the source document (customer / our purchase order); DATEV document info. */
+  externalReference?: string | null;
   description: string;
   kind: JournalEntryKind;
   sourceType: JournalSourceType;
@@ -150,6 +152,7 @@ export class AccountingJournalService {
         {
           documentDate: options.documentDate ?? original.documentDate,
           documentNumber: original.documentNumber,
+          externalReference: original.externalReference ?? null,
           description: `Storno: ${options.reason ? `${options.reason} – ` : ''}${original.description}`.slice(0, 255),
           kind: JournalEntryKind.REVERSAL,
           sourceType: original.sourceType,
@@ -375,6 +378,7 @@ export class AccountingJournalService {
         postingDate: target.postingDate,
         documentDate: input.documentDate,
         documentNumber: input.documentNumber?.slice(0, 64) ?? null,
+        externalReference: input.externalReference?.trim().slice(0, 64) || null,
         description: (input.description || '—').slice(0, 255),
         kind: input.kind,
         sourceType: input.sourceType,

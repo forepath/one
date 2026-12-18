@@ -159,6 +159,12 @@ Webhook-Events: `offer.created`, `offer.updated` (Entwurf bearbeitet), `offer.de
 
 Der Webhook `offer.archived` wird beim Archivieren ausgelöst, unabhängig davon, ob das Angebot an den Kunden gesendet wurde.
 
+## Kundenreferenzen
+
+Angebote tragen die Referenzen des Kunden ("Ihr Zeichen": Bestellung, Vertrag, Projekt und Käuferreferenz; siehe [Kundenreferenzen](./customer-references.md)). Administratoren setzen bekannte Referenzen und `customerReferenceRequired` am Entwurf; der Kunde gibt sie bei der Annahme an oder ändert sie (`POST /offers/:id/accept` mit optionalem Body `{ customerReferences }`, oder die Admin-Annahme mit `customerReferences`). Übergebene Referenzen werden über die des Angebots und die Dauerbestellreferenz des Profils gelegt und mit der Annahme eingefroren. 400, wenn eine Bestellreferenz verlangt ist (Angebot `customerReferenceRequired` oder Profil `orderReferenceRequired`) und keine vorliegt.
+
+Angebot und Auftragsbestätigung drucken sie als Kopfkarten ("Your reference", "Your order of", "Contract", "Project reference", "Buyer reference"); das eingebettete XML trägt die Bestellreferenz als BT-13 (statt der Dokumentnummer), den Vertrag als BT-12, das Projekt als BT-11 und die Käuferreferenz als BT-10. Die Erfüllung gibt die Referenzen an die erzeugten Abonnements, Projekte, offenen Posten und Rechnungen weiter. Antworten (Admin und Kunde) und die Payloads der `offer.*`-Webhooks enthalten `customerReferences` und `customerReferenceRequired`.
+
 ## Suche
 
 Angebote werden im OpenSearch-Index der Abrechnung (`entityType: offers`) mit den Feldern `offerNumber`, `status`, `userEmail`, `userId`, `id` indexiert. Die Neuindexierung läuft über den Standard-Koordinator für die Neuindexierung der Abrechnungssuche.

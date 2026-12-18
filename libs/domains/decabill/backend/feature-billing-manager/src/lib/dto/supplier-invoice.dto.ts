@@ -10,16 +10,20 @@ import {
   IsPositive,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
+import { CUSTOMER_REFERENCE_MAX_LENGTH } from '../constants/customer-reference.constants';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import { SupplierDocumentSource } from '../constants/supplier-document-source.constants';
 import { TaxCategory } from '../constants/tax-category.constants';
 import { IsKnownCurrency } from '../utils/known-currency.validator';
+
+import type { ReferenceDocumentResponseDto } from './customer-reference.dto';
 
 export class SupplierInvoiceLineItemDto {
   @IsString({ message: 'Description must be a string' })
@@ -129,6 +133,26 @@ export class CreateSupplierInvoiceDto {
   @IsOptional()
   @IsKnownCurrency()
   currency?: string;
+
+  /** Our purchase order the supplier invoices against (BT-13 of their invoice). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Order reference must be a string' })
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH, { message: 'Order reference must be at most 64 characters' })
+  ourOrderReference?: string | null;
+
+  /** Date of our purchase order (`YYYY-MM-DD`). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Order date must be given as YYYY-MM-DD' })
+  ourOrderDate?: string | null;
+
+  /** Buyer reference on the supplier invoice (BT-10, our reference at the supplier). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Buyer reference must be a string' })
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH, { message: 'Buyer reference must be at most 64 characters' })
+  buyerReference?: string | null;
 }
 
 export class UpdateSupplierInvoiceDto {
@@ -155,6 +179,26 @@ export class UpdateSupplierInvoiceDto {
   @ValidateNested({ each: true })
   @Type(() => SupplierInvoiceLineItemDto)
   lineItems!: SupplierInvoiceLineItemDto[];
+
+  /** Our purchase order the supplier invoices against (BT-13 of their invoice). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Order reference must be a string' })
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH, { message: 'Order reference must be at most 64 characters' })
+  ourOrderReference?: string | null;
+
+  /** Date of our purchase order (`YYYY-MM-DD`). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Order date must be given as YYYY-MM-DD' })
+  ourOrderDate?: string | null;
+
+  /** Buyer reference on the supplier invoice (BT-10, our reference at the supplier). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Buyer reference must be a string' })
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH, { message: 'Buyer reference must be at most 64 characters' })
+  buyerReference?: string | null;
 }
 
 export class IssueSupplierInvoiceDto {
@@ -170,6 +214,26 @@ export class IssueSupplierInvoiceDto {
   @IsOptional()
   @IsDateString({}, { message: 'Due date must be ISO 8601 date' })
   dueDate?: string;
+
+  /** Our purchase order the supplier invoices against (BT-13 of their invoice). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Order reference must be a string' })
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH, { message: 'Order reference must be at most 64 characters' })
+  ourOrderReference?: string | null;
+
+  /** Date of our purchase order (`YYYY-MM-DD`). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Order date must be given as YYYY-MM-DD' })
+  ourOrderDate?: string | null;
+
+  /** Buyer reference on the supplier invoice (BT-10, our reference at the supplier). */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsString({ message: 'Buyer reference must be a string' })
+  @MaxLength(CUSTOMER_REFERENCE_MAX_LENGTH, { message: 'Buyer reference must be at most 64 characters' })
+  buyerReference?: string | null;
 }
 
 export class MarkSupplierInvoicePaymentStatusDto {
@@ -215,6 +279,11 @@ export class SupplierInvoiceDetailResponseDto {
   contractId?: string | null;
   contractNumber?: string | null;
   invoiceNumber?: string;
+  /** Our purchase order reference (BT-13 of the supplier invoice); null when none. */
+  ourOrderReference!: string | null;
+  ourOrderDate!: string | null;
+  /** Buyer reference on the supplier invoice (BT-10); null when none. */
+  buyerReference!: string | null;
   status!: InvoiceStatus;
   currency!: string;
   subtotalNet!: number;
@@ -234,6 +303,8 @@ export class SupplierInvoiceDetailResponseDto {
   canDownload!: boolean;
   canPreview!: boolean;
   lineItems!: SupplierInvoiceLineItemResponseDto[];
+  /** Supporting documents (delivery note, our purchase order, ...); detail responses only. */
+  supportingDocuments?: ReferenceDocumentResponseDto[];
   createdAt!: Date;
 }
 
@@ -255,6 +326,14 @@ export class SupplierInvoiceParsePreviewLineDto {
 }
 
 export class SupplierInvoiceParsePreviewResponseDto {
+  /** Supplier's invoice number (BT-1). */
+  invoiceNumber?: string | null;
+  /** Buyer reference (BT-10). */
+  buyerReference?: string | null;
+  /** Purchase order reference (BT-13), i.e. our order. */
+  orderReference?: string | null;
+  /** Contract reference (BT-12). */
+  contractReference?: string | null;
   issueDate?: string | null;
   dueDate?: string | null;
   currency?: string | null;

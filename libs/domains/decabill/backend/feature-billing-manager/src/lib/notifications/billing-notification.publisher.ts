@@ -36,6 +36,7 @@ import type { ProjectTicketEntity } from '../projects/entities/project-ticket.en
 import type { ProjectTimeEntryEntity } from '../projects/entities/project-time-entry.entity';
 import type { ProjectEntity } from '../projects/entities/project.entity';
 import type { SpoolJobEntity } from '../spooler/entities/spool-job.entity';
+import { toCustomerReferencesPayload } from '../utils/customer-reference.utils';
 
 import { BILLING_NOTIFICATION_EVENTS, type BillingNotificationEventType } from './billing-notification.events';
 
@@ -684,12 +685,16 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
     this.publish('supplier_profile.custom_data_deleted', payload);
   }
 
-  publishSupplierInvoiceCreated(payload: { invoiceId: string; supplierId: string }): void {
-    this.publish('supplier_invoice.created', payload);
+  publishSupplierInvoiceCreated(
+    payload: { invoiceId: string; supplierId: string } & SupplierInvoiceReferencePayload,
+  ): void {
+    this.publish('supplier_invoice.created', { ...payload, ...supplierInvoiceReferencePayload(payload) });
   }
 
-  publishSupplierInvoiceIssued(payload: { invoiceId: string; supplierId: string; invoiceNumber?: string }): void {
-    this.publish('supplier_invoice.issued', payload);
+  publishSupplierInvoiceIssued(
+    payload: { invoiceId: string; supplierId: string; invoiceNumber?: string } & SupplierInvoiceReferencePayload,
+  ): void {
+    this.publish('supplier_invoice.issued', { ...payload, ...supplierInvoiceReferencePayload(payload) });
   }
 
   publishSupplierInvoiceVoided(payload: { invoiceId: string; supplierId: string; invoiceNumber?: string }): void {
@@ -924,9 +929,13 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
 
   publishSupplierInvoiceDraft(
     type: 'supplier_invoice.updated' | 'supplier_invoice.deleted',
-    payload: { invoiceId: string; supplierId: string },
+    payload: { invoiceId: string; supplierId: string } & SupplierInvoiceReferencePayload,
   ): void {
-    this.publish(type, { invoiceId: payload.invoiceId, supplierId: payload.supplierId });
+    this.publish(type, {
+      invoiceId: payload.invoiceId,
+      supplierId: payload.supplierId,
+      ...(type === 'supplier_invoice.updated' ? supplierInvoiceReferencePayload(payload) : {}),
+    });
   }
 
   publishWarehouse(
@@ -1637,6 +1646,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       issuedAt: invoice.issuedAt?.toISOString() ?? null,
       voidedAt: invoice.voidedAt?.toISOString() ?? null,
       paidAt: invoice.paidAt?.toISOString() ?? null,
+      // The customer's references (purchase order number, ...): business identifiers integrations match invoices on.
+      customerReferences: toCustomerReferencesPayload(invoice),
       createdAt: invoice.createdAt.toISOString(),
     };
   }
@@ -1659,6 +1670,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       invoicingMode: offer.invoicingMode ?? null,
       invoiceDelayDays: offer.invoiceDelayDays ?? null,
       confirmationNumber: offer.confirmationNumber ?? null,
+      customerReferences: toCustomerReferencesPayload(offer),
+      customerReferenceRequired: offer.customerReferenceRequired === true,
       createdAt: offer.createdAt.toISOString(),
       updatedAt: offer.updatedAt.toISOString(),
     };
@@ -1681,6 +1694,7 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       cancelEffectiveAt: subscription.cancelEffectiveAt?.toISOString() ?? null,
       billInAdvance: plan?.billInAdvance === true,
       billingIntervalType: plan?.billingIntervalType ?? null,
+      customerReferences: toCustomerReferencesPayload(subscription),
       createdAt: subscription.createdAt.toISOString(),
       updatedAt: subscription.updatedAt.toISOString(),
     };
@@ -1700,6 +1714,8 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
       currency: project.currency,
       // Frozen by the first bill; null before (the customer's billing currency applies).
       billingCurrency: project.billingCurrency ?? null,
+      customerReferences:
+        'customerReferences' in project ? (project.customerReferences ?? null) : toCustomerReferencesPayload(project),
       createdAt: this.toIsoString(project.createdAt),
       updatedAt: this.toIsoString(project.updatedAt),
     };
@@ -1802,4 +1818,21 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
 
     return value instanceof Date ? value.toISOString() : value;
   }
+}
+
+/** Our order reference / buyer reference on a supplier invoice (business identifiers for ERP matching). */
+export interface SupplierInvoiceReferencePayload {
+  ourOrderReference?: string | null;
+  ourOrderDate?: string | null;
+  buyerReference?: string | null;
+}
+
+function supplierInvoiceReferencePayload(
+  source: SupplierInvoiceReferencePayload,
+): Required<SupplierInvoiceReferencePayload> {
+  return {
+    ourOrderReference: source.ourOrderReference ?? null,
+    ourOrderDate: source.ourOrderDate ?? null,
+    buyerReference: source.buyerReference ?? null,
+  };
 }

@@ -31,6 +31,10 @@ export class CustomerProfileResponseDto {
   einvoiceFormat?: string | null;
   buyerReference?: string | null;
   einvoiceEndpoint?: string | null;
+  /** Standing order reference used on documents without an order reference of their own. */
+  standingOrderReference?: string | null;
+  /** Every order needs an order reference. */
+  orderReferenceRequired?: boolean;
   stripeCustomerId?: string;
   autoBillingEnabled?: boolean;
   hasPaymentMethodOnFile?: boolean;
