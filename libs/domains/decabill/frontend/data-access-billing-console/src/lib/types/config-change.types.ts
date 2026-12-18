@@ -43,6 +43,8 @@ export interface ConfigChangeEligibility {
   /** Effective cloud provider for this subscription (configSnapshot, then service-type primary). */
   provider?: string | null;
   currentServerType?: string | null;
+  /** Canonical operating system image of the server (e.g. `ubuntu-26.04`); read-only. */
+  currentOsImage?: string | null;
   allowedServerTypes: string[];
   supportsServerTypeUpgrade: boolean;
   supportsServerTypeDowngrade: boolean;

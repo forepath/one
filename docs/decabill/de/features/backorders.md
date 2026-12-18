@@ -109,6 +109,10 @@ Die Liste fasst Tarif-Nachbestellungen (`pending`, `retrying`, `fulfilling`, `fa
 
 Erlaubte der ursprüngliche Tarif die Auswahl des Kundenstandorts, bewahrt der verschlüsselte Snapshot die geografischen Überschreibungen. Die Wiederholung führt den Snapshot vor der Bereitstellung mit den aktuellen Standardwerten des Tarifs zusammen.
 
+## Betriebssystem bei der Wiederholung
+
+Der Snapshot bewahrt das `osImage` des Kunden, wenn der Tarif bei der Bestellung die Betriebssystemwahl erlaubte. Die Wiederholung wendet die **aktuellen** Regeln des Tarifs an: `osImage` wird entfernt, wenn der Tarif keine Kundenauswahl mehr erlaubt, und das Image wird neu ermittelt (Provider-Katalog ∩ erlaubte Images ∩ Kompatibilität der Bereitstellungsoption). Nachbestellungen enthalten keine Add-ons, daher schränkt die Kompatibilität von Add-ons das Image hier nicht ein. Passt kein Image mehr, schlägt die Wiederholung wie eine Bestellung mit 400 fehl. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+
 ## Webhooks
 
 `backorder.created`, `backorder.fulfilled` (ergänzt die neue `subscriptionId`) und `backorder.canceled` enthalten `backorderId`, `userId`, `serviceTypeId`, `planId` und `status`; der Kunde ist der Client. Die angeforderte Konfiguration, Provider-Fehler und Fehlergründe sind nie enthalten. Siehe [Webhooks](./webhooks.md).

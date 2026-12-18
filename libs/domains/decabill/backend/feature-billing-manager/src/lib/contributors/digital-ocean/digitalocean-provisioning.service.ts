@@ -3,10 +3,12 @@ import axios, { AxiosError } from 'axios';
 
 import type { MetricChart, MetricQuery } from '../../metrics/service-metrics.types';
 import { SshExecutorService } from '../../services/ssh-executor.service';
+import { DEFAULT_OS_IMAGE_ID, resolveProvisioningImageRef } from '../../utils/os-image.utils';
 import { ServerInfo } from '../../utils/provisioning.utils';
 import { resolvePlainTextUserData } from '../../utils/scripts/user-data.utils';
 import { waitForTcpPort } from '../../utils/wait-for-tcp-port.util';
 
+import { digitalOceanImageRefForCanonicalId, mapDigitalOceanOsImages } from './digital-ocean-os-images.utils';
 import {
   DIGITALOCEAN_METRIC_REQUESTS,
   mapDigitalOceanMetrics,
@@ -399,6 +401,10 @@ export class DigitaloceanProvisioningService {
       userData: string;
       /** Registered as a temporary DigitalOcean account key for creation; omitted keys fall back to user data only. */
       sshPublicKey?: string;
+      /** Canonical OS image id (e.g. ubuntu-26.04). */
+      osImage?: string;
+      /** DigitalOcean image slug from the catalog; preferred over mapping `osImage`. */
+      osImageProviderRef?: string;
     },
     apiToken?: string,
   ) {
@@ -427,7 +433,11 @@ export class DigitaloceanProvisioningService {
           name: config.name,
           region: config.location,
           size: config.serverType,
-          image: 'ubuntu-26-04-x64',
+          image: resolveProvisioningImageRef(
+            config,
+            digitalOceanImageRefForCanonicalId,
+            digitalOceanImageRefForCanonicalId(DEFAULT_OS_IMAGE_ID),
+          ),
           user_data: userDataPlain,
           ...(sshKeyId ? { ssh_keys: [sshKeyId] } : {}),
         },
@@ -550,6 +560,7 @@ export class DigitaloceanProvisioningService {
         metadata: {
           region: droplet.region?.slug,
           regionName: droplet.region?.name,
+          ...digitalOceanImageMetadata(droplet),
         },
       };
     } catch (error) {
@@ -727,5 +738,23 @@ interface DigitalOceanDroplet {
       ip_address: string;
       type: 'public' | 'private';
     }>;
+  };
+  image?: { slug?: string | null; distribution?: string | null; name?: string | null } | null;
+}
+
+/** Image the droplet was created from: canonical id (when derivable) and a display name. */
+function digitalOceanImageMetadata(droplet: DigitalOceanDroplet): Record<string, string> {
+  const image = droplet.image;
+
+  if (!image) {
+    return {};
+  }
+
+  const [mapped] = mapDigitalOceanOsImages([{ ...image, status: 'available' }]);
+  const label = [image.distribution?.trim(), image.name?.trim()].filter(Boolean).join(' ');
+
+  return {
+    ...(mapped ? { osImage: mapped.id } : {}),
+    ...(label ? { osImageName: label } : {}),
   };
 }

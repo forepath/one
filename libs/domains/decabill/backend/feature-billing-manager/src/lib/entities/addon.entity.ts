@@ -64,6 +64,10 @@ export class AddonEntity {
   @Column({ type: 'jsonb', name: 'compatible_providers', default: () => "'[]'::jsonb" })
   compatibleProviders!: string[];
 
+  /** OS images the addon works on: canonical ids, globs (ubuntu-*) or comparators (ubuntu>=24.04). Empty = all. */
+  @Column({ type: 'jsonb', name: 'compatible_os_images', default: () => "'[]'::jsonb" })
+  compatibleOsImages!: string[];
+
   @Column({ type: 'numeric', precision: 12, scale: 4, nullable: true, name: 'base_price' })
   basePrice?: string | null;
 

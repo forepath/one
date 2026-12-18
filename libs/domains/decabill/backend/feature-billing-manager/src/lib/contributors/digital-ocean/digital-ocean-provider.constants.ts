@@ -40,4 +40,6 @@ export const DIGITAL_OCEAN_PROVIDER_METADATA = {
   // Servers get a public network interface by default and can fetch the user data from the billing API.
   supportsRemoteUserData: true,
   supportsNodeAgent: true,
+  // OS image catalog via getOsImages; the chosen image is passed to provision().
+  supportsOsImageSelection: true,
 } as const;

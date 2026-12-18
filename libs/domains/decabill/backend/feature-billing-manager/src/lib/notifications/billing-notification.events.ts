@@ -118,6 +118,7 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'service_type.meter_detached',
   'service_type.allowed_providers_changed',
   'service_plan.allowed_providers_changed',
+  'service_plan.allowed_os_images_changed',
   'usage.recorded',
   'usage.updated',
   'usage.deleted',

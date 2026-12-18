@@ -8,10 +8,13 @@ import { RedisCacheService } from '@forepath/shared/backend/util-redis-cache';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosError } from 'axios';
 
+import type { OsImageDto } from '../../dto/os-image.dto';
 import { ProviderLocationDto } from '../../dto/provider-location.dto';
 import { ServerTypeDto } from '../../dto/server-type.dto';
 import { resolveProviderApiToken } from '../../utils/provider-env-defaults.utils';
+import { getOrSetProviderOsImagesCatalog } from '../../utils/provider-os-images-cache.utils';
 
+import { buildHetznerFallbackOsImages, mapHetznerOsImages, type HetznerApiImage } from './hetzner-os-images.utils';
 import { HETZNER_CATALOG_CURRENCY, HETZNER_PROVIDER_ID } from './hetzner-provider.constants';
 
 const HETZNER_API_BASE = 'https://api.hetzner.cloud/v1';
@@ -34,6 +37,7 @@ interface HetznerServerType {
   memory: number;
   disk: number;
   deprecated: boolean;
+  architecture?: string;
   prices: Array<{
     location: string;
     price_hourly?: { gross: number };
@@ -105,6 +109,7 @@ export class HetznerCatalogService {
             priceHourly: parseProviderPrice(priceFsn1?.price_hourly?.gross),
             currency: HETZNER_CATALOG_CURRENCY,
             description: st.description,
+            ...(st.architecture ? { architecture: st.architecture } : {}),
           };
         });
     } catch (error) {
@@ -112,5 +117,61 @@ export class HetznerCatalogService {
 
       throw new BadRequestException(`Failed to fetch server types: ${axiosError.message}`);
     }
+  }
+
+  /** System images (canonical ids), cached in Valkey; static Ubuntu fallback when the API fails. */
+  async getOsImages(providerDefaults?: Record<string, string>): Promise<OsImageDto[]> {
+    const apiToken = resolveProviderApiToken(HETZNER_PROVIDER_ID, providerDefaults);
+
+    if (!apiToken) {
+      throw new BadRequestException('HETZNER_API_TOKEN environment variable is not set');
+    }
+
+    return getOrSetProviderOsImagesCatalog(
+      this.redisCache,
+      { keyPrefix: readRedisConnectionConfig().keyPrefix, providerId: HETZNER_PROVIDER_ID },
+      async () => {
+        try {
+          const images = await this.fetchSystemImages(apiToken);
+          const mapped = mapHetznerOsImages(images);
+
+          return mapped.length > 0
+            ? { images: mapped, isFallback: false }
+            : { images: buildHetznerFallbackOsImages(), isFallback: true };
+        } catch (error) {
+          this.logger.warn(
+            `Failed to fetch Hetzner images from API, using static fallback catalog: ${(error as AxiosError).message}`,
+          );
+
+          // Rejected credentials concern this service type only: never share that fallback provider-wide.
+          const status = (error as AxiosError).response?.status;
+
+          return {
+            images: buildHetznerFallbackOsImages(),
+            isFallback: true,
+            cacheable: status !== 401 && status !== 403,
+          };
+        }
+      },
+    );
+  }
+
+  private async fetchSystemImages(apiToken: string): Promise<HetznerApiImage[]> {
+    const images: HetznerApiImage[] = [];
+    let page: number | null = 1;
+
+    // Bounded pagination: system images fit into a couple of pages.
+    for (let requests = 0; page !== null && requests < 10; requests++) {
+      const response: { data: { images?: HetznerApiImage[]; meta?: { pagination?: { next_page?: number | null } } } } =
+        await axios.get(`${HETZNER_API_BASE}/images`, {
+          headers: { Authorization: `Bearer ${apiToken}` },
+          params: { type: 'system', status: 'available', per_page: 50, page },
+        });
+
+      images.push(...(response.data.images ?? []));
+      page = response.data.meta?.pagination?.next_page ?? null;
+    }
+
+    return images;
   }
 }

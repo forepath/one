@@ -4,11 +4,17 @@ flowchart LR
     Availability --> HetznerAPI[HetznerCloudAPI]
     Availability --> DigitalOceanAPI[DigitalOceanAPI]
 
+    API --> OsImages[OsImageSelectionService]
+    OsImages --> Catalog[ProviderCatalogDispatchService getOsImages]
+    Catalog --> HetznerAPI
+    Catalog --> DigitalOceanAPI
+    Catalog --> Cache[(Valkey OS image cache)]
+
     API --> Provisioning[ProvisioningService]
     Provisioning --> HetznerProvisioner[HetznerProvisioningService]
     Provisioning --> DigitalOceanProvisioner[DigitaloceanProvisioningService]
-    HetznerProvisioner --> HetznerAPI
-    DigitalOceanProvisioner --> DigitalOceanAPI
+    HetznerProvisioner -->|"image = osImageProviderRef"| HetznerAPI
+    DigitalOceanProvisioner -->|"image = osImageProviderRef"| DigitalOceanAPI
 
     API --> DB[Postgres]
     DB --> Subscription[Subscriptions]

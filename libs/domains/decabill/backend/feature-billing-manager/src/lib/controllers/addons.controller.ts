@@ -32,7 +32,9 @@ import { CatalogPriceViewsService, type CatalogPriceViews } from '../services/ca
 import { CatalogPricesService } from '../services/catalog-prices.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
+import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { interpolateAddonScriptTemplate, parseAddonConfigFields } from '../utils/addon-config.utils';
+import { normalizeOsImagePatterns, sameOsImagePatterns, validateOsImagePatterns } from '../utils/os-image.utils';
 
 @Controller('addons')
 @RequireScopes('catalog:admin')
@@ -46,6 +48,7 @@ export class AddonsController {
     private readonly catalogPrices: CatalogPricesService,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly notificationPublisher?: BillingNotificationPublisher,
+    @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
   ) {}
 
   @Get()
@@ -173,6 +176,7 @@ export class AddonsController {
       configDefaultValues:
         Object.keys(sanitized.configDefaultValues).length > 0 ? sanitized.configDefaultValues : undefined,
       compatibleProviders: (dto.compatibleProviders ?? []).map((p) => p.trim()).filter(Boolean),
+      compatibleOsImages: this.normalizeCompatibleOsImagesInput(dto.compatibleOsImages),
       basePrice: priceColumns.basePrice ?? null,
       baseCurrency: priceColumns.baseCurrency,
       baseCurrencyBasePrice: priceColumns.baseCurrencyBasePrice,
@@ -265,6 +269,19 @@ export class AddonsController {
       updatePayload.metricsScriptTemplate ?? undefined,
       envKeys,
     );
+
+    if (dto.compatibleOsImages !== undefined) {
+      const compatibleOsImages = this.normalizeCompatibleOsImagesInput(dto.compatibleOsImages);
+
+      if (!sameOsImagePatterns(compatibleOsImages, existing.compatibleOsImages ?? [])) {
+        // Narrowing an addon's compatibility must not leave an active plan without a usable OS image.
+        await this.planOsImageValidation?.assertActivePlansStillValid(() => true, {
+          addons: new Map([[existing.id, compatibleOsImages]]),
+        });
+      }
+
+      updatePayload.compatibleOsImages = compatibleOsImages;
+    }
 
     if (dto.compatibleProviders !== undefined) {
       updatePayload.compatibleProviders = dto.compatibleProviders.map((p) => p.trim()).filter(Boolean);
@@ -408,6 +425,7 @@ export class AddonsController {
       configSchema: row.configSchema ?? {},
       ...(includeDefaults && row.configDefaultValues ? { defaultValues: { ...row.configDefaultValues } } : {}),
       compatibleProviders: row.compatibleProviders ?? [],
+      compatibleOsImages: row.compatibleOsImages ?? [],
       basePrice: row.basePrice ?? null,
       baseCurrency: normalizeCurrency(row.baseCurrency),
       baseCurrencyBasePrice: row.baseCurrencyBasePrice ?? null,
@@ -423,5 +441,15 @@ export class AddonsController {
       prices: priceViews?.prices ?? [],
       currencyPrices: priceViews?.currencyPrices ?? [],
     };
+  }
+
+  private normalizeCompatibleOsImagesInput(values: string[] | undefined): string[] {
+    const error = validateOsImagePatterns(values);
+
+    if (error) {
+      throw new BadRequestException(error);
+    }
+
+    return normalizeOsImagePatterns(values);
   }
 }

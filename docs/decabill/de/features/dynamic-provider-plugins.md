@@ -26,11 +26,12 @@ Diese Seite behandelt ausschließlich die Registries des **Decabill Billing Mana
 
 Capability-Flags der Provider-Metadaten (alle **im Zweifel abgelehnt**: fehlen sie, gelten sie als `false`):
 
-| Flag                          | Auf `true` setzen, wenn                                                       |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `supportsAddons`              | Der Provider Hook-Punkte für Addons hat (Modul oder cloud-init)               |
-| `supportsServerTypeUpgrade`   | Ein Wechsel im laufenden Betrieb auf einen teureren Servertyp funktioniert    |
-| `supportsServerTypeDowngrade` | Ein Wechsel im laufenden Betrieb auf einen günstigeren Servertyp funktioniert |
+| Flag                          | Auf `true` setzen, wenn                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `supportsAddons`              | Der Provider Hook-Punkte für Addons hat (Modul oder cloud-init)                    |
+| `supportsServerTypeUpgrade`   | Ein Wechsel im laufenden Betrieb auf einen teureren Servertyp funktioniert         |
+| `supportsServerTypeDowngrade` | Ein Wechsel im laufenden Betrieb auf einen günstigeren Servertyp funktioniert      |
+| `supportsOsImageSelection`    | Das Modul `getOsImages` implementiert und `provision` das gewählte Image verwendet |
 
 Optionale Metadaten für austauschbare Provider an einem Servicetyp:
 
@@ -39,6 +40,14 @@ Optionale Metadaten für austauschbare Provider an einem Servicetyp:
 | `compatibilityGroup` | Gemeinsame Gruppen-ID (z. B. `host-cloud-init` für die eingebauten Provider Hetzner und DigitalOcean). Fehlt sie oder ist sie leer, ist der Provider nur mit sich selbst kompatibel. |
 
 Siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md), [Add-ons](./addons.md) und [Konfigurationsänderung von Abonnements](./subscription-config-change.md). Betreiber, die dynamische Provider ausliefern, müssen die Flags für den Servertypwechsel explizit setzen; die eingebauten Provider Hetzner und DigitalOcean registrieren bereits beide.
+
+### Betriebssystem-Images
+
+Provider-Module können den optionalen Hook `getOsImages(providerDefaults)` implementieren, der `OsImageDto[]` liefert (`id` = kanonische `<distribution>-<version>` wie `ubuntu-26.04`, `providerImage` = die eigene Image-Referenz des Providers, `distribution`, `version`, `label`, `architectures`, optional `regions` und `deprecated`). Die Betriebssystemwahl ist nur aktiv, wenn die Metadaten zusätzlich `supportsOsImageSelection: true` setzen; andernfalls liefert der Katalog-Endpoint `[]`, Tarife bieten für den Provider keine Betriebssystemwahl an und `provision` erhält keine Image-Schlüssel (der Provider verwendet sein eigenes Standard-Image). Servertypen sollten `architecture` (`x86` oder `arm`) melden, damit nur passende Images angeboten werden.
+
+Ist die Betriebssystemwahl aktiv, erhält `provision` in seiner Konfiguration `osImage` (kanonische ID) und `osImageProviderRef` (das `providerImage` aus dem Katalog); Positionen ohne ermitteltes Image erhalten `ubuntu-26.04`. Unbekannte Referenzen sollten defensiv abgebildet und freie Zeichenketten nie an die Provider-API weitergegeben werden.
+
+Module für integrierte Stacks (`DYNAMIC_INTEGRATED_STACK_MODULES`) können `compatibleOsImages` deklarieren (exakte IDs, Globs wie `ubuntu-*` oder Versionsvergleiche wie `ubuntu>=24.04`; fehlend oder leer = jedes Image). Die Liste ist für Admins schreibgeschützt (`GET /integrated-stacks`) und schränkt die mit dem Stack angebotenen Images ein. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
 
 Addon-Module können `configFields` deklarieren (Metadaten für Umgebungsvariablen im script-Stil). Decabill speichert diese Liste beim Anlegen und Aktualisieren im `configSchema` des Katalog-Addons; Administratoren setzen nur verschlüsselte Standardwerte. Bei der Bestellung werden die `addonConfigs` des Kunden mit den Standardwerten und zufällig erzeugten Werten in `configSnapshot` für `provision` / `teardown` zusammengeführt.
 

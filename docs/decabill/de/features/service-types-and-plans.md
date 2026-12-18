@@ -91,6 +91,10 @@ Der Job für die EZB-Kurse läuft, sobald ein aktiver Servicetyp einen Provider 
 
 `GET /service-types/providers/{providerId}/locations` liefert Standortoptionen mit technischer `id` (Slug) und lesbarem `name`. Die Billing Console verwendet sie für die Enum-Auswahllisten von `location`/`region`. Die Bezeichnungen stammen aus der Provider-API mit statischen Fallbacks; Schema-Enums und gespeicherte Konfigurationswerte bleiben technische Slugs.
 
+### Betriebssystem-Images
+
+`GET /service-types/providers/{providerId}/os-images` liefert die Betriebssystem-Images von Providern, die eine Betriebssystemwahl unterstützen (`supportsOsImageSelection`; Hetzner und DigitalOcean): kanonische `id` (zum Beispiel `ubuntu-26.04`), Image-Referenz des Providers, `label`, `architectures` und optional `regions`. Andere Provider liefern eine leere Liste. Servertypen tragen `architecture` (`x86`, `arm`), damit nur passende Images angeboten werden. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+
 ## Tarife
 
 Tarife legen die Preise und Abrechnungsregeln für Kunden fest. Meist gehören sie zu einem Servicetyp (mit Provider oder manuell). Sie können auch **`serviceTypeId: null`** verwenden, für reine Abrechnungstarife, die nichts bereitstellen.
@@ -137,6 +141,7 @@ Für CRUD-Operationen an Tarifen und für Elemente, die ohne Bereitstellung erf�
 - **Zahlungs- und Lieferbedingungen** (`paymentDueDays`, `deliveryTermsCode` / `deliveryTermsPlace` / `deliveryTermsText`): optionale tarifbezogene Abweichungen von den Bedingungen `BILLING_DEFAULT_*`, die für die Abonnementrechnungen des Tarifs gelten und bei der Ausstellung eingefroren werden. `ServicePlanResponse.effectiveDocumentTerms` und das öffentliche Angebot geben die aufgelösten Bedingungen aus. Siehe [Zahlungs- und Lieferbedingungen](./document-terms.md).
 - `allowCustomerLocationSelection`, wenn eine abweichende Standortwahl unterstützt wird (nicht bei `serviceTypeId` null)
 - `allowCustomerServerTypeSelection` und `allowedServerTypes`, wenn eine abweichende Servertypwahl unterstützt wird (Provider-Schema `basePriceFromField: 'serverType'`; nicht bei `serviceTypeId` null)
+- `allowCustomerOsImageSelection` und `allowedOsImages` (kanonische Image-IDs; leer = alle Images), wenn ein Provider des Tarifs einen Image-Katalog hat; `providerConfigDefaults.osImage` (und `osImageByProvider` bei Tarifen mit mehreren Providern) ist das Standard-Image, ohne Angabe `ubuntu-26.04` (nicht bei `serviceTypeId` null; siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md))
 - `allowCustomerProviderSelection` und `allowedProviders`, wenn der Servicetyp mehrere austauschbare Provider hat; die Freigabeliste des Tarifs muss eine Teilmenge der `allowedProviders` des Typs sein (siehe [Provider-Auswahl durch Kunden](./customer-provider-selection.md))
 - Die `configSchema.properties` eines Providers können `scope: "server"` oder `scope: "product"` mit optionalen `productServices` (`agenstra-controller`, `agenstra-manager`, `decabill-billing`) setzen, um den Tarifeditor zu steuern. Serverfelder bleiben unter **Standardkonfiguration Anbieter**; Produktfelder erscheinen unter **Produktstandards**, wenn die gewählten Kundenoptionen sie erfordern.
 
@@ -144,7 +149,7 @@ Für CRUD-Operationen an Tarifen und für Elemente, die ohne Bereitstellung erf�
 
 `isActive: false` nimmt einen Tarif aus dem Kundenkatalog: `GET /service-plans` listet für Kunden nur aktive Tarife (Admins, Manager und der statische API-Schlüssel sehen alle), und `GET /service-plans/{id}` antwortet Kunden bei einem deaktivierten Tarif mit `404`. Selbstbestellungen (`POST /subscriptions`) und erneute Versuche von Nachbestellungen durch Kunden lehnen einen deaktivierten Tarif ab (`400`). Angebote können deaktivierte Tarife weiterhin bewusst verwenden (der Angebotseditor listet jeden Tarif, z. B. ausgelaufene oder private Tarife für einen einzelnen Kunden), sodass die Annahme eines solchen Angebots das Abonnement anlegt. Bestehende Abonnements sind nicht betroffen.
 
-Kunden erhalten nur die Vorauswahlschlüssel von `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`); Bereitstellungsoptionen, IDs von Skripte, Add-on-Listen und andere Provider-Einstellungen sehen nur Admins.
+Kunden erhalten nur die Vorauswahlschlüssel von `providerConfigDefaults` (`serverType`, `serverTypeByProvider`, `geographyByProvider`, `region`, `location`, `osImage`, `osImageByProvider`); Bereitstellungsoptionen, IDs von Skripte, Add-on-Listen und andere Provider-Einstellungen sehen nur Admins.
 
 ### Preise in anderen Währungen
 
@@ -171,6 +176,12 @@ Bei Hetzner und DigitalOcean werden `region` und `location` beim Zusammenführen
 Ist `allowCustomerServerTypeSelection` true **und** hat das wirksame Provider-Schema `basePriceFromField: 'serverType'`, konfigurieren Admins `allowedServerTypes`, und Kunden können `serverType` in der `requestedConfig` von `POST /subscriptions` übergeben. Der Wert muss in `allowedServerTypes` enthalten sein; andernfalls wird der Request abgelehnt. Ist das Flag false, wird `serverType` vor dem Zusammenführen aus der `requestedConfig` entfernt.
 
 Ist die Servertypwahl durch Kunden aktiviert, wird der `priceMonthly` des aufgelösten Servertyps als `billingBasePrice` an den Abonnementpositionen gespeichert, für die wiederkehrende Abrechnung und für Erstattungen beim Widerruf. Die Preisvorschau folgt derselben Regel: Live-Katalogpreise ersetzen `basePrice` nur, wenn die Auswahl aktiviert ist. Ist die Auswahl deaktiviert, verwendet die kaufmännische Preisberechnung den gespeicherten `basePrice` des Tarifs, auch wenn `providerConfigDefaults` noch einen `serverType` für die Bereitstellung enthält.
+
+### Betriebssystemwahl durch Kunden
+
+Jeder bereitgestellte Server wird aus einem Betriebssystem-Image erstellt, das bei der Bestellung ermittelt wird. `providerConfigDefaults.osImage` (bzw. `osImageByProvider[provider]`, wenn der Tarif mehrere Provider anbietet) ist das Standard-Image des Tarifs; ohne Angabe wird `ubuntu-26.04` verwendet. Ist `allowCustomerOsImageSelection` true, können Kunden `osImage` (kanonische ID) in der `requestedConfig` von `POST /subscriptions` übergeben; ist das Flag false, wird `osImage` vor dem Zusammenführen entfernt und der Server wählt das Image vor.
+
+Wählbar sind die Images des Provider-Katalogs (passend zu Architektur des Servertyps und Region) ∩ `allowedOsImages` (leer = alle) ∩ die `compatibleOsImages` der Bereitstellungsoption und jedes gewählten Add-ons. Tarife werden beim Speichern geprüft: Jede Bereitstellungsoption muss mindestens ein Image übrig lassen, und das Standard-Image muss zu mindestens einer Option passen (sonst 400; Optionen, zu denen es nicht passt, wählen ihr neuestes kompatibles Image vor). Webhook: `service_plan.allowed_os_images_changed`. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
 
 ### Admin-Route für Skripte
 
@@ -250,6 +261,7 @@ flowchart LR
 - **[Server-Bereitstellung](./server-provisioning.md)** Bereitstellungsverhalten der Provider
 - **[Dynamische Provider-Plugins](./dynamic-provider-plugins.md)** Zusätzliche Provider und UI-Metadaten
 - **[Skripte](./scripts.md)** Eigene Servicevorlagen
+- **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Images, Kompatibilitätslisten und Regeln für Tarife
 - **[DNS Manager](./dns-manager.md)** DNS-Zonen und Angebote in Tarifen
 - **[Mandantenfähigkeit](./multi-tenancy.md)** mandantenbezogener Katalog
 

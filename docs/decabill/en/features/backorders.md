@@ -109,6 +109,10 @@ The list combines plan backorders (`pending`, `retrying`, `fulfilling`, `failed`
 
 When the original plan allowed customer location selection, the encrypted snapshot preserves geography overrides. Retry merges the snapshot with current plan defaults before provisioning.
 
+## Operating System on Retry
+
+The snapshot keeps the customer's `osImage` when the plan allowed OS selection at order time. Retry applies the plan's **current** rules: `osImage` is stripped when the plan no longer allows customer selection, and the image is resolved again (provider catalog ∩ allowed images ∩ compatibility of the provisioning option). Backorders carry no addons, so addon compatibility does not restrict the image here. When no image fits any more, the retry fails with 400 like an order. See [Customer operating system selection](./customer-os-image-selection.md).
+
 ## Webhooks
 
 `backorder.created`, `backorder.fulfilled` (adds the new `subscriptionId`) and `backorder.canceled` carry `backorderId`, `userId`, `serviceTypeId`, `planId` and `status`; the customer is the client. The requested configuration, provider errors and failure reasons are never included. See [Webhooks](./webhooks.md).

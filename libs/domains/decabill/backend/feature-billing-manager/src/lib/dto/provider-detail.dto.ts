@@ -71,6 +71,13 @@ export class ProviderDetailDto {
   supportsNodeAgent?: boolean;
 
   /**
+   * When true, the provider offers an OS image catalog (`getOsImages` module hook) and provisions the image passed
+   * as `osImage` / `osImageProviderRef`. Plans may then let customers choose the operating system.
+   * Fail-closed: omitted / false means the provider provisions its own default image and no selection is offered.
+   */
+  supportsOsImageSelection?: boolean;
+
+  /**
    * Required usage meters declared by the provider (or product) implementation.
    * Sideloaded onto service types as non-removable attachments.
    */

@@ -28,6 +28,8 @@ describe('ServicePlansService', () => {
     allowCustomerProviderSelection: false,
     allowedProviders: [],
     allowedServerTypes: [],
+    allowCustomerOsImageSelection: false,
+    allowedOsImages: [],
     withdrawalPolicy: {
       periodDays: 14,
       allowedAfterProvisioning: true,

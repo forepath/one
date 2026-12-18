@@ -154,6 +154,7 @@ describe('BillingNotificationPublisher', () => {
       hostname: 'host-1',
       service: 'decabill-billing',
       providerReference: 'srv-1',
+      osImage: 'ubuntu-26.04',
     });
     publisher.publishSubscriptionProvisionFailed({
       subscription,
@@ -172,6 +173,7 @@ describe('BillingNotificationPublisher', () => {
         hostname: 'host-1',
         service: 'decabill-billing',
         providerReference: 'srv-1',
+        osImage: 'ubuntu-26.04',
       }),
     });
     expect(dispatcher.publishFireAndForget).toHaveBeenCalledWith({
@@ -184,6 +186,67 @@ describe('BillingNotificationPublisher', () => {
         errorMessage: 'provider unavailable',
         providerReference: null,
       }),
+    });
+  });
+
+  it('publishes subscription.provisioned with osImage null when the provider has no image selection', () => {
+    const dispatcher = {
+      publishFireAndForget: jest.fn(),
+    } as unknown as NotificationDispatcherService;
+    const publisher = new BillingNotificationPublisher(dispatcher);
+
+    publisher.publishSubscriptionProvisioned({
+      subscription: {
+        id: 'sub-1',
+        userId: 'user-1',
+        status: SubscriptionStatus.ACTIVE,
+        createdAt: new Date('2026-07-01T10:00:00.000Z'),
+        updatedAt: new Date('2026-07-02T10:00:00.000Z'),
+      } as SubscriptionEntity,
+      itemId: 'item-1',
+    });
+
+    expect(dispatcher.publishFireAndForget).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'subscription.provisioned',
+        data: expect.objectContaining({ itemId: 'item-1', osImage: null, providerReference: null }),
+      }),
+    );
+  });
+
+  it('publishes service_plan.allowed_os_images_changed with catalog ids only', () => {
+    const dispatcher = {
+      publishFireAndForget: jest.fn(),
+    } as unknown as NotificationDispatcherService;
+    const publisher = new BillingNotificationPublisher(dispatcher);
+
+    publisher.publishServicePlanAllowedOsImagesChanged({
+      servicePlanId: 'plan-1',
+      servicePlanName: 'Pro',
+      tenantId: 'tenant-a',
+      serviceTypeId: 'st-1',
+      previousAllowCustomerOsImageSelection: false,
+      previousAllowedOsImages: [],
+      nextAllowCustomerOsImageSelection: true,
+      nextAllowedOsImages: ['ubuntu-26.04', 'debian-12'],
+      // Extra keys from callers must not leak into the webhook payload.
+      providerConfigDefaults: { secret: 'x' },
+    } as never);
+
+    expect(dispatcher.publishFireAndForget).toHaveBeenCalledWith({
+      type: 'service_plan.allowed_os_images_changed',
+      scopeKey: 'tenant-a',
+      clientId: undefined,
+      data: {
+        servicePlanId: 'plan-1',
+        servicePlanName: 'Pro',
+        tenantId: 'tenant-a',
+        serviceTypeId: 'st-1',
+        previousAllowCustomerOsImageSelection: false,
+        previousAllowedOsImages: [],
+        nextAllowCustomerOsImageSelection: true,
+        nextAllowedOsImages: ['ubuntu-26.04', 'debian-12'],
+      },
     });
   });
 

@@ -106,6 +106,16 @@ Skripte und integrierte Stacks können Katalog-Add-ons als **Unter-Add-ons** ent
 
 `GET /service-plans/{id}/order-provisioning-options` liefert jede Option mit ihren wirksamen `childAddons`. Siehe [Add-ons: Unter-Add-ons](./addons.md#unter-add-ons).
 
+## Kompatible Betriebssysteme
+
+Jedes Skript hat `compatibleOsImages` (`POST /scripts`, `POST /scripts/{id}`, `ScriptResponse`): die Betriebssystem-Images, auf denen seine Vorlage funktioniert, als exakte IDs (`ubuntu-26.04`), Globs (`ubuntu-*`, `ubuntu-2?.04`) oder Versionsvergleiche (`ubuntu>=24.04`, `debian>12`, `ubuntu<26.04`, `debian=12`). Eine leere Liste bedeutet: jedes Image. Ungültige Einträge werden mit 400 abgelehnt; höchstens 32 Einträge.
+
+- Bestellungen mit dem Skript bieten nur passende Images an; bleibt zusammen mit den Add-ons der Bestellung kein passendes Image übrig, kommt 400 zurück.
+- Das Einschränken der Liste wird mit 400 abgelehnt, wenn ein aktiver Tarif mit diesem Skript danach kein nutzbares Image mehr hätte.
+- Die eingebaute Bereitstellung (integrierte Stacks und Server ohne Bereitstellung) funktioniert auf `ubuntu>=22.04`. Integrierte Stacks melden ihre Liste schreibgeschützt in `GET /integrated-stacks`; `GET /service-plans/{id}/order-provisioning-options` liefert `compatibleOsImages` je Option.
+
+Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+
 ## Admin-Oberfläche
 
 Die Seite **Konfigurationen** befindet sich in der Billing Console unter „Administration“, direkt unterhalb von **Anbieter** (`/administration/scripts`). Betreiber können dort Vorlagen anlegen, bearbeiten und löschen und Umgebungsvariablen verwalten. Hinzufügen, Umsortieren und Entfernen funktionieren genauso wie bei den Bestell-Highlights der Tarife.
@@ -113,6 +123,8 @@ Die Seite **Konfigurationen** befindet sich in der Billing Console unter „Admi
 Compose- und User-Data-Vorlagen bearbeiten Sie in Monaco-basierten Code-Editoren (YAML- und Shell-Syntax), die im hellen und dunklen Modus dem Decabill-Bootstrap-Theme folgen.
 
 Standardwerte werden in Passwortfeldern bearbeitet, damit sie in Listenansichten nicht sichtbar sind.
+
+Der Skripteditor hat ein Feld für die kompatiblen Betriebssysteme (ein Eintrag pro ID, Glob oder Versionsvergleich); lassen Sie es bei Skripten leer, die auf jedem Image laufen.
 
 ## Verknüpfung mit Tarifen
 
@@ -188,4 +200,5 @@ Benutzerdefinierte Stacks enthalten in v1 weder Nginx noch Let's Encrypt. TLS-Te
 - **[Server-Bereitstellung](./server-provisioning.md)** Bereitstellung über Provider und cloud-init im Überblick
 - **[Servicetypen und Tarife](./service-types-and-plans.md)** Tarif-Standardwerte und Admin-Katalog
 - **[Abonnements](./subscriptions.md)** Bestellablauf und `requestedConfig`
+- **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Images und Kompatibilitätslisten
 - **[API-Referenz](../api-reference/README.md)** OpenAPI-Schemas

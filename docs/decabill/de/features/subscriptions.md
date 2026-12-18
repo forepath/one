@@ -108,6 +108,10 @@ Ist `allowCustomerLocationSelection` am Tarif true und definiert das Provider-Sc
 
 Ist `allowCustomerServerTypeSelection` am Tarif true, können Kunden `serverType` in `requestedConfig` übergeben, sofern der Wert in `allowedServerTypes` aufgeführt ist. Andernfalls wird `serverType` vor dem Zusammenführen entfernt. Der Infrastrukturpreis des gewählten Typs wird für die Abrechnung in `configSnapshot.billingBasePrice` gespeichert.
 
+### Betriebssystemwahl durch Kunden
+
+Bereitgestellte Server erhalten ein Betriebssystem-Image, das bei der Bestellung ermittelt wird. Ist `allowCustomerOsImageSelection` am Tarif true, können Kunden `osImage` (kanonische ID wie `ubuntu-24.04`) in `requestedConfig` übergeben; andernfalls wird es entfernt und das Standard-Image des Tarifs (oder `ubuntu-26.04`) vorausgewählt. Das Image muss vom Provider für den gewählten Servertyp und die Region angeboten werden, vom Tarif erlaubt sein und zur Bereitstellungsoption und zu jedem gewählten Add-on passen; andernfalls wird die Bestellung mit 400 abgelehnt (zum Beispiel `No operating system image is compatible with the selected add-ons: <names>`). Das Image wird im `configSnapshot` der Position gespeichert und lässt sich später nicht ändern. Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
+
 ### Benutzerdefinierte Tarife
 
 Setzt der Tarif `providerConfigDefaults.service` auf `custom`, übergeben Kunden Umgebungsvariablen in `requestedConfig.env` als String-Map. Die Billing Console lädt die Bestellfelder über `GET /service-plans/{planId}/scripts/{configId}/order-fields` (nur für Konfigurationen, die im gewählten Tarif angeboten werden) und zeigt nur Variablen mit `showInOrderForm` an.

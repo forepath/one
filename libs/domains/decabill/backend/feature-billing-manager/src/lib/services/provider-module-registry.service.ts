@@ -3,6 +3,7 @@ import type { MigrationInterface } from 'typeorm';
 
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-collect.types';
+import type { OsImageDto } from '../dto/os-image.dto';
 import type { ProviderLocationDto } from '../dto/provider-location.dto';
 import type { ServerTypeDto } from '../dto/server-type.dto';
 import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
@@ -89,6 +90,12 @@ export interface BillingProviderModule {
   ): Promise<MetricChart[]>;
   getLocations?(providerDefaults?: Record<string, string>): Promise<ProviderLocationDto[]>;
   getServerTypes?(providerDefaults?: Record<string, string>): Promise<ServerTypeDto[]>;
+  /**
+   * Optional OS image catalog (provider-neutral canonical ids mapped to provider image references). Providers without
+   * the hook provision their own default image and offer no OS selection. `provision` then receives `osImage`
+   * (canonical id) and `osImageProviderRef` (the catalog's `providerImage`) in its config.
+   */
+  getOsImages?(providerDefaults?: Record<string, string>): Promise<OsImageDto[]>;
   /**
    * ISO 4217 currency of the prices returned by `getServerTypes` (e.g. `USD` for DigitalOcean). Missing means EUR.
    * Plans and subscriptions are EUR: other currencies are converted at today's ECB rate (ProviderServerTypesService).

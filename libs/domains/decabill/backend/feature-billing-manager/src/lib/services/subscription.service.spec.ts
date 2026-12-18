@@ -88,6 +88,7 @@ describe('SubscriptionService', () => {
   } as any;
   const providerCatalogDispatchService = {
     requiresProvisioning: jest.fn((provider: string) => provider === 'hetzner' || provider === 'digital-ocean'),
+    supportsOsImageSelection: jest.fn().mockReturnValue(false),
   } as any;
   const hostnameReservationService = {
     reserveHostname: jest.fn().mockResolvedValue('awesome-armadillo-abc12'),
@@ -1752,6 +1753,90 @@ describe('SubscriptionService', () => {
       expect(itemsRepository.updateProvisioningStatus).toHaveBeenCalledWith('item-1', 'active');
     });
   });
+  describe('provisionSubscriptionItem OS image', () => {
+    const updateConfigSnapshot = jest.fn();
+
+    function pendingItem(configSnapshot: Record<string, unknown>) {
+      (itemsRepository.findByIdWithRelations as jest.Mock).mockResolvedValue({
+        id: 'item-1',
+        serviceTypeId: 'stype-1',
+        provisioningStatus: 'pending',
+        providerReference: undefined,
+        configSnapshot: { ...controllerProvisioningDefaults, region: 'fsn1', serverType: 'cx23', ...configSnapshot },
+        subscription: {
+          id: 'sub-1',
+          userId: 'user-1',
+          planId: 'plan-1',
+          status: SubscriptionStatus.ACTIVE,
+          autoBackorder: false,
+        },
+        serviceType: { id: 'stype-1', provider: 'hetzner' },
+      });
+    }
+
+    beforeEach(() => {
+      (itemsRepository as unknown as { updateConfigSnapshot: jest.Mock }).updateConfigSnapshot = updateConfigSnapshot;
+      updateConfigSnapshot.mockReset();
+      providerCatalogDispatchService.supportsOsImageSelection.mockReturnValue(true);
+      (provisioningService.provision as jest.Mock).mockResolvedValue({ serverId: 'srv-1' });
+      provisioningService.getServerInfo.mockResolvedValue({ publicIp: undefined });
+      provisioningService.ensurePublicIpForDns.mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+      providerCatalogDispatchService.supportsOsImageSelection.mockReturnValue(false);
+    });
+
+    it('passes the snapshot image keys to provision without rewriting the snapshot', async () => {
+      pendingItem({ osImage: 'debian-12', osImageProviderRef: 'debian-12' });
+
+      await service.provisionSubscriptionItem('item-1');
+
+      expect(provisioningService.provision).toHaveBeenCalledWith(
+        'hetzner',
+        expect.objectContaining({ osImage: 'debian-12', osImageProviderRef: 'debian-12' }),
+        expect.any(Object),
+      );
+      expect(updateConfigSnapshot).not.toHaveBeenCalled();
+      expect(billingNotificationPublisher.publishSubscriptionProvisioned).toHaveBeenCalledWith(
+        expect.objectContaining({ itemId: 'item-1', osImage: 'debian-12' }),
+      );
+    });
+
+    it('records the default image on items ordered without one', async () => {
+      pendingItem({});
+
+      await service.provisionSubscriptionItem('item-1');
+
+      const config = (provisioningService.provision as jest.Mock).mock.calls[0][1];
+
+      expect(config.osImage).toBe('ubuntu-26.04');
+      expect(config).not.toHaveProperty('osImageProviderRef');
+      expect(updateConfigSnapshot).toHaveBeenCalledWith(
+        'item-1',
+        expect.objectContaining({ osImage: 'ubuntu-26.04', serverType: 'cx23' }),
+      );
+      expect(billingNotificationPublisher.publishSubscriptionProvisioned).toHaveBeenCalledWith(
+        expect.objectContaining({ osImage: 'ubuntu-26.04' }),
+      );
+    });
+
+    it('sends no image keys and a null osImage for providers without OS image support', async () => {
+      providerCatalogDispatchService.supportsOsImageSelection.mockReturnValue(false);
+      pendingItem({});
+
+      await service.provisionSubscriptionItem('item-1');
+
+      const config = (provisioningService.provision as jest.Mock).mock.calls[0][1];
+
+      expect(config).not.toHaveProperty('osImage');
+      expect(updateConfigSnapshot).not.toHaveBeenCalled();
+      expect(billingNotificationPublisher.publishSubscriptionProvisioned).toHaveBeenCalledWith(
+        expect.objectContaining({ osImage: null }),
+      );
+    });
+  });
+
   describe('orders that wait for confirmation', () => {
     const subscriptionShop = {
       assertMayAwaitConfirmation: jest.fn(),

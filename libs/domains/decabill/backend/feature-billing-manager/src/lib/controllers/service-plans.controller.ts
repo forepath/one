@@ -14,6 +14,7 @@ import {
   Inject,
   Logger,
   NotFoundException,
+  Optional,
   Param,
   ParseIntPipe,
   ParseUUIDPipe,
@@ -66,6 +67,7 @@ import { CatalogPricesService } from '../services/catalog-prices.service';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
 import { PlanBaseCurrencyService } from '../services/plan-base-currency.service';
+import { PlanOsImageValidationService } from '../services/plan-os-image-validation.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
 import { ScriptService } from '../services/script.service';
@@ -87,6 +89,12 @@ import {
   canViewInternalPricing,
   customerVisibleProviderConfigDefaults,
 } from '../utils/internal-pricing-visibility.util';
+import {
+  allowedOsImagesEqual,
+  normalizeAllowedOsImages,
+  normalizeOsImageProviderConfigDefaults,
+  validateAllowedOsImages,
+} from '../utils/os-image.utils';
 import {
   parsePlanAllowedAddonIds,
   parsePlanMandatoryAddonIds,
@@ -136,6 +144,7 @@ export class ServicePlansController {
     private readonly catalogPrices: CatalogPricesService,
     private readonly planImages: ServicePlanImagesService,
     private readonly addonChildren: AddonChildrenService,
+    @Optional() private readonly planOsImageValidation?: PlanOsImageValidationService,
   ) {}
 
   /**
@@ -146,7 +155,13 @@ export class ServicePlansController {
   private async preparePlanDefaults(
     normalizedDefaultsRaw: Record<string, unknown> | undefined,
   ): Promise<Record<string, unknown>> {
-    const defaults = reconcilePlanAddonIdLists(normalizedDefaultsRaw);
+    const osImageDefaults = normalizeOsImageProviderConfigDefaults(normalizedDefaultsRaw ?? {});
+
+    if ('error' in osImageDefaults) {
+      throw new BadRequestException(osImageDefaults.error);
+    }
+
+    const defaults = reconcilePlanAddonIdLists(osImageDefaults.defaults);
 
     for (const module of this.addonModuleRegistry.list()) {
       await module.onPlanSaved?.({ providerConfigDefaults: defaults });
@@ -344,6 +359,7 @@ export class ServicePlansController {
           childAddons: childrenOf(addon.id).map((link) => ({ addonId: link.addonId, mandatory: link.mandatory })),
           ...(allowedSet.has(addon.id) ? {} : { onlyAsChild: true }),
           compatibleProviders: addon.compatibleProviders ?? [],
+          compatibleOsImages: addon.compatibleOsImages ?? [],
         };
       }),
     );
@@ -421,6 +437,10 @@ export class ServicePlansController {
           allowCustomerProviderSelection,
           dto.allowedProviders,
         );
+    const allowCustomerOsImageSelection = isNone ? false : dto.allowCustomerOsImageSelection === true;
+    const allowedOsImages = allowCustomerOsImageSelection
+      ? this.normalizeAllowedOsImagesInput(dto.allowedOsImages)
+      : [];
 
     if (!isNone && dbServiceTypeId) {
       await this.scriptService.assertActiveConfigForPlanDefaults(dbServiceTypeId, normalizedDefaults);
@@ -429,6 +449,14 @@ export class ServicePlansController {
         parsePlanAllowedAddonIds(normalizedDefaults),
         parsePlanMandatoryAddonIds(normalizedDefaults),
       );
+      await this.planOsImageValidation?.assertPlan({
+        serviceTypeId: dbServiceTypeId,
+        allowCustomerOsImageSelection,
+        allowedOsImages,
+        providerConfigDefaults: normalizedDefaults,
+        allowCustomerProviderSelection,
+        allowedProviders,
+      });
     }
 
     assertOneTimePlanWithoutAddons(dto.billingIntervalType, normalizedDefaults);
@@ -461,6 +489,8 @@ export class ServicePlansController {
       allowedServerTypes,
       allowCustomerProviderSelection,
       allowedProviders,
+      allowCustomerOsImageSelection,
+      allowedOsImages,
       taxCategory: dto.taxCategory ?? TaxCategory.STANDARD,
       inventoryArticles: await this.normalizeInventoryArticles(dto.inventoryArticles),
       paymentDueDays: normalizePaymentDueDaysInput(dto.paymentDueDays),
@@ -481,6 +511,20 @@ export class ServicePlansController {
       nextAllowCustomerProviderSelection: allowCustomerProviderSelection,
       nextAllowedProviders: allowedProviders,
     });
+
+    if (allowCustomerOsImageSelection || allowedOsImages.length > 0) {
+      this.notificationPublisher.publishServicePlanAllowedOsImagesChanged({
+        servicePlanId: row.id,
+        servicePlanName: row.name,
+        tenantId: row.tenantId ?? getTenantIdOrDefault(),
+        serviceTypeId: row.serviceTypeId,
+        previousAllowCustomerOsImageSelection: false,
+        previousAllowedOsImages: [],
+        nextAllowCustomerOsImageSelection: allowCustomerOsImageSelection,
+        nextAllowedOsImages: allowedOsImages,
+      });
+    }
+
     this.notificationPublisher.publishServicePlan('service_plan.created', row);
 
     await this.catalogPriceViews.save(CatalogPriceTargetType.SERVICE_PLAN, row.id, dto.prices, row.baseCurrency);
@@ -620,10 +664,26 @@ export class ServicePlansController {
             dto.allowedProviders !== undefined ? dto.allowedProviders : existing.allowedProviders,
           )
         : normalizeAllowedProviders(existing.allowedProviders);
+    const allowCustomerOsImageSelection = isNone
+      ? false
+      : dto.allowCustomerOsImageSelection !== undefined
+        ? dto.allowCustomerOsImageSelection === true
+        : existing.allowCustomerOsImageSelection === true;
+    const osImageSelectionTouched =
+      dto.allowCustomerOsImageSelection !== undefined || dto.allowedOsImages !== undefined || isNone;
+    const allowedOsImages = !allowCustomerOsImageSelection
+      ? []
+      : dto.allowedOsImages !== undefined
+        ? this.normalizeAllowedOsImagesInput(dto.allowedOsImages)
+        : normalizeAllowedOsImages(existing.allowedOsImages);
+    // Prepared once (add-on modules react to it through `onPlanSaved`): validated below and persisted as is.
+    const preparedDefaults =
+      dto.providerConfigDefaults !== undefined && !isNone
+        ? await this.preparePlanDefaults(normalizePlanProviderConfigDefaults(dto.providerConfigDefaults))
+        : undefined;
 
-    if (!isNone && existing.serviceTypeId && dto.providerConfigDefaults !== undefined) {
-      const normalizedDefaultsRaw = normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
-      const normalizedDefaults = await this.preparePlanDefaults(normalizedDefaultsRaw);
+    if (!isNone && existing.serviceTypeId && preparedDefaults !== undefined) {
+      const normalizedDefaults = preparedDefaults;
 
       await this.scriptService.assertActiveConfigForPlanDefaults(existing.serviceTypeId, normalizedDefaults);
       await this.addonService.assertAllowedAddonIdsForPlan(
@@ -631,6 +691,21 @@ export class ServicePlansController {
         parsePlanAllowedAddonIds(normalizedDefaults),
         parsePlanMandatoryAddonIds(normalizedDefaults),
       );
+    }
+
+    if (
+      !isNone &&
+      existing.serviceTypeId &&
+      (dto.providerConfigDefaults !== undefined || osImageSelectionTouched || providerSelectionTouched)
+    ) {
+      await this.planOsImageValidation?.assertPlan({
+        serviceTypeId: existing.serviceTypeId,
+        allowCustomerOsImageSelection,
+        allowedOsImages,
+        providerConfigDefaults: preparedDefaults ?? existing.providerConfigDefaults,
+        allowCustomerProviderSelection,
+        allowedProviders,
+      });
     }
 
     // Explicit currency prices are commercial pricing too: changing them may migrate subscriptions in that currency.
@@ -646,9 +721,7 @@ export class ServicePlansController {
       if (isNone) {
         providerConfigDefaultsUpdate = {};
       } else {
-        const normalizedDefaultsRaw = normalizePlanProviderConfigDefaults(dto.providerConfigDefaults);
-
-        providerConfigDefaultsUpdate = await this.preparePlanDefaults(normalizedDefaultsRaw);
+        providerConfigDefaultsUpdate = preparedDefaults;
       }
     }
 
@@ -699,6 +772,7 @@ export class ServicePlansController {
         : {}),
       ...(dto.allowCustomerProviderSelection !== undefined || isNone ? { allowCustomerProviderSelection } : {}),
       ...(providerSelectionTouched ? { allowedProviders } : {}),
+      ...(osImageSelectionTouched ? { allowCustomerOsImageSelection, allowedOsImages } : {}),
       ...(dto.taxCategory !== undefined ? { taxCategory: dto.taxCategory } : {}),
       ...(dto.inventoryArticles !== undefined
         ? { inventoryArticles: await this.normalizeInventoryArticles(dto.inventoryArticles) }
@@ -730,6 +804,26 @@ export class ServicePlansController {
         previousAllowedProviders,
         nextAllowCustomerProviderSelection: allowCustomerProviderSelection,
         nextAllowedProviders: allowedProviders,
+      });
+    }
+
+    const previousAllowCustomerOsImageSelection = existing.allowCustomerOsImageSelection === true;
+    const previousAllowedOsImages = normalizeAllowedOsImages(existing.allowedOsImages);
+
+    if (
+      osImageSelectionTouched &&
+      (previousAllowCustomerOsImageSelection !== allowCustomerOsImageSelection ||
+        !allowedOsImagesEqual(previousAllowedOsImages, allowedOsImages))
+    ) {
+      this.notificationPublisher.publishServicePlanAllowedOsImagesChanged({
+        servicePlanId: row.id,
+        servicePlanName: row.name,
+        tenantId: row.tenantId ?? getTenantIdOrDefault(),
+        serviceTypeId: row.serviceTypeId,
+        previousAllowCustomerOsImageSelection,
+        previousAllowedOsImages,
+        nextAllowCustomerOsImageSelection: allowCustomerOsImageSelection,
+        nextAllowedOsImages: allowedOsImages,
       });
     }
 
@@ -908,6 +1002,8 @@ export class ServicePlansController {
       allowCustomerLocationSelection: row.allowCustomerLocationSelection === true,
       allowCustomerServerTypeSelection: row.allowCustomerServerTypeSelection === true,
       allowedServerTypes: normalizeAllowedServerTypes(row.allowedServerTypes),
+      allowCustomerOsImageSelection: row.allowCustomerOsImageSelection === true,
+      allowedOsImages: normalizeAllowedOsImages(row.allowedOsImages),
       allowCustomerProviderSelection: row.allowCustomerProviderSelection === true,
       allowedProviders: normalizeAllowedProviders(row.allowedProviders),
       taxCategory: row.taxCategory ?? TaxCategory.STANDARD,
@@ -973,6 +1069,16 @@ export class ServicePlansController {
     }));
   }
 
+  private normalizeAllowedOsImagesInput(values: unknown): string[] {
+    const error = validateAllowedOsImages(values);
+
+    if (error) {
+      throw new BadRequestException(error);
+    }
+
+    return normalizeAllowedOsImages(values);
+  }
+
   private assertNonePlanConstraints(dto: CreateServicePlanDto): void {
     if (dto.allowCustomerLocationSelection === true) {
       throw new BadRequestException(
@@ -989,6 +1095,12 @@ export class ServicePlansController {
     if (dto.allowCustomerProviderSelection === true) {
       throw new BadRequestException(
         'allowCustomerProviderSelection is not supported when serviceTypeId is null (no deployment)',
+      );
+    }
+
+    if (dto.allowCustomerOsImageSelection === true) {
+      throw new BadRequestException(
+        'allowCustomerOsImageSelection is not supported when serviceTypeId is null (no deployment)',
       );
     }
 
@@ -1015,6 +1127,12 @@ export class ServicePlansController {
     if (dto.allowCustomerProviderSelection === true) {
       throw new BadRequestException(
         'allowCustomerProviderSelection is not supported when serviceTypeId is null (no deployment)',
+      );
+    }
+
+    if (dto.allowCustomerOsImageSelection === true) {
+      throw new BadRequestException(
+        'allowCustomerOsImageSelection is not supported when serviceTypeId is null (no deployment)',
       );
     }
 

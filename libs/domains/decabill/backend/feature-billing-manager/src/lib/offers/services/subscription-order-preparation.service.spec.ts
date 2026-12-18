@@ -235,3 +235,181 @@ describe('SubscriptionOrderPreparationService.prepareForUser identity provider s
     ).rejects.toThrow(/oidc.audience/);
   });
 });
+
+describe('SubscriptionOrderPreparationService.prepareForUser OS image selection', () => {
+  const customerProfilesService = {
+    getByUserId: jest.fn().mockResolvedValue({ id: 'profile-1' }),
+    isProfileComplete: jest.fn().mockReturnValue(true),
+  };
+  const servicePlansRepository = { findByIdOrThrow: jest.fn() };
+  const serviceTypesRepository = {
+    findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'st-1', provider: 'hetzner', providerDefaults: {} }),
+  };
+  const selectedAddon = { id: 'addon-1', name: 'Backup', basePrice: '0', compatibleOsImages: ['ubuntu-*'] };
+  const addonService = {
+    resolveOrderAddonSelection: jest.fn(),
+    orderProviderSupportsAddons: jest.fn().mockResolvedValue(true),
+  };
+  const addonChildren = {
+    expandPlanOrderAddons: jest.fn(),
+  };
+  const availabilityService = { checkAvailability: jest.fn().mockResolvedValue({ isAvailable: true }) };
+  const providerServerTypesService = { getServerTypes: jest.fn().mockResolvedValue([]) };
+  const pricingService = {
+    calculate: jest.fn().mockReturnValue({ basePrice: 10, marginPercent: 0, marginFixed: 0, totalPrice: 10 }),
+  };
+  const invoiceTaxContextService = {
+    resolveForUser: jest.fn().mockResolvedValue({
+      treatment: {
+        taxMode: 'domestic_vat',
+        taxCountryCode: 'DE',
+        chargeVat: true,
+        invoiceNote: '',
+        einvoiceTaxCategoryCode: 'S',
+        issuerIsInEu: true,
+      },
+      forceChargeNonEuIssuerEuB2b: false,
+    }),
+  };
+  const providerCatalogDispatchService = {
+    requiresProvisioning: jest.fn((provider?: string) => provider === 'hetzner'),
+  };
+  const providerRegistry = { getProvider: jest.fn().mockReturnValue(undefined) };
+  const osImageSelection = { resolveOrderOsImage: jest.fn() };
+
+  function service(withOsImageSelection = true) {
+    return new SubscriptionOrderPreparationService(
+      customerProfilesService as never,
+      servicePlansRepository as never,
+      serviceTypesRepository as never,
+      addonService as never,
+      availabilityService as never,
+      {} as never,
+      providerServerTypesService as never,
+      pricingService as never,
+      new TaxCalculationService(new TaxRateConfigService()),
+      invoiceTaxContextService as never,
+      providerCatalogDispatchService as never,
+      providerRegistry as never,
+      addonChildren as never,
+      undefined,
+      (withOsImageSelection ? osImageSelection : undefined) as never,
+    );
+  }
+
+  function orderPlan(overrides: Record<string, unknown> = {}) {
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'plan-1',
+      name: 'Plan',
+      isActive: true,
+      serviceTypeId: 'st-1',
+      billingIntervalType: 'month',
+      billingIntervalValue: 1,
+      basePrice: '10',
+      providerConfigDefaults: { service: 'none', osImage: 'ubuntu-24.04' },
+      ...overrides,
+    });
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    addonChildren.expandPlanOrderAddons.mockResolvedValue({
+      addonIds: ['addon-1'],
+      impliedIds: [],
+      requiredBy: {},
+      allowedIds: ['addon-1'],
+    });
+    addonService.resolveOrderAddonSelection.mockResolvedValue({ compatible: [selectedAddon] });
+    osImageSelection.resolveOrderOsImage.mockResolvedValue({
+      osImage: 'ubuntu-24.04',
+      osImageProviderRef: 'ubuntu-24.04',
+    });
+  });
+
+  it('strips the requested osImage when the plan flag is off', async () => {
+    orderPlan({ allowCustomerOsImageSelection: false });
+
+    const result = await service().prepareForUser('user-1', {
+      planId: 'plan-1',
+      requestedConfig: { osImage: 'debian-12' },
+    } as never);
+
+    expect(result.sanitizedRequested).not.toHaveProperty('osImage');
+    expect(osImageSelection.resolveOrderOsImage).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedOsImage: null }),
+    );
+  });
+
+  it('passes the requested osImage when the plan flag is on', async () => {
+    orderPlan({ allowCustomerOsImageSelection: true });
+
+    const result = await service().prepareForUser('user-1', {
+      planId: 'plan-1',
+      requestedConfig: { osImage: 'Debian-12' },
+    } as never);
+
+    expect(result.sanitizedRequested.osImage).toBe('Debian-12');
+    expect(osImageSelection.resolveOrderOsImage).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedOsImage: 'debian-12' }),
+    );
+  });
+
+  it('never keeps a client-sent osImageProviderRef', async () => {
+    orderPlan({ allowCustomerOsImageSelection: true });
+    osImageSelection.resolveOrderOsImage.mockResolvedValue(null);
+
+    const result = await service().prepareForUser('user-1', {
+      planId: 'plan-1',
+      requestedConfig: { osImage: 'ubuntu-24.04', osImageProviderRef: 'evil-image' },
+    } as never);
+
+    expect(result.effectiveConfig).not.toHaveProperty('osImageProviderRef');
+    expect(result.effectiveConfig).not.toHaveProperty('osImage');
+  });
+
+  it('stores the resolved osImage and provider ref in effectiveConfig', async () => {
+    orderPlan({ allowCustomerOsImageSelection: true });
+    osImageSelection.resolveOrderOsImage.mockResolvedValue({
+      osImage: 'debian-12',
+      osImageProviderRef: 'debian-12-ref',
+    });
+
+    const result = await service().prepareForUser('user-1', {
+      planId: 'plan-1',
+      requestedConfig: { osImage: 'debian-12', osImageProviderRef: 'client-ref' },
+    } as never);
+
+    expect(result.effectiveConfig.osImage).toBe('debian-12');
+    expect(result.effectiveConfig.osImageProviderRef).toBe('debian-12-ref');
+  });
+
+  it('passes the selected addons and the provisioning selection to resolveOrderOsImage', async () => {
+    orderPlan({ providerConfigDefaults: { service: 'none', serverType: 'cx22', region: 'fsn1' } });
+
+    await service().prepareForUser('user-1', { planId: 'plan-1' } as never);
+
+    expect(osImageSelection.resolveOrderOsImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plan: expect.objectContaining({ id: 'plan-1' }),
+        provider: 'hetzner',
+        addons: [selectedAddon],
+        selection: { service: 'none', scriptId: null },
+        serverType: 'cx22',
+        region: 'fsn1',
+      }),
+    );
+  });
+
+  it('leaves the config without OS image keys when the selection service is absent', async () => {
+    orderPlan({ allowCustomerOsImageSelection: true });
+
+    const result = await service(false).prepareForUser('user-1', {
+      planId: 'plan-1',
+      requestedConfig: { osImage: 'ubuntu-24.04' },
+    } as never);
+
+    expect(osImageSelection.resolveOrderOsImage).not.toHaveBeenCalled();
+    expect(result.effectiveConfig).not.toHaveProperty('osImage');
+    expect(result.effectiveConfig).not.toHaveProperty('osImageProviderRef');
+  });
+});

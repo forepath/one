@@ -7,6 +7,7 @@ import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { generateSecureRandomString, normalizeRandomDefaultLength } from '../utils/generate-secure-random.utils';
+import { BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES, normalizeOsImagePatterns } from '../utils/os-image.utils';
 import { resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 import {
   integratedProvisioningServiceDescription,
@@ -26,6 +27,7 @@ import { validateScriptWorkDir } from '../utils/scripts/work-dir.utils';
 import { sanitizeScriptServiceTabs, type ScriptServiceTabDefinition } from '../utils/service-detail-tabs.utils';
 
 import { AddonChildrenService } from './addon-children.service';
+import { IntegratedStackRegistryService } from './integrated-stack-registry.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
 
 const ENV_KEY_PATTERN = /^[A-Z][A-Z0-9_]*$/;
@@ -65,6 +67,7 @@ export class ScriptService {
     private readonly serviceTypesRepository: ServiceTypesRepository,
     private readonly providerCatalogDispatchService: ProviderCatalogDispatchService,
     @Optional() private readonly addonChildrenService?: AddonChildrenService,
+    @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
   ) {}
 
   sanitizeEnvironmentVariables(
@@ -348,6 +351,7 @@ export class ScriptService {
           label: noProvisioningOptionLabel(),
           description: noProvisioningOptionDescription(),
           childAddons: [],
+          compatibleOsImages: [...BUILTIN_PROVISIONING_COMPATIBLE_OS_IMAGES],
         });
         continue;
       }
@@ -360,6 +364,9 @@ export class ScriptService {
           label: integratedProvisioningServiceLabel(option.service),
           description: integratedProvisioningServiceDescription(option.service),
           childAddons: await this.publicChildAddons(option),
+          compatibleOsImages: normalizeOsImagePatterns(
+            this.integratedStackRegistry?.get(option.service)?.compatibleOsImages,
+          ),
         });
         continue;
       }
@@ -377,6 +384,7 @@ export class ScriptService {
         label: config.name,
         description: config.description ?? null,
         childAddons: await this.publicChildAddons(option),
+        compatibleOsImages: normalizeOsImagePatterns(config.compatibleOsImages),
       });
     }
 

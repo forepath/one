@@ -1,6 +1,7 @@
 import type { CartItem, CartTotals } from '@forepath/decabill/frontend/data-access-billing-console';
 
 import {
+  cartPlanConfigFacts,
   cartPromotionText,
   cartRecurringDueLabel,
   cartRecurringGroups,
@@ -123,5 +124,22 @@ describe('cartRecurringDueLabel', () => {
   it('has no label for one-time plans and lines without a recurring price', () => {
     expect(cartRecurringDueLabel(line('once'))).toBeNull();
     expect(cartRecurringDueLabel(line('month', 1, null))).toBeNull();
+  });
+});
+
+describe('cartPlanConfigFacts', () => {
+  it('lists provider, location, server type and operating system', () => {
+    const item = {
+      plan: {
+        requestedConfig: { provider: 'hetzner', location: 'fsn1', serverType: 'cx22', osImage: 'ubuntu-24.04' },
+      },
+    } as unknown as CartItem;
+
+    expect(cartPlanConfigFacts(item, [{ id: 'hetzner', displayName: 'Hetzner' }])).toEqual([
+      'Hetzner',
+      'fsn1',
+      'cx22',
+      'Ubuntu 24.04',
+    ]);
   });
 });

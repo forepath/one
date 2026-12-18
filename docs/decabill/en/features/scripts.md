@@ -106,6 +106,16 @@ Scripts and integrated stacks can include catalog addons as **child addons** (`c
 
 `GET /service-plans/{id}/order-provisioning-options` returns each option with its effective `childAddons`. See [Addons: Child addons](./addons.md#child-addons).
 
+## Operating system compatibility
+
+Each script has `compatibleOsImages` (`POST /scripts`, `POST /scripts/{id}`, `ScriptResponse`): the operating system images its template works on, as exact ids (`ubuntu-26.04`), globs (`ubuntu-*`, `ubuntu-2?.04`) or version comparisons (`ubuntu>=24.04`, `debian>12`, `ubuntu<26.04`, `debian=12`). An empty list means every image. Invalid entries are rejected with 400; at most 32 entries.
+
+- Orders with the script only offer images that match; combined with the addons of the order, no matching image means 400.
+- Narrowing the list is rejected with 400 when an active plan offering the script would be left without a usable image.
+- The built-in provisioning (integrated stacks and bare servers) works on `ubuntu>=22.04`. Integrated stacks report their list read-only in `GET /integrated-stacks`; `GET /service-plans/{id}/order-provisioning-options` returns `compatibleOsImages` per option.
+
+See [Customer operating system selection](./customer-os-image-selection.md).
+
 ## Admin UI
 
 The **Configs** page lives under Administration in the billing console, directly below **Providers** (`/administration/scripts`). Operators can create, edit, and delete templates and manage environment variables with the same add, reorder, and remove interaction used for ordering highlights on service plans.
@@ -113,6 +123,8 @@ The **Configs** page lives under Administration in the billing console, directly
 Compose and user-data templates are edited in Monaco-based code editors (YAML and shell syntax) that follow the Decabill Bootstrap theme in light and dark mode.
 
 Default values are edited in password-style fields so values are not shown in list views.
+
+The script editor has a field for the compatible operating systems (one entry per id, glob or version comparison); leave it empty for scripts that run on every image.
 
 ## Plan Linkage
 
@@ -188,4 +200,5 @@ Custom stacks do not include Nginx or Let's Encrypt in v1. TLS termination is ou
 - **[Server Provisioning](./server-provisioning.md)** Provider provisioning and cloud-init overview
 - **[Service Types and Plans](./service-types-and-plans.md)** Plan defaults and admin catalog
 - **[Subscriptions](./subscriptions.md)** Order flow and `requestedConfig`
+- **[Customer operating system selection](./customer-os-image-selection.md)** OS images and compatibility lists
 - **[API Reference](../api-reference/README.md)** OpenAPI schemas

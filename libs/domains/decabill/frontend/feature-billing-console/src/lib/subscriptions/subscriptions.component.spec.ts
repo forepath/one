@@ -510,6 +510,131 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     expect(component.orderCartSubmitting()).toBe(true);
   });
 
+  it('plan wizard: OS image picker offers compatible images, preselects the plan default and sends the choice', () => {
+    const cartFacade = TestBed.inject(CartFacade) as unknown as Record<string, jest.Mock>;
+    const serviceTypesService = TestBed.inject(ServiceTypesService) as unknown as Record<string, jest.Mock>;
+    const plan = {
+      id: 'p1',
+      name: 'Plan',
+      serviceTypeId: 'st-1',
+      allowedProviders: ['hetzner'],
+      allowCustomerProviderSelection: false,
+      allowCustomerServerTypeSelection: false,
+      allowCustomerLocationSelection: false,
+      allowCustomerOsImageSelection: true,
+      allowedOsImages: ['ubuntu-24.04', 'ubuntu-22.04', 'debian-12'],
+      providerConfigDefaults: { osImage: 'ubuntu-22.04' },
+    };
+
+    serviceTypesService['getProviderOsImages'].mockReturnValue(
+      of(
+        ['ubuntu-26.04', 'ubuntu-24.04', 'ubuntu-22.04', 'debian-12'].map((id) => ({
+          id,
+          providerImage: id,
+          distribution: id.split('-')[0],
+          version: id.split('-')[1],
+          label: id.replace('-', ' '),
+          architectures: [],
+        })),
+      ),
+    );
+    activePlans$.next([plan]);
+    component.orderPlanId = 'p1';
+    component.onOrderPlanIdChange();
+
+    expect(serviceTypesService['getProviderOsImages']).toHaveBeenCalledWith('hetzner', 'st-1', { serverType: null });
+
+    component.orderProvisioningOptions = [
+      { optionKey: 'none', type: 'none', label: 'Bare server', compatibleOsImages: ['ubuntu>=22.04'] },
+      { optionKey: 'custom:s', type: 'custom', scriptId: 's', label: 'Debian app', compatibleOsImages: ['debian-*'] },
+    ];
+    component.orderProvisioningOptionKey = 'none';
+
+    expect(component.orderHasConfigurationStep()).toBe(true);
+    expect(component.showOrderOsImagePicker()).toBe(true);
+    // Outside the allow-list (26.04) is not offered; Debian is shown but not selectable for the bare server.
+    expect(component.orderOsImageResolution().choices.map((choice) => [choice.id, choice.disabled])).toEqual([
+      ['ubuntu-24.04', false],
+      ['ubuntu-22.04', false],
+      ['debian-12', true],
+    ]);
+    expect(component.orderEffectiveOsImage()).toBe('ubuntu-22.04');
+
+    // An add-on that needs Ubuntu 24.04+ moves the preselection and rules out the Debian option.
+    component.orderAddons = [
+      {
+        id: 'a1',
+        key: 'agent',
+        name: 'Agent',
+        implementationType: 'module',
+        periodPrice: 1,
+        orderFields: [],
+        mandatory: false,
+        compatibleProviders: [],
+        compatibleOsImages: ['ubuntu>=24.04'],
+      },
+    ];
+    component.toggleOrderAddon('a1', true);
+
+    expect(component.orderOsImageResolution().selectable).toEqual(['ubuntu-24.04']);
+    expect(component.orderEffectiveOsImage()).toBe('ubuntu-24.04');
+    expect(component.isOrderProvisioningOptionOsIncompatible(component.orderProvisioningOptions[1])).toBe(true);
+    expect(component.isOrderProvisioningOptionOsIncompatible(component.orderProvisioningOptions[0])).toBe(false);
+    expect(component.isOrderOsImageReady()).toBe(true);
+
+    // Provider-restricted add-ons on a plan without provider selection are checked against the plan's provider.
+    component.orderAddons = [{ ...component.orderAddons[0], compatibleProviders: ['hetzner'] }];
+
+    expect(component.isOrderAddonInvalid('a1')).toBe(false);
+    expect(component.orderOsImageResolution().selectable).toEqual(['ubuntu-24.04']);
+
+    component.onSubmitOrderPlan();
+
+    expect(cartFacade['addPlan']).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedConfig: expect.objectContaining({ osImage: 'ubuntu-24.04' }) }),
+    );
+  });
+
+  it('plan wizard: without customer OS selection the image is shown but not sent', () => {
+    const cartFacade = TestBed.inject(CartFacade) as unknown as Record<string, jest.Mock>;
+    const serviceTypesService = TestBed.inject(ServiceTypesService) as unknown as Record<string, jest.Mock>;
+
+    serviceTypesService['getProviderOsImages'].mockReturnValue(
+      of([
+        {
+          id: 'ubuntu-26.04',
+          providerImage: 'x',
+          distribution: 'ubuntu',
+          version: '26.04',
+          label: 'Ubuntu 26.04',
+          architectures: [],
+        },
+      ]),
+    );
+    activePlans$.next([
+      {
+        id: 'p1',
+        name: 'Plan',
+        serviceTypeId: 'st-1',
+        allowedProviders: ['hetzner'],
+        allowCustomerOsImageSelection: false,
+        allowedOsImages: [],
+        providerConfigDefaults: {},
+      },
+    ]);
+    component.orderPlanId = 'p1';
+    component.onOrderPlanIdChange();
+
+    expect(component.showOrderOsImagePicker()).toBe(false);
+    expect(component.orderOsImageSummaryLabel()).toBe('Ubuntu 26.04');
+
+    component.onSubmitOrderPlan();
+
+    expect(cartFacade['addPlan']).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedConfig: expect.not.objectContaining({ osImage: expect.anything() }) }),
+    );
+  });
+
   it('plan wizard: updates an edited cart line and sends masked secrets back unchanged', () => {
     const cartFacade = TestBed.inject(CartFacade) as unknown as Record<string, jest.Mock>;
 

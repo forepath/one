@@ -15,7 +15,9 @@ import {
   AddonsFacade,
   ScriptsFacade,
   ScriptsService,
+  ServiceTypesService,
   type AddonResponse,
+  type OsImage,
   type ChildAddonLink,
   type ScriptResponse,
   type ScriptProvisioningMode,
@@ -43,7 +45,7 @@ import {
   type FpcTableColumn,
   FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
-import { debounceTime, distinctUntilChanged, firstValueFrom, skip, take } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, firstValueFrom, of, skip, switchMap, take } from 'rxjs';
 
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getUnavailableLabel } from '../billing-status-labels';
@@ -60,6 +62,14 @@ import {
   ChildAddonsPickerComponent,
 } from '../shared/child-addons-picker/child-addons-picker.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import {
+  loadMergedOsImageCatalog,
+  OsImagePatternsFieldComponent,
+  osImagePatternsFromInput,
+  osImagePatternsInputError,
+  osImagePatternsLabel,
+  osImagePatternsToInput,
+} from '../shared/os-image-patterns-field/os-image-patterns-field.component';
 import { activeState } from '../shared/table-states';
 
 interface EnvVariableFormRow {
@@ -77,6 +87,8 @@ type ScriptForm = CreateScriptDto & {
   environmentVariableRows: EnvVariableFormRow[];
   /** Admin-managed child addons. */
   childAddons: ChildAddonSelection;
+  /** Free-form "Compatible operating systems" input (empty = every image). */
+  compatibleOsImagesText: string;
 };
 
 type ScriptEditForm = UpdateScriptDto & {
@@ -86,6 +98,8 @@ type ScriptEditForm = UpdateScriptDto & {
   childAddons: ChildAddonSelection;
   /** Children declared by the template's code module (read-only). */
   declaredChildAddons: ChildAddonLink[];
+  /** Free-form "Compatible operating systems" input (empty = every image). */
+  compatibleOsImagesText: string;
 };
 
 const DEFAULT_COMPOSE_TEMPLATE = `services:
@@ -167,6 +181,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
     ChildAddonsPickerComponent,
+    OsImagePatternsFieldComponent,
   ],
   templateUrl: './scripts-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -184,7 +199,14 @@ export class ScriptsPageComponent implements OnInit {
   private readonly facade = inject(ScriptsFacade);
   private readonly scriptsService = inject(ScriptsService);
   private readonly addonsFacade = inject(AddonsFacade);
+  private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** Known OS images (union of the catalogs of all providers with OS image support) for the preview. */
+  readonly osImageCatalog = signal<OsImage[]>([]);
+  readonly osImageCatalogLoading = signal(false);
+  private osImageCatalogRequested = false;
+  readonly osImagePatternsLabel = osImagePatternsLabel;
 
   readonly declaredByModuleHint = CHILD_ADDON_DECLARED_BY_MODULE;
   readonly integratedStacksDeclaredHint = $localize`:@@featureScripts-stackDeclaredByExternalModule:Declared by the externally loaded stack module`;
@@ -249,6 +271,12 @@ export class ScriptsPageComponent implements OnInit {
       priority: 2,
     },
     {
+      id: 'osImages',
+      label: $localize`:@@featureScripts-colOsImages:Operating systems`,
+      value: (config) => osImagePatternsLabel(config.compatibleOsImages),
+      priority: 3,
+    },
+    {
       id: 'env',
       label: $localize`:@@featureScripts-colEnvVars:Env vars`,
       value: (config) => this.envVarCount(config),
@@ -304,6 +332,7 @@ export class ScriptsPageComponent implements OnInit {
 
   openCreateModal(): void {
     this.resetCreateForm();
+    this.loadOsImageCatalog();
     this.openModalWithMonacoLayout(this.createModalOpen);
   }
 
@@ -326,6 +355,7 @@ export class ScriptsPageComponent implements OnInit {
           isActive: detail.isActive,
           childAddons: childAddonSelectionOf(detail),
           declaredChildAddons: [...(detail.declaredChildAddons ?? [])],
+          compatibleOsImagesText: osImagePatternsToInput(detail.compatibleOsImages),
           environmentVariableRows: (detail.environmentVariables ?? []).map((row) => ({
             key: row.key,
             label: row.label,
@@ -337,6 +367,7 @@ export class ScriptsPageComponent implements OnInit {
             randomDefaultSpecialChars: row.randomDefaultSpecialChars === true,
           })),
         };
+        this.loadOsImageCatalog();
         showBillingModal(this.editModalOpen);
         this.scheduleMonacoLayout();
       });
@@ -519,6 +550,7 @@ export class ScriptsPageComponent implements OnInit {
       userDataTemplate: this.createForm.userDataTemplate?.trim() || undefined,
       environmentVariables,
       defaultValues,
+      compatibleOsImages: osImagePatternsFromInput(this.createForm.compatibleOsImagesText),
       childAddonIds: childAddons.childAddonIds,
       mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds,
       isActive: this.createForm.isActive ?? true,
@@ -543,6 +575,7 @@ export class ScriptsPageComponent implements OnInit {
       userDataTemplate: this.editForm.userDataTemplate?.trim() || null,
       environmentVariables,
       defaultValues,
+      compatibleOsImages: osImagePatternsFromInput(this.editForm.compatibleOsImagesText),
       childAddonIds: childAddons.childAddonIds,
       mandatoryChildAddonIds: childAddons.mandatoryChildAddonIds,
       isActive: this.editForm.isActive,
@@ -729,6 +762,7 @@ export class ScriptsPageComponent implements OnInit {
       isActive: true,
       environmentVariableRows: [],
       childAddons: emptyChildAddonSelection(),
+      compatibleOsImagesText: '',
     };
   }
 
@@ -748,11 +782,16 @@ export class ScriptsPageComponent implements OnInit {
       environmentVariableRows: [],
       childAddons: emptyChildAddonSelection(),
       declaredChildAddons: [],
+      compatibleOsImagesText: '',
     };
   }
 
   private isCreateFormValid(): boolean {
     const mode = this.createForm.provisioningMode ?? 'simple';
+
+    if (osImagePatternsInputError(this.createForm.compatibleOsImagesText) !== null) {
+      return false;
+    }
 
     if (mode === 'simple') {
       return Boolean(this.createForm.dockerImage?.trim());
@@ -768,6 +807,10 @@ export class ScriptsPageComponent implements OnInit {
   private isEditFormValid(): boolean {
     const mode = this.editForm.provisioningMode ?? 'simple';
 
+    if (osImagePatternsInputError(this.editForm.compatibleOsImagesText) !== null) {
+      return false;
+    }
+
     if (mode === 'simple') {
       return Boolean(this.editForm.dockerImage?.trim());
     }
@@ -777,6 +820,32 @@ export class ScriptsPageComponent implements OnInit {
     }
 
     return Boolean(this.editForm.userDataTemplate?.trim());
+  }
+
+  /** Loads the known OS images once (all providers with an OS image catalog). */
+  private loadOsImageCatalog(): void {
+    if (this.osImageCatalogRequested) {
+      return;
+    }
+
+    this.osImageCatalogRequested = true;
+    this.osImageCatalogLoading.set(true);
+    this.serviceTypesService
+      .getProviderDetails()
+      .pipe(
+        switchMap((providers) =>
+          loadMergedOsImageCatalog(
+            this.serviceTypesService,
+            providers.filter((provider) => provider.supportsOsImageSelection === true).map((provider) => provider.id),
+          ),
+        ),
+        catchError(() => of([] as OsImage[])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((catalog) => {
+        this.osImageCatalog.set(catalog);
+        this.osImageCatalogLoading.set(false);
+      });
   }
 
   private resetCreateForm(): void {

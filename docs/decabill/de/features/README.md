@@ -34,6 +34,7 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **Zahlungsabwicklung** Stripe Checkout und Zahlungsstatus über Webhooks
 - **Dynamische Provider-Plugins** Zahlungsanbieter und Provider-Metadaten der Abrechnungsoberfläche zur Laufzeit erweitern
 - **Server-Bereitstellung** Bereitstellung gebündelter Produkt-Stacks per Cloud-init für geeignete Tarife
+- **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Image je Bestellung: Standard im Tarif, Kundenwahl aus erlaubten Images, Kompatibilität von Skripten, Add-ons und Stacks
 - **[DNS Manager](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS Manager für Einträge der Kunden
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
@@ -375,6 +376,17 @@ Automatische Bereitstellung von Cloud-Servern per Cloud-init, wenn Tarife Infras
 - Docker-Stack mit PostgreSQL, Backend-API und Frontend-Console hinter Nginx
 - TLS über Let's Encrypt mit dem DNS-A-Eintrag in der Hostnamen-Zone des Mandanten
 - Scheduler für Updates von Abonnementpositionen per SSH
+
+### [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)
+
+Betriebssystem-Image je bereitgestelltem Server, ermittelt bei der Bestellung.
+
+**Wichtigste Funktionen**:
+
+- Providerneutrale Image-IDs (`ubuntu-26.04`) mit Live-Katalogen der Provider (Hetzner, DigitalOcean; `getOsImages` für Plugins)
+- Standard-Image im Tarif, optionale Kundenwahl aus erlaubten Images (`allowCustomerOsImageSelection`, `allowedOsImages`)
+- `compatibleOsImages` an Skripten, Add-ons und integrierten Stacks (IDs, Globs, Versionsvergleiche); inkompatible Bestellungen werden abgelehnt
+- Image nach der Bestellung fest; Add-ons bei Konfigurationsänderungen berücksichtigen es; Webhook `service_plan.allowed_os_images_changed`
 
 ### [DNS Manager](./dns-manager.md)
 

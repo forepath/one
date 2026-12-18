@@ -58,6 +58,7 @@ export class DigitalOceanContributorModule implements OnModuleInit {
         }),
       getLocations: (providerDefaults) => this.catalogService.getLocations(providerDefaults),
       getServerTypes: (providerDefaults) => this.catalogService.getServerTypes(providerDefaults),
+      getOsImages: (providerDefaults) => this.catalogService.getOsImages(providerDefaults),
       catalogCurrency: DIGITAL_OCEAN_CATALOG_CURRENCY,
     });
   }

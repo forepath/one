@@ -11,6 +11,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
   ValidateIf,
   ValidateNested,
@@ -128,6 +129,18 @@ export class UpdateServicePlanDto extends DocumentTermsInputDto {
   @IsArray({ message: 'allowedServerTypes must be an array' })
   @IsString({ each: true, message: 'Each allowed server type must be a string' })
   allowedServerTypes?: string[];
+
+  @IsOptional()
+  @IsBoolean({ message: 'allowCustomerOsImageSelection must be a boolean' })
+  allowCustomerOsImageSelection?: boolean;
+
+  /** Canonical OS image ids (e.g. ubuntu-26.04) customers may choose; empty = every compatible image. */
+  @IsOptional()
+  @IsArray({ message: 'allowedOsImages must be an array' })
+  @ArrayMaxSize(100)
+  @IsString({ each: true, message: 'Each allowed OS image must be a string' })
+  @MaxLength(64, { each: true })
+  allowedOsImages?: string[];
 
   @IsOptional()
   @IsBoolean({ message: 'allowCustomerProviderSelection must be a boolean' })

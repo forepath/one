@@ -310,6 +310,7 @@ describe('AddonChildrenService', () => {
           childAddonIds: [CM],
           mandatoryChildAddonIds: [CM],
           declaredChildAddons: [],
+          compatibleOsImages: [],
         },
       ]);
     });

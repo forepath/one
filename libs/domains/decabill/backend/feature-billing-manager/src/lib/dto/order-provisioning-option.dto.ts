@@ -11,4 +11,6 @@ export interface OrderProvisioningOptionDto {
   description?: string | null;
   /** Child addons selected together with this option; mandatory ones cannot be deselected. */
   childAddons: ChildAddonLinkDto[];
+  /** OS images this option works on (ids, globs, comparisons). Empty = every image. */
+  compatibleOsImages: string[];
 }

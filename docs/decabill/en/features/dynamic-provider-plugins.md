@@ -26,11 +26,12 @@ This page covers **Decabill billing manager** registries only.
 
 Provider metadata capability flags (all **fail closed** when omitted, treated as `false`):
 
-| Flag                          | When to set `true`                                    |
-| ----------------------------- | ----------------------------------------------------- |
-| `supportsAddons`              | Provider has addon hook points (module or cloud-init) |
-| `supportsServerTypeUpgrade`   | In-place resize to a more expensive server type works |
-| `supportsServerTypeDowngrade` | In-place resize to a cheaper server type works        |
+| Flag                          | When to set `true`                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| `supportsAddons`              | Provider has addon hook points (module or cloud-init)                        |
+| `supportsServerTypeUpgrade`   | In-place resize to a more expensive server type works                        |
+| `supportsServerTypeDowngrade` | In-place resize to a cheaper server type works                               |
+| `supportsOsImageSelection`    | The module implements `getOsImages` and `provision` honours the chosen image |
 
 Optional metadata for interchangeable providers on one service type:
 
@@ -39,6 +40,14 @@ Optional metadata for interchangeable providers on one service type:
 | `compatibilityGroup` | Shared group id (e.g. `host-cloud-init` for built-in Hetzner + DigitalOcean). Omitted/empty ⇒ provider is only compatible with itself. |
 
 See [Customer provider selection](./customer-provider-selection.md), [Addons](./addons.md) and [Subscription Config Change](./subscription-config-change.md). Operators shipping dynamic providers must set the resize flags explicitly; built-in Hetzner/DigitalOcean already register both.
+
+### OS images
+
+Provider modules may implement the optional hook `getOsImages(providerDefaults)` returning `OsImageDto[]` (`id` = canonical `<distribution>-<version>` such as `ubuntu-26.04`, `providerImage` = the provider's own image reference, `distribution`, `version`, `label`, `architectures`, optional `regions` and `deprecated`). OS selection is only enabled when the metadata also sets `supportsOsImageSelection: true`; otherwise the catalog endpoint returns `[]`, plans offer no OS selection for the provider and `provision` gets no image keys (the provider uses its own default image). Server types should report `architecture` (`x86` or `arm`) so only matching images are offered.
+
+With OS selection enabled, `provision` receives `osImage` (canonical id) and `osImageProviderRef` (the catalog's `providerImage`) in its config; items without a resolved image get `ubuntu-26.04`. Map unknown references defensively and never forward free-form strings to the provider API.
+
+Integrated stack modules (`DYNAMIC_INTEGRATED_STACK_MODULES`) may declare `compatibleOsImages` (exact ids, globs such as `ubuntu-*` or version comparisons such as `ubuntu>=24.04`; omitted or empty = every image). The list is read-only for admins (`GET /integrated-stacks`) and narrows the images offered with the stack. See [Customer operating system selection](./customer-os-image-selection.md).
 
 Addon modules may declare `configFields` (Script-style env metadata). Decabill persists that list onto the catalog addon’s `configSchema` at create/update; admins set encrypted defaults only. At order time, customer `addonConfigs` merge with defaults and random fills into `configSnapshot` for `provision` / `teardown`.
 

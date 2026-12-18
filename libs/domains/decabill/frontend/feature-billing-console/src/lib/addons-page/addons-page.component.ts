@@ -16,6 +16,9 @@ import {
   AddonsService,
   MetersFacade,
   ServiceTypesFacade,
+  ServiceTypesService,
+  mergeOsImageCatalogs,
+  type OsImage,
   type AddonConfigEnvVariableDefinition,
   type AddonConfigSchema,
   type AddonConfigSchemaInput,
@@ -91,6 +94,14 @@ import {
 import { ChildAddonsPickerComponent } from '../shared/child-addons-picker/child-addons-picker.component';
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import {
+  loadOsImageCatalogsByProvider,
+  OsImagePatternsFieldComponent,
+  osImagePatternsFromInput,
+  osImagePatternsInputError,
+  osImagePatternsLabel,
+  osImagePatternsToInput,
+} from '../shared/os-image-patterns-field/os-image-patterns-field.component';
 import { activeState } from '../shared/table-states';
 
 interface EnvVariableFormRow {
@@ -114,6 +125,8 @@ interface AddonForm {
   deprovisionScriptTemplate: string;
   metricsScriptTemplate: string;
   compatibleProviders: string[];
+  /** Free-form "Compatible operating systems" input (empty = every image). */
+  compatibleOsImagesText: string;
   basePrice: string;
   /** Currency the base price is entered in (EUR by default). */
   baseCurrency: string;
@@ -160,6 +173,7 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     CatalogCurrencyPricesComponent,
     CurrencySelectComponent,
     ChildAddonsPickerComponent,
+    OsImagePatternsFieldComponent,
   ],
   templateUrl: './addons-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -174,7 +188,13 @@ export class AddonsPageComponent implements OnInit {
   private readonly addonsService = inject(AddonsService);
   private readonly metersFacade = inject(MetersFacade);
   private readonly serviceTypesFacade = inject(ServiceTypesFacade);
+  private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** OS image catalogs of the providers with OS image support (preview of the compatibility input). */
+  readonly osImageCatalogs = signal<Record<string, OsImage[]>>({});
+  readonly osImageCatalogLoading = signal(false);
+  private osImageCatalogRequested = false;
 
   readonly pageTitle = $localize`:@@featureAddons-title:Add-ons`;
   readonly addAddonAriaLabel = $localize`:@@featureAddons-add:Add add-on`;
@@ -241,6 +261,12 @@ export class AddonsPageComponent implements OnInit {
       id: 'providers',
       label: $localize`:@@featureAddons-colProviders:Providers`,
       value: (addon) => this.compatibleProvidersLabel(addon),
+      priority: 3,
+    },
+    {
+      id: 'osImages',
+      label: $localize`:@@featureAddons-colOsImages:Operating systems`,
+      value: (addon) => osImagePatternsLabel(addon.compatibleOsImages),
       priority: 3,
     },
     {
@@ -324,11 +350,13 @@ export class AddonsPageComponent implements OnInit {
     this.overridePrices.reset('create');
     this.resetAddonMeterAttachForm('create');
     this.addonMeterAttachError = null;
+    this.loadOsImageCatalogs();
     this.openModalWithMonacoLayout(this.createModalOpen);
   }
 
   openEditModal(addon: AddonResponse): void {
     this.metersFacade.loadMeters();
+    this.loadOsImageCatalogs();
     this.addonsService
       .getAddon(addon.id)
       .pipe(take(1))
@@ -347,6 +375,7 @@ export class AddonsPageComponent implements OnInit {
           deprovisionScriptTemplate: detail.deprovisionScriptTemplate ?? '',
           metricsScriptTemplate: detail.metricsScriptTemplate ?? '',
           compatibleProviders: [...detail.compatibleProviders],
+          compatibleOsImagesText: osImagePatternsToInput(detail.compatibleOsImages),
           baseCurrency: this.addonBaseCurrencyOf(detail),
           basePrice:
             (this.addonBaseCurrencyOf(detail) !== DEFAULT_CURRENCY
@@ -906,6 +935,42 @@ export class AddonsPageComponent implements OnInit {
     form.compatibleProviders = [...new Set(values.map((value) => String(value).trim()).filter(Boolean))];
   }
 
+  /** Known images for the preview: catalogs of the compatible providers (all image providers when empty). */
+  osImageCatalogFor(form: AddonForm): OsImage[] {
+    const catalogs = this.osImageCatalogs();
+    const providerIds = form.compatibleProviders.length
+      ? form.compatibleProviders.filter((id) => id in catalogs)
+      : Object.keys(catalogs);
+
+    return mergeOsImageCatalogs(providerIds.map((id) => catalogs[id] ?? []));
+  }
+
+  /** Loads the catalogs of all providers with OS image support once. */
+  private loadOsImageCatalogs(): void {
+    if (this.osImageCatalogRequested) {
+      return;
+    }
+
+    this.osImageCatalogRequested = true;
+    this.osImageCatalogLoading.set(true);
+    this.serviceTypesService
+      .getProviderDetails()
+      .pipe(
+        switchMap((providers) =>
+          loadOsImageCatalogsByProvider(
+            this.serviceTypesService,
+            providers.filter((provider) => provider.supportsOsImageSelection === true).map((provider) => provider.id),
+          ),
+        ),
+        catchError(() => of({} as Record<string, OsImage[]>)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((catalogs) => {
+        this.osImageCatalogs.set(catalogs);
+        this.osImageCatalogLoading.set(false);
+      });
+  }
+
   providerOptionLabel(provider: ProviderDetail): string {
     return resolveNamedLabel(provider.displayName);
   }
@@ -914,7 +979,12 @@ export class AddonsPageComponent implements OnInit {
     const implementationValue =
       form.implementationType === 'module' ? form.moduleKey.trim() : form.scriptTemplate.trim();
 
-    return Boolean(form.key.trim() && form.name.trim() && implementationValue);
+    return Boolean(
+      form.key.trim() &&
+        form.name.trim() &&
+        implementationValue &&
+        osImagePatternsInputError(form.compatibleOsImagesText) === null,
+    );
   }
 
   private buildCreateDto(form: AddonForm, mode: 'create' | 'edit' = 'create'): CreateAddonDto {
@@ -931,6 +1001,7 @@ export class AddonsPageComponent implements OnInit {
         form.implementationType === 'script' ? form.deprovisionScriptTemplate.trim() : undefined,
       metricsScriptTemplate: form.implementationType === 'script' ? form.metricsScriptTemplate.trim() : undefined,
       compatibleProviders: [...form.compatibleProviders],
+      compatibleOsImages: osImagePatternsFromInput(form.compatibleOsImagesText),
       basePrice: price || undefined,
       baseCurrency: this.addonBaseCurrency(form),
       priceIntervalType: price ? form.priceIntervalType : undefined,
@@ -960,6 +1031,7 @@ export class AddonsPageComponent implements OnInit {
       configSchema: createDto.configSchema,
       defaultValues: createDto.defaultValues,
       compatibleProviders: createDto.compatibleProviders,
+      compatibleOsImages: createDto.compatibleOsImages,
       basePrice: createDto.basePrice ?? null,
       baseCurrency: createDto.baseCurrency,
       priceIntervalType: createDto.priceIntervalType ?? null,
@@ -1068,6 +1140,7 @@ export class AddonsPageComponent implements OnInit {
       deprovisionScriptTemplate: '',
       metricsScriptTemplate: '',
       compatibleProviders: [],
+      compatibleOsImagesText: '',
       basePrice: '',
       baseCurrency: DEFAULT_CURRENCY,
       prices: [],

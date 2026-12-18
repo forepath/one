@@ -27,6 +27,7 @@ import { describeShortages } from '../shop/services/inventory-reservation.servic
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { CustomerTrustScoreService } from '../trust-score/customer-trust-score.service';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
+import { OS_IMAGE_CONFIG_KEY, resolveProvisioningOsImageConfig } from '../utils/os-image.utils';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { mirrorGeographyInConfig, resolveProvisioningRegion } from '../utils/provider-location.utils';
 import { resolveItemProvider } from '../utils/provider-selection.utils';
@@ -541,6 +542,33 @@ export class SubscriptionService {
     });
   }
 
+  /** Image for provision(); records the default image on items that were ordered without one. */
+  private async resolveProvisioningOsImage(
+    itemId: string,
+    provider: string,
+    effectiveConfig: Record<string, unknown>,
+  ): Promise<{ osImage?: string; osImageProviderRef?: string }> {
+    const osImageConfig = resolveProvisioningOsImageConfig(
+      effectiveConfig,
+      this.providerCatalogDispatchService.supportsOsImageSelection(provider),
+    );
+
+    if (osImageConfig.osImage && effectiveConfig[OS_IMAGE_CONFIG_KEY] !== osImageConfig.osImage) {
+      const current = await this.subscriptionItemsRepository.findByIdWithRelations(itemId);
+
+      if (current?.configSnapshot) {
+        await this.subscriptionItemsRepository.updateConfigSnapshot(itemId, {
+          ...current.configSnapshot,
+          [OS_IMAGE_CONFIG_KEY]: osImageConfig.osImage,
+        });
+      }
+
+      effectiveConfig[OS_IMAGE_CONFIG_KEY] = osImageConfig.osImage;
+    }
+
+    return osImageConfig;
+  }
+
   /**
    * Provisions the server for a pending subscription item. Invoked asynchronously by the
    * provisioning coordinator/unit jobs. Idempotent and self-guarding: it skips items that are
@@ -633,6 +661,7 @@ export class SubscriptionService {
         (await this.scriptDeliveryService?.prepareUserData({ provider, subscriptionItemId: itemId, userData })) ??
         userData;
 
+      const osImageConfig = await this.resolveProvisioningOsImage(itemId, provider, effectiveConfig);
       const provisioned = await this.provisioningDispatchService.provision(
         provider,
         {
@@ -643,6 +672,7 @@ export class SubscriptionService {
           userData,
           // Providers that support it also register the key at creation (no root password is issued).
           sshPublicKey: publicKey,
+          ...osImageConfig,
         },
         credentials,
       );
@@ -718,6 +748,7 @@ export class SubscriptionService {
           hostname,
           service: typeof effectiveConfig.service === 'string' ? effectiveConfig.service : null,
           providerReference: provisioned.serverId,
+          osImage: osImageConfig.osImage ?? null,
         });
 
         if (refreshedItem) {

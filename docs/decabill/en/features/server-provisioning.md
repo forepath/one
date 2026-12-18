@@ -10,7 +10,7 @@ When a [Subscription](./subscriptions.md) order includes a provisioning-enabled 
 
 1. Checks provider availability
 2. Reserves a hostname in the tenant's service hostname zone (see [DNS Manager](./dns-manager.md#service-host-names))
-3. Creates a cloud server via Hetzner Cloud or DigitalOcean
+3. Creates a cloud server via Hetzner Cloud or DigitalOcean from the operating system image resolved at order time
 4. Runs cloud-init to install Docker and deploy the bundled product stack
 5. Creates the DNS A record through the zone's DNS provider when a hostname zone (or the legacy configuration) exists
 6. Stores the provider server id on the subscription item
@@ -25,6 +25,7 @@ First-party Hetzner and DigitalOcean are **contributor Nest modules** under `con
 - **Requires:** `HETZNER_API_TOKEN`
 - **Config keys:** `location` or `region`, `serverType` (required), optional `firewallId`
 - **Server types:** Loaded live from `GET /service-types/providers/hetzner/server-types`
+- **OS images:** System images from `GET /service-types/providers/hetzner/os-images` (image reference = canonical id, e.g. `ubuntu-26.04`)
 
 #### DigitalOcean
 
@@ -32,8 +33,19 @@ First-party Hetzner and DigitalOcean are **contributor Nest modules** under `con
 - **Requires:** `DIGITALOCEAN_API_TOKEN`
 - **Config keys:** `region` (required), `serverType` (required)
 - **Server types:** Loaded live from `GET /service-types/providers/digital-ocean/server-types`
+- **OS images:** Distribution images from `GET /service-types/providers/digital-ocean/os-images` (image reference = slug, e.g. `ubuntu-26-04-x64`)
 
 Additional cloud backends can be added via [Dynamic Provider Plugins](./dynamic-provider-plugins.md) (`DYNAMIC_BILLING_PROVIDER_METADATA` for admin-only metadata, or `DYNAMIC_BILLING_PROVIDER_MODULES` with full `provision` hooks and optional `nestModule`).
+
+### Operating system image
+
+The server image is no longer fixed. Each order resolves a provider-neutral image id (for example `ubuntu-26.04`) from the plan default, the customer's choice (when the plan allows it) and the compatibility lists of the provisioning option and addons; the subscription item stores it with the provider's own image reference (Hetzner `ubuntu-26.04`, DigitalOcean `ubuntu-26-04-x64`). `provision` receives both as `osImage` and `osImageProviderRef`.
+
+- Default image when nothing is configured: **`ubuntu-26.04`**. Servers provisioned before OS image selection are recorded as `ubuntu-22.04`; older items that were not provisioned yet get the default.
+- The built-in provisioning (bare servers and the integrated Agenstra Controller, Agenstra Manager and Decabill Billing stacks) needs **`ubuntu>=22.04`** (apt and Docker), so plans offering it only allow such images.
+- Server info includes the image (`metadata.osImage`, `metadata.osImageName`).
+
+See [Customer operating system selection](./customer-os-image-selection.md).
 
 ## Provisioning Process
 
@@ -218,6 +230,7 @@ Provisioning itself is triggered internally by subscription and backorder servic
 - **[Backorders](./backorders.md)** Retry when capacity unavailable
 - **[DNS Manager](./dns-manager.md)** DNS zones, hostname zone and DNS providers
 - **[Service Types and Plans](./service-types-and-plans.md)** Provider schemas
+- **[Customer operating system selection](./customer-os-image-selection.md)** OS images per order
 - **[Dashboard and Server Control](./dashboard-and-server-control.md)** Power actions
 - **[Security (Accepted risks)](../security/accepted-risks.md)** **DR-001** provisioning SSH
 - **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Server info schemas

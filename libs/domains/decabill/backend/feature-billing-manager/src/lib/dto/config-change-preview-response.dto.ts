@@ -11,6 +11,8 @@ export class ConfigChangeEligibilityDto {
   /** Effective cloud provider for this subscription (configSnapshot, then service-type primary). */
   provider?: string;
   currentServerType?: string;
+  /** Canonical OS image of the server (e.g. ubuntu-26.04); add-ons are only offered when compatible with it. */
+  currentOsImage?: string;
   allowedServerTypes!: string[];
   supportsServerTypeUpgrade!: boolean;
   supportsServerTypeDowngrade!: boolean;

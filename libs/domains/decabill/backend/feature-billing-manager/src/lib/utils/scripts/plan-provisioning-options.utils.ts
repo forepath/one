@@ -436,7 +436,9 @@ function resolveLegacyRequestedProvisioningSelection(
   return null;
 }
 
-function toResolvedOrderProvisioningSelection(option: PlanProvisioningOption): ResolvedOrderProvisioningSelection {
+export function toResolvedOrderProvisioningSelection(
+  option: PlanProvisioningOption,
+): ResolvedOrderProvisioningSelection {
   if (option.type === 'none') {
     return { service: NO_PROVISIONING_OPTION_KEY };
   }

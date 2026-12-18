@@ -24,6 +24,7 @@ export class ProviderRegistryService {
       supportsServerTypeDowngrade: detail.supportsServerTypeDowngrade === true,
       supportsRemoteUserData: detail.supportsRemoteUserData === true,
       supportsNodeAgent: detail.supportsNodeAgent === true,
+      supportsOsImageSelection: detail.supportsOsImageSelection === true,
     });
   }
 

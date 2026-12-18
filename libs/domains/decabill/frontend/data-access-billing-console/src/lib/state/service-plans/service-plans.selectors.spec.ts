@@ -38,6 +38,8 @@ describe('Service Plans Selectors', () => {
     allowCustomerProviderSelection: false,
     allowedProviders: [],
     allowedServerTypes: [],
+    allowCustomerOsImageSelection: false,
+    allowedOsImages: [],
     withdrawalPolicy: {
       periodDays: 14,
       allowedAfterProvisioning: true,
@@ -66,6 +68,8 @@ describe('Service Plans Selectors', () => {
     allowCustomerProviderSelection: false,
     allowedProviders: [],
     allowedServerTypes: [],
+    allowCustomerOsImageSelection: false,
+    allowedOsImages: [],
     withdrawalPolicy: {
       periodDays: 14,
       allowedAfterProvisioning: true,

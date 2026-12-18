@@ -76,6 +76,8 @@ The `autoBackorder` field of `POST /subscriptions` and `POST /article-orders` st
 
 The result lists every component with its status (`placed`, `awaiting_confirmation`, `backordered`, `failed`), the order or subscription number and the error if any.
 
+Plan lines keep their `requestedConfig`, including the chosen operating system (`osImage`, see [Customer operating system selection](./customer-os-image-selection.md)). The image is resolved and validated when the subscription is placed at checkout, with the same rules as `POST /subscriptions`: an image that is not (or no longer) selectable for the plan and the line's addons makes that component fail, and it stays in the cart with the error.
+
 ## Promotion codes
 
 The checkout page has one code field:

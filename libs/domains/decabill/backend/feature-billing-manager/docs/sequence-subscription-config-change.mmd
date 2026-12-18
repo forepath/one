@@ -9,8 +9,13 @@ sequenceDiagram
     participant Addon as AddonLifecycleService
     participant Bill as ConfigChangeBillingService
 
+    User->>API: GET /subscriptions/{id}/config-change/eligibility
+    API->>Svc: eligibility
+    Svc-->>User: currentOsImage + availableAddonIds (addons compatible with the server's OS image)
+
     User->>API: POST /subscriptions/{id}/config-change
     API->>Svc: submit(payload)
+    Note over Svc: 400 CONFIG_CHANGE_ADDON_INVALID for addons incompatible with provider or OS image (image is immutable)
     Svc->>DB: CAS active to pending_config_change
     Svc->>DB: insert config_change pending (encrypted payload)
     Svc-->>User: ConfigChangeResponse

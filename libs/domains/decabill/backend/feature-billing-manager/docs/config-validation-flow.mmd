@@ -5,5 +5,7 @@ flowchart TB
     Merge --> Mirror["Mirror region/location for Hetzner or digital-ocean"]
     Mirror --> Schema["Service type configSchema"]
     Schema --> Validator["validateConfigSchema types + enum"]
-    Validator -->|Valid| Proceed["Provisioning + Subscription"]
+    Validator -->|Valid| OsImage["Resolve OS image: catalog ∩ allowedOsImages ∩ provisioning + addon compatibleOsImages"]
+    OsImage -->|Selectable| Proceed["Provisioning + Subscription"]
+    OsImage -->|None fits or not allowed| Error
     Validator -->|Invalid| Error["400 Validation Error"]

@@ -25,6 +25,8 @@ export class ScriptResponseDto {
   childAddonIds!: string[];
   /** Subset of childAddonIds that cannot be deselected while this template is selected. */
   mandatoryChildAddonIds!: string[];
+  /** OS images the script works on (ids, globs, comparisons). Empty = every image. */
+  compatibleOsImages!: string[];
   /** Children declared by the template's code module (DYNAMIC_SCRIPT_MODULES, read-only). */
   declaredChildAddons!: ChildAddonLinkDto[];
   /** Decrypted default values; only included on admin GET by id. */

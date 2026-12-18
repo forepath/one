@@ -772,4 +772,82 @@ describe('DigitaloceanProvisioningService', () => {
       await expect(service.getServerInfo('98765')).rejects.toThrow('Failed to get server info: network down');
     });
   });
+
+  describe('OS image', () => {
+    async function createdImage(config: { osImage?: string; osImageProviderRef?: string }): Promise<unknown> {
+      mockedAxios.post.mockResolvedValueOnce({ data: { droplet: { id: 1 } } });
+
+      await new DigitaloceanProvisioningService().provisionServer({
+        name: 'test-server',
+        serverType: 's-1vcpu-1gb',
+        location: 'fra1',
+        userData: '#!/bin/bash\necho hello',
+        ...config,
+      });
+
+      return (mockedAxios.post.mock.calls[mockedAxios.post.mock.calls.length - 1][1] as { image: unknown }).image;
+    }
+
+    it('uses the stored provider reference when given', async () => {
+      await expect(createdImage({ osImage: 'debian-12', osImageProviderRef: 'debian-12-x64' })).resolves.toBe(
+        'debian-12-x64',
+      );
+    });
+
+    it('maps the canonical id to a slug when no reference is stored', async () => {
+      await expect(createdImage({ osImage: 'ubuntu-24.04' })).resolves.toBe('ubuntu-24-04-x64');
+    });
+
+    it('falls back to ubuntu-26-04-x64 without an image', async () => {
+      await expect(createdImage({})).resolves.toBe('ubuntu-26-04-x64');
+    });
+
+    it('never forwards a malformed reference', async () => {
+      await expect(createdImage({ osImageProviderRef: 'ubuntu 24.04 x64' })).resolves.toBe('ubuntu-26-04-x64');
+      await expect(createdImage({ osImage: 'debian-12', osImageProviderRef: 'a/b' })).resolves.toBe('debian-12-x64');
+    });
+
+    it('reports the droplet image in getServerInfo metadata', async () => {
+      mockedAxios.get.mockResolvedValueOnce({
+        data: {
+          droplet: {
+            id: 98765,
+            name: 'srv',
+            status: 'active',
+            region: { slug: 'fra1', name: 'Frankfurt' },
+            networks: { v4: [{ ip_address: '1.2.3.4', type: 'public' }] },
+            image: { slug: 'ubuntu-24-04-x64', distribution: 'Ubuntu', name: '24.04 (LTS) x64' },
+          },
+        },
+      });
+
+      const result = await new DigitaloceanProvisioningService().getServerInfo('98765');
+
+      expect(result.metadata).toEqual({
+        region: 'fra1',
+        regionName: 'Frankfurt',
+        osImage: 'ubuntu-24.04',
+        osImageName: 'Ubuntu 24.04 (LTS) x64',
+      });
+    });
+
+    it('reports only the name when the image cannot be mapped (e.g. snapshots)', async () => {
+      mockedAxios.get.mockResolvedValueOnce({
+        data: {
+          droplet: {
+            id: 98765,
+            name: 'srv',
+            status: 'active',
+            region: { slug: 'fra1', name: 'Frankfurt' },
+            networks: { v4: [{ ip_address: '1.2.3.4', type: 'public' }] },
+            image: { slug: null, distribution: 'Ubuntu', name: 'my-snapshot' },
+          },
+        },
+      });
+
+      const result = await new DigitaloceanProvisioningService().getServerInfo('98765');
+
+      expect(result.metadata).toEqual({ region: 'fra1', regionName: 'Frankfurt', osImageName: 'Ubuntu my-snapshot' });
+    });
+  });
 });

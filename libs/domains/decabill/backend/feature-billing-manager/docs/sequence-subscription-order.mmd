@@ -15,7 +15,8 @@ sequenceDiagram
     alt Profile missing or incomplete
         BillingAPI-->>User: 400 Customer billing profile must be complete
     else Profile complete
-        note over BillingAPI: Merge plan.providerConfigDefaults + requestedConfig; strip region/location from requestedConfig if plan.allowCustomerLocationSelection is false; mirror region/location for Hetzner/DO; validateConfigSchema (incl. enum)
+        note over BillingAPI: Merge plan.providerConfigDefaults + requestedConfig, strip region/location from requestedConfig if plan.allowCustomerLocationSelection is false, mirror region/location for Hetzner/DO, validateConfigSchema (incl. enum)
+        note over BillingAPI: Resolve OS image: strip osImage unless plan.allowCustomerOsImageSelection, selectable = provider catalog (arch/region) ∩ allowedOsImages ∩ provisioning option and addon compatibleOsImages, validate requested or preselect plan default, 400 when none fits, store osImage + osImageProviderRef
         BillingAPI->>AvailabilityService: checkAvailability(provider, region, serverType)
         AvailabilityService->>HetznerAPI: GET /server_types + /limits
         HetznerAPI-->>AvailabilityService: availability + limits
@@ -24,10 +25,10 @@ sequenceDiagram
         alt Available
             BillingAPI->>Database: INSERT subscription
             BillingAPI->>Database: INSERT subscription_item
-            note over BillingAPI: Generate SSH keypair; store encrypted private key on subscription_item; set effectiveConfig.sshPublicKey
+            note over BillingAPI: Generate SSH keypair, store encrypted private key on subscription_item, set effectiveConfig.sshPublicKey
             note over BillingAPI: Build userData: if service=manager use agent-manager.utils else agent-controller.utils
-            BillingAPI->>ProvisioningService: provision(provider, config with userData)
-            ProvisioningService->>HetznerAPI: POST /servers
+            BillingAPI->>ProvisioningService: provision(provider, config with userData, osImage, osImageProviderRef)
+            ProvisioningService->>HetznerAPI: POST /servers (image = osImageProviderRef)
             HetznerAPI-->>ProvisioningService: serverId
             ProvisioningService->>HetznerAPI: POST /firewalls/:id/attach
             ProvisioningService-->>BillingAPI: serverId

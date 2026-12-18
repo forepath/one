@@ -134,6 +134,10 @@
               The externally loaded stack module declares its child add-ons. They cannot be changed here.
             </p>
           }
+          <p class="form-text fpc-form-text--wrap mb-0" [attr.data-testid]="'integrated-stack-os-images-' + stack.key">
+            <span i18n="@@featureScripts-integratedStackOsImages">Compatible operating systems:</span>
+            {{ osImagePatternsLabel(stack.compatibleOsImages) }}
+          </p>
           @if (!stack.editable && stack.declaredChildAddons.length === 0) {
             <p class="form-text mb-0" i18n="@@featureScripts-integratedStackNoChildren">No child add-ons.</p>
           } @else {
@@ -198,6 +202,15 @@
             [(ngModel)]="createForm.description"
           />
         </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <framework-os-image-patterns-field
+          controlId="createCompatibleOsImages"
+          [(text)]="createForm.compatibleOsImagesText"
+          [catalog]="osImageCatalog()"
+          [catalogLoading]="osImageCatalogLoading()"
+          [disabled]="(creating$ | async) === true"
+        />
       </div>
       <div class="col-12">
         <fpc-form-field
@@ -497,6 +510,15 @@
             [(ngModel)]="editForm.description"
           />
         </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <framework-os-image-patterns-field
+          controlId="editCompatibleOsImages"
+          [(text)]="editForm.compatibleOsImagesText"
+          [catalog]="osImageCatalog()"
+          [catalogLoading]="osImageCatalogLoading()"
+          [disabled]="(updating$ | async) === true"
+        />
       </div>
       <div class="col-12">
         <fpc-form-field

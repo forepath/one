@@ -24078,6 +24078,14 @@
         <source>Sent when the settings of a promotion are changed.</source>
         <target>Wird gesendet, wenn die Einstellungen einer Aktion geändert werden.</target>
       </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-label" datatype="html">
+        <source>Service plan allowed operating systems changed</source>
+        <target>Erlaubte Betriebssysteme des Serviceplans geändert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-service_plan-allowed_os_images_changed-description" datatype="html">
+        <source>Sent when the operating system images allowed for a service plan, or the customer&apos;s operating system choice, are changed.</source>
+        <target>Wird gesendet, wenn die für einen Serviceplan erlaubten Betriebssystem-Images oder die Betriebssystemwahl durch Kunden geändert werden.</target>
+      </trans-unit>
       <trans-unit id="webhookEvent-service_plan-allowed_providers_changed-label" datatype="html">
         <source>Service plan allowed providers changed</source>
         <target>Erlaubte Anbieter des Serviceplans geändert</target>
@@ -30295,6 +30303,166 @@
       <trans-unit id="webhookEvent-node_action-failed-description" datatype="html">
         <source>A script or update run by a node agent failed, timed out or expired.</source>
         <target state="translated">Ein vom Node-Agent ausgeführtes Skript oder Update ist fehlgeschlagen, abgelaufen oder hat das Zeitlimit überschritten.</target>
+      </trans-unit>
+      <trans-unit id="featureAddons-colOsImages" datatype="html">
+        <source>Operating systems</source>
+        <target>Betriebssysteme</target>
+      </trans-unit>
+      <trans-unit id="featureOrderOsImage-incompatibleAddons" datatype="html">
+        <source>Not compatible with <x id="addons" equiv-text="names"/></source>
+        <target>Nicht kompatibel mit <x id="addons" equiv-text="names"/></target>
+      </trans-unit>
+      <trans-unit id="featureOrderOsImage-incompatibleOption" datatype="html">
+        <source>Not supported by <x id="option" equiv-text="context.option.label"/></source>
+        <target>Nicht unterstützt von <x id="option" equiv-text="context.option.label"/></target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-all" datatype="html">
+        <source>All operating systems</source>
+        <target>Alle Betriebssysteme</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-help" datatype="html">
+        <source>Image ids (ubuntu-26.04), globs (ubuntu-*) or version comparisons (ubuntu&gt;=24.04), separated by commas. Leave empty for every operating system.</source>
+        <target>Image-IDs (ubuntu-26.04), Globs (ubuntu-*) oder Versionsvergleiche (ubuntu&gt;=24.04), durch Kommas getrennt. Leer lassen für alle Betriebssysteme.</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-invalid" datatype="html">
+        <source>&quot;<x id="entry" equiv-text="entry"/>&quot; is not valid. Use an image id (ubuntu-26.04), a glob (ubuntu-*) or a version comparison (ubuntu&gt;=24.04).</source>
+        <target>&quot;<x id="entry" equiv-text="entry"/>&quot; ist ungültig. Verwenden Sie eine Image-ID (ubuntu-26.04), ein Glob (ubuntu-*) oder einen Versionsvergleich (ubuntu&gt;=24.04).</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-label" datatype="html">
+        <source>Compatible operating systems</source>
+        <target>Kompatible Betriebssysteme</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-loading" datatype="html">
+        <source>Loading operating systems...</source>
+        <target>Betriebssysteme werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-matches" datatype="html">
+        <source>Matches: <x id="INTERPOLATION" equiv-text="{{ matched.join(&apos;, &apos;) }}"/></source>
+        <target>Treffer: <x id="INTERPOLATION" equiv-text="{{ matched.join(&apos;, &apos;) }}"/></target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-noMatches" datatype="html">
+        <source>No known operating system matches.</source>
+        <target>Kein bekanntes Betriebssystem passt.</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-placeholder" datatype="html">
+        <source>e.g. ubuntu&gt;=24.04, debian-*</source>
+        <target>z. B. ubuntu&gt;=24.04, debian-*</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-tooLong" datatype="html">
+        <source>Entries can have at most <x id="max" equiv-text="MAX_OS_IMAGE_PATTERN_LENGTH"/> characters.</source>
+        <target>Einträge dürfen höchstens <x id="max" equiv-text="MAX_OS_IMAGE_PATTERN_LENGTH"/> Zeichen lang sein.</target>
+      </trans-unit>
+      <trans-unit id="featureOsImagePatterns-tooMany" datatype="html">
+        <source>Enter at most <x id="max" equiv-text="MAX_OS_IMAGE_PATTERNS"/> entries.</source>
+        <target>Geben Sie höchstens <x id="max" equiv-text="MAX_OS_IMAGE_PATTERNS"/> Einträge ein.</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-colOsImages" datatype="html">
+        <source>Operating systems</source>
+        <target>Betriebssysteme</target>
+      </trans-unit>
+      <trans-unit id="featureScripts-integratedStackOsImages" datatype="html">
+        <source>Compatible operating systems:</source>
+        <target>Kompatible Betriebssysteme:</target>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-osImage" datatype="html">
+        <source> Operating system </source>
+        <target> Betriebssystem </target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowCustomerOsImageSelection" datatype="html">
+        <source>Allow operating system selection</source>
+        <target>Betriebssystemauswahl erlauben</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowCustomerOsImageSelectionHelp" datatype="html">
+        <source> Customers can pick the operating system of their server at checkout. It cannot be changed afterwards. </source>
+        <target> Kunden können beim Checkout das Betriebssystem ihres Servers wählen. Es kann danach nicht mehr geändert werden. </target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowedOsImages" datatype="html">
+        <source>Allowed operating systems</source>
+        <target>Erlaubte Betriebssysteme</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-allowedOsImagesHelp" datatype="html">
+        <source>Leave empty to offer every operating system compatible with the selected provisioning option and add-ons. Images no provisioning option of this plan supports are disabled.</source>
+        <target>Leer lassen, um alle Betriebssysteme anzubieten, die mit der gewählten Bereitstellungsoption und den Add-ons kompatibel sind. Images, die keine Bereitstellungsoption dieses Plans unterstützt, sind deaktiviert.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-defaultOsImage" datatype="html">
+        <source>Default operating system</source>
+        <target>Standard-Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-defaultOsImageForProvider" datatype="html">
+        <source>Default operating system for <x id="provider" equiv-text="provider"/></source>
+        <target>Standard-Betriebssystem für <x id="provider" equiv-text="provider"/></target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageByProviderHelp" datatype="html">
+        <source> Choose a default operating system for each provider. It must be compatible with every provisioning option of this plan. </source>
+        <target> Wählen Sie ein Standard-Betriebssystem für jeden Anbieter. Es muss mit jeder Bereitstellungsoption dieses Plans kompatibel sein. </target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageDefaultAuto" datatype="html">
+        <source> Automatic (newest compatible Ubuntu) </source>
+        <target> Automatisch (neuestes kompatibles Ubuntu) </target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageDefaultHelp" datatype="html">
+        <source>Preselected at checkout; used when customers cannot choose.</source>
+        <target>Beim Checkout vorausgewählt; wird verwendet, wenn Kunden nicht wählen können.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageDefaultInvalid" datatype="html">
+        <source>This default is not available with the current settings. Choose another operating system.</source>
+        <target>Dieser Standard ist mit den aktuellen Einstellungen nicht verfügbar. Wählen Sie ein anderes Betriebssystem.</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageIncompatibleHint" datatype="html">
+        <source>Not compatible with the plan&apos;s provisioning options</source>
+        <target>Nicht kompatibel mit den Bereitstellungsoptionen des Plans</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageNotAllowedHint" datatype="html">
+        <source>Not in the allowed operating systems</source>
+        <target>Nicht unter den erlaubten Betriebssystemen</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageNotOffered" datatype="html">
+        <source>Not offered by the plan&apos;s providers</source>
+        <target>Von den Anbietern des Plans nicht angeboten</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImageSection" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-osImagesLoading" datatype="html">
+        <source>Loading operating systems...</source>
+        <target>Betriebssysteme werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-addonNoOsImageHint" datatype="html">
+        <source> Not available: no operating system of this plan supports this add-on. </source>
+        <target> Nicht verfügbar: Kein Betriebssystem dieses Plans unterstützt dieses Add-on. </target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeCurrentOsImage" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeOsImageHint" datatype="html">
+        <source> Only add-ons compatible with this operating system are offered. </source>
+        <target> Es werden nur Add-ons angeboten, die mit diesem Betriebssystem kompatibel sind. </target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-loadingOsImages" datatype="html">
+        <source>Loading operating systems...</source>
+        <target>Betriebssysteme werden geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-optionNoOsImageHint" datatype="html">
+        <source>no compatible operating system with the selected add-ons</source>
+        <target>kein kompatibles Betriebssystem mit den gewählten Add-ons</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-osImage" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-osImageHelp" datatype="html">
+        <source> The operating system cannot be changed after the order. </source>
+        <target> Das Betriebssystem kann nach der Bestellung nicht mehr geändert werden. </target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-osImageSummary" datatype="html">
+        <source> Operating system </source>
+        <target> Betriebssystem </target>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-osImageUnavailable" datatype="html">
+        <source> No operating system is compatible with the selected provisioning option and add-ons. Choose another provisioning option or remove add-ons. </source>
+        <target> Kein Betriebssystem ist mit der gewählten Bereitstellungsoption und den Add-ons kompatibel. Wählen Sie eine andere Bereitstellungsoption oder entfernen Sie Add-ons. </target>
       </trans-unit>
     </body>
   </file>

@@ -16,7 +16,7 @@
               [checkId]="fieldId('Addon_' + addon.id)"
               [checked]="isAddonSelected(addon.id)"
               (checkedChange)="toggleAddon(addon.id, $event)"
-              [disabled]="isAddonLocked(addon.id)"
+              [disabled]="isAddonLocked(addon.id) || isAddonOsIncompatible(addon)"
             >
               <label class="form-check-label w-100" [for]="fieldId('Addon_' + addon.id)">
                 <span class="d-flex justify-content-between gap-3">
@@ -36,6 +36,11 @@
               </label>
               @if (addonLockHint(addon.id); as lockHint) {
                 <div class="form-text">{{ lockHint }}</div>
+              }
+              @if (isAddonOsIncompatible(addon)) {
+                <div class="form-text" i18n="@@featureSubscriptions-addonNoOsImageHint">
+                  Not available: no operating system of this plan supports this add-on.
+                </div>
               }
             </fpc-form-check>
           </div>
@@ -132,9 +137,52 @@
                 [name]="fieldId('ProvisioningOption')"
               >
                 @for (option of provisioningOptions; track option.optionKey) {
-                  <option [value]="option.optionKey">{{ option.label }}</option>
+                  @let noOsImage = isProvisioningOptionOsIncompatible(option);
+                  <option
+                    [value]="option.optionKey"
+                    [disabled]="noOsImage && option.optionKey !== provisioningOptionKey"
+                  >
+                    {{ option.label }}{{ noOsImage ? ' (' + optionNoOsImageHint + ')' : '' }}
+                  </option>
                 }
               </fpc-form-control>
+            </fpc-form-field>
+          }
+          @if (showOsImagePicker()) {
+            <fpc-form-field
+              [forId]="fieldId('OsImage')"
+              i18n-label="@@featureSubscriptions-osImage"
+              label="Operating system"
+              data-testid="plan-order-os-image"
+            >
+              @if (osImageCatalogLoading) {
+                <div class="text-body-secondary small d-flex align-items-center gap-2">
+                  <fpc-spinner size="sm" />
+                  <span i18n="@@featureSubscriptions-loadingOsImages">Loading operating systems...</span>
+                </div>
+              } @else {
+                @let osImages = osImageResolution();
+                <fpc-form-control
+                  controlType="select"
+                  [controlId]="fieldId('OsImage')"
+                  [name]="fieldId('OsImage')"
+                  [ngModel]="effectiveOsImage()"
+                  (ngModelChange)="onOsImageChange($event)"
+                  [disabled]="osImages.selectable.length === 0"
+                >
+                  @for (image of osImages.choices; track image.id) {
+                    <option [value]="image.id" [disabled]="image.disabled">
+                      {{ image.label }}{{ image.reason ? ' (' + image.reason + ')' : '' }}
+                    </option>
+                  }
+                </fpc-form-control>
+              }
+              @if (!osImageCatalogLoading && osImageUnavailable()) {
+                <div fpcFormFieldError i18n="@@featureSubscriptions-osImageUnavailable">
+                  No operating system is compatible with the selected provisioning option and add-ons. Choose another
+                  provisioning option or remove add-ons.
+                </div>
+              }
             </fpc-form-field>
           }
           @if (showCustomConfiguration()) {

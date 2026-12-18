@@ -1,0 +1,30 @@
+<fpc-form-field [forId]="controlId()" [label]="label" [error]="error()">
+  <fpc-form-control
+    [controlId]="controlId()"
+    [name]="controlId()"
+    [value]="text()"
+    (valueChange)="text.set($event)"
+    [placeholder]="placeholder"
+    [invalid]="error() !== null"
+    [disabled]="disabled()"
+  />
+  <span fpcFormFieldHint class="fpc-form-text--wrap" data-testid="os-image-patterns-preview">
+    <span i18n="@@featureOsImagePatterns-help"
+      >Image ids (ubuntu-26.04), globs (ubuntu-*) or version comparisons (ubuntu&gt;=24.04), separated by commas. Leave
+      empty for every operating system.</span
+    >
+    @if (catalogLoading()) {
+      <span class="d-block" i18n="@@featureOsImagePatterns-loading">Loading operating systems...</span>
+    } @else if (matches(); as matched) {
+      @if (patterns().length > 0 && catalog().length > 0) {
+        @if (matched.length > 0) {
+          <span class="d-block" i18n="@@featureOsImagePatterns-matches">Matches: {{ matched.join(', ') }}</span>
+        } @else {
+          <span class="d-block text-warning" i18n="@@featureOsImagePatterns-noMatches"
+            >No known operating system matches.</span
+          >
+        }
+      }
+    }
+  </span>
+</fpc-form-field>

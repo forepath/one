@@ -12,6 +12,7 @@ import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
+import { OsImageSelectionService } from '../../services/os-image-selection.service';
 import { PricingService } from '../../services/pricing.service';
 import { ProviderCatalogDispatchService } from '../../services/provider-catalog-dispatch.service';
 import { ProviderRegistryService } from '../../services/provider-registry.service';
@@ -23,6 +24,13 @@ import { assertAddonConfigsMatchSelection } from '../../utils/addon-config.utils
 import { convertAddonPriceToPlanPeriod } from '../../utils/addon-pricing.util';
 import { validateConfigSchema } from '../../utils/config-validation.utils';
 import { roundCurrencyAmount } from '../../utils/currency-amount.util';
+import {
+  OS_IMAGE_CONFIG_KEY,
+  OS_IMAGE_PROVIDER_REF_CONFIG_KEY,
+  readRequestedOsImage,
+  stripOsImageFromRequestedConfig,
+  stripOsImageInternalKeysFromConfig,
+} from '../../utils/os-image.utils';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { enrichPricingWithTax } from '../../utils/pricing-tax.utils';
 import { normalizeStoredProviderDefaults } from '../../utils/provider-env-defaults.utils';
@@ -118,6 +126,7 @@ export class SubscriptionOrderPreparationService {
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly osImageSelection?: OsImageSelectionService,
   ) {}
 
   /**
@@ -331,6 +340,7 @@ export class SubscriptionOrderPreparationService {
     const allowCustomerLocationSelection = plan.allowCustomerLocationSelection === true;
     const allowCustomerServerTypeSelection = plan.allowCustomerServerTypeSelection === true;
     const allowCustomerProviderSelection = plan.allowCustomerProviderSelection === true;
+    const allowCustomerOsImageSelection = plan.allowCustomerOsImageSelection === true;
     let sanitizedRequested = allowCustomerLocationSelection
       ? { ...(dto.requestedConfig ?? {}) }
       : stripGeographyFromRequestedConfig(dto.requestedConfig);
@@ -341,6 +351,9 @@ export class SubscriptionOrderPreparationService {
     sanitizedRequested = allowCustomerProviderSelection
       ? sanitizedRequested
       : stripProviderFromRequestedConfig(sanitizedRequested);
+    sanitizedRequested = allowCustomerOsImageSelection
+      ? sanitizedRequested
+      : stripOsImageFromRequestedConfig(sanitizedRequested);
     const baseConfig = plan.providerConfigDefaults ?? {};
     const effectiveConfig: Record<string, unknown> = {
       ...(baseConfig || {}),
@@ -349,6 +362,9 @@ export class SubscriptionOrderPreparationService {
 
     stripServerTypeByProviderFromConfig(effectiveConfig);
     stripGeographyByProviderFromConfig(effectiveConfig);
+    // The image (and its provider reference) is resolved server-side below; plan defaults only preselect.
+    stripOsImageInternalKeysFromConfig(effectiveConfig);
+    delete effectiveConfig[OS_IMAGE_CONFIG_KEY];
 
     try {
       const selection = resolveOrderProvisioningSelection(baseConfig, sanitizedRequested);
@@ -451,6 +467,28 @@ export class SubscriptionOrderPreparationService {
     }
 
     const providerDefaults = normalizeStoredProviderDefaults(serviceType.providerDefaults);
+
+    if (provider && this.providerCatalogDispatchService.requiresProvisioning(provider) && this.osImageSelection) {
+      const resolvedOsImage = await this.osImageSelection.resolveOrderOsImage({
+        plan,
+        provider,
+        providerDefaults,
+        selection: {
+          service: typeof effectiveConfig.service === 'string' ? effectiveConfig.service : service,
+          scriptId: typeof effectiveConfig.scriptId === 'string' ? effectiveConfig.scriptId : null,
+        },
+        addons: selectedAddons,
+        requestedOsImage: allowCustomerOsImageSelection ? readRequestedOsImage(sanitizedRequested) : null,
+        region: resolveProvisioningRegion(effectiveConfig, provider),
+        serverType: typeof effectiveConfig.serverType === 'string' ? effectiveConfig.serverType : null,
+      });
+
+      if (resolvedOsImage) {
+        effectiveConfig[OS_IMAGE_CONFIG_KEY] = resolvedOsImage.osImage;
+        effectiveConfig[OS_IMAGE_PROVIDER_REF_CONFIG_KEY] = resolvedOsImage.osImageProviderRef;
+      }
+    }
+
     let availabilityCheckedAt: Date | null = null;
     let availability: PreparedPlanOrderAvailability | null = null;
 

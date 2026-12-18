@@ -51,6 +51,10 @@ export class ServicePlanResponseDto extends DocumentTermsResponseDto {
   allowCustomerServerTypeSelection!: boolean;
   /** Server type ids customers may select when allowCustomerServerTypeSelection is true. */
   allowedServerTypes!: string[];
+  /** When true, customers may choose the OS image at checkout. */
+  allowCustomerOsImageSelection!: boolean;
+  /** Canonical OS image ids customers may choose; empty = every compatible image. */
+  allowedOsImages!: string[];
   /** When true, customers may choose provider from allowedProviders at checkout. */
   allowCustomerProviderSelection!: boolean;
   /**

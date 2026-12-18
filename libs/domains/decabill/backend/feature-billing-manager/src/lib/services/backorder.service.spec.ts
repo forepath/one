@@ -28,7 +28,10 @@ describe('BackorderService cancel', () => {
     {} as never,
     {} as never,
     {} as never,
-    { requiresProvisioning: jest.fn().mockReturnValue(false) } as never,
+    {
+      requiresProvisioning: jest.fn().mockReturnValue(false),
+      supportsOsImageSelection: jest.fn().mockReturnValue(false),
+    } as never,
     { getProvider: jest.fn() } as never,
   );
 
@@ -92,7 +95,10 @@ describe('BackorderService retry guard', () => {
     {} as never,
     {} as never,
     {} as never,
-    { requiresProvisioning: jest.fn().mockReturnValue(false) } as never,
+    {
+      requiresProvisioning: jest.fn().mockReturnValue(false),
+      supportsOsImageSelection: jest.fn().mockReturnValue(false),
+    } as never,
     { getProvider: jest.fn() } as never,
   );
 
@@ -144,7 +150,10 @@ describe('BackorderService server type validation', () => {
     {} as never,
     {} as never,
     {} as never,
-    { requiresProvisioning: jest.fn().mockReturnValue(false) } as never,
+    {
+      requiresProvisioning: jest.fn().mockReturnValue(false),
+      supportsOsImageSelection: jest.fn().mockReturnValue(false),
+    } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
   );
 
@@ -208,7 +217,10 @@ describe('BackorderService fulfilment claim', () => {
     {} as never,
     {} as never,
     {} as never,
-    { requiresProvisioning: jest.fn().mockReturnValue(false) } as never,
+    {
+      requiresProvisioning: jest.fn().mockReturnValue(false),
+      supportsOsImageSelection: jest.fn().mockReturnValue(false),
+    } as never,
     { getProvider: jest.fn() } as never,
   );
   const pending = { id: 'bo-1', status: BackorderStatus.RETRYING, userId: 'user-1', planId: 'plan-1' };
@@ -409,7 +421,10 @@ describe('BackorderService cloud-init delivery', () => {
     {} as never,
     { recordOpenPositionForPeriod: jest.fn() } as never,
     { buildUserData: jest.fn().mockReturnValue('built-user-data') } as never,
-    { requiresProvisioning: jest.fn().mockReturnValue(true) } as never,
+    {
+      requiresProvisioning: jest.fn().mockReturnValue(true),
+      supportsOsImageSelection: jest.fn().mockReturnValue(false),
+    } as never,
     { getProvider: jest.fn().mockReturnValue(undefined) } as never,
     undefined,
     undefined,
@@ -455,5 +470,157 @@ describe('BackorderService cloud-init delivery', () => {
 
     await expect(service.retry('bo-1')).rejects.toThrow('post-provision failure');
     expect(scriptDeliveryService.wipeForItem).not.toHaveBeenCalled();
+  });
+});
+
+describe('BackorderService OS image resolution', () => {
+  const backordersRepository = {
+    findByIdOrThrow: jest.fn(),
+    update: jest.fn(async (id: string, dto: object) => ({ id, ...dto })),
+    claimForFulfilment: jest.fn().mockResolvedValue(true),
+    releaseFulfilmentClaim: jest.fn(),
+  };
+  const plan = {
+    id: 'plan-1',
+    serviceTypeId: 'st-1',
+    isActive: true,
+    allowCustomerOsImageSelection: true,
+    billingIntervalType: 'month',
+    billingIntervalValue: 1,
+    providerConfigDefaults: { service: 'none', region: 'fsn1', serverType: 'cx23', osImage: 'ubuntu-24.04' },
+  };
+  const servicePlansRepository = { findByIdOrThrow: jest.fn() };
+  const subscriptionItemsRepository = {
+    create: jest.fn().mockResolvedValue({ id: 'item-1' }),
+    updateSshPrivateKey: jest.fn(),
+    updateProviderReference: jest.fn(),
+    updateProvisioningStatus: jest.fn(),
+  };
+  const provisioningDispatchService = {
+    provision: jest.fn().mockResolvedValue({ serverId: 'srv-1' }),
+    getServerInfo: jest.fn().mockResolvedValue({ publicIp: '1.2.3.4' }),
+    ensurePublicIpForDns: jest.fn().mockResolvedValue('1.2.3.4'),
+  };
+  const osImageSelection = { resolveOrderOsImage: jest.fn() };
+  const service = new BackorderService(
+    backordersRepository as never,
+    { checkAvailability: jest.fn().mockResolvedValue({ isAvailable: true }) } as never,
+    servicePlansRepository as never,
+    {
+      findByIdOrThrow: jest
+        .fn()
+        .mockResolvedValue({ id: 'st-1', provider: 'hetzner', configSchema: {}, providerDefaults: {} }),
+    } as never,
+    {
+      create: jest.fn().mockResolvedValue({ id: 'sub-1', userId: 'user-1', planId: 'plan-1' }),
+      findByIdOrThrow: jest.fn().mockResolvedValue({ id: 'sub-1' }),
+    } as never,
+    subscriptionItemsRepository as never,
+    {
+      calculateSchedule: jest.fn().mockReturnValue({
+        currentPeriodStart: new Date(),
+        currentPeriodEnd: new Date(),
+        nextBillingAt: new Date(),
+      }),
+    } as never,
+    provisioningDispatchService as never,
+    { reserveHostname: jest.fn().mockResolvedValue('host-1'), releaseHostname: jest.fn() } as never,
+    {
+      resolveTarget: jest.fn().mockResolvedValue({ zone: null, baseDomain: 'spirde.com' }),
+      assignTarget: jest.fn(),
+      createHostnameRecord: jest.fn(),
+    } as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    {} as never,
+    { recordOpenPositionForPeriod: jest.fn() } as never,
+    { buildUserData: jest.fn().mockReturnValue('built-user-data') } as never,
+    {
+      requiresProvisioning: jest.fn().mockReturnValue(true),
+      supportsOsImageSelection: jest.fn().mockReturnValue(true),
+    } as never,
+    { getProvider: jest.fn().mockReturnValue(undefined) } as never,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    osImageSelection as never,
+  );
+
+  function backorder(requestedConfigSnapshot: Record<string, unknown>) {
+    backordersRepository.findByIdOrThrow.mockResolvedValue({
+      id: 'bo-1',
+      status: BackorderStatus.PENDING,
+      userId: 'user-1',
+      planId: 'plan-1',
+      requestedConfigSnapshot,
+    });
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue(plan);
+    osImageSelection.resolveOrderOsImage.mockResolvedValue({
+      osImage: 'debian-12',
+      osImageProviderRef: 'debian-12',
+    });
+  });
+
+  it('resolves the image without addons and provisions with it', async () => {
+    backorder({ osImage: 'debian-12', osImageProviderRef: 'client-ref' });
+
+    await service.retry('bo-1');
+
+    expect(osImageSelection.resolveOrderOsImage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plan,
+        provider: 'hetzner',
+        addons: [],
+        requestedOsImage: 'debian-12',
+        selection: { service: 'none', scriptId: null },
+        region: 'fsn1',
+        serverType: 'cx23',
+      }),
+    );
+    expect(provisioningDispatchService.provision).toHaveBeenCalledWith(
+      'hetzner',
+      expect.objectContaining({ osImage: 'debian-12', osImageProviderRef: 'debian-12' }),
+      expect.anything(),
+    );
+  });
+
+  it('ignores the requested image when the plan flag is off', async () => {
+    servicePlansRepository.findByIdOrThrow.mockResolvedValue({ ...plan, allowCustomerOsImageSelection: false });
+    osImageSelection.resolveOrderOsImage.mockResolvedValue({
+      osImage: 'ubuntu-24.04',
+      osImageProviderRef: 'ubuntu-24.04',
+    });
+    backorder({ osImage: 'debian-12' });
+
+    await service.retry('bo-1');
+
+    expect(osImageSelection.resolveOrderOsImage).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedOsImage: null }),
+    );
+    expect(provisioningDispatchService.provision).toHaveBeenCalledWith(
+      'hetzner',
+      expect.objectContaining({ osImage: 'ubuntu-24.04', osImageProviderRef: 'ubuntu-24.04' }),
+      expect.anything(),
+    );
+  });
+
+  it('provisions the default image without a stored ref when nothing resolved', async () => {
+    osImageSelection.resolveOrderOsImage.mockResolvedValue(null);
+    backorder({ osImageProviderRef: 'client-ref' });
+
+    await service.retry('bo-1');
+
+    const config = provisioningDispatchService.provision.mock.calls[0][1];
+
+    expect(config.osImage).toBe('ubuntu-26.04');
+    expect(config).not.toHaveProperty('osImageProviderRef');
   });
 });

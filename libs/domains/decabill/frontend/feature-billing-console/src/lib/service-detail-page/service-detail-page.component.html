@@ -307,6 +307,12 @@
                       <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-location">Location</dt>
                       <dd class="col-sm-9">{{ locationLabel }}</dd>
                     }
+                    @if (serverOsImageLabel(serverInfo.metadata); as osImageLabel) {
+                      <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-osImage">
+                        Operating system
+                      </dt>
+                      <dd class="col-sm-9" data-testid="service-os-image">{{ osImageLabel }}</dd>
+                    }
                   } @else if (detailValue.hostname) {
                     <dt class="col-sm-3 text-body-secondary" i18n="@@featureServiceDetail-hostname">Hostname</dt>
                     <dd class="col-sm-9 text-break">{{ detailValue.hostname }}</dd>

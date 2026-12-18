@@ -131,6 +131,17 @@ export class ServicePlanEntity {
   @Column({ type: 'jsonb', name: 'allowed_server_types', default: () => "'[]'::jsonb" })
   allowedServerTypes!: string[];
 
+  /** When true, customers may choose the operating system image at checkout. */
+  @Column({ type: 'boolean', name: 'allow_customer_os_image_selection', default: false })
+  allowCustomerOsImageSelection!: boolean;
+
+  /**
+   * Canonical OS image ids customers may select when allowCustomerOsImageSelection is true.
+   * Empty = every catalog image compatible with the provisioning option and addons.
+   */
+  @Column({ type: 'jsonb', name: 'allowed_os_images', default: () => "'[]'::jsonb" })
+  allowedOsImages!: string[];
+
   /** When true, customers may choose provider from allowedProviders at checkout. */
   @Column({ type: 'boolean', name: 'allow_customer_provider_selection', default: false })
   allowCustomerProviderSelection!: boolean;

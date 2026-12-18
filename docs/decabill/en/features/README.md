@@ -34,6 +34,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Payment Processing** Stripe checkout and webhook-driven payment state
 - **Dynamic Provider Plugins** Extend payment processors and billing UI metadata at runtime
 - **Server Provisioning** Cloud-init deployment of bundled product stacks for eligible plans
+- **[Customer OS image selection](./customer-os-image-selection.md)** Operating system image per order: plan defaults, customer choice from allowed images, OS compatibility of scripts, addons and stacks
 - **[DNS Manager](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS Manager add-on for customer records
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
@@ -375,6 +376,17 @@ Automated cloud server provisioning via cloud-init when service plans include in
 - Docker stack with PostgreSQL, backend API, and frontend console behind Nginx
 - Let's Encrypt TLS with the DNS A record in the tenant's hostname zone
 - SSH-based subscription item update scheduler
+
+### [Customer OS image selection](./customer-os-image-selection.md)
+
+Operating system image per provisioned server, resolved at order time.
+
+**Key Capabilities**:
+
+- Provider-neutral image ids (`ubuntu-26.04`) with live provider catalogs (Hetzner, DigitalOcean; `getOsImages` for plugins)
+- Plan default image, optional customer choice from allowed images (`allowCustomerOsImageSelection`, `allowedOsImages`)
+- `compatibleOsImages` on scripts, addons and integrated stacks (ids, globs, version comparisons); incompatible orders are rejected
+- Image fixed after the order; config-change addons respect it; `service_plan.allowed_os_images_changed` webhook
 
 ### [DNS Manager](./dns-manager.md)
 

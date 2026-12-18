@@ -30,6 +30,7 @@ import {
   type ChildAddonLink,
   type ScriptOrderField,
   type OrderProvisioningOption,
+  type OsImage,
   type PlanAddonOptionDto,
   type PricingPreviewResponse,
   type ProviderDetail,
@@ -70,6 +71,15 @@ import {
   syncOrderAddonConfigs,
   visibleOrderAddonOptions,
 } from './order-addon-state.util';
+import {
+  addonFitsAnyOrderOsImage,
+  effectiveOrderOsImage,
+  hasOrderOsImageFor,
+  isOrderOsImageSelectionEnabled,
+  resolveOrderOsImages,
+  type OrderOsImageContext,
+  type OrderOsImageResolution,
+} from './order-os-image.util';
 import {
   buildPlanOrderAddonConfigs,
   buildPlanOrderRequestedConfig,
@@ -143,6 +153,15 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
   locationOptions: string[] = [];
   provisioningLocation = '';
   locationCatalog: ProviderLocationCatalog = new Map();
+
+  /** OS image catalog of the effective provider (empty for providers without OS images). */
+  osImageCatalog: OsImage[] = [];
+  osImageCatalogLoading = false;
+  /** Chosen OS image ('' = preselection). */
+  osImage = '';
+  private osImageRequestId = 0;
+  private osImageCatalogKey = '';
+  readonly optionNoOsImageHint = $localize`:@@featureSubscriptions-optionNoOsImageHint:no compatible operating system with the selected add-ons`;
 
   provisioningOptions: OrderProvisioningOption[] = [];
   provisioningOptionKey = '';
@@ -256,6 +275,10 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return false;
     }
 
+    if (this.showOsImagePicker()) {
+      return true;
+    }
+
     if (this.provisioningOptionsLoading || this.provisioningOptionsError) {
       return true;
     }
@@ -321,13 +344,24 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       return false;
     }
 
-    const provider = this.hasProviderSelection() ? this.provisioningProvider : '';
+    // Without provider selection the plan's effective provider applies (not "no provider", which would wrongly flag
+    // every provider-restricted add-on).
+    const plan = this.selectedPlan();
+    const provider = this.hasProviderSelection()
+      ? this.provisioningProvider
+      : ((plan ? this.resolveOrderProviderId(plan, this.serviceTypes()) : null) ?? '');
 
     return !isAddonCompatibleWithProvider(addon, provider);
   }
 
   toggleAddon(addonId: string, checked: boolean): void {
     if (!checked && this.isAddonLocked(addonId)) {
+      return;
+    }
+
+    const addon = this.addons.find((entry) => entry.id === addonId);
+
+    if (checked && addon && this.isAddonOsIncompatible(addon)) {
       return;
     }
 
@@ -402,6 +436,124 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
 
     this.syncLineState();
     this.syncPricingPreview();
+  }
+
+  /** Catalog, architecture, region, plan and provider of the line (no option / addons). */
+  private osImageBaseContext(): Omit<OrderOsImageContext, 'option' | 'addons'> {
+    const plan = this.selectedPlan();
+    const providerId = plan ? this.resolveOrderProviderId(plan, this.serviceTypes()) : null;
+    const defaults = plan?.providerConfigDefaults ?? {};
+    const serverTypeId = this.provisioningServerType.trim() || this.resolvePlanDefaultServerType(defaults, providerId);
+    const region =
+      this.provisioningLocation.trim() ||
+      this.resolvePlanDefaultGeography(defaults, providerId, this.geographyFieldKey ?? 'location');
+
+    return {
+      catalog: this.osImageCatalog,
+      architecture: this.serverTypeOptions.find((entry) => entry.id === serverTypeId)?.architecture ?? null,
+      region: region || null,
+      plan,
+      providerId,
+    };
+  }
+
+  private osImageAddons(): PlanAddonOptionDto[] {
+    return this.addons.filter((addon) => this.isAddonSelected(addon.id) && !this.isAddonInvalid(addon.id));
+  }
+
+  osImageResolution(): OrderOsImageResolution {
+    return resolveOrderOsImages({
+      ...this.osImageBaseContext(),
+      option: this.getSelectedProvisioningOption(),
+      addons: this.osImageAddons(),
+    });
+  }
+
+  effectiveOsImage(): string {
+    return effectiveOrderOsImage(this.osImageResolution(), this.osImage);
+  }
+
+  /** The plan lets customers choose and the provider offers images. */
+  showOsImagePicker(): boolean {
+    return (
+      isOrderOsImageSelectionEnabled(this.selectedPlan()) &&
+      (this.osImageCatalogLoading || this.osImageCatalog.length > 0)
+    );
+  }
+
+  osImageUnavailable(): boolean {
+    return (
+      !this.osImageCatalogLoading && this.osImageCatalog.length > 0 && this.osImageResolution().selectable.length === 0
+    );
+  }
+
+  isProvisioningOptionOsIncompatible(option: OrderProvisioningOption): boolean {
+    return !hasOrderOsImageFor({ ...this.osImageBaseContext(), addons: this.osImageAddons() }, option);
+  }
+
+  isAddonOsIncompatible(addon: PlanAddonOptionDto): boolean {
+    if (this.isAddonSelected(addon.id)) {
+      return false;
+    }
+
+    return !addonFitsAnyOrderOsImage(this.osImageBaseContext(), this.provisioningOptions, addon);
+  }
+
+  onOsImageChange(imageId: string): void {
+    this.osImage = imageId ?? '';
+    this.syncLineState();
+  }
+
+  /** Loads the image catalog of the effective provider; unchanged plan + provider keep the loaded catalog. */
+  private syncOsImageCatalog(): void {
+    const plan = this.selectedPlan();
+    const providerId =
+      plan?.serviceTypeId && !isNoneServiceTypeId(plan.serviceTypeId)
+        ? this.resolveOrderProviderId(plan, this.serviceTypes())
+        : null;
+    // Without customer server type selection the server type is fixed: the catalog is filtered by its architecture.
+    const fixedServerType =
+      plan && providerId && plan.allowCustomerServerTypeSelection !== true
+        ? this.resolvePlanDefaultServerType(plan.providerConfigDefaults ?? {}, providerId)
+        : '';
+    const key = plan && providerId ? `${plan.id}|${providerId}|${fixedServerType}` : '';
+
+    if (key === this.osImageCatalogKey) {
+      return;
+    }
+
+    const requestId = ++this.osImageRequestId;
+
+    this.osImageCatalogKey = key;
+    this.osImageCatalog = [];
+
+    if (!plan || !providerId) {
+      this.osImageCatalogLoading = false;
+
+      return;
+    }
+
+    this.osImageCatalogLoading = true;
+    this.serviceTypesService
+      .getProviderOsImages(providerId, plan.serviceTypeId ?? undefined, { serverType: fixedServerType || null })
+      .subscribe({
+        next: (images) => {
+          if (requestId !== this.osImageRequestId) return;
+
+          this.osImageCatalog = images;
+          this.osImageCatalogLoading = false;
+          this.syncLineState();
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          if (requestId !== this.osImageRequestId) return;
+
+          this.osImageCatalog = [];
+          this.osImageCatalogLoading = false;
+          this.syncLineState();
+          this.cdr.detectChanges();
+        },
+      });
   }
 
   onIntegratedFieldChange(): void {
@@ -612,6 +764,8 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       this.provisioningLocation = config['location'];
     }
 
+    this.osImage = typeof config['osImage'] === 'string' ? config['osImage'] : '';
+
     // Stored lines carry the server's snapshot (`service` / `scriptId`), not always the option key.
     this.provisioningOptionKey = provisioningOptionKeyFromConfig(config);
   }
@@ -676,6 +830,11 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
     this.provisioningOptionKey = '';
     this.provisioningOptionsLoading = false;
     this.provisioningOptionsError = false;
+    this.osImageCatalog = [];
+    this.osImageCatalogLoading = false;
+    this.osImage = '';
+    this.osImageCatalogKey = '';
+    this.osImageRequestId++;
     this.customOrderFields = [];
     this.customEnv = {};
     this.pendingCustomEnv = null;
@@ -705,6 +864,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
       geographyFieldKey: this.geographyFieldKey,
       provisioningLocation: this.provisioningLocation,
       provisioningServerType: this.provisioningServerType,
+      osImage: isOrderOsImageSelectionEnabled(this.selectedPlan()) ? this.effectiveOsImage() : null,
     });
     this.line.addonConfigs = buildPlanOrderAddonConfigs(this.addonIds, this.addons, this.addonConfigs) ?? {};
   }
@@ -1079,6 +1239,7 @@ export class PlanOrderConfiguratorComponent implements OnInit, OnChanges {
         }
 
         this.syncProviderState();
+        this.syncOsImageCatalog();
 
         const plan = plans.find((entry) => entry.id === planId);
 

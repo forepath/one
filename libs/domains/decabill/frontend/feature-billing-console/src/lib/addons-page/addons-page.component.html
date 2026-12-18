@@ -203,6 +203,15 @@
         />
       </fpc-form-field>
     </div>
+    <div class="col-md-6">
+      <framework-os-image-patterns-field
+        [controlId]="prefix + 'AddonOsImages'"
+        [(text)]="form.compatibleOsImagesText"
+        [catalog]="osImageCatalogFor(form)"
+        [catalogLoading]="osImageCatalogLoading()"
+        [disabled]="disabled"
+      />
+    </div>
     @if (form.implementationType === 'module') {
       <div class="col-12">
         <fpc-form-field

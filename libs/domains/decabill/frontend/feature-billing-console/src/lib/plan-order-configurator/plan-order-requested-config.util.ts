@@ -147,9 +147,22 @@ export interface BuildPlanOrderRequestedConfigParams {
   geographyFieldKey: 'region' | 'location' | null;
   provisioningLocation: string;
   provisioningServerType: string;
+  /** Chosen OS image; pass it only when the plan lets customers choose (else the server picks the default). */
+  osImage?: string | null;
 }
 
 export function buildPlanOrderRequestedConfig(params: BuildPlanOrderRequestedConfigParams): Record<string, unknown> {
+  const requestedConfig = buildServiceRequestedConfig(params);
+  const osImage = params.osImage?.trim();
+
+  if (osImage) {
+    requestedConfig['osImage'] = osImage;
+  }
+
+  return requestedConfig;
+}
+
+function buildServiceRequestedConfig(params: BuildPlanOrderRequestedConfigParams): Record<string, unknown> {
   const cfg = params.integrated;
 
   if (cfg.service === 'custom') {

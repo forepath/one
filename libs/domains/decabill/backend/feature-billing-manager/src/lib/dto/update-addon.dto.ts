@@ -11,16 +11,17 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   Min,
   ValidateIf,
   ValidateNested,
-  MaxLength,
 } from 'class-validator';
 
 import type { AddonImplementationType } from '../entities/addon.entity';
 import { BillingIntervalType, RECURRING_BILLING_INTERVAL_TYPES } from '../entities/service-plan.entity';
 import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
 import { IsKnownCurrency } from '../utils/known-currency.validator';
+import { MAX_OS_IMAGE_PATTERN_LENGTH, MAX_OS_IMAGE_PATTERNS } from '../utils/os-image.utils';
 
 import { CatalogPriceInputDto } from './catalog-price.dto';
 
@@ -71,6 +72,18 @@ export class UpdateAddonDto {
   @ArrayUnique()
   @IsString({ each: true, message: 'Each compatible provider must be a string' })
   compatibleProviders?: string[];
+
+  /**
+   * OS images this is compatible with: canonical ids (ubuntu-26.04), globs (ubuntu-*) or version comparisons
+   * (ubuntu>=24.04). Empty = every image.
+   */
+  @IsOptional()
+  @IsArray({ message: 'compatibleOsImages must be an array' })
+  @ArrayMaxSize(MAX_OS_IMAGE_PATTERNS)
+  @ArrayUnique()
+  @IsString({ each: true, message: 'Each compatible OS image must be a string' })
+  @MaxLength(MAX_OS_IMAGE_PATTERN_LENGTH, { each: true })
+  compatibleOsImages?: string[];
 
   /** Currency of `basePrice` (default EUR); other currencies derive the EUR price at today's ECB rate on save. */
   @IsOptional()

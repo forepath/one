@@ -11,12 +11,14 @@ import {
   IsString,
   IsUUID,
   Max,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
 
 import type { ScriptProvisioningMode } from '../entities/script.entity';
 import { MAX_CHILD_ADDONS } from '../utils/addon-children.utils';
+import { MAX_OS_IMAGE_PATTERN_LENGTH, MAX_OS_IMAGE_PATTERNS } from '../utils/os-image.utils';
 
 import { ScriptEnvVariableDefinitionDto, ScriptServiceTabDefinitionDto } from './create-script.dto';
 
@@ -94,6 +96,18 @@ export class UpdateScriptDto {
   @ArrayUnique()
   @IsUUID('4', { each: true, message: 'Each mandatory child addon id must be a UUID' })
   mandatoryChildAddonIds?: string[];
+
+  /**
+   * OS images this is compatible with: canonical ids (ubuntu-26.04), globs (ubuntu-*) or version comparisons
+   * (ubuntu>=24.04). Empty = every image.
+   */
+  @IsOptional()
+  @IsArray({ message: 'compatibleOsImages must be an array' })
+  @ArrayMaxSize(MAX_OS_IMAGE_PATTERNS)
+  @ArrayUnique()
+  @IsString({ each: true, message: 'Each compatible OS image must be a string' })
+  @MaxLength(MAX_OS_IMAGE_PATTERN_LENGTH, { each: true })
+  compatibleOsImages?: string[];
 
   @IsOptional()
   @IsBoolean({ message: 'isActive must be a boolean' })

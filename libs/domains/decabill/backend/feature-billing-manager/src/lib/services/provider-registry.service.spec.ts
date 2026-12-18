@@ -23,6 +23,7 @@ describe('ProviderRegistryService', () => {
         supportsServerTypeDowngrade: false,
         supportsRemoteUserData: false,
         supportsNodeAgent: false,
+        supportsOsImageSelection: false,
       },
     ]);
   });
@@ -60,6 +61,7 @@ describe('ProviderRegistryService', () => {
         supportsServerTypeDowngrade: false,
         supportsRemoteUserData: false,
         supportsNodeAgent: false,
+        supportsOsImageSelection: false,
       },
     ]);
   });

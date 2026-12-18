@@ -8,6 +8,7 @@ import { ServicePlansRepository } from '../repositories/service-plans.repository
 import { ServiceTypesRepository } from '../repositories/service-types.repository';
 import { CustomerCatalogPricingService } from '../services/customer-catalog-pricing.service';
 import { MeterService } from '../services/meter.service';
+import { OsImageSelectionService } from '../services/os-image-selection.service';
 import { PricingService } from '../services/pricing.service';
 import { ProviderLocationsService } from '../services/provider-locations.service';
 import { ProviderRegistryService } from '../services/provider-registry.service';
@@ -291,6 +292,100 @@ describe('ServiceTypesController', () => {
 
       expect(result).toEqual(locations);
       expect(locationsService.getLocations).toHaveBeenCalledWith('hetzner', undefined);
+    });
+  });
+
+  describe('getProviderOsImages', () => {
+    const catalog = [
+      {
+        id: 'ubuntu-26.04',
+        providerImage: 'ubuntu-26.04',
+        distribution: 'ubuntu',
+        version: '26.04',
+        label: 'Ubuntu 26.04',
+        architectures: ['x86', 'arm'],
+      },
+    ];
+    const createController = async (
+      serviceTypesRepository: Record<string, jest.Mock>,
+      osImageSelection?: Record<string, jest.Mock>,
+    ) => {
+      const moduleRef = await Test.createTestingModule({
+        controllers: [ServiceTypesController],
+        providers: [
+          { provide: ServiceTypesRepository, useValue: serviceTypesRepository },
+          { provide: ProviderRegistryService, useValue: providerRegistryStub },
+          { provide: ProviderServerTypesService, useValue: mockProviderServerTypes },
+          { provide: ProviderLocationsService, useValue: mockProviderLocations },
+          meterProvider,
+          notificationProvider,
+          ...pricingProviders,
+          ...(osImageSelection ? [{ provide: OsImageSelectionService, useValue: osImageSelection }] : []),
+        ],
+      }).compile();
+
+      return moduleRef.get(ServiceTypesController);
+    };
+
+    it('returns [] when the OS image selection service is not available', async () => {
+      const serviceTypesRepository = { findByIdOrThrow: jest.fn() };
+      const controller = await createController(serviceTypesRepository);
+
+      await expect(controller.getProviderOsImages('hetzner', mockServiceTypeRow.id)).resolves.toEqual([]);
+      expect(serviceTypesRepository.findByIdOrThrow).not.toHaveBeenCalled();
+    });
+
+    it('loads the catalog without credentials when no service type is given', async () => {
+      const serviceTypesRepository = { findByIdOrThrow: jest.fn() };
+      const osImageSelection = { getCatalog: jest.fn().mockResolvedValue(catalog) };
+      const controller = await createController(serviceTypesRepository, osImageSelection);
+      const result = await controller.getProviderOsImages('hetzner');
+
+      expect(result).toEqual(catalog);
+      expect(osImageSelection.getCatalog).toHaveBeenCalledWith('hetzner', undefined, { serverType: null });
+      expect(serviceTypesRepository.findByIdOrThrow).not.toHaveBeenCalled();
+    });
+
+    it('uses the service type provider defaults for an allowed provider', async () => {
+      const serviceTypesRepository = { findByIdOrThrow: jest.fn().mockResolvedValue(mockServiceTypeRow) };
+      const osImageSelection = { getCatalog: jest.fn().mockResolvedValue(catalog) };
+      const controller = await createController(serviceTypesRepository, osImageSelection);
+
+      await controller.getProviderOsImages('hetzner', mockServiceTypeRow.id);
+
+      expect(serviceTypesRepository.findByIdOrThrow).toHaveBeenCalledWith(mockServiceTypeRow.id);
+      expect(osImageSelection.getCatalog).toHaveBeenCalledWith(
+        'hetzner',
+        { HETZNER_API_TOKEN: 'stored-secret' },
+        { serverType: null },
+      );
+    });
+
+    it('never passes the service type credentials to a provider the service type does not allow', async () => {
+      const serviceTypesRepository = { findByIdOrThrow: jest.fn().mockResolvedValue(mockServiceTypeRow) };
+      const osImageSelection = { getCatalog: jest.fn().mockResolvedValue([]) };
+      const controller = await createController(serviceTypesRepository, osImageSelection);
+
+      await controller.getProviderOsImages('digital-ocean', mockServiceTypeRow.id);
+
+      expect(osImageSelection.getCatalog).toHaveBeenCalledWith('digital-ocean', {}, { serverType: null });
+    });
+
+    it('passes a fixed server type through for architecture filtering', async () => {
+      const osImageSelection = { getCatalog: jest.fn().mockResolvedValue([]) };
+      const controller = await createController({ findByIdOrThrow: jest.fn() }, osImageSelection);
+
+      await controller.getProviderOsImages('hetzner', undefined, ' cax11 ');
+
+      expect(osImageSelection.getCatalog).toHaveBeenCalledWith('hetzner', undefined, { serverType: 'cax11' });
+    });
+
+    it('rejects malformed server types', async () => {
+      const controller = await createController({ findByIdOrThrow: jest.fn() }, { getCatalog: jest.fn() });
+
+      await expect(controller.getProviderOsImages('hetzner', undefined, 'cx22; drop')).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 

@@ -60,6 +60,7 @@ function coerceServerType(raw: unknown, fallbackId?: string): ServerType | null 
     // Additive: only set when the API sends them (EUR-only responses stay unchanged).
     ...(readString(raw['currency']) ? { currency: readString(raw['currency']) } : {}),
     ...(raw['priceUnavailable'] === true ? { priceUnavailable: true } : {}),
+    ...(readString(raw['architecture']) ? { architecture: readString(raw['architecture']) } : {}),
   };
 }
 

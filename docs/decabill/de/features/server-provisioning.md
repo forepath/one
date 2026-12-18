@@ -10,7 +10,7 @@ Enthält eine [Abonnement](./subscriptions.md)-Bestellung einen [Servicetyp](./s
 
 1. Er prüft die Verfügbarkeit beim Provider
 2. Er reserviert einen Hostnamen in der Hostnamen-Zone des Mandanten (siehe [DNS Manager](./dns-manager.md#hostnamen-von-services))
-3. Er legt einen Cloud-Server bei Hetzner Cloud oder DigitalOcean an
+3. Er legt einen Cloud-Server bei Hetzner Cloud oder DigitalOcean aus dem bei der Bestellung ermittelten Betriebssystem-Image an
 4. Er führt cloud-init aus, um Docker zu installieren und den mitgelieferten Produkt-Stack bereitzustellen
 5. Er legt den DNS-A-Record über den DNS-Provider der Zone an, sofern eine Hostnamen-Zone (oder die bisherige Konfiguration) besteht
 6. Er speichert die Server-ID des Providers an der Abonnementposition
@@ -25,6 +25,7 @@ Die eigenen Provider Hetzner und DigitalOcean sind **Contributor-Nest-Module** u
 - **Erfordert:** `HETZNER_API_TOKEN`
 - **Konfigurationsschlüssel:** `location` oder `region`, `serverType` (erforderlich), optional `firewallId`
 - **Servertypen:** Werden live aus `GET /service-types/providers/hetzner/server-types` geladen
+- **Betriebssystem-Images:** System-Images aus `GET /service-types/providers/hetzner/os-images` (Image-Referenz = kanonische ID, z. B. `ubuntu-26.04`)
 
 #### DigitalOcean
 
@@ -32,8 +33,19 @@ Die eigenen Provider Hetzner und DigitalOcean sind **Contributor-Nest-Module** u
 - **Erfordert:** `DIGITALOCEAN_API_TOKEN`
 - **Konfigurationsschlüssel:** `region` (erforderlich), `serverType` (erforderlich)
 - **Servertypen:** Werden live aus `GET /service-types/providers/digital-ocean/server-types` geladen
+- **Betriebssystem-Images:** Distributions-Images aus `GET /service-types/providers/digital-ocean/os-images` (Image-Referenz = Slug, z. B. `ubuntu-26-04-x64`)
 
 Weitere Cloud-Backends lassen sich über [Dynamische Provider-Plugins](./dynamic-provider-plugins.md) hinzufügen (`DYNAMIC_BILLING_PROVIDER_METADATA` für reine Admin-Metadaten oder `DYNAMIC_BILLING_PROVIDER_MODULES` mit vollständigen `provision`-Hooks und optionalem `nestModule`).
+
+### Betriebssystem-Image
+
+Das Server-Image ist nicht mehr fest vorgegeben. Jede Bestellung ermittelt eine providerneutrale Image-ID (zum Beispiel `ubuntu-26.04`) aus dem Standard des Tarifs, der Wahl des Kunden (sofern der Tarif sie erlaubt) und den Kompatibilitätslisten der Bereitstellungsoption und der Add-ons; die Abonnementposition speichert sie zusammen mit der Image-Referenz des Providers (Hetzner `ubuntu-26.04`, DigitalOcean `ubuntu-26-04-x64`). `provision` erhält beide als `osImage` und `osImageProviderRef`.
+
+- Standard-Image ohne Konfiguration: **`ubuntu-26.04`**. Server, die vor der Betriebssystemwahl bereitgestellt wurden, sind als `ubuntu-22.04` erfasst; ältere, noch nicht bereitgestellte Positionen erhalten den Standard.
+- Die eingebaute Bereitstellung (Server ohne Bereitstellung und die integrierten Stacks Agenstra Controller, Agenstra Manager und Decabill Billing) benötigt **`ubuntu>=22.04`** (apt und Docker); Tarife mit diesen Optionen lassen daher nur solche Images zu.
+- Die Serverinformationen enthalten das Image (`metadata.osImage`, `metadata.osImageName`).
+
+Siehe [Betriebssystemwahl durch Kunden](./customer-os-image-selection.md).
 
 ## Ablauf der Bereitstellung
 
@@ -218,6 +230,7 @@ Die Bereitstellung selbst wird intern durch die Abonnement- und Nachbestellungs-
 - **[Nachbestellungen](./backorders.md)** Erneuter Versuch, wenn keine Kapazität verfügbar ist
 - **[DNS Manager](./dns-manager.md)** DNS-Zonen, Hostnamen-Zone und DNS-Provider
 - **[Servicetypen und Tarife](./service-types-and-plans.md)** Provider-Schemas
+- **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Images je Bestellung
 - **[Dashboard und Serversteuerung](./dashboard-and-server-control.md)** Energieaktionen
 - **[Sicherheit (Akzeptierte Risiken)](../security/accepted-risks.md)** **DR-001** SSH bei der Bereitstellung
 - **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Schemas für Serverinformationen
