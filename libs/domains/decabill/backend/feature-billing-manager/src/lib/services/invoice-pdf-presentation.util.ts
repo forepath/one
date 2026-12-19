@@ -1,12 +1,20 @@
+import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
+
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 
 import { buildCreditNoteSettlementTerms } from './e-invoice-document-options';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import type { InvoicingPeriod } from './invoicing-period.util';
 
 export interface InvoicePdfPresentationOptions {
+  /** Output language of the document (labels, dates, amounts); default: the invoice's frozen language. */
+  language?: OutputLanguage;
   documentTitle: string;
   documentNumber: string;
   documentNumberLabel: string;
+  /** Label of the issue date ("Issue date" / "Rechnungsdatum"); default `invoice.pdf.issueDate`. */
+  issueDateLabel?: string;
   issueDate: Date;
   showDueDate: boolean;
   showBalanceDue: boolean;
@@ -38,6 +46,8 @@ export interface BuildInvoicePdfPresentationOptions {
   servicePeriod?: InvoicingPeriod;
   /** Opt-in SEPA payment QR (customer invoices only; supplier copies never get one). */
   includePaymentQr?: boolean;
+  /** Output language; default the invoice's frozen language (supplier copies: the tenant default language). */
+  language?: OutputLanguage;
 }
 
 /**
@@ -77,13 +87,20 @@ export function buildInvoicePdfPresentation(
   options?: BuildInvoicePdfPresentationOptions,
 ): InvoicePdfPresentationOptions {
   const issueDate = resolveInvoicePdfIssueDate(invoice, options?.documentIssueDate);
+  const language = options?.language ?? documentLanguageOf(invoice);
+  const t = BILLING_MESSAGES.forLanguage(language);
+  const header = {
+    language,
+    documentTitle: t('invoice.pdf.title.invoice'),
+    documentNumber: invoice.invoiceNumber ?? invoice.id,
+    documentNumberLabel: t('invoice.pdf.numberLabel.invoice'),
+    issueDateLabel: t('invoice.pdf.issueDate'),
+    issueDate,
+  };
 
   if (options?.zeroBalancePromotional) {
     return {
-      documentTitle: 'Invoice',
-      documentNumber: invoice.invoiceNumber ?? invoice.id,
-      documentNumberLabel: 'Invoice number',
-      issueDate,
+      ...header,
       showDueDate: false,
       showBalanceDue: false,
       includePaymentDetails: false,
@@ -94,10 +111,7 @@ export function buildInvoicePdfPresentation(
   }
 
   return {
-    documentTitle: 'Invoice',
-    documentNumber: invoice.invoiceNumber ?? invoice.id,
-    documentNumberLabel: 'Invoice number',
-    issueDate,
+    ...header,
     showDueDate: true,
     showBalanceDue: true,
     includePaymentDetails: true,
@@ -108,18 +122,30 @@ export function buildInvoicePdfPresentation(
   };
 }
 
+/** Header of a credit note in its language (the language of the invoice it corrects). */
+function creditNoteHeader(language: OutputLanguage, creditNoteNumber: string, issueDate: Date) {
+  const t = BILLING_MESSAGES.forLanguage(language);
+
+  return {
+    language,
+    documentTitle: t('invoice.pdf.title.creditNote'),
+    documentNumber: creditNoteNumber,
+    documentNumberLabel: t('invoice.pdf.numberLabel.creditNote'),
+    issueDateLabel: t('invoice.pdf.creditNoteDate'),
+    issueDate,
+  };
+}
+
 export function buildCreditNotePdfPresentation(
   creditNoteNumber: string,
   voidedAt: Date,
   originalInvoiceNumber: string,
   servicePeriod?: InvoicingPeriod,
   note?: string | null,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
 ): InvoicePdfPresentationOptions {
   return {
-    documentTitle: 'Credit note',
-    documentNumber: creditNoteNumber,
-    documentNumberLabel: 'Credit note number',
-    issueDate: voidedAt,
+    ...creditNoteHeader(language, creditNoteNumber, voidedAt),
     showDueDate: false,
     showBalanceDue: false,
     referencedInvoiceNumber: originalInvoiceNumber,
@@ -135,18 +161,16 @@ export function buildPartialCreditNotePdfPresentation(
   originalInvoiceNumber: string,
   creditGross: number,
   servicePeriod?: InvoicingPeriod,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
 ): InvoicePdfPresentationOptions {
   return {
-    documentTitle: 'Credit note',
-    documentNumber: creditNoteNumber,
-    documentNumberLabel: 'Credit note number',
-    issueDate: issuedAt,
+    ...creditNoteHeader(language, creditNoteNumber, issuedAt),
     showDueDate: false,
     showBalanceDue: true,
     referencedInvoiceNumber: originalInvoiceNumber,
     includePaymentDetails: false,
     creditGross,
-    paymentTermsText: buildCreditNoteSettlementTerms(originalInvoiceNumber),
+    paymentTermsText: buildCreditNoteSettlementTerms(originalInvoiceNumber, language),
     ...(servicePeriod ? { servicePeriod } : {}),
   };
 }

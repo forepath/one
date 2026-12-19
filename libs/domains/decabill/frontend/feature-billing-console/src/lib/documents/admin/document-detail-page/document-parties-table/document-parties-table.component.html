@@ -1,0 +1,260 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns()"
+  [rows]="filteredRows()"
+  paging="client"
+  [(query)]="query"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-document-parties"
+  [loading]="loading()"
+  refreshable
+  (refresh)="refresh.emit()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="onRowActivate($event)"
+  emptyIcon="people"
+  data-testid="doc-parties-table"
+>
+  @if (editable()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="busy() || drafts().length >= maxParties"
+      [title]="addLabel"
+      [ariaLabel]="addLabel"
+      (clicked)="openForm(null)"
+      data-testid="doc-party-add"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  <ng-template fpcTableCell="party" let-row>
+    <div class="fw-medium text-truncate">{{ row.name || row.email }}</div>
+    @if (row.company) {
+      <div class="small text-body-secondary text-truncate">{{ row.company }}</div>
+    }
+  </ng-template>
+  <ng-template fpcTableCell="kind" let-row>
+    <fpc-badge color="light" size="sm">{{ kindLabel(row.kind) }}</fpc-badge>
+  </ng-template>
+  <ng-template fpcTableCell="status" let-row>
+    @if (row.party; as party) {
+      <fpc-badge [color]="statusColor(party)" size="sm" data-testid="doc-party-status">{{
+        statusLabel(party)
+      }}</fpc-badge>
+      @if (timeline(party).length) {
+        <div class="mt-2">
+          @for (step of timeline(party); track $index) {
+            <div class="small text-body-secondary text-nowrap">{{ step }}</div>
+          }
+        </div>
+      }
+    }
+  </ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="people"
+      i18n-message="@@featureDocumentsAdmin-noParties"
+      message="No parties yet."
+    />
+  </span>
+</fpc-data-table>
+
+<fpc-modal
+  [(open)]="formOpen"
+  size="lg"
+  [title]="editIndex() === null ? addLabel : editTitle"
+  data-testid="doc-party-modal"
+>
+  @if (formOpen()) {
+    @let party = form();
+    <div class="d-flex flex-column gap-3">
+      <fpc-item-card
+        class="d-block"
+        title="Party"
+        i18n-title="@@featureDocumentsAdmin-colParty"
+        data-testid="doc-party-card"
+      >
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <fpc-form-field forId="docPartyKind" i18n-label="@@featureDocumentsAdmin-partyKind" label="Kind">
+              <fpc-form-control
+                controlType="select"
+                controlId="docPartyKind"
+                name="docPartyKind"
+                [ngModel]="party.kind"
+                (ngModelChange)="setKind($event)"
+                data-testid="doc-party-kind"
+              >
+                @for (option of kinds; track option.id) {
+                  <option [value]="option.id">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (party.kind === 'external') {
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docPartyName"
+                i18n-label="@@featureDocumentsEditor-partyName"
+                label="Name"
+                required
+              >
+                <fpc-form-control
+                  controlId="docPartyName"
+                  name="docPartyName"
+                  maxLength="200"
+                  [ngModel]="party.name"
+                  (ngModelChange)="patchForm({ name: $event })"
+                  data-testid="doc-party-name"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docPartyEmail"
+                i18n-label="@@featureDocumentsEditor-partyEmail"
+                label="Email"
+                required
+              >
+                <fpc-form-control
+                  inputType="email"
+                  controlId="docPartyEmail"
+                  name="docPartyEmail"
+                  maxLength="255"
+                  [ngModel]="party.email"
+                  (ngModelChange)="patchForm({ email: $event })"
+                  data-testid="doc-party-email"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docPartyCompany"
+                i18n-label="@@featureDocumentsEditor-partyCompany"
+                label="Company"
+              >
+                <fpc-form-control
+                  controlId="docPartyCompany"
+                  name="docPartyCompany"
+                  maxLength="200"
+                  [ngModel]="party.company"
+                  (ngModelChange)="patchForm({ company: $event })"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-field forId="docPartyAddress" i18n-label="@@featureDocumentsAdmin-partyAddress" label="Address">
+                <fpc-form-control
+                  controlType="textarea"
+                  controlId="docPartyAddress"
+                  name="docPartyAddress"
+                  [rows]="3"
+                  [ngModel]="party.address"
+                  (ngModelChange)="patchForm({ address: $event })"
+                  data-testid="doc-party-address"
+                />
+              </fpc-form-field>
+            </div>
+          } @else {
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docPartyUser"
+                i18n-label="@@featureDocumentsAdmin-partyAccount"
+                label="Account"
+                required
+              >
+                <framework-billing-admin-user-select
+                  inputId="docPartyUser"
+                  [roles]="rolesFor(party.kind)"
+                  [users]="usersOf(party)"
+                  [required]="true"
+                  [selectedUserId]="party.userId"
+                  (selectedUserIdChange)="setUserId($event)"
+                  (selectedUserChange)="setUser($event)"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Signing"
+        i18n-title="@@featureDocumentsAdmin-signingCard"
+        data-testid="doc-party-signing-card"
+      >
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <fpc-form-field forId="docPartyAction" i18n-label="@@featureDocumentsAdmin-partyAction" label="Task">
+              <fpc-form-control
+                controlType="select"
+                controlId="docPartyAction"
+                name="docPartyAction"
+                [ngModel]="party.action"
+                (ngModelChange)="setAction($event)"
+                data-testid="doc-party-action"
+              >
+                @for (option of actions; track option.id) {
+                  <option [value]="option.id">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (party.action === 'sign') {
+            <div class="col-sm-4">
+              <fpc-form-field
+                forId="docPartyRole"
+                i18n-label="@@featureDocumentsEditor-fieldRole"
+                label="Role"
+                required
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="docPartyRole"
+                  name="docPartyRole"
+                  [invalid]="!party.roleKey"
+                  [ngModel]="party.roleKey ?? ''"
+                  (ngModelChange)="patchForm({ roleKey: $event || null })"
+                  data-testid="doc-party-role"
+                >
+                  <option value="" disabled i18n="@@featureDocumentsEditor-chooseRole">Choose a role</option>
+                  @for (role of roles(); track role.key) {
+                    <option [value]="role.key">{{ role.label }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+            <div class="col-sm-4">
+              <fpc-form-field
+                forId="docPartyOrder"
+                i18n-label="@@featureDocumentsAdmin-partyOrder"
+                label="Signing order"
+              >
+                <fpc-form-control
+                  inputType="number"
+                  min="1"
+                  [max]="maxParties"
+                  step="1"
+                  controlId="docPartyOrder"
+                  name="docPartyOrder"
+                  [ngModel]="party.signingOrder"
+                  (ngModelChange)="setOrder($event)"
+                  data-testid="doc-party-order"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="primary" [disabled]="!formValid()" (clicked)="submitForm()" data-testid="doc-party-submit">{{
+      editIndex() === null ? addLabel : applyLabel
+    }}</fpc-button>
+  </div>
+</fpc-modal>

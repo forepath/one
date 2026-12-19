@@ -27,6 +27,16 @@ export const FileStorageScope = {
   vehicleReports: 'vehicleReports',
   /** Customer reference documents (signed purchase orders, order e-documents) and supplier supporting documents. */
   referenceDocuments: 'referenceDocuments',
+  /** Uploaded source PDFs of signable documents and templates. */
+  documentSources: 'documentSources',
+  /** Published template versions: specimen PDF and definition JSON per language. */
+  documentTemplates: 'documentTemplates',
+  /** Signable documents: content PDF everyone signs and the final signed PDF with protocol pages. */
+  documentsSigned: 'documentsSigned',
+  /** Scans of documents signed on paper. */
+  documentPaperScans: 'documentPaperScans',
+  /** Signature and initials images of signers (drawn, typed, uploaded or cropped from a scan). */
+  documentSignatureImages: 'documentSignatureImages',
 } as const;
 
 export type FileStorageScope = (typeof FileStorageScope)[keyof typeof FileStorageScope];
@@ -52,6 +62,11 @@ export const FILE_STORAGE_SCOPE_SEGMENTS: Readonly<Record<FileStorageScope, stri
   [FileStorageScope.vehicleDocuments]: 'vehicles/documents',
   [FileStorageScope.vehicleReports]: 'vehicles/reports',
   [FileStorageScope.referenceDocuments]: 'reference/documents',
+  [FileStorageScope.documentSources]: 'documents/sources',
+  [FileStorageScope.documentTemplates]: 'documents/templates',
+  [FileStorageScope.documentsSigned]: 'documents/signed',
+  [FileStorageScope.documentPaperScans]: 'documents/paper',
+  [FileStorageScope.documentSignatureImages]: 'documents/signatures',
 };
 
 export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
@@ -73,6 +88,11 @@ export const FILE_STORAGE_SCOPES: readonly FileStorageScope[] = [
   FileStorageScope.vehicleDocuments,
   FileStorageScope.vehicleReports,
   FileStorageScope.referenceDocuments,
+  FileStorageScope.documentSources,
+  FileStorageScope.documentTemplates,
+  FileStorageScope.documentsSigned,
+  FileStorageScope.documentPaperScans,
+  FileStorageScope.documentSignatureImages,
 ];
 
 /**

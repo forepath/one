@@ -1,12 +1,12 @@
-SSH access key revealed
+{{{t "email.sshAccessGranted.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-The SSH access key for your subscription{{#if subscriptionNumber}} "{{subscriptionNumber}}"{{/if}} ({{planName}}{{#if hostname}}, host {{hostname}}{{/if}}) has been shown in the billing console.
+{{#if subscriptionNumber}}{{#if hostname}}{{{t "email.sshAccessGranted.intro" subscription=(t "email.sshAccessGranted.subscriptionWithNumber" subscriptionNumber=subscriptionNumber details=(t "email.sshAccessGranted.detailsWithHost" planName=planName hostname=hostname))}}}{{else}}{{{t "email.sshAccessGranted.intro" subscription=(t "email.sshAccessGranted.subscriptionWithNumber" subscriptionNumber=subscriptionNumber details=(t "email.sshAccessGranted.details" planName=planName))}}}{{/if}}{{else}}{{#if hostname}}{{{t "email.sshAccessGranted.intro" subscription=(t "email.sshAccessGranted.subscription" details=(t "email.sshAccessGranted.detailsWithHost" planName=planName hostname=hostname))}}}{{else}}{{{t "email.sshAccessGranted.intro" subscription=(t "email.sshAccessGranted.subscription" details=(t "email.sshAccessGranted.details" planName=planName))}}}{{/if}}{{/if}}
 {{#if grantedAt}}
-Time: {{grantedAt}}
+{{{t "email.sshAccessGranted.time"}}} {{grantedAt}}
 {{/if}}
 
-Viewing this key may limit technical support for this specific service. The key can only be retrieved once.
+{{{t "email.sshAccessGranted.supportNote"}}}
 
-If you did not perform this action yourself, please contact support immediately.
+{{{t "email.sshAccessGranted.notYou"}}}

@@ -608,4 +608,75 @@ describe('SubscriptionConfigChangeBillingService', () => {
     expect(openPositionsRepository.createUniqueBySourceRef).not.toHaveBeenCalled();
     expect(subscriptionsRepository.update).not.toHaveBeenCalled();
   });
+
+  describe('line texts in the document language', () => {
+    const languages = { forCustomer: jest.fn() };
+    const localized = new SubscriptionConfigChangeBillingService(
+      openPositionsRepository as never,
+      subscriptionsRepository as never,
+      invoicesRepository as never,
+      invoiceCreditDocumentsRepository as never,
+      customerProfilesRepository as never,
+      taxCalculationService as never,
+      invoiceTaxContextService as never,
+      promotionApplicationService as never,
+      billingIssuerConfig as never,
+      invoicePdfService as never,
+      billingEmailPublisher as never,
+      auditLog as never,
+      dataSource as never,
+      documentSettlementService as never,
+      billingNotificationPublisher as never,
+      undefined,
+      undefined,
+      languages as never,
+    );
+
+    it('writes the adjustment position in the customer language', async () => {
+      languages.forCustomer.mockResolvedValue('de');
+
+      await localized.apply({
+        subscription: subscription as never,
+        plan: buildPlan(false) as never,
+        change: buildChange({ currentPeriodNet: 100, immediateAdjustmentNet: 50 }) as never,
+        changedAt: CHANGED_AT,
+      });
+
+      expect(languages.forCustomer).toHaveBeenCalledWith('user-1');
+      expect(openPositionsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+        expect.objectContaining({ description: 'Konfigurationsänderung change-1 (SUB-1)' }),
+      );
+    });
+
+    it('writes the credit note line in the language of the corrected invoice', async () => {
+      // The customer switched to English after the German invoice was issued: the correction stays German.
+      languages.forCustomer.mockResolvedValue('en');
+      invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
+        id: 'inv-1',
+        invoiceNumber: 'INV-1',
+        language: 'de',
+        balanceDue: '30.00',
+        currency: 'EUR',
+        createdAt: PERIOD_START,
+        issuedAt: PERIOD_START,
+      });
+
+      await localized.apply({
+        subscription: subscription as never,
+        plan: buildPlan(true) as never,
+        change: buildChange({ currentPeriodNet: 100, periodDeltaNet: -20, immediateAdjustmentNet: -10 }) as never,
+        changedAt: CHANGED_AT,
+      });
+
+      expect(invoiceCreditDocumentsRepository.createUniqueBySourceRef).toHaveBeenCalledWith(
+        expect.objectContaining({
+          language: 'de',
+          description: 'Erstattung für Konfigurationsänderung change-1 (SUB-1)',
+        }),
+      );
+      expect(invoicePdfService.generatePartialCreditDocumentAndStore.mock.calls[0][8]).toBe(
+        'Erstattung für Konfigurationsänderung change-1 (SUB-1)',
+      );
+    });
+  });
 });

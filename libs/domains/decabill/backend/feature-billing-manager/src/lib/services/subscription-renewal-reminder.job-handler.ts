@@ -44,13 +44,17 @@ export class SubscriptionRenewalReminderJobHandler {
   async processReminder(payload: RenewalReminderUnitPayload): Promise<void> {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(payload.subscriptionId);
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
-    const renewalDate = subscription.nextBillingAt?.toLocaleDateString() ?? 'soon';
-    const periodEndDate = subscription.currentPeriodEnd?.toLocaleDateString();
-    // Recipient: contracts route, profile email, account email (custom notification routing).
-    const queued = await this.billingEmailPublisher.publishRenewalReminder(subscription, plan.name, renewalDate, {
-      billInAdvance: plan.billInAdvance === true,
-      ...(periodEndDate ? { periodEndDate } : {}),
-    });
+    // Recipient: contracts route, profile email, account email (custom notification routing). The publisher formats
+    // the dates in the customer's language ("soon" when the next billing date is unknown).
+    const queued = await this.billingEmailPublisher.publishRenewalReminder(
+      subscription,
+      plan.name,
+      subscription.nextBillingAt ?? null,
+      {
+        billInAdvance: plan.billInAdvance === true,
+        ...(subscription.currentPeriodEnd ? { periodEndDate: subscription.currentPeriodEnd } : {}),
+      },
+    );
 
     if (!queued) {
       return;

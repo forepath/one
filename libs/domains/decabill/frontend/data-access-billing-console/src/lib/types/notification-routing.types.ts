@@ -3,7 +3,7 @@
  * instead of the profile email for the emails of that group. Unset groups fall back to the profile email, then to the
  * account email.
  */
-export type NotificationRoutingGroup = 'invoicing' | 'payments' | 'sales' | 'contracts' | 'service';
+export type NotificationRoutingGroup = 'invoicing' | 'payments' | 'sales' | 'contracts' | 'service' | 'documents';
 
 /** Groups in display order. */
 export const NOTIFICATION_ROUTING_GROUPS: readonly NotificationRoutingGroup[] = [
@@ -12,6 +12,7 @@ export const NOTIFICATION_ROUTING_GROUPS: readonly NotificationRoutingGroup[] = 
   'sales',
   'contracts',
   'service',
+  'documents',
 ];
 
 /** Maximum number of carbon-copy addresses of one route (enforced by the API). */

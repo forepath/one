@@ -1,0 +1,41 @@
+.signature-pad-surface {
+  position: relative;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: #fff;
+  aspect-ratio: 10 / 3;
+  touch-action: none;
+}
+
+.signature-pad-surface--compact {
+  aspect-ratio: 5 / 2;
+  max-width: 20rem;
+}
+
+.signature-pad-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.signature-pad-baseline {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 22%;
+  border-bottom: 1px dashed var(--bs-secondary-color);
+  pointer-events: none;
+}
+
+// Hosted in a flush card: the tab bar runs edge to edge, only the panels and the footer get the card body inset.
+.signature-pad__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+.signature-pad__footer {
+  padding: 0 1rem 0.75rem;
+}

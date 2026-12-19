@@ -6,13 +6,16 @@ import { EAS_VAT_SCHEME_BY_COUNTRY, type EInvoiceFormatDefinition } from '../con
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { formatPaymentTerms } from '../utils/document-terms.utils';
 
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './customer-postal-address.util';
 import type { EInvoiceDocumentOptions } from './e-invoice-document-options';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import type { InvoicingPeriod } from './invoicing-period.util';
+import { localizeTaxNote } from './tax-treatment.service';
 
 const NS_INVOICE = 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2';
 const NS_CREDIT_NOTE = 'urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2';
@@ -38,6 +41,9 @@ export class EInvoiceUblService {
   ): string {
     assertCustomerPostalAddress(buyer);
 
+    // Generated free texts (terms, tax note) are in the document's language; codes stay codes.
+    const language = documentLanguageOf(invoice);
+    const taxNote = localizeTaxNote(invoice.taxNote, language)?.trim();
     const isCredit = options.typeCode === '381';
     const root = isCredit ? 'CreditNote' : 'Invoice';
     const doc = create({ version: '1.0', encoding: 'UTF-8' }).ele(isCredit ? NS_CREDIT_NOTE : NS_INVOICE, root, {
@@ -73,8 +79,8 @@ export class EInvoiceUblService {
       cbc(doc, 'Note', note);
     }
 
-    if (invoice.taxNote?.trim()) {
-      cbc(doc, 'Note', invoice.taxNote.trim());
+    if (taxNote) {
+      cbc(doc, 'Note', taxNote);
     }
 
     cbc(doc, 'DocumentCurrencyCode', currency);
@@ -138,7 +144,9 @@ export class EInvoiceUblService {
 
     const address = resolveCustomerPostalAddress(buyer)!;
     const buyerName =
-      buyer.company?.trim() || [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() || 'Customer';
+      buyer.company?.trim() ||
+      [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() ||
+      BILLING_MESSAGES.translate(language, 'common.customerFallbackName');
     const buyerVat = (invoice.buyerVatId ?? buyer.vatId)?.trim() || undefined;
 
     this.party(doc, 'cac:AccountingCustomerParty', {
@@ -186,7 +194,7 @@ export class EInvoiceUblService {
 
     const termsText =
       options.paymentTermsDescription ??
-      (options.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays) : undefined);
+      (options.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays, language) : undefined);
 
     if (termsText) {
       cbc(doc.ele(NS_CAC, 'cac:PaymentTerms'), 'Note', termsText);
@@ -209,8 +217,8 @@ export class EInvoiceUblService {
       cbc(cat, 'ID', category);
       cbc(cat, 'Percent', group.rate);
 
-      if (category !== 'S' && invoice.taxNote?.trim()) {
-        cbc(cat, 'TaxExemptionReason', invoice.taxNote.trim());
+      if (category !== 'S' && taxNote) {
+        cbc(cat, 'TaxExemptionReason', taxNote);
       }
 
       cbc(cat.ele(NS_CAC, 'cac:TaxScheme'), 'ID', 'VAT');

@@ -113,6 +113,18 @@ export async function bootstrap(): Promise<void> {
     next();
   });
 
+  // Document signing: signature / initials images travel as PNG data URLs (up to 512 KiB each); only the sign routes
+  // get a larger JSON limit than the default. The parser is wrapped in a differently named function: Nest skips its own
+  // (global) JSON parser when a middleware named `jsonParser` is already registered.
+  const signingJsonParser = express.json({ limit: '1600kb' });
+
+  app.use(
+    /^\/api\/(?:(?:admin\/billing\/)?documents\/[^/]+\/signing|public\/documents\/sign\/[^/]+)\/sign$/,
+    function documentSigningLargeJsonBody(req: express.Request, res: express.Response, next: express.NextFunction) {
+      signingJsonParser(req, res, next);
+    },
+  );
+
   disableExpressFingerprinting(app.getHttpAdapter().getInstance());
   app.use(
     createApiSecurityHeadersMiddleware({

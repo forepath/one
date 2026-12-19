@@ -161,7 +161,7 @@ export class PublicWithdrawalService {
     const profileEmail = match.profile.email?.trim();
 
     if (profileEmail) {
-      await this.billingEmailPublisher.publishWithdrawalConfirmation(profileEmail, code, expiresAt);
+      await this.billingEmailPublisher.publishWithdrawalConfirmation(profileEmail, code, expiresAt, match.profile);
     }
 
     return {
@@ -215,7 +215,7 @@ export class PublicWithdrawalService {
     const profileEmail = profile.email?.trim();
 
     if (profileEmail) {
-      await this.billingEmailPublisher.publishWithdrawalConfirmation(profileEmail, code, expiresAt);
+      await this.billingEmailPublisher.publishWithdrawalConfirmation(profileEmail, code, expiresAt, profile);
     }
 
     return {

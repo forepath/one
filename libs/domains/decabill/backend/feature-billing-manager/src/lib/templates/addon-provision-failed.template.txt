@@ -1,5 +1,5 @@
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We could not activate the addon "{{addonName}}" on your subscription "{{planName}}"{{#if subscriptionNumber}} ({{subscriptionNumber}}){{/if}}.
+{{#if subscriptionNumber}}{{{t "email.addonProvisionFailed.body" addonName=addonName subscription=(t "email.common.subscriptionNameWithNumber" planName=planName subscriptionNumber=subscriptionNumber)}}}{{else}}{{{t "email.addonProvisionFailed.body" addonName=addonName subscription=(t "email.common.subscriptionName" planName=planName)}}}{{/if}}
 
-Please contact support if this issue continues.
+{{{t "email.common.contactSupportIfContinues"}}}

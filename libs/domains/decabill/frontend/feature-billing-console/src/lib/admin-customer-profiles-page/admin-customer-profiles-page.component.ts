@@ -79,6 +79,11 @@ import { CustomerReferenceDialogsComponent } from '../customer-references/custom
 import { CustomerReferencesRegistryComponent } from '../customer-references/customer-references-registry/customer-references-registry.component';
 import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
+import {
+  consoleOutputLanguage,
+  OutputLanguageFieldComponent,
+} from '../document-delivery/output-language-field/output-language-field.component';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
@@ -102,6 +107,8 @@ import { trustState } from '../shared/table-states';
   selector: 'framework-admin-customer-profiles-page',
   standalone: true,
   imports: [
+    LinkedDocumentsComponent,
+    OutputLanguageFieldComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
     FpcInputGroupComponent,
@@ -463,6 +470,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
           standingOrderReference: full.standingOrderReference ?? '',
           orderReferenceRequired: full.orderReferenceRequired ?? false,
           preferredDeliveryChannel: full.preferredDeliveryChannel ?? 'email',
+          language: full.language ?? null,
         };
         this.editRouting = toNotificationRoutingForm(full.notificationRouting);
         this.editReferencesScope.set({ kind: 'admin', userId: full.userId });
@@ -713,6 +721,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       buyerReference: '',
       einvoiceEndpoint: '',
       preferredDeliveryChannel: 'email',
+      language: consoleOutputLanguage(),
     };
   }
 
@@ -746,6 +755,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       buyerReference: '',
       einvoiceEndpoint: '',
       preferredDeliveryChannel: 'email',
+      language: null,
     };
   }
 

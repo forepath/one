@@ -1,7 +1,10 @@
 import type { EmailAttachmentRef, EmailAttachmentResolver } from '@forepath/shared/backend';
+import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Injectable, Optional } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 
+import { DocumentEntity } from '../documents/entities/document.entity';
 import { CollectionCasesRepository, DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import { OffersRepository } from '../offers/repositories/offers.repository';
 import { OfferPdfService } from '../offers/services/offer-pdf.service';
@@ -11,7 +14,7 @@ import { InvoiceVoidDocumentsRepository } from '../repositories/invoice-void-doc
 import { InvoicesRepository } from '../repositories/invoices.repository';
 import { InvoicePdfService } from '../services/invoice-pdf.service';
 
-type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_case';
+type AttachmentSource = 'invoice' | 'offer' | 'dunning_notice' | 'collection_case' | 'signed_document';
 
 /**
  * Resolves email PDF attachments only after verifying the storage key belongs to
@@ -33,6 +36,7 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
     @Optional() private readonly dunningNoticesRepository?: DunningNoticesRepository,
     @Optional() private readonly collectionCasesRepository?: CollectionCasesRepository,
     @Optional() private readonly fileStorage?: FileStorageService,
+    @Optional() private readonly dataSource?: DataSource,
   ) {}
 
   async resolve(refs: EmailAttachmentRef[]): Promise<Array<{ filename: string; content: Buffer }>> {
@@ -60,6 +64,10 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
 
     if (source === 'collection_case' && this.fileStorage) {
       return await this.fileStorage.readFile(FileStorageScope.customerCollections, ref.storageKey);
+    }
+
+    if (source === 'signed_document' && this.fileStorage) {
+      return await this.fileStorage.readFile(FileStorageScope.documentsSigned, ref.storageKey);
     }
 
     if (source === 'offer' && this.offerPdfService) {
@@ -104,6 +112,16 @@ export class BillingEmailAttachmentResolver implements EmailAttachmentResolver {
 
     if (await this.collectionCasesRepository?.existsByStorageKey(storageKey)) {
       return 'collection_case';
+    }
+
+    // Final signed PDFs of completed documents (their own storage area).
+    if (
+      this.dataSource &&
+      (await this.dataSource
+        .getRepository(DocumentEntity)
+        .exists({ where: { tenantId: getTenantIdOrDefault(), finalStorageKey: storageKey } }))
+    ) {
+      return 'signed_document';
     }
 
     return null;

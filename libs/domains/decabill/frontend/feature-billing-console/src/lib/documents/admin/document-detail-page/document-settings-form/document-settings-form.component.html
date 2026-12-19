@@ -1,0 +1,100 @@
+<fpc-panel-grid [columns]="1">
+  <fpc-panel [title]="title" data-testid="doc-settings">
+    <div class="row g-2">
+      <div class="col-12">
+        <fpc-form-field
+          forId="docSettingsMessage"
+          i18n-label="@@featureDocumentsAdmin-message"
+          label="Message to the signers"
+        >
+          <fpc-form-control
+            controlType="textarea"
+            controlId="docSettingsMessage"
+            name="docSettingsMessage"
+            [rows]="3"
+            [maxLength]="messageMax"
+            [disabled]="disabled()"
+            [ngModel]="settings().message"
+            (ngModelChange)="patch({ message: $event })"
+            data-testid="doc-settings-message"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="docSettingsExpiry"
+          i18n-label="@@featureDocumentsAdmin-expiresOn"
+          label="Expires on"
+          [hint]="expiryHint"
+        >
+          <fpc-form-control
+            inputType="date"
+            controlId="docSettingsExpiry"
+            name="docSettingsExpiry"
+            [disabled]="disabled()"
+            [ngModel]="settings().expiresOn"
+            (ngModelChange)="patch({ expiresOn: $event ?? '' })"
+            data-testid="doc-settings-expiry"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="docSettingsReminderFirst"
+          i18n-label="@@featureDocumentsAdmin-reminderFirst"
+          label="First reminder after (days)"
+          [hint]="reminderHint"
+        >
+          <fpc-form-control
+            inputType="number"
+            min="1"
+            [max]="reminderMax"
+            controlId="docSettingsReminderFirst"
+            name="docSettingsReminderFirst"
+            [disabled]="disabled()"
+            [ngModel]="settings().reminderFirstDays"
+            (ngModelChange)="patch({ reminderFirstDays: days($event) })"
+            data-testid="doc-settings-reminder-first"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="docSettingsReminderInterval"
+          i18n-label="@@featureDocumentsAdmin-reminderInterval"
+          label="Then every (days)"
+        >
+          <fpc-form-control
+            inputType="number"
+            min="1"
+            [max]="reminderMax"
+            controlId="docSettingsReminderInterval"
+            name="docSettingsReminderInterval"
+            [disabled]="disabled()"
+            [ngModel]="settings().reminderIntervalDays"
+            (ngModelChange)="patch({ reminderIntervalDays: days($event) })"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-switch
+          switchId="docSettingsPaper"
+          [label]="allowPaperLabel"
+          [disabled]="disabled()"
+          [checked]="settings().allowPaper"
+          (checkedChange)="patch({ allowPaper: $event })"
+          data-testid="doc-settings-paper"
+        />
+      </div>
+      <div class="col-md-6">
+        <fpc-form-switch
+          switchId="docSettingsShared"
+          [label]="sharedLabel"
+          [disabled]="disabled()"
+          [checked]="settings().sharedWithCustomer"
+          (checkedChange)="patch({ sharedWithCustomer: $event })"
+        />
+      </div>
+    </div>
+  </fpc-panel>
+</fpc-panel-grid>

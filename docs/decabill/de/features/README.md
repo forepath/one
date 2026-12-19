@@ -21,6 +21,8 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Admin-Übersicht](./admin-overview.md)** Dashboard mit den wichtigsten Kennzahlen eines Mandanten, bei Mandanten mit globaler Ansicht auch mit anderen Mandanten und zusammengefassten Werten
 - **[Postversand](./postal-delivery.md)** Rechnungen, Gutschriften und Angebote als physische Briefe über Pingen (oder einen Plugin-Provider) versenden, mit Webhooks zum Briefstatus
 - **[Spooler](./spooler.md)** Dokumentversand und Ausdrucke im Hintergrund mit Wiederholungsversuchen, erneutem Ausführen / Abbrechen und Datei-Downloads
+- **[Dokumente und E-Signaturen](./documents-and-signatures.md)** Verträge und andere Dokumente aus versionierten Vorlagen und Bausteinen oder hochgeladenen PDFs, unterzeichnet von Mitarbeitern, Kunden und externen Unterzeichnern, versiegelt mit Protokollseiten und öffentlich prüfbar
+- **[Dokumentsprachen](./document-languages.md)** Jedes PDF und jede E-Mail in der Sprache des Empfängers (Englisch, Deutsch), bei jedem ausgestellten Datensatz eingefroren
 - **[Mahnwesen und Inkasso](./dunning.md)** Nummerierte Mahnungen mit gesetzlichen Verzugszinsen, Übergabe an ein Inkassounternehmen, Bestellsperre und Sperrung von Leistungen
 - **[Aufgabenzentrale](./action-center.md)** Live-Seitenleiste mit Aufgaben für Admins und Manager: nicht versendete Dokumente, überfällige Posten, unvollständige Profile, Buchungen und Einrichtungsvorschläge, mit Stummschaltung
 - **Kundenprofile** Abrechnungsdaten, die Kunden selbst oder Admins pflegen und die für Bestellungen erforderlich sind
@@ -156,6 +158,20 @@ Die eigenen Referenzen des Kunden (Bestellung, Vertrag, Projekt, Käuferreferenz
 ### [Dokument-Branding](./document-branding.md)
 
 Logo und Markenfarbe auf erzeugten PDFs (Rechnungen, Gutschriften, Angebote, Aufwandsberichte, Lagerbewegungsbelege), festgelegt pro Mandant, für alle Mandanten oder über die Umgebung.
+
+### [Dokumente und E-Signaturen](./documents-and-signatures.md)
+
+Zu unterzeichnende Dokumente mit Parteien, Rollen und Signaturreihenfolge, im Editor aus versionierten Bausteinen und Vorlagen verfasst oder als PDF hochgeladen. Unterzeichner bestätigen per Step-up oder per E-Mail gesendetem Code; der Abschluss stempelt die Unterschriften ein, hängt Protokollseiten an und bettet je Unterzeichner eine PAdES-Signatur sowie das Plattformsiegel des Mandanten ein.
+
+**Wichtigste Funktionen**:
+
+- Bausteine und Vorlagen mit unveränderlichen veröffentlichten Versionen, einer Variante je Sprache und archivierten Mustern
+- Mitarbeiter, Kunden (Weiterleitungsgruppe `documents`) und externe Unterzeichner über Link und Code; elektronische oder Papierunterschriften
+- Erinnerungen, Ablauf, Ablehnen, Zurückziehen, Ersetzen; öffentliche Seite `/verify`; Zustellung und Druck über den Spooler; Webhooks und Aufgaben in der Aufgabenzentrale
+
+### [Dokumentsprachen](./document-languages.md)
+
+An Empfänger gerichtete PDFs und E-Mails auf Englisch oder Deutsch: Profilsprache, sonst die Standardsprache des Mandanten `BILLING_DEFAULT_LANGUAGE`, sonst Englisch. Die Sprache wird bei jedem ausgestellten Datensatz eingefroren; Vorlagen und Bausteine sind die einzigen mehrsprachigen Artefakte.
 
 ### [Rechnungen](./invoices.md)
 

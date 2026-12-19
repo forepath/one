@@ -1,0 +1,32 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0">
+  <fpc-page-header [title]="documentTitle() ?? pageTitle">
+    <a
+      fpcPageHeaderTitle
+      [routerLink]="backLink()"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="employee-signing-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (documentTitle()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [title]="downloadLabel"
+        [ariaLabel]="downloadLabel"
+        (clicked)="signing()?.downloadContent()"
+        data-testid="employee-signing-download"
+      >
+        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  </fpc-page-header>
+  <div class="flex-grow-1 min-h-0 overflow-auto p-3">
+    @if (target(); as t) {
+      <framework-document-signing [target]="t" embedded (titleChange)="documentTitle.set($event)" />
+    }
+  </div>
+</div>

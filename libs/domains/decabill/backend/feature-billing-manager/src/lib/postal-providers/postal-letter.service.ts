@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto';
 
 import { runWithTenantId } from '@forepath/shared/backend/util-http-context';
 import {
+  FALLBACK_OUTPUT_LANGUAGE,
+  normalizeOutputLanguage,
+  type OutputLanguage,
+} from '@forepath/shared/backend/util-i18n';
+import {
   BadRequestException,
   Injectable,
   Logger,
@@ -13,6 +18,7 @@ import {
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { canTransitionPostalLetter, PostalLetterStatus } from '../constants/postal-letter.constants';
 import type { PostalAddressPosition } from '../constants/postal-provider.constants';
+import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { PostalLetterEntity } from '../entities/postal-letter.entity';
@@ -48,6 +54,15 @@ export interface DispatchPostalLetterParams {
   adminUserId?: string | null;
   /** Posted in addition to the email (customer preference): its lifecycle never touches the document's sent state. */
   supplementary?: boolean;
+  /** Language of the posted document (cover page); resolved from the document's frozen language when absent. */
+  language?: OutputLanguage;
+}
+
+/** What the cover page needs from the posted document. */
+interface PostedDocumentContext {
+  customerReference: string | null;
+  /** Frozen language of the document (null: unknown, legacy rows are English). */
+  language: OutputLanguage | null;
 }
 
 export interface PostalDeliveryAvailability {
@@ -64,6 +79,7 @@ const DOCUMENT_TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.OFFER]: 'Offer',
   [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
   [DeliverableDocumentType.ORDER_CONFIRMATION]: 'Order confirmation',
+  [DeliverableDocumentType.SIGNED_DOCUMENT]: 'Signed document',
 };
 
 /**
@@ -91,33 +107,50 @@ export class PostalLetterService {
     private readonly auditLog: BillingAuditLogService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
   ) {}
 
-  /** The customer's order reference of the posted document (invoice, credit note, offer, confirmation, notice). */
-  private async customerReferenceOf(params: DispatchPostalLetterParams): Promise<string | null> {
+  /**
+   * The customer's order reference and the frozen language of the posted document (invoice, credit note, offer,
+   * confirmation, notice).
+   */
+  private async documentContextOf(params: DispatchPostalLetterParams): Promise<PostedDocumentContext> {
+    const context = (
+      record: { customerOrderReference?: string | null; language?: string | null } | null | undefined,
+      language: string | null | undefined = record?.language,
+    ): PostedDocumentContext => ({
+      customerReference: record?.customerOrderReference ?? null,
+      language: normalizeOutputLanguage(language),
+    });
+
     try {
       switch (params.documentType) {
         case DeliverableDocumentType.INVOICE:
         case DeliverableDocumentType.CREDIT_NOTE:
-          return (await this.invoicesRepository.findById(params.documentId))?.customerOrderReference ?? null;
+          return context(await this.invoicesRepository.findById(params.documentId));
         case DeliverableDocumentType.OFFER:
         case DeliverableDocumentType.ORDER_CONFIRMATION:
-          return (await this.offersRepository.findByIdOrThrow(params.documentId)).customerOrderReference ?? null;
+          return context(await this.offersRepository.findByIdOrThrow(params.documentId));
 
         case DeliverableDocumentType.DUNNING_NOTICE: {
           const notice = await this.dunningNoticesRepository.findById(params.documentId);
+          const invoice = notice?.invoiceId ? await this.invoicesRepository.findById(notice.invoiceId) : null;
 
-          return notice?.invoiceId
-            ? ((await this.invoicesRepository.findById(notice.invoiceId))?.customerOrderReference ?? null)
-            : null;
+          return context(invoice, notice?.language);
+        }
+
+        case DeliverableDocumentType.SIGNED_DOCUMENT: {
+          const document = await this.signedDocuments?.findById(params.documentId);
+
+          return context(null, document?.language);
         }
 
         default:
-          return null;
+          return { customerReference: null, language: null };
       }
     } catch {
       // The cover page is printed without the reference rather than failing the letter.
-      return null;
+      return { customerReference: null, language: null };
     }
   }
 
@@ -166,14 +199,18 @@ export class PostalLetterService {
     const issuer = this.billingIssuerConfig.getConfig();
     const addressPosition = resolveAddressPosition();
     const coverPage = process.env.BILLING_POSTAL_COVER_PAGE?.trim().toLowerCase() !== 'false';
+    const documentContext = await this.documentContextOf(params);
+    // The letter (cover page) is in the language of the posted document.
+    const language = params.language ?? documentContext.language ?? FALLBACK_OUTPUT_LANGUAGE;
     const letter = await this.documents.build({
       documents: params.pdfs,
       recipient,
       issuer,
-      documentTitle: DOCUMENT_TITLES[params.documentType],
+      documentType: params.documentType,
+      language,
       documentNumber: params.documentNumber,
       documentDate: params.documentDate,
-      customerReference: await this.customerReferenceOf(params),
+      customerReference: documentContext.customerReference,
       addressPosition,
       coverPage,
       duplex: provider.printsDuplex(),
@@ -217,6 +254,7 @@ export class PostalLetterService {
       pageCount: result.pageCount ?? letter.pageCount,
       country: recipient.country,
       createdByUserId: params.adminUserId ?? null,
+      language,
     });
 
     await this.auditLog.log({
@@ -374,6 +412,8 @@ export class PostalLetterService {
         return await this.dunningNoticesRepository.releaseDelivery(letter.documentId, letter.claimedAt);
       case DeliverableDocumentType.ORDER_CONFIRMATION:
         return await this.offersRepository.releaseConfirmationSent(letter.documentId, letter.claimedAt);
+      case DeliverableDocumentType.SIGNED_DOCUMENT:
+        return (await this.signedDocuments?.release(letter.documentId, letter.claimedAt)) ?? false;
     }
   }
 
@@ -411,6 +451,11 @@ export class PostalLetterService {
           letter.documentId,
           letter.claimedAt,
           DocumentDeliveryChannel.LETTER,
+        );
+      case DeliverableDocumentType.SIGNED_DOCUMENT:
+        return (
+          (await this.signedDocuments?.claim(letter.documentId, letter.claimedAt, DocumentDeliveryChannel.LETTER)) ??
+          false
         );
     }
   }

@@ -165,6 +165,22 @@
     </fpc-form-field>
   </ng-template>
   <ng-container *ngTemplateOutlet="rateFields; context: { rate: editRate, prefix: 'edit' }"></ng-container>
+  @if (editForm.id) {
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Documents"
+      i18n-title="@@featureDocuments-sectionTitle"
+      collapseId="adminEmployeeProfileDocuments"
+      [flush]="true"
+      data-testid="admin-employee-profile-documents"
+    >
+      <framework-linked-documents
+        linkType="employee_profile"
+        [targetId]="editForm.id"
+        [hostModalOpen]="editModalOpen"
+      />
+    </fpc-collapsible-card>
+  }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -470,6 +486,12 @@
         </fpc-form-field>
       </div>
     </div>
+    <framework-output-language-field
+      class="d-block"
+      [controlId]="prefix + 'EmployeeLanguage'"
+      [value]="form.language ?? null"
+      (valueChange)="form.language = $event"
+    />
   </fpc-item-card>
   <fpc-item-card
     class="d-block"

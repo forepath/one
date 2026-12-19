@@ -70,6 +70,8 @@ export class InvoiceCreditDocumentsRepository {
     description?: string;
     creditTax?: number | null;
     taxRate?: number | null;
+    /** Output language (the credited invoice's language). */
+    language?: string | null;
   }): Promise<{ entity: InvoiceCreditDocumentEntity; created: boolean }> {
     const entity = this.repository.create({
       taxCategory: TaxCategory.STANDARD,
@@ -147,6 +149,8 @@ export class InvoiceCreditDocumentsRepository {
       taxRate?: number | null;
       sourceRef?: string | null;
       settlementComplete?: boolean;
+      /** Output language (the credited invoice's language). */
+      language?: string | null;
     },
     manager?: EntityManager,
   ): Promise<InvoiceCreditDocumentEntity> {

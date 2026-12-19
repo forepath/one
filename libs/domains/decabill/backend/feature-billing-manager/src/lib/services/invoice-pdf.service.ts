@@ -1,4 +1,4 @@
-import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { getTenantIdOrDefault, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
@@ -9,6 +9,7 @@ import type { CustomerProfileEntity } from '../entities/customer-profile.entity'
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
+import { PlatformPdfSealService } from '../signing/services/platform-pdf-seal.service';
 import type { CustomerReferenceSnapshot } from '../utils/customer-reference.utils';
 import { buildInvoicePdfStorageKey } from '../utils/invoice-pdf-storage.util';
 import { vatAccountingCurrency } from '../utils/vat-accounting-currency.util';
@@ -30,6 +31,7 @@ import { EInvoiceEmbedService, type FacturXDocumentMetadata } from './e-invoice-
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { EInvoiceUblService } from './e-invoice-ubl.service';
 import { EInvoiceXmlService } from './e-invoice-xml.service';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfHtmlRendererService } from './invoice-pdf-html-renderer.service';
 import {
   buildCreditNotePdfPresentation,
@@ -40,13 +42,18 @@ import { InvoicePdfTemplateService } from './invoice-pdf-template.service';
 import type { InvoicingPeriod } from './invoicing-period.util';
 import { StoredFileRegistryService } from './stored-file-registry.service';
 
-/** Factur-X title / author: "Invoice INV-2026-00001", issuer name. */
+/** Factur-X title / author / language: "Invoice INV-2026-00001" ("Rechnung INV-2026-00001"), issuer name. */
 export function facturXMetadata(
   documentTitle: string,
   documentNumber: string,
   issuer: Pick<BillingIssuerConfig, 'name'>,
+  language?: OutputLanguage,
 ): FacturXDocumentMetadata {
-  return { title: `${documentTitle} ${documentNumber}`, author: issuer.name };
+  return {
+    title: `${documentTitle} ${documentNumber}`,
+    author: issuer.name,
+    ...(language ? { language } : {}),
+  };
 }
 
 export interface VoidDocumentGenerationResult {
@@ -70,7 +77,13 @@ export class InvoicePdfService {
     @Optional() private readonly ublService?: EInvoiceUblService,
     @Optional() private readonly fx?: AccountingFxService,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() private readonly platformSeal?: PlatformPdfSealService,
   ) {}
+
+  /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */
+  private async sealed(content: Buffer): Promise<Buffer> {
+    return this.platformSeal ? await this.platformSeal.seal(content, { tenantId: getTenantIdOrDefault() }) : content;
+  }
 
   private async supportingDocumentsFor(document: CustomerReferenceSnapshot & { userId: string }) {
     return (await this.customerReferences?.supportingDocumentsFor(document)) ?? [];
@@ -255,10 +268,10 @@ export class InvoicePdfService {
     });
     const pdfBytes = await this.renderPdf(invoice, lineItems, issuer, buyer, presentation, authenticityShortSha);
     const embedded = await this.eInvoiceEmbedService.embedXmlInPdf(pdfBytes, xml, {
-      ...facturXMetadata(presentation.documentTitle, presentation.documentNumber, issuer),
+      ...facturXMetadata(presentation.documentTitle, presentation.documentNumber, issuer, presentation.language),
       conformanceLevel: embeddedProfile.conformanceLevel,
     });
-    const content = Buffer.from(embedded);
+    const content = await this.sealed(Buffer.from(embedded));
 
     await this.fileStorage.writeCustomerInvoiceFile(storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({
@@ -290,6 +303,8 @@ export class InvoicePdfService {
     }
 
     const documentNumber = buildCreditNoteNumber(originalInvoiceNumber);
+    // Credit notes are always in the language of the invoice they correct.
+    const language = documentLanguageOf(invoice);
     const documentOptions = await this.withTaxCurrency(
       withCustomerReferenceDocumentOptions(
         buildCreditNoteDocumentOptions(documentNumber, voidedAt, originalInvoiceNumber, note),
@@ -315,6 +330,7 @@ export class InvoicePdfService {
       originalInvoiceNumber,
       invoicingPeriod,
       note,
+      language,
     );
     const storageKey = buildInvoicePdfStorageKey(invoice, '-void.pdf');
     const authenticityShortSha = await this.reserveAuthenticityShortSha(storageKey);
@@ -322,9 +338,9 @@ export class InvoicePdfService {
     const embedded = await this.eInvoiceEmbedService.embedXmlInPdf(
       pdfBytes,
       xml,
-      facturXMetadata(presentation.documentTitle, documentNumber, issuer),
+      facturXMetadata(presentation.documentTitle, documentNumber, issuer, presentation.language),
     );
-    const content = Buffer.from(embedded);
+    const content = await this.sealed(Buffer.from(embedded));
 
     await this.fileStorage.writeCustomerInvoiceFile(storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({
@@ -359,6 +375,8 @@ export class InvoicePdfService {
     }
 
     const documentNumber = buildPartialCreditNoteNumber(originalInvoiceNumber, suffix);
+    // Credit notes are always in the language of the invoice they correct.
+    const language = documentLanguageOf(invoice);
     const syntheticLine = {
       id: 'synthetic-credit-line',
       invoiceId: invoice.id,
@@ -383,7 +401,7 @@ export class InvoicePdfService {
     } as InvoiceEntity;
     const documentOptions = await this.withTaxCurrency(
       withCustomerReferenceDocumentOptions(
-        buildPartialCreditNoteDocumentOptions(documentNumber, issuedAt, originalInvoiceNumber, creditGross),
+        buildPartialCreditNoteDocumentOptions(documentNumber, issuedAt, originalInvoiceNumber, creditGross, language),
         invoice,
         await this.supportingDocumentsFor(invoice),
       ),
@@ -406,6 +424,7 @@ export class InvoicePdfService {
       originalInvoiceNumber,
       creditGross,
       invoicingPeriod,
+      language,
     );
     const storageKey = buildInvoicePdfStorageKey(invoice, `-credit-${suffix}.pdf`);
     const authenticityShortSha = await this.reserveAuthenticityShortSha(storageKey);
@@ -420,9 +439,9 @@ export class InvoicePdfService {
     const embedded = await this.eInvoiceEmbedService.embedXmlInPdf(
       pdfBytes,
       xml,
-      facturXMetadata(presentation.documentTitle, documentNumber, issuer),
+      facturXMetadata(presentation.documentTitle, documentNumber, issuer, presentation.language),
     );
-    const content = Buffer.from(embedded);
+    const content = await this.sealed(Buffer.from(embedded));
 
     await this.fileStorage.writeCustomerInvoiceFile(storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({

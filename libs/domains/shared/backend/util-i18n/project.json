@@ -1,0 +1,8 @@
+{
+  "name": "shared-backend-util-i18n",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/backend/util-i18n/src",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:backend", "type:util"],
+  "targets": {}
+}

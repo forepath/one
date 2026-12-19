@@ -17,6 +17,9 @@ export const BILLING_SEARCH_ENTITY_TYPES = [
   'users',
   'backorders',
   'offers',
+  'documents',
+  'document-templates',
+  'document-building-blocks',
 ] as const;
 
 export type BillingSearchEntityType = (typeof BILLING_SEARCH_ENTITY_TYPES)[number];
@@ -58,6 +61,9 @@ export const BILLING_SEARCH_FIELDS: Record<BillingSearchEntityType, string[]> = 
   users: ['email', 'role', 'id'],
   backorders: ['status', 'failureReason', 'userId', 'planId', 'serviceTypeId', 'id'],
   offers: ['offerNumber', 'customerOrderReference', 'status', 'userEmail', 'userId', 'id'],
+  documents: ['number', 'title', 'status', 'language', 'customerUserId', 'id'],
+  'document-templates': ['number', 'name', 'id'],
+  'document-building-blocks': ['number', 'name', 'category', 'id'],
 };
 
 export const BILLING_SEARCH_REINDEX_BATCH_SIZE = 100;

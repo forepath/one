@@ -1,5 +1,6 @@
 import { PDFDocument, PageSizes } from 'pdf-lib';
 
+import { DeliverableDocumentType } from '../constants/document-delivery.constants';
 import type { BillingIssuerConfig } from '../services/billing-issuer-config.service';
 
 import { formatRecipientLines, PostalLetterDocumentService } from './postal-letter-document.service';
@@ -46,7 +47,7 @@ describe('PostalLetterDocumentService', () => {
       documents: [await pdfWithPages(2, 'invoice'), await pdfWithPages(1, 'effort report')],
       recipient,
       issuer,
-      documentTitle: 'Invoice',
+      documentType: DeliverableDocumentType.INVOICE,
       documentNumber: 'INV-1',
       addressPosition: 'left',
       coverPage: true,
@@ -64,7 +65,7 @@ describe('PostalLetterDocumentService', () => {
       documents: [await pdfWithPages(1, 'invoice'), await pdfWithPages(1, 'effort report')],
       recipient,
       issuer,
-      documentTitle: 'Invoice',
+      documentType: DeliverableDocumentType.INVOICE,
       documentNumber: 'INV-1',
       addressPosition: 'left',
       coverPage: true,
@@ -80,7 +81,7 @@ describe('PostalLetterDocumentService', () => {
       documents: [await pdfWithPages(3, 'offer')],
       recipient,
       issuer,
-      documentTitle: 'Offer',
+      documentType: DeliverableDocumentType.OFFER,
       documentNumber: 'OFF-1',
       addressPosition: 'right',
       coverPage: false,
@@ -96,7 +97,7 @@ describe('PostalLetterDocumentService', () => {
       documents: [],
       recipient,
       issuer,
-      documentTitle: 'Credit note',
+      documentType: DeliverableDocumentType.CREDIT_NOTE,
       documentNumber: 'INV-1-CN',
       documentDate: new Date('2026-11-25T10:00:00Z'),
       addressPosition: 'right',
@@ -108,8 +109,34 @@ describe('PostalLetterDocumentService', () => {
     expect(html).toContain('&lt;script&gt;');
     expect(html).toContain('Forepath &lt;GmbH&gt;, Weg 1, 10115 Berlin');
     expect(html).toContain('class="window right"');
-    expect(html).toContain('2026-11-25');
+    expect(html).toContain('25 Nov 2026');
     expect(html).toContain('FRANCE');
+    expect(html).toContain('lang="en"');
+    expect(html).toContain('Credit note');
+    expect(html).toContain('Please find the credit note INV-1-CN enclosed.');
+  });
+
+  it('writes the cover page in the language of the posted document', () => {
+    const html = service.renderCoverHtml({
+      documents: [],
+      recipient,
+      issuer,
+      documentType: DeliverableDocumentType.OFFER,
+      language: 'de',
+      documentNumber: 'OFF-1',
+      documentDate: new Date('2026-11-25T10:00:00Z'),
+      customerReference: 'PO-7',
+      addressPosition: 'left',
+      coverPage: true,
+      duplex: false,
+    });
+
+    expect(html).toContain('lang="de"');
+    expect(html).toContain('Angebot');
+    expect(html).toContain('Anbei erhalten Sie das Angebot OFF-1.');
+    expect(html).toContain('25.11.2026');
+    expect(html).toContain('Ihr Zeichen: PO-7');
+    expect(html).toContain('USt-IdNr. DE123');
   });
 
   it('leaves the zone above the address empty for providers that print their own sender block', () => {
@@ -117,7 +144,7 @@ describe('PostalLetterDocumentService', () => {
       documents: [],
       recipient,
       issuer,
-      documentTitle: 'Invoice',
+      documentType: DeliverableDocumentType.INVOICE,
       documentNumber: 'INV-1',
       addressPosition: 'left',
       coverPage: true,

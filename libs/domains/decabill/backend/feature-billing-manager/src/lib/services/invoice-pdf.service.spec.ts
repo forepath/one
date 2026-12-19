@@ -214,6 +214,73 @@ describe('InvoicePdfService', () => {
     });
   });
 
+  describe('output language', () => {
+    const germanInvoice = { ...invoice, language: 'de', paymentDueDays: 14 } as InvoiceEntity;
+
+    it('regenerates an issued invoice in its frozen language (PDF, Factur-X metadata, XML texts)', async () => {
+      const embedSpy = jest.spyOn(eInvoiceEmbedService, 'embedXmlInPdf');
+
+      await service.generateAndStore(germanInvoice, lineItems, issuer, buyer, purchaseOrderReference, invoicingPeriod);
+
+      expect(invoicePdfHtmlRendererService.renderHtmlToPdf).toHaveBeenCalledWith(
+        expect.stringContaining('<html lang="de">'),
+      );
+      expect(embedSpy.mock.calls[0][2]).toEqual(
+        expect.objectContaining({ title: 'Rechnung INV-2026-00001', language: 'de' }),
+      );
+      expect(embedSpy.mock.calls[0][1]).toContain('Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum ohne Abzug.');
+    });
+
+    it('renders legacy invoices without a language in English', async () => {
+      const embedSpy = jest.spyOn(eInvoiceEmbedService, 'embedXmlInPdf');
+
+      await service.generateAndStore(invoice, lineItems, issuer, buyer, purchaseOrderReference, invoicingPeriod);
+
+      expect(embedSpy.mock.calls[0][2]).toEqual(expect.objectContaining({ title: 'Invoice INV-2026-00001' }));
+    });
+
+    it('writes the credit note of a voided invoice in the invoice language', async () => {
+      const embedSpy = jest.spyOn(eInvoiceEmbedService, 'embedXmlInPdf');
+
+      await service.generateVoidDocumentAndStore(
+        germanInvoice,
+        new Date('2026-06-10T12:00:00Z'),
+        lineItems,
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+      );
+
+      expect(invoicePdfHtmlRendererService.renderHtmlToPdf).toHaveBeenCalledWith(
+        expect.stringMatching(/Rechnungskorrektur[\s\S]*INV-2026-00001-CN/),
+      );
+      expect(embedSpy.mock.calls[0][2]).toEqual(
+        expect.objectContaining({ title: 'Rechnungskorrektur INV-2026-00001-CN', language: 'de' }),
+      );
+    });
+
+    it('writes partial credit notes and their settlement terms in the invoice language', async () => {
+      const embedSpy = jest.spyOn(eInvoiceEmbedService, 'embedXmlInPdf');
+
+      await service.generatePartialCreditDocumentAndStore(
+        germanInvoice,
+        new Date('2026-06-10'),
+        issuer,
+        buyer,
+        purchaseOrderReference,
+        invoicingPeriod,
+        10,
+        11.9,
+        'Erstattung',
+        'abc',
+      );
+
+      expect(embedSpy.mock.calls[0][1]).toContain('Verrechnung mit dem offenen Betrag der Rechnung INV-2026-00001');
+      expect(embedSpy.mock.calls[0][2]).toEqual(expect.objectContaining({ language: 'de' }));
+    });
+  });
+
   describe('readPdf', () => {
     it('reads file via file storage', async () => {
       const buffer = Buffer.from('pdf');

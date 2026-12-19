@@ -172,4 +172,106 @@ describe('ProjectEffortReportService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
+
+  describe('output language', () => {
+    const outputLanguage = { forCustomer: jest.fn() };
+    const entry = {
+      startedAt: new Date('2026-06-01T08:00:00.000Z'),
+      endedAt: new Date('2026-06-01T09:30:00.000Z'),
+      durationMinutes: 90,
+      description: 'Planning',
+      ticketId: null,
+      billedAt: new Date('2026-06-30T00:00:00.000Z'),
+    };
+    const trip = {
+      startedAt: new Date('2026-06-01T10:00:00.000Z'),
+      endedAt: new Date('2026-06-01T10:45:00.000Z'),
+      licensePlate: 'B-XY 1',
+      startAddress: 'Berlin',
+      endAddress: 'Potsdam',
+      purpose: 'Workshop',
+      businessPartner: null,
+      distanceKm: 1234.5,
+      durationMinutes: 45,
+      billedAt: null,
+    };
+
+    beforeEach(() => {
+      process.env.BILLING_ACCOUNTING_TIMEZONE = 'Europe/Berlin';
+      service = new ProjectEffortReportService(
+        { ...projectsRepository, findTripsInRange: jest.fn(async () => [trip]) } as never,
+        timeEntriesRepository as never,
+        ticketsRepository as never,
+        effortReportPdfService as never,
+        billingIssuerConfig as never,
+        outputLanguage as never,
+      );
+      projectsRepository.findByIdOrThrow.mockResolvedValue({ ...project, userId: 'customer-1' });
+    });
+
+    afterEach(() => {
+      delete process.env.BILLING_ACCOUNTING_TIMEZONE;
+    });
+
+    it("writes live reports in the project customer's language", async () => {
+      outputLanguage.forCustomer.mockResolvedValue('de');
+      timeEntriesRepository.findByProjectInRange.mockResolvedValue([entry]);
+
+      await service.generateLivePdf('p1', { from, to });
+
+      expect(outputLanguage.forCustomer).toHaveBeenCalledWith('customer-1');
+      expect(effortReportPdfService.renderPdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          lang: 'de',
+          title: 'Aufwandsbericht',
+          totalDuration: '1 Std. 30 Min.',
+          entries: [
+            expect.objectContaining({
+              period: '01.06.2026 10:00 – 11:30',
+              billingStatus: 'Abgerechnet',
+            }),
+          ],
+          trips: [expect.objectContaining({ distance: '1.234,5 km', billingStatus: 'Nicht abgerechnet' })],
+          totalTravelDuration: '45 Min.',
+        }),
+      );
+    });
+
+    it('reuses the frozen language of the invoice for billed reports', async () => {
+      outputLanguage.forCustomer.mockResolvedValue('en');
+      effortReportPdfService.generateAndStore.mockResolvedValue('key');
+
+      await service.generateAndStoreForBilling(
+        { id: 'inv-1', invoiceNumber: 'INV-1', language: 'de' } as InvoiceEntity,
+        project as never,
+        [entry] as never,
+        new Date(from),
+        new Date(to),
+      );
+
+      expect(outputLanguage.forCustomer).not.toHaveBeenCalled();
+      expect(effortReportPdfService.generateAndStore).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ lang: 'de', title: 'Arbeitsbericht' }),
+      );
+    });
+
+    it("falls back to the customer's language when the invoice has none", async () => {
+      outputLanguage.forCustomer.mockResolvedValue('en');
+      effortReportPdfService.generateAndStore.mockResolvedValue('key');
+
+      await service.generateAndStoreForBilling(
+        { id: 'inv-1', invoiceNumber: 'INV-1' } as InvoiceEntity,
+        { ...project, userId: 'customer-1' } as never,
+        [entry] as never,
+        new Date(from),
+        new Date(to),
+      );
+
+      expect(effortReportPdfService.generateAndStore).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ lang: 'en', title: 'Work report', totalDuration: '1h 30m' }),
+      );
+    });
+  });
 });

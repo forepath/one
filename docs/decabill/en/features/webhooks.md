@@ -118,7 +118,7 @@ Events are published from the **billing** service after successful mutations. Ch
 - `auto_billing.enabled`, `auto_billing.disabled`
 - `payment_method.attached`
 - `customer_trust.level_changed`
-- `customer_profile.created`, `customer_profile.updated`, `customer_profile.deleted`: identifiers only (`profileId`, `userId`, `customerNumber`)
+- `customer_profile.created`, `customer_profile.updated`, `customer_profile.deleted`: identifiers only (`profileId`, `userId`, `customerNumber`, `language`)
 - `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
 - `supplier_profile.custom_data_added`, `supplier_profile.custom_data_updated`, `supplier_profile.custom_data_deleted`
@@ -174,7 +174,7 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 
 `supplier_profile.*` and `supplier_invoice.*` events are tenant-scoped admin operations; `client_id` is omitted. Custom data values are never included. See [Supplier profiles](./supplier-profiles.md) and [Supplier invoices](./supplier-invoices.md).
 
-`employee_profile.*` events are tenant-scoped admin operations; `client_id` is omitted. `created` / `updated` / `deleted` carry `profileId`, `userId` and `employeeNumber` (`updated` adds `changed`, the changed field names; a changed internal hourly cost rate is listed as `hourlyCostRate`, never its value); `employee_profile.custom_data_*` carry `profileId`, `userId` and `key` only. No address, contact or custom data values. See [Employee profiles](./employee-profiles.md).
+`employee_profile.*` events are tenant-scoped admin operations; `client_id` is omitted. `created` / `updated` / `deleted` carry `profileId`, `userId`, `employeeNumber` and `language` (`updated` adds `changed`, the changed field names; a changed internal hourly cost rate is listed as `hourlyCostRate`, never its value); `employee_profile.custom_data_*` carry `profileId`, `userId` and `key` only. No address, contact or custom data values. See [Employee profiles](./employee-profiles.md).
 
 `supplier_creditor.allocated` fires when DATEV export assigns a new creditor account to a supplier. It includes `tenantId`, `supplierId` and `creditorNumber` (no address fields).
 
@@ -186,6 +186,16 @@ Dunning and collection payloads carry identifiers and amounts only, never addres
 - `reference_document.uploaded`, `reference_document.deleted`: documents backing a reference or a supplier invoice (`referenceDocument`: `id`, `ownerType` `customer_reference` | `supplier_invoice`, `ownerId`, `userId`, `contentType`, `byteSize`, `uploadedByAdmin`; no file name)
 
 Payloads of `offer.*`, `invoice.*`, `subscription.*`, `project.*` and `article_order.*` events include `customerReferences` (`orderReference`, `orderDate`, `contractReference`, `projectReference`, `buyerReference`, or `null`). Unlike other free text, reference values are part of payloads on purpose: a purchase order number is the business identifier integrations (ERP, procurement) match documents by. See [Customer references](./customer-references.md).
+
+### Documents and e-signatures
+
+- `document.created`, `document.updated`, `document.deleted`: drafts created, changed or deleted
+- `document.sent` (sent for signature), `document.completed` (final PDF archived; adds `documentIdShort`), `document.declined`, `document.voided`, `document.expired`
+- `document.delivered`: final copy sent to the customer via the spooler (adds `channel`: `email` | `letter`)
+- `document.party.invited`, `document.party.viewed`, `document.party.signed`, `document.party.declined`: party events
+- `document_template.version_published`, `document_building_block.version_published`: a version was published (`templateId` or `buildingBlockId`, `number`, `version`, `versionId`, `languages`)
+
+Document payloads: `documentId`, `number`, `status`, `language`, `source`, `templateId`, `templateVersionId`, `customerUserId`, `sentAt`, `expiresAt`, `completedAt`, and where relevant `counts` (`signers`, `signed`, `copyRecipients`). Party events add `partyId`, `roleKey`, `kind`, `action`, `partyStatus`, `signingOrder`, `userId` and `method`. Titles, names, emails, field values, decline or void reasons, IP addresses and signature evidence are never included. See [Documents and e-signatures](./documents-and-signatures.md).
 
 ### Identity
 

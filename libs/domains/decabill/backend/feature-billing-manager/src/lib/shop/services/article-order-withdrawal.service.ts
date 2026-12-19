@@ -11,6 +11,7 @@ import { BillingAuditLogService } from '../../services/billing-audit-log.service
 import { InvoiceService } from '../../services/invoice.service';
 import { PromotionRedemptionService } from '../../services/promotion-redemption.service';
 import { WithdrawalRefundService } from '../../services/withdrawal-refund.service';
+import { lineText } from '../../utils/line-text.util';
 import { ARTICLE_ORDER_WITHDRAWABLE_STATUSES, ArticleOrderStatus } from '../constants/shop.constants';
 import type { ArticleOrderWithdrawalResultDto, ArticleOrderWithdrawResponseDto } from '../dto/shop.dto';
 import type { ArticleOrderEntity } from '../entities/article-order.entity';
@@ -195,7 +196,8 @@ export class ArticleOrderWithdrawalService {
         null,
         actor.adminUserId,
         { articleOrderId: order.id, withdrawal: true },
-        { note: `Order ${order.orderNumber} withdrawn` },
+        // Printed on the void document: in the invoice's language.
+        { note: (language) => lineText(language, 'orderWithdrawnNote', { number: order.orderNumber }) },
       );
 
       return { invoiceOutcome: 'voided', paymentRefundStatus: 'not_applicable' };

@@ -25,6 +25,7 @@ import { recordDocumentIssued } from '../utils/billing-metrics.utils';
 import { calculateProratedAmount } from '../utils/billing-proration.util';
 import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
@@ -37,6 +38,7 @@ import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { DocumentSettlementService } from './document-settlement.service';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
@@ -121,7 +123,8 @@ export class WithdrawalRefundService {
     // Credit from the invoice that was actually issued (its tax snapshot, never more than it charged).
     const snapshotAmounts = await this.capToInvoice(invoice, amounts);
     const suffix = withdrawnAt.getTime().toString(36);
-    const lineDescription = `Unused subscription period (${subscription.number})`;
+    // The credit note is in the language of the invoice it corrects (its line text too).
+    const lineDescription = lineText(documentLanguageOf(invoice), 'unusedPeriod', { number: subscription.number });
     const buyer = await this.customerProfilesRepository.findByUserId(subscription.userId);
 
     if (!buyer) {
@@ -157,6 +160,8 @@ export class WithdrawalRefundService {
           creditTax: Math.round((snapshotAmounts.refundGross - snapshotAmounts.refundNet) * 100) / 100,
           taxRate: snapshotAmounts.taxRate,
           pdfStorageKey: storageKey,
+          // Credit notes are in the language of the invoice they correct.
+          language: documentLanguageOf(invoice),
           reason: 'withdrawal',
           withdrawnAt,
           taxCategory,
@@ -332,9 +337,9 @@ export class WithdrawalRefundService {
 
       const taxCategory = group.category ?? params.fallbackTaxCategory ?? TaxCategory.STANDARD;
       const suffix = `${withdrawnAt.getTime().toString(36)}${index > 0 ? `-${index}` : ''}`;
-      const description = shipping
-        ? `Shipping refund, withdrawal of ${params.orderNumber}`
-        : `Withdrawal of order ${params.orderNumber}`;
+      const description = lineText(documentLanguageOf(invoice), shipping ? 'orderShippingRefund' : 'orderWithdrawal', {
+        number: params.orderNumber,
+      });
 
       index += 1;
 
@@ -363,6 +368,8 @@ export class WithdrawalRefundService {
             creditTax: roundCurrencyAmount(gross - net, invoice.currency),
             taxRate: rate,
             pdfStorageKey: storageKey,
+            // Credit notes are in the language of the invoice they correct.
+            language: documentLanguageOf(invoice),
             reason: 'withdrawal',
             withdrawnAt,
             taxCategory,

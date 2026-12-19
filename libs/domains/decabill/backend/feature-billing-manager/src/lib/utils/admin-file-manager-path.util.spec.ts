@@ -64,6 +64,7 @@ describe('admin-file-manager-path.util', () => {
       'accounting',
       'vehicles',
       'reference',
+      'documents',
     ]);
     expect(structuralChildrenForPath(['reference'], AdminFileManagerView.TENANT)).toEqual(['documents']);
     expect(structuralChildrenForPath(['vehicles'], AdminFileManagerView.TENANT)).toEqual(['documents', 'reports']);

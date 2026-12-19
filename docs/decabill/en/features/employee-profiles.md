@@ -10,7 +10,7 @@ Customer profiles describe an account as a **customer** (user mode). Admins and 
 
 - One employee profile per admin or manager account. A regular user cannot get one (`400`).
 - On create, the billing manager allocates a read-only **employee number** `EMP-######`. It has its own counter (`billing_employee_number_sequences`), separate from customer (`CUS-`) and supplier (`SUP-`) numbers, in the same number scope (`TENANTS_SHARED_NUMBERS`). Numbers are never reassigned, not even after a delete. See [Numbering](./numbering.md).
-- Fields: first and last name, address lines, postal code, city, state, country, email, phone, and admin-only custom data. Customer-only data (company, VAT ID, currency, payment methods, trust score, dunning) is not part of it.
+- Fields: first and last name, address lines, postal code, city, state, country, email, phone, **language** (preferred output language `en` / `de` of documents and emails addressed to the employee, such as lending documents, and of account emails; also the default language of signable documents where the employee is the first party; empty = tenant default, prefilled with the console language, see [Document languages](./document-languages.md)), and admin-only custom data. Customer-only data (company, VAT ID, currency, payment methods, trust score, dunning) is not part of it.
 - The profile keeps its own tenant. When its account is demoted to a regular user, or deleted, the profile stays and is shown as **Former**; admins delete it by hand when it is no longer needed.
 
 ## Console

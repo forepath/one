@@ -1,3 +1,5 @@
+import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
+
 import type { BillingDocumentBranding } from '../../services/billing-document-branding-config.service';
 
 export interface ProjectEffortReportEntryView {
@@ -19,6 +21,8 @@ export interface ProjectTravelReportEntryView {
 }
 
 export interface ProjectEffortReportViewModel {
+  /** Output language of the report (labels, dates, numbers); English when absent. */
+  lang?: OutputLanguage;
   title: string;
   companyName: string;
   projectName: string;

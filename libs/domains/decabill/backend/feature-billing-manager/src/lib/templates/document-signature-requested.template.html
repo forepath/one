@@ -1,0 +1,22 @@
+{{#> email-layout}}
+<h1 class="email-title">{{t "documents.email.signatureRequested.title"}}</h1>
+<p>
+  {{#if greetingFallback}}{{t "email.common.greetingFallback"}}{{else}}{{t "email.common.greeting"
+  name=recipientName}}{{/if}}
+</p>
+<p>
+  {{t "documents.email.signatureRequested.intro" senderName=senderName documentTitle=documentTitle
+  documentNumber=documentNumber}}
+</p>
+{{#if message}}
+<p>{{t "documents.email.common.message"}}</p>
+<p class="muted">{{message}}</p>
+{{/if}} {{#if expiresAtLabel}}
+<p>{{t "documents.email.common.signBy" date=expiresAtLabel}}</p>
+{{/if}}
+<p><a href="{{signingUrl}}">{{t "documents.email.common.action"}}</a></p>
+{{#if personalLink}}
+<p class="muted">{{t "documents.email.common.linkHint"}}</p>
+{{else}}
+<p class="muted">{{t "documents.email.common.accountHint"}}</p>
+{{/if}} {{/email-layout}}

@@ -193,5 +193,17 @@ describe('document-terms.utils', () => {
       expect(formatPaymentTerms(1)).toBe('Payable within 1 day of the invoice date without deduction.');
       expect(formatPaymentTerms(30)).toBe('Payable within 30 days of the invoice date without deduction.');
     });
+
+    it('formats payment and delivery terms in German', () => {
+      expect(formatPaymentTerms(0, 'de')).toBe('Zahlbar sofort ohne Abzug.');
+      expect(formatPaymentTerms(1, 'de')).toBe('Zahlbar innerhalb von 1 Tag ab Rechnungsdatum ohne Abzug.');
+      expect(formatPaymentTerms(14, 'de')).toBe('Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum ohne Abzug.');
+      expect(formatDeliveryTerms({ code: DeliveryTermsCode.DDP, place: 'Wien', text: null }, 'de')).toBe(
+        'DDP – Geliefert verzollt, Wien (Incoterms® 2020)',
+      );
+      expect(formatDeliveryTerms({ code: DeliveryTermsCode.CUSTOM, place: null, text: 'Online access' }, 'de')).toBe(
+        'Online access',
+      );
+    });
   });
 });

@@ -21,6 +21,8 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Admin Overview](./admin-overview.md)** Dashboard of the key tenant figures, with other tenants and combined numbers for global-view tenants
 - **[Postal delivery](./postal-delivery.md)** Invoices, credit notes and offers sent as physical letters through Pingen (or a plugin provider), with letter status webhooks
 - **[Spooler](./spooler.md)** Background document sends and printouts with retries, retry / cancel and file downloads
+- **[Documents and e-signatures](./documents-and-signatures.md)** Contracts and other documents from versioned templates and building blocks or uploaded PDFs, signed by employees, customers and external signers, sealed with protocol pages and publicly verifiable
+- **[Document languages](./document-languages.md)** Every PDF and email in the recipient's language (English, German), frozen on each issued record
 - **[Dunning and collection](./dunning.md)** Numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
@@ -156,6 +158,20 @@ The customer's own references (purchase order, contract, project, buyer referenc
 ### [Document branding](./document-branding.md)
 
 Logo and brand color on generated PDFs (invoices, credit notes, offers, effort reports, inventory movement documents), set per tenant, for all tenants, or via environment.
+
+### [Documents and e-signatures](./documents-and-signatures.md)
+
+Signable documents with parties, roles and signing order, written in an editor from versioned building blocks and templates or uploaded as PDF. Signers confirm with step-up or an emailed code; completion stamps the signatures, appends protocol pages and embeds one PAdES signature per signer plus the tenant's platform seal.
+
+**Key Capabilities**:
+
+- Building blocks and templates with immutable published versions, one variant per language, archived specimens
+- Employees, customers (routing group `documents`) and external signers via link and code; electronic or paper signatures
+- Reminders, expiry, decline, void, replace; public `/verify` page; delivery and printing through the spooler; webhooks and action center to-dos
+
+### [Document languages](./document-languages.md)
+
+Recipient-facing PDFs and emails in English or German: profile language, else the tenant default `BILLING_DEFAULT_LANGUAGE`, else English. The language is frozen on every issued record; templates and building blocks are the only multi-language artefacts.
 
 ### [Invoices](./invoices.md)
 

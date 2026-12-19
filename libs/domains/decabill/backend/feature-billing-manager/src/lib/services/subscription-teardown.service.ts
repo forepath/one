@@ -12,10 +12,12 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { SubscriptionShippingService } from '../shipping/services/subscription-shipping.service';
 import { SubscriptionShopService } from '../shop/services/subscription-shop.service';
 import { openPositionCurrency } from '../utils/currency-amount.util';
+import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolveItemProvider as resolveSubscriptionItemProvider } from '../utils/provider-selection.utils';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
+import { BillingOutputLanguageService } from './billing-output-language.service';
 import { HostnameReservationService } from './hostname-reservation.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { ScriptDeliveryService } from './script-delivery.service';
@@ -47,6 +49,7 @@ export class SubscriptionTeardownService {
     @Optional() private readonly subscriptionShipping?: SubscriptionShippingService,
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   /**
@@ -194,12 +197,15 @@ export class SubscriptionTeardownService {
 
     if (!options.skipOpenPosition) {
       try {
+        // The position's text is printed on the customer's next invoice: in the customer's language.
+        const language = await customerLineLanguage(this.languages, subscription.userId);
+
         await this.openPositionsRepository.create({
           subscriptionId: subscription.id,
           userId: subscription.userId,
-          description: options.withdrawn
-            ? `Subscription ${subscription.number} (withdrawn)`
-            : `Subscription ${subscription.number}`,
+          description: lineText(language, options.withdrawn ? 'subscriptionWithdrawn' : 'subscriptionNumbered', {
+            number: subscription.number,
+          }),
           billUntil,
           skipIfNoBillableAmount: true,
           ...openPositionCurrency(subscription.currency),

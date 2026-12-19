@@ -1,0 +1,22 @@
+.doc-role-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.doc-role-row__swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.doc-role-row__label {
+  flex: 2 1 0;
+  min-width: 0;
+}
+
+.doc-role-row__key {
+  flex: 1 1 0;
+  min-width: 0;
+}

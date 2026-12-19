@@ -79,4 +79,11 @@ export class EmployeeProfileEntity {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  /**
+   * Preferred output language (`en`, `de`) of documents and emails addressed to this person; null follows the
+   * default (`BILLING_DEFAULT_LANGUAGE`, else English). Changes only affect future outputs.
+   */
+  @Column({ type: 'varchar', length: 8, nullable: true, name: 'language' })
+  language?: string | null;
 }

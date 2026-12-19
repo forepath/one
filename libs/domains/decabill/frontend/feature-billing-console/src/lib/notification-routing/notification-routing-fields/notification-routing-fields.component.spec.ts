@@ -38,7 +38,7 @@ describe('NotificationRoutingFieldsComponent', () => {
     expect(
       element.querySelector('[data-testid="collapsible-card-toggle"] button, [data-testid="collapsible-card-toggle"]'),
     ).toBeTruthy();
-    expect(element.querySelectorAll('[data-testid^="notification-routing-group-"]')).toHaveLength(5);
+    expect(element.querySelectorAll('[data-testid^="notification-routing-group-"]')).toHaveLength(6);
     expect(element.querySelectorAll('framework-notification-route-fields')).toHaveLength(1);
     expect(element.querySelector('[data-testid="notification-routing-count"]')).toBeNull();
     expect((element.querySelector('#editRoutinginvoicingEmail') as HTMLInputElement | null)?.value).toBe(
@@ -62,7 +62,7 @@ describe('NotificationRoutingFieldsComponent', () => {
     expect(payments.textContent).toContain('Payment confirmations, failed payments and dunning notices.');
     expect(payments.querySelector('framework-notification-route-fields')).toBeNull();
     expect(payments.querySelector('[data-testid="notification-routing-add"]')).toBeTruthy();
-    expect(element.querySelectorAll('[data-testid="notification-routing-add"]')).toHaveLength(4);
+    expect(element.querySelectorAll('[data-testid="notification-routing-add"]')).toHaveLength(5);
   });
 
   it('writes edits of a group back to the bound routing without touching the other groups', () => {

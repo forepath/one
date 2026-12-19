@@ -1,8 +1,11 @@
 import { randomUUID } from 'crypto';
 
+import { resolveOutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { DataSource, EntityManager, In } from 'typeorm';
 
+import { BILLING_MESSAGES } from '../../i18n/billing-messages';
+import { BILLING_DEFAULT_LANGUAGE_KEY } from '../../services/billing-output-language.service';
 import {
   AccountingAccountType,
   AccountingPeriodStatus,
@@ -153,7 +156,11 @@ export class AccountingJournalService {
           documentDate: options.documentDate ?? original.documentDate,
           documentNumber: original.documentNumber,
           externalReference: original.externalReference ?? null,
-          description: `Storno: ${options.reason ? `${options.reason} – ` : ''}${original.description}`.slice(0, 255),
+          description: BILLING_MESSAGES.translate(
+            resolveOutputLanguage(process.env[BILLING_DEFAULT_LANGUAGE_KEY]),
+            options.reason ? 'booking.reversalWithReason' : 'booking.reversal',
+            { reason: options.reason, description: original.description },
+          ).slice(0, 255),
           kind: JournalEntryKind.REVERSAL,
           sourceType: original.sourceType,
           sourceId: original.sourceId,

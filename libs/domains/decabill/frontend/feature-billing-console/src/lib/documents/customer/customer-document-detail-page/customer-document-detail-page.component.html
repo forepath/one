@@ -1,0 +1,103 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="customer-document-page">
+  <fpc-page-header [title]="detail()?.title ?? pageTitle">
+    <a
+      fpcPageHeaderTitle
+      routerLink="/documents"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="customer-document-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (readonlyDetail(); as d) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm"
+        ><span class="font-monospace">{{ d.number }}</span></fpc-badge
+      >
+    }
+    @if (readonlyDetail(); as d) {
+      <fpc-badge fpcPageHeaderContext size="sm" [tone]="statusTone(d.status)">{{ statusLabel(d.status) }}</fpc-badge>
+    }
+    @if (headerDetail()?.hasContent) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [title]="downloadContentLabel"
+        [ariaLabel]="downloadContentLabel"
+        (clicked)="download('content')"
+        data-testid="customer-document-download-content"
+      >
+        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (headerDetail()?.hasFinal) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="primary"
+        iconOnly
+        [title]="downloadFinalLabel"
+        [ariaLabel]="downloadFinalLabel"
+        (clicked)="download('final')"
+        data-testid="customer-document-download-final"
+      >
+        <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  </fpc-page-header>
+
+  @if (error(); as errorText) {
+    <fpc-alert [flush]="true" variant="danger" [message]="errorText" data-testid="customer-document-error" />
+  }
+  @if (downloadError(); as downloadErrorText) {
+    <fpc-alert
+      [flush]="true"
+      variant="danger"
+      [message]="downloadErrorText"
+      dismissible
+      (closed)="downloadError.set(null)"
+    />
+  }
+
+  @if (loading() && !detail()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (signingTarget(); as target) {
+    <div class="flex-grow-1 min-h-0 overflow-auto p-3">
+      <framework-document-signing [target]="target" embedded />
+    </div>
+  } @else if (readonlyDetail(); as d) {
+    <div class="customer-document__scroll" data-testid="customer-document-readonly">
+      <fpc-panel-grid [columns]="3">
+        <fpc-panel [title]="detailsTitle">
+          <fpc-key-value-list [items]="detailItems()" [columns]="1" data-testid="customer-document-details" />
+        </fpc-panel>
+        <fpc-panel [title]="partiesTitle" [span]="2" flush>
+          <fpc-data-table
+            nested
+            [ariaLabel]="partiesTitle"
+            [columns]="partyColumns"
+            [rows]="d.parties"
+            [searchable]="false"
+            [showColumnChooser]="false"
+            emptyIcon="people"
+            data-testid="customer-document-parties"
+          >
+            <ng-template fpcTableCell="party" let-row>
+              <div class="fw-medium text-truncate">{{ row.name }}</div>
+              @if (row.company) {
+                <div class="small text-body-secondary text-truncate">{{ row.company }}</div>
+              }
+            </ng-template>
+            <ng-template fpcTableCell="status" let-row>
+              @if (row.action === 'cc') {
+                <fpc-badge size="sm" tone="neutral" i18n="@@featureDocuments-copyRecipient">Copy</fpc-badge>
+              } @else {
+                <fpc-badge size="sm" [tone]="partyStatusTone(row.status)">{{ partyStatusLabel(row.status) }}</fpc-badge>
+              }
+            </ng-template>
+          </fpc-data-table>
+        </fpc-panel>
+      </fpc-panel-grid>
+    </div>
+  }
+</div>

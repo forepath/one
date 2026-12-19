@@ -1,0 +1,203 @@
+<fpc-modal [(open)]="open" size="lg" [title]="modalTitle" (closed)="closed.emit()">
+  <form (ngSubmit)="submit()">
+    <div class="d-flex flex-column gap-3">
+      @if (error(); as message) {
+        <fpc-alert variant="danger" [message]="message" data-testid="doc-create-error" />
+      }
+      <fpc-item-card
+        class="d-block"
+        title="Start from"
+        i18n-title="@@featureDocumentsCreate-source"
+        data-testid="doc-create-source-card"
+      >
+        <fpc-form-check-group>
+          @for (option of sourceOptions; track option.id) {
+            <fpc-form-check
+              type="radio"
+              name="docCreateSource"
+              [checkId]="'docCreateSource-' + option.id"
+              [value]="option.id"
+              [label]="option.label"
+              [checked]="source() === option.id"
+              (valueSelect)="selectSource($event)"
+              [attr.data-testid]="'doc-create-source-' + option.id"
+            />
+          }
+        </fpc-form-check-group>
+      </fpc-item-card>
+
+      @if (source() === 'template') {
+        <fpc-item-card
+          class="d-block"
+          title="Template"
+          i18n-title="@@featureDocumentsCreate-template"
+          data-testid="doc-create-template-card"
+        >
+          <div class="row g-3">
+            <div class="col-12">
+              <fpc-form-field forId="docCreateTemplate" [label]="templateLabel" required>
+                <fpc-form-control
+                  controlType="select"
+                  controlId="docCreateTemplate"
+                  name="docCreateTemplate"
+                  [disabled]="templatesLoading()"
+                  [ngModel]="templateIdValue()"
+                  (ngModelChange)="selectTemplate($event)"
+                  data-testid="doc-create-template"
+                >
+                  <option value="" disabled i18n="@@featureDocumentsCreate-chooseTemplate">Choose a template</option>
+                  @for (option of templateOptions(); track option.id) {
+                    <option [value]="option.id">{{ option.name }} ({{ option.number }})</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docCreateVersion"
+                i18n-label="@@featureDocumentsAuthoring-colVersion"
+                label="Version"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="docCreateVersion"
+                  name="docCreateVersion"
+                  [disabled]="versions().length === 0"
+                  [ngModel]="versionId()"
+                  (ngModelChange)="selectVersion($event)"
+                  data-testid="doc-create-version"
+                >
+                  @for (option of versions(); track option.id) {
+                    <option [value]="option.id">v{{ option.version }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docCreateTemplateLanguage"
+                i18n-label="@@featureDocumentsAdmin-colLanguage"
+                label="Language"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="docCreateTemplateLanguage"
+                  name="docCreateTemplateLanguage"
+                  [disabled]="versionLanguages().length === 0"
+                  [ngModel]="language()"
+                  (ngModelChange)="language.set($event)"
+                  data-testid="doc-create-template-language"
+                >
+                  @for (option of versionLanguages(); track option.id) {
+                    <option [value]="option.id">{{ option.label }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+          </div>
+        </fpc-item-card>
+      }
+
+      @if (source() === 'upload') {
+        @if (uploadError(); as message) {
+          <fpc-alert variant="danger" [message]="message" data-testid="doc-create-upload-error" />
+        }
+        <fpc-item-card
+          class="d-block"
+          title="PDF"
+          i18n-title="@@featureDocumentsCreate-pdfCard"
+          data-testid="doc-create-pdf-card"
+        >
+          <input
+            #fileInput
+            type="file"
+            class="d-none"
+            accept="application/pdf,.pdf"
+            (change)="onFileSelected($event)"
+            data-testid="doc-create-file"
+          />
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <fpc-button
+              variant="secondary"
+              [loading]="uploading()"
+              (clicked)="fileInput.click()"
+              data-testid="doc-create-upload"
+              i18n="@@featureDocumentsEditor-uploadPdf"
+              >Upload PDF</fpc-button
+            >
+            @if (upload(); as u) {
+              <span class="small text-body-secondary" data-testid="doc-create-upload-name">{{ u.fileName }}</span>
+            }
+          </div>
+        </fpc-item-card>
+      }
+
+      <fpc-item-card
+        class="d-block"
+        title="Document"
+        i18n-title="@@featureDocumentsCreate-documentCard"
+        data-testid="doc-create-document-card"
+      >
+        <div class="row g-3">
+          <div [class]="source() === 'template' ? 'col-12' : 'col-sm-6'">
+            <fpc-form-field forId="docCreateTitle" i18n-label="@@featureDocumentsAdmin-colTitle" label="Title">
+              <fpc-form-control
+                controlId="docCreateTitle"
+                name="docCreateTitle"
+                maxLength="200"
+                [ngModel]="title()"
+                (ngModelChange)="title.set($event)"
+                data-testid="doc-create-title"
+              />
+            </fpc-form-field>
+          </div>
+          @if (source() !== 'template') {
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docCreateLanguage"
+                i18n-label="@@featureDocumentsAdmin-colLanguage"
+                label="Language"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="docCreateLanguage"
+                  name="docCreateLanguage"
+                  [ngModel]="language()"
+                  (ngModelChange)="language.set($event)"
+                  data-testid="doc-create-language"
+                >
+                  <option value="">{{ automaticLanguageLabel }}</option>
+                  @for (option of languages; track option.id) {
+                    <option [value]="option.id">{{ option.label }}</option>
+                  }
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+
+      @if (link()) {
+        <fpc-item-card
+          class="d-block"
+          title="Link"
+          i18n-title="@@featureDocumentsCreate-linkCard"
+          data-testid="doc-create-link"
+        >
+          <p class="mb-0" data-testid="doc-create-link-text">{{ linkedText() }}</p>
+        </fpc-item-card>
+      }
+    </div>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button
+        variant="primary"
+        type="submit"
+        [disabled]="!canCreate()"
+        [loading]="creating()"
+        data-testid="doc-create-submit"
+        i18n="@@featureDocumentsAuthoring-createSubmit"
+        >Create</fpc-button
+      >
+    </div>
+  </form>
+</fpc-modal>

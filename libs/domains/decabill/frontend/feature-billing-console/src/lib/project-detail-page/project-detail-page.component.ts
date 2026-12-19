@@ -103,6 +103,7 @@ import {
 } from '../document-delivery/delivery-choice/delivery-choice.component';
 import { DocumentNoteFieldComponent } from '../document-note/document-note-field/document-note-field.component';
 import { documentNoteToInput } from '../document-note/document-note.util';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { InventoryArticleSelectComponent } from '../inventory/inventory-article-select/inventory-article-select.component';
 import {
   applyInventoryArticlePrefill,
@@ -160,6 +161,7 @@ interface BillTimeFormLineItem extends ManualInvoiceLineItemDto {
   selector: 'framework-project-detail-page',
   standalone: true,
   imports: [
+    LinkedDocumentsComponent,
     VehicleTripFormComponent,
     VehicleVoidDialogComponent,
     DeliveryChoiceComponent,
@@ -721,6 +723,8 @@ export class ProjectDetailPageComponent implements OnInit {
         return $localize`:@@featureProjectDetail-tabWork:Work`;
       case 'travel':
         return $localize`:@@featureProjectDetail-tabTravel:Travel`;
+      case 'documents':
+        return $localize`:@@featureProjectDetail-tabDocuments:Documents`;
       case 'statistics':
         return $localize`:@@featureProjectDetail-tabStatistics:Statistics`;
     }

@@ -1,0 +1,27 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns"
+  [rows]="filteredRows()"
+  paging="client"
+  [(query)]="query"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-document-activity"
+  [loading]="loading()"
+  refreshable
+  (refresh)="refresh.emit()"
+  emptyIcon="clock-history"
+  data-testid="doc-activity-table"
+>
+  <ng-template fpcTableCell="time" let-row
+    ><span class="text-nowrap">{{ time(row.createdAt) }}</span></ng-template
+  >
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="clock-history"
+      i18n-message="@@featureDocumentsAdmin-noEvents"
+      message="No activity yet."
+    />
+  </span>
+</fpc-data-table>

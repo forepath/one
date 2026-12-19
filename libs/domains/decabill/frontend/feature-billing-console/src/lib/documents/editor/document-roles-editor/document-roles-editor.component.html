@@ -1,0 +1,43 @@
+<fpc-list-editor
+  layout="rows"
+  [label]="label()"
+  [addLabel]="addLabel"
+  [emptyText]="emptyText"
+  emptyIcon="person-badge"
+  [items]="roles()"
+  [itemLabel]="itemLabel"
+  [disabled]="disabled()"
+  (add)="add()"
+  (remove)="remove($event)"
+  data-testid="doc-roles-editor"
+>
+  <ng-template fpcListEditorItem [fpcListEditorItemOf]="roles()" let-role let-index="index">
+    <div class="doc-role-row" data-testid="doc-role-row">
+      <span class="doc-role-row__swatch" [style.background]="colorOf(role.key)" aria-hidden="true"></span>
+      <fpc-form-control
+        class="doc-role-row__label"
+        [controlId]="idPrefix + 'Label' + index"
+        [name]="idPrefix + 'Label' + index"
+        [ariaLabel]="labelLabel"
+        [placeholder]="labelLabel"
+        [disabled]="disabled()"
+        [ngModel]="role.label[language()] ?? ''"
+        (ngModelChange)="setLabel(index, $event)"
+        data-testid="doc-role-label"
+      />
+      <fpc-form-control
+        class="doc-role-row__key"
+        controlClass="font-monospace"
+        [controlId]="idPrefix + 'Key' + index"
+        [name]="idPrefix + 'Key' + index"
+        [ariaLabel]="keyLabel"
+        [placeholder]="keyLabel"
+        [disabled]="disabled()"
+        [invalid]="keyInvalid(role, index)"
+        [ngModel]="role.key"
+        (ngModelChange)="setKey(index, $event)"
+        data-testid="doc-role-key"
+      />
+    </div>
+  </ng-template>
+</fpc-list-editor>

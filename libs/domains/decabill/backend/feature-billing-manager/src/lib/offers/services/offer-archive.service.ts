@@ -1,4 +1,5 @@
 import { UsersRepository } from '@forepath/identity/backend';
+import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
@@ -10,9 +11,14 @@ import { BillingSearchIndexService } from '../../search/billing-search-index.ser
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from '../../services/billing-document-terms-config.service';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
+import {
+  BILLING_DEFAULT_LANGUAGE_KEY,
+  BillingOutputLanguageService,
+} from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
 import { TaxCalculationService } from '../../services/tax-calculation.service';
+import { localizeTaxNote } from '../../services/tax-treatment.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { recordOfferTransition } from '../../utils/billing-metrics.utils';
 import { documentTermsLayerFromFields, toDocumentTermsColumns } from '../../utils/document-terms.utils';
@@ -63,7 +69,16 @@ export class OfferArchiveService {
     private readonly documentTermsConfig: BillingDocumentTermsConfigService,
     private readonly offerInvoicingConfig: OfferInvoicingConfigService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
+
+  /** Output language frozen on archive: the customer's language (profile → tenant default → en). */
+  private customerLanguage(profile: { language?: string | null } | null): OutputLanguage {
+    return (
+      this.languages?.forProfile(profile) ??
+      resolveOutputLanguage(profile?.language, process.env[BILLING_DEFAULT_LANGUAGE_KEY])
+    );
+  }
 
   /**
    * Finalizes a draft: number, totals, frozen terms and PDF; the customer sees it in their account either way. With
@@ -122,6 +137,8 @@ export class OfferArchiveService {
       }),
     );
 
+    // Frozen with the offer: its PDF, regenerations and the order confirmation are in this language.
+    const language = this.customerLanguage(profile);
     const year = new Date().getFullYear();
     const allocated = await this.offerNumberSequencesRepository.nextOfferNumber(year);
     const archivedAt = new Date();
@@ -139,7 +156,8 @@ export class OfferArchiveService {
       totalGross: totals.totalGross,
       taxMode: taxContext.treatment.taxMode,
       taxCountryCode: taxContext.treatment.taxCountryCode,
-      taxNote: taxContext.treatment.invoiceNote || null,
+      language,
+      taxNote: localizeTaxNote(taxContext.treatment.invoiceNote || null, language),
       einvoiceTaxCategoryCode: taxContext.treatment.einvoiceTaxCategoryCode,
       resolvedTaxRate: totals.resolvedTaxRate ?? null,
       buyerVatId: taxContext.buyerVatId,
@@ -148,7 +166,7 @@ export class OfferArchiveService {
       issuerCountry: taxContext.issuerCountry,
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       // Freeze the terms the customer is offered (draft override, else global default); they carry over to the invoice.
-      ...toDocumentTermsColumns(this.documentTermsConfig.resolve(documentTermsLayerFromFields(offer))),
+      ...toDocumentTermsColumns(this.documentTermsConfig.resolveFor(language, documentTermsLayerFromFields(offer))),
       // Freeze when the customer is invoiced after acceptance (printed on the order confirmation).
       ...freezeInvoicing(this.offerInvoicingConfig.resolve(offer)),
     });

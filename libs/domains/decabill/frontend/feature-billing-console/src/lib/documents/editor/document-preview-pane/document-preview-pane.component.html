@@ -1,0 +1,26 @@
+<fpc-panel class="doc-preview" [title]="title" scroll data-testid="doc-preview">
+  <fpc-button
+    fpcPanelActions
+    variant="dark"
+    iconOnly
+    [disabled]="loading()"
+    [title]="refreshLabel"
+    [ariaLabel]="refreshLabel"
+    (clicked)="refresh.emit()"
+    data-testid="doc-preview-refresh"
+  >
+    <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+  </fpc-button>
+  @if (error(); as message) {
+    <fpc-alert variant="danger" [message]="message" />
+  }
+  @if (loading() && !pdf()) {
+    <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>
+  } @else if (pdf()) {
+    <div class="doc-preview__pages" [class.doc-preview__pages--stale]="stale() || loading()">
+      <framework-pdf-page-viewer [data]="pdf()" [pageWidth]="pageWidth()" />
+    </div>
+  } @else if (!error()) {
+    <fpc-empty-state size="sm" icon="file-earmark-pdf" [message]="emptyText" />
+  }
+</fpc-panel>

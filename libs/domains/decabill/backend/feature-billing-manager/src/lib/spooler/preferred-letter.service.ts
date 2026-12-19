@@ -24,6 +24,7 @@ const TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.OFFER]: 'Offer',
   [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
   [DeliverableDocumentType.ORDER_CONFIRMATION]: 'Order confirmation',
+  [DeliverableDocumentType.SIGNED_DOCUMENT]: 'Signed document',
 };
 
 /**

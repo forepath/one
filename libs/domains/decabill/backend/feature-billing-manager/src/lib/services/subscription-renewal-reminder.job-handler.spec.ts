@@ -28,7 +28,7 @@ describe('SubscriptionRenewalReminderJobHandler', () => {
     expect(publishRenewalReminder).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'sub-1' }),
       'Cloud',
-      expect.any(String),
+      expect.any(Date),
       expect.objectContaining({ billInAdvance: false }),
     );
 

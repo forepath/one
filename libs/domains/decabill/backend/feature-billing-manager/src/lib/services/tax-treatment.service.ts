@@ -1,9 +1,11 @@
+import { FALLBACK_OUTPUT_LANGUAGE, OUTPUT_LANGUAGES, type OutputLanguage } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
 import { isEuMemberState, normalizeVatCountryCode } from '../constants/eu-member-states.constants';
 import { EinvoiceTaxCategoryCode, TaxMode } from '../constants/tax-mode.constants';
 import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 
 export interface TaxTreatmentContext {
   issuerCountry: string;
@@ -15,6 +17,8 @@ export interface TaxTreatmentContext {
   ossDestinationApplies: boolean;
   /** When true, non_eu_issuer_eu_b2b charges customer-country VAT. */
   forceChargeNonEuIssuerEuB2b?: boolean;
+  /** Language of the invoice note (the document's output language); English by default. */
+  language?: OutputLanguage;
 }
 
 export interface TaxTreatmentResult {
@@ -27,22 +31,48 @@ export interface TaxTreatmentResult {
   issuerIsInEu: boolean;
 }
 
-const NOTES: Record<string, string> = {
-  domestic_vat: '',
-  eu_reverse_charge:
-    'Reverse charge: VAT to be accounted for by the recipient pursuant to Article 196 of Directive 2006/112/EC.',
-  eu_b2c_oss: 'EU cross-border B2C supply; VAT charged in the customer country (OSS).',
-  third_country_b2b_no_vat: 'Supply of services to a non-EU business customer; outside EU VAT scope (no domestic VAT).',
-  third_country_b2c_no_domestic_vat: 'Supply of digital services to a non-EU consumer; no domestic EU VAT charged.',
-  non_eu_issuer_eu_b2b:
-    'Non-EU supplier to EU business customer; no domestic VAT charged under place-of-supply rules for this deployment.',
-  non_eu_issuer_eu_b2c: 'Non-EU supplier to EU consumer; EU VAT charged in the customer country (non-Union OSS).',
-  non_eu_issuer_eu_b2b_charged: 'Non-EU supplier registered for EU VAT; VAT charged in the customer country.',
-};
+/** Treatments that print a tax note (catalog `terms.taxNote.<key>`); domestic VAT prints none. */
+export const TAX_NOTE_KEYS = [
+  'eu_reverse_charge',
+  'eu_b2c_oss',
+  'third_country_b2b_no_vat',
+  'third_country_b2c_no_domestic_vat',
+  'non_eu_issuer_eu_b2b',
+  'non_eu_issuer_eu_b2c',
+  'non_eu_issuer_eu_b2b_charged',
+] as const;
+
+/** Tax note sentence of a treatment in a language ('' for treatments without a note). */
+export function taxNoteText(noteKey: string, language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE): string {
+  return (TAX_NOTE_KEYS as readonly string[]).includes(noteKey)
+    ? BILLING_MESSAGES.translate(language, `terms.taxNote.${noteKey}`)
+    : '';
+}
+
+/**
+ * The tax note of a document in its language: a generated treatment sentence (in any language) is replaced by the same
+ * sentence in `language`; any other note is kept as typed. Documents snapshot the result when they are issued.
+ */
+export function localizeTaxNote(note: string | null | undefined, language: OutputLanguage): string | null {
+  const trimmed = note?.trim();
+
+  if (!trimmed) {
+    return note ?? null;
+  }
+
+  for (const key of TAX_NOTE_KEYS) {
+    if (OUTPUT_LANGUAGES.some((candidate) => taxNoteText(key, candidate) === trimmed)) {
+      return taxNoteText(key, language);
+    }
+  }
+
+  return note ?? null;
+}
 
 @Injectable()
 export class TaxTreatmentService {
   resolve(context: TaxTreatmentContext): TaxTreatmentResult {
+    const language = context.language ?? FALLBACK_OUTPUT_LANGUAGE;
     const issuerCountry = normalizeVatCountryCode(context.issuerCountry) ?? 'DE';
     const customerCountry = normalizeVatCountryCode(context.customerCountry);
     const issuerIsInEu = isEuMemberState(issuerCountry);
@@ -53,7 +83,7 @@ export class TaxTreatmentService {
     const reverseChargeEligible = isBusiness && vatValid;
 
     if (!customerCountry) {
-      return this.result({
+      return this.result(language, {
         taxMode: TaxMode.DOMESTIC_VAT,
         taxCountryCode: issuerCountry,
         chargeVat: true,
@@ -67,7 +97,7 @@ export class TaxTreatmentService {
 
     if (issuerIsInEu) {
       if (sameCountry) {
-        return this.result({
+        return this.result(language, {
           taxMode: TaxMode.DOMESTIC_VAT,
           taxCountryCode: issuerCountry,
           chargeVat: true,
@@ -79,7 +109,7 @@ export class TaxTreatmentService {
 
       if (customerIsInEu) {
         if (reverseChargeEligible) {
-          return this.result({
+          return this.result(language, {
             taxMode: TaxMode.EU_REVERSE_CHARGE,
             taxCountryCode: customerCountry,
             chargeVat: false,
@@ -90,7 +120,7 @@ export class TaxTreatmentService {
         }
 
         if (context.ossDestinationApplies) {
-          return this.result({
+          return this.result(language, {
             taxMode: TaxMode.EU_B2C_OSS,
             taxCountryCode: customerCountry,
             chargeVat: true,
@@ -101,7 +131,7 @@ export class TaxTreatmentService {
         }
 
         // Under OSS threshold: home-country VAT for cross-border EU B2C / non-RC.
-        return this.result({
+        return this.result(language, {
           taxMode: TaxMode.DOMESTIC_VAT,
           taxCountryCode: issuerCountry,
           chargeVat: true,
@@ -112,7 +142,7 @@ export class TaxTreatmentService {
       }
 
       if (isBusiness) {
-        return this.result({
+        return this.result(language, {
           taxMode: TaxMode.THIRD_COUNTRY_B2B_NO_VAT,
           taxCountryCode: customerCountry,
           chargeVat: false,
@@ -122,7 +152,7 @@ export class TaxTreatmentService {
         });
       }
 
-      return this.result({
+      return this.result(language, {
         taxMode: TaxMode.THIRD_COUNTRY_B2C_NO_DOMESTIC_VAT,
         taxCountryCode: customerCountry,
         chargeVat: false,
@@ -136,7 +166,7 @@ export class TaxTreatmentService {
     if (customerIsInEu) {
       if (isBusiness) {
         if (context.forceChargeNonEuIssuerEuB2b) {
-          return this.result({
+          return this.result(language, {
             taxMode: TaxMode.NON_EU_ISSUER_EU_B2B,
             taxCountryCode: customerCountry,
             chargeVat: true,
@@ -146,7 +176,7 @@ export class TaxTreatmentService {
           });
         }
 
-        return this.result({
+        return this.result(language, {
           taxMode: TaxMode.NON_EU_ISSUER_EU_B2B,
           taxCountryCode: customerCountry,
           chargeVat: false,
@@ -156,7 +186,7 @@ export class TaxTreatmentService {
         });
       }
 
-      return this.result({
+      return this.result(language, {
         taxMode: TaxMode.NON_EU_ISSUER_EU_B2C,
         taxCountryCode: customerCountry,
         chargeVat: true,
@@ -167,7 +197,7 @@ export class TaxTreatmentService {
     }
 
     if (isBusiness) {
-      return this.result({
+      return this.result(language, {
         taxMode: TaxMode.THIRD_COUNTRY_B2B_NO_VAT,
         taxCountryCode: customerCountry,
         chargeVat: false,
@@ -177,7 +207,7 @@ export class TaxTreatmentService {
       });
     }
 
-    return this.result({
+    return this.result(language, {
       taxMode: TaxMode.THIRD_COUNTRY_B2C_NO_DOMESTIC_VAT,
       taxCountryCode: customerCountry,
       chargeVat: false,
@@ -207,10 +237,13 @@ export class TaxTreatmentService {
     return CustomerType.CONSUMER;
   }
 
-  private result(partial: Omit<TaxTreatmentResult, 'invoiceNote'> & { invoiceNoteKey: string }): TaxTreatmentResult {
+  private result(
+    language: OutputLanguage,
+    partial: Omit<TaxTreatmentResult, 'invoiceNote'> & { invoiceNoteKey: string },
+  ): TaxTreatmentResult {
     return {
       ...partial,
-      invoiceNote: NOTES[partial.invoiceNoteKey] ?? '',
+      invoiceNote: taxNoteText(partial.invoiceNoteKey, language),
     };
   }
 }

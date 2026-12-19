@@ -1,28 +1,18 @@
-import { getName, registerLocale } from 'i18n-iso-countries';
-
-let localeRegistered = false;
-
-function ensureEnglishLocale(): void {
-  if (localeRegistered) {
-    return;
-  }
-
-  registerLocale(require('i18n-iso-countries/langs/en.json') as Parameters<typeof registerLocale>[0]);
-  localeRegistered = true;
-}
+import { FALLBACK_OUTPUT_LANGUAGE, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 
 /**
- * Resolves an ISO 3166-1 alpha-2 code to the official English country name
- * (aligned with the billing console country dropdown).
+ * Resolves an ISO 3166-1 alpha-2 code to the official country name in the output language (English by default, aligned
+ * with the billing console country dropdown); unknown codes are returned as given.
  */
-export function resolveCountryDisplayName(iso2: string | undefined | null): string | undefined {
+export function resolveCountryDisplayName(
+  iso2: string | undefined | null,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+): string | undefined {
   const code = iso2?.trim().toUpperCase();
 
   if (!code) {
     return undefined;
   }
 
-  ensureEnglishLocale();
-
-  return getName(code, 'en', { select: 'official' }) ?? getName(code, 'en') ?? code;
+  return outputFormatter(language).country(code);
 }

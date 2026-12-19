@@ -1,4 +1,5 @@
 import { EurLimitService } from '../../services/eur-limit.service';
+import { DEFAULT_DUNNING_LEVELS } from '../constants/dunning.constants';
 
 import { DunningService } from './dunning.service';
 
@@ -69,5 +70,109 @@ describe('DunningService EUR limits and charges', () => {
     await expect(
       helpers(build(false)).eurChargeIn(5, { id: 'i', currency: 'USD' }, '2026-12-01', {}, 'cost reimbursement'),
     ).resolves.toBe(0);
+  });
+});
+
+/** The notice is issued in the customer's language: level texts in that language, the language frozen on the notice. */
+describe('DunningService notice language', () => {
+  const invoice = {
+    id: 'inv-1',
+    userId: 'user-1',
+    invoiceNumber: 'INV-1',
+    currency: 'EUR',
+    balanceDue: 100,
+    status: 'overdue',
+  };
+  const levels = {
+    getLevels: jest.fn(async () => DEFAULT_DUNNING_LEVELS.map((level) => ({ ...level }))),
+  };
+  const config = {
+    getDunningConfig: jest.fn(() => ({ interest: { rule: 'off' }, flatFeeBusiness: false })),
+    getCollectionConfig: jest.fn(() => ({ graceDays: 0 })),
+  };
+  const lockedCase = () => ({
+    id: 'case-1',
+    status: 'active',
+    level: 0,
+    nextActionOn: null,
+    defaultSince: null,
+    chargesWaivedAt: null,
+    feesTotal: 0,
+    flatFeeApplied: false,
+    customerType: 'consumer',
+  });
+  const store = {
+    lockInvoiceAndCase: jest.fn(async () => lockedCase()),
+    save: jest.fn(async (dunningCase: unknown) => dunningCase),
+  };
+  const manager = { getRepository: () => ({ findOneOrFail: async () => invoice }) };
+  const dataSource = { transaction: jest.fn(async (work: (m: unknown) => unknown) => await work(manager)) };
+  const notices = {
+    create: jest.fn((input: Record<string, unknown>) => ({ id: 'notice-1', ...input })),
+    save: jest.fn(async (notice: unknown) => notice),
+    findById: jest.fn(async () => null),
+  };
+  const outputLanguage = { forCustomer: jest.fn() };
+  const build = (): DunningService =>
+    new (DunningService as unknown as new (...args: unknown[]) => DunningService)(
+      dataSource,
+      config,
+      levels,
+      { compute: () => ({ interest: 0, open: 0, calculation: { segments: [] } }) },
+      {},
+      notices,
+      { next: async () => ({ number: 'DUN-2026-1', numberScope: '2026' }) },
+      { findByIdOrThrow: async () => invoice },
+      {},
+      { listForDocument: async () => [] },
+      { ensureNoticePdf: jest.fn() },
+      { spoolDunningNotice: jest.fn() },
+      { publish: jest.fn() },
+      { log: jest.fn() },
+      {},
+      store,
+      undefined,
+      undefined,
+      undefined,
+      outputLanguage,
+    );
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  async function issue(language: 'en' | 'de') {
+    outputLanguage.forCustomer.mockResolvedValue(language);
+    const service = build();
+
+    jest.spyOn(service as never, 'evaluateSuspension').mockResolvedValue(undefined as never);
+
+    return await service.issueNextNotice('inv-1', { channel: 'none' });
+  }
+
+  it('freezes the German texts and language for a German-speaking customer', async () => {
+    const notice = await issue('de');
+
+    expect(outputLanguage.forCustomer).toHaveBeenCalledWith('user-1');
+    expect(notice).toEqual(
+      expect.objectContaining({
+        language: 'de',
+        levelName: 'Zahlungserinnerung',
+        introText: expect.stringContaining('Zahlungseingang'),
+        closingText: expect.stringContaining('gegenstandslos'),
+      }),
+    );
+  });
+
+  it('keeps the plain texts for English', async () => {
+    const notice = await issue('en');
+
+    expect(notice).toEqual(
+      expect.objectContaining({
+        language: 'en',
+        levelName: 'Payment reminder',
+        introText: DEFAULT_DUNNING_LEVELS[0].introText,
+      }),
+    );
   });
 });

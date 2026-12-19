@@ -83,6 +83,7 @@ import { BillingDunningActionSource } from './action-center/billing-dunning.acti
 import { BillingOperationsActionSource } from './action-center/billing-operations.action-source';
 import { BillingPartnersActionSource } from './action-center/billing-partners.action-source';
 import { BillingSetupActionSource } from './action-center/billing-setup.action-source';
+import { BillingSignaturesActionSource } from './action-center/billing-signatures.action-source';
 import { BillingVehiclesActionSource } from './action-center/billing-vehicles.action-source';
 import { CartController } from './cart/controllers/cart.controller';
 import { CART_ENTITIES } from './cart/entities';
@@ -170,6 +171,22 @@ import { DnsZonesRepository } from './dns/repositories/dns-zones.repository';
 import { ServicePlanDnsZonesRepository } from './dns/repositories/service-plan-dns-zones.repository';
 import { DnsZonesService } from './dns/services/dns-zones.service';
 import { ServiceHostnameDnsService } from './dns/services/service-hostname-dns.service';
+import { DOCUMENT_CONTROLLERS, DOCUMENT_PROVIDERS } from './documents/documents.providers';
+import { DocumentBuildingBlockVersionEntity } from './documents/entities/document-building-block-version.entity';
+import { DocumentBuildingBlockEntity } from './documents/entities/document-building-block.entity';
+import { DocumentEventEntity } from './documents/entities/document-event.entity';
+import { DocumentFieldEntity } from './documents/entities/document-field.entity';
+import { DocumentLinkEntity } from './documents/entities/document-link.entity';
+import { DocumentNumberSequenceEntity } from './documents/entities/document-number-sequence.entity';
+import { DocumentPartyEntity } from './documents/entities/document-party.entity';
+import { DocumentSignatureEntity } from './documents/entities/document-signature.entity';
+import { DocumentTemplateVersionEntity } from './documents/entities/document-template-version.entity';
+import { DocumentTemplateEntity } from './documents/entities/document-template.entity';
+import { DocumentEntity } from './documents/entities/document.entity';
+import { ExternalSignerEntity } from './documents/entities/external-signer.entity';
+import { DocumentCompletionJobHandler } from './documents/services/document-completion.job-handler';
+import { DocumentExpirationJobHandler } from './documents/services/document-expiration.job-handler';
+import { DocumentRemindersJobHandler } from './documents/services/document-reminders.job-handler';
 import { COLLECTION_PROVIDER_INIT } from './dunning/collection-providers/collection-provider-init.token';
 import { CollectionProviderFactory } from './dunning/collection-providers/collection-provider.factory';
 import type { CollectionProvider } from './dunning/collection-providers/collection-provider.interface';
@@ -297,8 +314,8 @@ import { InventoryLabelsService } from './inventory/services/inventory-labels.se
 import { InventoryLendingsService } from './inventory/services/inventory-lendings.service';
 import { InventoryLocationsService } from './inventory/services/inventory-locations.service';
 import { InventoryMovementPdfService } from './inventory/services/inventory-movement-pdf.service';
-import { INVENTORY_VALUATION_HOOK } from './inventory/services/inventory-movements.service';
 import { InventoryMovementsService } from './inventory/services/inventory-movements.service';
+import { INVENTORY_VALUATION_HOOK } from './inventory/services/inventory-movements.service';
 import { InventoryRealtimeNotifier } from './inventory/services/inventory-realtime-notifier.service';
 import { InventoryRealtimeService } from './inventory/services/inventory-realtime.service';
 import { InventorySerialUnitsService } from './inventory/services/inventory-serial-units.service';
@@ -487,6 +504,7 @@ import { BillingDocumentBrandingConfigService } from './services/billing-documen
 import { BillingDocumentTermsConfigService } from './services/billing-document-terms-config.service';
 import { BillingIssuerConfigService } from './services/billing-issuer-config.service';
 import { BillingMetricsCollectorService } from './services/billing-metrics-collector.service';
+import { BillingOutputLanguageService } from './services/billing-output-language.service';
 import { BillingScheduleService } from './services/billing-schedule.service';
 import { BillingSettingsService } from './services/billing-settings.service';
 import { BillingStatisticsQueryService } from './services/billing-statistics-query.service';
@@ -640,6 +658,14 @@ import { ServicePlanImagesService } from './shop/services/service-plan-images.se
 import { ShopCatalogService } from './shop/services/shop-catalog.service';
 import { SubscriptionConfirmationService } from './shop/services/subscription-confirmation.service';
 import { SubscriptionShopService } from './shop/services/subscription-shop.service';
+import { AdminSigningKeysController } from './signing/controllers/admin-signing-keys.controller';
+import { PublicDocumentVerificationController } from './signing/controllers/public-document-verification.controller';
+import { SigningKeyEntity } from './signing/entities/signing-key.entity';
+import { SigningKeysRepository } from './signing/repositories/signing-keys.repository';
+import { DocumentVerificationService } from './signing/services/document-verification.service';
+import { PdfSignatureVerificationService } from './signing/services/pdf-signature-verification.service';
+import { PlatformPdfSealService } from './signing/services/platform-pdf-seal.service';
+import { SigningKeysService } from './signing/services/signing-keys.service';
 import { AdminSpoolerController } from './spooler/admin-spooler.controller';
 import { DocumentDeliveryService } from './spooler/document-delivery.service';
 import { SpoolJobOutputEntity } from './spooler/entities/spool-job-output.entity';
@@ -710,6 +736,19 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
       AddonMetricSampleEntity,
       NodeAgentEntity,
       NodeAgentServerKeyEntity,
+      SigningKeyEntity,
+      DocumentNumberSequenceEntity,
+      DocumentBuildingBlockEntity,
+      DocumentBuildingBlockVersionEntity,
+      DocumentTemplateEntity,
+      DocumentTemplateVersionEntity,
+      DocumentEntity,
+      DocumentPartyEntity,
+      DocumentFieldEntity,
+      DocumentSignatureEntity,
+      DocumentEventEntity,
+      DocumentLinkEntity,
+      ExternalSignerEntity,
       NodeActionEntity,
       NodeAgentMetricSampleEntity,
       DnsZoneEntity,
@@ -835,6 +874,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityEmailBridgeModule,
   ],
   controllers: [
+    AdminSigningKeysController,
+    PublicDocumentVerificationController,
+    ...DOCUMENT_CONTROLLERS,
     ServiceMetricsController,
     PublicNodeAgentController,
     NodeAgentController,
@@ -1048,6 +1090,13 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIssuerConfigService,
     BillingDocumentTermsConfigService,
     BillingDocumentBrandingConfigService,
+    BillingOutputLanguageService,
+    SigningKeysRepository,
+    SigningKeysService,
+    PlatformPdfSealService,
+    PdfSignatureVerificationService,
+    DocumentVerificationService,
+    ...DOCUMENT_PROVIDERS,
     AdminBillNowEnqueueAdapter,
     DatevExportEnqueueAdapter,
     PlanPriceMigrateEnqueueAdapter,
@@ -1512,6 +1561,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingSetupActionSource,
     BillingCostCentersActionSource,
     BillingVehiclesActionSource,
+    BillingSignaturesActionSource,
     BillingActionCenterRegistrar,
     TenantUserGuard,
     {
@@ -1592,6 +1642,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     SubscriptionRenewalReminderJobHandler,
     OpenPositionInvoiceJobHandler,
     OfferExpirationJobHandler,
+    DocumentCompletionJobHandler,
+    DocumentRemindersJobHandler,
+    DocumentExpirationJobHandler,
     ArticleOrdersService,
     OfferFulfillmentJobHandler,
     OfferInvoiceReleaseJobHandler,

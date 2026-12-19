@@ -1,0 +1,86 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0">
+  <fpc-page-header [title]="pageTitle" />
+
+  <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
+    @if (downloadError(); as downloadErrorText) {
+      <fpc-alert
+        [flush]="true"
+        variant="danger"
+        [message]="downloadErrorText"
+        dismissible
+        (closed)="downloadError.set(null)"
+      />
+    }
+
+    <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+      <fpc-tab id="to-sign" [label]="toSignLabel" />
+      <fpc-tab id="all" [label]="allLabel" />
+    </fpc-tab-group>
+
+    @switch (activeTab()) {
+      @case ('to-sign') {
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="toSignLabel"
+          [columns]="columns"
+          [rows]="toSignRows()"
+          paging="client"
+          [(query)]="toSignQuery"
+          [searchPlaceholder]="searchPlaceholder"
+          [loading]="toSignLoading()"
+          refreshable
+          (refresh)="onTabChange('to-sign')"
+          [error]="toSignError()"
+          [rowMenu]="rowMenu"
+          (rowAction)="onRowAction($event.row, $event.item.id)"
+          (rowActivate)="open($event)"
+          emptyIcon="pen"
+          data-testid="customer-documents-to-sign"
+        >
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="pen"
+              i18n-message="@@featureDocuments-emptyToSign"
+              message="No documents are waiting for your signature."
+            />
+          </span>
+        </fpc-data-table>
+      }
+      @case ('all') {
+        <fpc-data-table
+          class="flex-grow-1 min-h-0"
+          [ariaLabel]="allLabel"
+          [columns]="columns"
+          [rows]="items()"
+          [clientSort]="false"
+          paging="server"
+          [total]="total()"
+          [(page)]="paging.page"
+          [(pageSize)]="paging.pageSize"
+          [(query)]="paging.search"
+          [searchPlaceholder]="searchPlaceholder"
+          persistKey="decabill-customer-documents"
+          [loading]="loading()"
+          refreshable
+          (refresh)="paging.reload()"
+          [error]="error()"
+          [rowMenu]="rowMenu"
+          (rowAction)="onRowAction($event.row, $event.item.id)"
+          (rowActivate)="open($event)"
+          emptyIcon="file-earmark-text"
+          data-testid="customer-documents-all"
+        >
+          <span fpcDataTableEmpty>
+            <fpc-empty-state
+              size="sm"
+              icon="file-earmark-text"
+              i18n-message="@@featureDocuments-emptyAll"
+              message="No documents yet."
+            />
+          </span>
+        </fpc-data-table>
+      }
+    }
+  </div>
+</div>

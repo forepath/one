@@ -74,6 +74,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   FpcMoneyPipe,
+  FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import type {
   ApexAxisChartSeries,
@@ -126,6 +127,7 @@ import {
   isDocumentTermsFormValid,
   type DocumentTermsFormModel,
 } from '../document-terms/document-terms.util';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import {
   getCustomerLabel,
   getCustomerSecondaryLabel,
@@ -184,6 +186,8 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   selector: 'framework-admin-offers-page',
   standalone: true,
   imports: [
+    FpcCollapsibleCardComponent,
+    LinkedDocumentsComponent,
     CustomerReferencesFieldsComponent,
     CustomerReferencesOrderFormComponent,
     CustomerReferencesSummaryComponent,

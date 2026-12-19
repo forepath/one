@@ -1,7 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../constants/document-delivery.constants';
 import { OPEN_OVERDUE_INVOICE_STATUSES } from '../constants/invoice-status.constants';
+import { DocumentStatus } from '../documents/constants/document.constants';
+import type { DocumentEntity } from '../documents/entities/document.entity';
+import { DocumentDeliveryClaimsService } from '../documents/services/document-delivery-claims.service';
 import type { DunningNoticeEntity } from '../dunning/entities/dunning-notice.entity';
 import { DunningNoticesRepository } from '../dunning/repositories/dunning.repositories';
 import { BillingEmailPublisher } from '../email/billing-email.publisher';
@@ -45,6 +48,7 @@ const TITLES: Record<DeliverableDocumentType, string> = {
   [DeliverableDocumentType.OFFER]: 'Offer',
   [DeliverableDocumentType.DUNNING_NOTICE]: 'Dunning notice',
   [DeliverableDocumentType.ORDER_CONFIRMATION]: 'Order confirmation',
+  [DeliverableDocumentType.SIGNED_DOCUMENT]: 'Signed document',
 };
 
 /**
@@ -65,6 +69,7 @@ export class DocumentDeliveryService {
     private readonly postalLetterService: PostalLetterService,
     private readonly dunningNoticesRepository: DunningNoticesRepository,
     private readonly offerConfirmationService: OfferConfirmationService,
+    @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
   ) {}
 
   async spoolInvoice(
@@ -176,6 +181,53 @@ export class DocumentDeliveryService {
     return { notice: (await this.dunningNoticesRepository.findById(noticeId)) ?? notice, job };
   }
 
+  /**
+   * Final copy of a completed document to its customer (the customer party or linked customer): email (routed via
+   * the `documents` group) or letter. Claimed once via `delivered_at` / `delivered_via`.
+   */
+  async spoolSignedDocument(
+    documentId: string,
+    channel: SpooledDeliveryChannel,
+    adminUserId?: string,
+  ): Promise<{ document: DocumentEntity; job: SpoolJobEntity }> {
+    const document = await this.signedDocuments?.findById(documentId);
+
+    if (!document || !this.signedDocuments) {
+      throw new NotFoundException('Document not found');
+    }
+
+    const customerUserId = this.assertSignedDocumentSendable(document);
+
+    await this.assertChannelReady(channel, customerUserId);
+
+    const job = await this.claimAndSpool({
+      documentType: DeliverableDocumentType.SIGNED_DOCUMENT,
+      documentId: document.id,
+      documentNumber: document.number,
+      channel,
+      adminUserId,
+    });
+
+    return { document: (await this.signedDocuments.findById(documentId)) ?? document, job };
+  }
+
+  /** Completed, with a final PDF and a customer, and not delivered yet; resolves the customer's user id. */
+  assertSignedDocumentSendable(document: DocumentEntity): string {
+    if (document.status !== DocumentStatus.COMPLETED || !document.finalStorageKey) {
+      throw new BadRequestException('Only completed documents can be sent');
+    }
+
+    if (document.deliveredAt) {
+      throw new BadRequestException('Signed document has already been sent');
+    }
+
+    if (!document.customerUserId) {
+      throw new BadRequestException('The document has no customer to send it to');
+    }
+
+    return document.customerUserId;
+  }
+
   /** A notice is sent once, and only while its invoice is still open (a paid invoice needs no reminder). */
   async assertDunningNoticeSendable(notice: DunningNoticeEntity): Promise<void> {
     if (notice.sentAt) {
@@ -210,6 +262,8 @@ export class DocumentDeliveryService {
         return await this.dunningNoticesRepository.claimDelivery(documentId, at, channel);
       case DeliverableDocumentType.ORDER_CONFIRMATION:
         return await this.offersRepository.claimConfirmationSent(documentId, at, channel);
+      case DeliverableDocumentType.SIGNED_DOCUMENT:
+        return (await this.signedDocuments?.claim(documentId, at, channel)) ?? false;
     }
   }
 
@@ -226,6 +280,8 @@ export class DocumentDeliveryService {
         return await this.dunningNoticesRepository.releaseDelivery(documentId, at);
       case DeliverableDocumentType.ORDER_CONFIRMATION:
         return await this.offersRepository.releaseConfirmationSent(documentId, at);
+      case DeliverableDocumentType.SIGNED_DOCUMENT:
+        return (await this.signedDocuments?.release(documentId, at)) ?? false;
     }
   }
 

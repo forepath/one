@@ -76,14 +76,14 @@ describe('PostalLetterService', () => {
     transitionStatus: jest.fn(),
   };
   const customerProfilesRepository = { findByUserId: jest.fn() };
-  const invoicesRepository = { releaseDelivery: jest.fn(), claimDelivery: jest.fn() };
-  const offersRepository = { releaseSent: jest.fn(), claimSent: jest.fn() };
+  const invoicesRepository = { releaseDelivery: jest.fn(), claimDelivery: jest.fn(), findById: jest.fn() };
+  const offersRepository = { releaseSent: jest.fn(), claimSent: jest.fn(), findByIdOrThrow: jest.fn() };
   const issuerConfig = {
     assertConfigured: jest.fn(),
     getConfig: jest.fn(() => ({ name: 'Issuer', addressLine1: 'Weg 1', postalCode: '1', city: 'X', country: 'DE' })),
   };
   const auditLog = { log: jest.fn() };
-  const dunningNoticesRepository = { claimDelivery: jest.fn(), releaseDelivery: jest.fn() };
+  const dunningNoticesRepository = { claimDelivery: jest.fn(), releaseDelivery: jest.fn(), findById: jest.fn() };
   const notifications = { publishLetter: jest.fn() };
   const service = new PostalLetterService(
     providers as never,
@@ -158,7 +158,8 @@ describe('PostalLetterService', () => {
           coverPage: true,
           addressPosition: 'left',
           duplex: false,
-          documentTitle: 'Invoice',
+          documentType: DeliverableDocumentType.INVOICE,
+          language: 'en',
           returnAddress: true,
         }),
       );
@@ -200,8 +201,67 @@ describe('PostalLetterService', () => {
       );
 
       expect(documents.build).toHaveBeenCalledWith(
-        expect.objectContaining({ coverPage: false, addressPosition: 'right', documentTitle: 'Offer' }),
+        expect.objectContaining({
+          coverPage: false,
+          addressPosition: 'right',
+          documentType: DeliverableDocumentType.OFFER,
+        }),
       );
+    });
+
+    it('writes the letter in the frozen language of the posted document and records it', async () => {
+      invoicesRepository.findById.mockResolvedValueOnce({ customerOrderReference: 'PO-7', language: 'de' });
+
+      const saved = await runWithTenantId('tenant-a', () =>
+        service.dispatch({
+          documentType: DeliverableDocumentType.INVOICE,
+          documentId: 'inv-1',
+          documentNumber: 'INV-1',
+          userId: 'user-1',
+          pdfs: [Buffer.from('%PDF')],
+          claimedAt,
+        }),
+      );
+
+      expect(documents.build).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'de', customerReference: 'PO-7' }),
+      );
+      expect(postalLettersRepository.create).toHaveBeenCalledWith(expect.objectContaining({ language: 'de' }));
+      expect(saved.language).toBe('de');
+    });
+
+    it("takes a dunning notice's own language and prefers a language passed by the caller", async () => {
+      dunningNoticesRepository.findById.mockResolvedValueOnce({ invoiceId: 'inv-1', language: 'de' });
+      invoicesRepository.findById.mockResolvedValueOnce({ customerOrderReference: null, language: 'en' });
+
+      await runWithTenantId('tenant-a', () =>
+        service.dispatch({
+          documentType: DeliverableDocumentType.DUNNING_NOTICE,
+          documentId: 'notice-1',
+          documentNumber: 'DUN-1',
+          userId: 'user-1',
+          pdfs: [Buffer.from('%PDF')],
+          claimedAt,
+        }),
+      );
+
+      expect(documents.build).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'de' }));
+
+      offersRepository.findByIdOrThrow.mockResolvedValueOnce({ customerOrderReference: null, language: 'en' });
+
+      await runWithTenantId('tenant-a', () =>
+        service.dispatch({
+          documentType: DeliverableDocumentType.OFFER,
+          documentId: 'offer-1',
+          documentNumber: 'OFF-1',
+          userId: 'user-1',
+          pdfs: [Buffer.from('%PDF')],
+          claimedAt,
+          language: 'de',
+        }),
+      );
+
+      expect(documents.build).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'de' }));
     });
 
     it('rethrows rejections as client errors and transient failures as retryable errors', async () => {

@@ -10,7 +10,7 @@ Kundenprofile beschreiben ein Konto als **Kunde** (Benutzermodus). Auch Admins u
 
 - Pro Admin- oder Manager-Konto gibt es ein Mitarbeiterprofil. Ein normaler Benutzer kann keines erhalten (`400`).
 - Beim Anlegen vergibt der Billing Manager eine schreibgeschützte **Personalnummer** `EMP-######`. Sie hat einen eigenen Zähler (`billing_employee_number_sequences`), getrennt von Kunden- (`CUS-`) und Lieferantennummern (`SUP-`), im selben Nummernbereich (`TENANTS_SHARED_NUMBERS`). Nummern werden nie neu vergeben, auch nicht nach dem Löschen. Siehe [Nummernkreise](./numbering.md).
-- Felder: Vor- und Nachname, Adresszeilen, Postleitzahl, Ort, Bundesland, Land, E-Mail, Telefon sowie benutzerdefinierte Daten, die nur Admins sehen. Reine Kundendaten (Firma, USt-IdNr., Währung, Zahlungsmethoden, Vertrauensscore, Mahnwesen) gehören nicht dazu.
+- Felder: Vor- und Nachname, Adresszeilen, Postleitzahl, Ort, Bundesland, Land, E-Mail, Telefon, **Sprache** (bevorzugte Ausgabesprache `en` / `de` für Dokumente und E-Mails an den Mitarbeiter, etwa Ausleihbelege, sowie für Konto-E-Mails; außerdem die Standardsprache zu unterzeichnender Dokumente, bei denen der Mitarbeiter die erste Partei ist; leer = Standardsprache des Mandanten, mit der Console-Sprache vorausgefüllt, siehe [Dokumentsprachen](./document-languages.md)) sowie benutzerdefinierte Daten, die nur Admins sehen. Reine Kundendaten (Firma, USt-IdNr., Währung, Zahlungsmethoden, Vertrauensscore, Mahnwesen) gehören nicht dazu.
 - Das Profil behält seinen eigenen Mandanten. Wird das Konto zum normalen Benutzer herabgestuft oder gelöscht, bleibt das Profil bestehen und wird als **Ehemalig** angezeigt. Admins löschen es von Hand, sobald es nicht mehr benötigt wird.
 
 ## Console

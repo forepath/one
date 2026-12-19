@@ -295,6 +295,8 @@ export class OfferFulfillmentService {
         userId: offer.userId,
         currency: offer.currency,
         offerId: offer.id,
+        // The invoice of an accepted offer keeps the offer's (frozen) language.
+        language: offer.language ?? null,
         customerReferences: pickCustomerReferences(offer),
         lineInputs: lines.map((line) => ({
           description: line.description,

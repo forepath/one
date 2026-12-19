@@ -21,19 +21,19 @@
     font-weight: 600;
   }
 </style>
-<h1 class="email-title">Subscription price adjustments</h1>
-<p>Dear {{recipientName}},</p>
+<h1 class="email-title">{{t "email.priceChange.title"}}</h1>
 <p>
-  Automatic price adjustment is enabled for your subscriptions. The prices below have been updated based on current
-  provider costs.
+  {{#if greetingFallback}}{{t "email.common.greetingFallback"}}{{else}}{{t "email.common.greeting"
+  name=recipientName}}{{/if}}
 </p>
+<p>{{t "email.priceChange.intro"}}</p>
 <table class="price-change-table">
   <thead>
     <tr>
-      <th>Subscription</th>
-      <th>Product</th>
-      <th>Previous total</th>
-      <th>New total</th>
+      <th>{{t "email.priceChange.columnSubscription"}}</th>
+      <th>{{t "email.priceChange.columnProduct"}}</th>
+      <th>{{t "email.priceChange.columnPreviousTotal"}}</th>
+      <th>{{t "email.priceChange.columnNewTotal"}}</th>
     </tr>
   </thead>
   <tbody>
@@ -47,9 +47,6 @@
     {{/each}}
   </tbody>
 </table>
-<p class="muted">
-  Statutory withdrawal: You may withdraw from this contract change within {{withdrawalPeriodDays}} days under applicable
-  consumer protection rules.
-</p>
-<p>Any price difference for the current billing period is settled with your next invoice.</p>
+<p class="muted">{{t "email.priceChange.withdrawal" days=withdrawalPeriodDays}}</p>
+<p>{{t "email.common.priceDifferenceNextInvoice"}}</p>
 {{/email-layout}}

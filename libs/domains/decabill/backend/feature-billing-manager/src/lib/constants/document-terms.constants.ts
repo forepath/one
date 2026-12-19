@@ -1,7 +1,7 @@
 /**
  * Delivery terms printed on invoices / offers and embedded in the e-invoice XML.
  * The eleven Incoterms® 2020 rules plus `CUSTOM` for free-text terms (digital goods and services, where Incoterms do
- * not apply).
+ * not apply). Rule names are printed in the document language (catalog keys `terms.incoterms.<code>`).
  */
 export enum DeliveryTermsCode {
   EXW = 'EXW',
@@ -17,21 +17,6 @@ export enum DeliveryTermsCode {
   CIF = 'CIF',
   CUSTOM = 'CUSTOM',
 }
-
-/** Incoterms® 2020 rule names, used for the printed label (`DAP – Delivered at Place, Berlin (Incoterms® 2020)`). */
-export const INCOTERMS_2020_NAMES: Readonly<Record<Exclude<DeliveryTermsCode, DeliveryTermsCode.CUSTOM>, string>> = {
-  [DeliveryTermsCode.EXW]: 'Ex Works',
-  [DeliveryTermsCode.FCA]: 'Free Carrier',
-  [DeliveryTermsCode.CPT]: 'Carriage Paid To',
-  [DeliveryTermsCode.CIP]: 'Carriage and Insurance Paid To',
-  [DeliveryTermsCode.DAP]: 'Delivered at Place',
-  [DeliveryTermsCode.DPU]: 'Delivered at Place Unloaded',
-  [DeliveryTermsCode.DDP]: 'Delivered Duty Paid',
-  [DeliveryTermsCode.FAS]: 'Free Alongside Ship',
-  [DeliveryTermsCode.FOB]: 'Free on Board',
-  [DeliveryTermsCode.CFR]: 'Cost and Freight',
-  [DeliveryTermsCode.CIF]: 'Cost, Insurance and Freight',
-};
 
 /** Named place for an Incoterms rule (e.g. "Berlin, Germany"). */
 export const DELIVERY_TERMS_PLACE_MAX_LENGTH = 255;

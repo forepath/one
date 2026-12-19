@@ -31,7 +31,22 @@ describe('notification routing constants', () => {
       'collection_case.submitted',
       'customer_profile.notification_routing_changed',
       'subscription.ssh_access_granted',
+      'document.signing_code',
     ]);
+  });
+
+  it('routes the document and signature emails to the documents group', () => {
+    for (const event of [
+      'document.signature_requested',
+      'document.signature_reminder',
+      'document.completed',
+      'document.declined',
+      'document.voided',
+      'document.expired',
+    ] as const) {
+      expect(NOTIFICATION_ROUTING_GROUP_BY_EVENT[event]).toBe(NotificationRoutingGroup.DOCUMENTS);
+      expect(REFERENCE_ROUTED_EMAIL_EVENTS.has(event)).toBe(false);
+    }
   });
 
   it('routes invoices, credit notes, payments and dunning notices to the finance groups', () => {
@@ -67,7 +82,7 @@ describe('notification routing constants', () => {
       }),
     ).toEqual({ invoicing: { email: 'ap@x.de', cc: [] } });
     expect(normalizeNotificationRouting(null)).toEqual({});
-    expect(NOTIFICATION_ROUTING_GROUPS).toHaveLength(5);
+    expect(NOTIFICATION_ROUTING_GROUPS).toHaveLength(6);
   });
 
   it('detects changed groups regardless of case and carbon-copy order', () => {

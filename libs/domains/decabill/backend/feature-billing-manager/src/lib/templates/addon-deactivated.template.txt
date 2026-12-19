@@ -1,5 +1,5 @@
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-The addon "{{addonName}}" has been deactivated on your subscription "{{planName}}"{{#if subscriptionNumber}} ({{subscriptionNumber}}){{/if}}.
+{{#if subscriptionNumber}}{{{t "email.addonDeactivated.body" addonName=addonName subscription=(t "email.common.subscriptionNameWithNumber" planName=planName subscriptionNumber=subscriptionNumber)}}}{{else}}{{{t "email.addonDeactivated.body" addonName=addonName subscription=(t "email.common.subscriptionName" planName=planName)}}}{{/if}}
 
-You can review your subscription from your billing account.
+{{{t "email.common.reviewSubscription"}}}

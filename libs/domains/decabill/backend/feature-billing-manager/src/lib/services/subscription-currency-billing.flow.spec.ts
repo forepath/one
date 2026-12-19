@@ -158,6 +158,7 @@ describe('subscription billing per currency (order → open position → accumul
     expect(result).toEqual({ invoiceRefId: 'inv-1' });
     expect(invoiceService.createAndIssue).toHaveBeenCalledWith({
       customerReferences: EMPTY_CUSTOMER_REFERENCES,
+      language: 'en',
       subscriptionId: 'sub-1',
       userId: 'user-1',
       currency: 'USD',
@@ -189,6 +190,7 @@ describe('subscription billing per currency (order → open position → accumul
     expect(result).toEqual({ invoiceRefId: 'inv-1' });
     expect(invoiceService.createAndIssue).toHaveBeenCalledWith({
       customerReferences: EMPTY_CUSTOMER_REFERENCES,
+      language: 'en',
       subscriptionId: 'sub-1',
       userId: 'user-1',
       lineInputs: [

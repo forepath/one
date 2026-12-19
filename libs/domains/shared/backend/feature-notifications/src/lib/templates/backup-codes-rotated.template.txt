@@ -1,5 +1,5 @@
-New backup codes created
+{{t "identity.backupCodesRotated.title"}}
 
-New two-factor backup codes were created for your account. Your previous backup codes no longer work.
+{{t "identity.backupCodesRotated.intro"}}
 
-If this was not you, change your password right away and create new backup codes.
+{{t "identity.backupCodes.notYou"}}

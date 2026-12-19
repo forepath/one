@@ -26,7 +26,7 @@ Runtime users (`decabill` / `node`) for `decabill-billing-api`, `decabill-billin
 
 ### [Operational hardening](./operational-hardening.md)
 
-Implemented controls: container image hardening, correlation IDs and access logs, tenant guard, runtime `/config` proxy behavior, CSP and `CSP_ENFORCE`, WebSocket CORS, and authentication resolution behavior.
+Implemented controls: container image hardening, correlation IDs and access logs, tenant guard, runtime `/config` proxy behavior, CSP and `CSP_ENFORCE`, WebSocket CORS, authentication resolution behavior, and document signatures (keys, public signing and verification endpoints, tokens and codes).
 
 ### [Vulnerability reporting and artifacts](./vulnerability-reporting-and-artifacts.md)
 

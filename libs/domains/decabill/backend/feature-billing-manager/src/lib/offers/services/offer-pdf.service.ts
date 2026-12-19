@@ -15,6 +15,7 @@ import { EInvoiceXmlService } from '../../services/e-invoice-xml.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { facturXMetadata } from '../../services/invoice-pdf.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 import { buildOfferPdfStorageKey } from '../utils/offer-pdf-storage.util';
@@ -43,7 +44,13 @@ export class OfferPdfService {
     private readonly fileStorage: FileStorageService,
     private readonly storedFileRegistry: StoredFileRegistryService,
     @Optional() private readonly customerReferences?: CustomerReferencesService,
+    @Optional() private readonly platformSeal?: PlatformPdfSealService,
   ) {}
+
+  /** Embedded platform seal (best effort), after every other change to the PDF (e-invoice XML embedding). */
+  private async sealed(content: Buffer): Promise<Buffer> {
+    return this.platformSeal ? await this.platformSeal.seal(content, { tenantId: getTenantIdOrDefault() }) : content;
+  }
 
   /**
    * Renders and stores the offer PDF, or another document of the offer (`variant`: the order confirmation) with the
@@ -102,9 +109,9 @@ export class OfferPdfService {
     const embedded = await this.eInvoiceEmbedService.embedXmlInPdf(
       pdfBytes,
       xml,
-      facturXMetadata(presentation.documentTitle, presentation.documentNumber, issuer),
+      facturXMetadata(presentation.documentTitle, presentation.documentNumber, issuer, presentation.language),
     );
-    const content = Buffer.from(embedded);
+    const content = await this.sealed(Buffer.from(embedded));
 
     await this.fileStorage.writeCustomerOfferFile(storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({

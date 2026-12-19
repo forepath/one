@@ -1,0 +1,639 @@
+@if (loading() && !session()) {
+  <div class="d-flex align-items-center gap-2 text-body-secondary p-3" data-testid="document-signing-loading">
+    <fpc-spinner size="sm" />
+    <span i18n="@@featureDocumentSigning-loading">Loading the document...</span>
+  </div>
+} @else if (loadError(); as loadErrorText) {
+  <fpc-alert variant="danger" [message]="loadErrorText" data-testid="document-signing-load-error" />
+} @else if (session(); as s) {
+  <div class="document-signing" [class.document-signing--embedded]="embedded()" data-testid="document-signing">
+    @if (!embedded()) {
+      <header class="document-signing__header">
+        <div class="min-w-0">
+          <h2 class="h5 mb-0 text-break">{{ s.title }}</h2>
+        </div>
+        <div class="fpc-row-actions d-flex flex-wrap gap-2">
+          @if (content()) {
+            <fpc-button
+              variant="dark"
+              iconOnly
+              [title]="downloadContentLabel"
+              [ariaLabel]="downloadContentLabel"
+              (clicked)="downloadContent()"
+              data-testid="document-signing-download-content"
+            >
+              <i class="bi bi-download" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          @if (target().kind === 'customer' && s.status === 'completed') {
+            <fpc-button
+              variant="dark"
+              iconOnly
+              [title]="downloadFinalLabel"
+              [ariaLabel]="downloadFinalLabel"
+              [loading]="downloading()"
+              (clicked)="downloadFinal()"
+              data-testid="document-signing-download-final"
+            >
+              <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+            </fpc-button>
+          }
+        </div>
+      </header>
+    }
+
+    @if (s.message) {
+      <div class="document-signing__message small" data-testid="document-signing-message">
+        <span class="fw-semibold d-block mb-1" i18n="@@featureDocumentSigning-messageTitle"
+          >Message from the sender</span
+        >
+        <span class="document-signing__pre">{{ s.message }}</span>
+      </div>
+    }
+    @if (downloadError(); as downloadErrorText) {
+      <fpc-alert variant="danger" [message]="downloadErrorText" dismissible (closed)="downloadError.set(null)" />
+    }
+
+    <!-- Outcome of this visit, else the party's state when it cannot sign (signed earlier, waiting, closed). -->
+    @if (outcome(); as done) {
+      <fpc-alert variant="success" data-testid="document-signing-outcome">
+        @switch (done) {
+          @case ('declined') {
+            <span i18n="@@featureDocumentSigning-outcomeDeclined"
+              >You declined the document. The sender has been notified.</span
+            >
+          }
+          @default {
+            <span i18n="@@featureDocumentSigning-outcomeSigned">Thank you, your signature has been recorded.</span>
+            @if (result()?.documentStatus === 'completed' || result()?.documentStatus === 'completing') {
+              <span i18n="@@featureDocumentSigning-outcomeCompleted">
+                All parties have signed. The signed document is sent to you by email.</span
+              >
+            }
+          }
+        }
+      </fpc-alert>
+    } @else if (!s.canSign) {
+      <fpc-alert variant="info" data-testid="document-signing-not-actionable">
+        @switch (s.party.status) {
+          @case ('signed') {
+            <span i18n="@@featureDocumentSigning-alreadySigned"
+              >You signed this document on {{ formatDateTime(s.party.signedAt) }}.</span
+            >
+          }
+          @case ('declined') {
+            <span i18n="@@featureDocumentSigning-alreadyDeclined">You declined this document.</span>
+          }
+          @case ('pending') {
+            <span i18n="@@featureDocumentSigning-waitingForOthers"
+              >Other parties sign first. You will be invited by email when it is your turn.</span
+            >
+          }
+          @default {
+            <span i18n="@@featureDocumentSigning-notActionable">This document cannot be signed at the moment.</span>
+          }
+        }
+      </fpc-alert>
+    }
+
+    <div class="document-signing__layout">
+      <div #viewerHost class="document-signing__viewer">
+        @if (contentError()) {
+          <fpc-alert
+            variant="warning"
+            i18n-message="@@featureDocumentSigning-contentError"
+            message="The document could not be loaded. Reload the page to try again."
+          />
+        } @else if (!content()) {
+          <div class="d-flex align-items-center gap-2 text-body-secondary p-3">
+            <fpc-spinner size="sm" />
+            <span i18n="@@featureDocumentSigning-contentLoading">Loading the PDF...</span>
+          </div>
+        } @else {
+          <framework-pdf-page-viewer [data]="content()" [pageWidth]="viewerWidth()">
+            <ng-template let-page>
+              @for (entry of fieldsOnPage(page.page); track entry.field.key + '-' + $index) {
+                @let field = entry.field;
+                @let area = entry.area;
+                @if (field.own && canSign()) {
+                  <button
+                    type="button"
+                    class="signing-field signing-field--own"
+                    [class.signing-field--missing]="isMissing(field)"
+                    [class.signing-field--auto]="field.type === 'date'"
+                    [style.left.%]="area.x * 100"
+                    [style.top.%]="area.y * 100"
+                    [style.width.%]="area.w * 100"
+                    [style.height.%]="area.h * 100"
+                    [attr.aria-label]="ownFieldAriaLabel(field)"
+                    [attr.aria-pressed]="field.type === 'checkbox' ? checkedValues()[field.key] === true : null"
+                    (click)="activateField(field)"
+                    [attr.data-testid]="'signing-field-' + field.key"
+                  >
+                    @if (ownFieldImage(field); as image) {
+                      <img class="signing-field__image" [src]="image" alt="" />
+                    } @else if (field.type === 'checkbox') {
+                      <i
+                        class="bi"
+                        [class.bi-check-square-fill]="checkedValues()[field.key]"
+                        [class.bi-square]="!checkedValues()[field.key]"
+                        aria-hidden="true"
+                      ></i>
+                    } @else if (ownFieldText(field); as text) {
+                      <span class="signing-field__text">{{ text }}</span>
+                    } @else {
+                      <span class="signing-field__placeholder">
+                        <i class="bi bi-{{ fieldTypeIcon(field.type) }}" aria-hidden="true"></i>
+                        <span>{{ fieldTypeLabel(field.type) }}</span>
+                      </span>
+                    }
+                  </button>
+                } @else {
+                  <div
+                    class="signing-field signing-field--other"
+                    [class.signing-field--filled]="!!field.value"
+                    [style.left.%]="area.x * 100"
+                    [style.top.%]="area.y * 100"
+                    [style.width.%]="area.w * 100"
+                    [style.height.%]="area.h * 100"
+                    role="note"
+                    [attr.aria-label]="otherFieldLabel(field)"
+                    [title]="otherFieldLabel(field)"
+                  >
+                    <span class="signing-field__text">{{ otherFieldText(field) }}</span>
+                  </div>
+                }
+              }
+            </ng-template>
+          </framework-pdf-page-viewer>
+        }
+      </div>
+
+      <aside class="document-signing__side">
+        <fpc-item-card
+          class="d-block"
+          title="Details"
+          i18n-title="@@featureDocumentSigning-detailsCard"
+          data-testid="document-signing-details"
+        >
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="font-monospace small">{{ s.number }}</span>
+            <fpc-badge size="sm" [tone]="statusTone(s.status)" data-testid="document-signing-status">{{
+              statusLabel(s.status)
+            }}</fpc-badge>
+          </div>
+          @if (s.expiresAt && s.status === 'in_progress') {
+            <div class="small text-body-secondary mt-2" i18n="@@featureDocumentSigning-expiresAt">
+              Sign by {{ formatDate(s.expiresAt) }}
+            </div>
+          }
+        </fpc-item-card>
+        @if (canSign()) {
+          <fpc-item-card
+            class="d-block"
+            title="Your fields"
+            i18n-title="@@featureDocumentSigning-yourFields"
+            data-testid="document-signing-fields-card"
+          >
+            @if (requiredCount() > 0) {
+              <p class="small mb-2" data-testid="document-signing-progress">
+                @if (missingFields().length === 0) {
+                  <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>
+                  <span i18n="@@featureDocumentSigning-allFilled">All required fields are filled.</span>
+                } @else {
+                  <span i18n="@@featureDocumentSigning-fieldsLeft"
+                    >{{ missingFields().length }} of {{ requiredCount() }} required fields left.</span
+                  >
+                }
+              </p>
+            }
+            <ul class="list-unstyled mb-0 document-signing__fields">
+              @for (field of ownFields(); track field.key) {
+                <li>
+                  @if (field.type === 'checkbox') {
+                    <fpc-form-check
+                      [checkId]="'signingCheck-' + field.key"
+                      [name]="'signingCheck-' + field.key"
+                      [checked]="checkedValues()[field.key] === true"
+                      (checkedChange)="setChecked(field, $event)"
+                      [label]="fieldTypeLabel(field.type) + ' (' + (field.required ? requiredMark : optionalMark) + ')'"
+                    />
+                  } @else {
+                    <button
+                      type="button"
+                      class="document-signing__field-row"
+                      [class.document-signing__field-row--missing]="isMissing(field)"
+                      [disabled]="field.type === 'date'"
+                      (click)="activateField(field)"
+                      [attr.data-testid]="'signing-field-row-' + field.key"
+                    >
+                      <i class="bi bi-{{ fieldTypeIcon(field.type) }}" aria-hidden="true"></i>
+                      <span class="flex-grow-1 text-start">
+                        {{ fieldTypeLabel(field.type) }}
+                        <span class="text-body-secondary small"
+                          >({{ field.required ? requiredMark : optionalMark }})</span
+                        >
+                      </span>
+                      @if (isMissing(field)) {
+                        <i class="bi bi-exclamation-circle text-warning" aria-hidden="true"></i>
+                      } @else {
+                        <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
+                      }
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          </fpc-item-card>
+
+          <fpc-item-card
+            class="d-block"
+            title="Signature"
+            i18n-title="@@featureDocumentSigning-signCard"
+            data-testid="document-signing-sign-card"
+          >
+            <div class="d-flex flex-column gap-3">
+              <div>
+                <fpc-form-field
+                  forId="signingLocation"
+                  i18n-label="@@featureDocumentSigning-locationLabel"
+                  label="Place of signing"
+                  [required]="hasLocationField()"
+                >
+                  <fpc-form-control
+                    controlId="signingLocation"
+                    name="signingLocation"
+                    maxLength="200"
+                    autocomplete="address-level2"
+                    [ngModel]="location()"
+                    (ngModelChange)="location.set($event)"
+                  />
+                </fpc-form-field>
+                <p class="form-text fpc-form-text--wrap mt-1 mb-0" i18n="@@featureDocumentSigning-dateHint">
+                  Date and time are added automatically when you sign.
+                </p>
+              </div>
+
+              <div>
+                <p class="small document-signing__pre mb-2" data-testid="document-signing-consent-text">
+                  {{ s.consent.text }}
+                </p>
+                <fpc-form-check
+                  checkId="signingConsent"
+                  name="signingConsent"
+                  [checked]="consent()"
+                  (checkedChange)="consent.set($event)"
+                  data-testid="document-signing-consent"
+                >
+                  <label class="form-check-label" for="signingConsent" i18n="@@featureDocumentSigning-consentLabel"
+                    >I agree to sign this document electronically.</label
+                  >
+                </fpc-form-check>
+              </div>
+
+              @if (error(); as errorText) {
+                @if (!confirmOpen()) {
+                  <fpc-alert
+                    variant="danger"
+                    [message]="errorText"
+                    dismissible
+                    (closed)="facadeClearError()"
+                    data-testid="document-signing-error"
+                  />
+                }
+              }
+
+              <div class="d-flex flex-column gap-2">
+                <fpc-button
+                  variant="primary"
+                  block
+                  [disabled]="!canSubmitSign()"
+                  [loading]="submitting() && pendingAction() === null"
+                  (clicked)="startSign()"
+                  data-testid="document-signing-sign"
+                >
+                  <i class="bi bi-pen me-1" aria-hidden="true"></i>
+                  <span i18n="@@featureDocumentSigning-sign">Sign document</span>
+                </fpc-button>
+                <div class="row g-2">
+                  @if (s.allowPaper) {
+                    <div class="col-6">
+                      <fpc-button
+                        variant="secondary"
+                        block
+                        [disabled]="submitting()"
+                        (clicked)="openPaper()"
+                        data-testid="document-signing-paper"
+                      >
+                        <i class="bi bi-printer me-1" aria-hidden="true"></i>
+                        <span class="text-nowrap" i18n="@@featureDocumentSigning-signOnPaper">Sign on paper</span>
+                      </fpc-button>
+                    </div>
+                  }
+                  <div [class]="s.allowPaper ? 'col-6' : 'col-12'">
+                    <fpc-button
+                      variant="danger"
+                      block
+                      [disabled]="submitting()"
+                      (clicked)="openDecline()"
+                      data-testid="document-signing-decline"
+                    >
+                      <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                      <span class="text-nowrap" i18n="@@featureDocumentSigning-decline">Decline</span>
+                    </fpc-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </fpc-item-card>
+        }
+
+        <fpc-item-card
+          class="d-block"
+          title="Signers"
+          i18n-title="@@featureDocumentSigning-parties"
+          data-testid="document-signing-parties-card"
+        >
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+            <li class="d-flex align-items-center gap-2">
+              <span class="flex-grow-1 min-w-0 text-truncate"
+                >{{ s.party.name }}
+                <span class="text-body-secondary small" i18n="@@featureDocumentSigning-you">(you)</span></span
+              >
+              <fpc-badge size="sm" [tone]="partyStatusTone(s.party.status)">{{
+                partyStatusLabel(s.party.status)
+              }}</fpc-badge>
+            </li>
+            @for (party of otherParties(); track party.id) {
+              <li class="d-flex align-items-center gap-2">
+                <span class="flex-grow-1 min-w-0 text-truncate" [title]="partyKindLabel(party.kind)">{{
+                  party.name
+                }}</span>
+                <fpc-badge size="sm" [tone]="partyStatusTone(party.status)">{{
+                  partyStatusLabel(party.status)
+                }}</fpc-badge>
+              </li>
+            }
+          </ul>
+        </fpc-item-card>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Field dialog: signature / initials pad, or a text input. -->
+  <fpc-modal [(open)]="fieldDialogOpen" size="lg" [title]="fieldDialogTitle()">
+    @if (activeField(); as field) {
+      <div class="d-flex flex-column gap-3">
+        @if (field.type === 'signature' || field.type === 'initials') {
+          <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureDocumentSigning-padHint">
+            The same signature is used for all your signature fields of this document.
+          </p>
+          <fpc-item-card class="d-block" flush [title]="fieldDialogTitle()" data-testid="document-signing-pad-card">
+            <framework-signature-pad
+              [idPrefix]="'signingPad-' + field.type"
+              [defaultName]="field.type === 'signature' ? s.party.name : ''"
+              [compact]="field.type === 'initials'"
+              (imageChange)="fieldDraftImage.set($event)"
+            />
+          </fpc-item-card>
+        } @else {
+          <fpc-item-card class="d-block" [title]="fieldDialogTitle()" data-testid="document-signing-value-card">
+            <fpc-form-control
+              controlId="signingFieldValue"
+              name="signingFieldValue"
+              [ariaLabel]="fieldDialogTitle()"
+              [maxLength]="field.type === 'location' ? 200 : 500"
+              [ngModel]="fieldDraftText()"
+              (ngModelChange)="fieldDraftText.set($event)"
+              (keydown.enter)="applyField()"
+            />
+          </fpc-item-card>
+        }
+      </div>
+    }
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button variant="secondary" (clicked)="fieldDialogOpen.set(false)" i18n="@@featureDocumentSigning-cancel"
+        >Cancel</fpc-button
+      >
+      <fpc-button
+        variant="primary"
+        [disabled]="(activeField()?.type === 'signature' || activeField()?.type === 'initials') && !fieldDraftImage()"
+        (clicked)="applyField()"
+        data-testid="document-signing-field-apply"
+        i18n="@@featureDocumentSigning-apply"
+        >Apply</fpc-button
+      >
+    </div>
+  </fpc-modal>
+
+  <!-- Confirmation: account password (+ second factor) or the emailed code. -->
+  <fpc-modal [(open)]="confirmOpen" [title]="confirmTitle" (closed)="cancelConfirmation()">
+    <div class="d-flex flex-column gap-3">
+      @if (usesEmailCode()) {
+        <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureDocumentSigning-codeIntro">
+          We sent a confirmation code to {{ s.party.email }}. Enter it to confirm that it is you.
+        </p>
+        @if (message(); as messageText) {
+          <fpc-alert variant="info" [message]="messageText" />
+        }
+        @if (error(); as errorText) {
+          <fpc-alert variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
+        }
+        <fpc-item-card
+          class="d-block"
+          title="Identity"
+          i18n-title="@@featureDocumentSigning-identityCard"
+          data-testid="document-signing-code-card"
+        >
+          <div class="d-flex flex-column gap-3">
+            <fpc-form-field forId="signingCode" [label]="codeAriaLabel">
+              <fpc-otp-input
+                controlId="signingCode"
+                [ariaLabel]="codeAriaLabel"
+                [disabled]="confirming()"
+                [ngModel]="emailCode()"
+                (ngModelChange)="emailCode.set($event ?? '')"
+              />
+            </fpc-form-field>
+            <div>
+              <button
+                type="button"
+                class="btn btn-link p-0 small text-decoration-none"
+                [disabled]="requestingCode()"
+                (click)="requestCode()"
+                data-testid="document-signing-resend-code"
+                i18n="@@featureDocumentSigning-resendCode"
+              >
+                Send a new code
+              </button>
+            </div>
+          </div>
+        </fpc-item-card>
+      } @else {
+        <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureDocumentSigning-stepUpIntro">
+          Enter your account password to confirm that it is you.
+        </p>
+        @if (error(); as errorText) {
+          <fpc-alert variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
+        }
+        <fpc-item-card
+          class="d-block"
+          title="Identity"
+          i18n-title="@@featureDocumentSigning-identityCard"
+          data-testid="document-signing-identity-card"
+        >
+          <div class="d-flex flex-column gap-3">
+            <fpc-form-field
+              forId="signingPassword"
+              i18n-label="@@featureDocumentSigning-passwordLabel"
+              label="Password"
+            >
+              <fpc-form-control
+                controlId="signingPassword"
+                name="signingPassword"
+                inputType="password"
+                autocomplete="current-password"
+                [disabled]="confirming()"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                (keydown.enter)="submitConfirmation()"
+              />
+            </fpc-form-field>
+            @if (challenge(); as c) {
+              <identity-auth-second-factor-prompt
+                idPrefix="signingStepUp"
+                [methods]="c.methods"
+                [webauthnOptions]="c.webauthn"
+                [autoStart]="true"
+                [disabled]="confirming()"
+                [method]="secondFactorMethod()"
+                (methodChange)="secondFactorMethod.set($event)"
+                [code]="secondFactorCode()"
+                (codeChange)="secondFactorCode.set($event)"
+                (assertion)="onAssertion($event)"
+              />
+            }
+          </div>
+        </fpc-item-card>
+      }
+    </div>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button
+        variant="primary"
+        [loading]="confirming()"
+        [disabled]="confirming()"
+        (clicked)="submitConfirmation()"
+        data-testid="document-signing-confirm"
+        i18n="@@featureDocumentSigning-confirm"
+        >Confirm</fpc-button
+      >
+    </div>
+  </fpc-modal>
+
+  <!-- Decline with a reason (terminal for the document). -->
+  <fpc-modal [(open)]="declineOpen" [title]="declineTitle" accent="danger">
+    <div class="d-flex flex-column gap-3">
+      <p class="form-text fpc-form-text--wrap mt-0 mb-0" i18n="@@featureDocumentSigning-declineIntro">
+        Declining ends the signing process for all parties. Tell the sender why.
+      </p>
+      <fpc-item-card
+        class="d-block"
+        title="Reason"
+        i18n-title="@@featureDocumentSigning-declineReason"
+        data-testid="document-signing-decline-card"
+      >
+        <fpc-form-control
+          controlType="textarea"
+          controlId="signingDeclineReason"
+          name="signingDeclineReason"
+          [ariaLabel]="declineReasonLabel"
+          [rows]="4"
+          maxLength="1000"
+          [required]="true"
+          [ngModel]="declineReason()"
+          (ngModelChange)="declineReason.set($event)"
+          data-testid="document-signing-decline-reason"
+        />
+      </fpc-item-card>
+    </div>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button variant="secondary" (clicked)="declineOpen.set(false)" i18n="@@featureDocumentSigning-cancel"
+        >Cancel</fpc-button
+      >
+      <fpc-button
+        variant="danger"
+        [disabled]="!declineReason().trim()"
+        (clicked)="submitDecline()"
+        data-testid="document-signing-decline-submit"
+        i18n="@@featureDocumentSigning-declineSubmit"
+        >Decline document</fpc-button
+      >
+    </div>
+  </fpc-modal>
+
+  <!-- Paper: download, print, sign by hand, upload the scan, crop the signature. -->
+  <fpc-modal [(open)]="paperOpen" size="xl" [title]="paperTitle">
+    <div class="d-flex flex-column gap-3">
+      <fpc-item-card
+        class="d-block"
+        title="Print and sign"
+        i18n-title="@@featureDocumentSigning-paperStepsCard"
+        data-testid="document-signing-paper-steps-card"
+      >
+        <ol class="small ps-3 mb-0">
+          <li i18n="@@featureDocumentSigning-paperStepDownload">Download the document and print it.</li>
+          <li i18n="@@featureDocumentSigning-paperStepSign">Sign it by hand in the marked fields.</li>
+          <li i18n="@@featureDocumentSigning-paperStepUpload">
+            Scan or photograph the signed pages and upload them here.
+          </li>
+        </ol>
+        <div class="mt-3">
+          <fpc-button
+            variant="secondary"
+            size="sm"
+            [disabled]="!content()"
+            (clicked)="downloadContent()"
+            data-testid="document-signing-paper-download"
+          >
+            <i class="bi bi-download me-1" aria-hidden="true"></i>
+            <span i18n="@@featureDocumentSigning-downloadContent">Download PDF</span>
+          </fpc-button>
+        </div>
+      </fpc-item-card>
+      <framework-paper-signature-capture
+        idPrefix="signingPaper"
+        [fields]="ownFields()"
+        [disabled]="submitting()"
+        (captureChange)="paperCapture.set($event)"
+      />
+      <fpc-item-card
+        class="d-block"
+        title="Confirmation"
+        i18n-title="@@featureDocumentSigning-paperConsentCard"
+        data-testid="document-signing-paper-consent-card"
+      >
+        <fpc-form-check
+          checkId="signingPaperConsent"
+          name="signingPaperConsent"
+          [checked]="consent()"
+          (checkedChange)="consent.set($event)"
+          i18n-label="@@featureDocumentSigning-paperConsent"
+          label="I confirm that the uploaded scan carries my handwritten signature."
+        />
+      </fpc-item-card>
+    </div>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button variant="secondary" (clicked)="paperOpen.set(false)" i18n="@@featureDocumentSigning-cancel"
+        >Cancel</fpc-button
+      >
+      <fpc-button
+        variant="primary"
+        [disabled]="!canSubmitPaper()"
+        (clicked)="submitPaper()"
+        data-testid="document-signing-paper-submit"
+        i18n="@@featureDocumentSigning-paperSubmit"
+        >Upload signature</fpc-button
+      >
+    </div>
+  </fpc-modal>
+}

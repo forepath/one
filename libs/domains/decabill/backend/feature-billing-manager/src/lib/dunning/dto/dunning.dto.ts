@@ -1,3 +1,4 @@
+import type { OutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -8,6 +9,7 @@ import {
   IsIn,
   IsInt,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
@@ -32,6 +34,39 @@ import {
 export const NOTICE_DELIVERY_CHOICES = ['email', 'none'] as const;
 export const DUNNING_CASE_VIEWS = ['due', 'active', 'paused', 'in_collection', 'closed', 'all'] as const;
 export const COLLECTION_CASE_VIEWS = ['open', 'pending', 'submitted', 'failed', 'closed', 'all'] as const;
+
+/** Texts of a level in one further language (empty fields fall back to the plain texts). */
+export class DunningLevelTranslationDto {
+  @IsOptional()
+  @IsString({ message: 'name must be a string' })
+  @MaxLength(DUNNING_LEVEL_NAME_MAX_LENGTH)
+  name?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(DUNNING_TEXT_MAX_LENGTH)
+  introText?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(DUNNING_TEXT_MAX_LENGTH)
+  closingText?: string | null;
+}
+
+/** Per-language texts of a level, keyed by output language (one property per language; others are refused). */
+export class DunningLevelTranslationsDto implements Partial<Record<OutputLanguage, DunningLevelTranslationDto | null>> {
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => DunningLevelTranslationDto)
+  en?: DunningLevelTranslationDto | null;
+
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => DunningLevelTranslationDto)
+  de?: DunningLevelTranslationDto | null;
+}
 
 export class DunningLevelInputDto {
   @IsString({ message: 'name must be a string' })
@@ -63,6 +98,13 @@ export class DunningLevelInputDto {
   @IsString()
   @MaxLength(DUNNING_TEXT_MAX_LENGTH)
   closingText?: string | null;
+
+  /** Texts in further languages (`{ de: { name, introText, closingText } }`). */
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => DunningLevelTranslationsDto)
+  translations?: DunningLevelTranslationsDto | null;
 }
 
 export class UpdateDunningLevelsDto {

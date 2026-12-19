@@ -1,6 +1,6 @@
 import { Injectable, Optional } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
 
+import { billingPdfHandlebars } from '../../i18n/billing-messages';
 import {
   BillingDocumentBrandingConfigService,
   DEFAULT_DOCUMENT_BRANDING,
@@ -11,12 +11,12 @@ import type { ProjectEffortReportViewModel } from './project-effort-report-pdf-v
 
 @Injectable()
 export class ProjectEffortReportPdfTemplateService {
-  private readonly compiledTemplate = Handlebars.compile(loadEffortReportPdfTemplate());
+  private readonly compiledTemplate = billingPdfHandlebars.compile(loadEffortReportPdfTemplate());
 
   constructor(@Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService) {}
 
   buildHtml(viewModel: ProjectEffortReportViewModel): string {
-    return this.compiledTemplate(this.buildViewModel(viewModel));
+    return this.compiledTemplate({ ...this.buildViewModel(viewModel), lang: viewModel.lang ?? 'en' });
   }
 
   /** Adds the document branding (resolved in the current tenant context) unless the input already carries one. */

@@ -55,6 +55,9 @@ Registered by the scheduler from `getBillingRepeatableJobs()`:
 | `subscription-item-update.coordinator`    | `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`        | 24h              |
 | `backorder-retry.coordinator`             | `BACKORDER_RETRY_INTERVAL_MS`                   | 60s              |
 | `spooler.coordinator`                     | `SPOOLER_COORDINATOR_INTERVAL`                  | 60s              |
+| `document-reminders.coordinator`          | `DOCUMENT_REMINDERS_SCHEDULER_INTERVAL`         | 1h               |
+| `document-expiration.coordinator`         | `DOCUMENT_EXPIRATION_SCHEDULER_INTERVAL`        | 15m              |
+| `document-completion.coordinator`         | `DOCUMENT_COMPLETION_RETRY_INTERVAL`            | 5m               |
 | `datev-export.coordinator`                | `BILLING_DATEV_EXPORT_CRON` (cron)              | 1st of month     |
 | `price-recalc.coordinator`                | `BILLING_PRICE_RECALC_CRON` (cron)              | daily 00:00      |
 | `update-check`                            | `UPDATE_CHECK_CRON` (cron)                      | daily 00:00      |
@@ -99,6 +102,7 @@ Coordinators fan out unit jobs such as:
 - `email-deliver`: transactional email delivery (Handlebars + nodemailer)
 - `search-reindex.unit` / `search-index-sync.unit`: OpenSearch index backfill and live sync retries
 - `spooler.unit`: one spool job (document send or printout), enqueued when the job is created (one queue entry per spool job), 3 attempts with exponential backoff (see [Spooler](../features/spooler.md))
+- `document-reminders.unit`, `document-expiration.unit`, `document-completion.unit`: one signable document each (reminders of the active signing tier, expiry, retried completion of a document stuck in `completing`), see [Documents and e-signatures](../features/documents-and-signatures.md)
 
 BullMQ `jobId` values prevent duplicate active work for the same entity. Custom job IDs use `.` separators and only allowed characters (alphanumeric, `.`, `-`, `_`, `~`).
 

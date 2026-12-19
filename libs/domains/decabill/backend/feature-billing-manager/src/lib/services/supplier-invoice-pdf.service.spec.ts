@@ -39,7 +39,7 @@ describe('SupplierInvoicePdfService', () => {
     createdAt: new Date('2026-06-01'),
   } as unknown as SupplierInvoiceEntity;
 
-  function setup() {
+  function setup(defaultLanguage?: 'en' | 'de') {
     const template = new InvoicePdfTemplateService();
     const buildHtml = jest.spyOn(template, 'buildHtml');
     const renderer = { renderHtmlToPdf: jest.fn().mockResolvedValue(new Uint8Array([1])) };
@@ -50,6 +50,7 @@ describe('SupplierInvoicePdfService', () => {
       renderer as unknown as InvoicePdfHtmlRendererService,
       fileStorage as never,
       registry as never,
+      defaultLanguage ? ({ defaultLanguage: () => defaultLanguage } as never) : undefined,
     );
 
     return { service, buildHtml, renderer };
@@ -78,5 +79,25 @@ describe('SupplierInvoicePdfService', () => {
     await service.generateAndStore(invoice, [], { ...supplier, addressLine2: null } as never, recipient);
 
     expect(buildHtml.mock.calls[0][2].addressLine2).toBeUndefined();
+  });
+
+  it('renders the internal copy in the tenant default language', async () => {
+    const { service, renderer } = setup('de');
+
+    await service.generateAndStore(invoice, [], supplier, recipient);
+
+    const html = renderer.renderHtmlToPdf.mock.calls[0][0] as string;
+
+    expect(html).toContain('<html lang="de">');
+    expect(html).toContain('Rechnungsnummer');
+    expect(html).toContain('11,90 EUR');
+  });
+
+  it('renders the internal copy in English without a default language', async () => {
+    const { service, renderer } = setup();
+
+    await service.generateAndStore(invoice, [], supplier, recipient);
+
+    expect(renderer.renderHtmlToPdf.mock.calls[0][0]).toContain('Invoice number');
   });
 });

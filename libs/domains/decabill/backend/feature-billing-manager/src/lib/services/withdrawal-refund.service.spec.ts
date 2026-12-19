@@ -118,6 +118,7 @@ describe('WithdrawalRefundService', () => {
     invoicesRepository.findLatestBillableBySubscription.mockResolvedValue({
       id: 'inv-1',
       invoiceNumber: 'INV-001',
+      language: 'de',
       status: InvoiceStatus.ISSUED,
       balanceDue: 119,
       totalGross: 119,
@@ -139,8 +140,16 @@ describe('WithdrawalRefundService', () => {
 
     expect(invoicePdfService.generatePartialCreditDocumentAndStore).toHaveBeenCalled();
     expect(invoiceCreditDocumentsRepository.create).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: 'withdrawal', taxRate: 19, settlementComplete: true }),
+      // The credit note inherits the language of the credited invoice.
+      expect.objectContaining({ reason: 'withdrawal', taxRate: 19, settlementComplete: true, language: 'de' }),
       expect.anything(),
+    );
+    // ... and so does its line text (stored on the credit note and printed on the PDF).
+    expect(invoiceCreditDocumentsRepository.create.mock.calls[0][0].description).toMatch(
+      /^Nicht genutzter Abonnementzeitraum \(/,
+    );
+    expect(invoicePdfService.generatePartialCreditDocumentAndStore.mock.calls[0][8]).toMatch(
+      /^Nicht genutzter Abonnementzeitraum \(/,
     );
 
     const credit = invoiceCreditDocumentsRepository.create.mock.calls[0][0];
@@ -426,6 +435,8 @@ describe('WithdrawalRefundService', () => {
         expect.objectContaining({ invoiceId: 'inv-o', reason: 'withdrawal', taxRate: 19, creditGross: 107.1 }),
         expect.anything(),
       );
+      // English invoice: English line texts.
+      expect(calls[0][8]).toBe('Withdrawal of order ORD-2026-00001');
       expect(result).toEqual(
         expect.objectContaining({
           refundNet: 115,

@@ -19,6 +19,7 @@ import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
+import { BillingSignaturesActionSource } from './billing-signatures.action-source';
 import { BillingVehiclesActionSource } from './billing-vehicles.action-source';
 
 /**
@@ -44,6 +45,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
     private readonly dunning: BillingDunningActionSource,
     @Optional() private readonly costCenters?: BillingCostCentersActionSource,
     @Optional() private readonly vehicles?: BillingVehiclesActionSource,
+    @Optional() private readonly signatures?: BillingSignaturesActionSource,
   ) {}
 
   onModuleInit(): void {
@@ -61,6 +63,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
       this.dunning,
       ...(this.costCenters ? [this.costCenters] : []),
       ...(this.vehicles ? [this.vehicles] : []),
+      ...(this.signatures ? [this.signatures] : []),
       new PlatformUpdatesActionSource(() => this.updatesQuery.getStatusSummary()),
       new PlatformWebhooksActionSource(this.dataSource),
       // SMTP settings are tenant settings on the admin-only settings page.

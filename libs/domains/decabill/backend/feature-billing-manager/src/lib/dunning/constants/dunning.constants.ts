@@ -1,3 +1,8 @@
+import { FALLBACK_OUTPUT_LANGUAGE, OUTPUT_LANGUAGES, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
+
+import { DUNNING_MESSAGES } from '../../i18n/messages/dunning.messages';
+import type { DunningLevelTranslations } from '../entities/dunning-level.entity';
+
 /** Tenant dunning mode (`DUNNING_MODE`). */
 export enum DunningMode {
   /** No dunning: overdue invoices are only flagged (as before). */
@@ -110,39 +115,47 @@ export interface DunningLevelDefinition {
   costReimbursement: number;
   introText: string | null;
   closingText: string | null;
+  /** Texts in further languages; empty fields fall back to the plain (default-language) texts. */
+  translations?: DunningLevelTranslations | null;
 }
 
-/** Built-in levels used while a tenant has not defined its own. */
+/** Text of a built-in level from the dunning catalog. */
+function defaultLevelText(
+  language: OutputLanguage,
+  level: number,
+  field: 'name' | 'introText' | 'closingText',
+): string {
+  return DUNNING_MESSAGES[language][`dunning.defaultLevel.${level}.${field}`] as string;
+}
+
+/** Built-in level: English plain texts plus translations into every further output language. */
+function defaultLevel(
+  level: number,
+  timing: Pick<DunningLevelDefinition, 'daysAfterPrevious' | 'paymentDeadlineDays' | 'costReimbursement'>,
+): DunningLevelDefinition {
+  const translations: DunningLevelTranslations = {};
+
+  for (const language of OUTPUT_LANGUAGES.filter((code) => code !== FALLBACK_OUTPUT_LANGUAGE)) {
+    translations[language] = {
+      name: defaultLevelText(language, level, 'name'),
+      introText: defaultLevelText(language, level, 'introText'),
+      closingText: defaultLevelText(language, level, 'closingText'),
+    };
+  }
+
+  return {
+    level,
+    name: defaultLevelText(FALLBACK_OUTPUT_LANGUAGE, level, 'name'),
+    ...timing,
+    introText: defaultLevelText(FALLBACK_OUTPUT_LANGUAGE, level, 'introText'),
+    closingText: defaultLevelText(FALLBACK_OUTPUT_LANGUAGE, level, 'closingText'),
+    translations,
+  };
+}
+
+/** Built-in levels used while a tenant has not defined its own (English, with German translations). */
 export const DEFAULT_DUNNING_LEVELS: readonly DunningLevelDefinition[] = [
-  {
-    level: 1,
-    name: 'Payment reminder',
-    daysAfterPrevious: 7,
-    paymentDeadlineDays: 10,
-    costReimbursement: 0,
-    introText:
-      'We could not find a payment for the invoice listed below yet. This may simply have been overlooked. Please transfer the amount due by the deadline stated.',
-    closingText: 'If you have already paid in the meantime, please disregard this reminder.',
-  },
-  {
-    level: 2,
-    name: 'Dunning notice',
-    daysAfterPrevious: 3,
-    paymentDeadlineDays: 10,
-    costReimbursement: 0,
-    introText:
-      'Despite our payment reminder, the invoice listed below is still unpaid. Please transfer the amount due, including the charges listed, by the deadline stated.',
-    closingText: 'If you have already paid in the meantime, please disregard this notice.',
-  },
-  {
-    level: 3,
-    name: 'Final notice',
-    daysAfterPrevious: 3,
-    paymentDeadlineDays: 7,
-    costReimbursement: 0,
-    introText:
-      'The invoice listed below remains unpaid despite our reminders. This is our final notice before we take further steps.',
-    closingText:
-      'If we do not receive the amount due by the deadline, we will hand the claim over to a collection agency without further notice. This causes additional costs for you.',
-  },
+  defaultLevel(1, { daysAfterPrevious: 7, paymentDeadlineDays: 10, costReimbursement: 0 }),
+  defaultLevel(2, { daysAfterPrevious: 3, paymentDeadlineDays: 10, costReimbursement: 0 }),
+  defaultLevel(3, { daysAfterPrevious: 3, paymentDeadlineDays: 7, costReimbursement: 0 }),
 ];

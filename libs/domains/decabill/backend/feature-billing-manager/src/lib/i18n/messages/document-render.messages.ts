@@ -1,0 +1,61 @@
+import type { LanguageMessageCatalogs } from '@forepath/shared/backend/util-i18n';
+
+/** Printed labels of signable documents and template specimens (content PDF, signature lines, footer). */
+export const DOCUMENT_RENDER_MESSAGES: LanguageMessageCatalogs = {
+  en: {
+    'documentRender.field.signature': 'Signature',
+    'documentRender.field.initials': 'Initials',
+    'documentRender.field.date': 'Date',
+    'documentRender.field.location': 'Place',
+    'documentRender.field.name': 'Name',
+    'documentRender.field.text': 'Text',
+    'documentRender.field.checkbox': 'Checkbox',
+    'documentRender.fieldFor': '{field} ({role})',
+    'documentRender.optional': 'optional',
+    'documentRender.number': 'No. {number}',
+    'documentRender.contractParties': 'Contract parties',
+    'documentRender.party.email': 'Email: {email}',
+    'documentRender.party.vatId': 'VAT ID: {vatId}',
+    'documentRender.party.placeholder': '[{role}]',
+    'documentRender.party.unknownRole': 'Party',
+    'documentRender.signatureLine.name': 'Name: {name}',
+    'documentRender.footer.page': 'Page {page} of {pages}',
+    'documentRender.footer.documentId': 'Document ID: {id}',
+    'documentRender.specimen': 'Specimen',
+    'documentRender.specimenWatermark': 'SPECIMEN',
+    'documentRender.specimenNotice':
+      'Specimen of template {number} (version {version}). Values in brackets are filled in when a document is created.',
+    'documentRender.specimenNoticeDraft':
+      'Preview of an unpublished template. Values in brackets are filled in when a document is created.',
+    'documentRender.buildingBlockMissing': '[Building block not available in this language]',
+    'documentRender.uploadedPdfMissing': '[Uploaded PDF not available]',
+  },
+  de: {
+    'documentRender.field.signature': 'Unterschrift',
+    'documentRender.field.initials': 'Kürzel',
+    'documentRender.field.date': 'Datum',
+    'documentRender.field.location': 'Ort',
+    'documentRender.field.name': 'Name',
+    'documentRender.field.text': 'Text',
+    'documentRender.field.checkbox': 'Ankreuzfeld',
+    'documentRender.fieldFor': '{field} ({role})',
+    'documentRender.optional': 'optional',
+    'documentRender.number': 'Nr. {number}',
+    'documentRender.contractParties': 'Vertragsparteien',
+    'documentRender.party.email': 'E-Mail: {email}',
+    'documentRender.party.vatId': 'USt-IdNr.: {vatId}',
+    'documentRender.party.placeholder': '[{role}]',
+    'documentRender.party.unknownRole': 'Partei',
+    'documentRender.signatureLine.name': 'Name: {name}',
+    'documentRender.footer.page': 'Seite {page} von {pages}',
+    'documentRender.footer.documentId': 'Dokument-ID: {id}',
+    'documentRender.specimen': 'Muster',
+    'documentRender.specimenWatermark': 'MUSTER',
+    'documentRender.specimenNotice':
+      'Muster der Vorlage {number} (Version {version}). Werte in Klammern werden beim Erstellen eines Dokuments eingesetzt.',
+    'documentRender.specimenNoticeDraft':
+      'Vorschau einer unveröffentlichten Vorlage. Werte in Klammern werden beim Erstellen eines Dokuments eingesetzt.',
+    'documentRender.buildingBlockMissing': '[Textbaustein in dieser Sprache nicht verfügbar]',
+    'documentRender.uploadedPdfMissing': '[Hochgeladenes PDF nicht verfügbar]',
+  },
+};

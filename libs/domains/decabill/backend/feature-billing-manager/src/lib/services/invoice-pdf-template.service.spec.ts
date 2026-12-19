@@ -84,9 +84,9 @@ describe('InvoicePdfTemplateService', () => {
       invoiceNumber: 'INV-2026-00001',
       showDueDate: true,
       showBalanceDue: true,
-      issueDate: '2026-06-01',
-      dueDate: '2026-06-15',
-      statusLabel: 'issued',
+      issueDate: '01 Jun 2026',
+      dueDate: '15 Jun 2026',
+      statusLabel: 'Issued',
       currency: 'EUR',
       subtotalNet: '100.00',
       taxTotal: '19.00',
@@ -245,7 +245,7 @@ describe('InvoicePdfTemplateService', () => {
       );
 
       expect(html).toContain('Service period');
-      expect(html).toContain('2026-05-01 – 2026-06-01');
+      expect(html).toContain('01 May 2026 – 01 Jun 2026');
       expect(html).toContain('Payment terms');
       expect(html).toContain('Payable within 14 days of the invoice date without deduction.');
       expect(html).toContain('Delivery terms');
@@ -329,7 +329,7 @@ describe('InvoicePdfTemplateService', () => {
         buildInvoicePdfPresentation(termsInvoice, { servicePeriod: { periodStart: day, periodEnd: day } }),
       );
 
-      expect(viewModel).toMatchObject({ servicePeriodLabel: 'Service date', servicePeriod: '2026-06-01' });
+      expect(viewModel).toMatchObject({ servicePeriodLabel: 'Service date', servicePeriod: '01 Jun 2026' });
     });
 
     it('omits the terms section for legacy invoices without terms', () => {
@@ -364,7 +364,7 @@ describe('InvoicePdfTemplateService', () => {
 
       expect(viewModel.showDocumentTerms).toBe(false);
       expect(viewModel.paymentTerms).toBeUndefined();
-      expect(viewModel.servicePeriod).toBe('2026-05-01 – 2026-06-01');
+      expect(viewModel.servicePeriod).toBe('01 May 2026 – 01 Jun 2026');
     });
   });
 
@@ -474,6 +474,97 @@ describe('InvoicePdfTemplateService', () => {
       expect(html).toContain('--accent: #1d4ed8;');
       expect(html).not.toContain(logo);
       expect(html).not.toContain('class="header-logo"');
+    });
+  });
+  describe('German documents', () => {
+    const germanInvoice = {
+      ...invoice,
+      language: 'de',
+      subtotalNet: 1234.5,
+      taxTotal: 234.56,
+      totalGross: 1469.06,
+      balanceDue: 1469.06,
+      taxMode: 'eu_reverse_charge',
+      taxNote:
+        'Reverse charge: VAT to be accounted for by the recipient pursuant to Article 196 of Directive 2006/112/EC.',
+      paymentDueDays: 14,
+      deliveryTermsCode: DeliveryTermsCode.DAP,
+      deliveryTermsPlace: 'Wien',
+      deliveryTermsText: null,
+      dueDate: new Date('2026-12-19'),
+      issuedAt: new Date('2026-12-05'),
+    } as InvoiceEntity;
+    const germanLines = [
+      { ...lineItems[0], quantity: 1, unitPriceNet: 1234.5, lineNet: 1234.5 },
+    ] as InvoiceLineItemEntity[];
+    const period = { periodStart: new Date('2026-11-01T00:00:00Z'), periodEnd: new Date('2026-11-30T00:00:00Z') };
+
+    it('renders an invoice in its frozen language (labels, dates, amounts, terms, tax note, country)', () => {
+      const html = service.buildHtml(
+        germanInvoice,
+        germanLines,
+        issuer,
+        buyer,
+        buildInvoicePdfPresentation(germanInvoice, { servicePeriod: period }),
+      );
+
+      expect(html).toContain('<html lang="de">');
+      expect(html).toContain('Rechnung');
+      expect(html).toContain('Rechnungsnummer');
+      expect(html).toContain('Rechnungsdatum');
+      expect(html).toContain('05.12.2026');
+      expect(html).toContain('Fällig am');
+      expect(html).toContain('19.12.2026');
+      expect(html).toContain('Leistungszeitraum');
+      expect(html).toContain('01.11.2026 – 30.11.2026');
+      expect(html).toContain('1.234,50 EUR');
+      expect(html).toContain('1.469,06 EUR');
+      expect(html).toContain('Gesamtbetrag');
+      expect(html).toContain('Zwischensumme (netto)');
+      expect(html).toContain('Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum ohne Abzug.');
+      expect(html).toContain('DAP – Geliefert benannter Ort, Wien (Incoterms® 2020)');
+      expect(html).toContain('Steuerschuldnerschaft des Leistungsempfängers');
+      expect(html).toContain('USt-IdNr.: DE123');
+      expect(html).toContain('Deutschland');
+      expect(html).toContain('Vereinigtes Königreich');
+      expect(html).not.toContain('Invoice number');
+      expect(html).not.toContain('Payment terms');
+    });
+
+    it('labels and formats the view model in German', () => {
+      const viewModel = service.buildViewModel(germanInvoice, germanLines, issuer, buyer);
+
+      expect(viewModel).toMatchObject({
+        lang: 'de',
+        documentTitle: 'Rechnung',
+        issueDate: '05.12.2026',
+        subtotalNet: '1.234,50',
+        statusLabel: 'Gestellt',
+        taxModeLabel: 'Steuerschuldnerschaft des Leistungsempfängers (EU)',
+      });
+      expect(viewModel.lineItems[0]).toMatchObject({ unitPriceNet: '1.234,50', taxRate: '19,00' });
+    });
+
+    it('renders credit notes in the language passed by the invoice', () => {
+      const html = service.buildHtml(
+        germanInvoice,
+        germanLines,
+        issuer,
+        buyer,
+        buildPartialCreditNotePdfPresentation(
+          'INV-2026-00001-CN-x',
+          new Date('2026-12-10'),
+          'INV-2026-00001',
+          11.9,
+          undefined,
+          'de',
+        ),
+      );
+
+      expect(html).toContain('Rechnungskorrektur');
+      expect(html).toContain('Ursprüngliche Rechnung');
+      expect(html).toContain('Verrechnung mit dem offenen Betrag der Rechnung INV-2026-00001');
+      expect(html).toContain('10.12.2026');
     });
   });
 });

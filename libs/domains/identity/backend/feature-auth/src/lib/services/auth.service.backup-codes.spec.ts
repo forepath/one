@@ -120,6 +120,7 @@ describe('AuthService (backup codes)', () => {
       to: baseUser.email,
       templateKey: 'backup-code-used',
       templateContext: { remaining: 7 },
+      userId: 'user-1',
     });
   });
 

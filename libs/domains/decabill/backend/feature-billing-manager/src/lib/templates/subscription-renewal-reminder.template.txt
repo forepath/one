@@ -1,10 +1,10 @@
-Upcoming subscription {{#if billInAdvance}}charge{{else}}renewal{{/if}}
+{{#if billInAdvance}}{{{t "email.subscriptionRenewalReminder.titleCharge"}}}{{else}}{{{t "email.subscriptionRenewalReminder.titleRenewal"}}}{{/if}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Your subscription "{{planName}}" is scheduled for {{#if billInAdvance}}its next charge{{else}}renewal{{/if}} on {{renewalDate}}.
+{{#if billInAdvance}}{{#if renewalDate}}{{{t "email.subscriptionRenewalReminder.introCharge" planName=planName date=renewalDate}}}{{else}}{{{t "email.subscriptionRenewalReminder.introChargeSoon" planName=planName}}}{{/if}}{{else}}{{#if renewalDate}}{{{t "email.subscriptionRenewalReminder.introRenewal" planName=planName date=renewalDate}}}{{else}}{{{t "email.subscriptionRenewalReminder.introRenewalSoon" planName=planName}}}{{/if}}{{/if}}
 {{#if periodEndDate}}
-{{#if billInAdvance}}This charge covers the period through {{periodEndDate}}.{{/if}}
+{{#if billInAdvance}}{{{t "email.subscriptionRenewalReminder.coversPeriod" date=periodEndDate}}}{{/if}}
 {{/if}}
 
-If you wish to cancel, please log in to your account before that date.
+{{{t "email.subscriptionRenewalReminder.cancelHint"}}}

@@ -100,6 +100,7 @@
             <framework-delivery-address-lines [address]="row.deliveryAddress" />
           </ng-template>
         </fpc-key-value-list>
+        <framework-linked-documents linkType="article_order" [targetId]="row.id" />
       </div>
     </ng-template>
   </fpc-data-table>

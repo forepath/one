@@ -716,6 +716,18 @@
     >
       <framework-document-note-field controlId="editOfferNote" [(value)]="editNote" />
     </fpc-item-card>
+    @if (editForm.id) {
+      <fpc-collapsible-card
+        class="d-block mt-3"
+        title="Documents"
+        i18n-title="@@featureDocuments-sectionTitle"
+        collapseId="adminOfferEditDocuments"
+        [flush]="true"
+        data-testid="admin-offer-edit-documents"
+      >
+        <framework-linked-documents linkType="offer" [targetId]="editForm.id" [hostModalOpen]="editModalOpen" />
+      </fpc-collapsible-card>
+    }
   }
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     @if (!editDetailLoading) {
@@ -964,6 +976,15 @@
           </fpc-item-card>
         </div>
       </div>
+      <fpc-collapsible-card
+        title="Documents"
+        i18n-title="@@featureDocuments-sectionTitle"
+        collapseId="adminOfferPreviewDocuments"
+        [flush]="true"
+        data-testid="admin-offer-preview-documents"
+      >
+        <framework-linked-documents linkType="offer" [targetId]="detail.id" [hostModalOpen]="previewOfferModalOpen" />
+      </fpc-collapsible-card>
     </article>
   }
   @if (previewDetail(); as detail) {

@@ -1,10 +1,10 @@
-Payment received
+{{{t "email.paymentSucceeded.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We received your payment for invoice {{invoiceNumber}}.
+{{{t "email.paymentSucceeded.intro" invoiceNumber=invoiceNumber}}}
 {{#if amountLabel}}
-Amount paid: {{amountLabel}}
+{{{t "email.paymentSucceeded.amountPaid"}}} {{amountLabel}}
 {{/if}}
 
-Thank you for your payment.
+{{{t "email.paymentSucceeded.thanks"}}}

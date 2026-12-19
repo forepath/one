@@ -1,12 +1,12 @@
-Offer accepted
+{{{t "email.offerAcceptedConfirmation.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Thank you for accepting offer {{offerNumber}}.
+{{{t "email.offerAcceptedConfirmation.intro" offerNumber=offerNumber}}}
 
-Total amount: {{amountLabel}}{{#if customerReference}}
-Your reference: {{customerReference}}{{/if}}
+{{{t "email.common.totalAmount"}}} {{amountLabel}}{{#if customerReference}}
+{{{t "email.common.yourReference"}}} {{customerReference}}{{/if}}
 
-{{#if confirmationNumber}}Your order confirmation {{confirmationNumber}} is attached.
+{{#if confirmationNumber}}{{{t "email.offerAcceptedConfirmation.confirmationAttached" confirmationNumber=confirmationNumber}}}
 
-{{/if}}We will process the included services according to the offer terms.
+{{/if}}{{{t "email.offerAcceptedConfirmation.processing"}}}

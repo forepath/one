@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -182,7 +182,7 @@
       <h1 class="title">{{documentTitle}}</h1>
       <p class="meta">{{documentNumber}}{{#if dateLabel}} &ndash; {{dateLabel}}{{/if}}</p>
       {{#if customerReference}}
-      <p class="meta">Your reference: {{customerReference}}</p>
+      <p class="meta">{{t "postal.yourReference" reference=customerReference}}</p>
       {{/if}}
       <p class="note">{{coverNote}}</p>
     </div>

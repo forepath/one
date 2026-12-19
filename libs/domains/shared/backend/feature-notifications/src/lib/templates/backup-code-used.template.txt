@@ -1,9 +1,9 @@
-A backup code was used
+{{t "identity.backupCodeUsed.title"}}
 
-One of your two-factor backup codes was just used to confirm a sign-in or a security change.
+{{t "identity.backupCodeUsed.intro"}}
 
-Backup codes left: {{remaining}}
+{{t "identity.backupCodeUsed.remainingLabel"}} {{remaining}}
 
-Each code works once. When only a few are left, create new codes in your security settings.
+{{t "identity.backupCodeUsed.hint"}}
 
-If this was not you, change your password right away and create new backup codes.
+{{t "identity.backupCodes.notYou"}}

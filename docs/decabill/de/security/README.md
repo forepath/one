@@ -26,7 +26,7 @@ Laufzeitbenutzer (`decabill` / `node`) für `decabill-billing-api`, `decabill-bi
 
 ### [Betriebliche Härtung](./operational-hardening.md)
 
-Umgesetzte Maßnahmen: Härtung der Container-Images, Korrelations-IDs und Zugriffsprotokolle, Mandanten-Guard, Verhalten des Laufzeit-Proxys `/config`, CSP und `CSP_ENFORCE`, WebSocket-CORS sowie das Verhalten bei der Auflösung der Authentifizierung.
+Umgesetzte Maßnahmen: Härtung der Container-Images, Korrelations-IDs und Zugriffsprotokolle, Mandanten-Guard, Verhalten des Laufzeit-Proxys `/config`, CSP und `CSP_ENFORCE`, WebSocket-CORS, das Verhalten bei der Auflösung der Authentifizierung sowie Dokumentsignaturen (Schlüssel, öffentliche Signatur- und Prüfendpunkte, Token und Codes).
 
 ### [Schwachstellenmeldung und Artefakte](./vulnerability-reporting-and-artifacts.md)
 

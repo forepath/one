@@ -1,0 +1,36 @@
+<fpc-modal [(open)]="open" size="lg" [title]="title()">
+  @if (open()) {
+    <fpc-item-card class="d-block" flush [title]="cardTitle" data-testid="doc-versions-card">
+      <fpc-data-table
+        [ariaLabel]="title()"
+        [columns]="allColumns()"
+        [rows]="versions()"
+        [loading]="loading()"
+        [searchable]="false"
+        [showColumnChooser]="false"
+        nested
+        emptyIcon="clock-history"
+        data-testid="doc-versions-table"
+      >
+        <span fpcDataTableEmpty>
+          <fpc-empty-state size="sm" icon="clock-history" [message]="emptyText" />
+        </span>
+        <ng-template fpcTableCell="specimen" let-row>
+          <span class="d-inline-flex gap-1">
+            @for (language of row.languages; track language) {
+              <fpc-button
+                variant="dark"
+                (clicked)="specimen.emit({ versionId: row.id, language })"
+                [title]="specimenLabel(language)"
+                [ariaLabel]="specimenLabel(language)"
+                [attr.data-testid]="'doc-specimen-' + language"
+              >
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> {{ language.toUpperCase() }}
+              </fpc-button>
+            }
+          </span>
+        </ng-template>
+      </fpc-data-table>
+    </fpc-item-card>
+  }
+</fpc-modal>

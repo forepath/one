@@ -56,6 +56,32 @@ describe('EInvoiceEmbedService', () => {
     );
   });
 
+  it('sets the document language (/Lang) and a localized attachment description', async () => {
+    const basePdf = await PDFDocument.create();
+
+    basePdf.addPage();
+
+    const german = await PDFDocument.load(
+      await service.embedXmlInPdf(await basePdf.save(), xml, {
+        title: 'Rechnung INV-2026-00001',
+        author: 'Acme',
+        language: 'de',
+      }),
+      { updateMetadata: false },
+    );
+    const fileSpec = german.catalog
+      .lookup(PDFName.of('Names'), PDFDict)
+      .lookup(PDFName.of('EmbeddedFiles'), PDFDict)
+      .lookup(PDFName.of('Names'), PDFArray)
+      .lookup(1, PDFDict);
+
+    expect((german.catalog.lookup(PDFName.of('Lang')) as PDFString).decodeText()).toBe('de-DE');
+    expect((fileSpec.lookup(PDFName.of('Desc')) as PDFString).decodeText()).toBe(
+      'Factur-X / ZUGFeRD EN 16931 Rechnungsdaten',
+    );
+    expect(((await embed()).catalog.lookup(PDFName.of('Lang')) as PDFString).decodeText()).toBe('en-GB');
+  });
+
   it('declares an sRGB PDF/A output intent', async () => {
     const doc = await embed();
     const intent = doc.catalog.lookup(PDFName.of('OutputIntents'), PDFArray).lookup(0, PDFDict);

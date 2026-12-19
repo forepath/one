@@ -1,11 +1,12 @@
+import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { Injectable, Optional } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
 
 import { AccountingConfigService } from '../accounting/services/accounting-config.service';
 import { InvoiceStatus } from '../constants/invoice-status.constants';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import { loadInvoicePdfTemplate } from '../templates/invoice-pdf-template.loader';
 import { resolveCountryDisplayName } from '../utils/country-display-name.util';
 import { customerReferenceDisplayRows } from '../utils/customer-reference.utils';
@@ -20,7 +21,13 @@ import {
   DEFAULT_DOCUMENT_BRANDING,
 } from './billing-document-branding-config.service';
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
-import { formatAmount, formatDate, formatServicePeriod, toAmount } from './invoice-pdf-amount.util';
+import {
+  documentEnumLabel,
+  documentLanguageOf,
+  formatDocumentAmount,
+  formatDocumentDate,
+  formatServicePeriod,
+} from './invoice-pdf-amount.util';
 import type { InvoicePdfPresentationOptions } from './invoice-pdf-presentation.util';
 import { buildInvoicePdfPresentation } from './invoice-pdf-presentation.util';
 import type {
@@ -28,10 +35,11 @@ import type {
   InvoicePdfPaymentDetailsView,
   InvoicePdfViewModel,
 } from './invoice-pdf-view.model';
+import { localizeTaxNote } from './tax-treatment.service';
 
 @Injectable()
 export class InvoicePdfTemplateService {
-  private readonly compiledTemplate = Handlebars.compile(loadInvoicePdfTemplate());
+  private readonly compiledTemplate = billingPdfHandlebars.compile(loadInvoicePdfTemplate());
 
   constructor(
     @Optional() private readonly accountingConfig?: AccountingConfigService,
@@ -59,12 +67,16 @@ export class InvoicePdfTemplateService {
     presentation: InvoicePdfPresentationOptions = buildInvoicePdfPresentation(invoice),
     authenticityShortSha?: string,
   ): InvoicePdfViewModel {
+    const lang = presentation.language ?? documentLanguageOf(invoice);
+    const t = BILLING_MESSAGES.forLanguage(lang);
+    const amount = (value: number | string | null | undefined) => formatDocumentAmount(value, lang);
+    const date = (value: Date | string | null | undefined) => formatDocumentDate(value, lang);
     const basePaymentDetails = presentation.includePaymentDetails ? this.buildPaymentDetails(issuer) : undefined;
     const paymentDetails =
       basePaymentDetails && invoice.paymentReference && presentation.showBalanceDue
         ? { ...basePaymentDetails, paymentReference: formatPaymentReference(invoice.paymentReference) }
         : basePaymentDetails;
-    const servicePeriod = formatServicePeriod(presentation.servicePeriod);
+    const servicePeriod = formatServicePeriod(presentation.servicePeriod, lang);
     const epcQrDataUri =
       paymentDetails && presentation.includePaymentQr && presentation.showBalanceDue
         ? buildEpcQrDataUri({
@@ -81,45 +93,48 @@ export class InvoicePdfTemplateService {
         : undefined;
     const paymentTerms =
       presentation.paymentTermsText ??
-      (presentation.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays) : undefined);
+      (presentation.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays, lang) : undefined);
     const deliveryTerms = presentation.includeDocumentTerms
-      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice))
+      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice), lang)
       : undefined;
     const note = normalizeDocumentNote(presentation.note);
 
     return {
+      lang,
       documentTitle: presentation.documentTitle,
       documentNumberLabel: presentation.documentNumberLabel,
       invoiceNumber: presentation.documentNumber,
-      issueDate: formatDate(presentation.issueDate) ?? '',
-      dueDate: presentation.showDueDate ? formatDate(invoice.dueDate) : undefined,
+      issueDateLabel: presentation.issueDateLabel ?? t('invoice.pdf.issueDate'),
+      issueDate: date(presentation.issueDate) ?? '',
+      dueDate: presentation.showDueDate ? date(invoice.dueDate) : undefined,
       referencedInvoiceNumber: presentation.referencedInvoiceNumber,
       referenceCards: customerReferenceDisplayRows(invoice, {
         profileBuyerReference: buyer.buyerReference,
-        formatDate: (isoDate) => formatDate(isoDate) ?? isoDate,
+        formatDate: (isoDate) => date(isoDate) ?? isoDate,
+        translate: t,
       }),
       showDueDate: presentation.showDueDate,
       showBalanceDue: presentation.showBalanceDue,
-      statusLabel: this.formatStatusLabel(invoice.status),
+      statusLabel: documentEnumLabel(lang, 'invoice.status', invoice.status ?? InvoiceStatus.ISSUED),
       currency: invoice.currency,
-      issuer: this.buildIssuerAddress(issuer),
-      buyer: this.buildBuyerAddress(buyer, invoice),
+      issuer: this.buildIssuerAddress(issuer, lang),
+      buyer: this.buildBuyerAddress(buyer, invoice, lang),
       lineItems: lineItems.map((line) => ({
         position: line.position + 1,
         description: line.description,
-        quantity: formatAmount(line.quantity),
-        unitPriceNet: formatAmount(line.unitPriceNet),
-        taxRate: toAmount(line.taxRate).toFixed(2),
-        lineNet: formatAmount(line.lineNet),
-        lineTax: formatAmount(line.lineTax),
-        lineGross: formatAmount(line.lineGross),
+        quantity: amount(line.quantity),
+        unitPriceNet: amount(line.unitPriceNet),
+        taxRate: amount(line.taxRate),
+        lineNet: amount(line.lineNet),
+        lineTax: amount(line.lineTax),
+        lineGross: amount(line.lineGross),
       })),
-      subtotalNet: formatAmount(invoice.subtotalNet),
-      taxTotal: formatAmount(invoice.taxTotal),
-      totalGross: formatAmount(invoice.totalGross),
-      balanceDue: presentation.showBalanceDue ? formatAmount(invoice.balanceDue) : '0.00',
-      taxNote: invoice.taxNote?.trim() || undefined,
-      taxModeLabel: invoice.taxMode?.replace(/_/g, ' ') || undefined,
+      subtotalNet: amount(invoice.subtotalNet),
+      taxTotal: amount(invoice.taxTotal),
+      totalGross: amount(invoice.totalGross),
+      balanceDue: amount(presentation.showBalanceDue ? invoice.balanceDue : 0),
+      taxNote: localizeTaxNote(invoice.taxNote, lang)?.trim() || undefined,
+      taxModeLabel: documentEnumLabel(lang, 'terms.taxMode', invoice.taxMode) || undefined,
       ...(paymentDetails ? { paymentDetails } : {}),
       ...(servicePeriod ? { servicePeriodLabel: servicePeriod.label, servicePeriod: servicePeriod.value } : {}),
       ...(paymentTerms ? { paymentTerms } : {}),
@@ -138,8 +153,11 @@ export class InvoicePdfTemplateService {
     return withLogo ? branding : { accentColor: branding.accentColor };
   }
 
-  buildIssuerAddress(issuer: BillingIssuerConfig): InvoicePdfAddressView {
-    const countryLine = resolveCountryDisplayName(issuer.country);
+  buildIssuerAddress(
+    issuer: BillingIssuerConfig,
+    language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+  ): InvoicePdfAddressView {
+    const countryLine = resolveCountryDisplayName(issuer.country, language);
     const lines = [
       `${issuer.addressLine1}`,
       issuer.addressLine2 ?? '',
@@ -155,9 +173,15 @@ export class InvoicePdfTemplateService {
     };
   }
 
-  buildBuyerAddress(buyer: CustomerProfileEntity, invoice?: InvoiceEntity): InvoicePdfAddressView {
+  buildBuyerAddress(
+    buyer: CustomerProfileEntity,
+    invoice?: InvoiceEntity,
+    language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+  ): InvoicePdfAddressView {
     const name =
-      buyer.company?.trim() || [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() || 'Customer';
+      buyer.company?.trim() ||
+      [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() ||
+      BILLING_MESSAGES.translate(language, 'common.customerFallbackName');
     const lines: string[] = [];
 
     if (buyer.addressLine1?.trim()) {
@@ -174,7 +198,7 @@ export class InvoicePdfTemplateService {
       lines.push(cityLine);
     }
 
-    const buyerCountry = resolveCountryDisplayName(buyer.country);
+    const buyerCountry = resolveCountryDisplayName(buyer.country, language);
 
     if (buyerCountry) {
       lines.push(buyerCountry);
@@ -202,13 +226,5 @@ export class InvoicePdfTemplateService {
       iban: iban || undefined,
       bic: bic || undefined,
     };
-  }
-
-  private formatStatusLabel(status: InvoiceStatus | undefined): string {
-    if (!status) {
-      return InvoiceStatus.ISSUED;
-    }
-
-    return status.replace(/_/g, ' ');
   }
 }

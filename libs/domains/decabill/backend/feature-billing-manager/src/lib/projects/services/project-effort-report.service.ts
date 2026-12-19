@@ -1,7 +1,10 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { normalizeOutputLanguage, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
+import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import type { ProjectEffortReportRequestDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
 import type { ProjectEntity } from '../entities/project.entity';
@@ -10,6 +13,7 @@ import { ProjectTimeEntriesRepository } from '../repositories/project-time-entri
 import { ProjectsRepository, type ProjectTravelTripRow } from '../repositories/projects.repository';
 import { resolveProjectBillTimeRange } from '../utils/project-bill-time-range.utils';
 import {
+  formatProjectEffortReportDistance,
   formatProjectEffortReportDuration,
   formatProjectEffortReportPeriod,
   formatProjectEffortReportRange,
@@ -29,7 +33,18 @@ export class ProjectEffortReportService {
     private readonly ticketsRepository: ProjectTicketsRepository,
     private readonly effortReportPdfService: ProjectEffortReportPdfService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
+    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
   ) {}
+
+  /** Live reports: the language of the project's customer (no profile language: tenant default). */
+  private async languageOfProject(project: ProjectEntity): Promise<OutputLanguage> {
+    return (await this.outputLanguage?.forCustomer(project.userId)) ?? 'en';
+  }
+
+  /** Billed reports belong to their invoice: its frozen language, else the project's customer language. */
+  private async languageOfInvoice(invoice: InvoiceEntity, project: ProjectEntity): Promise<OutputLanguage> {
+    return normalizeOutputLanguage(invoice.language) ?? (await this.languageOfProject(project));
+  }
 
   async generateLivePdf(projectId: string, dto: ProjectEffortReportRequestDto): Promise<Buffer> {
     const project = await this.projectsRepository.findByIdOrThrow(projectId);
@@ -41,7 +56,15 @@ export class ProjectEffortReportService {
       typeof this.projectsRepository.findTripsInRange === 'function'
         ? await this.projectsRepository.findTripsInRange(projectId, from, to, dto.unbilledOnly === true)
         : [];
-    const viewModel = await this.buildViewModel(project, entries, from, to, undefined, trips);
+    const viewModel = await this.buildViewModel(
+      project,
+      entries,
+      from,
+      to,
+      undefined,
+      trips,
+      await this.languageOfProject(project),
+    );
 
     return Buffer.from(await this.effortReportPdfService.renderPdf(viewModel));
   }
@@ -54,7 +77,15 @@ export class ProjectEffortReportService {
     to: Date,
     trips: ProjectTravelTripRow[] = [],
   ): Promise<string> {
-    const viewModel = await this.buildViewModel(project, entries, from, to, invoice.invoiceNumber ?? undefined, trips);
+    const viewModel = await this.buildViewModel(
+      project,
+      entries,
+      from,
+      to,
+      invoice.invoiceNumber ?? undefined,
+      trips,
+      await this.languageOfInvoice(invoice, project),
+    );
 
     return await this.effortReportPdfService.generateAndStore(invoice, viewModel);
   }
@@ -104,7 +135,15 @@ export class ProjectEffortReportService {
     const from = periods.reduce((min, [start]) => (start < min ? start : min), periods[0][0]);
     const to = periods.reduce((max, [, end]) => (end > max ? end : max), periods[0][1]);
 
-    return await this.buildViewModel(project, entries, from, to, invoice.invoiceNumber ?? undefined, trips);
+    return await this.buildViewModel(
+      project,
+      entries,
+      from,
+      to,
+      invoice.invoiceNumber ?? undefined,
+      trips,
+      await this.languageOfInvoice(invoice, project),
+    );
   }
 
   private async buildViewModel(
@@ -114,7 +153,9 @@ export class ProjectEffortReportService {
     to: Date,
     invoiceNumber?: string,
     trips: ProjectTravelTripRow[] = [],
+    language: OutputLanguage = 'en',
   ): Promise<ProjectEffortReportViewModel> {
+    const t = BILLING_MESSAGES.forLanguage(language);
     const ticketTitles = await this.ticketsRepository.findTitlesByIds(
       entries.map((entry) => entry.ticketId).filter((ticketId): ticketId is string => Boolean(ticketId)),
     );
@@ -123,37 +164,45 @@ export class ProjectEffortReportService {
     const travelMinutes = trips.reduce((sum, trip) => sum + trip.durationMinutes, 0);
 
     return {
+      lang: language,
       // With travel the report documents the whole effort (work and travel).
-      title: trips.length > 0 ? 'Effort report' : 'Work report',
+      title: t(trips.length > 0 ? 'effortReport.title.effort' : 'effortReport.title.work'),
       companyName: this.billingIssuerConfig.getConfig().name,
       projectName: project.name,
-      rangeLabel: formatProjectEffortReportRange(from, to),
+      rangeLabel: formatProjectEffortReportRange(from, to, language),
       invoiceNumber,
-      entries: entries.map((entry) => this.mapEntry(entry, ticketTitles)),
-      totalDuration: formatProjectEffortReportDuration(totalMinutes),
+      entries: entries.map((entry) => this.mapEntry(entry, ticketTitles, language)),
+      totalDuration: formatProjectEffortReportDuration(totalMinutes, language),
       trips: trips.map((trip) => ({
-        period: formatProjectEffortReportPeriod(trip.startedAt, trip.endedAt),
+        period: formatProjectEffortReportPeriod(trip.startedAt, trip.endedAt, language),
         vehicle: trip.licensePlate ?? '—',
         route: [trip.startAddress, trip.endAddress].filter(Boolean).join(' → ') || '—',
         purpose: [trip.purpose, trip.businessPartner].filter(Boolean).join(' / ') || '—',
-        distance: `${trip.distanceKm.toLocaleString('en-US')} km`,
-        duration: formatProjectEffortReportDuration(trip.durationMinutes),
-        billingStatus: trip.billedAt ? 'Billed' : 'Unbilled',
+        distance: formatProjectEffortReportDistance(trip.distanceKm, language),
+        duration: formatProjectEffortReportDuration(trip.durationMinutes, language),
+        billingStatus: t(trip.billedAt ? 'effortReport.billed' : 'effortReport.unbilled'),
       })),
-      totalTravelDistance: `${travelKm.toLocaleString('en-US')} km`,
-      totalTravelDuration: formatProjectEffortReportDuration(travelMinutes),
+      totalTravelDistance: formatProjectEffortReportDistance(travelKm, language),
+      totalTravelDuration: formatProjectEffortReportDuration(travelMinutes, language),
     };
   }
 
-  private mapEntry(entry: ProjectTimeEntryEntity, ticketTitles: Map<string, string>): ProjectEffortReportEntryView {
+  private mapEntry(
+    entry: ProjectTimeEntryEntity,
+    ticketTitles: Map<string, string>,
+    language: OutputLanguage,
+  ): ProjectEffortReportEntryView {
     const description = entry.description?.trim();
 
     return {
-      period: formatProjectEffortReportPeriod(entry.startedAt, entry.endedAt),
-      duration: formatProjectEffortReportDuration(entry.durationMinutes),
+      period: formatProjectEffortReportPeriod(entry.startedAt, entry.endedAt, language),
+      duration: formatProjectEffortReportDuration(entry.durationMinutes, language),
       description: description || '—',
       ticket: entry.ticketId ? (ticketTitles.get(entry.ticketId) ?? '—') : '—',
-      billingStatus: entry.billedAt ? 'Billed' : 'Unbilled',
+      billingStatus: BILLING_MESSAGES.translate(
+        language,
+        entry.billedAt ? 'effortReport.billed' : 'effortReport.unbilled',
+      ),
     };
   }
 }

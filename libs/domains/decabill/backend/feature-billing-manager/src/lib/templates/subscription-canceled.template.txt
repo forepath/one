@@ -1,10 +1,10 @@
-Subscription ended
+{{{t "email.subscriptionCanceled.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Your subscription "{{planName}}" has ended and access has been removed.
+{{{t "email.subscriptionCanceled.intro" planName=planName}}}
 {{#if effectiveDate}}
-Effective date: {{effectiveDate}}
+{{{t "email.subscriptionCanceled.effectiveDate"}}} {{effectiveDate}}
 {{/if}}
 
-If this was unexpected, please contact support or order a new subscription from your billing account.
+{{{t "email.subscriptionCanceled.unexpected"}}}

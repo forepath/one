@@ -1,0 +1,47 @@
+<input
+  #fileInput
+  type="file"
+  class="d-none"
+  accept="application/pdf,.pdf"
+  (change)="onFileSelected($event)"
+  data-testid="doc-pdf-file-input"
+/>
+<div class="d-flex align-items-center gap-2 mb-2">
+  @if (file(); as f) {
+    <span class="small text-body-secondary" i18n="@@featureDocumentsEditor-pdfPages">{{ f.pageCount }} pages</span>
+  } @else {
+    <span class="small text-body-secondary" data-testid="doc-pdf-missing">{{ missingFileText() }}</span>
+  }
+  @if (uploading()) {
+    <fpc-spinner size="sm" />
+  }
+  @if (!disabled()) {
+    <fpc-button
+      class="ms-auto"
+      variant="dark"
+      iconOnly
+      [disabled]="uploading()"
+      [title]="file() ? replaceLabel : uploadLabel"
+      [ariaLabel]="file() ? replaceLabel : uploadLabel"
+      (clicked)="fileInput.click()"
+      data-testid="doc-pdf-upload"
+    >
+      <i class="bi" [class.bi-plus-lg]="!file()" [class.bi-arrow-repeat]="!!file()" aria-hidden="true"></i>
+    </fpc-button>
+  }
+</div>
+@if (error(); as message) {
+  <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
+}
+@if (pageCountMismatch()) {
+  <fpc-alert variant="warning" [message]="mismatchText" data-testid="doc-pdf-page-mismatch" />
+}
+@if (file()) {
+  <framework-document-pdf-fields-editor
+    [data]="bytes()"
+    [fields]="block().fields"
+    [roles]="roles()"
+    [disabled]="disabled()"
+    (fieldsChange)="onFieldsChange($event)"
+  />
+}

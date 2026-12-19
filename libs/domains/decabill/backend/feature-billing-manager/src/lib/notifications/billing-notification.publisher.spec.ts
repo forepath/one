@@ -96,7 +96,7 @@ describe('BillingNotificationPublisher', () => {
       expect.objectContaining({
         type: 'customer_profile.updated',
         clientId: 'user-1',
-        data: { profileId: 'profile-1', userId: 'user-1', customerNumber: 'C-1001' },
+        data: { profileId: 'profile-1', userId: 'user-1', customerNumber: 'C-1001', language: null },
       }),
     );
     expect(JSON.stringify(call)).not.toContain('jane@example.com');
@@ -1128,6 +1128,7 @@ describe('BillingNotificationPublisher', () => {
         profileId: 'profile-1',
         userId: 'user-1',
         customerNumber: 'C-1',
+        language: null,
         changed: ['currency'],
       });
     });

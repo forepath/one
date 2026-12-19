@@ -1,12 +1,13 @@
+import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException } from '@nestjs/common';
 
 import {
   DELIVERY_TERMS_PLACE_MAX_LENGTH,
   DELIVERY_TERMS_TEXT_MAX_LENGTH,
   DeliveryTermsCode,
-  INCOTERMS_2020_NAMES,
   PAYMENT_DUE_DAYS_MAX,
 } from '../constants/document-terms.constants';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 
 /** Persisted document-terms columns (service plans, offers, invoices). `null` means "inherit". */
 export interface DocumentTermsFields {
@@ -232,8 +233,14 @@ export function toDocumentTermsColumns(terms: ResolvedDocumentTerms): DocumentTe
   };
 }
 
-/** Printed delivery terms, e.g. `DAP – Delivered at Place, Berlin (Incoterms® 2020)` or the custom text. */
-export function formatDeliveryTerms(terms: DeliveryTerms | null | undefined): string | undefined {
+/**
+ * Printed delivery terms in the document language, e.g. `DAP – Delivered at Place, Berlin (Incoterms® 2020)` /
+ * `DAP – Geliefert benannter Ort, Berlin (Incoterms® 2020)`, or the custom text as frozen on the document.
+ */
+export function formatDeliveryTerms(
+  terms: DeliveryTerms | null | undefined,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+): string | undefined {
   if (!terms) {
     return undefined;
   }
@@ -242,22 +249,25 @@ export function formatDeliveryTerms(terms: DeliveryTerms | null | undefined): st
     return terms.text ?? undefined;
   }
 
-  const place = terms.place ? `, ${terms.place}` : '';
-
-  return `${terms.code} – ${INCOTERMS_2020_NAMES[terms.code]}${place} (Incoterms® 2020)`;
+  return BILLING_MESSAGES.translate(language, 'terms.delivery.incoterms', {
+    code: terms.code,
+    name: BILLING_MESSAGES.translate(language, `terms.incoterms.${terms.code}`),
+    place: terms.place ? `, ${terms.place}` : '',
+  });
 }
 
-/** Printed payment terms; the period runs from the invoice date (as the due date is computed on issue). */
-export function formatPaymentTerms(paymentDueDays: number | null | undefined): string | undefined {
+/** Printed payment terms in the document language; the period runs from the invoice date (due date computed on issue). */
+export function formatPaymentTerms(
+  paymentDueDays: number | null | undefined,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+): string | undefined {
   if (paymentDueDays == null) {
     return undefined;
   }
 
   if (paymentDueDays === 0) {
-    return 'Payable immediately without deduction.';
+    return BILLING_MESSAGES.translate(language, 'terms.payment.immediate');
   }
 
-  const unit = paymentDueDays === 1 ? 'day' : 'days';
-
-  return `Payable within ${paymentDueDays} ${unit} of the invoice date without deduction.`;
+  return BILLING_MESSAGES.translate(language, 'terms.payment.withinDays', { count: paymentDueDays });
 }

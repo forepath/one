@@ -1,0 +1,20 @@
+<fpc-form-field
+  [forId]="controlId()"
+  i18n-label="@@featureOutputLanguage-label"
+  label="Document language"
+  [hint]="hint"
+>
+  <fpc-form-control
+    controlType="select"
+    [controlId]="controlId()"
+    [name]="controlId()"
+    [disabled]="disabled()"
+    [ngModel]="value() ?? ''"
+    (ngModelChange)="onChange($event)"
+    [attr.data-testid]="controlId()"
+  >
+    <option value="" i18n="@@featureOutputLanguage-default">Default language</option>
+    <option value="en" i18n="@@featureOutputLanguage-en">English</option>
+    <option value="de" i18n="@@featureOutputLanguage-de">German</option>
+  </fpc-form-control>
+</fpc-form-field>

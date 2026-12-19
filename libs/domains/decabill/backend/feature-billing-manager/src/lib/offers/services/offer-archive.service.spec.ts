@@ -115,6 +115,11 @@ describe('OfferArchiveService.archive', () => {
   };
   const offerLineItemsRepository = { findByOfferId: jest.fn(), update: jest.fn() };
   const documentTermsConfig = new BillingDocumentTermsConfigService();
+  const archiveProfiles = {
+    getByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
+    isProfileComplete: jest.fn().mockReturnValue(true),
+  };
+  const archivePdf = { generateAndStore: jest.fn().mockResolvedValue('user-1/offer-1.pdf') };
   const service = new OfferArchiveService(
     offersRepository as never,
     offerLineItemsRepository as never,
@@ -147,12 +152,9 @@ describe('OfferArchiveService.archive', () => {
         forceChargeNonEuIssuerEuB2b: false,
       }),
     } as never,
-    {
-      getByUserId: jest.fn().mockResolvedValue({ userId: 'user-1' }),
-      isProfileComplete: jest.fn().mockReturnValue(true),
-    } as never,
+    archiveProfiles as never,
     { assertConfigured: jest.fn(), getConfig: jest.fn(() => ({ name: 'Issuer' })) } as never,
-    { generateAndStore: jest.fn().mockResolvedValue('user-1/offer-1.pdf') } as never,
+    archivePdf as never,
     { publishOfferArchived: jest.fn() } as never,
     { publishOffer: jest.fn() } as never,
     { scheduleUpsert: jest.fn() } as never,
@@ -187,6 +189,24 @@ describe('OfferArchiveService.archive', () => {
     expect(result.effectiveDocumentTerms).toEqual(
       expect.objectContaining({ paymentDueDays: 10, deliveryTermsCode: DeliveryTermsCode.FCA }),
     );
+  });
+
+  it('freezes the customer language and renders the PDF in it', async () => {
+    documentTermsConfig.onModuleInit();
+    offersRepository.findByIdOrThrow.mockResolvedValue(draft);
+    offerLineItemsRepository.findByOfferId.mockResolvedValue(draft.lineItems);
+    archiveProfiles.getByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
+
+    await service.archive('offer-1', 'admin-1');
+
+    expect(offersRepository.update).toHaveBeenCalledWith('offer-1', expect.objectContaining({ language: 'de' }));
+    expect(archivePdf.generateAndStore).toHaveBeenCalledWith(
+      expect.objectContaining({ language: 'de' }),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
+    archiveProfiles.getByUserId.mockResolvedValue({ userId: 'user-1' });
   });
 });
 

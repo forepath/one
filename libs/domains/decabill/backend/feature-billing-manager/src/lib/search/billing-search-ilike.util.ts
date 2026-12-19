@@ -125,6 +125,25 @@ const SEARCH_FIELD_COLUMNS: Partial<
     userId: (a) => `CAST(${a}.user_id AS text)`,
     id: (a) => `CAST(${a}.id AS text)`,
   },
+  documents: {
+    number: (a) => `${a}.number`,
+    title: (a) => `${a}.title`,
+    status: (a) => `${a}.status::text`,
+    language: (a) => `${a}.language`,
+    customerUserId: (a) => `CAST(${a}.customer_user_id AS text)`,
+    id: (a) => `CAST(${a}.id AS text)`,
+  },
+  'document-templates': {
+    number: (a) => `${a}.number`,
+    name: (a) => `${a}.name`,
+    id: (a) => `CAST(${a}.id AS text)`,
+  },
+  'document-building-blocks': {
+    number: (a) => `${a}.number`,
+    name: (a) => `${a}.name`,
+    category: (a) => `${a}.category`,
+    id: (a) => `CAST(${a}.id AS text)`,
+  },
 };
 
 /**

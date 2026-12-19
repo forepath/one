@@ -31,6 +31,39 @@ describe('BillingEmailAttachmentResolver', () => {
     creditDocumentsRepository.existsAuthorizedByPdfStorageKey.mockResolvedValue(false);
   });
 
+  it('resolves final signed documents of the tenant from the signed documents area', async () => {
+    const content = Buffer.from('signed');
+    const exists = jest.fn().mockResolvedValue(true);
+    const fileStorage = { readFile: jest.fn().mockResolvedValue(content) };
+    const documentsResolver = new BillingEmailAttachmentResolver(
+      invoicePdfService as never,
+      effortReportPdfService as never,
+      invoicesRepository as never,
+      voidDocumentsRepository as never,
+      creditDocumentsRepository as never,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      fileStorage as never,
+      { getRepository: () => ({ exists }) } as never,
+    );
+    const result = await documentsResolver.resolve([
+      { storageKey: 't/DOC-2026-00001/DOC-2026-00001-signed.pdf', filename: 'DOC-2026-00001-signed.pdf' },
+    ]);
+
+    expect(exists).toHaveBeenCalledWith({
+      where: { tenantId: 'default', finalStorageKey: 't/DOC-2026-00001/DOC-2026-00001-signed.pdf' },
+    });
+    expect(fileStorage.readFile).toHaveBeenCalledWith('documentsSigned', 't/DOC-2026-00001/DOC-2026-00001-signed.pdf');
+    expect(result).toEqual([{ filename: 'DOC-2026-00001-signed.pdf', content }]);
+
+    exists.mockResolvedValue(false);
+    await expect(documentsResolver.resolve([{ storageKey: 'other', filename: 'x.pdf' }])).rejects.toThrow(
+      'not authorized',
+    );
+  });
+
   it('resolves invoice pdf attachments after tenant authorization', async () => {
     const content = Buffer.from('invoice');
 

@@ -1,3 +1,5 @@
+import type { Translate } from '@forepath/shared/backend';
+
 import { CUSTOMER_REFERENCE_MAX_LENGTH, CustomerReferenceKind } from '../constants/customer-reference.constants';
 import type { ReferenceDocumentResponseDto } from '../dto/customer-reference.dto';
 import type { ReferenceDocumentEntity } from '../entities/reference-document.entity';
@@ -217,38 +219,53 @@ export const CUSTOMER_REFERENCE_COLUMN_BY_KIND: Readonly<Record<CustomerReferenc
   [CustomerReferenceKind.BUYER]: 'buyer_reference',
 };
 
+const REFERENCE_LABELS = {
+  customerOrder: 'Your reference',
+  customerOrderDate: 'Your order of',
+  contract: 'Contract',
+  project: 'Project reference',
+  buyer: 'Buyer reference',
+} as const;
+
 /**
  * Printable rows ("Your reference", ...) of a snapshot for PDFs, emails and cover pages. `profileBuyerReference` is
  * the customer profile's BT-10 value used when the document has no override.
  */
 export function customerReferenceDisplayRows(
   source: CustomerReferenceSnapshot | null | undefined,
-  options: { profileBuyerReference?: string | null; formatDate?: (isoDate: string) => string } = {},
+  options: {
+    profileBuyerReference?: string | null;
+    formatDate?: (isoDate: string) => string;
+    /** Labels in the document language (`terms.reference.*`); English without. */
+    translate?: Translate;
+  } = {},
 ): Array<{ label: string; value: string }> {
   const picked = pickCustomerReferences(source);
   const formatDate = options.formatDate ?? ((isoDate: string) => isoDate);
+  const label = (key: keyof typeof REFERENCE_LABELS) =>
+    options.translate ? options.translate(`terms.reference.${key}`) : REFERENCE_LABELS[key];
   const rows: Array<{ label: string; value: string }> = [];
 
   if (picked.customerOrderReference) {
-    rows.push({ label: 'Your reference', value: picked.customerOrderReference });
+    rows.push({ label: label('customerOrder'), value: picked.customerOrderReference });
   }
 
   if (picked.customerOrderDate) {
-    rows.push({ label: 'Your order of', value: formatDate(picked.customerOrderDate) });
+    rows.push({ label: label('customerOrderDate'), value: formatDate(picked.customerOrderDate) });
   }
 
   if (picked.customerContractReference) {
-    rows.push({ label: 'Contract', value: picked.customerContractReference });
+    rows.push({ label: label('contract'), value: picked.customerContractReference });
   }
 
   if (picked.customerProjectReference) {
-    rows.push({ label: 'Project reference', value: picked.customerProjectReference });
+    rows.push({ label: label('project'), value: picked.customerProjectReference });
   }
 
   const buyerReference = picked.buyerReference ?? normalizeCustomerReference(options.profileBuyerReference);
 
   if (buyerReference) {
-    rows.push({ label: 'Buyer reference', value: buyerReference });
+    rows.push({ label: label('buyer'), value: buyerReference });
   }
 
   return rows;

@@ -112,6 +112,7 @@ export class AdminDunningController {
         costReimbursement: level.costReimbursement ?? 0,
         introText: level.introText ?? null,
         closingText: level.closingText ?? null,
+        translations: level.translations ? { ...level.translations } : null,
       })),
     );
   }

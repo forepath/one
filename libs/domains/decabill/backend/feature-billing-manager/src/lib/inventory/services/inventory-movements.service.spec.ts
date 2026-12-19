@@ -45,6 +45,7 @@ describe('InventoryMovementsService', () => {
   };
   const auditLog = { log: jest.fn() };
   const notifications = { publish: jest.fn() };
+  const outputLanguage = { defaultLanguage: jest.fn(() => 'en') };
   const service = new InventoryMovementsService(
     dataSource as never,
     movementsRepository as never,
@@ -58,6 +59,7 @@ describe('InventoryMovementsService', () => {
     realtime as never,
     auditLog as never,
     notifications as never,
+    outputLanguage as never,
   );
   const article = { id: 'a1', articleNumber: 'ART-000001', name: 'Widget', ean: null, unit: 'piece', isActive: true };
   const warehouse = { id: 'w1', code: 'WH1', name: 'Main', isActive: true };
@@ -98,6 +100,27 @@ describe('InventoryMovementsService', () => {
     expect(pdfService.generateAndStore).toHaveBeenCalled();
     expect(notifications.publish).toHaveBeenCalledWith('inventory_movement.created', expect.any(Object));
     expect(realtime.movementCreated).toHaveBeenCalled();
+  });
+
+  it('freezes the tenant default language on internal movements unless a language is given', async () => {
+    outputLanguage.defaultLanguage.mockReturnValue('de');
+    stockRepository.ensurePlacement.mockResolvedValue('sB');
+    stockRepository.lockPlacements.mockResolvedValue(new Map([['sB', { id: 'sB', quantity: 0 }]]));
+
+    await service.putaway({ articleId: 'a1', targetCompartmentId: 'cB', quantity: 1 }, 'u1');
+
+    expect(movementsRepository.insert).toHaveBeenLastCalledWith(manager, expect.objectContaining({ language: 'de' }));
+
+    await service.book(manager as never, {
+      type: InventoryMovementType.PUTAWAY,
+      articleId: 'a1',
+      quantity: 1,
+      targetCompartmentId: 'cB',
+      language: 'en',
+    });
+
+    expect(movementsRepository.insert).toHaveBeenLastCalledWith(manager, expect.objectContaining({ language: 'en' }));
+    outputLanguage.defaultLanguage.mockReturnValue('en');
   });
 
   it('refuses to withdraw more than the compartment holds', async () => {

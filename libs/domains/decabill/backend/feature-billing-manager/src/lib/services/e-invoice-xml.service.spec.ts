@@ -189,6 +189,41 @@ describe('EInvoiceXmlService', () => {
     expect(order < contract && contract < supporting && supporting < project && project < delivery).toBe(true);
   });
 
+  it('writes generated texts in the invoice language (codes unchanged)', () => {
+    const germanInvoice = {
+      ...invoice,
+      language: 'de',
+      paymentDueDays: 14,
+      dueDate: new Date('2026-06-15T00:00:00Z'),
+      deliveryTermsCode: DeliveryTermsCode.DAP,
+      deliveryTermsPlace: 'Berlin',
+      deliveryTermsText: null,
+      taxNote:
+        'Reverse charge: VAT to be accounted for by the recipient pursuant to Article 196 of Directive 2006/112/EC.',
+    } as InvoiceEntity;
+    const xml = service.buildEn16931Xml(
+      germanInvoice,
+      lineItems,
+      issuer,
+      buyer,
+      'PO-4711',
+      invoicingPeriod,
+      withCustomerReferenceDocumentOptions(
+        { ...buildInvoiceDocumentOptions(germanInvoice), includeDocumentTerms: true, includeDueDate: true },
+        { customerProjectReference: 'PRJ-7' },
+      ),
+    );
+
+    expect(xml).toContain('<ram:Name>Projektreferenz</ram:Name>');
+    expect(xml).toContain(
+      '<ram:Description>Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum ohne Abzug.</ram:Description>',
+    );
+    expect(xml).toContain('<ram:Content>DAP – Geliefert benannter Ort, Berlin (Incoterms® 2020)</ram:Content>');
+    expect(xml).toContain('<ram:SubjectCode>AAR</ram:SubjectCode>');
+    expect(xml).toContain('<ram:ExemptionReason>Steuerschuldnerschaft des Leistungsempfängers');
+    expect(xml).toContain('<ram:TypeCode>380</ram:TypeCode>');
+  });
+
   it('writes no reference elements without customer references', () => {
     const xml = service.buildEn16931Xml(
       invoice,

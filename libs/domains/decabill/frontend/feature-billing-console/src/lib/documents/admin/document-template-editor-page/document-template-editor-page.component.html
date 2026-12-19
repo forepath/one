@@ -1,0 +1,200 @@
+<div class="doc-editor-page border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="doc-template-editor">
+  <fpc-page-header [title]="draft()?.name ?? ''">
+    <a
+      fpcPageHeaderTitle
+      routerLink="/administration/documents/templates"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="doc-template-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (template(); as t) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm"
+        ><span class="font-monospace">{{ t.number }} {{ versionLabel() }}</span></fpc-badge
+      >
+    }
+    @if (template()) {
+      <fpc-badge fpcPageHeaderContext color="secondary" size="sm">{{ statusLabel() }}</fpc-badge>
+    }
+    @if (dirty()) {
+      <fpc-badge fpcPageHeaderContext color="warning" size="sm" data-testid="doc-template-unsaved">{{
+        unsavedLabel
+      }}</fpc-badge>
+    }
+    <fpc-button
+      fpcPageHeaderActions
+      variant="dark"
+      iconOnly
+      [disabled]="!template() || template()!.currentVersion === 0"
+      [title]="versionsLabel"
+      [ariaLabel]="versionsLabel"
+      (clicked)="openVersions()"
+      data-testid="doc-template-versions"
+    >
+      <i class="bi bi-clock-history" aria-hidden="true"></i>
+    </fpc-button>
+    @if (isAdmin()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="secondary"
+        [disabled]="!canPublish()"
+        [loading]="publishing()"
+        (clicked)="publish()"
+        data-testid="doc-template-publish"
+        >{{ publishLabel }}</fpc-button
+      >
+    }
+    <fpc-button
+      fpcPageHeaderActions
+      variant="primary"
+      [disabled]="!dirty() || saving()"
+      [loading]="saving()"
+      (clicked)="save()"
+      data-testid="doc-template-save"
+      >{{ saveLabel }}</fpc-button
+    >
+  </fpc-page-header>
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-template-error" />
+  }
+  @if (downloadError(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
+  }
+
+  @if (draft(); as d) {
+    <fpc-split-pane
+      class="flex-grow-1 min-h-0"
+      fixed="end"
+      [defaultSize]="560"
+      [min]="320"
+      [max]="900"
+      storageKey="decabill-document-template-preview"
+      [separatorLabel]="splitLabel"
+    >
+      <div fpcSplitPaneStart class="doc-editor-page__main">
+        <fpc-panel-grid [columns]="1">
+          <fpc-panel [title]="detailsTitle">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <fpc-form-field
+                  forId="docTemplateName"
+                  i18n-label="@@featureDocumentsAuthoring-name"
+                  label="Name"
+                  required
+                >
+                  <fpc-form-control
+                    controlId="docTemplateName"
+                    name="docTemplateName"
+                    maxLength="200"
+                    [ngModel]="d.name"
+                    (ngModelChange)="patch({ name: $event })"
+                    data-testid="doc-template-name"
+                  />
+                </fpc-form-field>
+              </div>
+              <div class="col-md-6">
+                <fpc-label forId="docTemplateLanguages">{{ languagesLabel }}</fpc-label>
+                <fpc-check-picker
+                  idPrefix="docTemplateLanguages"
+                  [items]="languageItems"
+                  [selected]="d.definition.languages"
+                  [selectAll]="false"
+                  maxHeight="6rem"
+                  (selectedChange)="setLanguages($event)"
+                  data-testid="doc-template-languages"
+                />
+              </div>
+              <div class="col-12">
+                <fpc-form-field
+                  forId="docTemplateDescription"
+                  i18n-label="@@featureDocumentsAuthoring-description"
+                  label="Description"
+                >
+                  <fpc-form-control
+                    controlType="textarea"
+                    controlId="docTemplateDescription"
+                    name="docTemplateDescription"
+                    maxLength="1000"
+                    [rows]="2"
+                    [ngModel]="d.description"
+                    (ngModelChange)="patch({ description: $event })"
+                  />
+                </fpc-form-field>
+              </div>
+            </div>
+          </fpc-panel>
+        </fpc-panel-grid>
+
+        @if (validationErrors().length > 0) {
+          <fpc-alert [flush]="true" variant="warning" [heading]="validationTitle" data-testid="doc-template-validation">
+            <ul class="mb-0 ps-3">
+              @for (message of validationErrors(); track $index) {
+                <li>{{ message }}</li>
+              }
+            </ul>
+          </fpc-alert>
+        }
+
+        @if (languages().length > 1) {
+          <fpc-tab-group
+            class="flex-shrink-0"
+            [ariaLabel]="languagesLabel"
+            [activeId]="language()"
+            (activeIdChange)="selectLanguage($event)"
+            data-testid="doc-template-language-tabs"
+          >
+            @for (lang of languages(); track lang) {
+              <fpc-tab [id]="lang" [label]="languageLabel(lang)" />
+            }
+          </fpc-tab-group>
+        }
+
+        <div class="doc-editor-page__content">
+          <fpc-form-field
+            forId="docTemplateTitle"
+            i18n-label="@@featureDocumentsEditor-documentTitle"
+            label="Document title"
+          >
+            <fpc-form-control
+              controlId="docTemplateTitle"
+              name="docTemplateTitle"
+              maxLength="200"
+              [ngModel]="d.definition.title[language()] ?? ''"
+              (ngModelChange)="setTitle($event)"
+              data-testid="doc-template-title"
+            />
+          </fpc-form-field>
+          <framework-document-definition-editor
+            [definition]="d.definition"
+            [language]="language()"
+            (definitionChange)="setDefinition($event)"
+          />
+        </div>
+      </div>
+      <framework-document-preview-pane
+        fpcSplitPaneEnd
+        [pdf]="preview()"
+        [loading]="previewLoading() || (saving() && !!preview())"
+        [error]="previewError()"
+        [stale]="previewStale()"
+        (refresh)="refreshPreview()"
+      />
+    </fpc-split-pane>
+  } @else if (loadingDetail()) {
+    <div class="d-flex justify-content-center py-5"><fpc-spinner /></div>
+  }
+</div>
+
+<framework-document-versions-dialog
+  [(open)]="versionsOpen"
+  [title]="versionsLabel"
+  [versions]="versions()"
+  [loading]="versionsLoading()"
+  [specimens]="true"
+  (specimen)="downloadSpecimen($event)"
+/>
+
+<framework-unsaved-changes-dialog [prompt]="leavePrompt" />

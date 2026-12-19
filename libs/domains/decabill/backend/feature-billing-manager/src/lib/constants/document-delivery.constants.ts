@@ -20,6 +20,8 @@ export enum DeliverableDocumentType {
   DUNNING_NOTICE = 'dunning_notice',
   /** Order confirmation of an accepted offer (`{offerNumber}-OC`). */
   ORDER_CONFIRMATION = 'order_confirmation',
+  /** Final copy of a completed signable document (`DOC-2026-00001`, signatures and protocol pages). */
+  SIGNED_DOCUMENT = 'signed_document',
 }
 
 export const DELIVERABLE_DOCUMENT_TYPES = Object.values(DeliverableDocumentType);

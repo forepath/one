@@ -1,3 +1,4 @@
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InventoryMovementReason, InventoryMovementType } from '../constants/inventory.constants';
 import type { InventoryMovementEntity } from '../entities/inventory-movement.entity';
 
@@ -54,6 +55,7 @@ describe('InventoryMovementPdfService', () => {
     {} as never,
     {} as never,
     { getConfig: () => ({ name: 'ACME GmbH' }) } as never,
+    new BillingOutputLanguageService({} as never, {} as never),
   );
 
   it('stores documents per movement type and year', () => {
@@ -100,5 +102,69 @@ describe('InventoryMovementPdfService', () => {
     expect(view.eanBarcodeSvg).toBeNull();
     expect(view.ean).toBe('–');
     expect(view.signatureRight).toBe('Received by');
+  });
+
+  it('renders legacy movements without a frozen language in English', () => {
+    const html = service.renderHtml(movement());
+
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('Stock transfer');
+    expect(html).toContain('17 Nov 2026, 10:00 UTC');
+    expect(html).toContain('Picked by');
+  });
+
+  it('renders a German lending slip in the frozen language with German dates and numbers', () => {
+    const lending = movement({
+      type: InventoryMovementType.LENDING,
+      documentNumber: 'LND-2026-00001',
+      language: 'de',
+      quantity: '1234.500',
+      targetCompartmentId: null,
+      targetQuantityAfter: null,
+      sourceQuantityAfter: '2.000',
+      snapshot: {
+        ...movement().snapshot,
+        target: null,
+        lending: {
+          documentNumber: 'LND-2026-00001',
+          borrowerName: 'Erika Muster',
+          borrowerEmail: 'erika@example.com',
+          borrowerCustomerNumber: null,
+          borrowerKind: 'staff',
+          dueDate: '2026-12-24',
+        },
+      },
+    });
+    const view = service.buildViewModel(lending);
+
+    expect(view.lang).toBe('de');
+    expect(view.title).toBe('Ausleihe');
+    expect(view.dateLabel).toBe('17.11.2026, 10:00 UTC');
+    expect(view.quantityLabel).toBe('1.234,5 piece');
+    expect(view.targetPlaceholder).toBe('Verliehen an: Erika Muster');
+    expect(view.targetPlaceholderSub).toBe('Rückgabe bis 24.12.2026');
+    expect(view.borrower).toEqual(expect.objectContaining({ kindLabel: 'Mitarbeiter', dueDate: '24.12.2026' }));
+    expect(view.signatureLeft).toBe('Übergeben von');
+    expect(view.signatureRight).toBe('Empfangen von (Entleiher)');
+
+    const html = service.renderHtml(lending, 'abc1234');
+
+    expect(html).toContain('<html lang="de">');
+    expect(html).toContain('Durchgeführt von');
+    expect(html).toContain('Entleiher');
+    expect(html).toContain('Artikelnummer');
+    expect(html).toContain('Dokument-ID: abc1234');
+    expect(html).not.toContain('Performed by');
+  });
+
+  it('translates reasons and stock lines into German', () => {
+    const view = service.buildViewModel(
+      movement({ type: InventoryMovementType.PUTAWAY, reason: InventoryMovementReason.RECEIPT, language: 'de' }),
+    );
+
+    expect(view.title).toBe('Einlagerung');
+    expect(view.reasonLabel).toBe('Wareneingang');
+    expect(view.stockLines[0].label).toBe('Verbleibend in A-01');
+    expect(view.signatureLeft).toBe('Angeliefert von');
   });
 });

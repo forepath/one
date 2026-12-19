@@ -98,6 +98,19 @@ Das Streaming des Dashboard-Status steht interaktiv authentifizierten Benutzern 
 
 Ist Bull Board aktiviert, nutzt `/admin/queues` HTTP-Basic-Authentifizierung und umgeht den HybridAuthGuard der API, damit Betreiber Jobs verwalten können. Schränken Sie den Netzwerkzugriff auf diesen Pfad im Produktivbetrieb ein. Siehe **[Hintergrund-Jobs](../deployment/background-jobs.md)**.
 
+## Dokumente, E-Signaturen und öffentliche Endpunkte
+
+[Dokumente und E-Signaturen](../features/documents-and-signatures.md) bringen Endpunkte ohne Anmeldung und Schlüsselmaterial mit. Umgesetzte Maßnahmen:
+
+- **Öffentliche Endpunkte** (`/public/documents/sign/{token}*` für externe Unterzeichner, `/public/documents/verify*` für die Seite `/verify`) sind auf 10 Anfragen pro Minute und Client gedrosselt und antworten mit `Cache-Control: no-store`. Unbekannte, abgelaufene, ersetzte, zurückgezogene, abgelehnte und zu abgelaufenen Dokumenten gehörende Links antworten alle mit demselben `404`, sodass sich Links nicht ausprobieren lassen.
+- **Token und Codes**: Signaturlink-Token haben 256 Bit und werden nur als SHA-256 gespeichert; per E-Mail gesendete Signaturcodes werden verschlüsselt gespeichert, laufen nach `DOCUMENT_SIGNING_CODE_TTL_MINUTES` ab und erlauben 5 Versuche; Bestätigungstoken sind einmalig verwendbar, als SHA-256 gespeichert und 30 Minuten gültig. Codes und Token werden nie protokolliert. Zurückziehen, Ablehnen, Ablauf und das Ersetzen einer Partei machen Links, Codes und Bestätigungen ungültig.
+- **Bestätigung durch den Unterzeichner**: Ein Unterzeichnerschlüssel wird erst verwendet, nachdem der Unterzeichner bestätigt hat (Identity-Step-up mit Passwort und zweitem Faktor oder per E-Mail gesendeter Code); von einem Mitarbeiter im Namen eines Unterzeichners hochgeladene Papierunterschriften werden mit dem Hochladenden erfasst.
+- **Schlüssel**: eine CA, ein Plattformsiegel-Schlüssel und Unterzeichnerschlüssel je Mandant; private Schlüssel werden verschlüsselt gespeichert (AES-256-GCM, `ENCRYPTION_KEY`) und von der API nie zurückgegeben. Ausgemusterte Schlüssel bleiben für die Prüfung erhalten. Der Plattformschlüssel rotiert automatisch (`DOCUMENT_PLATFORM_KEY_ROTATION_DAYS`) oder manuell (nur Admins).
+- **Signaturen gespeicherter Dateien**: HMAC-Schlüsselbund `BILLING_FILE_SIGNING_KEYS` mit Schlüssel-IDs (v2), das alte einzelne Secret bleibt prüfbar (v1); die Produktion startet nicht, wenn keines von beiden konfiguriert ist.
+- **Inhalte und Uploads**: Markdown von Dokumenten wird ohne rohes HTML gerendert (Links nur `http(s)` und `mailto`), Variablen stammen aus einer festen Liste und werden maskiert; PDFs rendert Playwright mit deaktiviertem JavaScript und gesperrtem Netzwerk. Hochgeladene PDFs und Scans werden anhand des Inhalts geprüft (PDF, JPEG, PNG) und sind auf 15 MiB begrenzt; Unterschriftsbilder sind nur als PNG zulässig (512 KiB, 2.000 px). Uploads zur Prüfung werden im Arbeitsspeicher gehasht und nie gespeichert.
+- **Integrität**: Das eingefrorene Inhalts-PDF wird vor dem Abschluss gegen seinen SHA-256 geprüft; das endgültige PDF trägt eine eingebettete Signatur je Unterzeichner und das Plattformsiegel; Webhook-Payloads enthalten nur IDs, Nummern, Status und Zähler (keine Namen, E-Mail-Adressen, Feldwerte, Begründungen oder Nachweise).
+- **Vertrauen**: Das Stammzertifikat des Mandanten ist selbst erzeugt; PDF-Reader zeigen daher „Gültigkeit unbekannt“, bis ihm vertraut wird. Admins laden die Stammzertifikate dafür herunter.
+
 ## Bereitstellungs-SSH
 
 Skript-Vorlagen können für die Automatisierung beim ersten Start Root-SSH einrichten. Siehe **DR-001** unter **[Akzeptierte Risiken](./accepted-risks.md)**.

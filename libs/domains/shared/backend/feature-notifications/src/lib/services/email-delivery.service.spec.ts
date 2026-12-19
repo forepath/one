@@ -1,3 +1,4 @@
+import { MessageCatalog } from '@forepath/shared/backend/util-i18n';
 import { createJsonAes256GcmTransformer } from '@shared/backend/util-crypto';
 
 import { EmailDeliveryService } from './email-delivery.service';
@@ -73,6 +74,7 @@ describe('EmailDeliveryService', () => {
           email: 'billing@acme.example',
         },
       }),
+      { messages: undefined, language: 'en' },
     );
     expect(emailService.sendOrThrow).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -170,6 +172,7 @@ describe('EmailDeliveryService', () => {
         expiryText: '1 hour',
         code: 'OTP-SECRET',
       }),
+      { messages: undefined, language: 'en' },
     );
     expect(deliveriesRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -284,5 +287,44 @@ describe('EmailDeliveryService', () => {
     expect(deliveriesRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({ success: false, errorMessage: 'SMTP down' }),
     );
+  });
+
+  it('renders in the payload language, else the module default, with catalog subjects', async () => {
+    const messages = new MessageCatalog({ en: { 's.k': 'Hello' }, de: { 's.k': 'Hallo' } });
+    const localized = {
+      ...options,
+      email: {
+        ...options.email,
+        subjectRegistry: { 'invoice-issued': (_c: Record<string, unknown>, t?: (k: string) => string) => t!('s.k') },
+        messages,
+        resolveDefaultLanguage: () => 'de',
+      },
+    };
+    const service = new EmailDeliveryService(
+      emailService as never,
+      templateRenderer as never,
+      deliveriesRepository as never,
+      localized,
+      null,
+    );
+    const base = {
+      eventId: 'e',
+      eventType: 'invoice.issued',
+      scopeKey: 'default',
+      to: 'a@example.com',
+      templateKey: 'invoice-issued',
+      templateContext: {},
+      attempt: 1,
+    };
+
+    await service.deliver(base);
+    expect(emailService.sendOrThrow).toHaveBeenLastCalledWith(expect.objectContaining({ subject: 'Hallo' }));
+    expect(templateRenderer.render).toHaveBeenLastCalledWith(['/tmp'], 'invoice-issued', expect.anything(), {
+      messages,
+      language: 'de',
+    });
+
+    await service.deliver({ ...base, language: 'en' });
+    expect(emailService.sendOrThrow).toHaveBeenLastCalledWith(expect.objectContaining({ subject: 'Hello' }));
   });
 });

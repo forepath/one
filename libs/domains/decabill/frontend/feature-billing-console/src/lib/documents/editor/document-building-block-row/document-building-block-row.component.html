@@ -1,0 +1,72 @@
+<div class="d-flex flex-wrap align-items-end gap-2">
+  <fpc-form-field
+    class="flex-grow-1"
+    [forId]="idPrefix + 'Block'"
+    i18n-label="@@featureDocumentsEditor-buildingBlock"
+    label="Building block"
+  >
+    <fpc-form-control
+      controlType="select"
+      [controlId]="idPrefix + 'Block'"
+      [name]="idPrefix + 'Block'"
+      [disabled]="disabled()"
+      [ngModel]="block().buildingBlockId"
+      (ngModelChange)="selectBlock($event)"
+      data-testid="doc-building-block-select"
+    >
+      <option value="" disabled i18n="@@featureDocumentsEditor-chooseBuildingBlock">Choose a building block</option>
+      @for (option of options(); track option.id) {
+        <option [value]="option.id">{{ option.name }} ({{ option.number }})</option>
+      }
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (detail(); as d) {
+    @if (d.locked) {
+      <fpc-badge color="secondary" size="sm" class="mb-2" i18n="@@featureDocumentsEditor-locked">Locked</fpc-badge>
+    } @else if (!disabled()) {
+      <fpc-button
+        variant="dark"
+        iconOnly
+        [title]="detachLabel"
+        [ariaLabel]="detachLabel"
+        (clicked)="detach.emit()"
+        data-testid="doc-building-block-detach"
+      >
+        <i class="bi bi-scissors" aria-hidden="true"></i>
+      </fpc-button>
+    }
+  }
+</div>
+@if (detail(); as d) {
+  @if (title()) {
+    <div class="small text-body-secondary mt-1">{{ title() }}</div>
+  }
+  @if (d.locked) {
+    <div class="small text-body-secondary">{{ lockedHint }}</div>
+  }
+  @if (missingLanguage()) {
+    <div class="small text-danger" data-testid="doc-building-block-missing-language">{{ missingLanguageText }}</div>
+  }
+  @if (placeholders().length > 0) {
+    <div class="d-flex flex-wrap gap-2 mt-2" data-testid="doc-building-block-role-map">
+      @for (placeholder of placeholders(); track placeholder.key) {
+        <fpc-form-field [forId]="idPrefix + 'Map' + placeholder.key" [label]="placeholderLabel(placeholder.key)">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="idPrefix + 'Map' + placeholder.key"
+            [name]="idPrefix + 'Map' + placeholder.key"
+            [disabled]="disabled()"
+            [invalid]="!block().roleMap[placeholder.key]"
+            [ngModel]="block().roleMap[placeholder.key] ?? ''"
+            (ngModelChange)="mapRole(placeholder.key, $event)"
+          >
+            <option value="" disabled i18n="@@featureDocumentsEditor-chooseRole">Choose a role</option>
+            @for (role of roles(); track role.key) {
+              <option [value]="role.key">{{ role.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      }
+    </div>
+  }
+}

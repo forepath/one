@@ -10,6 +10,7 @@ import {
   DUNNING_TEXT_MAX_LENGTH,
   type DunningLevelInput,
   type DunningLevelsView,
+  type DunningLevelTranslations,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
@@ -20,11 +21,24 @@ import {
   FpcFormFieldComponent,
   FpcListEditorComponent,
   FpcListEditorItemDirective,
+  FpcTabComponent,
+  FpcTabGroupComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { finalize } from 'rxjs';
 
+import {
+  OUTPUT_LANGUAGE_CODES,
+  type OutputLanguageCode,
+} from '../../document-delivery/output-language-field/output-language-field.component';
 import { numberInputValue } from '../../optional-number-input.util';
 import { dunningErrorMessage } from '../dunning.util';
+
+/** Texts of a level in one language (empty: the default text applies). */
+export interface DunningLevelTranslationDraft {
+  name: string;
+  introText: string;
+  closingText: string;
+}
 
 /** One editable level (number inputs report strings). */
 export interface DunningLevelDraft {
@@ -32,8 +46,30 @@ export interface DunningLevelDraft {
   daysAfterPrevious: string | number;
   paymentDeadlineDays: string | number;
   costReimbursement: string | number;
+  /** Default texts: used in every language without its own text. */
   introText: string;
   closingText: string;
+  translations: Record<OutputLanguageCode, DunningLevelTranslationDraft>;
+  /** Language whose texts are shown in the editor (UI state, not sent). */
+  translationLanguage: OutputLanguageCode;
+}
+
+function toTranslationDrafts(
+  translations: DunningLevelTranslations | null | undefined,
+): Record<OutputLanguageCode, DunningLevelTranslationDraft> {
+  const drafts = {} as Record<OutputLanguageCode, DunningLevelTranslationDraft>;
+
+  for (const language of OUTPUT_LANGUAGE_CODES) {
+    const texts = translations?.[language];
+
+    drafts[language] = {
+      name: texts?.name ?? '',
+      introText: texts?.introText ?? '',
+      closingText: texts?.closingText ?? '',
+    };
+  }
+
+  return drafts;
 }
 
 function toDraft(level: DunningLevelsView['levels'][number]): DunningLevelDraft {
@@ -44,7 +80,27 @@ function toDraft(level: DunningLevelsView['levels'][number]): DunningLevelDraft 
     costReimbursement: level.level === 1 ? 0 : level.costReimbursement,
     introText: level.introText ?? '',
     closingText: level.closingText ?? '',
+    translations: toTranslationDrafts(level.translations),
+    translationLanguage: OUTPUT_LANGUAGE_CODES[0],
   };
+}
+
+/** Filled language texts of a draft (trimmed); null when no language has its own text. */
+export function translationsInput(draft: Pick<DunningLevelDraft, 'translations'>): DunningLevelTranslations | null {
+  const result: DunningLevelTranslations = {};
+
+  for (const language of OUTPUT_LANGUAGE_CODES) {
+    const texts = draft.translations[language];
+    const name = texts.name.trim() || null;
+    const introText = texts.introText.trim() || null;
+    const closingText = texts.closingText.trim() || null;
+
+    if (name || introText || closingText) {
+      result[language] = { name, introText, closingText };
+    }
+  }
+
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 /**
@@ -65,6 +121,8 @@ function toDraft(level: DunningLevelsView['levels'][number]): DunningLevelDraft 
     FpcFormFieldComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
+    FpcTabComponent,
+    FpcTabGroupComponent,
   ],
   templateUrl: './dunning-levels-editor.component.html',
 })
@@ -99,6 +157,9 @@ export class DunningLevelsEditorComponent implements OnInit {
   readonly resetLabel = $localize`:@@featureDunningLevels-reset:Reset to defaults`;
   readonly firstLevelCostHint = $localize`:@@featureDunningLevels-costFirstHint:The first reminder never carries costs.`;
   readonly costHint = $localize`:@@featureDunningLevels-costHint:Only documented material and postage costs, at most 5.`;
+  readonly languages = OUTPUT_LANGUAGE_CODES;
+  readonly translationsLabel = $localize`:@@featureDunningLevels-translations:Texts per language`;
+  readonly translationsHint = $localize`:@@featureDunningLevels-translationsHint:Optional. Notices in a language use its texts here; empty fields use the default texts above.`;
 
   ngOnInit(): void {
     this.load();
@@ -132,6 +193,8 @@ export class DunningLevelsEditorComponent implements OnInit {
         costReimbursement: 0,
         introText: '',
         closingText: '',
+        translations: toTranslationDrafts(null),
+        translationLanguage: OUTPUT_LANGUAGE_CODES[0],
       },
     ]);
   }
@@ -179,15 +242,21 @@ export class DunningLevelsEditorComponent implements OnInit {
       return;
     }
 
-    const levels: DunningLevelInput[] = this.levels().map((level, index) => ({
-      name: level.name.trim(),
-      daysAfterPrevious: numberInputValue(level.daysAfterPrevious) ?? 1,
-      paymentDeadlineDays: numberInputValue(level.paymentDeadlineDays) ?? 1,
-      // Level 1 never carries costs (a first reminder is not a cost-bearing dunning notice).
-      costReimbursement: index === 0 ? 0 : (numberInputValue(level.costReimbursement) ?? 0),
-      introText: level.introText.trim() || null,
-      closingText: level.closingText.trim() || null,
-    }));
+    const levels: DunningLevelInput[] = this.levels().map((level, index) => {
+      const translations = translationsInput(level);
+
+      return {
+        name: level.name.trim(),
+        daysAfterPrevious: numberInputValue(level.daysAfterPrevious) ?? 1,
+        paymentDeadlineDays: numberInputValue(level.paymentDeadlineDays) ?? 1,
+        // Level 1 never carries costs (a first reminder is not a cost-bearing dunning notice).
+        costReimbursement: index === 0 ? 0 : (numberInputValue(level.costReimbursement) ?? 0),
+        introText: level.introText.trim() || null,
+        closingText: level.closingText.trim() || null,
+        // Without language texts the default texts apply in every language.
+        ...(translations ? { translations } : {}),
+      };
+    });
 
     this.saving.set(true);
     this.error.set(null);
@@ -227,6 +296,24 @@ export class DunningLevelsEditorComponent implements OnInit {
         },
         error: (error) => this.error.set(dunningErrorMessage(error)),
       });
+  }
+
+  /** Shows the texts of another language for a level. */
+  selectTranslation(level: DunningLevelDraft, language: string | null): void {
+    if (language && (OUTPUT_LANGUAGE_CODES as readonly string[]).includes(language)) {
+      level.translationLanguage = language as OutputLanguageCode;
+    }
+  }
+
+  languageLabel(language: OutputLanguageCode): string {
+    switch (language) {
+      case 'en':
+        return $localize`:@@featureDunningLevels-languageEn:English`;
+      case 'de':
+        return $localize`:@@featureDunningLevels-languageDe:German`;
+      default:
+        return String(language).toUpperCase();
+    }
   }
 
   levelHint(index: number): string {

@@ -1,3 +1,4 @@
+import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, ConflictException, Injectable, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -9,6 +10,7 @@ import { BillingNotificationPublisher } from '../../notifications/billing-notifi
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { SubscriptionsRepository } from '../../repositories/subscriptions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
@@ -19,6 +21,7 @@ import type { LineItemInput } from '../../services/tax-calculation.service';
 import { PreferredLetterService } from '../../spooler/preferred-letter.service';
 import { formatCurrencyAmount, minBillableAmount } from '../../utils/currency-amount.util';
 import { hasCustomerReferences, pickCustomerReferences } from '../../utils/customer-reference.utils';
+import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../../utils/line-text.util';
 import { mapManualInvoiceLineItemsToInputs } from '../../utils/map-manual-invoice-line-items.util';
 import type { BillProjectTimeDto, BillProjectTimeResponseDto, ProjectUnbilledTimeBoundsDto } from '../dto/project.dto';
 import type { ProjectTimeEntryEntity } from '../entities/project-time-entry.entity';
@@ -64,6 +67,7 @@ export class ProjectBillingService {
     @Optional() private readonly eurLimits?: EurLimitService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
     @Optional() private readonly billingTerms?: ProjectBillingTermsService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   async getUnbilledTimeBounds(projectId: string): Promise<ProjectUnbilledTimeBoundsDto> {
@@ -163,9 +167,11 @@ export class ProjectBillingService {
     const billedMinutes = entries.reduce((sum, e) => sum + e.durationMinutes, 0);
     const charge = computeProjectTimeCharge(toProjectPricingTerms(lockedProject), billedMinutes, dto.amountNet);
     const customLineInputs = mapManualInvoiceLineItemsToInputs(dto.lineItems ?? []);
+    // Generated line texts (effort range, travel) in the language the invoice is issued in (frozen on issue).
+    const language = await customerLineLanguage(this.languages, project.userId);
     const timeLine =
-      entries.length > 0 ? buildProjectTimeLineInput(lockedProject, charge, billedMinutes, from, to) : null;
-    const travel = buildProjectTravelLines(lockedProject, trips, from, to);
+      entries.length > 0 ? buildProjectTimeLineInput(lockedProject, charge, billedMinutes, from, to, language) : null;
+    const travel = buildProjectTravelLines(lockedProject, trips, from, to, language);
 
     if (!timeLine && customLineInputs.length === 0 && travel.lines.length === 0) {
       if (entries.length === 0) {
@@ -205,6 +211,7 @@ export class ProjectBillingService {
       currency: lockedProject.currency,
       lineInputs,
       note: dto.note,
+      language,
       // The project's references; a project billed into a subscription keeps its own (empty: the subscription's).
       customerReferences: hasCustomerReferences(storedProject) ? pickCustomerReferences(storedProject) : undefined,
     });
@@ -409,8 +416,9 @@ function buildProjectTimeLineInput(
   billedMinutes: number,
   from: Date,
   to: Date,
+  language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
 ): LineItemInput | null {
-  const label = `${project.name} (${formatProjectEffortReportRange(from, to)})`;
+  const label = `${project.name} (${formatProjectEffortReportRange(from, to, language)})`;
   const hours = billedMinutes / 60;
   const model = project.pricingModel ?? ProjectPricingModel.HOURLY;
 
@@ -427,11 +435,11 @@ function buildProjectTimeLineInput(
     return null;
   }
 
-  const suffix =
-    model === ProjectPricingModel.FIXED ? 'fixed price' : `${hours.toFixed(2)} h, capped at the maximum price`;
-
   return {
-    description: `${label} – ${suffix}`,
+    description:
+      model === ProjectPricingModel.FIXED
+        ? lineText(language, 'projectFixedPrice', { label })
+        : lineText(language, 'projectCapped', { label, hours: outputFormatter(language).number(hours, 2) }),
     quantity: 1,
     unitPriceNet: charge.amountNet,
     taxCategory: TaxCategory.STANDARD,
@@ -456,18 +464,19 @@ export function buildProjectTravelLines(
   trips: ProjectTravelTripRow[],
   from: Date,
   to: Date,
+  language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
 ): ProjectTravelBilling {
   const kmRateNet = project.travelPricePerKmNet != null ? Number(project.travelPricePerKmNet) : null;
   const hourRateNet = project.travelPricePerHourNet != null ? Number(project.travelPricePerHourNet) : null;
   const km = trips.reduce((sum, trip) => sum + trip.distanceKm, 0);
   const minutes = trips.reduce((sum, trip) => sum + trip.durationMinutes, 0);
-  const label = `${project.name} (${formatProjectEffortReportRange(from, to)})`;
-  const count = `${trips.length} trip${trips.length === 1 ? '' : 's'}`;
+  const label = `${project.name} (${formatProjectEffortReportRange(from, to, language)})`;
+  const count = lineText(language, 'trips', { count: trips.length });
   const lines: LineItemInput[] = [];
 
   if (trips.length > 0 && kmRateNet !== null && km > 0) {
     lines.push({
-      description: `Travel distance ${label}: ${count}, km`,
+      description: lineText(language, 'travelDistance', { label, trips: count }),
       quantity: km,
       unitPriceNet: kmRateNet,
       taxCategory: TaxCategory.STANDARD,
@@ -476,7 +485,7 @@ export function buildProjectTravelLines(
 
   if (trips.length > 0 && hourRateNet !== null && minutes > 0) {
     lines.push({
-      description: `Travel time ${label}: ${count}, hours driven`,
+      description: lineText(language, 'travelTime', { label, trips: count }),
       quantity: Math.round((minutes / 60) * 10_000) / 10_000,
       unitPriceNet: hourRateNet,
       taxCategory: TaxCategory.STANDARD,

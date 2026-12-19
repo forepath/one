@@ -70,6 +70,12 @@ export class NotificationRoutingDto {
   @ValidateNested()
   @Type(() => NotificationRouteDto)
   service?: NotificationRouteDto | null;
+
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => NotificationRouteDto)
+  documents?: NotificationRouteDto | null;
 }
 
 /** Nested `notificationRouting` field of the profile DTOs. */

@@ -1,3 +1,4 @@
+import { OUTPUT_LANGUAGES } from '@forepath/shared/backend/util-i18n';
 import {
   IsBoolean,
   IsEmail,
@@ -92,6 +93,15 @@ export class CustomerProfileDto {
   @IsOptional()
   @IsIn(CUSTOMER_DELIVERY_PREFERENCES, { message: 'Preferred delivery channel must be email or letter' })
   preferredDeliveryChannel?: CustomerDeliveryPreference;
+
+  /**
+   * Preferred output language of documents and emails (`en`, `de`); null or '' = tenant default language. Only future
+   * documents follow a change.
+   */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsIn(OUTPUT_LANGUAGES, { message: 'Language must be one of: en, de' })
+  language?: string | null;
 
   /** E-invoice format override (XRechnung for public buyers, Peppol …); empty = issuer default. */
   @IsOptional()

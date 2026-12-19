@@ -1,21 +1,21 @@
-Your shipment is on its way
+{{{t "email.shipmentShipped.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Your shipment {{shipmentNumber}} has been handed to the delivery service.
+{{{t "email.shipmentShipped.intro" shipmentNumber=shipmentNumber}}}
 {{#if carrierLabel}}
-Delivery service: {{{carrierLabel}}}
+{{{t "email.shipmentShipped.carrier"}}} {{{carrierLabel}}}
 {{/if}}
 {{#if trackingNumber}}
-Tracking number: {{trackingNumber}}
+{{{t "email.shipmentShipped.trackingNumber"}}} {{trackingNumber}}
 {{/if}}
 {{#if trackingUrl}}
-Track your shipment: {{{trackingUrl}}}
+{{{t "email.shipmentShipped.trackLink"}}}: {{{trackingUrl}}}
 {{/if}}
 
-The shipment contains:
+{{{t "email.shipmentShipped.contains"}}}
 {{#each items}}
 - {{quantity}} x {{{name}}} ({{articleNumber}})
 {{/each}}
 
-You can follow your shipments in your billing account under Orders, Shipments.
+{{{t "email.shipmentShipped.follow"}}}

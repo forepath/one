@@ -1,11 +1,11 @@
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Automatic price adjustment is enabled for your subscriptions. The prices below have been updated based on current provider costs.
+{{{t "email.priceChange.intro"}}}
 
 {{#each changes}}
-- {{productName}}{{#if subscriptionNumber}} ({{subscriptionNumber}}){{/if}}: previous total {{oldTotal}}, new total {{newTotal}} (net {{oldNet}} -> {{newNet}}, tax {{oldTax}} -> {{newTax}})
+- {{#if subscriptionNumber}}{{{t "email.priceChange.lineWithNumber" subscriptionNumber=subscriptionNumber productName=productName oldTotal=oldTotal newTotal=newTotal oldNet=oldNet newNet=newNet oldTax=oldTax newTax=newTax}}}{{else}}{{{t "email.priceChange.line" productName=productName oldTotal=oldTotal newTotal=newTotal oldNet=oldNet newNet=newNet oldTax=oldTax newTax=newTax}}}{{/if}}
 {{/each}}
 
-Statutory withdrawal: You may withdraw from this contract change within {{withdrawalPeriodDays}} days under applicable consumer protection rules.
+{{{t "email.priceChange.withdrawal" days=withdrawalPeriodDays}}}
 
-Any price difference for the current billing period is settled with your next invoice.
+{{{t "email.common.priceDifferenceNextInvoice"}}}

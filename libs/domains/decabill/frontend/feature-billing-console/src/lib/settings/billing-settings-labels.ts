@@ -2,6 +2,18 @@ import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-sett
 
 import { currencyOptionLabel } from '../shared/currency-options';
 
+/** Label of an output language code (`BILLING_DEFAULT_LANGUAGE`). */
+function outputLanguageOptionLabel(value: string): string {
+  switch (value) {
+    case 'en':
+      return $localize`:@@featureBillingSettings-language-en:English`;
+    case 'de':
+      return $localize`:@@featureBillingSettings-language-de:German`;
+    default:
+      return value;
+  }
+}
+
 /** Localized labels of the backend settings catalog (Administration → Settings). */
 export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
   categories: {
@@ -207,6 +219,19 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_TEXT:Delivery terms text`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_TEXT:Free text; required for CUSTOM.`,
     },
+    BILLING_DEFAULT_DELIVERY_TERMS_TEXT_EN: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_EN:Delivery terms text (English)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_EN:Used on English documents instead of the delivery terms text; empty uses the delivery terms text.`,
+    },
+    BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE:Delivery terms text (German)`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE:Used on German documents instead of the delivery terms text; empty uses the delivery terms text.`,
+    },
+    BILLING_DEFAULT_LANGUAGE: {
+      title: $localize`:@@featureBillingSettings-title-BILLING_DEFAULT_LANGUAGE:Default document language`,
+      description: $localize`:@@featureBillingSettings-description-BILLING_DEFAULT_LANGUAGE:Language of documents and emails for customers and employees without a language of their own, and of internal documents.`,
+      optionLabel: outputLanguageOptionLabel,
+    },
     BILLING_EINVOICE_FORMAT: {
       title: $localize`:@@featureBillingSettings-title-BILLING_EINVOICE_FORMAT:E-invoice format`,
       description: $localize`:@@featureBillingSettings-description-BILLING_EINVOICE_FORMAT:Default format; empty derives it from the issuer country.`,
@@ -223,6 +248,46 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
     BILLING_DOCUMENT_BRAND_COLOR: {
       title: $localize`:@@featureBillingSettings-title-BILLING_DOCUMENT_BRAND_COLOR:Document brand color`,
       description: $localize`:@@featureBillingSettings-description-BILLING_DOCUMENT_BRAND_COLOR:Color of the document type (such as Invoice) on generated documents (hex, e.g. #32a852). Everything else stays neutral.`,
+    },
+    DOCUMENT_DEFAULT_EXPIRY_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_DEFAULT_EXPIRY_DAYS:Signing deadline (days)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_DEFAULT_EXPIRY_DAYS:Default number of days signers have before a sent document expires.`,
+    },
+    DOCUMENT_REMINDER_FIRST_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_REMINDER_FIRST_DAYS:First signing reminder (days)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_REMINDER_FIRST_DAYS:Days after the invitation until invited signers are reminded for the first time.`,
+    },
+    DOCUMENT_REMINDER_INTERVAL_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_REMINDER_INTERVAL_DAYS:Signing reminder interval (days)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_REMINDER_INTERVAL_DAYS:Days between further reminders while a signature is missing.`,
+    },
+    DOCUMENT_ALLOW_PAPER_DEFAULT: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_ALLOW_PAPER_DEFAULT:Allow paper signatures by default`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_ALLOW_PAPER_DEFAULT:New documents let signers print, sign by hand and upload the scan.`,
+    },
+    DOCUMENT_SIGNING_CONSENT_TEXT: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNING_CONSENT_TEXT:Signing consent text`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNING_CONSENT_TEXT:Text signers confirm before signing; every change gets a new consent version in the signature protocol.`,
+    },
+    DOCUMENT_SIGNING_CONSENT_TEXT_EN: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNING_CONSENT_TEXT_EN:Signing consent text (English)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNING_CONSENT_TEXT_EN:Used for English documents instead of the signing consent text; empty uses the signing consent text.`,
+    },
+    DOCUMENT_SIGNING_CONSENT_TEXT_DE: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNING_CONSENT_TEXT_DE:Signing consent text (German)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNING_CONSENT_TEXT_DE:Used for German documents instead of the signing consent text; empty uses the signing consent text.`,
+    },
+    DOCUMENT_SIGNING_CODE_TTL_MINUTES: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNING_CODE_TTL_MINUTES:Signing code validity (minutes)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNING_CODE_TTL_MINUTES:How long an emailed confirmation code of a signer stays valid.`,
+    },
+    DOCUMENT_PLATFORM_KEY_ROTATION_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS:Platform seal key rotation (days)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS:The platform seal key is replaced after this many days; retired keys keep verifying older documents.`,
+    },
+    DOCUMENT_SIGNER_KEY_VALIDITY_DAYS: {
+      title: $localize`:@@featureBillingSettings-title-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS:Signer key validity (days)`,
+      description: $localize`:@@featureBillingSettings-description-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS:A signer's personal key is renewed with the next signature after this many days.`,
     },
     BILLING_TAX_RATE_STANDARD: {
       title: $localize`:@@featureBillingSettings-title-BILLING_TAX_RATE_STANDARD:Standard VAT rate (%)`,

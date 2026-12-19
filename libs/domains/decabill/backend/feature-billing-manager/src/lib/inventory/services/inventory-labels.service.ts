@@ -6,9 +6,10 @@ import {
   renderBarcodeSvg,
 } from '@forepath/shared/shared/util-barcode';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
 
+import { billingPdfHandlebars } from '../../i18n/billing-messages';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { loadInventoryLabelsTemplate } from '../../templates/inventory-labels-template.loader';
 import {
@@ -43,17 +44,19 @@ interface LabelSubject {
 /**
  * Printable labels for articles and serial-tracked units, exported synchronously as one PDF: article number
  * (Code 128), EAN, and property stickers naming the issuer (`BILLING_ISSUER_*`) as owner. Articles without an EAN
- * get no EAN label; serial-tracked articles get one property sticker per unit in stock or on loan.
+ * get no EAN label; serial-tracked articles get one property sticker per unit in stock or on loan. Labels are internal
+ * documents in the tenant default language.
  */
 @Injectable()
 export class InventoryLabelsService {
-  private readonly template = Handlebars.compile(loadInventoryLabelsTemplate());
+  private readonly template = billingPdfHandlebars.compile(loadInventoryLabelsTemplate());
 
   constructor(
     private readonly articlesRepository: InventoryArticlesRepository,
     private readonly serialUnits: InventorySerialUnitsRepository,
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
+    private readonly outputLanguage: BillingOutputLanguageService,
   ) {}
 
   async render(dto: PrintInventoryLabelsDto): Promise<{ buffer: Buffer; fileName: string; count: number }> {
@@ -65,7 +68,8 @@ export class InventoryLabelsService {
       pages.push(labels.slice(index, index + (single ? labels.length : LABELS_PER_SHEET)));
     }
 
-    const html = this.template({ single, pages });
+    // Internal document: tenant default language.
+    const html = this.template({ single, pages, lang: this.outputLanguage.defaultLanguage() });
     const buffer = Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html, { cssPageSize: true }));
     const stamp = new Date().toISOString().slice(0, 10);
 

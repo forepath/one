@@ -1,0 +1,17 @@
+// Content tab: the editor column (and the read-only PDF) with the panel body's inset.
+.doc-detail__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  height: 100%;
+  min-height: 0;
+}
+
+// Form tabs (settings): flush panels in a scrolling column, as the detail pages' panel grids.
+.doc-detail__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}

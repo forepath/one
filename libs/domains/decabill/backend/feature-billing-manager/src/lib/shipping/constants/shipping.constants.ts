@@ -9,9 +9,6 @@ export function subscriptionShippingSourceRef(subscriptionId: string): string {
   return `shipping:subscription:${subscriptionId}`;
 }
 
-/** Invoice line description of the shipping charge (customer-facing, English like the other generated lines). */
-export const SHIPPING_LINE_DESCRIPTION = 'Shipping';
-
 /** Limits of the admin configuration. */
 export const SHIPPING_MAX_ZONES = 100;
 export const SHIPPING_MAX_RATES_PER_ZONE = 50;

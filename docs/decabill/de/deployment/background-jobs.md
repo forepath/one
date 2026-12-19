@@ -55,6 +55,9 @@ Vom Scheduler aus `getBillingRepeatableJobs()` registriert:
 | `subscription-item-update.coordinator`    | `SUBSCRIPTION_UPDATE_SCHEDULER_INTERVAL`        | 24 h                    |
 | `backorder-retry.coordinator`             | `BACKORDER_RETRY_INTERVAL_MS`                   | 60 s                    |
 | `spooler.coordinator`                     | `SPOOLER_COORDINATOR_INTERVAL`                  | 60 s                    |
+| `document-reminders.coordinator`          | `DOCUMENT_REMINDERS_SCHEDULER_INTERVAL`         | 1 h                     |
+| `document-expiration.coordinator`         | `DOCUMENT_EXPIRATION_SCHEDULER_INTERVAL`        | 15 min                  |
+| `document-completion.coordinator`         | `DOCUMENT_COMPLETION_RETRY_INTERVAL`            | 5 min                   |
 | `datev-export.coordinator`                | `BILLING_DATEV_EXPORT_CRON` (Cron)              | am 1. des Monats        |
 | `price-recalc.coordinator`                | `BILLING_PRICE_RECALC_CRON` (Cron)              | täglich 00:00           |
 | `update-check`                            | `UPDATE_CHECK_CRON` (Cron)                      | täglich 00:00           |
@@ -99,6 +102,7 @@ Koordinatoren verteilen Einzel-Jobs wie:
 - `email-deliver`: Zustellung transaktionaler E-Mails (Handlebars + nodemailer)
 - `search-reindex.unit` / `search-index-sync.unit`: nachträgliches Befüllen der OpenSearch-Indizes und erneute Versuche der Live-Synchronisierung
 - `spooler.unit`: ein Spool-Job (Dokumentversand oder Ausdruck), eingereiht beim Anlegen des Jobs (ein Queue-Eintrag je Spool-Job), 3 Versuche mit exponentiellem Backoff (siehe [Spooler](../features/spooler.md))
+- `document-reminders.unit`, `document-expiration.unit`, `document-completion.unit`: je ein zu unterzeichnendes Dokument (Erinnerungen der aktiven Signaturstufe, Ablauf, wiederholter Abschluss eines in `completing` hängenden Dokuments), siehe [Dokumente und E-Signaturen](../features/documents-and-signatures.md)
 
 Die BullMQ-Werte für `jobId` verhindern doppelte aktive Arbeit für dieselbe Entität. Eigene Job-IDs verwenden `.` als Trennzeichen und nur zulässige Zeichen (alphanumerisch, `.`, `-`, `_`, `~`).
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -365,29 +365,29 @@
 
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Notice number</span>
+          <span class="meta-label">{{t "dunning.notice.noticeNumber"}}</span>
           <span class="meta-value">{{noticeNumber}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Notice date</span>
+          <span class="meta-label">{{t "dunning.notice.noticeDate"}}</span>
           <span class="meta-value">{{noticeDate}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Pay by</span>
+          <span class="meta-label">{{t "dunning.payBy"}}</span>
           <span class="meta-value">{{deadline}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Invoice</span>
+          <span class="meta-label">{{t "dunning.invoice"}}</span>
           <span class="meta-value">{{invoiceNumber}}</span>
         </div>
         {{#if invoiceDate}}
         <div class="meta-card">
-          <span class="meta-label">Invoice date</span>
+          <span class="meta-label">{{t "dunning.invoiceDate"}}</span>
           <span class="meta-value">{{invoiceDate}}</span>
         </div>
         {{/if}} {{#if invoiceDueDate}}
         <div class="meta-card">
-          <span class="meta-label">Originally due</span>
+          <span class="meta-label">{{t "dunning.notice.originallyDue"}}</span>
           <span class="meta-value">{{invoiceDueDate}}</span>
         </div>
         {{/if}} {{#each referenceCards}}
@@ -400,18 +400,18 @@
 
       <div class="addresses">
         <section class="address-card box">
-          <h2 class="box-heading">From</h2>
+          <h2 class="box-heading">{{t "dunning.notice.from"}}</h2>
           <p class="address-name">{{issuer.name}}</p>
           {{#each issuer.lines}}
           <p class="address-line">{{this}}</p>
           {{/each}} {{#if issuer.vatId}}
-          <p class="address-line">VAT: {{issuer.vatId}}</p>
+          <p class="address-line">{{t "dunning.vatId" vatId=issuer.vatId}}</p>
           {{/if}} {{#if issuer.email}}
           <p class="address-line">{{issuer.email}}</p>
           {{/if}}
         </section>
         <section class="address-card box">
-          <h2 class="box-heading">To</h2>
+          <h2 class="box-heading">{{t "dunning.notice.to"}}</h2>
           <p class="address-name">{{buyer.name}}</p>
           {{#each buyer.lines}}
           <p class="address-line">{{this}}</p>
@@ -430,9 +430,9 @@
       <table class="line-items">
         <thead>
           <tr>
-            <th>Item</th>
-            <th>Details</th>
-            <th class="num">Amount</th>
+            <th>{{t "dunning.notice.item"}}</th>
+            <th>{{t "dunning.notice.details"}}</th>
+            <th class="num">{{t "dunning.amount"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -449,17 +449,17 @@
       <div class="totals-wrap">
         <div class="totals box">
           <div class="totals-row">
-            <span>Outstanding invoice amount</span>
+            <span>{{t "dunning.notice.outstandingInvoiceAmount"}}</span>
             <span>{{principalDue}} {{currency}}</span>
           </div>
           {{#if showCharges}}
           <div class="totals-row">
-            <span>Open charges</span>
+            <span>{{t "dunning.notice.openCharges"}}</span>
             <span>{{chargesOpen}} {{currency}}</span>
           </div>
           {{/if}}
           <div class="totals-row total">
-            <span>Amount due</span>
+            <span>{{t "dunning.amountDue"}}</span>
             <span>{{totalDue}} {{currency}}</span>
           </div>
         </div>
@@ -467,21 +467,21 @@
 
       {{#if interestSegments.length}}
       <section class="payment-details box">
-        <h2 class="box-heading">Default interest</h2>
+        <h2 class="box-heading">{{t "dunning.notice.defaultInterest"}}</h2>
         <table class="line-items">
           <thead>
             <tr>
-              <th>Period</th>
-              <th class="num">Days</th>
-              <th class="num">Principal</th>
-              <th class="num">Rate p.a.</th>
-              <th class="num">Interest</th>
+              <th>{{t "dunning.notice.period"}}</th>
+              <th class="num">{{t "dunning.notice.days"}}</th>
+              <th class="num">{{t "dunning.notice.principal"}}</th>
+              <th class="num">{{t "dunning.notice.ratePerAnnum"}}</th>
+              <th class="num">{{t "dunning.notice.interest"}}</th>
             </tr>
           </thead>
           <tbody>
             {{#each interestSegments}}
             <tr>
-              <td>{{from}} to {{to}}</td>
+              <td>{{t "dunning.notice.periodRange" from=from to=to}}</td>
               <td class="num">{{days}}</td>
               <td class="num">{{principal}} {{../currency}}</td>
               <td class="num">{{rate}} %</td>
@@ -500,41 +500,41 @@
       </section>
       {{/if}} {{#if paymentDetails}}
       <section class="payment-details box">
-        <h2 class="box-heading">Payment details</h2>
+        <h2 class="box-heading">{{t "dunning.notice.paymentDetails"}}</h2>
         <div class="payment-row">
           <div class="payment-grid">
             {{#if paymentDetails.bank}}
             <div>
-              <span class="payment-item-label">Bank</span>
+              <span class="payment-item-label">{{t "dunning.notice.bank"}}</span>
               <span class="payment-item-value">{{paymentDetails.bank}}</span>
             </div>
             {{/if}} {{#if paymentDetails.iban}}
             <div>
-              <span class="payment-item-label">IBAN</span>
+              <span class="payment-item-label">{{t "dunning.notice.iban"}}</span>
               <span class="payment-item-value">{{paymentDetails.iban}}</span>
             </div>
             {{/if}} {{#if paymentDetails.bic}}
             <div>
-              <span class="payment-item-label">BIC</span>
+              <span class="payment-item-label">{{t "dunning.notice.bic"}}</span>
               <span class="payment-item-value">{{paymentDetails.bic}}</span>
             </div>
             {{/if}} {{#if paymentDetails.paymentReference}}
             <div>
-              <span class="payment-item-label">Payment reference</span>
+              <span class="payment-item-label">{{t "dunning.notice.paymentReference"}}</span>
               <span class="payment-item-value">{{paymentDetails.paymentReference}}</span>
             </div>
             {{/if}}
           </div>
           {{#if epcQrDataUri}}
           <figure class="payment-qr">
-            <img src="{{epcQrDataUri}}" alt="SEPA payment QR code" />
-            <figcaption>Scan with your banking app (GiroCode)</figcaption>
+            <img src="{{epcQrDataUri}}" alt="{{t 'dunning.notice.qrAlt'}}" />
+            <figcaption>{{t "dunning.notice.qrCaption"}}</figcaption>
           </figure>
           {{/if}}
         </div>
       </section>
       {{/if}} {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

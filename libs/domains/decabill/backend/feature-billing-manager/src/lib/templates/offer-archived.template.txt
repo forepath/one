@@ -1,10 +1,10 @@
-Your offer is ready
+{{{t "email.offerArchived.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Your offer {{offerNumber}} is now available.
+{{{t "email.offerArchived.intro" offerNumber=offerNumber}}}
 
-Total amount: {{amountLabel}}{{#if expiresAtLabel}}
-Valid until: {{expiresAtLabel}}{{/if}}
+{{{t "email.common.totalAmount"}}} {{amountLabel}}{{#if expiresAtLabel}}
+{{{t "email.common.validUntil"}}} {{expiresAtLabel}}{{/if}}
 
-The offer PDF is attached to this email. You can also view and respond to it from your billing account.
+{{{t "email.offerArchived.attached"}}}

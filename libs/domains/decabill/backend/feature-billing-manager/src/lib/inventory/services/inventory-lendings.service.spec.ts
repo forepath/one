@@ -1,6 +1,7 @@
 import { UserRole } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InventoryLendingStatus, InventoryMovementType } from '../constants/inventory.constants';
 
 import { InventoryLendingsService } from './inventory-lendings.service';
@@ -75,6 +76,7 @@ describe('InventoryLendingsService', () => {
     realtime as never,
     auditLog as never,
     notifications as never,
+    new BillingOutputLanguageService(customerProfilesRepository as never, employeeProfilesRepository as never),
   );
 
   beforeEach(() => {
@@ -209,6 +211,70 @@ describe('InventoryLendingsService', () => {
       }),
     ).rejects.toThrow(/past/);
     expect(movementsService.book).not.toHaveBeenCalled();
+  });
+
+  describe('document language (frozen on the movement)', () => {
+    afterEach(() => {
+      delete process.env.BILLING_DEFAULT_LANGUAGE;
+    });
+
+    it('books lendings to customers in the customer profile language', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({
+        company: 'ACME',
+        customerNumber: 'CUS-1',
+        language: 'de',
+      });
+
+      await service.lend({ articleId: 'a1', sourceCompartmentId: 'cA', quantity: 1, borrowerUserId: 'u-cust' });
+
+      expect(movementsService.book).toHaveBeenCalledWith(manager, expect.objectContaining({ language: 'de' }));
+    });
+
+    it('books lendings to staff in the employee profile language, never the customer profile language', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValueOnce({
+        id: 'u-mgr',
+        email: 'mgr@example.com',
+        role: UserRole.MANAGER,
+      });
+      customerProfilesRepository.findByUserId.mockResolvedValue({ company: 'Other', language: 'en' });
+      employeeProfilesRepository.findByUserId.mockResolvedValue({
+        firstName: 'Max',
+        lastName: 'Muster',
+        language: 'de',
+      });
+
+      await service.lend({ articleId: 'a1', sourceCompartmentId: 'cA', quantity: 1, borrowerUserId: 'u-mgr' });
+
+      expect(employeeProfilesRepository.findByUserId).toHaveBeenCalledWith('u-mgr');
+      expect(movementsService.book).toHaveBeenCalledWith(manager, expect.objectContaining({ language: 'de' }));
+    });
+
+    it('uses the tenant default for named borrowers without an account and profiles without a language', async () => {
+      process.env.BILLING_DEFAULT_LANGUAGE = 'de';
+
+      await service.lend({ articleId: 'a1', sourceCompartmentId: 'cA', quantity: 1, borrowerName: 'Jane Doe' });
+
+      expect(movementsService.book).toHaveBeenLastCalledWith(manager, expect.objectContaining({ language: 'de' }));
+
+      await service.lend({ articleId: 'a1', sourceCompartmentId: 'cA', quantity: 1, borrowerUserId: 'u-cust' });
+
+      expect(movementsService.book).toHaveBeenLastCalledWith(manager, expect.objectContaining({ language: 'de' }));
+    });
+
+    it('books returns in the borrower language', async () => {
+      lendingsRepository.findByIdOrThrow.mockResolvedValue(
+        lendingRow({ borrowerUserId: 'u-mgr', borrowerKind: 'staff', borrowerCustomerNumber: null }),
+      );
+      lendingsRepository.lockOpen.mockResolvedValueOnce({ id: 'l1', quantity: 2, returnedQuantity: 0 });
+      employeeProfilesRepository.findByUserId.mockResolvedValue({ language: 'de' });
+
+      await service.returnLending('l1', { targetCompartmentId: 'cA', quantity: 1, serialNumbers: ['SN1'] });
+
+      expect(movementsService.book).toHaveBeenCalledWith(
+        manager,
+        expect.objectContaining({ type: InventoryMovementType.LENDING_RETURN, language: 'de' }),
+      );
+    });
   });
 
   it('returns part of a lending and closes it once everything is back', async () => {

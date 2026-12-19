@@ -1,4 +1,5 @@
 import { isAdministrativeRole, UsersRepository } from '@forepath/identity/backend';
+import type { OutputLanguage } from '@forepath/shared/backend';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 
@@ -7,6 +8,7 @@ import { BillingNotificationPublisher } from '../../notifications/billing-notifi
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { EmployeeProfilesRepository } from '../../repositories/employee-profiles.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { employeeProfileDisplayName } from '../../services/employee-profiles.service';
 import { InventoryLendingStatus, InventoryMovementType } from '../constants/inventory.constants';
 import type {
@@ -60,6 +62,7 @@ export class InventoryLendingsService {
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
+    private readonly outputLanguage: BillingOutputLanguageService,
   ) {}
 
   async list(
@@ -184,6 +187,7 @@ export class InventoryLendingsService {
       lendingId: created.id,
       lendingSnapshot: this.snapshot(borrower, dto.dueDate ?? null, null),
       withdrawalRequestId: links.withdrawalRequestId ?? undefined,
+      language: await this.borrowerLanguage(borrower),
     });
 
     // The lending carries its document number; the snapshot of its own document names it too.
@@ -270,6 +274,7 @@ export class InventoryLendingsService {
           lending.dueDate ?? null,
           lending.documentNumber ?? null,
         ),
+        language: await this.borrowerLanguage(this.borrowerOf(lending)),
       });
       const returnedMilli = Math.round(locked.returnedQuantity * 1000) + returningMilli;
       const complete = returnedMilli === Math.round(locked.quantity * 1000);
@@ -364,6 +369,16 @@ export class InventoryLendingsService {
       customerNumber: lending.borrowerCustomerNumber ?? null,
       kind: lending.borrowerKind,
     };
+  }
+
+  /**
+   * Language of lending and return documents: the borrower's profile language (customer profile, or employee profile for
+   * staff), else the tenant default (also for named borrowers without an account).
+   */
+  private async borrowerLanguage(borrower: Borrower): Promise<OutputLanguage> {
+    return borrower.kind === 'customer'
+      ? await this.outputLanguage.forCustomer(borrower.userId)
+      : await this.outputLanguage.forEmployee(borrower.userId);
   }
 
   private snapshot(

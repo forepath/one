@@ -73,6 +73,7 @@ import {
   resolveNamedLabel,
 } from '../billing-status-labels';
 import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { getCustomerLabel, getCustomerSecondaryLabel, type CustomerLabelSource } from '../named-label.util';
 import {
   dbBulkSummary,
@@ -119,6 +120,7 @@ export function adminSuspendedServiceState(cause: string | null | undefined): Fp
   selector: 'framework-admin-subscriptions-page',
   standalone: true,
   imports: [
+    LinkedDocumentsComponent,
     SubscriptionReferencesModalComponent,
     FpcItemCardComponent,
     CommonModule,

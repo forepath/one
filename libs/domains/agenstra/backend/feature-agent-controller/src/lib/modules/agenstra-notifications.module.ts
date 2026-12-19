@@ -1,7 +1,9 @@
 import {
   INSTANCE_SCOPE_KEY,
   IDENTITY_EMAIL_EVENTS,
+  IDENTITY_EMAIL_MESSAGES,
   IDENTITY_EMAIL_SUBJECTS,
+  MessageCatalog,
   NotificationsModule,
   resolveEmailCompanyName,
   resolveEmailCompanyFrom,
@@ -27,6 +29,7 @@ const notificationsModule = NotificationsModule.register({
     templateRoots: resolveIdentityEmailTemplateRoots(),
     emailEventCatalog: IDENTITY_EMAIL_EVENTS,
     subjectRegistry: IDENTITY_EMAIL_SUBJECTS,
+    messages: new MessageCatalog(IDENTITY_EMAIL_MESSAGES),
     resolveCompanyName: () => resolveEmailCompanyName(),
     resolveCompanyFrom: () => resolveEmailCompanyFrom(),
   },

@@ -1,26 +1,29 @@
 {{#> email-layout}}
-<h1 class="email-title">Order confirmation</h1>
-<p>Dear {{recipientName}},</p>
+<h1 class="email-title">{{t "email.subscriptionCreated.title"}}</h1>
 <p>
-  Thank you for your order. Your subscription "<strong>{{planName}}</strong>" {{#if
-  subscriptionNumber}}(<strong>{{subscriptionNumber}}</strong>){{/if}} is confirmed.
+  {{#if greetingFallback}}{{t "email.common.greetingFallback"}}{{else}}{{t "email.common.greeting"
+  name=recipientName}}{{/if}}
+</p>
+<p>
+  {{#if subscriptionNumber}}{{t "email.subscriptionCreated.intro" subscription=(t
+  "email.common.subscriptionNameWithNumber" planName=planName subscriptionNumber=subscriptionNumber)}}{{else}}{{t
+  "email.subscriptionCreated.intro" subscription=(t "email.common.subscriptionName" planName=planName)}}{{/if}}
 </p>
 {{#if periodEndDate}}
-<p>Current period ends on <strong>{{periodEndDate}}</strong>.</p>
+<p>{{t "email.subscriptionCreated.periodEnds" date=periodEndDate}}</p>
 {{/if}} {{#if addons}}
-<p>Selected addons:</p>
+<p>{{t "email.subscriptionCreated.addons"}}</p>
 <ul>
   {{#each addons}}
-  <li><strong>{{name}}</strong>{{#if periodPrice}} — {{periodPrice}} per billing period{{/if}}</li>
+  <li>
+    <strong>{{name}}</strong>{{#if periodPrice}} — {{t "email.subscriptionCreated.addonPrice" price=periodPrice}}{{/if}}
+  </li>
   {{/each}}
 </ul>
 {{/if}} {{#if billInAdvance}}
-<p>
-  This plan is billed in advance. The charge for the current period has been recorded and will appear on your next
-  invoice.
-</p>
+<p>{{t "email.subscriptionCreated.billedInAdvance"}}</p>
 {{else}}
-<p>This plan is billed in arrears. Usage for the current period will appear on your invoice after the period ends.</p>
+<p>{{t "email.subscriptionCreated.billedInArrears"}}</p>
 {{/if}}
-<p>You can manage your subscription from your billing account.</p>
+<p>{{t "email.subscriptionCreated.manage"}}</p>
 {{/email-layout}}

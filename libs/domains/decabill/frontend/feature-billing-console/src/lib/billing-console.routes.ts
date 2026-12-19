@@ -353,12 +353,64 @@ import {
   restoreProjectBoardSocketProject$,
   PublicWithdrawalFacade,
   publicWithdrawalReducer,
+  DocumentSigningFacade,
+  documentSigningReducer,
+  openDocumentSigning$,
+  loadDocumentSigningSession$,
+  requestDocumentSigningCode$,
+  confirmDocumentSigning$,
+  signDocument$,
+  declineDocument$,
+  uploadPaperSignature$,
+  reloadDocumentSigningAfterAction$,
+  DocumentsFacade,
+  documentsReducer,
+  loadDocumentsToSign$,
+  loadDocuments$,
+  loadDocumentDetail$,
+  reloadDocumentsAfterSigning$,
+  DocumentVerificationFacade,
+  documentVerificationReducer,
+  verifyDocumentFile$,
+  lookupDocumentId$,
   loadPublicWithdrawalAddressee$,
   requestPublicWithdrawal$,
   verifyPublicWithdrawalCode$,
   confirmPublicWithdrawal$,
   AdminPromotionsFacade,
   adminPromotionsReducer,
+  AdminDocumentBlocksFacade,
+  adminDocumentBlocksReducer,
+  AdminDocumentTemplatesFacade,
+  adminDocumentTemplatesReducer,
+  AdminDocumentsFacade,
+  adminDocumentsReducer,
+  loadAdminDocuments$,
+  loadAdminDocument$,
+  createAdminDocument$,
+  updateAdminDocument$,
+  sendAdminDocument$,
+  voidAdminDocument$,
+  replaceAdminDocumentParty$,
+  resendAdminDocumentInvitation$,
+  addAdminDocumentLink$,
+  removeAdminDocumentLink$,
+  deliverAdminDocument$,
+  deleteAdminDocument$,
+  loadAdminDocumentBlocks$,
+  loadAdminDocumentBlock$,
+  createAdminDocumentBlock$,
+  updateAdminDocumentBlock$,
+  publishAdminDocumentBlock$,
+  archiveAdminDocumentBlock$,
+  loadAdminDocumentBlockVersions$,
+  loadAdminDocumentTemplates$,
+  loadAdminDocumentTemplate$,
+  createAdminDocumentTemplate$,
+  updateAdminDocumentTemplate$,
+  publishAdminDocumentTemplate$,
+  archiveAdminDocumentTemplate$,
+  loadAdminDocumentTemplateVersions$,
   AdminOffersFacade,
   adminOffersReducer,
   OffersFacade,
@@ -435,6 +487,11 @@ import {
   withContributorSettingLabels,
 } from './contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
+import {
+  ADMIN_DOCUMENTS_SECTION_KEY,
+  adminDocumentsLegacyTabRedirect,
+} from './documents/admin/admin-documents-routing';
+import { documentUnsavedChangesGuard } from './documents/authoring/unsaved-changes/unsaved-changes';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
@@ -479,6 +536,29 @@ export const billingConsoleRoutes: Route[] = [
             verifyPublicWithdrawalCode$,
             confirmPublicWithdrawal$,
           }),
+        ],
+      },
+      {
+        // Signing link of external signers: open to anonymous and signed-in visitors alike (no guard).
+        path: 'sign/:token',
+        loadComponent: () =>
+          import('./documents/public-signing-page/public-signing-page.component').then(
+            (m) => m.PublicSigningPageComponent,
+          ),
+        title: () => buildPageTitle($localize`:@@featureDocumentSigning-publicPage:Sign document`),
+        providers: [provideFpcControlSize('md')],
+      },
+      {
+        // Public verification of issued documents (upload or Document ID; `?documentId=` from the protocol QR code).
+        path: 'verify',
+        loadComponent: () =>
+          import('./documents/verify-page/verify-page.component').then((m) => m.DocumentVerifyPageComponent),
+        title: () => buildPageTitle($localize`:@@featureDocumentVerify-page:Verify document`),
+        providers: [
+          provideFpcControlSize('md'),
+          DocumentVerificationFacade,
+          provideState('documentVerification', documentVerificationReducer),
+          provideEffects({ verifyDocumentFile$, lookupDocumentId$ }),
         ],
       },
       {
@@ -579,6 +659,30 @@ export const billingConsoleRoutes: Route[] = [
         title: () => buildPageTitle($localize`:@@featureContainer-invoicesPage:Invoices`),
       },
       {
+        // Documents of the customer: signature requests, copies and shared documents; signing on the detail page.
+        path: 'documents',
+        canActivate: [authGuard],
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./documents/customer/customer-documents-page/customer-documents-page.component').then(
+                (m) => m.CustomerDocumentsPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-documentsPage:Documents`),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./documents/customer/customer-document-detail-page/customer-document-detail-page.component').then(
+                (m) => m.CustomerDocumentDetailPageComponent,
+              ),
+            title: () => buildPageTitle($localize`:@@featureContainer-documentPage:Document`),
+          },
+        ],
+      },
+      {
         path: 'projects',
         canActivate: [authGuard],
         children: [
@@ -673,6 +777,101 @@ export const billingConsoleRoutes: Route[] = [
                 (m) => m.AdminPromotionsPageComponent,
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminPromotionsPage:Promotions`),
+          },
+          {
+            // Documents, templates and building blocks (publishing templates / blocks: admins only, checked in the page).
+            path: 'documents',
+            canActivate: [authGuard, billingAdminGuard],
+            children: [
+              {
+                path: '',
+                pathMatch: 'full',
+                // Old `?tab=templates|building-blocks` links of the former tab page open the list pages.
+                canActivate: [adminDocumentsLegacyTabRedirect],
+                loadComponent: () =>
+                  import('./documents/admin/admin-documents-page/admin-documents-page.component').then(
+                    (m) => m.AdminDocumentsPageComponent,
+                  ),
+                data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'documents' },
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentsPage:Documents`),
+              },
+              {
+                // "New document" is a dialog of the documents list: old links open it there (link / template kept).
+                path: 'new',
+                pathMatch: 'full',
+                redirectTo: ({ queryParams }) =>
+                  inject(Router).createUrlTree(['/administration/documents'], {
+                    queryParams: { ...queryParams, new: '1' },
+                  }),
+              },
+              {
+                path: 'templates',
+                pathMatch: 'full',
+                loadComponent: () =>
+                  import('./documents/admin/admin-documents-page/admin-documents-page.component').then(
+                    (m) => m.AdminDocumentsPageComponent,
+                  ),
+                data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'templates' },
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentTemplatesPage:Templates`),
+              },
+              {
+                path: 'building-blocks',
+                pathMatch: 'full',
+                loadComponent: () =>
+                  import('./documents/admin/admin-documents-page/admin-documents-page.component').then(
+                    (m) => m.AdminDocumentsPageComponent,
+                  ),
+                data: { [ADMIN_DOCUMENTS_SECTION_KEY]: 'building-blocks' },
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentBlocksPage:Building blocks`),
+              },
+              {
+                // Document signing PKI of the tenant (admins only, like the backend).
+                path: 'signing-keys',
+                pathMatch: 'full',
+                canActivate: [adminOnlyGuard],
+                loadComponent: () =>
+                  import('./documents/admin/admin-signing-keys-page/admin-signing-keys-page.component').then(
+                    (m) => m.AdminSigningKeysPageComponent,
+                  ),
+                title: () => buildPageTitle($localize`:@@featureContainer-adminSigningKeysPage:Signing keys`),
+              },
+              {
+                path: 'templates/:id',
+                canDeactivate: [documentUnsavedChangesGuard],
+                loadComponent: () =>
+                  import(
+                    './documents/admin/document-template-editor-page/document-template-editor-page.component'
+                  ).then((m) => m.DocumentTemplateEditorPageComponent),
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentTemplatePage:Template`),
+              },
+              {
+                path: 'building-blocks/:id',
+                canDeactivate: [documentUnsavedChangesGuard],
+                loadComponent: () =>
+                  import(
+                    './documents/admin/document-building-block-editor-page/document-building-block-editor-page.component'
+                  ).then((m) => m.DocumentBuildingBlockEditorPageComponent),
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentBlockPage:Building block`),
+              },
+              {
+                // "My signatures": the employee signs their own party.
+                path: ':id/sign',
+                loadComponent: () =>
+                  import('./documents/employee-signing-page/employee-signing-page.component').then(
+                    (m) => m.EmployeeSigningPageComponent,
+                  ),
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentSignPage:Sign document`),
+              },
+              {
+                path: ':id',
+                canDeactivate: [documentUnsavedChangesGuard],
+                loadComponent: () =>
+                  import('./documents/admin/document-detail-page/document-detail-page.component').then(
+                    (m) => m.DocumentDetailPageComponent,
+                  ),
+                title: () => buildPageTitle($localize`:@@featureContainer-adminDocumentPage:Document`),
+              },
+            ],
           },
           {
             path: 'offers',
@@ -1245,9 +1444,16 @@ export const billingConsoleRoutes: Route[] = [
       AdminSupplierInvoiceManagerFacade,
       AdminSubscriptionsFacade,
       AdminPromotionsFacade,
+      AdminDocumentBlocksFacade,
+      AdminDocumentTemplatesFacade,
+      AdminDocumentsFacade,
       AdminShippingZonesFacade,
       AdminOffersFacade,
       OffersFacade,
+      // Signing is shared by /documents/:id, /administration/documents/:id/sign and /sign/:token: registered once here
+      // (route-scoped effects would run twice after visiting two of these routes).
+      DocumentSigningFacade,
+      DocumentsFacade,
       PromotionsFacade,
       ProjectsFacade,
       ProjectTicketsFacade,
@@ -1278,8 +1484,13 @@ export const billingConsoleRoutes: Route[] = [
       provideState('adminSupplierInvoiceManager', adminSupplierInvoiceManagerReducer),
       provideState('adminSubscriptions', adminSubscriptionsReducer),
       provideState('adminPromotions', adminPromotionsReducer),
+      provideState('adminDocumentBlocks', adminDocumentBlocksReducer),
+      provideState('adminDocumentTemplates', adminDocumentTemplatesReducer),
+      provideState('adminDocuments', adminDocumentsReducer),
       provideState('adminOffers', adminOffersReducer),
       provideState('offers', offersReducer),
+      provideState('documentSigning', documentSigningReducer),
+      provideState('documents', documentsReducer),
       provideState('promotions', promotionsReducer),
       provideState('projects', projectsReducer),
       provideState('projectTickets', projectTicketsReducer),
@@ -1516,6 +1727,32 @@ export const billingConsoleRoutes: Route[] = [
         updateAdminPromotion$,
         deactivateAdminPromotion$,
         loadAdminPromotionRedemptions$,
+        loadAdminDocumentBlocks$,
+        loadAdminDocumentBlock$,
+        createAdminDocumentBlock$,
+        updateAdminDocumentBlock$,
+        publishAdminDocumentBlock$,
+        archiveAdminDocumentBlock$,
+        loadAdminDocumentBlockVersions$,
+        loadAdminDocumentTemplates$,
+        loadAdminDocumentTemplate$,
+        createAdminDocumentTemplate$,
+        updateAdminDocumentTemplate$,
+        publishAdminDocumentTemplate$,
+        archiveAdminDocumentTemplate$,
+        loadAdminDocumentTemplateVersions$,
+        loadAdminDocuments$,
+        loadAdminDocument$,
+        createAdminDocument$,
+        updateAdminDocument$,
+        sendAdminDocument$,
+        voidAdminDocument$,
+        replaceAdminDocumentParty$,
+        resendAdminDocumentInvitation$,
+        addAdminDocumentLink$,
+        removeAdminDocumentLink$,
+        deliverAdminDocument$,
+        deleteAdminDocument$,
         loadAdminOffers$,
         loadAdminOfferStatistics$,
         createAdminOffer$,
@@ -1539,6 +1776,18 @@ export const billingConsoleRoutes: Route[] = [
         acceptOffer$,
         declineOffer$,
         reloadOffersAfterResponse$,
+        openDocumentSigning$,
+        loadDocumentSigningSession$,
+        requestDocumentSigningCode$,
+        confirmDocumentSigning$,
+        signDocument$,
+        declineDocument$,
+        uploadPaperSignature$,
+        reloadDocumentSigningAfterAction$,
+        loadDocumentsToSign$,
+        loadDocuments$,
+        loadDocumentDetail$,
+        reloadDocumentsAfterSigning$,
         loadActivePromotions$,
         loadPromotionRedemptions$,
         validatePromotion$,

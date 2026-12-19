@@ -1,9 +1,15 @@
 import { UsersRepository } from '@forepath/identity/backend';
 import {
   EmailNotificationDispatcherService,
+  FALLBACK_OUTPUT_LANGUAGE,
   getTenantIdOrDefault,
+  normalizeOutputLanguage,
+  outputFormatter,
+  resolveOutputLanguage,
   type EmailAttachmentRef,
+  type OutputLanguage,
 } from '@forepath/shared/backend';
+import { currencyMinorUnits, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
@@ -20,16 +26,39 @@ import type { CustomerProfileEntity } from '../entities/customer-profile.entity'
 import { CustomerReferenceEntity } from '../entities/customer-reference.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import type { OfferEntity } from '../offers/entities/offer.entity';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
+import { BillingOutputLanguageService, type LanguageCarrier } from '../services/billing-output-language.service';
 import type { ShipmentResponseDto } from '../shipments/dto/shipment.dto';
-import { formatCurrencyAmount } from '../utils/currency-amount.util';
 import {
   customerReferenceEntries,
   type CustomerReferenceSnapshot,
   normalizeCustomerReference,
 } from '../utils/customer-reference.utils';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
+
+/** Party of a document email (structural: the document party entity fits). */
+export interface DocumentEmailParty {
+  id: string;
+  kind: 'employee' | 'customer' | 'external' | string;
+  userId?: string | null;
+  name?: string | null;
+  email?: string | null;
+}
+
+/** Document and recipient of a document email. */
+export interface DocumentEmailInput {
+  document: {
+    id: string;
+    number: string;
+    title: string;
+    language?: string | null;
+    message?: string | null;
+    expiresAt?: Date | null;
+  };
+  party: DocumentEmailParty;
+}
 
 /** Resolved recipient of a customer email: `cc` only when the route has carbon copies. */
 export interface BillingEmailRecipient {
@@ -46,6 +75,7 @@ export class BillingEmailPublisher {
     private readonly customerProfilesRepository: CustomerProfilesRepository,
     private readonly usersRepository: UsersRepository,
     @Optional() private readonly dataSource?: DataSource,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   /** Emails the issued invoice (PDF + effort report); resolves `false` when no mail was queued. */
@@ -65,7 +95,8 @@ export class BillingEmailPublisher {
       return false;
     }
 
-    const dueDateLabel = this.formatDueDate(invoice.dueDate);
+    const language = this.recordLanguage(invoice);
+    const dueDateLabel = this.formatDate(invoice.dueDate, language);
     const attachments: EmailAttachmentRef[] = [{ storageKey: pdfStorageKey, filename: `${invoice.invoiceNumber}.pdf` }];
 
     if (invoice.effortReportStorageKey) {
@@ -80,10 +111,11 @@ export class BillingEmailPublisher {
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'invoice-issued',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         invoiceNumber: invoice.invoiceNumber,
-        amountLabel: this.formatAmount(Number(invoice.totalGross), invoice.currency),
+        amountLabel: this.formatAmount(Number(invoice.totalGross), invoice.currency, language),
         ...(dueDateLabel ? { dueDateLabel } : {}),
         ...customerReferenceContext(invoice),
       },
@@ -108,20 +140,25 @@ export class BillingEmailPublisher {
       return false;
     }
 
+    const language = this.recordLanguage(notice);
+
     await this.emailDispatcher.publish({
       eventType: 'dunning_notice.issued',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'dunning-notice',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         levelName: notice.levelName,
         noticeNumber: notice.number,
         invoiceNumber: invoice.invoiceNumber ?? '',
-        amountLabel: this.formatAmount(Number(notice.totalDue), notice.currency),
-        deadlineLabel: this.formatDueDate(notice.deadline) ?? notice.deadline,
+        amountLabel: this.formatAmount(Number(notice.totalDue), notice.currency, language),
+        deadlineLabel: this.formatDate(notice.deadline, language) ?? notice.deadline,
         chargesLabel:
-          Number(notice.chargesOpen) > 0 ? this.formatAmount(Number(notice.chargesOpen), notice.currency) : '',
+          Number(notice.chargesOpen) > 0
+            ? this.formatAmount(Number(notice.chargesOpen), notice.currency, language)
+            : '',
         ...customerReferenceContext(invoice),
       },
       attachments: [{ storageKey: pdfStorageKey, filename: `${notice.number}.pdf` }],
@@ -143,16 +180,20 @@ export class BillingEmailPublisher {
     jsonStorageKey: string;
     correlationId: string;
   }): Promise<boolean> {
+    // The agency is no customer: the tenant's default language.
+    const language = this.defaultLanguage();
+
     await this.emailDispatcher.publish({
       eventType: 'collection_case.submitted',
       scopeKey: getTenantIdOrDefault(),
       to: params.to,
       templateKey: 'collection-case-file',
+      language,
       templateContext: {
         recipientName: params.agencyName ?? '',
         caseNumber: params.caseNumber,
         invoiceNumber: params.invoiceNumber ?? '',
-        amountLabel: this.formatAmount(params.claimTotal, params.currency),
+        amountLabel: this.formatAmount(params.claimTotal, params.currency, language),
       },
       attachments: [
         { storageKey: params.pdfStorageKey, filename: `${params.caseNumber}.pdf` },
@@ -181,17 +222,19 @@ export class BillingEmailPublisher {
       return false;
     }
 
-    const expiresAtLabel = offer.expiresAt ? this.formatDueDate(offer.expiresAt) : undefined;
+    const language = this.recordLanguage(offer);
+    const expiresAtLabel = this.formatDate(offer.expiresAt, language);
 
     await this.emailDispatcher.publish({
       eventType: 'offer.archived',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'offer-archived',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         offerNumber: offer.offerNumber,
-        amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency),
+        amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency, language),
         ...(expiresAtLabel ? { expiresAtLabel } : {}),
       },
       attachments: [{ storageKey: pdfStorageKey, filename: `${offer.offerNumber}.pdf` }],
@@ -247,15 +290,18 @@ export class BillingEmailPublisher {
       return false;
     }
 
+    const language = this.recordLanguage(offer);
+
     await this.emailDispatcher.publish({
       eventType,
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey,
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         offerNumber: offer.offerNumber,
-        amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency),
+        amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency, language),
         ...customerReferenceContext(offer),
         ...(extra?.context ?? {}),
       },
@@ -293,17 +339,19 @@ export class BillingEmailPublisher {
       return false;
     }
 
-    const expiresAtLabel = offer.expiresAt ? this.formatDueDate(offer.expiresAt) : undefined;
+    const language = this.recordLanguage(offer);
+    const expiresAtLabel = this.formatDate(offer.expiresAt, language);
 
     await this.emailDispatcher.publish({
       eventType,
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey,
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         offerNumber: offer.offerNumber,
-        amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency),
+        amountLabel: this.formatAmount(Number(offer.totalGross), offer.currency, language),
         ...(expiresAtLabel ? { expiresAtLabel } : {}),
       },
     });
@@ -326,13 +374,17 @@ export class BillingEmailPublisher {
       return false;
     }
 
+    // The credit note is issued in the language of the invoice it cancels.
+    const language = this.recordLanguage(invoice);
+
     await this.emailDispatcher.publish({
       eventType: 'invoice.voided',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'invoice-voided',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         invoiceNumber: invoice.invoiceNumber,
         creditNoteNumber,
       },
@@ -361,27 +413,33 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.recordLanguage(invoice);
+
     await this.emailDispatcher.publish({
       eventType: 'invoice.partial_credit_issued',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'invoice-partial-credit',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         invoiceNumber: invoice.invoiceNumber,
         creditNoteNumber,
-        creditAmountLabel: this.formatAmount(creditGross, invoice.currency),
+        creditAmountLabel: this.formatAmount(creditGross, invoice.currency, language),
       },
       attachments: [{ storageKey: pdfStorageKey, filename: `${creditNoteNumber}.pdf` }],
     });
   }
 
-  /** Renewal / next-charge reminder (contracts group); resolves `false` when no mail was queued. */
+  /**
+   * Renewal / next-charge reminder (contracts group); resolves `false` when no mail was queued. Dates are formatted in
+   * the customer's language (pre-formatted strings are passed through); without a renewal date the mail says "soon".
+   */
   async publishRenewalReminder(
     subscription: SubscriptionEntity,
     planName: string,
-    renewalDate: string,
-    options?: { billInAdvance?: boolean; periodEndDate?: string },
+    renewalDate: Date | string | null | undefined,
+    options?: { billInAdvance?: boolean; periodEndDate?: Date | string | null },
   ): Promise<boolean> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
     const recipient = await this.resolveRecipient('subscription.renewal_reminder', subscription.userId, profile);
@@ -392,33 +450,48 @@ export class BillingEmailPublisher {
       return false;
     }
 
+    const language = this.profileLanguage(profile);
+    const renewalDateLabel = this.formatDateLabel(renewalDate, language);
+    const periodEndDate = this.formatDateLabel(options?.periodEndDate, language);
+
     await this.emailDispatcher.publish({
       eventType: 'subscription.renewal_reminder',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'subscription-renewal-reminder',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
-        renewalDate,
+        ...(renewalDateLabel ? { renewalDate: renewalDateLabel } : {}),
         subscriptionId: subscription.id,
         billInAdvance: options?.billInAdvance === true,
-        ...(options?.periodEndDate ? { periodEndDate: options.periodEndDate } : {}),
+        ...(periodEndDate ? { periodEndDate } : {}),
       },
     });
 
     return true;
   }
 
-  async publishWithdrawalConfirmation(to: string, code: string, expiresAt: Date): Promise<void> {
+  /** Statutory withdrawal code (never routed); in the language of the subscription / order owner's profile. */
+  async publishWithdrawalConfirmation(
+    to: string,
+    code: string,
+    expiresAt: Date,
+    owner?: LanguageCarrier | null,
+  ): Promise<void> {
+    const language = this.profileLanguage(owner ?? null);
     const hoursRemaining = Math.max(1, Math.round((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)));
-    const expiryText = hoursRemaining === 1 ? '1 hour' : `${hoursRemaining} hours`;
+    const expiryText = BILLING_MESSAGES.translate(language, 'email.withdrawalConfirmation.expiryHours', {
+      count: hoursRemaining,
+    });
 
     await this.emailDispatcher.publish({
       eventType: 'withdrawal.confirmation_requested',
       scopeKey: getTenantIdOrDefault(),
       to,
       templateKey: 'withdrawal-confirmation',
+      language,
       templateContext: {
         code,
         expiryText,
@@ -451,28 +524,34 @@ export class BillingEmailPublisher {
       return;
     }
 
-    const periodEndDate = subscription.currentPeriodEnd
-      ? subscription.currentPeriodEnd.toLocaleDateString()
-      : undefined;
+    const language = this.profileLanguage(profile);
+    const periodEndDate = this.formatDate(subscription.currentPeriodEnd, language);
 
     await this.emailDispatcher.publish({
       eventType: 'subscription.created',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'subscription-created',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         billInAdvance: options?.billInAdvance === true,
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
         ...(periodEndDate ? { periodEndDate } : {}),
-        // Add-on prices are in the subscription currency (EUR by default); the template prints the price as is.
+        // Add-on prices are in the subscription currency (EUR by default), formatted in the email's language.
         ...(options?.addons && options.addons.length > 0
           ? {
               addons: options.addons.map((addon) => ({
                 name: addon.name,
                 ...(addon.periodPrice != null && Number.isFinite(Number(addon.periodPrice))
-                  ? { periodPrice: this.formatAmount(Number(addon.periodPrice), subscription.currency || 'EUR') }
+                  ? {
+                      periodPrice: this.formatAmount(
+                        Number(addon.periodPrice),
+                        subscription.currency || 'EUR',
+                        language,
+                      ),
+                    }
                   : {}),
               })),
             }
@@ -530,13 +609,16 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.profileLanguage(profile);
+
     await this.emailDispatcher.publish({
       eventType,
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey,
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
       },
@@ -583,13 +665,16 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.profileLanguage(profile);
+
     await this.emailDispatcher.publish({
       eventType,
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey,
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         addonName,
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
@@ -607,15 +692,17 @@ export class BillingEmailPublisher {
       return;
     }
 
-    const withdrawnAt = subscription.withdrawnAt ? subscription.withdrawnAt.toLocaleDateString() : undefined;
+    const language = this.profileLanguage(profile);
+    const withdrawnAt = this.formatDate(subscription.withdrawnAt, language);
 
     await this.emailDispatcher.publish({
       eventType: 'subscription.withdrawn',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'subscription-withdrawn',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
         ...(withdrawnAt ? { withdrawnAt } : {}),
@@ -633,17 +720,17 @@ export class BillingEmailPublisher {
       return;
     }
 
-    const effectiveDate = subscription.cancelEffectiveAt
-      ? subscription.cancelEffectiveAt.toLocaleDateString()
-      : undefined;
+    const language = this.profileLanguage(profile);
+    const effectiveDate = this.formatDate(subscription.cancelEffectiveAt, language);
 
     await this.emailDispatcher.publish({
       eventType: 'subscription.cancel_scheduled',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'subscription-cancel-scheduled',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         ...(effectiveDate ? { effectiveDate } : {}),
       },
@@ -660,17 +747,17 @@ export class BillingEmailPublisher {
       return;
     }
 
-    const effectiveDate = subscription.cancelEffectiveAt
-      ? subscription.cancelEffectiveAt.toLocaleDateString()
-      : undefined;
+    const language = this.profileLanguage(profile);
+    const effectiveDate = this.formatDate(subscription.cancelEffectiveAt, language);
 
     await this.emailDispatcher.publish({
       eventType: 'subscription.canceled',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'subscription-canceled',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         ...(effectiveDate ? { effectiveDate } : {}),
       },
@@ -688,13 +775,16 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.profileLanguage(profile);
+
     await this.emailDispatcher.publish({
       eventType: 'shipment.shipped',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'shipment-shipped',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         shipmentNumber: shipment.shipmentNumber,
         ...(shipment.carrierLabel ? { carrierLabel: shipment.carrierLabel } : {}),
         ...(shipment.trackingNumber ? { trackingNumber: shipment.trackingNumber } : {}),
@@ -702,7 +792,7 @@ export class BillingEmailPublisher {
         items: shipment.items.map((item) => ({
           name: item.name,
           articleNumber: item.articleNumber,
-          quantity: formatShipmentQuantity(item.quantity),
+          quantity: formatShipmentQuantity(item.quantity, language),
         })),
       },
     });
@@ -718,13 +808,16 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.profileLanguage(profile);
+
     await this.emailDispatcher.publish({
       eventType: 'subscription.resumed',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'subscription-resumed',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
       },
     });
@@ -749,17 +842,22 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.profileLanguage(profile);
+
     await this.emailDispatcher.publish({
       eventType: 'subscription.ssh_access_granted',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'ssh-access-granted',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         planName,
         subscriptionNumber: subscription.number ?? '',
         hostname: context.hostname ?? '',
-        grantedAt: context.grantedAt.toLocaleString(),
+        grantedAt: BILLING_MESSAGES.translate(language, 'email.common.timeUtc', {
+          dateTime: outputFormatter(language).dateTime(context.grantedAt),
+        }),
       },
     });
   }
@@ -795,14 +893,17 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.profileLanguage(profile);
+
     await this.emailDispatcher.publish({
       eventType: 'subscription.price_changed',
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey: 'price-change',
+      language,
       correlationId: `price-recalc:${params.tenantId}:${params.userId}:${params.runDate}`,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         withdrawalPeriodDays: params.withdrawalPeriodDays,
         changes: params.changes.map((change) => {
           // Each subscription is priced in its own currency.
@@ -811,12 +912,12 @@ export class BillingEmailPublisher {
           return {
             ...(change.subscriptionNumber ? { subscriptionNumber: change.subscriptionNumber } : {}),
             productName: change.productName,
-            oldNet: this.formatAmount(change.oldNet, currency),
-            oldTax: this.formatAmount(change.oldTax, currency),
-            oldTotal: this.formatAmount(change.oldTotal, currency),
-            newNet: this.formatAmount(change.newNet, currency),
-            newTax: this.formatAmount(change.newTax, currency),
-            newTotal: this.formatAmount(change.newTotal, currency),
+            oldNet: this.formatAmount(change.oldNet, currency, language),
+            oldTax: this.formatAmount(change.oldTax, currency, language),
+            oldTotal: this.formatAmount(change.oldTotal, currency, language),
+            newNet: this.formatAmount(change.newNet, currency, language),
+            newTax: this.formatAmount(change.newTax, currency, language),
+            newTotal: this.formatAmount(change.newTotal, currency, language),
           };
         }),
       },
@@ -842,18 +943,199 @@ export class BillingEmailPublisher {
       return;
     }
 
+    const language = this.recordLanguage(invoice);
+
     await this.emailDispatcher.publish({
       eventType,
       scopeKey: getTenantIdOrDefault(),
       ...recipient,
       templateKey,
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
+        ...this.greeting(profile, language),
         invoiceNumber: invoice.invoiceNumber,
-        amountLabel: this.formatAmount(Number(invoice.totalGross), invoice.currency),
+        amountLabel: this.formatAmount(Number(invoice.totalGross), invoice.currency, language),
         ...context,
       },
     });
+  }
+
+  /**
+   * Signature request or reminder of a document party. Customers are routed (group `documents`: route, then the
+   * party / profile / login email); employees and external signers always get it at the party's own address.
+   * External signers receive their personal link (`personalLink`), accounts a link into the console.
+   */
+  async publishDocumentSignatureRequest(
+    input: DocumentEmailInput & {
+      signingUrl: string;
+      personalLink: boolean;
+      reminder?: boolean;
+      senderName: string;
+    },
+  ): Promise<boolean> {
+    const eventType = input.reminder ? 'document.signature_reminder' : 'document.signature_requested';
+    const recipient = await this.resolveDocumentRecipient(eventType, input.party);
+
+    if (!recipient) {
+      return false;
+    }
+
+    const language = this.documentLanguage(input.document);
+    const expiresAtLabel = this.formatDate(input.document.expiresAt, language);
+    const message = input.document.message?.trim();
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient.route,
+      templateKey: input.reminder ? 'document-signature-reminder' : 'document-signature-requested',
+      language,
+      templateContext: {
+        ...this.documentGreeting(input.party, recipient.profile, language),
+        ...documentContext(input.document),
+        senderName: input.senderName,
+        signingUrl: input.signingUrl,
+        ...(input.personalLink ? { personalLink: true } : {}),
+        ...(message ? { message } : {}),
+        ...(expiresAtLabel ? { expiresAtLabel } : {}),
+      },
+      correlationId: input.party.id,
+    });
+
+    return true;
+  }
+
+  /** One-time confirmation code of a signer (never routed): always to the party's own address, document language. */
+  async publishDocumentSigningCode(input: DocumentEmailInput & { code: string; expiresAt: Date }): Promise<boolean> {
+    const to = input.party.email?.trim();
+
+    if (!to) {
+      return false;
+    }
+
+    const language = this.documentLanguage(input.document);
+    const minutes = Math.max(1, Math.round((input.expiresAt.getTime() - Date.now()) / 60_000));
+
+    await this.emailDispatcher.publish({
+      eventType: 'document.signing_code',
+      scopeKey: getTenantIdOrDefault(),
+      to,
+      templateKey: 'document-signing-code',
+      language,
+      templateContext: { ...documentContext(input.document), code: input.code, minutes },
+    });
+
+    return true;
+  }
+
+  /** The final signed PDF (attached) to one party; customers routed like signature requests. */
+  async publishDocumentCompleted(
+    input: DocumentEmailInput & { pdfStorageKey: string; documentIdShort?: string | null; verifyUrl?: string | null },
+  ): Promise<boolean> {
+    const recipient = await this.resolveDocumentRecipient('document.completed', input.party);
+
+    if (!recipient) {
+      return false;
+    }
+
+    const language = this.documentLanguage(input.document);
+
+    await this.emailDispatcher.publish({
+      eventType: 'document.completed',
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient.route,
+      templateKey: 'document-completed',
+      language,
+      templateContext: {
+        ...this.documentGreeting(input.party, recipient.profile, language),
+        ...documentContext(input.document),
+        ...(input.documentIdShort && input.verifyUrl
+          ? { documentId: input.documentIdShort, verifyUrl: input.verifyUrl }
+          : {}),
+      },
+      attachments: [{ storageKey: input.pdfStorageKey, filename: `${input.document.number}-signed.pdf` }],
+      correlationId: input.party.id,
+    });
+
+    return true;
+  }
+
+  /** Declined / voided / expired notice to one party (customers routed). */
+  async publishDocumentClosed(
+    kind: 'declined' | 'voided' | 'expired',
+    input: DocumentEmailInput & { reason?: string | null },
+  ): Promise<boolean> {
+    const eventType = `document.${kind}` as const;
+    const recipient = await this.resolveDocumentRecipient(eventType, input.party);
+
+    if (!recipient) {
+      return false;
+    }
+
+    const language = this.documentLanguage(input.document);
+    const reason = input.reason?.trim();
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient.route,
+      templateKey: `document-${kind}`,
+      language,
+      templateContext: {
+        ...this.documentGreeting(input.party, recipient.profile, language),
+        ...documentContext(input.document),
+        ...(reason ? { reason } : {}),
+      },
+      correlationId: input.party.id,
+    });
+
+    return true;
+  }
+
+  /**
+   * Recipient of a document email: customer parties with an account go through the `documents` route of their
+   * profile (else the party email, else the profile / login email); everyone else gets it at the party email.
+   */
+  private async resolveDocumentRecipient(
+    eventType: RoutableEmailEventType,
+    party: DocumentEmailParty,
+  ): Promise<{ route: BillingEmailRecipient; profile: CustomerProfileEntity | null } | undefined> {
+    if (party.kind === 'customer' && party.userId) {
+      const profile = await this.customerProfilesRepository.findByUserId(party.userId);
+      const groupRoute = this.profileRoute(profile, NOTIFICATION_ROUTING_GROUP_BY_EVENT[eventType]);
+
+      if (groupRoute) {
+        return { route: toRecipient(groupRoute), profile };
+      }
+
+      const fallback = party.email?.trim() || (await this.resolveFallbackEmail(party.userId, profile));
+
+      return fallback ? { route: { to: fallback }, profile } : undefined;
+    }
+
+    const to = party.email?.trim();
+
+    return to ? { route: { to }, profile: null } : undefined;
+  }
+
+  /** The document's only language (frozen on the document); unknown values fall back to the tenant default. */
+  private documentLanguage(document: { language?: string | null }): OutputLanguage {
+    return normalizeOutputLanguage(document.language) ?? this.defaultLanguage();
+  }
+
+  /** Customers are greeted by their profile first name, everyone else by the party name. */
+  private documentGreeting(
+    party: DocumentEmailParty,
+    profile: CustomerProfileEntity | null,
+    language: OutputLanguage,
+  ): { recipientName: string; greetingFallback?: true } {
+    if (profile?.firstName?.trim()) {
+      return this.greeting(profile, language);
+    }
+
+    const name = party.name?.trim();
+
+    return name ? { recipientName: name } : this.greeting(null, language);
   }
 
   /**
@@ -897,6 +1179,7 @@ export class BillingEmailPublisher {
     }
 
     const cc = accountEmail && accountEmail.toLowerCase() !== to.toLowerCase() ? [accountEmail] : [];
+    const language = this.profileLanguage(profile);
 
     await this.emailDispatcher.publish({
       eventType: 'customer_profile.notification_routing_changed',
@@ -904,9 +1187,10 @@ export class BillingEmailPublisher {
       to,
       ...(cc.length ? { cc } : {}),
       templateKey: 'notification-routing-changed',
+      language,
       templateContext: {
-        recipientName: this.greeting(profile),
-        groups: groups.map((group) => NOTIFICATION_ROUTING_GROUP_LABELS[group] ?? group),
+        ...this.greeting(profile, language),
+        groups: groups.map((group) => routingGroupLabel(group, language)),
         ...(referenceValue ? { referenceValue } : {}),
       },
     });
@@ -1018,46 +1302,78 @@ export class BillingEmailPublisher {
     return user?.email?.trim() || undefined;
   }
 
-  private greeting(profile: CustomerProfileEntity | null): string {
-    return profile?.firstName?.trim() || 'Customer';
+  /** Frozen language of an issued record (invoice, offer, notice); legacy records without one are English. */
+  private recordLanguage(record: LanguageCarrier | null | undefined): OutputLanguage {
+    return this.languages
+      ? this.languages.ofRecord(record)
+      : (normalizeOutputLanguage(record?.language) ?? FALLBACK_OUTPUT_LANGUAGE);
   }
 
-  /** `12.34 EUR` with the currency's decimals (JPY none, KWD three). */
-  private formatAmount(amount: number, currency: string): string {
-    return `${formatCurrencyAmount(amount, currency)} ${currency}`;
+  /** Preferred language of the customer profile, else the tenant default. */
+  private profileLanguage(profile: LanguageCarrier | null | undefined): OutputLanguage {
+    return this.languages ? this.languages.forProfile(profile) : resolveOutputLanguage(profile?.language);
   }
 
-  private formatDueDate(dueDate?: Date | string | null): string | undefined {
-    if (dueDate == null || dueDate === '') {
-      return undefined;
+  private defaultLanguage(): OutputLanguage {
+    return this.languages?.defaultLanguage() ?? FALLBACK_OUTPUT_LANGUAGE;
+  }
+
+  /**
+   * Greeting context: the first name, else the generic salutation (`greetingFallback`; `recipientName` then holds the
+   * translated "Customer").
+   */
+  private greeting(
+    profile: CustomerProfileEntity | null,
+    language: OutputLanguage,
+  ): { recipientName: string; greetingFallback?: true } {
+    const firstName = profile?.firstName?.trim();
+
+    return firstName
+      ? { recipientName: firstName }
+      : { recipientName: BILLING_MESSAGES.translate(language, 'common.customerFallbackName'), greetingFallback: true };
+  }
+
+  /** `1,234.50 EUR` / `1.234,50 EUR` with the currency's decimals (JPY none, KWD three). */
+  private formatAmount(amount: number, currency: string, language: OutputLanguage): string {
+    return `${outputFormatter(language).number(amount, currencyMinorUnits(normalizeCurrency(currency)))} ${currency}`;
+  }
+
+  /** Calendar date in the email's language; undefined for empty or invalid values. */
+  private formatDate(value: Date | string | null | undefined, language: OutputLanguage): string | undefined {
+    return outputFormatter(language).date(value) || undefined;
+  }
+
+  /** Dates are formatted; strings are taken as already formatted labels. */
+  private formatDateLabel(value: Date | string | null | undefined, language: OutputLanguage): string | undefined {
+    if (typeof value === 'string') {
+      return value.trim() || undefined;
     }
 
-    const parsed = dueDate instanceof Date ? dueDate : new Date(dueDate);
-
-    if (Number.isNaN(parsed.getTime())) {
-      return undefined;
-    }
-
-    return parsed.toLocaleDateString();
+    return this.formatDate(value, language);
   }
 }
 
-/** Readable group names of the routing change notice (email bodies are English like the other templates). */
-const NOTIFICATION_ROUTING_GROUP_LABELS: Readonly<Record<NotificationRoutingGroup, string>> = {
-  invoicing: 'Invoices and credit notes',
-  payments: 'Payments and dunning notices',
-  sales: 'Offers and orders',
-  contracts: 'Contracts',
-  service: 'Service and technical notices',
-};
+/** Readable group name of the routing change notice in the email's language. */
+function routingGroupLabel(group: NotificationRoutingGroup, language: OutputLanguage): string {
+  const key = `email.notificationRoutingChanged.group.${group}`;
+
+  return BILLING_MESSAGES.has(key) ? BILLING_MESSAGES.translate(language, key) : group;
+}
 
 function toRecipient(route: { email: string; cc: string[] }): BillingEmailRecipient {
   return route.cc.length > 0 ? { to: route.email, cc: [...route.cc] } : { to: route.email };
 }
 
-/** Whole numbers without decimals, fractions with up to three. */
-function formatShipmentQuantity(quantity: number): string {
-  return Number.isInteger(quantity) ? String(quantity) : String(Number(quantity.toFixed(3)));
+/** Whole numbers without decimals, fractions with up to three (decimal separator of the email's language). */
+function formatShipmentQuantity(quantity: number, language: OutputLanguage): string {
+  if (Number.isInteger(quantity)) {
+    return String(quantity);
+  }
+
+  return new Intl.NumberFormat(outputFormatter(language).locale, {
+    maximumFractionDigits: 3,
+    useGrouping: false,
+  }).format(Number(quantity.toFixed(3)));
 }
 
 /** "Your reference" line of a document email (the customer's order reference), omitted when none. */
@@ -1065,4 +1381,9 @@ function customerReferenceContext(document: CustomerReferenceSnapshot): { custom
   const customerReference = normalizeCustomerReference(document.customerOrderReference);
 
   return customerReference ? { customerReference } : {};
+}
+
+/** Number and title of a document email. */
+function documentContext(document: DocumentEmailInput['document']): { documentNumber: string; documentTitle: string } {
+  return { documentNumber: document.number, documentTitle: document.title };
 }

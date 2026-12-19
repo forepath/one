@@ -1,0 +1,181 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.document-signing {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.document-signing__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.document-signing__message {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--bs-primary);
+  background: var(--bs-tertiary-bg);
+  border-radius: var(--bs-border-radius-sm);
+}
+
+.document-signing__pre {
+  white-space: pre-wrap;
+}
+
+/* Phones and tablets: PDF first, the signing panel below. Wide screens: panel beside the PDF. */
+.document-signing__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+
+  @media (min-width: 992px) {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+
+.document-signing__viewer {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.document-signing__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  @media (min-width: 992px) {
+    position: sticky;
+    // A small gap below the top bar while the side column sticks.
+    top: 1rem;
+    align-self: start;
+  }
+}
+
+.document-signing__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.document-signing__field-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.6rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--bs-primary);
+  }
+
+  &:disabled {
+    opacity: 0.75;
+  }
+}
+
+.document-signing__field-row--missing {
+  border-color: var(--bs-warning);
+}
+
+/* Fields over the PDF pages (normalized areas, positioned in %). */
+.signing-field {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  border-radius: 3px;
+}
+
+.signing-field--own {
+  color: var(--bs-primary-text-emphasis);
+  background: rgba(var(--bs-primary-rgb), 0.12);
+  border: 2px solid var(--bs-primary);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid rgba(var(--bs-primary-rgb), 0.45);
+    outline-offset: 1px;
+  }
+}
+
+.signing-field--missing {
+  background: rgba(var(--bs-warning-rgb), 0.18);
+  border-color: var(--bs-warning);
+  animation: signing-field-pulse 2s ease-in-out infinite;
+}
+
+.signing-field--auto {
+  cursor: default;
+  border-style: dashed;
+}
+
+.signing-field--other {
+  color: var(--bs-secondary-color);
+  background: rgba(var(--bs-secondary-rgb), 0.08);
+  border: 1px dashed var(--bs-border-color);
+}
+
+.signing-field--filled {
+  color: #141e46;
+  background: transparent;
+}
+
+.signing-field__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.signing-field__text,
+.signing-field__placeholder {
+  max-width: 100%;
+  padding: 0 0.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signing-field__placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@keyframes signing-field-pulse {
+  50% {
+    box-shadow: 0 0 0 3px rgba(var(--bs-warning-rgb), 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signing-field--missing {
+    animation: none;
+  }
+}
+
+// Embedded in a padded page scroll container (customer / employee pages): the sticky side column keeps its 1rem on top
+// of the container's padding, so the layout gets the same extra inset at the top (PDF and cards start on one line) and
+// at the bottom (same gap as at the top).
+.document-signing--embedded .document-signing__layout {
+  @media (min-width: 992px) {
+    padding-block: 1rem;
+  }
+}

@@ -761,6 +761,7 @@ export class AuthService {
         to: user.email,
         templateKey: 'password-reset',
         templateContext: { code },
+        userId: user.id,
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'email enqueue failed';
@@ -1193,6 +1194,7 @@ export class AuthService {
         to: user.email,
         templateKey: 'login-2fa',
         templateContext: { code },
+        userId: user.id,
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'email enqueue failed';
@@ -1263,7 +1265,13 @@ export class AuthService {
     }
 
     try {
-      await this.emailDispatcher.publishEmail({ eventType, to: user.email, templateKey, templateContext });
+      await this.emailDispatcher.publishEmail({
+        eventType,
+        to: user.email,
+        templateKey,
+        templateContext,
+        userId: user.id,
+      });
     } catch (error) {
       this.logger.error(
         `Failed to enqueue ${templateKey} email: ${error instanceof Error ? error.message : String(error)}`,

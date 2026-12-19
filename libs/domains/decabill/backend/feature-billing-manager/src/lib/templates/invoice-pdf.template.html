@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -369,12 +369,12 @@
           <span class="meta-value">{{invoiceNumber}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Issue date</span>
+          <span class="meta-label">{{issueDateLabel}}</span>
           <span class="meta-value">{{issueDate}}</span>
         </div>
         {{#if referencedInvoiceNumber}}
         <div class="meta-card">
-          <span class="meta-label">Original invoice</span>
+          <span class="meta-label">{{t "invoice.pdf.originalInvoice"}}</span>
           <span class="meta-value">{{referencedInvoiceNumber}}</span>
         </div>
         {{/if}} {{#if servicePeriod}}
@@ -384,7 +384,7 @@
         </div>
         {{/if}} {{#if showDueDate}} {{#if dueDate}}
         <div class="meta-card">
-          <span class="meta-label">Due date</span>
+          <span class="meta-label">{{t "invoice.pdf.dueDate"}}</span>
           <span class="meta-value">{{dueDate}}</span>
         </div>
         {{/if}} {{/if}} {{#each referenceCards}}
@@ -397,23 +397,23 @@
 
       <div class="addresses">
         <section class="address-card box">
-          <h2 class="box-heading">From</h2>
+          <h2 class="box-heading">{{t "invoice.pdf.from"}}</h2>
           <p class="address-name">{{issuer.name}}</p>
           {{#each issuer.lines}}
           <p class="address-line">{{this}}</p>
           {{/each}} {{#if issuer.vatId}}
-          <p class="address-line">VAT: {{issuer.vatId}}</p>
+          <p class="address-line">{{t "invoice.pdf.vatId" vatId=issuer.vatId}}</p>
           {{/if}} {{#if issuer.email}}
           <p class="address-line">{{issuer.email}}</p>
           {{/if}}
         </section>
         <section class="address-card box">
-          <h2 class="box-heading">To</h2>
+          <h2 class="box-heading">{{t "invoice.pdf.to"}}</h2>
           <p class="address-name">{{buyer.name}}</p>
           {{#each buyer.lines}}
           <p class="address-line">{{this}}</p>
           {{/each}} {{#if buyer.vatId}}
-          <p class="address-line">VAT: {{buyer.vatId}}</p>
+          <p class="address-line">{{t "invoice.pdf.vatId" vatId=buyer.vatId}}</p>
           {{/if}} {{#if buyer.email}}
           <p class="address-line">{{buyer.email}}</p>
           {{/if}}
@@ -423,14 +423,14 @@
       <table class="line-items">
         <thead>
           <tr>
-            <th>#</th>
-            <th>Description</th>
-            <th class="num">Qty</th>
-            <th class="num">Unit (net)</th>
-            <th class="num">Tax %</th>
-            <th class="num">Net</th>
-            <th class="num">Tax</th>
-            <th class="num">Gross</th>
+            <th>{{t "invoice.pdf.column.position"}}</th>
+            <th>{{t "invoice.pdf.column.description"}}</th>
+            <th class="num">{{t "invoice.pdf.column.quantity"}}</th>
+            <th class="num">{{t "invoice.pdf.column.unitPriceNet"}}</th>
+            <th class="num">{{t "invoice.pdf.column.taxRate"}}</th>
+            <th class="num">{{t "invoice.pdf.column.net"}}</th>
+            <th class="num">{{t "invoice.pdf.column.tax"}}</th>
+            <th class="num">{{t "invoice.pdf.column.gross"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -452,26 +452,26 @@
       <div class="totals-wrap">
         <div class="totals box">
           <div class="totals-row">
-            <span>Subtotal (net)</span>
+            <span>{{t "invoice.pdf.subtotalNet"}}</span>
             <span>{{subtotalNet}} {{currency}}</span>
           </div>
           <div class="totals-row">
-            <span>Tax total</span>
+            <span>{{t "invoice.pdf.taxTotal"}}</span>
             <span>{{taxTotal}} {{currency}}</span>
           </div>
           {{#if taxModeLabel}}
           <div class="totals-row">
-            <span>Tax treatment</span>
+            <span>{{t "invoice.pdf.taxTreatment"}}</span>
             <span>{{taxModeLabel}}</span>
           </div>
           {{/if}}
           <div class="totals-row total">
-            <span>Total</span>
+            <span>{{t "invoice.pdf.total"}}</span>
             <span>{{totalGross}} {{currency}}</span>
           </div>
           {{#if showBalanceDue}}
           <div class="totals-row balance">
-            <span>Balance due</span>
+            <span>{{t "invoice.pdf.balanceDue"}}</span>
             <span>{{balanceDue}} {{currency}}</span>
           </div>
           {{/if}}
@@ -480,26 +480,26 @@
 
       {{#if note}}
       <section class="payment-details box">
-        <h2 class="box-heading">Notes</h2>
+        <h2 class="box-heading">{{t "invoice.pdf.notes"}}</h2>
         <p class="document-note">{{note}}</p>
       </section>
       {{/if}} {{#if taxNote}}
       <section class="payment-details box">
-        <h2 class="box-heading">Tax note</h2>
+        <h2 class="box-heading">{{t "invoice.pdf.taxNote"}}</h2>
         <p class="address-line">{{taxNote}}</p>
       </section>
       {{/if}} {{#if showDocumentTerms}}
       <section class="payment-details box">
-        <h2 class="box-heading">Terms</h2>
+        <h2 class="box-heading">{{t "invoice.pdf.terms"}}</h2>
         <div class="terms-grid">
           {{#if paymentTerms}}
           <div>
-            <span class="payment-item-label">Payment terms</span>
+            <span class="payment-item-label">{{t "invoice.pdf.paymentTerms"}}</span>
             <span class="terms-value">{{paymentTerms}}</span>
           </div>
           {{/if}} {{#if deliveryTerms}}
           <div>
-            <span class="payment-item-label">Delivery terms</span>
+            <span class="payment-item-label">{{t "invoice.pdf.deliveryTerms"}}</span>
             <span class="terms-value">{{deliveryTerms}}</span>
           </div>
           {{/if}}
@@ -507,41 +507,41 @@
       </section>
       {{/if}} {{#if paymentDetails}}
       <section class="payment-details box">
-        <h2 class="box-heading">Payment details</h2>
+        <h2 class="box-heading">{{t "invoice.pdf.paymentDetails"}}</h2>
         <div class="payment-row">
           <div class="payment-grid">
             {{#if paymentDetails.bank}}
             <div>
-              <span class="payment-item-label">Bank</span>
+              <span class="payment-item-label">{{t "invoice.pdf.bank"}}</span>
               <span class="payment-item-value">{{paymentDetails.bank}}</span>
             </div>
             {{/if}} {{#if paymentDetails.iban}}
             <div>
-              <span class="payment-item-label">IBAN</span>
+              <span class="payment-item-label">{{t "invoice.pdf.iban"}}</span>
               <span class="payment-item-value">{{paymentDetails.iban}}</span>
             </div>
             {{/if}} {{#if paymentDetails.bic}}
             <div>
-              <span class="payment-item-label">BIC</span>
+              <span class="payment-item-label">{{t "invoice.pdf.bic"}}</span>
               <span class="payment-item-value">{{paymentDetails.bic}}</span>
             </div>
             {{/if}} {{#if paymentDetails.paymentReference}}
             <div>
-              <span class="payment-item-label">Payment reference</span>
+              <span class="payment-item-label">{{t "invoice.pdf.paymentReference"}}</span>
               <span class="payment-item-value">{{paymentDetails.paymentReference}}</span>
             </div>
             {{/if}}
           </div>
           {{#if epcQrDataUri}}
           <figure class="payment-qr">
-            <img src="{{epcQrDataUri}}" alt="SEPA payment QR code" />
-            <figcaption>Scan with your banking app (GiroCode)</figcaption>
+            <img src="{{epcQrDataUri}}" alt="{{t 'invoice.pdf.paymentQrAlt'}}" />
+            <figcaption>{{t "invoice.pdf.paymentQrCaption"}}</figcaption>
           </figure>
           {{/if}}
         </div>
       </section>
       {{/if}} {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

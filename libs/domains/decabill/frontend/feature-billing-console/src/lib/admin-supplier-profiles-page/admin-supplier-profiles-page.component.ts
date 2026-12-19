@@ -31,6 +31,7 @@ import {
   FpcInputGroupComponent,
   FpcListEditorComponent,
   FpcListEditorItemDirective,
+  FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { firstValueFrom } from 'rxjs';
 
@@ -45,6 +46,7 @@ import {
   getVatIdValidationStatusIconClass,
   getVatIdValidationStatusLabel,
 } from '../billing-status-labels';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -60,6 +62,8 @@ import { profileCompleteState } from '../shared/table-states';
   selector: 'framework-admin-supplier-profiles-page',
   standalone: true,
   imports: [
+    FpcCollapsibleCardComponent,
+    LinkedDocumentsComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
     FpcInputGroupComponent,

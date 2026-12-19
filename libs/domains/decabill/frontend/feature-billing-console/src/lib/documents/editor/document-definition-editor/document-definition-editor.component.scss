@@ -1,0 +1,20 @@
+:host {
+  display: block;
+}
+
+.doc-block {
+  min-width: 0;
+}
+
+.doc-block__type {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  // Block subheadline ("Text", "Contract parties", …) apart from its content (mb-2).
+  margin-bottom: 0.5rem;
+}
+
+.doc-block__page-break {
+  border-top: 2px dashed var(--bs-border-color);
+  margin: 0.5rem 0;
+}

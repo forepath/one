@@ -1,0 +1,14 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" [attr.data-testid]="'admin-documents-page-' + section()">
+  <fpc-page-header [title]="pageTitle()" />
+  @switch (section()) {
+    @case ('documents') {
+      <framework-admin-documents-list class="d-flex flex-column flex-grow-1 min-h-0" />
+    }
+    @case ('templates') {
+      <framework-admin-document-templates-list class="d-flex flex-column flex-grow-1 min-h-0" />
+    }
+    @case ('building-blocks') {
+      <framework-admin-document-blocks-list class="d-flex flex-column flex-grow-1 min-h-0" />
+    }
+  }
+</div>

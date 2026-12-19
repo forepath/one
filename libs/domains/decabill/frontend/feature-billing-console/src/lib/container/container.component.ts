@@ -46,7 +46,6 @@ import {
   FpcThemeSwitcherComponent,
   fpcSidebarNavEntries,
   fpcSidebarNavGroupActive,
-  fpcSidebarNavLinkActive,
   type FpcSidebarNavEntry,
   type FpcSidebarNavGroup,
 } from '@forepath/shared/frontend/ui-components';
@@ -61,6 +60,7 @@ import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-
 import { ThemeService } from '../theme.service';
 
 import { CONSOLE_MODE_HOME, isAppsAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
+import { contributorNavLinkActive } from './nav-link-active';
 
 @Component({
   selector: 'framework-billing-console-container',
@@ -161,6 +161,7 @@ export class BillingConsoleContainerComponent implements OnInit {
             url.includes('/promotions') ||
             url.includes('/offers') ||
             url.includes('/invoices') ||
+            url.startsWith('/documents') ||
             url.includes('/projects') ||
             url.includes('/administration') ||
             url.includes('/users') ||
@@ -180,6 +181,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         this.router.url.includes('/promotions') ||
         this.router.url.includes('/offers') ||
         this.router.url.includes('/invoices') ||
+        this.router.url.startsWith('/documents') ||
         this.router.url.includes('/projects') ||
         this.router.url.includes('/administration') ||
         this.router.url.includes('/users') ||
@@ -779,6 +781,43 @@ export class BillingConsoleContainerComponent implements OnInit {
         label: $localize`:@@featureContainer-adminDunning:Dunning`,
       },
       {
+        routerLink: ['/administration/documents'],
+        activePaths: ['/administration/documents'],
+        inactivePaths: [
+          '/administration/documents/templates',
+          '/administration/documents/building-blocks',
+          '/administration/documents/signing-keys',
+        ],
+        icon: 'bi-file-earmark-text',
+        title: $localize`:@@featureContainer-adminDocumentsListTitle:Documents`,
+        label: $localize`:@@featureContainer-adminDocuments:Documents`,
+      },
+      {
+        routerLink: ['/administration/documents/templates'],
+        activePaths: ['/administration/documents/templates'],
+        icon: 'bi-file-earmark-ruled',
+        title: $localize`:@@featureContainer-adminDocumentTemplatesTitle:Document templates`,
+        label: $localize`:@@featureContainer-adminDocumentTemplates:Templates`,
+      },
+      {
+        routerLink: ['/administration/documents/building-blocks'],
+        activePaths: ['/administration/documents/building-blocks'],
+        icon: 'bi-puzzle',
+        title: $localize`:@@featureContainer-adminDocumentBlocksTitle:Reusable building blocks of documents`,
+        label: $localize`:@@featureContainer-adminDocumentBlocks:Building blocks`,
+      },
+      ...(isFullAdmin
+        ? [
+            {
+              routerLink: ['/administration/documents/signing-keys'],
+              activePaths: ['/administration/documents/signing-keys'],
+              icon: 'bi-key',
+              title: $localize`:@@featureContainer-adminSigningKeysTitle:Document signing keys and root certificates`,
+              label: $localize`:@@featureContainer-adminSigningKeys:Signing keys`,
+            },
+          ]
+        : []),
+      {
         routerLink: ['/administration/file-explorer'],
         activePaths: ['/administration/file-explorer'],
         icon: 'bi-folder2-open',
@@ -883,7 +922,7 @@ export class BillingConsoleContainerComponent implements OnInit {
       {
         key: 'operations',
         icon: 'bi-clipboard-data',
-        title: $localize`:@@featureContainer-navGroupOperationsTitle:Operations: projects, suppliers, inventory, files and spooler`,
+        title: $localize`:@@featureContainer-navGroupOperationsTitle2:Operations: projects, suppliers, inventory, shipments and vehicles`,
         label: $localize`:@@featureContainer-navGroupOperations:Operations`,
         items: pick(
           '/administration/projects',
@@ -891,8 +930,20 @@ export class BillingConsoleContainerComponent implements OnInit {
           '/administration/inventory',
           '/administration/shipments',
           '/administration/vehicles',
+        ),
+      },
+      {
+        key: 'documents',
+        icon: 'bi-file-earmark-text',
+        title: $localize`:@@featureContainer-navGroupDocumentsTitle2:Documents: documents, templates, building blocks, files, spooler and signing keys`,
+        label: $localize`:@@featureContainer-navGroupDocuments:Documents`,
+        items: pick(
+          '/administration/documents',
+          '/administration/documents/templates',
+          '/administration/documents/building-blocks',
           '/administration/file-explorer',
           '/administration/spooler',
+          '/administration/documents/signing-keys',
         ),
       },
       {
@@ -962,7 +1013,7 @@ export class BillingConsoleContainerComponent implements OnInit {
 
   /** An admin link is active on any of its `activePaths` (e.g. Providers also on the DNS zones page). */
   isNavLinkActive(item: ContributorNavItem): boolean {
-    return fpcSidebarNavLinkActive(item, this.currentUrl());
+    return contributorNavLinkActive(item, this.currentUrl());
   }
 
   navGroupHasKey(group: FpcSidebarNavGroup<ContributorNavItem>, navKey: string): boolean {

@@ -51,6 +51,18 @@ module.exports = {
         {
           glob: '*.template.html',
           input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/templates',
+          output: 'templates',
+        },
+        {
+          glob: '*.ttf',
+          input:
+            'libs/domains/decabill/backend/feature-billing-manager/src/lib/documents/assets/fonts',
+          output: 'assets/fonts',
+        },
+        {
+          glob: '*.template.html',
+          input:
             'libs/domains/shared/backend/feature-notifications/src/lib/templates',
           output: 'templates',
         },

@@ -46,14 +46,15 @@ export function getUserFromRequest(req: RequestWithUser): UserInfoFromRequest {
   };
 }
 
-export function getAuthenticatedUserFromRequest(req: RequestWithUser): UserInfoFromRequest {
+export function getAuthenticatedUserFromRequest(req: RequestWithUser): UserInfoFromRequest & { userId: string } {
   const userInfo = getUserFromRequest(req);
+  const userId = userInfo.userId;
 
-  if (!userInfo.userId) {
+  if (!userId) {
     throw new BadRequestException('User not authenticated');
   }
 
-  return userInfo;
+  return { ...userInfo, userId };
 }
 
 /** Administration access: admins and managers (or the static credential). */

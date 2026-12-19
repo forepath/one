@@ -1,0 +1,25 @@
+@if (loading()) {
+  <div class="pdf-viewer-state"><fpc-spinner /></div>
+}
+@if (error()) {
+  <div class="pdf-viewer-state text-danger" i18n="@@featureDocumentsPdfViewer-error">
+    The PDF could not be displayed.
+  </div>
+}
+<div class="pdf-viewer-pages">
+  @for (page of pages(); track page.page) {
+    <div
+      class="pdf-viewer-page"
+      [style.width.px]="page.width"
+      [style.height.px]="page.height"
+      [attr.data-page]="page.page"
+    >
+      <canvas #pageCanvas class="pdf-viewer-canvas"></canvas>
+      @if (overlay(); as template) {
+        <div class="pdf-viewer-overlay">
+          <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="{ $implicit: page }" />
+        </div>
+      }
+    </div>
+  }
+</div>

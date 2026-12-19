@@ -1,0 +1,107 @@
+@if (!disabled()) {
+  @if (roles().length === 0) {
+    <p class="small text-body-secondary mb-2" data-testid="doc-pdf-no-roles">{{ noRolesText }}</p>
+  } @else {
+    <div class="pdf-fields-palette" data-testid="doc-pdf-palette">
+      <fpc-form-field [forId]="idPrefix + 'Type'" i18n-label="@@featureDocumentsEditor-fieldType" label="Field">
+        <fpc-form-control
+          controlType="select"
+          [controlId]="idPrefix + 'Type'"
+          [name]="idPrefix + 'Type'"
+          [ngModel]="type()"
+          (ngModelChange)="type.set($event)"
+        >
+          @for (option of fieldTypes; track option.id) {
+            <option [value]="option.id">{{ option.label }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <fpc-form-field [forId]="idPrefix + 'Role'" i18n-label="@@featureDocumentsEditor-fieldRole" label="Role">
+        <fpc-form-control
+          controlType="select"
+          [controlId]="idPrefix + 'Role'"
+          [name]="idPrefix + 'Role'"
+          [ngModel]="activeRole()"
+          (ngModelChange)="role.set($event)"
+        >
+          @for (option of roles(); track option.key) {
+            <option [value]="option.key">{{ option.label }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <span class="pdf-fields-palette__swatch" [style.background]="colorOf(activeRole())" aria-hidden="true"></span>
+      <fpc-form-check
+        class="pdf-fields-palette__required"
+        [checkId]="idPrefix + 'Required'"
+        [checked]="required()"
+        (checkedChange)="required.set($event)"
+        i18n-label="@@featureDocumentsEditor-fieldRequired"
+        label="Required"
+      />
+    </div>
+  }
+}
+<framework-pdf-page-viewer class="pdf-fields-viewer" [data]="data()" [pageWidth]="pageWidth()">
+  <ng-template let-page>
+    <div
+      class="pdf-fields-layer"
+      [class.pdf-fields-layer--drawable]="!disabled() && !!activeRole()"
+      [attr.data-page]="page.page"
+      (pointerdown)="startDraw($event, page)"
+      data-testid="doc-pdf-layer"
+    >
+      @for (field of fieldsOnPage(page.page); track field.id) {
+        <div
+          class="pdf-field"
+          [class.pdf-field--selected]="selectedId() === field.id"
+          [class.pdf-field--optional]="!field.required"
+          [style.left.%]="field.x * 100"
+          [style.top.%]="field.y * 100"
+          [style.width.%]="field.w * 100"
+          [style.height.%]="field.h * 100"
+          [style.--doc-field-color]="colorOf(field.role)"
+          [attr.aria-label]="labelOf(field)"
+          [title]="labelOf(field)"
+          tabindex="0"
+          role="button"
+          (pointerdown)="startMove($event, field, 'move')"
+          (keydown)="onFieldKeydown($event, field)"
+          (focus)="selectedId.set(field.id)"
+          data-testid="doc-pdf-field"
+        >
+          <span class="pdf-field__label">{{ labelOf(field) }}</span>
+          @if (!disabled() && selectedId() === field.id) {
+            <button
+              type="button"
+              class="pdf-field__remove btn btn-sm btn-danger"
+              [title]="removeLabel"
+              [attr.aria-label]="removeLabel"
+              (pointerdown)="$event.stopPropagation()"
+              (click)="remove(field.id)"
+              data-testid="doc-pdf-field-remove"
+            >
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+            <span
+              class="pdf-field__handle"
+              (pointerdown)="startMove($event, field, 'resize')"
+              aria-hidden="true"
+            ></span>
+          }
+        </div>
+      }
+      @if (draft(); as box) {
+        @if (box.page === page.page) {
+          <div
+            class="pdf-field pdf-field--draft"
+            [style.left.%]="box.x * 100"
+            [style.top.%]="box.y * 100"
+            [style.width.%]="box.w * 100"
+            [style.height.%]="box.h * 100"
+            [style.--doc-field-color]="colorOf(activeRole())"
+          ></div>
+        }
+      }
+    </div>
+  </ng-template>
+</framework-pdf-page-viewer>

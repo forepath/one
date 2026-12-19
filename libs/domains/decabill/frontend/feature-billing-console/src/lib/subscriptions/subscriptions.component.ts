@@ -190,6 +190,10 @@ import { CustomerReferencesSummaryComponent } from '../customer-references/custo
 import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
 import { SubscriptionReferencesModalComponent } from '../customer-references/subscription-references-modal/subscription-references-modal.component';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
+import {
+  consoleOutputLanguage,
+  OutputLanguageFieldComponent,
+} from '../document-delivery/output-language-field/output-language-field.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { formatInventoryQuantity, INVENTORY_REQUEST_STATUS_LABELS } from '../inventory/inventory-labels';
@@ -366,6 +370,7 @@ type SubscriptionMeterRow = SubscriptionMeterSummary & { currency?: string };
   selector: 'framework-billing-subscriptions',
   standalone: true,
   imports: [
+    OutputLanguageFieldComponent,
     FpcInputGroupComponent,
     CustomerReferencesSummaryComponent,
     SubscriptionReferencesModalComponent,
@@ -4694,6 +4699,7 @@ export class SubscriptionsComponent implements OnInit {
           standingOrderReference: profile?.standingOrderReference ?? '',
           orderReferenceRequired: profile?.orderReferenceRequired ?? false,
           preferredDeliveryChannel: profile?.preferredDeliveryChannel ?? 'email',
+          language: profile ? (profile.language ?? null) : consoleOutputLanguage(),
         };
         this.profileRouting = toNotificationRoutingForm(profile?.notificationRouting);
         this.profilePostalAvailable = profile?.postalDeliveryAvailable === true;

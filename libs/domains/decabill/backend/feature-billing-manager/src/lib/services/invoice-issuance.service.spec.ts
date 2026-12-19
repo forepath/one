@@ -295,6 +295,60 @@ describe('InvoiceIssuanceService', () => {
     );
   });
 
+  describe('output language', () => {
+    const issuedPatch = () =>
+      (invoicesRepository.update.mock.calls.find(([, patch]) => (patch as { invoiceNumber?: string }).invoiceNumber) ??
+        [])[1] as Record<string, unknown>;
+
+    afterEach(() => {
+      delete process.env.BILLING_DEFAULT_LANGUAGE;
+      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE;
+      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT;
+      delete process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE;
+      documentTermsConfig.onModuleInit();
+    });
+
+    it('freezes the customer language on issue and snapshots the tax note and default terms in it', async () => {
+      process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE = 'CUSTOM';
+      process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT = 'Online access';
+      process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE = 'Online-Zugang';
+      documentTermsConfig.onModuleInit();
+      invoicesRepository.findByIdOrThrow.mockResolvedValue({
+        ...draftInvoice,
+        taxNote:
+          'Reverse charge: VAT to be accounted for by the recipient pursuant to Article 196 of Directive 2006/112/EC.',
+      });
+      customerProfilesRepository.findByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
+
+      await service.issueDraft('inv-1');
+
+      expect(issuedPatch()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          taxNote: expect.stringContaining('Steuerschuldnerschaft des Leistungsempfängers'),
+          deliveryTermsText: 'Online-Zugang',
+        }),
+      );
+    });
+
+    it('falls back to the tenant default language when the profile has none', async () => {
+      process.env.BILLING_DEFAULT_LANGUAGE = 'de';
+
+      await service.issueDraft('inv-1');
+
+      expect(issuedPatch()).toEqual(expect.objectContaining({ language: 'de' }));
+    });
+
+    it('keeps a language already frozen on the draft', async () => {
+      invoicesRepository.findByIdOrThrow.mockResolvedValue({ ...draftInvoice, language: 'en' });
+      customerProfilesRepository.findByUserId.mockResolvedValue({ userId: 'user-1', language: 'de' });
+
+      await service.issueDraft('inv-1');
+
+      expect(issuedPatch()).toEqual(expect.objectContaining({ language: 'en' }));
+    });
+  });
+
   it('issues manual invoice draft without subscription', async () => {
     const manualDraft = {
       ...draftInvoice,

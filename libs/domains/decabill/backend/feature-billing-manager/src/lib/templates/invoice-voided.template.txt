@@ -1,7 +1,7 @@
-Credit note issued
+{{{t "email.invoiceVoided.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We have voided invoice {{invoiceNumber}}. The attached credit note {{creditNoteNumber}} confirms the cancellation.
+{{{t "email.invoiceVoided.intro" invoiceNumber=invoiceNumber creditNoteNumber=creditNoteNumber}}}
 
-The original invoice PDF remains available in your billing account for your records.
+{{{t "email.invoiceVoided.originalAvailable"}}}

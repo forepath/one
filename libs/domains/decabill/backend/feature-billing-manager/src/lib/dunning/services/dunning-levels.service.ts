@@ -1,3 +1,4 @@
+import { isOutputLanguage, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
@@ -11,6 +12,7 @@ import {
   DUNNING_TEXT_MAX_LENGTH,
   type DunningLevelDefinition,
 } from '../constants/dunning.constants';
+import type { DunningLevelTranslations } from '../entities/dunning-level.entity';
 import { DunningLevelsRepository } from '../repositories/dunning.repositories';
 
 export interface DunningLevelsView {
@@ -30,6 +32,66 @@ export function cleanDunningText(value: string | null | undefined, maxLength: nu
   return cleaned ? cleaned.slice(0, maxLength) : null;
 }
 
+/** Texts of a level printed on a notice. */
+export interface LocalizedDunningLevelTexts {
+  name: string;
+  introText: string | null;
+  closingText: string | null;
+}
+
+/** A level's texts in a language: each field from `translations[language]` when set, else the plain column. */
+export function localizeDunningLevel(
+  level: Pick<DunningLevelDefinition, 'name' | 'introText' | 'closingText' | 'translations'>,
+  language: OutputLanguage,
+): LocalizedDunningLevelTexts {
+  const translated = level.translations?.[language];
+
+  return {
+    name: translated?.name?.trim() || level.name,
+    introText: translated?.introText?.trim() || level.introText,
+    closingText: translated?.closingText?.trim() || level.closingText,
+  };
+}
+
+/**
+ * Cleans the per-language texts of a level: known output languages only (unknown codes are refused), each field
+ * cleaned like the plain texts; empty fields and languages are dropped (null when nothing is left).
+ */
+export function cleanDunningLevelTranslations(
+  level: number,
+  input: DunningLevelTranslations | null | undefined,
+): DunningLevelTranslations | null {
+  if (input === null || input === undefined) {
+    return null;
+  }
+
+  if (typeof input !== 'object' || Array.isArray(input)) {
+    throw new BadRequestException(`Level ${level}: translations must be an object keyed by language`);
+  }
+
+  const cleaned: DunningLevelTranslations = {};
+
+  for (const [language, texts] of Object.entries(input)) {
+    if (!isOutputLanguage(language)) {
+      throw new BadRequestException(`Level ${level}: unsupported translation language "${language}"`);
+    }
+
+    if (texts === null || texts === undefined) {
+      continue;
+    }
+
+    const name = cleanDunningText(texts.name, DUNNING_LEVEL_NAME_MAX_LENGTH)?.replace(/\n/g, ' ') ?? null;
+    const introText = cleanDunningText(texts.introText, DUNNING_TEXT_MAX_LENGTH);
+    const closingText = cleanDunningText(texts.closingText, DUNNING_TEXT_MAX_LENGTH);
+
+    if (name || introText || closingText) {
+      cleaned[language] = { name, introText, closingText };
+    }
+  }
+
+  return Object.keys(cleaned).length > 0 ? cleaned : null;
+}
+
 /** Tenant dunning levels (Administration → Dunning); built-in defaults apply while a tenant has none. */
 @Injectable()
 export class DunningLevelsService {
@@ -46,7 +108,13 @@ export class DunningLevelsService {
     const rows = await this.repository.findForTenant();
 
     if (rows.length === 0) {
-      return { defaults: true, levels: DEFAULT_DUNNING_LEVELS.map((level) => ({ ...level })) };
+      return {
+        defaults: true,
+        levels: DEFAULT_DUNNING_LEVELS.map((level) => ({
+          ...level,
+          translations: level.translations ? structuredClone(level.translations) : null,
+        })),
+      };
     }
 
     return {
@@ -59,6 +127,7 @@ export class DunningLevelsService {
         costReimbursement: Number(row.costReimbursement),
         introText: row.introText,
         closingText: row.closingText,
+        translations: row.translations ?? null,
       })),
     };
   }
@@ -102,6 +171,7 @@ export class DunningLevelsService {
         costReimbursement: cost,
         introText: cleanDunningText(entry.introText, DUNNING_TEXT_MAX_LENGTH),
         closingText: cleanDunningText(entry.closingText, DUNNING_TEXT_MAX_LENGTH),
+        translations: cleanDunningLevelTranslations(level, entry.translations),
       };
     });
 

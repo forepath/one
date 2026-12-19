@@ -1,0 +1,134 @@
+<div class="d-flex flex-column gap-3">
+  <fpc-item-card
+    class="d-block"
+    title="Scan"
+    i18n-title="@@featureDocumentSigning-paperScanCard"
+    [attr.data-testid]="idPrefix() + '-scan-card'"
+  >
+    <fpc-form-field
+      [forId]="idPrefix() + '-scan'"
+      i18n-label="@@featureDocumentSigning-paperScanLabel"
+      label="Scan of the signed document (PDF, JPEG or PNG)"
+    >
+      <input
+        class="form-control"
+        type="file"
+        accept="application/pdf,image/jpeg,image/png"
+        [id]="idPrefix() + '-scan'"
+        [disabled]="disabled()"
+        (change)="onFileSelected($event)"
+        [attr.data-testid]="idPrefix() + '-scan'"
+      />
+    </fpc-form-field>
+    @if (rendering()) {
+      <div class="d-flex align-items-center gap-2 text-body-secondary pt-2">
+        <fpc-spinner size="sm" />
+        <span i18n="@@featureDocumentSigning-paperRendering">Reading the scan...</span>
+      </div>
+    }
+  </fpc-item-card>
+
+  @if (fileError(); as error) {
+    <fpc-alert variant="danger" [message]="error" />
+  }
+
+  @if (file()) {
+    <fpc-item-card
+      class="d-block"
+      title="Signature"
+      i18n-title="@@featureDocumentSigning-paperCropCard"
+      [attr.data-testid]="idPrefix() + '-crop-card'"
+    >
+      <p class="form-text fpc-form-text--wrap mt-0" i18n="@@featureDocumentSigning-paperCropHint">
+        Move and resize the box so it encloses your handwritten signature. The paper background is removed
+        automatically.
+      </p>
+      <div class="paper-capture__toolbar d-flex flex-wrap align-items-center gap-2 mb-2">
+        @if (kinds().length > 1) {
+          <div
+            class="btn-group"
+            role="group"
+            i18n-aria-label="@@featureDocumentSigning-paperBoxGroup"
+            aria-label="Crop box"
+          >
+            @for (kind of kinds(); track kind) {
+              <fpc-button
+                size="sm"
+                [variant]="activeKind() === kind ? 'primary' : 'outline-secondary'"
+                [ariaPressed]="activeKind() === kind"
+                (clicked)="selectKind(kind)"
+                [attr.data-testid]="idPrefix() + '-kind-' + kind"
+                >{{ kindLabels[kind] }}</fpc-button
+              >
+            }
+          </div>
+        }
+        @if (pageCount() > 1) {
+          <label class="visually-hidden" [for]="idPrefix() + '-page'" i18n="@@featureDocumentSigning-paperPageSelect"
+            >Page of the scan</label
+          >
+          <select
+            class="form-select form-select-sm w-auto"
+            [id]="idPrefix() + '-page'"
+            [value]="currentPage()"
+            [disabled]="disabled()"
+            (change)="selectPage(+$any($event.target).value)"
+          >
+            @for (page of pageNumbers(); track page) {
+              <option [value]="page" [selected]="page === currentPage()">{{ pageLabel(page, pageCount()) }}</option>
+            }
+          </select>
+        }
+      </div>
+      <div
+        #stage
+        class="paper-capture__stage"
+        (pointermove)="onStagePointerMove($event)"
+        (pointerup)="onStagePointerUp()"
+        (pointercancel)="onStagePointerUp()"
+      >
+        <canvas #pageCanvas class="paper-capture__canvas"></canvas>
+        @for (kind of kinds(); track kind) {
+          @let box = boxes()[kind];
+          @if (box.page === currentPage()) {
+            <div
+              class="paper-capture__box"
+              [class.paper-capture__box--active]="activeKind() === kind"
+              [style.left.%]="box.x * 100"
+              [style.top.%]="box.y * 100"
+              [style.width.%]="box.w * 100"
+              [style.height.%]="box.h * 100"
+              tabindex="0"
+              role="group"
+              [attr.aria-label]="kindLabels[kind] + ': ' + boxAriaLabel"
+              (pointerdown)="onBoxPointerDown($event, kind, 'move')"
+              (keydown)="onBoxKeydown($event, kind)"
+              [attr.data-testid]="idPrefix() + '-box-' + kind"
+            >
+              <span class="paper-capture__box-label">{{ kindLabels[kind] }}</span>
+              <span
+                class="paper-capture__handle"
+                aria-hidden="true"
+                (pointerdown)="onBoxPointerDown($event, kind, 'resize')"
+              ></span>
+            </div>
+          }
+        }
+      </div>
+      <div class="paper-capture__previews d-flex flex-wrap gap-3 mt-3">
+        @for (kind of kinds(); track kind) {
+          <figure class="paper-capture__preview mb-0">
+            <figcaption class="small text-body-secondary mb-1">{{ kindLabels[kind] }}</figcaption>
+            @if (previews()[kind]; as preview) {
+              <img [src]="preview" [alt]="kindLabels[kind]" [attr.data-testid]="idPrefix() + '-preview-' + kind" />
+            } @else {
+              <span class="small text-danger" i18n="@@featureDocumentSigning-paperNoInk"
+                >No signature found in the box.</span
+              >
+            }
+          </figure>
+        }
+      </div>
+    </fpc-item-card>
+  }
+</div>

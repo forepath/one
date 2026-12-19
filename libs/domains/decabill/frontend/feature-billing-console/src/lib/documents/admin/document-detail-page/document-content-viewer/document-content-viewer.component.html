@@ -1,0 +1,17 @@
+<framework-pdf-page-viewer [data]="pdf()" [pageWidth]="pageWidth()" data-testid="doc-content-viewer">
+  <ng-template let-page>
+    @for (box of boxesOn(page.page); track box.key) {
+      <div
+        class="doc-content-field"
+        [class.doc-content-field--filled]="box.filled"
+        [style.left.%]="box.x * 100"
+        [style.top.%]="box.y * 100"
+        [style.width.%]="box.w * 100"
+        [style.height.%]="box.h * 100"
+        [style.--doc-field-color]="box.color"
+        [title]="box.label"
+        data-testid="doc-content-field"
+      ></div>
+    }
+  </ng-template>
+</framework-pdf-page-viewer>

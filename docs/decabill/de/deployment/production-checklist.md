@@ -151,7 +151,8 @@ Umfassende Checkliste für die Bereitstellung von Decabill in der Produktion.
 ### Backups der Billing-Dateien
 
 - Sichern Sie bei `local` das Volume `FILE_STORAGE_ROOT` (`customer/*`, `supplier/*`, `export/datev/`) bzw. bei `s3` den S3-kompatiblen Bucket
-- Setzen Sie `BILLING_FILE_SIGNING_SECRET` für HMAC-Signaturen gespeicherter Dateien
+- Setzen Sie `BILLING_FILE_SIGNING_KEYS` (Schlüsselbund `kid:secret,...`, der erste Schlüssel signiert) oder das bisherige `BILLING_FILE_SIGNING_SECRET` für HMAC-Signaturen gespeicherter Dateien; behalten Sie alte Schlüssel im Bund, solange damit signierte Dateien prüfbar sein müssen
+- Sichern Sie die Datenbank einschließlich `billing_signing_keys` (Signaturschlüssel für Dokumente, mit `ENCRYPTION_KEY` verschlüsselt): Die Prüfseite prüft eingebettete Signaturen gegen die dort gespeicherten Stammzertifikate, und die Schlüssel sind nur mit demselben `ENCRYPTION_KEY` verwendbar
 - Richten Sie die Aufbewahrung von PDFs und DATEV-Exporten an den gesetzlichen und steuerlichen Vorgaben aus
 - Dokumentieren Sie, ob in der Produktion DATEV-Exporte pro Mandant oder Gesamtexporte verwendet werden
 

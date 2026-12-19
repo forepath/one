@@ -39,6 +39,13 @@ import type { SpoolJobEntity } from '../spooler/entities/spool-job.entity';
 import { toCustomerReferencesPayload } from '../utils/customer-reference.utils';
 
 import { BILLING_NOTIFICATION_EVENTS, type BillingNotificationEventType } from './billing-notification.events';
+import {
+  toDocumentPartyWebhookPayload,
+  toDocumentWebhookPayload,
+  type DocumentPartyCounts,
+  type DocumentPartyWebhookSource,
+  type DocumentWebhookSource,
+} from './billing-notification.payloads';
 
 export { BILLING_NOTIFICATION_EVENTS, type BillingNotificationEventType };
 
@@ -216,6 +223,68 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         // Observers are best effort.
       }
     }
+  }
+
+  /** Document lifecycle webhooks (allowlisted payload, see `toDocumentWebhookPayload`). */
+  publishDocument(
+    type:
+      | 'document.created'
+      | 'document.updated'
+      | 'document.sent'
+      | 'document.completed'
+      | 'document.declined'
+      | 'document.voided'
+      | 'document.expired'
+      | 'document.deleted'
+      | 'document.delivered',
+    document: DocumentWebhookSource,
+    extra: { counts?: DocumentPartyCounts; documentIdShort?: string | null; channel?: string | null } = {},
+  ): void {
+    this.publish(type, toDocumentWebhookPayload(document, extra), document.customerUserId ?? undefined);
+  }
+
+  /** Party webhooks of a document (invited, viewed, signed, declined); no names or emails. */
+  publishDocumentParty(
+    type: 'document.party.invited' | 'document.party.viewed' | 'document.party.signed' | 'document.party.declined',
+    document: DocumentWebhookSource,
+    party: DocumentPartyWebhookSource,
+    counts?: DocumentPartyCounts,
+  ): void {
+    this.publish(type, toDocumentPartyWebhookPayload(document, party, counts), document.customerUserId ?? undefined);
+  }
+
+  /** A template version was published (ids, number, version and languages only). */
+  publishDocumentTemplateVersionPublished(data: {
+    templateId: string;
+    number: string;
+    version: number;
+    versionId: string;
+    languages: string[];
+  }): void {
+    this.publish('document_template.version_published', {
+      templateId: data.templateId,
+      number: data.number,
+      version: data.version,
+      versionId: data.versionId,
+      languages: [...data.languages],
+    });
+  }
+
+  /** A building block version was published (ids, number, version and languages only). */
+  publishDocumentBuildingBlockVersionPublished(data: {
+    buildingBlockId: string;
+    number: string;
+    version: number;
+    versionId: string;
+    languages: string[];
+  }): void {
+    this.publish('document_building_block.version_published', {
+      buildingBlockId: data.buildingBlockId,
+      number: data.number,
+      version: data.version,
+      versionId: data.versionId,
+      languages: [...data.languages],
+    });
   }
 
   publishUserCreated(data: Record<string, unknown>): void {
@@ -629,7 +698,10 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
   /** `changed` names the updated aspect when it is not a profile form save (e.g. `currency`, `vat_id_validated`). */
   publishCustomerProfile(
     type: 'customer_profile.created' | 'customer_profile.updated' | 'customer_profile.deleted',
-    profile: Pick<CustomerProfileEntity, 'id' | 'userId'> & { customerNumber?: string | null },
+    profile: Pick<CustomerProfileEntity, 'id' | 'userId'> & {
+      customerNumber?: string | null;
+      language?: string | null;
+    },
     changed?: string[],
   ): void {
     this.publish(
@@ -638,6 +710,7 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
         profileId: profile.id,
         userId: profile.userId,
         customerNumber: profile.customerNumber ?? null,
+        language: profile.language ?? null,
         ...(changed?.length ? { changed: [...changed] } : {}),
       },
       profile.userId,
@@ -650,13 +723,14 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
    */
   publishEmployeeProfile(
     type: 'employee_profile.created' | 'employee_profile.updated' | 'employee_profile.deleted',
-    profile: { id: string; userId: string; employeeNumber: string },
+    profile: { id: string; userId: string; employeeNumber: string; language?: string | null },
     changed?: string[],
   ): void {
     this.publish(type, {
       profileId: profile.id,
       userId: profile.userId,
       employeeNumber: profile.employeeNumber,
+      language: profile.language ?? null,
       ...(changed?.length ? { changed: [...changed] } : {}),
     });
   }

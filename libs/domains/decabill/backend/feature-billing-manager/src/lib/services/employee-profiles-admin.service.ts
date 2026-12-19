@@ -1,4 +1,5 @@
 import { isAdministrativeRole, UsersRepository, type UserEntity } from '@forepath/identity/backend';
+import { normalizeOutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
@@ -40,6 +41,7 @@ const EDITABLE_FIELDS = [
   'country',
   'email',
   'phone',
+  'language',
 ] as const satisfies readonly (keyof EmployeeProfileFieldsDto)[];
 
 type EditableField = (typeof EDITABLE_FIELDS)[number];
@@ -280,7 +282,14 @@ export class EmployeeProfilesAdminService {
       const raw = dto[field];
       const value = typeof raw === 'string' ? raw.trim() : null;
 
-      patch[field] = value ? (field === 'country' ? value.toUpperCase() : value) : null;
+      patch[field] =
+        field === 'language'
+          ? normalizeOutputLanguage(value)
+          : value
+            ? field === 'country'
+              ? value.toUpperCase()
+              : value
+            : null;
     }
 
     return patch;

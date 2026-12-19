@@ -1,13 +1,23 @@
 {{#> email-layout}}
-<h1 class="email-title">SSH access key revealed</h1>
-<p>Dear {{recipientName}},</p>
+<h1 class="email-title">{{t "email.sshAccessGranted.title"}}</h1>
 <p>
-  The SSH access key for your subscription {{#if subscriptionNumber}}"<strong>{{subscriptionNumber}}</strong>" {{/if}}
-  ({{planName}}{{#if hostname}}, host <strong>{{hostname}}</strong>{{/if}}) has been shown in the billing console.
+  {{#if greetingFallback}}{{t "email.common.greetingFallback"}}{{else}}{{t "email.common.greeting"
+  name=recipientName}}{{/if}}
+</p>
+<p>
+  {{#if subscriptionNumber}}{{#if hostname}}{{t "email.sshAccessGranted.intro" subscription=(t
+  "email.sshAccessGranted.subscriptionWithNumber" subscriptionNumber=subscriptionNumber details=(t
+  "email.sshAccessGranted.detailsWithHost" planName=planName hostname=hostname))}}{{else}}{{t
+  "email.sshAccessGranted.intro" subscription=(t "email.sshAccessGranted.subscriptionWithNumber"
+  subscriptionNumber=subscriptionNumber details=(t "email.sshAccessGranted.details"
+  planName=planName))}}{{/if}}{{else}}{{#if hostname}}{{t "email.sshAccessGranted.intro" subscription=(t
+  "email.sshAccessGranted.subscription" details=(t "email.sshAccessGranted.detailsWithHost" planName=planName
+  hostname=hostname))}}{{else}}{{t "email.sshAccessGranted.intro" subscription=(t "email.sshAccessGranted.subscription"
+  details=(t "email.sshAccessGranted.details" planName=planName))}}{{/if}}{{/if}}
 </p>
 {{#if grantedAt}}
-<p>Time: <strong>{{grantedAt}}</strong></p>
+<p>{{t "email.sshAccessGranted.time"}} <strong>{{grantedAt}}</strong></p>
 {{/if}}
-<p>Viewing this key may limit technical support for this specific service. The key can only be retrieved once.</p>
-<p>If you did not perform this action yourself, please contact support immediately.</p>
+<p>{{t "email.sshAccessGranted.supportNote"}}</p>
+<p>{{t "email.sshAccessGranted.notYou"}}</p>
 {{/email-layout}}

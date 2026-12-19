@@ -1,3 +1,4 @@
+import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -11,6 +12,7 @@ import type { InvoicePromotionApplicationDraft } from '../dto/promotion.dto';
 import type { PromotionRedemptionEntity } from '../entities/promotion-redemption.entity';
 import { InvoicePromotionApplicationsRepository } from '../repositories/invoice-promotion-applications.repository';
 import { PromotionRedemptionsRepository } from '../repositories/promotion-redemptions.repository';
+import { DEFAULT_LINE_LANGUAGE, formatLinePercent, lineText } from '../utils/line-text.util';
 import {
   calculatePromotionOverlapDiscount,
   estimateArticleDiscounts,
@@ -72,7 +74,10 @@ export class PromotionApplicationService {
      * is only used in the currency it was redeemed in (never converted).
      */
     currency?: string;
+    /** Language of the invoice the discount lines go on (default: English). */
+    language?: OutputLanguage;
   }): Promise<PromotionApplicationResult & { redemptionUpdates: PromotionRedemptionUpdate[] }> {
+    const language = params.language ?? DEFAULT_LINE_LANGUAGE;
     const rawSubtotalNet = roundMoney(
       params.chargeLines.reduce((sum, line) => sum + line.quantity * line.unitPriceNet, 0),
     );
@@ -140,6 +145,7 @@ export class PromotionApplicationService {
         params.chargePeriod,
         params.subscriptionChargeNet,
         maxDiscount,
+        language,
       );
 
       if (calculated.application.amountAppliedNet <= 0) {
@@ -269,16 +275,30 @@ export class PromotionApplicationService {
     chargePeriod?: { start: Date; end: Date },
     subscriptionChargeNet?: number,
     maxDiscountNet: number | null = null,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const promotion = redemption.promotion!;
 
     switch (promotion.advantageType) {
       case PromotionAdvantageType.FREE_BILLING_PERIODS:
-        return this.calculateFreeBillingPeriods(redemption, chargeNet, defaultTaxCategory, subscriptionChargeNet);
+        return this.calculateFreeBillingPeriods(
+          redemption,
+          chargeNet,
+          defaultTaxCategory,
+          subscriptionChargeNet,
+          language,
+        );
       case PromotionAdvantageType.FREE_DAYS:
-        return this.calculateFreeDays(redemption, chargeNet, defaultTaxCategory, chargePeriod, subscriptionChargeNet);
+        return this.calculateFreeDays(
+          redemption,
+          chargeNet,
+          defaultTaxCategory,
+          chargePeriod,
+          subscriptionChargeNet,
+          language,
+        );
       case PromotionAdvantageType.FIXED_AMOUNT_NET:
-        return this.calculateFixedAmount(redemption, chargeNet, defaultTaxCategory);
+        return this.calculateFixedAmount(redemption, chargeNet, defaultTaxCategory, language);
       case PromotionAdvantageType.PERCENTAGE:
         return this.calculatePercentage(
           redemption,
@@ -286,9 +306,10 @@ export class PromotionApplicationService {
           defaultTaxCategory,
           subscriptionChargeNet,
           maxDiscountNet,
+          language,
         );
       default:
-        return { application: this.emptyApplication(redemption, defaultTaxCategory) };
+        return { application: this.emptyApplication(redemption, defaultTaxCategory, language) };
     }
   }
 
@@ -297,11 +318,12 @@ export class PromotionApplicationService {
     chargeNet: number,
     taxCategory: TaxCategory,
     subscriptionChargeNet?: number,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const periods = redemption.remainingBillingPeriods ?? 0;
 
     if (periods <= 0) {
-      return { application: this.emptyApplication(redemption, taxCategory) };
+      return { application: this.emptyApplication(redemption, taxCategory, language) };
     }
 
     const waiverBase = subscriptionChargeNet ?? chargeNet;
@@ -313,7 +335,7 @@ export class PromotionApplicationService {
         redemptionId: redemption.id,
         amountAppliedNet,
         periodsConsumed: 1,
-        description: `Promotion ${redemption.codeSnapshot} (free billing period)`,
+        description: lineText(language, 'promotionFreePeriod', { code: redemption.codeSnapshot }),
         taxCategory,
       },
       redemptionUpdate: {
@@ -330,6 +352,7 @@ export class PromotionApplicationService {
     taxCategory: TaxCategory,
     chargePeriod?: { start: Date; end: Date },
     subscriptionChargeNet?: number,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const benefitStart = redemption.benefitStartsAt ?? chargePeriod?.start ?? new Date();
     const benefitEnd =
@@ -346,11 +369,11 @@ export class PromotionApplicationService {
       })();
 
     if (chargePeriod && chargePeriod.end <= chargePeriod.start) {
-      return { application: this.emptyApplication(redemption, taxCategory) };
+      return { application: this.emptyApplication(redemption, taxCategory, language) };
     }
 
     if (chargePeriod && chargePeriod.end.getTime() <= benefitStart.getTime()) {
-      return { application: this.emptyApplication(redemption, taxCategory) };
+      return { application: this.emptyApplication(redemption, taxCategory, language) };
     }
 
     let amountAppliedNet = 0;
@@ -374,7 +397,7 @@ export class PromotionApplicationService {
       : undefined;
 
     if (amountAppliedNet <= 0) {
-      return { application: this.emptyApplication(redemption, taxCategory), redemptionUpdate };
+      return { application: this.emptyApplication(redemption, taxCategory, language), redemptionUpdate };
     }
 
     return {
@@ -382,7 +405,7 @@ export class PromotionApplicationService {
         redemptionId: redemption.id,
         amountAppliedNet,
         periodsConsumed: 0,
-        description: `Promotion ${redemption.codeSnapshot} (free days)`,
+        description: lineText(language, 'promotionFreeDays', { code: redemption.codeSnapshot }),
         taxCategory,
       },
       redemptionUpdate,
@@ -399,12 +422,13 @@ export class PromotionApplicationService {
     taxCategory: TaxCategory,
     subscriptionChargeNet?: number,
     maxDiscountNet: number | null = null,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const periods = redemption.remainingBillingPeriods;
 
     if (periods != null && periods <= 0) {
       return {
-        application: this.emptyApplication(redemption, taxCategory),
+        application: this.emptyApplication(redemption, taxCategory, language),
         redemptionUpdate: { redemptionId: redemption.id, status: PromotionRedemptionStatus.EXHAUSTED },
       };
     }
@@ -420,7 +444,7 @@ export class PromotionApplicationService {
     amountAppliedNet = roundMoney(Math.min(amountAppliedNet, chargeNet));
 
     if (amountAppliedNet <= 0) {
-      return { application: this.emptyApplication(redemption, taxCategory) };
+      return { application: this.emptyApplication(redemption, taxCategory, language) };
     }
 
     const remaining = periods != null ? periods - 1 : undefined;
@@ -430,7 +454,10 @@ export class PromotionApplicationService {
         redemptionId: redemption.id,
         amountAppliedNet,
         periodsConsumed: 1,
-        description: `Promotion ${redemption.codeSnapshot} (${formatPercent(percent)}% discount)`,
+        description: lineText(language, 'promotionPercent', {
+          code: redemption.codeSnapshot,
+          percent: formatLinePercent(language, percent),
+        }),
         taxCategory,
       },
       redemptionUpdate:
@@ -455,6 +482,8 @@ export class PromotionApplicationService {
     articleOrderId: string;
     currency: string;
     lines: ArticleOrderPromotionLine[];
+    /** Language of the order's invoice (default: English). */
+    language?: OutputLanguage;
   }): Promise<{
     discountLines: LineItemInput[];
     applications: InvoicePromotionApplicationDraft[];
@@ -533,8 +562,13 @@ export class PromotionApplicationService {
       }
 
       const isFixed = promotion.advantageType === PromotionAdvantageType.FIXED_AMOUNT_NET;
-      const label = isFixed ? 'credit' : `${formatPercent(percentageConfig(promotion).percent)}% discount`;
-      const description = `Promotion ${redemption.codeSnapshot} (${label})`;
+      const language = params.language ?? DEFAULT_LINE_LANGUAGE;
+      const description = isFixed
+        ? lineText(language, 'promotionCredit', { code: redemption.codeSnapshot })
+        : lineText(language, 'promotionPercent', {
+            code: redemption.codeSnapshot,
+            percent: formatLinePercent(language, percentageConfig(promotion).percent),
+          });
 
       for (const [taxCategory, amount] of byCategory) {
         discountLines.push({ description, quantity: 1, unitPriceNet: -amount, taxCategory });
@@ -604,12 +638,13 @@ export class PromotionApplicationService {
     redemption: PromotionRedemptionEntity,
     chargeNet: number,
     taxCategory: TaxCategory,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): { application: InvoicePromotionApplicationDraft; redemptionUpdate?: PromotionRedemptionUpdate } {
     const remaining = Number(redemption.remainingAmountNet ?? 0);
 
     if (remaining <= 0) {
       return {
-        application: this.emptyApplication(redemption, taxCategory),
+        application: this.emptyApplication(redemption, taxCategory, language),
         redemptionUpdate: {
           redemptionId: redemption.id,
           status: PromotionRedemptionStatus.EXHAUSTED,
@@ -625,7 +660,7 @@ export class PromotionApplicationService {
         redemptionId: redemption.id,
         amountAppliedNet,
         periodsConsumed: 0,
-        description: `Promotion ${redemption.codeSnapshot} (credit)`,
+        description: lineText(language, 'promotionCredit', { code: redemption.codeSnapshot }),
         taxCategory,
       },
       redemptionUpdate: {
@@ -661,18 +696,14 @@ export class PromotionApplicationService {
   private emptyApplication(
     redemption: PromotionRedemptionEntity,
     taxCategory: TaxCategory,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): InvoicePromotionApplicationDraft {
     return {
       redemptionId: redemption.id,
       amountAppliedNet: 0,
       periodsConsumed: 0,
-      description: `Promotion ${redemption.codeSnapshot}`,
+      description: lineText(language, 'promotion', { code: redemption.codeSnapshot }),
       taxCategory,
     };
   }
-}
-
-/** Percent without trailing zeros (15, 12.5). */
-function formatPercent(percent: number): string {
-  return String(Math.round(percent * 100) / 100);
 }

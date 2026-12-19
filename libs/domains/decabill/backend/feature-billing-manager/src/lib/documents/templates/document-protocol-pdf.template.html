@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{t "documents.protocol.title"}} {{number}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Protocol pages (certificate of completion) appended to a signed document; A4 with the renderer's margins. */
+      :root {
+        --accent: {{branding.accentColor}};
+        --body-color: #404040;
+        --body-emphasis: #111111;
+        --secondary: #666666;
+        --border: #d6d6d6;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', 'Liberation Sans', Arial, sans-serif;
+        font-size: 8.5pt;
+        line-height: 1.35;
+        color: var(--body-color);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 3mm;
+        margin-bottom: 4mm;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 16pt;
+        color: var(--accent);
+      }
+
+      .subtitle {
+        color: var(--secondary);
+        margin-top: 1mm;
+      }
+
+      .logo {
+        max-width: 50mm;
+        max-height: 16mm;
+        object-fit: contain;
+      }
+
+      h2 {
+        font-size: 10.5pt;
+        color: var(--body-emphasis);
+        margin: 5mm 0 2mm;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 1mm;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 0.8mm 1.5mm 0.8mm 0;
+      }
+
+      th {
+        width: 42mm;
+        font-weight: 500;
+        color: var(--secondary);
+      }
+
+      .mono {
+        font-family: 'Liberation Mono', 'Courier New', monospace;
+        font-size: 7.5pt;
+        word-break: break-all;
+      }
+
+      .verification {
+        display: flex;
+        gap: 5mm;
+        align-items: center;
+      }
+
+      .qr {
+        width: 28mm;
+        height: 28mm;
+      }
+
+      .party {
+        border: 1px solid var(--border);
+        border-radius: 1.5mm;
+        padding: 2.5mm;
+        margin-bottom: 3mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .party-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 4mm;
+        margin-bottom: 1.5mm;
+      }
+
+      .party-name {
+        font-weight: 600;
+        color: var(--body-emphasis);
+        font-size: 9.5pt;
+      }
+
+      .party-image {
+        max-width: 55mm;
+        max-height: 18mm;
+        object-fit: contain;
+      }
+
+      .events td,
+      .events th {
+        border-bottom: 1px solid #eeeeee;
+        width: auto;
+      }
+
+      .events th {
+        color: var(--secondary);
+      }
+
+      .events .time {
+        white-space: nowrap;
+        width: 40mm;
+      }
+
+      .note {
+        margin-top: 4mm;
+        color: var(--secondary);
+        font-size: 7.5pt;
+      }
+
+      .issuer {
+        margin-top: 1mm;
+        color: var(--secondary);
+        font-size: 7.5pt;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>{{t "documents.protocol.title"}}</h1>
+        <div class="subtitle">{{t "documents.protocol.subtitle" documentNumber=number}}</div>
+        {{#if issuer.name}}
+        <div class="issuer">{{issuer.name}}{{#each issuer.lines}}, {{this}}{{/each}}</div>
+        {{/if}}
+      </div>
+      {{#if branding.logoDataUri}}<img class="logo" src="{{branding.logoDataUri}}" alt="" />{{/if}}
+    </header>
+
+    <h2>{{t "documents.protocol.section.document"}}</h2>
+    <table>
+      <tr>
+        <th>{{t "documents.protocol.field.title"}}</th>
+        <td>{{documentTitle}}</td>
+      </tr>
+      <tr>
+        <th>{{t "documents.protocol.field.number"}}</th>
+        <td>{{number}}</td>
+      </tr>
+      <tr>
+        <th>{{t "documents.protocol.field.documentId"}}</th>
+        <td class="mono">{{documentIdShort}}</td>
+      </tr>
+      <tr>
+        <th>{{t "documents.protocol.field.language"}}</th>
+        <td>{{languageLabel}}</td>
+      </tr>
+      <tr>
+        <th>{{t "documents.protocol.field.contentSha256"}}</th>
+        <td class="mono">{{contentSha256}}</td>
+      </tr>
+      <tr>
+        <th>{{t "documents.protocol.field.contentPages"}}</th>
+        <td>{{contentPages}}</td>
+      </tr>
+      {{#if templateLabel}}
+      <tr>
+        <th>{{t "documents.protocol.field.template"}}</th>
+        <td>{{templateLabel}}</td>
+      </tr>
+      {{/if}} {{#if buildingBlocks.length}}
+      <tr>
+        <th>{{t "documents.protocol.field.buildingBlocks"}}</th>
+        <td>{{#each buildingBlocks}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}</td>
+      </tr>
+      {{/if}} {{#if sentAt}}
+      <tr>
+        <th>{{t "documents.protocol.field.sentAt"}}</th>
+        <td>{{sentAt}}</td>
+      </tr>
+      {{/if}}
+      <tr>
+        <th>{{t "documents.protocol.field.completedAt"}}</th>
+        <td>{{completedAt}}</td>
+      </tr>
+    </table>
+
+    <h2>{{t "documents.protocol.section.verification"}}</h2>
+    <div class="verification">
+      {{#if qrDataUri}}<img class="qr" src="{{qrDataUri}}" alt="" />{{/if}}
+      <div>{{t "documents.protocol.verifyHint" verifyUrl=verifyUrl documentId=documentIdShort}}</div>
+    </div>
+
+    <h2>{{t "documents.protocol.section.signatures"}}</h2>
+    {{#each signatures}}
+    <div class="party">
+      <div class="party-head">
+        <div>
+          <div class="party-name">{{name}}</div>
+          <div>{{roleLabel}} ({{partyLabel}})</div>
+        </div>
+        {{#if imageDataUri}}<img class="party-image" src="{{imageDataUri}}" alt="" />{{/if}}
+      </div>
+      <table>
+        <tr>
+          <th>{{t "documents.protocol.field.email"}}</th>
+          <td>{{email}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.signedAt"}}</th>
+          <td>{{signedAt}}</td>
+        </tr>
+        {{#if location}}
+        <tr>
+          <th>{{t "documents.protocol.field.location"}}</th>
+          <td>{{location}}</td>
+        </tr>
+        {{/if}}
+        <tr>
+          <th>{{t "documents.protocol.field.method"}}</th>
+          <td>{{method}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.authMethod"}}</th>
+          <td>{{authMethod}}</td>
+        </tr>
+        {{#if uploadedBy}}
+        <tr>
+          <th>{{t "documents.protocol.field.uploadedBy"}}</th>
+          <td>{{uploadedBy}}</td>
+        </tr>
+        {{/if}}
+        <tr>
+          <th>{{t "documents.protocol.field.ipAddress"}}</th>
+          <td>{{ipAddress}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.userAgent"}}</th>
+          <td class="mono">{{userAgent}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.signatureId"}}</th>
+          <td class="mono">{{signatureId}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.keyFingerprint"}}</th>
+          <td class="mono">{{keyFingerprint}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.certificateSerial"}}</th>
+          <td class="mono">{{certificateSerial}}</td>
+        </tr>
+        <tr>
+          <th>{{t "documents.protocol.field.consentVersion"}}</th>
+          <td class="mono">{{consentVersion}}</td>
+        </tr>
+      </table>
+    </div>
+    {{/each}}
+
+    <h2>{{t "documents.protocol.section.copies"}}</h2>
+    {{#if copies.length}}
+    <table>
+      {{#each copies}}
+      <tr>
+        <th>{{name}}</th>
+        <td>{{email}}</td>
+      </tr>
+      {{/each}}
+    </table>
+    {{else}}
+    <p>{{t "documents.protocol.noCopies"}}</p>
+    {{/if}}
+
+    <h2>{{t "documents.protocol.section.events"}}</h2>
+    <table class="events">
+      <tr>
+        <th class="time">{{t "documents.protocol.field.time"}}</th>
+        <th>{{t "documents.protocol.field.event"}}</th>
+        <th>{{t "documents.protocol.field.party"}}</th>
+        <th>{{t "documents.protocol.field.ipAddress"}}</th>
+      </tr>
+      {{#each events}}
+      <tr>
+        <td class="time">{{time}}</td>
+        <td>{{label}}</td>
+        <td>{{party}}</td>
+        <td>{{ipAddress}}</td>
+      </tr>
+      {{/each}}
+    </table>
+
+    <p class="note">{{t "documents.protocol.keyNote" issuer=issuer.name}}</p>
+  </body>
+</html>

@@ -15,6 +15,7 @@ import {
 } from '@forepath/shared/backend';
 import { Body, Controller, Delete, ForbiddenException, Get, Param, ParseUUIDPipe, Post, Req } from '@nestjs/common';
 
+import { DOCUMENT_SIGNER_PARAM } from '../action-center/billing-signatures.action-source';
 import { getUserFromRequest } from '../utils/billing-access.utils';
 
 /**
@@ -74,6 +75,7 @@ const CATEGORY_SCOPES: Readonly<Record<string, string>> = {
   setup: 'settings:admin',
   receivables: 'invoices:admin',
   offers: 'offers:admin',
+  documents: 'documents:admin',
   payables: 'supplier_invoices:admin',
   customers: 'customer_profile:admin',
   subscriptions: 'subscriptions:admin',
@@ -96,7 +98,13 @@ export function resolveBillingActionCenterViewer(req: RequestWithUser): ActionCe
     throw new ForbiddenException('The action center is available to signed-in admins and managers only');
   }
 
-  const viewer: ActionCenterViewer = { userId: userInfo.userId, role, scopeKey: getTenantIdOrDefault() };
+  const viewer: ActionCenterViewer = {
+    userId: userInfo.userId,
+    role,
+    scopeKey: getTenantIdOrDefault(),
+    // "Awaiting your signature" items are shown to their signer only.
+    restriction: { param: DOCUMENT_SIGNER_PARAM, values: [userInfo.userId] },
+  };
 
   if (!(userInfo.amr ?? []).includes('pat')) {
     return viewer;

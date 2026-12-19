@@ -1,0 +1,108 @@
+:host {
+  display: block;
+}
+
+.pdf-fields-palette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+
+  fpc-form-field {
+    min-width: 10rem;
+  }
+}
+
+.pdf-fields-palette__swatch {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  margin-bottom: 0.55rem;
+}
+
+.pdf-fields-palette__required {
+  padding-bottom: 0.35rem;
+}
+
+.pdf-fields-viewer {
+  display: block;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.pdf-fields-layer {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+
+.pdf-fields-layer--drawable {
+  cursor: crosshair;
+}
+
+.pdf-field {
+  --doc-field-color: var(--bs-primary);
+
+  position: absolute;
+  border: 2px solid var(--doc-field-color);
+  background: color-mix(in srgb, var(--doc-field-color) 16%, transparent);
+  border-radius: 2px;
+  cursor: move;
+  overflow: visible;
+
+  &:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary));
+    outline-offset: 2px;
+  }
+}
+
+.pdf-field--optional {
+  border-style: dashed;
+}
+
+.pdf-field--selected {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--doc-field-color) 40%, transparent);
+}
+
+.pdf-field--draft {
+  border-style: dotted;
+  pointer-events: none;
+}
+
+.pdf-field__label {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 0 0.25rem;
+  color: #fff;
+  background: var(--doc-field-color);
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+}
+
+.pdf-field__remove {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.75rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  font-size: 0.6rem;
+  line-height: 1;
+  border-radius: 50%;
+}
+
+.pdf-field__handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--doc-field-color);
+  cursor: nwse-resize;
+}

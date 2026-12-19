@@ -1,5 +1,5 @@
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-The configuration change for your subscription "{{planName}}"{{#if subscriptionNumber}} ({{subscriptionNumber}}){{/if}} has been applied.
+{{#if subscriptionNumber}}{{{t "email.subscriptionConfigChangeApplied.intro" subscription=(t "email.common.subscriptionNameWithNumber" planName=planName subscriptionNumber=subscriptionNumber)}}}{{else}}{{{t "email.subscriptionConfigChangeApplied.intro" subscription=(t "email.common.subscriptionName" planName=planName)}}}{{/if}}
 
-Any price difference for the current billing period is settled with your next invoice.
+{{{t "email.common.priceDifferenceNextInvoice"}}}

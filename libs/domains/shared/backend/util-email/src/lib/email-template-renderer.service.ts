@@ -1,5 +1,12 @@
+import {
+  createLocalizedHandlebars,
+  MessageCatalog,
+  OUTPUT_LANGUAGE_CONTEXT_KEY,
+  resolveOutputLanguage,
+  type OutputLanguage,
+} from '@forepath/shared/backend/util-i18n';
 import { Injectable } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
+import type * as Handlebars from 'handlebars';
 
 import { loadEmailLayoutPartial, loadEmailTemplate } from './email-template.loader';
 
@@ -8,33 +15,48 @@ export interface RenderedEmailBodies {
   text: string;
 }
 
+export interface EmailRenderOptions {
+  /** Catalog for the `{{t}}` helper (localized templates). */
+  messages?: MessageCatalog;
+  /** Output language; exposed to templates as `lang` (default `en`). */
+  language?: OutputLanguage;
+}
+
+/** Catalog key of the plain-text footer's VAT ID label (optional in a catalog). */
+export const EMAIL_FOOTER_VAT_LABEL_KEY = 'email.layout.vatIdLabel';
+
+const EMPTY_CATALOG = new MessageCatalog({ en: {}, de: {} });
+
+interface RenderEnvironment {
+  handlebars: typeof Handlebars;
+  compiled: Map<string, Handlebars.TemplateDelegate>;
+  layouts: Set<string>;
+}
+
+/**
+ * Renders email bodies from Handlebars files. Every message catalog gets its own isolated Handlebars environment, so
+ * layout partials of different template roots and products never overwrite each other.
+ */
 @Injectable()
 export class EmailTemplateRendererService {
-  private readonly compiledHtml = new Map<string, Handlebars.TemplateDelegate>();
-  private readonly compiledText = new Map<string, Handlebars.TemplateDelegate>();
-  private readonly registeredLayouts = new Set<string>();
+  private readonly environments = new Map<MessageCatalog, RenderEnvironment>();
 
-  render(roots: string[], templateKey: string, context: Record<string, unknown>): RenderedEmailBodies {
-    this.ensureLayoutRegistered(roots);
+  render(
+    roots: string[],
+    templateKey: string,
+    context: Record<string, unknown>,
+    options: EmailRenderOptions = {},
+  ): RenderedEmailBodies {
+    const messages = options.messages ?? EMPTY_CATALOG;
+    const language = resolveOutputLanguage(options.language);
+    const environment = this.environmentFor(messages);
+    const rootsKey = roots.join('|');
 
-    const htmlKey = `${roots.join('|')}::${templateKey}::html`;
-    const textKey = `${roots.join('|')}::${templateKey}::text`;
-    let htmlTemplate = this.compiledHtml.get(htmlKey);
+    this.ensureLayoutRegistered(environment, roots, rootsKey);
 
-    if (!htmlTemplate) {
-      htmlTemplate = Handlebars.compile(loadEmailTemplate(roots, templateKey, 'html'));
-      this.compiledHtml.set(htmlKey, htmlTemplate);
-    }
-
-    let textTemplate = this.compiledText.get(textKey);
-
-    if (!textTemplate) {
-      textTemplate = Handlebars.compile(loadEmailTemplate(roots, templateKey, 'text'));
-      this.compiledText.set(textKey, textTemplate);
-    }
-
-    const html = htmlTemplate(context);
-    let text = textTemplate(context);
+    const renderContext = { ...context, [OUTPUT_LANGUAGE_CONTEXT_KEY]: language };
+    const html = this.compile(environment, roots, rootsKey, templateKey, 'html')(renderContext);
+    let text = this.compile(environment, roots, rootsKey, templateKey, 'text')(renderContext);
     const companyName = typeof context.companyName === 'string' ? context.companyName.trim() : '';
     const companyFrom = parseCompanyFrom(context.companyFrom);
 
@@ -43,10 +65,13 @@ export class EmailTemplateRendererService {
     }
 
     if (companyFrom) {
+      const vatLabel = messages.has(EMAIL_FOOTER_VAT_LABEL_KEY)
+        ? messages.translate(language, EMAIL_FOOTER_VAT_LABEL_KEY)
+        : 'VAT:';
       const footerLines = [
         companyFrom.name,
         ...companyFrom.lines,
-        ...(companyFrom.vatId ? [`VAT: ${companyFrom.vatId}`] : []),
+        ...(companyFrom.vatId ? [`${vatLabel} ${companyFrom.vatId}`] : []),
         ...(companyFrom.email ? [companyFrom.email] : []),
       ];
 
@@ -56,15 +81,46 @@ export class EmailTemplateRendererService {
     return { html, text };
   }
 
-  private ensureLayoutRegistered(roots: string[]): void {
-    const layoutKey = roots.join('|');
+  private environmentFor(messages: MessageCatalog): RenderEnvironment {
+    let environment = this.environments.get(messages);
 
-    if (this.registeredLayouts.has(layoutKey)) {
+    if (!environment) {
+      environment = { handlebars: createLocalizedHandlebars(messages), compiled: new Map(), layouts: new Set() };
+      this.environments.set(messages, environment);
+    }
+
+    return environment;
+  }
+
+  private compile(
+    environment: RenderEnvironment,
+    roots: string[],
+    rootsKey: string,
+    templateKey: string,
+    variant: 'html' | 'text',
+  ): Handlebars.TemplateDelegate {
+    const key = `${rootsKey}::${templateKey}::${variant}`;
+    let template = environment.compiled.get(key);
+
+    if (!template) {
+      template = environment.handlebars.compile(loadEmailTemplate(roots, templateKey, variant));
+      environment.compiled.set(key, template);
+    }
+
+    return template;
+  }
+
+  /**
+   * Registers the layout partial of these roots. Environments are per catalog and each product passes its own catalog
+   * and roots, so the partial name `email-layout` is effectively namespaced per product.
+   */
+  private ensureLayoutRegistered(environment: RenderEnvironment, roots: string[], rootsKey: string): void {
+    if (environment.layouts.has(rootsKey)) {
       return;
     }
 
-    Handlebars.registerPartial('email-layout', loadEmailLayoutPartial(roots));
-    this.registeredLayouts.add(layoutKey);
+    environment.handlebars.registerPartial('email-layout', loadEmailLayoutPartial(roots));
+    environment.layouts.add(rootsKey);
   }
 }
 

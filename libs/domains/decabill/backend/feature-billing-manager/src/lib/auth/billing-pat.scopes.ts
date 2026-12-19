@@ -59,6 +59,11 @@ export const BILLING_PAT_SCOPES = [
   'references:read',
   'references:write',
   'references:admin',
+  // Documents and e-signatures: read: own documents (signer, copy recipient, shared or linked); write: sign / decline
+  // own documents; admin: create, send and void documents, templates, building blocks and signing keys
+  'documents:read',
+  'documents:write',
+  'documents:admin',
   // Physical letters through the postal provider (costs money): required in addition to invoices:admin / offers:admin
   // for the send-letter actions
   'letters:admin',

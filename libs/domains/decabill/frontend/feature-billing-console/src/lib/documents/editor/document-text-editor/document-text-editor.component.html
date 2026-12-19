@@ -1,0 +1,94 @@
+<fpc-item-card class="d-block" flush data-testid="doc-text-editor">
+  @if (!disabled()) {
+    <div class="doc-text-editor__toolbar" role="toolbar" [attr.aria-label]="ariaLabel()">
+      @if (roles().length === 0) {
+        <span class="small text-body-secondary" data-testid="doc-text-no-roles">{{ noRolesText }}</span>
+      } @else {
+        <div class="doc-text-editor__group" data-testid="doc-text-field-panel">
+          <fpc-form-control
+            controlType="select"
+            size="sm"
+            [controlId]="idPrefix + 'Type'"
+            [name]="idPrefix + 'Type'"
+            [ariaLabel]="fieldTypeLabel"
+            [ngModel]="fieldType()"
+            (ngModelChange)="fieldType.set($event)"
+            data-testid="doc-text-field-type"
+          >
+            @for (type of fieldTypes; track type.id) {
+              <option [value]="type.id">{{ type.label }}</option>
+            }
+          </fpc-form-control>
+          <fpc-form-control
+            controlType="select"
+            size="sm"
+            [controlId]="idPrefix + 'Role'"
+            [name]="idPrefix + 'Role'"
+            [ariaLabel]="fieldRoleLabel"
+            [ngModel]="selectedRole()"
+            (ngModelChange)="fieldRole.set($event)"
+            data-testid="doc-text-field-role"
+          >
+            @for (role of roles(); track role.key) {
+              <option [value]="role.key">{{ role.label }}</option>
+            }
+          </fpc-form-control>
+          <fpc-form-check
+            class="doc-text-editor__required"
+            [checkId]="idPrefix + 'Required'"
+            [checked]="fieldRequired()"
+            (checkedChange)="fieldRequired.set($event)"
+            i18n-label="@@featureDocumentsEditor-fieldRequired"
+            label="Required"
+          />
+          <fpc-button
+            variant="secondary"
+            size="sm"
+            [disabled]="!selectedRole()"
+            [title]="insertFieldLabel"
+            (clicked)="insertField()"
+            data-testid="doc-text-insert-field"
+          >
+            <i class="bi bi-input-cursor-text me-1" aria-hidden="true"></i>{{ insertFieldLabel }}
+          </fpc-button>
+        </div>
+      }
+      @if (variablesEnabled()) {
+        <div class="doc-text-editor__group" data-testid="doc-text-variable-panel">
+          <fpc-form-control
+            controlType="select"
+            size="sm"
+            [controlId]="idPrefix + 'Variable'"
+            [name]="idPrefix + 'Variable'"
+            [ariaLabel]="variableLabel"
+            [ngModel]="variable()"
+            (ngModelChange)="variable.set($event)"
+            data-testid="doc-text-variable"
+          >
+            @for (name of variables; track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </fpc-form-control>
+          <fpc-button
+            variant="secondary"
+            size="sm"
+            [title]="insertVariableLabel"
+            (clicked)="insertVariable()"
+            data-testid="doc-text-insert-variable"
+          >
+            <i class="bi bi-braces me-1" aria-hidden="true"></i>{{ insertVariableLabel }}
+          </fpc-button>
+        </div>
+      }
+    </div>
+  }
+  <div class="doc-text-editor__body">
+    <framework-document-markdown-editor
+      [markdown]="markdown()"
+      [disabled]="disabled()"
+      [roles]="roleKeys()"
+      [ariaLabel]="ariaLabel()"
+      (markdownChange)="onMarkdownChange($event)"
+    />
+  </div>
+</fpc-item-card>

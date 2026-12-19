@@ -1,0 +1,80 @@
+<fpc-tab-group
+  [activeId]="mode()"
+  (activeIdChange)="setMode($event)"
+  i18n-ariaLabel="@@featureDocumentsSignaturePad-modes"
+  ariaLabel="Signature input"
+>
+  <fpc-tab id="draw" i18n-label="@@featureDocumentsSignaturePad-draw" label="Draw">
+    <div class="signature-pad__panel">
+      <div class="signature-pad-surface" [class.signature-pad-surface--compact]="compact()">
+        <canvas
+          #drawCanvas
+          class="signature-pad-canvas"
+          [attr.width]="compact() ? 600 : 1200"
+          [attr.height]="compact() ? 240 : 360"
+          (pointerdown)="onPointerDown($event)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="onPointerUp()"
+          (pointercancel)="onPointerUp()"
+          (pointerleave)="onPointerUp()"
+          [attr.data-testid]="idPrefix() + '-canvas'"
+          i18n-aria-label="@@featureDocumentsSignaturePad-canvasLabel"
+          aria-label="Signature area: draw your signature"
+        ></canvas>
+        <span class="signature-pad-baseline" aria-hidden="true"></span>
+      </div>
+    </div>
+  </fpc-tab>
+  <fpc-tab id="type" i18n-label="@@featureDocumentsSignaturePad-type" label="Type">
+    <div class="signature-pad__panel">
+      <fpc-form-field
+        [forId]="idPrefix() + '-typed'"
+        i18n-label="@@featureDocumentsSignaturePad-typedName"
+        label="Name"
+      >
+        <fpc-form-control
+          [controlId]="idPrefix() + '-typed'"
+          [name]="idPrefix() + '-typed'"
+          maxLength="80"
+          [ngModel]="typedName()"
+          (ngModelChange)="onTypedNameChange($event)"
+        />
+      </fpc-form-field>
+      <div class="signature-pad-surface" [class.signature-pad-surface--compact]="compact()">
+        <canvas
+          #typeCanvas
+          class="signature-pad-canvas"
+          [attr.width]="compact() ? 600 : 1200"
+          [attr.height]="compact() ? 240 : 360"
+        ></canvas>
+      </div>
+    </div>
+  </fpc-tab>
+  <fpc-tab id="upload" i18n-label="@@featureDocumentsSignaturePad-upload" label="Upload">
+    <div class="signature-pad__panel">
+      <fpc-form-field
+        [forId]="idPrefix() + '-upload'"
+        i18n-label="@@featureDocumentsSignaturePad-uploadLabel"
+        label="Image of your signature (PNG, JPEG or WebP)"
+      >
+        <input
+          class="form-control"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          [id]="idPrefix() + '-upload'"
+          (change)="onUpload($event)"
+        />
+      </fpc-form-field>
+      @if (uploadError()) {
+        <p class="text-danger small" i18n="@@featureDocumentsSignaturePad-uploadError">
+          The image could not be used. Choose a PNG, JPEG or WebP file of up to 5 MB.
+        </p>
+      }
+    </div>
+  </fpc-tab>
+</fpc-tab-group>
+<div class="signature-pad__footer d-flex justify-content-end">
+  <fpc-button variant="outline-secondary" size="sm" (clicked)="clear()" i18n="@@featureDocumentsSignaturePad-clear"
+    >Clear</fpc-button
+  >
+</div>

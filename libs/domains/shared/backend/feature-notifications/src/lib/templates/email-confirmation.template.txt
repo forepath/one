@@ -1,9 +1,9 @@
-Confirm your email
+{{t "identity.emailConfirmation.title"}}
 
-Please confirm your email using the following code:
+{{t "identity.emailConfirmation.intro"}}
 
 {{code}}
 
-Enter this code on the confirmation page. The code will expire when you confirm.
+{{t "identity.emailConfirmation.hint"}}
 
-Closed that page already? Sign in again with this email address — we will take you back to the confirmation page so you can enter the code. You can also open the confirmation page yourself and enter your email address together with this code.
+{{t "identity.emailConfirmation.closedPage"}}

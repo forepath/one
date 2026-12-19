@@ -73,6 +73,7 @@ export class EmployeeProfilesService {
       country: profile.country ?? null,
       email: profile.email ?? null,
       phone: profile.phone ?? null,
+      language: profile.language ?? null,
       isComplete: this.isProfileComplete(profile),
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,

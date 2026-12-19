@@ -125,4 +125,11 @@ export class DunningNoticeEntity {
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
+
+  /**
+   * Output language the document was produced in (`en`, `de`), frozen at issue: regenerated PDFs, derived documents
+   * and copies reuse it. Null only on rows created before multi-language outputs (treated as `en`).
+   */
+  @Column({ type: 'varchar', length: 8, nullable: true, name: 'language' })
+  language?: string | null;
 }

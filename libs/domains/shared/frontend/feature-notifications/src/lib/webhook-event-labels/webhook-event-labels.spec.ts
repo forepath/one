@@ -40,6 +40,25 @@ describe('webhook-event-labels', () => {
     expect(view.description).toBeTruthy();
   });
 
+  it.each([
+    'document.created',
+    'document.sent',
+    'document.completed',
+    'document.declined',
+    'document.voided',
+    'document.expired',
+    'document.delivered',
+    'document.party.invited',
+    'document.party.signed',
+    'document_template.version_published',
+    'document_building_block.version_published',
+  ])('has a label and description for the document event %s', (type) => {
+    const view = toWebhookEventView(type);
+
+    expect(view.known).toBe(true);
+    expect(view.description).toBeTruthy();
+  });
+
   it('humanizes unknown event types and has no description', () => {
     expect(toWebhookEventView('acme.widget_comment.created')).toEqual({
       type: 'acme.widget_comment.created',
