@@ -3552,14 +3552,6 @@
         <source>For stuck runs; clears after the next run starts.</source>
         <target>Für hängende Läufe; wird beim nächsten Lauf zurückgesetzt.</target>
       </trans-unit>
-      <trans-unit id="featureTicketsBoard-automationVerifierHeading" datatype="html">
-        <source>Verifier commands</source>
-        <target>Verifizierer-Befehle</target>
-      </trans-unit>
-      <trans-unit id="featureTicketsBoard-automationVerifierAdd" datatype="html">
-        <source> Add command </source>
-        <target> Befehl hinzufügen </target>
-      </trans-unit>
       <trans-unit id="featureTicketsBoard-automationVerifierCmd" datatype="html">
         <source>Command</source>
         <target>Befehl</target>
@@ -3575,10 +3567,6 @@
       <trans-unit id="featureTicketsBoard-automationVerifierCwdPh" datatype="html">
         <source>cwd (optional)</source>
         <target>Arbeitsverzeichnis (optional)</target>
-      </trans-unit>
-      <trans-unit id="featureTicketsBoard-automationVerifierRemoveTitle" datatype="html">
-        <source>Remove</source>
-        <target>Entfernen</target>
       </trans-unit>
       <trans-unit id="featureTicketsBoard-automationSaving" datatype="html">
         <source><x id="START_TAG_FPC_SPINNER" ctype="x-fpc_spinner" equiv-text="&lt;fpc-spinner size=&quot;sm&quot; variant=&quot;primary&quot; /&gt;"/><x id="CLOSE_TAG_FPC_SPINNER" ctype="x-fpc_spinner" equiv-text="&lt;fpc-spinner size=&quot;sm&quot; variant=&quot;primary&quot; /&gt;"/> Saving automation settings... </source>
@@ -4725,8 +4713,8 @@
         <target>Alle Ergebnisse anzeigen</target>
       </trans-unit>
       <trans-unit id="featureDocsSearch-noResults" datatype="html">
-        <source>No search results</source>
-        <target>Keine Suchergebnisse</target>
+        <source>No search results.</source>
+        <target>Keine Suchergebnisse.</target>
       </trans-unit>
       <trans-unit id="featureDocsToc-title" datatype="html">
         <source>Table of Contents</source>
@@ -4749,12 +4737,12 @@
         <target>Laden...</target>
       </trans-unit>
       <trans-unit id="featureDocsSearchPage-noResultsFor" datatype="html">
-        <source>No search results</source>
-        <target>Keine Suchergebnisse</target>
+        <source>No search results.</source>
+        <target>Keine Suchergebnisse.</target>
       </trans-unit>
       <trans-unit id="featureDocsSearchPage-enterQueryHint" datatype="html">
-        <source>No search query yet</source>
-        <target>Noch keine Suchanfrage</target>
+        <source>No search query yet.</source>
+        <target>Noch keine Suchanfrage.</target>
       </trans-unit>
       <trans-unit id="featureDocsSearchPage-resultsAriaLabel" datatype="html">
         <source>Search results</source>
@@ -5930,25 +5918,9 @@
         <source>One provider id per line</source>
         <target>Eine Provider-Id pro Zeile</target>
       </trans-unit>
-      <trans-unit id="featureAgentConfig-providerCredentialsHeading" datatype="html">
-        <source> Credentials (secrets) </source>
-        <target> Zugangsdaten (Geheimnisse) </target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addCredentialEnvTitle" datatype="html">
-        <source>Add credential env</source>
-        <target>Credential-Env hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addCredentialEnvHelp" datatype="html">
-        <source>Env var name for this provider (value stored as a secret)</source>
-        <target>Env-Variablenname für diesen Provider (Wert wird als Geheimnis gespeichert)</target>
-      </trans-unit>
       <trans-unit id="featureAgentConfig-addCredentialEnvPlaceholder" datatype="html">
         <source>PROVIDER_API_KEY</source>
         <target>PROVIDER_API_KEY</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-removeCredentialEnv" datatype="html">
-        <source>Remove credential env</source>
-        <target>Credential-Env entfernen</target>
       </trans-unit>
       <trans-unit id="featureAgentConfig-providerModelsTitle" datatype="html">
         <source>Models</source>
@@ -6685,26 +6657,6 @@
       <trans-unit id="featureAgentConfig-mcpOauthSecretTitle" datatype="html">
         <source>OAuth client secret</source>
         <target>OAuth-Client-Secret</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-mcpSecretsHeading" datatype="html">
-        <source> Secrets </source>
-        <target>Geheimnisse</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addMcpSecretEnvTitle" datatype="html">
-        <source>Add secret env</source>
-        <target>Geheimnis-Env hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addMcpSecretEnvHelp" datatype="html">
-        <source>Env var name for this MCP server (value stored as a secret)</source>
-        <target>Env-Variablenname für diesen MCP-Server (Wert wird als Geheimnis gespeichert)</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addMcpSecretHeaderTitle" datatype="html">
-        <source>Add secret header</source>
-        <target>Geheimnis-Header hinzufügen</target>
-      </trans-unit>
-      <trans-unit id="featureAgentConfig-addMcpSecretHeaderHelp" datatype="html">
-        <source>Header name for this remote MCP server (value stored as a secret)</source>
-        <target>Header-Name für diesen Remote-MCP-Server (Wert wird als Geheimnis gespeichert)</target>
       </trans-unit>
       <trans-unit id="featureAgentConfig-tabSkills" datatype="html">
         <source>Skills &amp; instructions</source>
@@ -9247,10 +9199,6 @@
       <trans-unit id="featureAppManager-returnUrlHint" datatype="html">
         <source> Users are sent here after authorizing, with status, code and state as query parameters. </source>
         <target>Benutzer werden nach der Autorisierung hierher geleitet, mit Status, Code und State als Query-Parameter.</target>
-      </trans-unit>
-      <trans-unit id="featureAppManager-scopesHint" datatype="html">
-        <source> Users can only grant the scopes their own account has. Adding scopes later asks users to authorize again. </source>
-        <target>Benutzer können nur die Berechtigungen erteilen, die ihr eigenes Konto hat. Werden später Berechtigungen hinzugefügt, müssen Benutzer erneut autorisieren.</target>
       </trans-unit>
       <trans-unit id="featureAppManager-loadingScopes" datatype="html">
         <source>Loading scopes...</source>
@@ -13063,8 +13011,8 @@
         <target>Alles erledigt</target>
       </trans-unit>
       <trans-unit id="featureActionCenter-emptyMessage" datatype="html">
-        <source>Nothing needs your attention right now. New to-dos appear here as soon as they come up.</source>
-        <target>Gerade braucht nichts deine Aufmerksamkeit. Neue To-dos erscheinen hier, sobald sie anfallen.</target>
+        <source>Nothing needs your attention right now.</source>
+        <target>Gerade braucht nichts deine Aufmerksamkeit.</target>
       </trans-unit>
       <trans-unit id="featureActionCenter-noSilencesTitle" datatype="html">
         <source>Nothing silenced</source>
@@ -16867,6 +16815,294 @@
       <trans-unit id="webhookEvent-reference_document-uploaded-label" datatype="html">
         <source>Reference document uploaded</source>
         <target>Referenzdokument hochgeladen</target>
+      </trans-unit>
+      <trans-unit id="fpcCollapsibleCard-show" datatype="html">
+        <source>Show</source>
+        <target>Anzeigen</target>
+      </trans-unit>
+      <trans-unit id="fpcCollapsibleCard-hide" datatype="html">
+        <source>Hide</source>
+        <target>Ausblenden</target>
+      </trans-unit>
+      <trans-unit id="featureAgentTasks-permissionsCardTitle" datatype="html">
+        <source>Permissions</source>
+        <target>Berechtigungen</target>
+      </trans-unit>
+      <trans-unit id="featureAgentTasks-scheduleCardTitle" datatype="html">
+        <source>Schedule</source>
+        <target>Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="featureAgentTasks-taskCardTitle" datatype="html">
+        <source>Task</source>
+        <target>Aufgabe</target>
+      </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-connectionCardTitle" datatype="html">
+        <source>Connection</source>
+        <target>Verbindung</target>
+      </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-credentialsCardTitle" datatype="html">
+        <source>Credentials</source>
+        <target>Zugangsdaten</target>
+      </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-destinationCardTitle" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-filterCardTitle" datatype="html">
+        <source>Filter</source>
+        <target>Filter</target>
+      </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-generalCardTitle" datatype="html">
+        <source>General</source>
+        <target>Allgemein</target>
+      </trans-unit>
+      <trans-unit id="featureChat-agentSettingsCardTitle" datatype="html">
+        <source>Agent settings</source>
+        <target>Agent-Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="featureChat-connectionCardTitle" datatype="html">
+        <source>Connection</source>
+        <target>Verbindung</target>
+      </trans-unit>
+      <trans-unit id="featureChat-contextAttachmentsCardTitle" datatype="html">
+        <source>Attachments</source>
+        <target>Anhänge</target>
+      </trans-unit>
+      <trans-unit id="featureChat-contextLinkedContentCardTitle" datatype="html">
+        <source>Linked content</source>
+        <target>Verknüpfte Inhalte</target>
+      </trans-unit>
+      <trans-unit id="featureChat-contextOptionsCardTitle" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="featureChat-detailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureChat-isolationCardTitle" datatype="html">
+        <source>Isolation</source>
+        <target>Isolierung</target>
+      </trans-unit>
+      <trans-unit id="featureChat-repositoryCardTitle" datatype="html">
+        <source>Repository</source>
+        <target>Repository</target>
+      </trans-unit>
+      <trans-unit id="featureChat-serverCardTitle" datatype="html">
+        <source>Server</source>
+        <target>Server</target>
+      </trans-unit>
+      <trans-unit id="featureDeploymentConnections-accessCardTitle" datatype="html">
+        <source>Access</source>
+        <target>Zugriff</target>
+      </trans-unit>
+      <trans-unit id="featureDeploymentConnections-connectionCardTitle" datatype="html">
+        <source>Connection</source>
+        <target>Verbindung</target>
+      </trans-unit>
+      <trans-unit id="featureDeploymentConnections-credentialsCardTitle" datatype="html">
+        <source>Credentials</source>
+        <target>Zugangsdaten</target>
+      </trans-unit>
+      <trans-unit id="featureDeployments-workflowEditorAvailabilityCardTitle" datatype="html">
+        <source>Availability</source>
+        <target>Verfügbarkeit</target>
+      </trans-unit>
+      <trans-unit id="featureDeployments-workflowEditorDetailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureDeployments-workflowEditorOptionsCardTitle" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="featureDeployments-workflowEditorRepositoryCardTitle" datatype="html">
+        <source>Repository</source>
+        <target>Repository</target>
+      </trans-unit>
+      <trans-unit id="featureNotifications-endpointCardTitle" datatype="html">
+        <source>Endpoint</source>
+        <target>Endpunkt</target>
+      </trans-unit>
+      <trans-unit id="featureNotifications-eventsCardTitle" datatype="html">
+        <source>Events</source>
+        <target>Ereignisse</target>
+      </trans-unit>
+      <trans-unit id="featureNotifications-securityCardTitle" datatype="html">
+        <source>Security</source>
+        <target>Sicherheit</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-createStatusPriorityCardTitle" datatype="html">
+        <source>Status and priority</source>
+        <target>Status und Priorität</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-createAccessCardTitle" datatype="html">
+        <source>Access</source>
+        <target>Zugriff</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-createConfirmationCardTitle" datatype="html">
+        <source>Confirmation</source>
+        <target>Bestätigung</target>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureChat-renameChatSessionDetailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureTicketAutonomyManager-optionsCardTitle" datatype="html">
+        <source>Options</source>
+        <target>Optionen</target>
+      </trans-unit>
+      <trans-unit id="featureTicketAutonomyManager-limitsCardTitle" datatype="html">
+        <source>Limits</source>
+        <target>Grenzwerte</target>
+      </trans-unit>
+      <trans-unit id="featureDeployments-triggerDetailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureFileTree-renameCardTitle" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureFileTree-moveCardTitle" datatype="html">
+        <source>Location</source>
+        <target>Speicherort</target>
+      </trans-unit>
+      <trans-unit id="featureGitBranchModal-switchCardTitle" datatype="html">
+        <source>Switch branch</source>
+        <target>Branch wechseln</target>
+      </trans-unit>
+      <trans-unit id="featureKnowledgeTree-renameCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureKnowledgeTree-moveCardTitle" datatype="html">
+        <source>Location</source>
+        <target>Speicherort</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-migrateCardTitle" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureAppManager-detailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureUserManager-accountCardTitle" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="featureUserManager-emailConfirmationCardTitle" datatype="html">
+        <source>Email confirmation</source>
+        <target>E-Mail-Bestätigung</target>
+      </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapCardTitle" datatype="html">
+        <source>Rotation</source>
+        <target>Rotation</target>
+      </trans-unit>
+      <trans-unit id="featureGitBranchModal-branchesCardTitle" datatype="html">
+        <source>Branches</source>
+        <target>Branches</target>
+      </trans-unit>
+      <trans-unit id="featureNotifications-deliveriesCardTitle" datatype="html">
+        <source>Deliveries</source>
+        <target>Zustellungen</target>
+      </trans-unit>
+      <trans-unit id="featureAppManager-grantsCardTitle" datatype="html">
+        <source>Authorizations</source>
+        <target>Autorisierungen</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-detailDetailsCardTitle" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-commentsEmpty" datatype="html">
+        <source>No comments yet.</source>
+        <target>Noch keine Kommentare.</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-add" datatype="html">
+        <source>Add</source>
+        <target>Hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-remove" datatype="html">
+        <source>Remove {label}</source>
+        <target>{label} entfernen</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-moveUp" datatype="html">
+        <source>Move {label} up</source>
+        <target>{label} nach oben verschieben</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-moveDown" datatype="html">
+        <source>Move {label} down</source>
+        <target>{label} nach unten verschieben</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-empty" datatype="html">
+        <source>No entries yet.</source>
+        <target>Noch keine Einträge.</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-added" datatype="html">
+        <source>{label} added</source>
+        <target>{label} hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-removed" datatype="html">
+        <source>{label} removed</source>
+        <target>{label} entfernt</target>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-moved" datatype="html">
+        <source>{label} moved</source>
+        <target>{label} verschoben</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-credentialEnvListLabel" datatype="html">
+        <source>Credentials</source>
+        <target>Zugangsdaten</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-credentialEnvEmpty" datatype="html">
+        <source>No credentials yet.</source>
+        <target>Noch keine Zugangsdaten.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-credentialEnvNameAria" datatype="html">
+        <source>Variable name</source>
+        <target>Variablenname</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpSecretEnvListLabel" datatype="html">
+        <source>Secret environment variables</source>
+        <target>Geheime Umgebungsvariablen</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpSecretEnvEmpty" datatype="html">
+        <source>No secret variables yet.</source>
+        <target>Noch keine geheimen Variablen.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpSecretHeaderListLabel" datatype="html">
+        <source>Secret headers</source>
+        <target>Geheime Header</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-mcpSecretHeaderEmpty" datatype="html">
+        <source>No secret headers yet.</source>
+        <target>Noch keine geheimen Header.</target>
+      </trans-unit>
+      <trans-unit id="featureAgentConfig-secretHeaderNameAria" datatype="html">
+        <source>Header name</source>
+        <target>Header-Name</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationVerifierListLabel" datatype="html">
+        <source>Verifier commands</source>
+        <target>Verifier-Befehle</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationVerifierAddLabel" datatype="html">
+        <source>Add command</source>
+        <target>Befehl hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureTicketsBoard-automationVerifierItem" datatype="html">
+        <source>Command</source>
+        <target>Befehl</target>
       </trans-unit>
     </body>
   </file>

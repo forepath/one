@@ -36,6 +36,7 @@ import {
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import type { Subscription } from 'rxjs';
@@ -116,6 +117,7 @@ export function exchangeRateFormValid(form: ExchangeRateForm): boolean {
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcPageHeaderComponent,

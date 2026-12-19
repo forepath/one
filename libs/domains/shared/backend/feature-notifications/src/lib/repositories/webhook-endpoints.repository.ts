@@ -25,13 +25,32 @@ export class WebhookEndpointsRepository {
     return await this.repository.findOne({ where: { id, scopeKey } });
   }
 
-  async findAllByScope(scopeKey: string, limit: number, offset: number): Promise<WebhookEndpointEntity[]> {
-    return await this.repository.find({
-      where: { scopeKey },
-      order: { createdAt: 'DESC' },
-      take: limit,
-      skip: offset,
-    });
+  /**
+   * One page of the scope's endpoints, newest first. `search` matches name, URL and the subscribed event types
+   * (case-insensitive, partial).
+   */
+  async findAllByScope(
+    scopeKey: string,
+    limit: number,
+    offset: number,
+    search?: string,
+  ): Promise<WebhookEndpointEntity[]> {
+    const qb = this.repository
+      .createQueryBuilder('endpoint')
+      .where('endpoint.scope_key = :scopeKey', { scopeKey })
+      .orderBy('endpoint.createdAt', 'DESC')
+      .take(limit)
+      .skip(offset);
+    const term = search?.trim();
+
+    if (term) {
+      qb.andWhere(
+        '(endpoint.name ILIKE :term OR endpoint.url ILIKE :term OR CAST(endpoint.subscribed_events AS text) ILIKE :term)',
+        { term: `%${term}%` },
+      );
+    }
+
+    return await qb.getMany();
   }
 
   async findMatchingForDispatch(scopeKey: string, eventType: string): Promise<WebhookEndpointEntity[]> {

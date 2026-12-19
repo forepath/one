@@ -19,6 +19,8 @@ import {
 } from '../constants/document-delivery.constants';
 import { EINVOICE_FORMAT_VALUES } from '../constants/e-invoice-format.constants';
 
+import { NotificationRoutingDto, NotificationRoutingField } from './notification-routing.dto';
+
 export class CustomerProfileDto {
   @IsOptional()
   @IsString({ message: 'First name must be a string' })
@@ -75,6 +77,13 @@ export class CustomerProfileDto {
   @IsOptional()
   @IsString({ message: 'Phone must be a string' })
   phone?: string;
+
+  /**
+   * Custom notification routing: a recipient (plus carbon copies) per notification group, used instead of `email`.
+   * Replaces the stored routing as a whole when given; omitted = unchanged.
+   */
+  @NotificationRoutingField()
+  notificationRouting?: NotificationRoutingDto | null;
 
   /**
    * `email` (default) or `letter`: documents are also posted as a letter, in addition to the email. `letter` needs a

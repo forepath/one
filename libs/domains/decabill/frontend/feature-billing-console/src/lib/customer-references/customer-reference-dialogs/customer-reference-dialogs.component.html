@@ -1,0 +1,241 @@
+<fpc-modal
+  [(open)]="createOpen"
+  size="lg"
+  [title]="createTitle"
+  (closed)="closed.emit()"
+  data-testid="customer-reference-create"
+>
+  @if (error(); as message) {
+    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+  }
+  <fpc-item-card class="d-block mb-3" i18n-title="@@featureCustomerReferences-createReferenceCard" title="Reference">
+    <div class="row">
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix() + 'Kind'" i18n-label="@@featureCustomerReferences-kindLabel" label="Kind">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix() + 'Kind'"
+            [name]="prefix() + 'Kind'"
+            [ngModel]="newKind()"
+            (ngModelChange)="newKind.set($event)"
+          >
+            @for (kind of kinds; track kind) {
+              <option [value]="kind">{{ kindLabel(kind) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-8">
+        <fpc-form-field
+          [forId]="prefix() + 'Value'"
+          i18n-label="@@featureCustomerReferences-valueLabel"
+          label="Reference"
+          required
+        >
+          <fpc-form-control
+            [controlId]="prefix() + 'Value'"
+            [name]="prefix() + 'Value'"
+            [maxLength]="maxLength"
+            autocomplete="off"
+            [ngModel]="newValue()"
+            (ngModelChange)="newValue.set($event)"
+            data-testid="customer-reference-create-value"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix() + 'IssuedOn'"
+          i18n-label="@@featureCustomerReferences-issuedOnLabel"
+          label="Dated"
+        >
+          <fpc-form-control
+            [controlId]="prefix() + 'IssuedOn'"
+            [name]="prefix() + 'IssuedOn'"
+            inputType="date"
+            [ngModel]="newIssuedOn()"
+            (ngModelChange)="newIssuedOn.set($event)"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix() + 'ValidUntil'"
+          i18n-label="@@featureCustomerReferences-validUntilLabel"
+          label="Valid until"
+        >
+          <fpc-form-control
+            [controlId]="prefix() + 'ValidUntil'"
+            [name]="prefix() + 'ValidUntil'"
+            inputType="date"
+            [ngModel]="newValidUntil()"
+            (ngModelChange)="newValidUntil.set($event)"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix() + 'Label'" i18n-label="@@featureCustomerReferences-labelLabel" label="Label">
+          <fpc-form-control
+            [controlId]="prefix() + 'Label'"
+            [name]="prefix() + 'Label'"
+            [maxLength]="255"
+            [ngModel]="newLabel()"
+            (ngModelChange)="newLabel.set($event)"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field
+      [forId]="prefix() + 'NewFile'"
+      i18n-label="@@featureCustomerReferences-documentLabel"
+      label="Document (optional)"
+      i18n-hint="@@featureCustomerReferences-documentHint"
+      hint="PDF, PNG, JPEG or XML, e.g. the signed purchase order."
+    >
+      <fpc-form-control
+        [controlId]="prefix() + 'NewFile'"
+        inputType="file"
+        [accept]="accept"
+        (filesChange)="onNewFileSelected($event)"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    i18n-title="@@featureCustomerReferences-routeLabel"
+    title="Invoice emails for this reference"
+  >
+    <framework-notification-route-fields
+      [prefix]="prefix() + 'NewRoute'"
+      [disabled]="busy()"
+      [route]="newRoute()"
+      (routeChange)="newRoute.set($event)"
+    />
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!canCreate() || busy()"
+      (clicked)="create()"
+      data-testid="customer-reference-create-submit"
+      i18n="@@featureCustomerReferences-add"
+      >Add reference</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  [(open)]="detailsOpen"
+  size="lg"
+  [title]="detailsTitle()"
+  (closed)="closed.emit()"
+  data-testid="customer-reference-details"
+>
+  @if (detailsItem(); as item) {
+    @if (error(); as message) {
+      <fpc-alert variant="danger" class="mb-3" [message]="message" />
+    }
+    <fpc-item-card class="d-block mb-3" i18n-title="@@featureCustomerReferences-createReferenceCard" title="Reference">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        @if (item.inUse) {
+          <fpc-badge tone="success" size="sm" i18n="@@featureCustomerReferences-inUse">In use</fpc-badge>
+        }
+        @if (item.createdByAdmin) {
+          <fpc-badge tone="info" size="sm" i18n="@@featureCustomerReferences-byAdmin">Recorded by us</fpc-badge>
+        }
+      </div>
+      <fpc-key-value-list [items]="detailsFacts()" />
+    </fpc-item-card>
+    <fpc-item-card class="d-block mb-3" i18n-title="@@featureCustomerReferences-documentsCard" title="Documents">
+      @if (item.documents.length === 0) {
+        <fpc-empty-state
+          size="sm"
+          icon="file-earmark"
+          i18n-message="@@featureCustomerReferences-noDocuments"
+          message="No documents yet."
+        />
+      } @else {
+        <ul class="list-unstyled small mb-3" data-testid="customer-reference-documents">
+          @for (document of item.documents; track document.id) {
+            <li class="d-flex flex-wrap align-items-center gap-2">
+              <span class="text-break">{{ document.caption || document.fileName }}</span>
+              <span class="text-body-secondary">({{ size(document.byteSize) }})</span>
+              <fpc-button size="xs" variant="link" [disabled]="busy()" (clicked)="download(document)">{{
+                downloadLabel
+              }}</fpc-button>
+              @if (!readOnly() && document.deletable) {
+                <fpc-button
+                  size="xs"
+                  variant="link"
+                  [disabled]="busy()"
+                  (clicked)="pendingDeleteDocument.set(document)"
+                  >{{ deleteLabel }}</fpc-button
+                >
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (!readOnly()) {
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <fpc-form-control
+            class="flex-grow-1"
+            [controlId]="prefix() + 'Upload'"
+            inputType="file"
+            size="sm"
+            [accept]="accept"
+            i18n-ariaLabel="@@featureCustomerReferences-uploadAria"
+            ariaLabel="Document for this reference"
+            (filesChange)="onUploadFileSelected($event)"
+          />
+          <fpc-button
+            size="sm"
+            variant="outline-primary"
+            [disabled]="!uploadFile() || busy()"
+            (clicked)="upload()"
+            data-testid="customer-reference-upload"
+            i18n="@@featureCustomerReferences-upload"
+            >Upload</fpc-button
+          >
+        </div>
+      }
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      i18n-title="@@featureCustomerReferences-routeLabel"
+      title="Invoice emails for this reference"
+    >
+      <framework-notification-route-fields
+        [prefix]="prefix() + 'Route'"
+        [disabled]="busy() || readOnly()"
+        [route]="routeDraft()"
+        (routeChange)="routeDraft.set($event)"
+      />
+      @if (!readOnly()) {
+        <div class="d-flex justify-content-end mt-3">
+          <fpc-button
+            size="sm"
+            variant="primary"
+            [disabled]="busy()"
+            (clicked)="saveRoute()"
+            data-testid="customer-reference-route-save"
+            i18n="@@featureCustomerReferences-routeSave"
+            >Save</fpc-button
+          >
+        </div>
+      }
+    </fpc-item-card>
+  }
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [open]="pendingDeleteDocument() !== null"
+  (openChange)="!$event && pendingDeleteDocument.set(null)"
+  [title]="deleteDocumentTitle"
+  [message]="deleteDocumentMessage()"
+  [confirmLabel]="deleteLabel"
+  danger
+  (confirmed)="confirmDeleteDocument()"
+/>

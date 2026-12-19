@@ -77,7 +77,9 @@
         persistKey="decabill-admin-projects-statistics-top"
         data-testid="admin-projects-statistics-top"
       >
-        <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state size="sm" icon="kanban" [message]="noDataLabel" />
+        </span>
       </fpc-data-table>
     </fpc-panel>
 
@@ -93,7 +95,9 @@
         persistKey="decabill-admin-projects-statistics-pricing"
         data-testid="admin-projects-statistics-pricing"
       >
-        <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+        <span fpcDataTableEmpty>
+          <fpc-empty-state size="sm" icon="tags" [message]="noDataLabel" />
+        </span>
       </fpc-data-table>
     </fpc-panel>
 
@@ -110,7 +114,9 @@
           persistKey="decabill-admin-projects-statistics-employees"
           data-testid="admin-projects-statistics-employees"
         >
-          <span fpcDataTableEmpty>{{ noDataLabel }}</span>
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="people" [message]="noDataLabel" />
+          </span>
         </fpc-data-table>
       </fpc-panel>
     }

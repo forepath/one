@@ -98,7 +98,8 @@ export class AutoBillingService {
     const cancelUrl = `${baseUrl}/orders/subscriptions?profile=true&autoBilling=setup_cancel`;
     const idempotencyKey = `auto-setup-${userId}-${Date.now()}`;
     const session = await processor.createSetupSession({
-      customerEmail: profile.email,
+      // Payments route of the customer, else the profile email (custom notification routing).
+      customerEmail: await this.billingEmailPublisher.resolveCheckoutEmail(profile),
       stripeCustomerId: profile.stripeCustomerId,
       // The saved payment method is set up in the customer's billing currency (the currency of their invoices).
       currency: this.customerCurrencyService

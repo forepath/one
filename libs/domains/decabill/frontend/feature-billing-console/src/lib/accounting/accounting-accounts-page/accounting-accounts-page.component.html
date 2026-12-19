@@ -337,94 +337,110 @@
 />
 
 <fpc-modal [(open)]="accountModalOpen" size="lg" [title]="accountModalTitle()" data-testid="accounting-account-modal">
-  <div class="row g-3 mb-3">
-    <div class="col-md-4">
-      <fpc-form-field forId="accNumber" i18n-label="@@featureAccountingAccounts-number" label="Number" required>
-        <fpc-form-control controlId="accNumber" [(ngModel)]="accountForm.number" name="accNumber" />
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAccountingAccounts-accountDetailsCardTitle"
+    data-testid="accounting-account-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field forId="accNumber" i18n-label="@@featureAccountingAccounts-number" label="Number" required>
+          <fpc-form-control controlId="accNumber" [(ngModel)]="accountForm.number" name="accNumber" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-8">
+        <fpc-form-field forId="accName" i18n-label="@@featureAccountingAccounts-name" label="Name" required>
+          <fpc-form-control controlId="accName" [(ngModel)]="accountForm.name" name="accName" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="accType" i18n-label="@@featureAccountingAccounts-type" label="Type">
+          <fpc-form-control controlType="select" controlId="accType" [(ngModel)]="accountForm.type" name="accType">
+            @for (type of accountTypes; track type) {
+              <option [value]="type">{{ typeLabel(type) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field forId="accDescription" i18n-label="@@featureAccountingAccounts-description" label="Description">
+          <fpc-form-control
+            controlType="textarea"
+            controlId="accDescription"
+            [(ngModel)]="accountForm.description"
+            name="accDescription"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-8">
-      <fpc-form-field forId="accName" i18n-label="@@featureAccountingAccounts-name" label="Name" required>
-        <fpc-form-control controlId="accName" [(ngModel)]="accountForm.name" name="accName" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field forId="accType" i18n-label="@@featureAccountingAccounts-type" label="Type">
-        <fpc-form-control controlType="select" controlId="accType" [(ngModel)]="accountForm.type" name="accType">
-          @for (type of accountTypes; track type) {
-            <option [value]="type">{{ typeLabel(type) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        forId="accRole"
-        i18n-label="@@featureAccountingAccounts-role"
-        label="System role"
-        i18n-hint="@@featureAccountingAccounts-roleHint"
-        hint="e.g. receivables, bank, revenue_standard"
-      >
-        <fpc-form-control controlId="accRole" [(ngModel)]="accountForm.role" name="accRole" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        forId="accPosition"
-        i18n-label="@@featureAccountingAccounts-statementPosition"
-        label="Statement position"
-      >
-        <fpc-form-control controlId="accPosition" [(ngModel)]="accountForm.statementPosition" name="accPosition" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="accTaxCode"
-        i18n-label="@@featureAccountingAccounts-defaultTaxCode"
-        label="Default tax code"
-      >
-        <fpc-form-control
-          controlType="select"
-          controlId="accTaxCode"
-          [(ngModel)]="accountForm.defaultTaxCodeId"
-          name="accTaxCode"
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Settings"
+    i18n-title="@@featureAccountingAccounts-accountSettingsCardTitle"
+    data-testid="accounting-account-settings-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="accRole"
+          i18n-label="@@featureAccountingAccounts-role"
+          label="System role"
+          i18n-hint="@@featureAccountingAccounts-roleHint"
+          hint="e.g. receivables, bank, revenue_standard"
         >
-          <option value="" i18n="@@featureAccountingAccounts-none">None</option>
-          @for (taxCode of taxCodes().data ?? []; track taxCode.id) {
-            <option [value]="taxCode.id">{{ taxCode.name }} ({{ taxCode.code }})</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6 d-flex flex-column justify-content-end gap-1">
-      <fpc-form-check
-        checkId="accAutomatic"
-        [(ngModel)]="accountForm.isAutomatic"
-        name="accAutomatic"
-        i18n-label="@@featureAccountingAccounts-isAutomatic"
-        label="Automatic VAT account (splits VAT with the default tax code)"
-      />
-      <fpc-form-check
-        checkId="accActive"
-        [(ngModel)]="accountForm.isActive"
-        name="accActive"
-        i18n-label="@@featureAccountingAccounts-isActive"
-        label="Active"
-      />
-    </div>
-    <div class="col-12">
-      <fpc-form-field forId="accDescription" i18n-label="@@featureAccountingAccounts-description" label="Description">
-        <fpc-form-control
-          controlType="textarea"
-          controlId="accDescription"
-          [(ngModel)]="accountForm.description"
-          name="accDescription"
+          <fpc-form-control controlId="accRole" [(ngModel)]="accountForm.role" name="accRole" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="accPosition"
+          i18n-label="@@featureAccountingAccounts-statementPosition"
+          label="Statement position"
+        >
+          <fpc-form-control controlId="accPosition" [(ngModel)]="accountForm.statementPosition" name="accPosition" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="accTaxCode"
+          i18n-label="@@featureAccountingAccounts-defaultTaxCode"
+          label="Default tax code"
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="accTaxCode"
+            [(ngModel)]="accountForm.defaultTaxCodeId"
+            name="accTaxCode"
+          >
+            <option value="" i18n="@@featureAccountingAccounts-none">None</option>
+            @for (taxCode of taxCodes().data ?? []; track taxCode.id) {
+              <option [value]="taxCode.id">{{ taxCode.name }} ({{ taxCode.code }})</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6 d-flex flex-column justify-content-end gap-1">
+        <fpc-form-check
+          checkId="accAutomatic"
+          [(ngModel)]="accountForm.isAutomatic"
+          name="accAutomatic"
+          i18n-label="@@featureAccountingAccounts-isAutomatic"
+          label="Automatic VAT account (splits VAT with the default tax code)"
         />
-      </fpc-form-field>
+        <fpc-form-check
+          checkId="accActive"
+          [(ngModel)]="accountForm.isActive"
+          name="accActive"
+          i18n-label="@@featureAccountingAccounts-isActive"
+          label="Active"
+        />
+      </div>
     </div>
-  </div>
+  </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mt-3" variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !accountFormValid()" (clicked)="submitAccount()">
@@ -439,6 +455,7 @@
 
 <fpc-modal
   [(open)]="importModalOpen"
+  size="lg"
   i18n-title="@@featureAccountingAccounts-importAccounts"
   title="Import accounts"
   data-testid="accounting-import-modal"
@@ -447,15 +464,22 @@
     CSV with the columns number;name[;type[;position]] or a DATEV account labels file (Kontenbeschriftungen). Existing
     numbers are updated, new ones created.
   </p>
-  <label class="form-label" for="accImportFile" i18n="@@featureAccountingAccounts-file">File</label>
-  <input
-    id="accImportFile"
-    class="form-control"
-    type="file"
-    accept=".csv,.txt"
-    (change)="onImportFile($event)"
-    data-testid="accounting-import-file"
-  />
+  <fpc-item-card
+    class="d-block"
+    title="File"
+    i18n-title="@@featureAccountingAccounts-importFileCardTitle"
+    data-testid="accounting-import-file-card"
+  >
+    <label class="form-label" for="accImportFile" i18n="@@featureAccountingAccounts-file">File</label>
+    <input
+      id="accImportFile"
+      class="form-control"
+      type="file"
+      accept=".csv,.txt"
+      (change)="onImportFile($event)"
+      data-testid="accounting-import-file"
+    />
+  </fpc-item-card>
   @if (mutationError(); as err) {
     <fpc-alert class="d-block mt-2" variant="danger" [message]="err" />
   }
@@ -471,147 +495,185 @@
 </fpc-modal>
 
 <fpc-modal [(open)]="taxCodeModalOpen" size="lg" [title]="taxCodeModalTitle()" data-testid="accounting-tax-code-modal">
-  <div class="row g-3 mb-3">
-    <div class="col-md-4">
-      <fpc-form-field
-        forId="accTcCode"
-        i18n-label="@@featureAccountingAccounts-code"
-        label="Code"
-        required
-        i18n-hint="@@featureAccountingAccounts-codeHint"
-        hint="Uppercase letters, digits, underscores"
-      >
-        <fpc-form-control
-          controlId="accTcCode"
-          [(ngModel)]="taxCodeForm.code"
-          name="accTcCode"
-          [readOnly]="editingTaxCode() !== null"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAccountingAccounts-taxCodeDetailsCardTitle"
+    data-testid="accounting-tax-code-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="accTcCode"
+          i18n-label="@@featureAccountingAccounts-code"
+          label="Code"
+          required
+          i18n-hint="@@featureAccountingAccounts-codeHint"
+          hint="Uppercase letters, digits, underscores"
+        >
+          <fpc-form-control
+            controlId="accTcCode"
+            [(ngModel)]="taxCodeForm.code"
+            name="accTcCode"
+            [readOnly]="editingTaxCode() !== null"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-8">
+        <fpc-form-field forId="accTcName" i18n-label="@@featureAccountingAccounts-name" label="Name" required>
+          <fpc-form-control controlId="accTcName" [(ngModel)]="taxCodeForm.name" name="accTcName" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="accTcKind" i18n-label="@@featureAccountingAccounts-kind" label="Kind">
+          <fpc-form-control
+            controlType="select"
+            controlId="accTcKind"
+            [(ngModel)]="taxCodeForm.kind"
+            name="accTcKind"
+            [disabled]="editingTaxCode() !== null"
+          >
+            @for (kind of taxCodeKinds; track kind) {
+              <option [value]="kind">{{ taxKindLabel(kind) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="accTcRate"
+          i18n-label="@@featureAccountingAccounts-rate"
+          label="Rate (%)"
+          i18n-hint="@@featureAccountingAccounts-rateHint"
+          hint="Empty: rate of the document line (OSS)"
+        >
+          <fpc-form-control
+            controlId="accTcRate"
+            inputType="number"
+            min="0"
+            max="100"
+            step="0.01"
+            [(ngModel)]="taxCodeForm.rate"
+            name="accTcRate"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="accTcBuKey" i18n-label="@@featureAccountingAccounts-datevBuKey" label="DATEV BU key">
+          <fpc-form-control controlId="accTcBuKey" [(ngModel)]="taxCodeForm.datevBuKey" name="accTcBuKey" />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Accounts"
+    i18n-title="@@featureAccountingAccounts-taxCodeAccountsCardTitle"
+    data-testid="accounting-tax-code-accounts-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field forId="accTcAccount" i18n-label="@@featureAccountingAccounts-taxAccount" label="VAT account">
+          <fpc-form-control
+            controlType="select"
+            controlId="accTcAccount"
+            [(ngModel)]="taxCodeForm.accountId"
+            name="accTcAccount"
+          >
+            <option value="" i18n="@@featureAccountingAccounts-none">None</option>
+            @for (account of accounts().data ?? []; track account.id) {
+              <option [value]="account.id">{{ account.number }} {{ account.name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="accTcReverseAccount"
+          i18n-label="@@featureAccountingAccounts-reverseAccount"
+          label="Reverse-charge account"
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="accTcReverseAccount"
+            [(ngModel)]="taxCodeForm.reverseAccountId"
+            name="accTcReverseAccount"
+          >
+            <option value="" i18n="@@featureAccountingAccounts-none">None</option>
+            @for (account of accounts().data ?? []; track account.id) {
+              <option [value]="account.id">{{ account.number }} {{ account.name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Tax return boxes"
+    i18n-title="@@featureAccountingAccounts-taxCodeBoxesCardTitle"
+    data-testid="accounting-tax-code-boxes-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field forId="accTcBaseBox" i18n-label="@@featureAccountingAccounts-baseBox" label="Base box">
+          <fpc-form-control controlId="accTcBaseBox" [(ngModel)]="taxCodeForm.baseBox" name="accTcBaseBox" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field forId="accTcTaxBox" i18n-label="@@featureAccountingAccounts-taxBox" label="Tax box">
+          <fpc-form-control controlId="accTcTaxBox" [(ngModel)]="taxCodeForm.taxBox" name="accTcTaxBox" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          forId="accTcReverseBox"
+          i18n-label="@@featureAccountingAccounts-reverseTaxBox"
+          label="Reverse tax box"
+        >
+          <fpc-form-control
+            controlId="accTcReverseBox"
+            [(ngModel)]="taxCodeForm.reverseTaxBox"
+            name="accTcReverseBox"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureAccountingAccounts-taxCodeOptionsCardTitle"
+    data-testid="accounting-tax-code-options-card"
+  >
+    <div class="row g-3">
+      <div class="col-12 d-flex flex-wrap gap-3">
+        <fpc-form-check
+          checkId="accTcEcSales"
+          [(ngModel)]="taxCodeForm.ecSalesList"
+          name="accTcEcSales"
+          i18n-label="@@featureAccountingAccounts-ecSalesList"
+          label="EC sales list"
         />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-8">
-      <fpc-form-field forId="accTcName" i18n-label="@@featureAccountingAccounts-name" label="Name" required>
-        <fpc-form-control controlId="accTcName" [(ngModel)]="taxCodeForm.name" name="accTcName" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field forId="accTcKind" i18n-label="@@featureAccountingAccounts-kind" label="Kind">
-        <fpc-form-control
-          controlType="select"
-          controlId="accTcKind"
-          [(ngModel)]="taxCodeForm.kind"
-          name="accTcKind"
-          [disabled]="editingTaxCode() !== null"
-        >
-          @for (kind of taxCodeKinds; track kind) {
-            <option [value]="kind">{{ taxKindLabel(kind) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        forId="accTcRate"
-        i18n-label="@@featureAccountingAccounts-rate"
-        label="Rate (%)"
-        i18n-hint="@@featureAccountingAccounts-rateHint"
-        hint="Empty: rate of the document line (OSS)"
-      >
-        <fpc-form-control
-          controlId="accTcRate"
-          inputType="number"
-          min="0"
-          max="100"
-          step="0.01"
-          [(ngModel)]="taxCodeForm.rate"
-          name="accTcRate"
+        <fpc-form-check
+          checkId="accTcOss"
+          [(ngModel)]="taxCodeForm.oss"
+          name="accTcOss"
+          i18n-label="@@featureAccountingAccounts-oss"
+          label="OSS"
         />
-      </fpc-form-field>
+        <fpc-form-check
+          checkId="accTcActive"
+          [(ngModel)]="taxCodeForm.isActive"
+          name="accTcActive"
+          i18n-label="@@featureAccountingAccounts-isActive"
+          label="Active"
+        />
+      </div>
     </div>
-    <div class="col-md-4">
-      <fpc-form-field forId="accTcBuKey" i18n-label="@@featureAccountingAccounts-datevBuKey" label="DATEV BU key">
-        <fpc-form-control controlId="accTcBuKey" [(ngModel)]="taxCodeForm.datevBuKey" name="accTcBuKey" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="accTcAccount" i18n-label="@@featureAccountingAccounts-taxAccount" label="VAT account">
-        <fpc-form-control
-          controlType="select"
-          controlId="accTcAccount"
-          [(ngModel)]="taxCodeForm.accountId"
-          name="accTcAccount"
-        >
-          <option value="" i18n="@@featureAccountingAccounts-none">None</option>
-          @for (account of accounts().data ?? []; track account.id) {
-            <option [value]="account.id">{{ account.number }} {{ account.name }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="accTcReverseAccount"
-        i18n-label="@@featureAccountingAccounts-reverseAccount"
-        label="Reverse-charge account"
-      >
-        <fpc-form-control
-          controlType="select"
-          controlId="accTcReverseAccount"
-          [(ngModel)]="taxCodeForm.reverseAccountId"
-          name="accTcReverseAccount"
-        >
-          <option value="" i18n="@@featureAccountingAccounts-none">None</option>
-          @for (account of accounts().data ?? []; track account.id) {
-            <option [value]="account.id">{{ account.number }} {{ account.name }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field forId="accTcBaseBox" i18n-label="@@featureAccountingAccounts-baseBox" label="Base box">
-        <fpc-form-control controlId="accTcBaseBox" [(ngModel)]="taxCodeForm.baseBox" name="accTcBaseBox" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field forId="accTcTaxBox" i18n-label="@@featureAccountingAccounts-taxBox" label="Tax box">
-        <fpc-form-control controlId="accTcTaxBox" [(ngModel)]="taxCodeForm.taxBox" name="accTcTaxBox" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        forId="accTcReverseBox"
-        i18n-label="@@featureAccountingAccounts-reverseTaxBox"
-        label="Reverse tax box"
-      >
-        <fpc-form-control controlId="accTcReverseBox" [(ngModel)]="taxCodeForm.reverseTaxBox" name="accTcReverseBox" />
-      </fpc-form-field>
-    </div>
-    <div class="col-12 d-flex flex-wrap gap-3">
-      <fpc-form-check
-        checkId="accTcEcSales"
-        [(ngModel)]="taxCodeForm.ecSalesList"
-        name="accTcEcSales"
-        i18n-label="@@featureAccountingAccounts-ecSalesList"
-        label="EC sales list"
-      />
-      <fpc-form-check
-        checkId="accTcOss"
-        [(ngModel)]="taxCodeForm.oss"
-        name="accTcOss"
-        i18n-label="@@featureAccountingAccounts-oss"
-        label="OSS"
-      />
-      <fpc-form-check
-        checkId="accTcActive"
-        [(ngModel)]="taxCodeForm.isActive"
-        name="accTcActive"
-        i18n-label="@@featureAccountingAccounts-isActive"
-        label="Active"
-      />
-    </div>
-  </div>
+  </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mt-3" variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !taxCodeFormValid()" (clicked)="submitTaxCode()">
@@ -631,74 +693,97 @@
   [title]="ledgerTitle()"
   data-testid="accounting-ledger-modal"
 >
-  <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
-    <fpc-form-field forId="accLedgerFrom" i18n-label="@@featureAccountingAccounts-from" label="From">
-      <fpc-form-control controlId="accLedgerFrom" inputType="date" [(ngModel)]="ledgerFrom" name="accLedgerFrom" />
-    </fpc-form-field>
-    <fpc-form-field forId="accLedgerTo" i18n-label="@@featureAccountingAccounts-to" label="To">
-      <fpc-form-control controlId="accLedgerTo" inputType="date" [(ngModel)]="ledgerTo" name="accLedgerTo" />
-    </fpc-form-field>
-    <fpc-button variant="secondary" class="mb-3" (clicked)="loadLedger()">
-      <span i18n="@@featureAccountingAccounts-show">Show</span>
-    </fpc-button>
-  </div>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Period"
+    i18n-title="@@featureAccountingAccounts-ledgerPeriodCardTitle"
+    data-testid="accounting-ledger-period-card"
+  >
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <fpc-form-field forId="accLedgerFrom" i18n-label="@@featureAccountingAccounts-from" label="From">
+          <fpc-form-control controlId="accLedgerFrom" inputType="date" [(ngModel)]="ledgerFrom" name="accLedgerFrom" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-5">
+        <fpc-form-field forId="accLedgerTo" i18n-label="@@featureAccountingAccounts-to" label="To">
+          <fpc-form-control controlId="accLedgerTo" inputType="date" [(ngModel)]="ledgerTo" name="accLedgerTo" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-2 d-grid">
+        <fpc-button variant="secondary" class="mb-3 mb-md-0" (clicked)="loadLedger()">
+          <span i18n="@@featureAccountingAccounts-show">Show</span>
+        </fpc-button>
+      </div>
+    </div>
+  </fpc-item-card>
   @if (ledger().loading) {
     <fpc-empty-state size="sm" loading />
   } @else if (ledger().error; as err) {
     <fpc-alert variant="danger" [message]="err" />
   } @else if (ledger().data; as data) {
-    <table class="accounting-table" data-testid="accounting-ledger">
-      <thead>
-        <tr>
-          <th i18n="@@featureAccountingAccounts-colEntry">Entry</th>
-          <th i18n="@@featureAccountingAccounts-colDate">Date</th>
-          <th i18n="@@featureAccountingAccounts-colDocument">Document</th>
-          <th i18n="@@featureAccountingAccounts-colText">Text</th>
-          <th class="accounting-amount" i18n="@@featureAccountingAccounts-colDebit">Debit</th>
-          <th class="accounting-amount" i18n="@@featureAccountingAccounts-colCredit">Credit</th>
-          <th class="accounting-amount" i18n="@@featureAccountingAccounts-colBalance">Balance</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td colspan="6" class="fw-semibold" i18n="@@featureAccountingAccounts-opening">Opening balance</td>
-          <td class="accounting-amount fw-semibold">{{ money(data.opening) }}</td>
-        </tr>
-        @for (item of data.items; track $index) {
+    <fpc-item-card
+      class="d-block"
+      flush
+      title="Bookings"
+      i18n-title="@@featureAccountingAccounts-ledgerBookingsCardTitle"
+      data-testid="accounting-ledger-bookings-card"
+    >
+      <table class="accounting-table" data-testid="accounting-ledger">
+        <thead>
           <tr>
-            <td class="accounting-mono">{{ item.entryNumber }}</td>
-            <td>{{ date(item.postingDate) }}</td>
-            <td>{{ item.documentNumber ?? '-' }}</td>
-            <td>
-              {{ item.lineDescription || item.description }}
-              <div class="small text-body-secondary d-flex flex-wrap align-items-center gap-2 mt-1">
-                <span>{{ sourceLabel(item.sourceType) }}</span>
-                <fpc-badge tone="neutral" size="sm">{{ kindLabel(item.kind) }}</fpc-badge>
-              </div>
-            </td>
-            <td class="accounting-amount">{{ item.debit ? money(item.debit) : '' }}</td>
-            <td class="accounting-amount">{{ item.credit ? money(item.credit) : '' }}</td>
-            <td class="accounting-amount" [class.accounting-negative]="item.running < 0">{{ money(item.running) }}</td>
+            <th i18n="@@featureAccountingAccounts-colEntry">Entry</th>
+            <th i18n="@@featureAccountingAccounts-colDate">Date</th>
+            <th i18n="@@featureAccountingAccounts-colDocument">Document</th>
+            <th i18n="@@featureAccountingAccounts-colText">Text</th>
+            <th class="accounting-amount" i18n="@@featureAccountingAccounts-colDebit">Debit</th>
+            <th class="accounting-amount" i18n="@@featureAccountingAccounts-colCredit">Credit</th>
+            <th class="accounting-amount" i18n="@@featureAccountingAccounts-colBalance">Balance</th>
           </tr>
-        } @empty {
+        </thead>
+        <tbody>
           <tr>
-            <td colspan="7" class="text-body-secondary" i18n="@@featureAccountingAccounts-noLedgerItems">
-              No bookings in this period.
-            </td>
+            <td colspan="6" class="fw-semibold" i18n="@@featureAccountingAccounts-opening">Opening balance</td>
+            <td class="accounting-amount fw-semibold">{{ money(data.opening) }}</td>
           </tr>
-        }
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colspan="6" i18n="@@featureAccountingAccounts-closingBalance">Closing balance</td>
-          <td class="accounting-amount">{{ money(data.closing) }}</td>
-        </tr>
-      </tfoot>
-    </table>
-    @if (data.total > data.items.length) {
-      <p class="small text-body-secondary mt-2" i18n="@@featureAccountingAccounts-ledgerTruncated">
-        Showing the first {{ data.items.length }} of {{ data.total }} bookings; narrow the period to see more.
-      </p>
-    }
+          @for (item of data.items; track $index) {
+            <tr>
+              <td class="accounting-mono">{{ item.entryNumber }}</td>
+              <td>{{ date(item.postingDate) }}</td>
+              <td>{{ item.documentNumber ?? '-' }}</td>
+              <td>
+                {{ item.lineDescription || item.description }}
+                <div class="small text-body-secondary d-flex flex-wrap align-items-center gap-2 mt-1">
+                  <span>{{ sourceLabel(item.sourceType) }}</span>
+                  <fpc-badge tone="neutral" size="sm">{{ kindLabel(item.kind) }}</fpc-badge>
+                </div>
+              </td>
+              <td class="accounting-amount">{{ item.debit ? money(item.debit) : '' }}</td>
+              <td class="accounting-amount">{{ item.credit ? money(item.credit) : '' }}</td>
+              <td class="accounting-amount" [class.accounting-negative]="item.running < 0">
+                {{ money(item.running) }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-body-secondary" i18n="@@featureAccountingAccounts-noLedgerItems">
+                No bookings in this period.
+              </td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="6" i18n="@@featureAccountingAccounts-closingBalance">Closing balance</td>
+            <td class="accounting-amount">{{ money(data.closing) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+      @if (data.total > data.items.length) {
+        <p class="small text-body-secondary px-3 py-2 mb-0" i18n="@@featureAccountingAccounts-ledgerTruncated">
+          Showing the first {{ data.items.length }} of {{ data.total }} bookings; narrow the period to see more.
+        </p>
+      }
+    </fpc-item-card>
   }
 </fpc-modal>

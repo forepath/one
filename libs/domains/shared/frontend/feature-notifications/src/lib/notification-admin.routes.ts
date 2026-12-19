@@ -4,11 +4,7 @@ import {
   adminWebhooksReducer,
   createAdminWebhook$,
   deleteAdminWebhook$,
-  loadAdminWebhookDeliveries$,
-  loadAdminWebhookDeliveriesBatch$,
   loadAdminWebhookEventTypes$,
-  loadAdminWebhooks$,
-  loadAdminWebhooksBatch$,
   rotateAdminWebhookSigningSecret$,
   testAdminWebhook$,
   updateAdminWebhook$,
@@ -61,16 +57,12 @@ export const notificationAdminProviders = [
   AdminWebhooksFacade,
   provideState('adminWebhooks', adminWebhooksReducer),
   provideEffects({
-    loadAdminWebhooks$,
-    loadAdminWebhooksBatch$,
     loadAdminWebhookEventTypes$,
     createAdminWebhook$,
     updateAdminWebhook$,
     deleteAdminWebhook$,
     testAdminWebhook$,
     rotateAdminWebhookSigningSecret$,
-    loadAdminWebhookDeliveries$,
-    loadAdminWebhookDeliveriesBatch$,
   }),
 ];
 

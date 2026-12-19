@@ -50,20 +50,34 @@
     />
   }
 
-  @let loadingLists = (loading$ | async) === true;
   @switch (selectedLane()) {
     @case ('connections') {
+      @if (connectionsPage.error(); as listError) {
+        <fpc-alert
+          [flush]="true"
+          variant="danger"
+          [message]="listError"
+          [dismissible]="true"
+          [closeAriaLabel]="dismissAriaLabel"
+          (closed)="connectionsPage.clearError()"
+          data-testid="atlassian-connections-list-error"
+        />
+      }
       <fpc-data-table
         class="flex-grow-1 min-h-0"
         [ariaLabel]="adminLaneLabel('connections')"
         [columns]="connectionColumns"
-        [rows]="connections()"
-        paging="client"
+        [rows]="connectionsPage.rows()"
+        paging="server"
+        [(page)]="connectionsPage.page"
+        [(pageSize)]="connectionsPage.pageSize"
+        [hasNext]="connectionsPage.hasNext()"
+        [clientSort]="false"
         persistKey="agenstra-atlassian-connections"
-        [(query)]="connectionsSearchQuery"
+        [(query)]="connectionsPage.search"
         [searchPlaceholder]="searchConnectionsPlaceholder"
-        [filtered]="!!connectionsSearchQuery().trim()"
-        [loading]="loadingLists && connections().length === 0"
+        [filtered]="!!connectionsPage.search().trim()"
+        [loading]="connectionsPage.loading()"
         selectable
         [(selected)]="selectedConnectionIds"
         [rowMenu]="connectionRowMenu"
@@ -76,7 +90,7 @@
           <fpc-button
             variant="dark"
             iconOnly
-            [disabled]="(loading$ | async) === true"
+            [disabled]="connectionsPage.loading()"
             [ariaLabel]="refreshTitle"
             [title]="refreshTitle"
             (clicked)="refresh()"
@@ -130,17 +144,32 @@
       </fpc-data-table>
     }
     @case ('configs') {
+      @if (configsPage.error(); as listError) {
+        <fpc-alert
+          [flush]="true"
+          variant="danger"
+          [message]="listError"
+          [dismissible]="true"
+          [closeAriaLabel]="dismissAriaLabel"
+          (closed)="configsPage.clearError()"
+          data-testid="atlassian-configs-list-error"
+        />
+      }
       <fpc-data-table
         class="flex-grow-1 min-h-0"
         [ariaLabel]="adminLaneLabel('configs')"
         [columns]="configColumns"
-        [rows]="configs()"
-        paging="client"
+        [rows]="configsPage.rows()"
+        paging="server"
+        [(page)]="configsPage.page"
+        [(pageSize)]="configsPage.pageSize"
+        [hasNext]="configsPage.hasNext()"
+        [clientSort]="false"
         persistKey="agenstra-atlassian-configs"
-        [(query)]="configsSearchQuery"
+        [(query)]="configsPage.search"
         [searchPlaceholder]="searchConfigsPlaceholder"
-        [filtered]="!!configsSearchQuery().trim()"
-        [loading]="loadingLists && configs().length === 0"
+        [filtered]="!!configsPage.search().trim()"
+        [loading]="configsPage.loading()"
         selectable
         [(selected)]="selectedConfigIds"
         [rowMenu]="configRowMenu"
@@ -154,7 +183,7 @@
           <fpc-button
             variant="dark"
             iconOnly
-            [disabled]="(loading$ | async) === true"
+            [disabled]="configsPage.loading()"
             [ariaLabel]="refreshTitle"
             [title]="refreshTitle"
             (clicked)="refresh()"
@@ -290,123 +319,139 @@
     (closed)="onCreateConnectionModalHidden()"
   >
     @let newErrors = newConnectionErrors();
-    <div class="row g-2">
-      <div class="col-12">
-        <fpc-form-check-group
-          inline
-          i18n-label="@@featureAtlassianImportAdmin-authTypeLabel"
-          label="Authentication"
-          legendId="newConnAuthTypeLegend"
-        >
-          @for (option of authTypeOptions; track option.value) {
-            <fpc-form-check
-              type="radio"
-              inline
-              name="newConnAuthType"
-              [checkId]="'newConnAuthType-' + option.value"
-              [value]="option.value"
-              [checked]="newConnection.authType === option.value"
-              (valueSelect)="onNewConnectionAuthTypeSelect($event)"
-              [label]="option.label"
-              data-testid="atlassian-connection-auth-type"
-            />
-          }
-        </fpc-form-check-group>
-        <p class="form-text mt-1 mb-0">
-          @for (option of authTypeOptions; track option.value) {
-            @if (newConnection.authType === option.value) {
-              {{ option.hint }}
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Connection"
+      i18n-title="@@featureAtlassianImportAdmin-connectionCardTitle"
+      data-testid="atlassian-new-connection-card-connection"
+    >
+      <div class="row g-2">
+        <div class="col-12">
+          <fpc-form-check-group
+            inline
+            i18n-label="@@featureAtlassianImportAdmin-authTypeLabel"
+            label="Authentication"
+            legendId="newConnAuthTypeLegend"
+          >
+            @for (option of authTypeOptions; track option.value) {
+              <fpc-form-check
+                type="radio"
+                inline
+                name="newConnAuthType"
+                [checkId]="'newConnAuthType-' + option.value"
+                [value]="option.value"
+                [checked]="newConnection.authType === option.value"
+                (valueSelect)="onNewConnectionAuthTypeSelect($event)"
+                [label]="option.label"
+                data-testid="atlassian-connection-auth-type"
+              />
             }
-          }
-        </p>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          forId="newConnLabel"
-          i18n-label="@@featureAtlassianImportAdmin-newConnLabel"
-          label="Label (optional)"
-        >
-          <fpc-form-control controlId="newConnLabel" [(ngModel)]="newConnection.label" />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-6">
-        <fpc-form-field
-          forId="newConnBase"
-          i18n-label="@@featureAtlassianImportAdmin-newConnBaseUrl"
-          label="Base URL"
-          required
-          [error]="connectionFieldError(newErrors, 'baseUrl')"
-        >
-          <fpc-form-control
-            controlId="newConnBase"
-            [(ngModel)]="newConnection.baseUrl"
-            placeholder="https://your-site.atlassian.net"
-            i18n-placeholder="@@featureAtlassianImportAdmin-newConnBaseUrlPlaceholder"
-          />
-        </fpc-form-field>
-      </div>
-      @if (newConnection.authType === 'app') {
+          </fpc-form-check-group>
+          <p class="form-text mt-1 mb-0">
+            @for (option of authTypeOptions; track option.value) {
+              @if (newConnection.authType === option.value) {
+                {{ option.hint }}
+              }
+            }
+          </p>
+        </div>
         <div class="col-md-6">
           <fpc-form-field
-            forId="newConnClientId"
-            i18n-label="@@featureAtlassianImportAdmin-oauthClientId"
-            label="Client ID"
+            forId="newConnLabel"
+            i18n-label="@@featureAtlassianImportAdmin-newConnLabel"
+            label="Label (optional)"
+          >
+            <fpc-form-control controlId="newConnLabel" [(ngModel)]="newConnection.label" />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            forId="newConnBase"
+            i18n-label="@@featureAtlassianImportAdmin-newConnBaseUrl"
+            label="Base URL"
             required
-            [error]="connectionFieldError(newErrors, 'oauthClientId')"
+            [error]="connectionFieldError(newErrors, 'baseUrl')"
           >
             <fpc-form-control
-              controlId="newConnClientId"
-              [(ngModel)]="newConnection.oauthClientId"
-              autocomplete="off"
+              controlId="newConnBase"
+              [(ngModel)]="newConnection.baseUrl"
+              placeholder="https://your-site.atlassian.net"
+              i18n-placeholder="@@featureAtlassianImportAdmin-newConnBaseUrlPlaceholder"
             />
           </fpc-form-field>
         </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="newConnClientSecret"
-            i18n-label="@@featureAtlassianImportAdmin-oauthClientSecret"
-            label="Client secret"
-            required
-            [error]="connectionFieldError(newErrors, 'oauthClientSecret')"
-          >
-            <fpc-form-control
-              controlId="newConnClientSecret"
-              inputType="password"
-              [(ngModel)]="newConnection.oauthClientSecret"
-              autocomplete="new-password"
-            />
-          </fpc-form-field>
-        </div>
-      } @else {
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="newConnEmail"
-            i18n-label="@@featureAtlassianImportAdmin-newConnAccountEmail"
-            label="Account email"
-            required
-            [error]="connectionFieldError(newErrors, 'accountEmail')"
-          >
-            <fpc-form-control controlId="newConnEmail" inputType="email" [(ngModel)]="newConnection.accountEmail" />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="newConnToken"
-            i18n-label="@@featureAtlassianImportAdmin-newConnApiToken"
-            label="API token"
-            required
-            [error]="connectionFieldError(newErrors, 'apiToken')"
-          >
-            <fpc-form-control
-              controlId="newConnToken"
-              inputType="password"
-              [(ngModel)]="newConnection.apiToken"
-              autocomplete="new-password"
-            />
-          </fpc-form-field>
-        </div>
-      }
-    </div>
+      </div>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Credentials"
+      i18n-title="@@featureAtlassianImportAdmin-credentialsCardTitle"
+      data-testid="atlassian-new-connection-card-credentials"
+    >
+      <div class="row g-2">
+        @if (newConnection.authType === 'app') {
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newConnClientId"
+              i18n-label="@@featureAtlassianImportAdmin-oauthClientId"
+              label="Client ID"
+              required
+              [error]="connectionFieldError(newErrors, 'oauthClientId')"
+            >
+              <fpc-form-control
+                controlId="newConnClientId"
+                [(ngModel)]="newConnection.oauthClientId"
+                autocomplete="off"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newConnClientSecret"
+              i18n-label="@@featureAtlassianImportAdmin-oauthClientSecret"
+              label="Client secret"
+              required
+              [error]="connectionFieldError(newErrors, 'oauthClientSecret')"
+            >
+              <fpc-form-control
+                controlId="newConnClientSecret"
+                inputType="password"
+                [(ngModel)]="newConnection.oauthClientSecret"
+                autocomplete="new-password"
+              />
+            </fpc-form-field>
+          </div>
+        } @else {
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newConnEmail"
+              i18n-label="@@featureAtlassianImportAdmin-newConnAccountEmail"
+              label="Account email"
+              required
+              [error]="connectionFieldError(newErrors, 'accountEmail')"
+            >
+              <fpc-form-control controlId="newConnEmail" inputType="email" [(ngModel)]="newConnection.accountEmail" />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newConnToken"
+              i18n-label="@@featureAtlassianImportAdmin-newConnApiToken"
+              label="API token"
+              required
+              [error]="connectionFieldError(newErrors, 'apiToken')"
+            >
+              <fpc-form-control
+                controlId="newConnToken"
+                inputType="password"
+                [(ngModel)]="newConnection.apiToken"
+                autocomplete="new-password"
+              />
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
     <div *fpcModalFooter>
       <fpc-button
         variant="primary"
@@ -428,246 +473,274 @@
     [closeOnBackdrop]="false"
     (closed)="onCreateConfigModalHidden()"
   >
-    <div class="row g-2">
-      <div class="col-md-4">
-        <fpc-form-field
-          forId="newCfgConn"
-          i18n-label="@@featureAtlassianImportAdmin-fieldConnection"
-          label="Connection"
-        >
-          <fpc-form-control controlType="select" controlId="newCfgConn" [(ngModel)]="newConfig.atlassianConnectionId">
-            <option value="" i18n="@@featureAtlassianImportAdmin-selectPlaceholder">Select...</option>
-            @for (c of connections(); track c.id) {
-              <option [value]="c.id">{{ connectionLabel(c) }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-md-4">
-        <fpc-form-field
-          forId="newCfgClient"
-          i18n-label="@@featureAtlassianImportAdmin-fieldWorkspace"
-          label="Workspace"
-        >
-          <fpc-form-control
-            controlType="select"
-            controlId="newCfgClient"
-            [(ngModel)]="newConfig.clientId"
-            (ngModelChange)="onWorkspaceDataLoad($event)"
-          >
-            <option value="" i18n="@@featureAtlassianImportAdmin-selectPlaceholder">Select...</option>
-            @for (cl of clients(); track cl.id) {
-              <option [value]="cl.id">{{ cl.name }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-md-4">
-        <fpc-form-field forId="newCfgKind" i18n-label="@@featureAtlassianImportAdmin-fieldKind" label="Kind">
-          <fpc-form-control
-            controlType="select"
-            controlId="newCfgKind"
-            [ngModel]="newConfig.importKind"
-            (ngModelChange)="onNewConfigKindChange($event)"
-          >
-            <option value="jira" i18n="@@featureAtlassianImportAdmin-importKindJira">Jira</option>
-            <option value="confluence" i18n="@@featureAtlassianImportAdmin-importKindConfluence">Confluence</option>
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-12">
-        <fpc-form-switch
-          switchId="newCfgEn"
-          i18n-label="@@featureAtlassianImportAdmin-fieldEnabled"
-          label="Enabled"
-          [(ngModel)]="newConfig.enabled"
-        />
-      </div>
-      @if (newConfig.importKind === 'jira') {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="General"
+      i18n-title="@@featureAtlassianImportAdmin-generalCardTitle"
+      data-testid="atlassian-new-config-card-general"
+    >
+      <div class="row g-2">
         <div class="col-md-4">
           <fpc-form-field
-            forId="newCfgBoard"
-            i18n-label="@@featureAtlassianImportAdmin-newBoardIdOptional"
-            label="Board ID (optional)"
+            forId="newCfgConn"
+            i18n-label="@@featureAtlassianImportAdmin-fieldConnection"
+            label="Connection"
           >
-            <fpc-form-control
-              controlId="newCfgBoard"
-              [(ngModel)]="newConfigJiraBoardIdText"
-              placeholder="e.g. 123"
-              i18n-placeholder="@@featureAtlassianImportAdmin-boardIdExamplePlaceholder"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-8">
-          <fpc-form-field
-            forId="newCfgJql"
-            i18n-label="@@featureAtlassianImportAdmin-fieldJql"
-            label="JQL"
-            [required]="true"
-          >
-            <fpc-form-control controlType="textarea" controlId="newCfgJql" [rows]="2" [(ngModel)]="newConfig.jql" />
-            <span fpcFormFieldHint i18n="@@featureAtlassianImportAdmin-jqlHelp">
-              Required. Imported issues are not capped per run.
-            </span>
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="newCfgSwimlane"
-            i18n-label="@@featureAtlassianImportAdmin-fieldImportSwimlane"
-            label="Import swimlane"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="newCfgSwimlane"
-              name="newCfgSwimlane"
-              [(ngModel)]="newConfig.importTargetTicketStatus"
-            >
-              @for (opt of jiraSwimlaneOptions; track opt.value) {
-                <option [value]="opt.value">{{ opt.label }}</option>
+            <fpc-form-control controlType="select" controlId="newCfgConn" [(ngModel)]="newConfig.atlassianConnectionId">
+              <option value="" i18n="@@featureAtlassianImportAdmin-selectPlaceholder">Select...</option>
+              @for (c of connections(); track c.id) {
+                <option [value]="c.id">{{ connectionLabel(c) }}</option>
               }
             </fpc-form-control>
           </fpc-form-field>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-4">
           <fpc-form-field
-            forId="newCfgParentTicket"
-            i18n-label="@@featureAtlassianImportAdmin-newParentTicketOptional"
-            label="Parent ticket (optional)"
+            forId="newCfgClient"
+            i18n-label="@@featureAtlassianImportAdmin-fieldWorkspace"
+            label="Workspace"
           >
-            <fpc-typeahead-select
-              inputId="newCfgParentTicket"
-              listboxId="newCfgParentTicket-listbox"
-              [openOnFocus]="true"
-              placeholder="Search by title or ID"
-              i18n-placeholder="@@featureAtlassianImportAdmin-searchParentTicketPlaceholder"
-              [query]="newParentTicketSearch"
-              (queryChange)="onNewParentTicketInput($event)"
-              [open]="newParentTicketSuggestOpen"
-              (openChange)="onNewParentTicketSuggestOpenChange($event)"
-              (cleared)="onNewParentTicketInput('')"
+            <fpc-form-control
+              controlType="select"
+              controlId="newCfgClient"
+              [(ngModel)]="newConfig.clientId"
+              (ngModelChange)="onWorkspaceDataLoad($event)"
             >
-              <div fpcTypeaheadSuggestions>
-                @for (t of newParentTicketSuggestions(); track t.id) {
-                  <button
-                    type="button"
-                    class="dropdown-item py-2 text-start"
-                    (mousedown)="onPickNewParentTicket(t, $event)"
-                  >
-                    <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                      <span class="font-monospace text-body-secondary small flex-shrink-0">{{ t.shas?.short }}</span>
-                      <span class="text-truncate small flex-grow-1 min-width-0">{{ t.title }}</span>
-                    </span>
-                  </button>
-                }
-              </div>
-            </fpc-typeahead-select>
-            @if (newConfig.agenstraParentTicketId) {
-              <span fpcFormFieldHint class="d-flex align-items-center gap-2">
-                <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentTicket">
-                  Selected: {{ newConfig.agenstraParentTicketId }}
-                </span>
-                <fpc-button
-                  variant="link"
-                  class="p-0"
-                  (clicked)="clearNewParentTicket()"
-                  i18n="@@featureAtlassianImportAdmin-clearSelection"
-                >
-                  Clear
-                </fpc-button>
+              <option value="" i18n="@@featureAtlassianImportAdmin-selectPlaceholder">Select...</option>
+              @for (cl of clients(); track cl.id) {
+                <option [value]="cl.id">{{ cl.name }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-field forId="newCfgKind" i18n-label="@@featureAtlassianImportAdmin-fieldKind" label="Kind">
+            <fpc-form-control
+              controlType="select"
+              controlId="newCfgKind"
+              [ngModel]="newConfig.importKind"
+              (ngModelChange)="onNewConfigKindChange($event)"
+            >
+              <option value="jira" i18n="@@featureAtlassianImportAdmin-importKindJira">Jira</option>
+              <option value="confluence" i18n="@@featureAtlassianImportAdmin-importKindConfluence">Confluence</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-check
+            checkId="newCfgEn"
+            i18n-label="@@featureAtlassianImportAdmin-fieldEnabled"
+            label="Enabled"
+            [(ngModel)]="newConfig.enabled"
+          />
+        </div>
+      </div>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Filter"
+      i18n-title="@@featureAtlassianImportAdmin-filterCardTitle"
+      data-testid="atlassian-new-config-card-filter"
+    >
+      <div class="row g-2">
+        @if (newConfig.importKind === 'jira') {
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="newCfgBoard"
+              i18n-label="@@featureAtlassianImportAdmin-newBoardIdOptional"
+              label="Board ID (optional)"
+            >
+              <fpc-form-control
+                controlId="newCfgBoard"
+                [(ngModel)]="newConfigJiraBoardIdText"
+                placeholder="e.g. 123"
+                i18n-placeholder="@@featureAtlassianImportAdmin-boardIdExamplePlaceholder"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-8">
+            <fpc-form-field
+              forId="newCfgJql"
+              i18n-label="@@featureAtlassianImportAdmin-fieldJql"
+              label="JQL"
+              [required]="true"
+            >
+              <fpc-form-control controlType="textarea" controlId="newCfgJql" [rows]="2" [(ngModel)]="newConfig.jql" />
+              <span fpcFormFieldHint i18n="@@featureAtlassianImportAdmin-jqlHelp">
+                Required. Imported issues are not capped per run.
               </span>
-            }
-          </fpc-form-field>
-        </div>
-      } @else {
-        <div class="col-md-4">
-          <fpc-form-field
-            forId="newCfgSpace"
-            i18n-label="@@featureAtlassianImportAdmin-newSpaceKeyOptional"
-            label="Space key (optional)"
-          >
-            <fpc-form-control controlId="newCfgSpace" [(ngModel)]="newConfig.confluenceSpaceKey" />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-4">
-          <fpc-form-field
-            forId="newCfgRoot"
-            i18n-label="@@featureAtlassianImportAdmin-newRootPageIdOptional"
-            label="Root page ID (optional)"
-          >
-            <fpc-form-control controlId="newCfgRoot" [(ngModel)]="newConfig.confluenceRootPageId" />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-12">
-          <fpc-form-field
-            forId="newCfgCql"
-            i18n-label="@@featureAtlassianImportAdmin-fieldCql"
-            label="CQL"
-            [required]="true"
-          >
-            <fpc-form-control controlType="textarea" controlId="newCfgCql" [rows]="2" [(ngModel)]="newConfig.cql" />
-            <span fpcFormFieldHint i18n="@@featureAtlassianImportAdmin-cqlHelp">
-              Required. Matching pages are fetched in full, paginated.
-            </span>
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="newCfgParentFolder"
-            i18n-label="@@featureAtlassianImportAdmin-newParentFolderOptional"
-            label="Parent folder (optional)"
-          >
-            <fpc-typeahead-select
-              inputId="newCfgParentFolder"
-              listboxId="newCfgParentFolder-listbox"
-              [openOnFocus]="true"
-              placeholder="Search folder title or SHA"
-              i18n-placeholder="@@featureAtlassianImportAdmin-searchParentFolderPlaceholder"
-              [query]="newParentFolderSearch"
-              (queryChange)="onNewParentFolderInput($event)"
-              [open]="newParentFolderSuggestOpen"
-              (openChange)="onNewParentFolderSuggestOpenChange($event)"
-              (cleared)="onNewParentFolderInput('')"
+            </fpc-form-field>
+          </div>
+        } @else {
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="newCfgSpace"
+              i18n-label="@@featureAtlassianImportAdmin-newSpaceKeyOptional"
+              label="Space key (optional)"
             >
-              <div fpcTypeaheadSuggestions>
-                @for (n of newParentFolderSuggestions(); track n.id) {
-                  <button
-                    type="button"
-                    class="dropdown-item py-2 text-start"
-                    (mousedown)="onPickNewParentFolder(n, $event)"
-                  >
-                    <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                      <span class="font-monospace text-body-secondary small flex-shrink-0">{{ n.shas.short }}</span>
-                      <span
-                        class="text-truncate small flex-grow-1 min-width-0"
-                        i18n="@@featureAtlassianImportAdmin-folderSuggestRow"
-                      >
-                        Folder: {{ n.title }}
+              <fpc-form-control controlId="newCfgSpace" [(ngModel)]="newConfig.confluenceSpaceKey" />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="newCfgRoot"
+              i18n-label="@@featureAtlassianImportAdmin-newRootPageIdOptional"
+              label="Root page ID (optional)"
+            >
+              <fpc-form-control controlId="newCfgRoot" [(ngModel)]="newConfig.confluenceRootPageId" />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-12">
+            <fpc-form-field
+              forId="newCfgCql"
+              i18n-label="@@featureAtlassianImportAdmin-fieldCql"
+              label="CQL"
+              [required]="true"
+            >
+              <fpc-form-control controlType="textarea" controlId="newCfgCql" [rows]="2" [(ngModel)]="newConfig.cql" />
+              <span fpcFormFieldHint i18n="@@featureAtlassianImportAdmin-cqlHelp">
+                Required. Matching pages are fetched in full, paginated.
+              </span>
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Destination"
+      i18n-title="@@featureAtlassianImportAdmin-destinationCardTitle"
+      data-testid="atlassian-new-config-card-destination"
+    >
+      <div class="row g-2">
+        @if (newConfig.importKind === 'jira') {
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newCfgSwimlane"
+              i18n-label="@@featureAtlassianImportAdmin-fieldImportSwimlane"
+              label="Import swimlane"
+            >
+              <fpc-form-control
+                controlType="select"
+                controlId="newCfgSwimlane"
+                name="newCfgSwimlane"
+                [(ngModel)]="newConfig.importTargetTicketStatus"
+              >
+                @for (opt of jiraSwimlaneOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newCfgParentTicket"
+              i18n-label="@@featureAtlassianImportAdmin-newParentTicketOptional"
+              label="Parent ticket (optional)"
+            >
+              <fpc-typeahead-select
+                inputId="newCfgParentTicket"
+                listboxId="newCfgParentTicket-listbox"
+                [openOnFocus]="true"
+                placeholder="Search by title or ID"
+                i18n-placeholder="@@featureAtlassianImportAdmin-searchParentTicketPlaceholder"
+                [query]="newParentTicketSearch"
+                (queryChange)="onNewParentTicketInput($event)"
+                [open]="newParentTicketSuggestOpen"
+                (openChange)="onNewParentTicketSuggestOpenChange($event)"
+                (cleared)="onNewParentTicketInput('')"
+              >
+                <div fpcTypeaheadSuggestions>
+                  @for (t of newParentTicketSuggestions(); track t.id) {
+                    <button
+                      type="button"
+                      class="dropdown-item py-2 text-start"
+                      (mousedown)="onPickNewParentTicket(t, $event)"
+                    >
+                      <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                        <span class="font-monospace text-body-secondary small flex-shrink-0">{{ t.shas?.short }}</span>
+                        <span class="text-truncate small flex-grow-1 min-width-0">{{ t.title }}</span>
                       </span>
-                    </span>
-                  </button>
-                }
-              </div>
-            </fpc-typeahead-select>
-            @if (newConfig.agenstraParentFolderId) {
-              <span fpcFormFieldHint class="d-flex align-items-center gap-2">
-                <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentFolder">
-                  Selected: {{ newConfig.agenstraParentFolderId }}
+                    </button>
+                  }
+                </div>
+              </fpc-typeahead-select>
+              @if (newConfig.agenstraParentTicketId) {
+                <span fpcFormFieldHint class="d-flex align-items-center gap-2">
+                  <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentTicket">
+                    Selected: {{ newConfig.agenstraParentTicketId }}
+                  </span>
+                  <fpc-button
+                    variant="link"
+                    class="p-0"
+                    (clicked)="clearNewParentTicket()"
+                    i18n="@@featureAtlassianImportAdmin-clearSelection"
+                  >
+                    Clear
+                  </fpc-button>
                 </span>
-                <fpc-button
-                  variant="link"
-                  class="p-0"
-                  (clicked)="clearNewParentFolder()"
-                  i18n="@@featureAtlassianImportAdmin-clearSelection"
-                >
-                  Clear
-                </fpc-button>
-              </span>
-            }
-          </fpc-form-field>
-        </div>
-      }
-    </div>
+              }
+            </fpc-form-field>
+          </div>
+        } @else {
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="newCfgParentFolder"
+              i18n-label="@@featureAtlassianImportAdmin-newParentFolderOptional"
+              label="Parent folder (optional)"
+            >
+              <fpc-typeahead-select
+                inputId="newCfgParentFolder"
+                listboxId="newCfgParentFolder-listbox"
+                [openOnFocus]="true"
+                placeholder="Search folder title or SHA"
+                i18n-placeholder="@@featureAtlassianImportAdmin-searchParentFolderPlaceholder"
+                [query]="newParentFolderSearch"
+                (queryChange)="onNewParentFolderInput($event)"
+                [open]="newParentFolderSuggestOpen"
+                (openChange)="onNewParentFolderSuggestOpenChange($event)"
+                (cleared)="onNewParentFolderInput('')"
+              >
+                <div fpcTypeaheadSuggestions>
+                  @for (n of newParentFolderSuggestions(); track n.id) {
+                    <button
+                      type="button"
+                      class="dropdown-item py-2 text-start"
+                      (mousedown)="onPickNewParentFolder(n, $event)"
+                    >
+                      <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                        <span class="font-monospace text-body-secondary small flex-shrink-0">{{ n.shas.short }}</span>
+                        <span
+                          class="text-truncate small flex-grow-1 min-width-0"
+                          i18n="@@featureAtlassianImportAdmin-folderSuggestRow"
+                        >
+                          Folder: {{ n.title }}
+                        </span>
+                      </span>
+                    </button>
+                  }
+                </div>
+              </fpc-typeahead-select>
+              @if (newConfig.agenstraParentFolderId) {
+                <span fpcFormFieldHint class="d-flex align-items-center gap-2">
+                  <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentFolder">
+                    Selected: {{ newConfig.agenstraParentFolderId }}
+                  </span>
+                  <fpc-button
+                    variant="link"
+                    class="p-0"
+                    (clicked)="clearNewParentFolder()"
+                    i18n="@@featureAtlassianImportAdmin-clearSelection"
+                  >
+                    Clear
+                  </fpc-button>
+                </span>
+              }
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
     <div *fpcModalFooter>
       <fpc-button
         variant="primary"
@@ -691,141 +764,165 @@
     @if (connectionToEdit) {
       @let editErrors = editConnectionErrors();
       @let switching = editConnectionSwitchesAuthType();
-      <div class="row g-2">
-        <div class="col-12">
-          <fpc-form-check-group
-            inline
-            i18n-label="@@featureAtlassianImportAdmin-authTypeLabel"
-            label="Authentication"
-            legendId="editConnAuthTypeLegend"
-          >
-            @for (option of authTypeOptions; track option.value) {
-              <fpc-form-check
-                type="radio"
-                inline
-                name="editConnAuthType"
-                [checkId]="'editConnAuthType-' + option.value"
-                [value]="option.value"
-                [checked]="editConnection.authType === option.value"
-                (valueSelect)="onEditConnectionAuthTypeSelect($event)"
-                [label]="option.label"
-              />
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Connection"
+        i18n-title="@@featureAtlassianImportAdmin-connectionCardTitle"
+        data-testid="atlassian-edit-connection-card-connection"
+      >
+        <div class="row g-2">
+          <div class="col-12">
+            <fpc-form-check-group
+              inline
+              i18n-label="@@featureAtlassianImportAdmin-authTypeLabel"
+              label="Authentication"
+              legendId="editConnAuthTypeLegend"
+            >
+              @for (option of authTypeOptions; track option.value) {
+                <fpc-form-check
+                  type="radio"
+                  inline
+                  name="editConnAuthType"
+                  [checkId]="'editConnAuthType-' + option.value"
+                  [value]="option.value"
+                  [checked]="editConnection.authType === option.value"
+                  (valueSelect)="onEditConnectionAuthTypeSelect($event)"
+                  [label]="option.label"
+                />
+              }
+            </fpc-form-check-group>
+            @if (switching) {
+              <p class="form-text mt-1 mb-0" i18n="@@featureAtlassianImportAdmin-authTypeSwitchHint">
+                Switching the authentication replaces the stored credentials; enter the new ones.
+              </p>
             }
-          </fpc-form-check-group>
-          @if (switching) {
-            <p class="form-text mt-1 mb-0" i18n="@@featureAtlassianImportAdmin-authTypeSwitchHint">
-              Switching the authentication replaces the stored credentials; enter the new ones.
-            </p>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="editConnLabel"
+              i18n-label="@@featureAtlassianImportAdmin-editConnLabel"
+              label="Label"
+            >
+              <fpc-form-control controlId="editConnLabel" [(ngModel)]="editConnection.label" />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="editConnBase"
+              i18n-label="@@featureAtlassianImportAdmin-editConnBaseUrl"
+              label="Base URL"
+              required
+              [error]="connectionFieldError(editErrors, 'baseUrl')"
+            >
+              <fpc-form-control controlId="editConnBase" [(ngModel)]="editConnection.baseUrl" />
+            </fpc-form-field>
+          </div>
+        </div>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Credentials"
+        i18n-title="@@featureAtlassianImportAdmin-credentialsCardTitle"
+        data-testid="atlassian-edit-connection-card-credentials"
+      >
+        <div class="row g-2">
+          @if (editConnection.authType === 'app') {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editConnClientId"
+                i18n-label="@@featureAtlassianImportAdmin-oauthClientId"
+                label="Client ID"
+                required
+                [error]="connectionFieldError(editErrors, 'oauthClientId')"
+              >
+                <fpc-form-control
+                  controlId="editConnClientId"
+                  [(ngModel)]="editConnection.oauthClientId"
+                  autocomplete="off"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-6">
+              @if (switching) {
+                <fpc-form-field
+                  forId="editConnClientSecret"
+                  i18n-label="@@featureAtlassianImportAdmin-oauthClientSecret"
+                  label="Client secret"
+                  required
+                  [error]="connectionFieldError(editErrors, 'oauthClientSecret')"
+                >
+                  <fpc-form-control
+                    controlId="editConnClientSecret"
+                    inputType="password"
+                    [(ngModel)]="editConnection.oauthClientSecret"
+                    autocomplete="new-password"
+                  />
+                </fpc-form-field>
+              } @else {
+                <fpc-form-field
+                  forId="editConnClientSecret"
+                  i18n-label="@@featureAtlassianImportAdmin-editConnNewClientSecretOptional"
+                  label="New client secret (optional)"
+                >
+                  <fpc-form-control
+                    controlId="editConnClientSecret"
+                    inputType="password"
+                    [(ngModel)]="editConnection.oauthClientSecret"
+                    autocomplete="new-password"
+                  />
+                </fpc-form-field>
+              }
+            </div>
+          } @else {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editConnEmail"
+                i18n-label="@@featureAtlassianImportAdmin-editConnAccountEmail"
+                label="Account email"
+                required
+                [error]="connectionFieldError(editErrors, 'accountEmail')"
+              >
+                <fpc-form-control
+                  controlId="editConnEmail"
+                  inputType="email"
+                  [(ngModel)]="editConnection.accountEmail"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-6">
+              @if (switching) {
+                <fpc-form-field
+                  forId="editConnToken"
+                  i18n-label="@@featureAtlassianImportAdmin-newConnApiToken"
+                  label="API token"
+                  required
+                  [error]="connectionFieldError(editErrors, 'apiToken')"
+                >
+                  <fpc-form-control
+                    controlId="editConnToken"
+                    inputType="password"
+                    [(ngModel)]="editConnection.apiToken"
+                    autocomplete="new-password"
+                  />
+                </fpc-form-field>
+              } @else {
+                <fpc-form-field
+                  forId="editConnToken"
+                  i18n-label="@@featureAtlassianImportAdmin-editConnNewApiTokenOptional"
+                  label="New API token (optional)"
+                >
+                  <fpc-form-control
+                    controlId="editConnToken"
+                    inputType="password"
+                    [(ngModel)]="editConnection.apiToken"
+                    autocomplete="new-password"
+                  />
+                </fpc-form-field>
+              }
+            </div>
           }
         </div>
-        <div class="col-md-6">
-          <fpc-form-field forId="editConnLabel" i18n-label="@@featureAtlassianImportAdmin-editConnLabel" label="Label">
-            <fpc-form-control controlId="editConnLabel" [(ngModel)]="editConnection.label" />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="editConnBase"
-            i18n-label="@@featureAtlassianImportAdmin-editConnBaseUrl"
-            label="Base URL"
-            required
-            [error]="connectionFieldError(editErrors, 'baseUrl')"
-          >
-            <fpc-form-control controlId="editConnBase" [(ngModel)]="editConnection.baseUrl" />
-          </fpc-form-field>
-        </div>
-        @if (editConnection.authType === 'app') {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="editConnClientId"
-              i18n-label="@@featureAtlassianImportAdmin-oauthClientId"
-              label="Client ID"
-              required
-              [error]="connectionFieldError(editErrors, 'oauthClientId')"
-            >
-              <fpc-form-control
-                controlId="editConnClientId"
-                [(ngModel)]="editConnection.oauthClientId"
-                autocomplete="off"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-6">
-            @if (switching) {
-              <fpc-form-field
-                forId="editConnClientSecret"
-                i18n-label="@@featureAtlassianImportAdmin-oauthClientSecret"
-                label="Client secret"
-                required
-                [error]="connectionFieldError(editErrors, 'oauthClientSecret')"
-              >
-                <fpc-form-control
-                  controlId="editConnClientSecret"
-                  inputType="password"
-                  [(ngModel)]="editConnection.oauthClientSecret"
-                  autocomplete="new-password"
-                />
-              </fpc-form-field>
-            } @else {
-              <fpc-form-field
-                forId="editConnClientSecret"
-                i18n-label="@@featureAtlassianImportAdmin-editConnNewClientSecretOptional"
-                label="New client secret (optional)"
-              >
-                <fpc-form-control
-                  controlId="editConnClientSecret"
-                  inputType="password"
-                  [(ngModel)]="editConnection.oauthClientSecret"
-                  autocomplete="new-password"
-                />
-              </fpc-form-field>
-            }
-          </div>
-        } @else {
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="editConnEmail"
-              i18n-label="@@featureAtlassianImportAdmin-editConnAccountEmail"
-              label="Account email"
-              required
-              [error]="connectionFieldError(editErrors, 'accountEmail')"
-            >
-              <fpc-form-control controlId="editConnEmail" inputType="email" [(ngModel)]="editConnection.accountEmail" />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-6">
-            @if (switching) {
-              <fpc-form-field
-                forId="editConnToken"
-                i18n-label="@@featureAtlassianImportAdmin-newConnApiToken"
-                label="API token"
-                required
-                [error]="connectionFieldError(editErrors, 'apiToken')"
-              >
-                <fpc-form-control
-                  controlId="editConnToken"
-                  inputType="password"
-                  [(ngModel)]="editConnection.apiToken"
-                  autocomplete="new-password"
-                />
-              </fpc-form-field>
-            } @else {
-              <fpc-form-field
-                forId="editConnToken"
-                i18n-label="@@featureAtlassianImportAdmin-editConnNewApiTokenOptional"
-                label="New API token (optional)"
-              >
-                <fpc-form-control
-                  controlId="editConnToken"
-                  inputType="password"
-                  [(ngModel)]="editConnection.apiToken"
-                  autocomplete="new-password"
-                />
-              </fpc-form-field>
-            }
-          </div>
-        }
-      </div>
+      </fpc-item-card>
     }
     @if (connectionToEdit) {
       <div *fpcModalFooter>
@@ -849,224 +946,264 @@
       </span>
     }
     @if (configToEdit) {
-      <div class="row g-2">
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="editCfgConn"
-            i18n-label="@@featureAtlassianImportAdmin-fieldConnection"
-            label="Connection"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="editCfgConn"
-              [(ngModel)]="editConfig.atlassianConnectionId"
-            >
-              @for (c of connections(); track c.id) {
-                <option [value]="c.id">{{ connectionLabel(c) }}</option>
-              }
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="editCfgClient"
-            i18n-label="@@featureAtlassianImportAdmin-fieldWorkspace"
-            label="Workspace"
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="editCfgClient"
-              [(ngModel)]="editConfig.clientId"
-              (ngModelChange)="onWorkspaceDataLoad($event)"
-            >
-              @for (cl of clients(); track cl.id) {
-                <option [value]="cl.id">{{ cl.name }}</option>
-              }
-            </fpc-form-control>
-          </fpc-form-field>
-        </div>
-        <div class="col-12">
-          <fpc-form-switch
-            switchId="editCfgEn"
-            i18n-label="@@featureAtlassianImportAdmin-fieldEnabled"
-            label="Enabled"
-            [(ngModel)]="editConfig.enabled"
-          />
-        </div>
-        @if (configToEdit.importKind === 'jira') {
-          <div class="col-md-4">
-            <fpc-form-field
-              forId="editCfgBoard"
-              i18n-label="@@featureAtlassianImportAdmin-editBoardId"
-              label="Board ID"
-            >
-              <fpc-form-control controlId="editCfgBoard" [(ngModel)]="editConfigJiraBoardIdText" />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-8">
-            <fpc-form-field
-              forId="editCfgJql"
-              i18n-label="@@featureAtlassianImportAdmin-fieldJql"
-              label="JQL"
-              [required]="true"
-            >
-              <fpc-form-control controlType="textarea" controlId="editCfgJql" [rows]="2" [(ngModel)]="editConfig.jql" />
-            </fpc-form-field>
-          </div>
+      <fpc-item-card
+        class="d-block mb-3"
+        title="General"
+        i18n-title="@@featureAtlassianImportAdmin-generalCardTitle"
+        data-testid="atlassian-edit-config-card-general"
+      >
+        <div class="row g-2">
           <div class="col-md-6">
             <fpc-form-field
-              forId="editCfgSwimlane"
-              i18n-label="@@featureAtlassianImportAdmin-fieldImportSwimlane"
-              label="Import swimlane"
+              forId="editCfgConn"
+              i18n-label="@@featureAtlassianImportAdmin-fieldConnection"
+              label="Connection"
             >
               <fpc-form-control
                 controlType="select"
-                controlId="editCfgSwimlane"
-                name="editCfgSwimlane"
-                [(ngModel)]="editConfig.importTargetTicketStatus"
+                controlId="editCfgConn"
+                [(ngModel)]="editConfig.atlassianConnectionId"
               >
-                @for (opt of jiraSwimlaneOptions; track opt.value) {
-                  <option [value]="opt.value">{{ opt.label }}</option>
+                @for (c of connections(); track c.id) {
+                  <option [value]="c.id">{{ connectionLabel(c) }}</option>
                 }
               </fpc-form-control>
             </fpc-form-field>
           </div>
           <div class="col-md-6">
             <fpc-form-field
-              forId="editCfgParentTicket"
-              i18n-label="@@featureAtlassianImportAdmin-editParentTicketOptional"
-              label="Parent ticket (optional)"
+              forId="editCfgClient"
+              i18n-label="@@featureAtlassianImportAdmin-fieldWorkspace"
+              label="Workspace"
             >
-              <fpc-typeahead-select
-                inputId="editCfgParentTicket"
-                listboxId="editCfgParentTicket-listbox"
-                [openOnFocus]="true"
-                placeholder="Search by title or ID"
-                i18n-placeholder="@@featureAtlassianImportAdmin-searchParentTicketPlaceholder"
-                [query]="editParentTicketSearch"
-                (queryChange)="onEditParentTicketInput($event)"
-                [open]="editParentTicketSuggestOpen"
-                (openChange)="onEditParentTicketSuggestOpenChange($event)"
-                (cleared)="onEditParentTicketInput('')"
+              <fpc-form-control
+                controlType="select"
+                controlId="editCfgClient"
+                [(ngModel)]="editConfig.clientId"
+                (ngModelChange)="onWorkspaceDataLoad($event)"
               >
-                <div fpcTypeaheadSuggestions>
-                  @for (t of editParentTicketSuggestions(); track t.id) {
-                    <button
-                      type="button"
-                      class="dropdown-item py-2 text-start"
-                      (mousedown)="onPickEditParentTicket(t, $event)"
-                    >
-                      <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                        <span class="font-monospace text-body-secondary small flex-shrink-0">{{ t.shas?.short }}</span>
-                        <span class="text-truncate small flex-grow-1 min-width-0">{{ t.title }}</span>
-                      </span>
-                    </button>
+                @for (cl of clients(); track cl.id) {
+                  <option [value]="cl.id">{{ cl.name }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          <div class="col-12">
+            <fpc-form-check
+              checkId="editCfgEn"
+              i18n-label="@@featureAtlassianImportAdmin-fieldEnabled"
+              label="Enabled"
+              [(ngModel)]="editConfig.enabled"
+            />
+          </div>
+        </div>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Filter"
+        i18n-title="@@featureAtlassianImportAdmin-filterCardTitle"
+        data-testid="atlassian-edit-config-card-filter"
+      >
+        <div class="row g-2">
+          @if (configToEdit.importKind === 'jira') {
+            <div class="col-md-4">
+              <fpc-form-field
+                forId="editCfgBoard"
+                i18n-label="@@featureAtlassianImportAdmin-editBoardId"
+                label="Board ID"
+              >
+                <fpc-form-control controlId="editCfgBoard" [(ngModel)]="editConfigJiraBoardIdText" />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-8">
+              <fpc-form-field
+                forId="editCfgJql"
+                i18n-label="@@featureAtlassianImportAdmin-fieldJql"
+                label="JQL"
+                [required]="true"
+              >
+                <fpc-form-control
+                  controlType="textarea"
+                  controlId="editCfgJql"
+                  [rows]="2"
+                  [(ngModel)]="editConfig.jql"
+                />
+              </fpc-form-field>
+            </div>
+          } @else {
+            <div class="col-md-4">
+              <fpc-form-field
+                forId="editCfgSpace"
+                i18n-label="@@featureAtlassianImportAdmin-editSpaceKey"
+                label="Space key"
+              >
+                <fpc-form-control controlId="editCfgSpace" [(ngModel)]="editConfig.confluenceSpaceKey" />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-4">
+              <fpc-form-field
+                forId="editCfgRoot"
+                i18n-label="@@featureAtlassianImportAdmin-editRootPageId"
+                label="Root page ID"
+              >
+                <fpc-form-control controlId="editCfgRoot" [(ngModel)]="editConfig.confluenceRootPageId" />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-12">
+              <fpc-form-field
+                forId="editCfgCql"
+                i18n-label="@@featureAtlassianImportAdmin-fieldCql"
+                label="CQL"
+                [required]="true"
+              >
+                <fpc-form-control
+                  controlType="textarea"
+                  controlId="editCfgCql"
+                  [rows]="2"
+                  [(ngModel)]="editConfig.cql"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Destination"
+        i18n-title="@@featureAtlassianImportAdmin-destinationCardTitle"
+        data-testid="atlassian-edit-config-card-destination"
+      >
+        <div class="row g-2">
+          @if (configToEdit.importKind === 'jira') {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editCfgSwimlane"
+                i18n-label="@@featureAtlassianImportAdmin-fieldImportSwimlane"
+                label="Import swimlane"
+              >
+                <fpc-form-control
+                  controlType="select"
+                  controlId="editCfgSwimlane"
+                  name="editCfgSwimlane"
+                  [(ngModel)]="editConfig.importTargetTicketStatus"
+                >
+                  @for (opt of jiraSwimlaneOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
                   }
-                </div>
-              </fpc-typeahead-select>
-              @if (editConfig.agenstraParentTicketId) {
-                <span fpcFormFieldHint class="d-flex align-items-center gap-2">
-                  <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentTicketEdit">
-                    Selected: {{ editConfig.agenstraParentTicketId }}
-                  </span>
-                  <fpc-button
-                    variant="link"
-                    class="p-0"
-                    (clicked)="clearEditParentTicket()"
-                    i18n="@@featureAtlassianImportAdmin-clearSelection"
-                  >
-                    Clear
-                  </fpc-button>
-                </span>
-              }
-            </fpc-form-field>
-          </div>
-        } @else {
-          <div class="col-md-4">
-            <fpc-form-field
-              forId="editCfgSpace"
-              i18n-label="@@featureAtlassianImportAdmin-editSpaceKey"
-              label="Space key"
-            >
-              <fpc-form-control controlId="editCfgSpace" [(ngModel)]="editConfig.confluenceSpaceKey" />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-4">
-            <fpc-form-field
-              forId="editCfgRoot"
-              i18n-label="@@featureAtlassianImportAdmin-editRootPageId"
-              label="Root page ID"
-            >
-              <fpc-form-control controlId="editCfgRoot" [(ngModel)]="editConfig.confluenceRootPageId" />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-12">
-            <fpc-form-field
-              forId="editCfgCql"
-              i18n-label="@@featureAtlassianImportAdmin-fieldCql"
-              label="CQL"
-              [required]="true"
-            >
-              <fpc-form-control controlType="textarea" controlId="editCfgCql" [rows]="2" [(ngModel)]="editConfig.cql" />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="editCfgParentFolder"
-              i18n-label="@@featureAtlassianImportAdmin-editParentFolderOptional"
-              label="Parent folder (optional)"
-            >
-              <fpc-typeahead-select
-                inputId="editCfgParentFolder"
-                listboxId="editCfgParentFolder-listbox"
-                [openOnFocus]="true"
-                placeholder="Search folder title or SHA"
-                i18n-placeholder="@@featureAtlassianImportAdmin-searchParentFolderPlaceholder"
-                [query]="editParentFolderSearch"
-                (queryChange)="onEditParentFolderInput($event)"
-                [open]="editParentFolderSuggestOpen"
-                (openChange)="onEditParentFolderSuggestOpenChange($event)"
-                (cleared)="onEditParentFolderInput('')"
+                </fpc-form-control>
+              </fpc-form-field>
+            </div>
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editCfgParentTicket"
+                i18n-label="@@featureAtlassianImportAdmin-editParentTicketOptional"
+                label="Parent ticket (optional)"
               >
-                <div fpcTypeaheadSuggestions>
-                  @for (n of editParentFolderSuggestions(); track n.id) {
-                    <button
-                      type="button"
-                      class="dropdown-item py-2 text-start"
-                      (mousedown)="onPickEditParentFolder(n, $event)"
-                    >
-                      <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
-                        <span class="font-monospace text-body-secondary small flex-shrink-0">{{ n.shas.short }}</span>
-                        <span
-                          class="text-truncate small flex-grow-1 min-width-0"
-                          i18n="@@featureAtlassianImportAdmin-folderSuggestRow"
-                        >
-                          Folder: {{ n.title }}
+                <fpc-typeahead-select
+                  inputId="editCfgParentTicket"
+                  listboxId="editCfgParentTicket-listbox"
+                  [openOnFocus]="true"
+                  placeholder="Search by title or ID"
+                  i18n-placeholder="@@featureAtlassianImportAdmin-searchParentTicketPlaceholder"
+                  [query]="editParentTicketSearch"
+                  (queryChange)="onEditParentTicketInput($event)"
+                  [open]="editParentTicketSuggestOpen"
+                  (openChange)="onEditParentTicketSuggestOpenChange($event)"
+                  (cleared)="onEditParentTicketInput('')"
+                >
+                  <div fpcTypeaheadSuggestions>
+                    @for (t of editParentTicketSuggestions(); track t.id) {
+                      <button
+                        type="button"
+                        class="dropdown-item py-2 text-start"
+                        (mousedown)="onPickEditParentTicket(t, $event)"
+                      >
+                        <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                          <span class="font-monospace text-body-secondary small flex-shrink-0">{{
+                            t.shas?.short
+                          }}</span>
+                          <span class="text-truncate small flex-grow-1 min-width-0">{{ t.title }}</span>
                         </span>
-                      </span>
-                    </button>
-                  }
-                </div>
-              </fpc-typeahead-select>
-              @if (editConfig.agenstraParentFolderId) {
-                <span fpcFormFieldHint class="d-flex align-items-center gap-2">
-                  <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentFolderEdit">
-                    Selected: {{ editConfig.agenstraParentFolderId }}
+                      </button>
+                    }
+                  </div>
+                </fpc-typeahead-select>
+                @if (editConfig.agenstraParentTicketId) {
+                  <span fpcFormFieldHint class="d-flex align-items-center gap-2">
+                    <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentTicketEdit">
+                      Selected: {{ editConfig.agenstraParentTicketId }}
+                    </span>
+                    <fpc-button
+                      variant="link"
+                      class="p-0"
+                      (clicked)="clearEditParentTicket()"
+                      i18n="@@featureAtlassianImportAdmin-clearSelection"
+                    >
+                      Clear
+                    </fpc-button>
                   </span>
-                  <fpc-button
-                    variant="link"
-                    class="p-0"
-                    (clicked)="clearEditParentFolder()"
-                    i18n="@@featureAtlassianImportAdmin-clearSelection"
-                  >
-                    Clear
-                  </fpc-button>
-                </span>
-              }
-            </fpc-form-field>
-          </div>
-        }
-      </div>
+                }
+              </fpc-form-field>
+            </div>
+          } @else {
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="editCfgParentFolder"
+                i18n-label="@@featureAtlassianImportAdmin-editParentFolderOptional"
+                label="Parent folder (optional)"
+              >
+                <fpc-typeahead-select
+                  inputId="editCfgParentFolder"
+                  listboxId="editCfgParentFolder-listbox"
+                  [openOnFocus]="true"
+                  placeholder="Search folder title or SHA"
+                  i18n-placeholder="@@featureAtlassianImportAdmin-searchParentFolderPlaceholder"
+                  [query]="editParentFolderSearch"
+                  (queryChange)="onEditParentFolderInput($event)"
+                  [open]="editParentFolderSuggestOpen"
+                  (openChange)="onEditParentFolderSuggestOpenChange($event)"
+                  (cleared)="onEditParentFolderInput('')"
+                >
+                  <div fpcTypeaheadSuggestions>
+                    @for (n of editParentFolderSuggestions(); track n.id) {
+                      <button
+                        type="button"
+                        class="dropdown-item py-2 text-start"
+                        (mousedown)="onPickEditParentFolder(n, $event)"
+                      >
+                        <span class="d-flex align-items-baseline gap-2 w-100 min-width-0">
+                          <span class="font-monospace text-body-secondary small flex-shrink-0">{{ n.shas.short }}</span>
+                          <span
+                            class="text-truncate small flex-grow-1 min-width-0"
+                            i18n="@@featureAtlassianImportAdmin-folderSuggestRow"
+                          >
+                            Folder: {{ n.title }}
+                          </span>
+                        </span>
+                      </button>
+                    }
+                  </div>
+                </fpc-typeahead-select>
+                @if (editConfig.agenstraParentFolderId) {
+                  <span fpcFormFieldHint class="d-flex align-items-center gap-2">
+                    <span class="text-truncate" i18n="@@featureAtlassianImportAdmin-selectedParentFolderEdit">
+                      Selected: {{ editConfig.agenstraParentFolderId }}
+                    </span>
+                    <fpc-button
+                      variant="link"
+                      class="p-0"
+                      (clicked)="clearEditParentFolder()"
+                      i18n="@@featureAtlassianImportAdmin-clearSelection"
+                    >
+                      Clear
+                    </fpc-button>
+                  </span>
+                }
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
     }
     @if (configToEdit) {
       <div *fpcModalFooter>

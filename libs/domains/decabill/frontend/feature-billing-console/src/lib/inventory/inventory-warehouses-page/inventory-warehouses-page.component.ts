@@ -32,12 +32,12 @@ import {
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
+  FpcFormCheckComponent,
   FpcTableCellDirective,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
-  FpcFormSwitchComponent,
   FpcKeyValueListComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -48,6 +48,7 @@ import {
   type FpcKeyValueItem,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { compressSerialNumbers } from '@forepath/shared/shared/util-barcode';
 import { catchError, map, type Observable, of, type Subscription } from 'rxjs';
@@ -90,6 +91,7 @@ type CompartmentForm = { id: string | null; code: string; name: string; descript
   selector: 'framework-inventory-warehouses-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     RouterModule,
@@ -102,7 +104,6 @@ type CompartmentForm = { id: string | null; code: string; name: string; descript
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
-    FpcFormSwitchComponent,
     FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -115,6 +116,7 @@ type CompartmentForm = { id: string | null; code: string; name: string; descript
     InventoryMoveDialogComponent,
     InventoryNavComponent,
     InventoryRouteCellComponent,
+    FpcFormCheckComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-warehouses-page.component.html',

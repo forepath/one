@@ -13,6 +13,69 @@
 .fpc-item-card__body {
   min-width: 0;
   padding: 0.75rem 1rem;
+  // The card has its own inline inset (like `.card`, styles/_utilities.scss): a data table inside must not bleed over an
+  // outer container's padding (a modal body sets the bleed), or a flush card's table loses its first-column inset.
+  --fpc-flush-bleed: 0px;
+}
+
+// A card stretched to its row (`h-100`, e.g. side-by-side cards of different content height) passes the height on: the
+// body fills what the header leaves, as a column, so a filling child such as `fpc-empty-state` stretches and centers
+// instead of sitting at the top. `!important` beats the `d-block` callers put on the host.
+:host(.h-100) {
+  display: flex !important;
+  flex-direction: column;
+}
+
+:host(.h-100) .fpc-item-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+// Flush body: content (e.g. a flush list) runs edge to edge under the header.
+:host(.fpc-item-card--flush) .fpc-item-card__body {
+  padding: 0;
+}
+
+// A plain table directly in a flush body (or in its `.table-responsive` wrapper) runs edge to edge: the outer columns
+// take the body's inline padding, and neither a bottom margin nor the last row's border doubles the card's own edge.
+:host(.fpc-item-card--flush) ::ng-deep .fpc-item-card__body > table,
+:host(.fpc-item-card--flush) ::ng-deep .fpc-item-card__body > .table-responsive > table {
+  margin-bottom: 0;
+
+  > * > tr > :first-child {
+    padding-inline-start: 1rem;
+  }
+
+  > * > tr > :last-child {
+    padding-inline-end: 1rem;
+  }
+
+  > :last-child > tr:last-child > * {
+    border-bottom-width: 0;
+  }
+}
+
+// A list or data table closing a flush body: its last row's separator would sit on the card's own bottom edge (a double
+// line), so it is dropped. Only when the list / table is the last element; a row followed by text or actions keeps it.
+:host(.fpc-item-card--flush) ::ng-deep .fpc-item-card__body > fpc-list:last-child > fpc-list-item:last-child::after,
+:host(.fpc-item-card--flush) ::ng-deep .fpc-item-card__body > fpc-list:last-child > .list-group-item:last-child,
+:host(.fpc-item-card--flush)
+  ::ng-deep
+  .fpc-item-card__body
+  > fpc-data-table:last-child
+  .fpc-data-table__table
+  > tbody
+  > tr:last-child,
+:host(.fpc-item-card--flush)
+  ::ng-deep
+  .fpc-item-card__body
+  > fpc-data-table:last-child
+  .fpc-data-table__table
+  > tbody
+  > tr:last-child
+  > * {
+  border-bottom-width: 0;
 }
 
 // The padding closes the box: no trailing form-field / row margin below the last child. `!important` so that
@@ -25,4 +88,24 @@
 // collapsed card ends at its header instead of showing an empty strip.
 :host ::ng-deep .fpc-item-card__body:has(> .collapse:only-child:not(.show)) {
   padding: 0;
+}
+
+// Same state: the header's bottom border would sit directly on the card's own bottom border (a double line), so it
+// is dropped while the collapse is closed and comes back once the body opens.
+:host ::ng-deep .fpc-item-card__header:has(~ .fpc-item-card__body > .collapse:only-child:not(.show)) {
+  border-bottom: 0;
+}
+
+// A body that ends with a grid row: the form fields at the bottom of its columns keep their own bottom margin (on the
+// field host), which would leave more space below the row than below a plain last field. The last column's field
+// always closes flush; from `md` up (columns side by side) every column's trailing field does. Stacked columns on
+// narrow screens keep the spacing between them.
+:host ::ng-deep .fpc-item-card__body > .row:last-child > [class*='col']:last-child > .fpc-form-field:last-child {
+  margin-bottom: 0;
+}
+
+@media (min-width: 768px) {
+  :host ::ng-deep .fpc-item-card__body > .row:last-child > [class*='col-md'] > .fpc-form-field:last-child {
+    margin-bottom: 0;
+  }
 }

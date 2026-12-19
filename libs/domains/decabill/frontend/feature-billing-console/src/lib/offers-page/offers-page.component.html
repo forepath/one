@@ -186,41 +186,56 @@
       <span i18n="@@featureOffers-loadingPreview">Loading offer...</span>
     </div>
   } @else if (previewDetail$ | async; as detail) {
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-      <div>
-        <div class="fw-semibold">{{ offerDisplayTitle(detail) }}</div>
-        <fpc-badge [tone]="offerStatusBadgeTone(detail.status)">
-          {{ offerStatusLabel(detail.status) }}
-        </fpc-badge>
-      </div>
-      <div class="text-end">
-        <div class="fw-bold">{{ detail.totalGross | fpcMoney: detail.currency }}</div>
-        <div class="small text-body-secondary" i18n="@@featureOffers-expiresAt">
-          Expires {{ formatDate(detail.expiresAt) }}
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Offer"
+      i18n-title="@@featureOffers-previewOfferCardTitle"
+      data-testid="offer-preview-offer-card"
+    >
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <div class="fw-semibold">{{ offerDisplayTitle(detail) }}</div>
+          <fpc-badge [tone]="offerStatusBadgeTone(detail.status)">
+            {{ offerStatusLabel(detail.status) }}
+          </fpc-badge>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold">{{ detail.totalGross | fpcMoney: detail.currency }}</div>
+          <div class="small text-body-secondary" i18n="@@featureOffers-expiresAt">
+            Expires {{ formatDate(detail.expiresAt) }}
+          </div>
         </div>
       </div>
-    </div>
-    <div class="table-responsive">
-      <table class="table table-sm align-middle mb-0">
-        <thead>
-          <tr>
-            <th i18n="@@featureOffers-lineDescription">Description</th>
-            <th class="text-end" i18n="@@featureOffers-lineQty">Qty</th>
-            <th class="text-end" i18n="@@featureOffers-lineGross">Gross</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (line of detail.lineItems; track line.id) {
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      flush
+      title="Line items"
+      i18n-title="@@featureInvoices-lineItems"
+      data-testid="offer-preview-lines-card"
+    >
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
             <tr>
-              <td class="text-break">{{ line.description }}</td>
-              <td class="text-end">{{ line.quantity }}</td>
-              <td class="text-end">{{ line.lineGross | fpcMoney: detail.currency }}</td>
+              <th i18n="@@featureOffers-lineDescription">Description</th>
+              <th class="text-end" i18n="@@featureOffers-lineQty">Qty</th>
+              <th class="text-end" i18n="@@featureOffers-lineGross">Gross</th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    <div class="mt-3">
+          </thead>
+          <tbody>
+            @for (line of detail.lineItems; track line.id) {
+              <tr>
+                <td class="text-break">{{ line.description }}</td>
+                <td class="text-end">{{ line.quantity }}</td>
+                <td class="text-end">{{ line.lineGross | fpcMoney: detail.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </fpc-item-card>
+    <div class="d-flex flex-column gap-3 mt-3">
       <framework-document-terms-summary [terms]="detail" />
 
       <framework-customer-references-summary [references]="detail.customerReferences" />
@@ -228,7 +243,7 @@
       <framework-document-note-summary [note]="detail.note" />
 
       @if (detail.invoicing && hasOneOffLines(detail)) {
-        <p class="small text-body-secondary mb-0 mt-2" data-testid="offer-preview-invoicing">
+        <p class="small text-body-secondary mb-0" data-testid="offer-preview-invoicing">
           <i class="bi bi-receipt me-1" aria-hidden="true"></i>{{ invoicingLabel(detail) }}
         </p>
       }
@@ -301,14 +316,21 @@
     <fpc-alert variant="danger" class="mb-3" [message]="message" />
   }
   @if (acceptModalOpen()) {
-    <framework-customer-references-order-form
-      prefix="offerAccept"
-      [requireOrderReference]="acceptTarget()?.customerReferenceRequired ?? false"
-      [suggestionScope]="ownReferences"
-      [disabled]="acceptUploading()"
-      [(value)]="acceptReferences"
-      [(file)]="acceptDocument"
-    />
+    <fpc-item-card
+      class="d-block"
+      title="References"
+      i18n-title="@@featureOffers-acceptReferencesCardTitle"
+      data-testid="offers-accept-references-card"
+    >
+      <framework-customer-references-order-form
+        prefix="offerAccept"
+        [requireOrderReference]="acceptTarget()?.customerReferenceRequired ?? false"
+        [suggestionScope]="ownReferences"
+        [disabled]="acceptUploading()"
+        [(value)]="acceptReferences"
+        [(file)]="acceptDocument"
+      />
+    </fpc-item-card>
   }
   <div *fpcModalFooter>
     <fpc-button-group>

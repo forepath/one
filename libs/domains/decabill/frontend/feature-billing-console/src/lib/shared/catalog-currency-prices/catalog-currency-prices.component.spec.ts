@@ -192,7 +192,7 @@ describe('CatalogCurrencyPricesComponent', () => {
     expect(el.querySelector('[data-testid="catalog-currency-prices-derived-list"]')).toBeNull();
     expect(el.querySelector('[data-testid="catalog-currency-price-derived"]')).toBeNull();
     expect(editor.excludedFor(0)).toEqual(['USD', 'GBP']);
-    expect(editor.hint()).toContain('converted from the USD price');
+    expect(editor.emptyText()).toBe('No prices in other currencies yet.');
   }));
 
   it('formats small unit prices with more decimals for meters', fakeAsync(() => {

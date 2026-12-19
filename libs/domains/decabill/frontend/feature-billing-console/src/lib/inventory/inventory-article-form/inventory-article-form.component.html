@@ -9,749 +9,713 @@
     <fpc-alert variant="danger" [message]="message" data-testid="inventory-article-form-error" />
   }
 
-  <h6 class="fw-semibold" i18n="@@featureInventoryArticleForm-general">General</h6>
-  <fpc-form-field forId="inventoryArticleName" i18n-label="@@featureInventory-name" label="Name" required>
-    <fpc-form-control
-      controlId="inventoryArticleName"
-      [(ngModel)]="form.name"
-      name="articleName"
-      [maxLength]="255"
-      required
-      data-testid="inventory-article-name"
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="inventoryArticleDescription" i18n-label="@@featureInventory-description" label="Description">
-    <fpc-form-control
-      controlType="textarea"
-      controlId="inventoryArticleDescription"
-      [(ngModel)]="form.description"
-      name="articleDescription"
-    />
-  </fpc-form-field>
-  <div class="row g-3">
-    <div class="col-sm-8">
-      <fpc-form-field
-        forId="inventoryArticleEan"
-        label="EAN / GTIN"
-        i18n-hint="@@featureInventoryArticleForm-eanHint"
-        hint="EAN-8, UPC-A, EAN-13 or GTIN-14 with check digit."
-        [error]="eanValid() ? null : eanError"
-      >
-        <fpc-form-control
-          controlId="inventoryArticleEan"
-          [(ngModel)]="form.ean"
-          name="articleEan"
-          [invalid]="!eanValid()"
-          data-testid="inventory-article-ean"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-4">
-      <fpc-form-field forId="inventoryArticleUnit" i18n-label="@@featureInventory-unit" label="Unit">
-        <fpc-form-control
-          controlType="select"
-          controlId="inventoryArticleUnit"
-          [(ngModel)]="form.unit"
-          name="articleUnit"
-        >
-          @for (unit of units; track unit) {
-            <option [value]="unit">{{ unitLabel(unit) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-  </div>
-  @if (form.ean && eanValid()) {
-    <div class="mt-3"><framework-inventory-barcode [value]="normalizedEan()" kind="gtin" /></div>
-  }
-
-  <h6 class="fw-semibold mt-3" i18n="@@featureInventoryArticleForm-prices">Prices (net)</h6>
-  <div class="row g-3">
-    <div class="col-sm-3">
-      <fpc-form-field
-        forId="inventoryArticlePurchase"
-        i18n-label="@@featureInventoryArticleForm-purchasePrice"
-        label="Purchase price"
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticlePurchase"
-            inputType="number"
-            min="0"
-            step="0.01"
-            [(ngModel)]="form.purchasePriceNet"
-            name="articlePurchase"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ form.currency || 'EUR' }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-3">
-      <fpc-form-field
-        forId="inventoryArticleSales"
-        i18n-label="@@featureInventoryArticleForm-salesPrice"
-        label="Sales price"
-        i18n-hint="@@featureInventoryArticleForm-salesPriceHint"
-        hint="Prefilled on offer and invoice positions."
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleSales"
-            inputType="number"
-            min="0"
-            step="0.01"
-            [(ngModel)]="form.salesPriceNet"
-            name="articleSales"
-            data-testid="inventory-article-sales-price"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ form.currency || 'EUR' }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-6 col-sm-4">
-      <fpc-form-field
-        forId="inventoryArticleCurrency"
-        i18n-label="@@featureInventoryArticleForm-currency"
-        label="Currency"
-      >
-        <framework-currency-select inputId="inventoryArticleCurrency" [(currency)]="form.currency" />
-      </fpc-form-field>
-    </div>
-    <div class="col-6 col-sm-2">
-      <fpc-form-field forId="inventoryArticleTax" i18n-label="@@featureInventoryArticleForm-tax" label="VAT">
-        <fpc-form-control
-          controlType="select"
-          controlId="inventoryArticleTax"
-          [(ngModel)]="form.taxCategory"
-          name="articleTax"
-        >
-          <option value="standard" i18n="@@featureInventoryArticleForm-taxStandard">Standard</option>
-          <option value="reduced" i18n="@@featureInventoryArticleForm-taxReduced">Reduced</option>
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-12">
-      <framework-catalog-currency-prices
-        targetType="inventory_article"
-        idPrefix="inventoryArticlePrices"
-        [baseCurrency]="form.currency"
-        [eurAmount]="form.salesPriceNet"
-        [(rows)]="form.prices"
-      />
-    </div>
-  </div>
-
-  <h6 class="fw-semibold mt-3" i18n="@@featureInventoryArticleForm-sourcing">Sourcing</h6>
-  <div class="row g-3">
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleManufacturer"
-        i18n-label="@@featureInventoryArticleForm-manufacturer"
-        label="Manufacturer"
-      >
-        <fpc-form-control
-          controlId="inventoryArticleManufacturer"
-          [(ngModel)]="form.manufacturer"
-          name="articleManufacturer"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleMpn"
-        i18n-label="@@featureInventoryArticleForm-mpn"
-        label="Manufacturer part number"
-      >
-        <fpc-form-control controlId="inventoryArticleMpn" [(ngModel)]="form.manufacturerPartNumber" name="articleMpn" />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleSupplier"
-        i18n-label="@@featureInventoryArticleForm-supplier"
-        label="Supplier"
-      >
-        <framework-billing-admin-supplier-select
-          inputId="inventoryArticleSupplier"
-          [(selectedSupplierId)]="form.supplierId"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleSupplierNumber"
-        i18n-label="@@featureInventoryArticleForm-supplierNumber"
-        label="Supplier article number"
-      >
-        <fpc-form-control
-          controlId="inventoryArticleSupplierNumber"
-          [(ngModel)]="form.supplierArticleNumber"
-          name="articleSupplierNumber"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-
-  <h6 class="fw-semibold mt-3" i18n="@@featureInventoryArticleForm-stockControl">Stock control</h6>
-  <div class="row g-3">
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleReorderPoint"
-        i18n-label="@@featureInventoryArticleForm-reorderPoint"
-        label="Reorder point"
-        i18n-hint="@@featureInventoryArticleForm-reorderPointHint"
-        hint="Total stock at or below this is reported as low."
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleReorderPoint"
-            inputType="number"
-            min="0"
-            step="any"
-            [(ngModel)]="form.reorderPoint"
-            name="articleReorderPoint"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleReorderQuantity"
-        i18n-label="@@featureInventoryArticleForm-reorderQuantity"
-        label="Reorder quantity"
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleReorderQuantity"
-            inputType="number"
-            min="0"
-            step="any"
-            [(ngModel)]="form.reorderQuantity"
-            name="articleReorderQuantity"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleMinimumStock"
-        i18n-label="@@featureShopAdmin-minimumStock"
-        label="Minimum stock"
-        i18n-hint="@@featureShopAdmin-minimumStockHint"
-        hint="Orders stop when the available stock would drop below this."
-        [error]="minimumStockValid() ? null : minimumStockError"
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleMinimumStock"
-            inputType="number"
-            min="0"
-            step="0.001"
-            [(ngModel)]="form.minimumStock"
-            name="articleMinimumStock"
-            [invalid]="!minimumStockValid()"
-            data-testid="inventory-article-minimum-stock"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6 d-flex align-items-center">
-      <fpc-form-switch
-        switchId="inventoryArticleAllowBackorders"
-        name="articleAllowBackorders"
-        [(ngModel)]="form.allowBackorders"
-        i18n-label="@@featureShopAdmin-allowBackorders"
-        label="Allow backorders"
-        data-testid="inventory-article-allow-backorders"
-      />
-    </div>
-  </div>
-
-  <h6 class="fw-semibold mt-3" i18n="@@featureInventoryArticleForm-logistics">Logistics</h6>
-  <div class="row g-3 mb-3">
-    <div class="col-6 col-sm-3">
-      <fpc-form-field
-        forId="inventoryArticleWeight"
-        i18n-label="@@featureInventoryArticleForm-weightLabel"
-        label="Weight"
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleWeight"
-            inputType="number"
-            min="0"
-            step="any"
-            [(ngModel)]="form.weightKg"
-            name="articleWeight"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>kg</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-6 col-sm-3">
-      <fpc-form-field
-        forId="inventoryArticleLength"
-        i18n-label="@@featureInventoryArticleForm-lengthLabel"
-        label="Length"
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleLength"
-            inputType="number"
-            min="0"
-            step="any"
-            [(ngModel)]="form.lengthCm"
-            name="articleLength"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>cm</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-6 col-sm-3">
-      <fpc-form-field forId="inventoryArticleWidth" i18n-label="@@featureInventoryArticleForm-widthLabel" label="Width">
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleWidth"
-            inputType="number"
-            min="0"
-            step="any"
-            [(ngModel)]="form.widthCm"
-            name="articleWidth"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>cm</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-6 col-sm-3">
-      <fpc-form-field
-        forId="inventoryArticleHeight"
-        i18n-label="@@featureInventoryArticleForm-heightLabel"
-        label="Height"
-      >
-        <fpc-input-group>
-          <fpc-form-control
-            controlId="inventoryArticleHeight"
-            inputType="number"
-            min="0"
-            step="any"
-            [(ngModel)]="form.heightCm"
-            name="articleHeight"
-          />
-          <span class="input-group-text" fpcInputGroupSuffix>cm</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleHs"
-        i18n-label="@@featureInventoryArticleForm-hsCode"
-        label="Customs tariff number (HS)"
-      >
-        <fpc-form-control controlId="inventoryArticleHs" [(ngModel)]="form.hsCode" name="articleHs" />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="inventoryArticleOrigin"
-        i18n-label="@@featureInventoryArticleForm-origin"
-        label="Country of origin"
-      >
-        <fpc-form-control
-          controlId="inventoryArticleOrigin"
-          [(ngModel)]="form.countryOfOrigin"
-          name="articleOrigin"
-          [maxLength]="2"
-          placeholder="DE"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-
-  <fpc-form-switch
-    switchId="inventoryArticleActive"
-    name="articleActive"
-    [(ngModel)]="form.isActive"
-    i18n-label="@@featureInventoryArticleForm-active"
-    label="Active (can be put away and sold)"
-  />
-  <fpc-form-switch
-    switchId="inventoryArticleSerialTracking"
-    name="articleSerialTracking"
-    [(ngModel)]="form.serialTracking"
-    [disabled]="serialTrackingLocked()"
-    i18n-label="@@featureInventoryArticleForm-serialTrackingSwitch"
-    label="Require serial numbers (every unit carries one)"
-    data-testid="inventory-article-serial-tracking"
-  />
-  @if (serialTrackingLocked()) {
-    <p class="small text-body-secondary mt-n2" i18n="@@featureInventoryArticleForm-serialTrackingLocked">
-      Serial tracking can only be switched while the article has no stock and nothing is on loan.
-    </p>
-  }
-
-  <h6 class="fw-semibold mt-3" i18n="@@featureShopAdmin-shopSection">Shop</h6>
-  <div class="d-flex flex-column gap-3" data-testid="inventory-article-shop">
-    <fpc-form-switch
-      switchId="inventoryArticleShopEnabled"
-      name="articleShopEnabled"
-      [(ngModel)]="form.shopEnabled"
-      i18n-label="@@featureShopAdmin-shopEnabled"
-      label="Available in the shop"
-      data-testid="inventory-article-shop-enabled"
-    />
-    @if (shopPriceMissing()) {
-      <fpc-alert variant="warning" [message]="shopPriceError" data-testid="inventory-article-shop-price-missing" />
-    }
-    <fpc-form-field
-      forId="inventoryArticleShopTitle"
-      i18n-label="@@featureShopAdmin-shopTitle"
-      label="Shop title"
-      i18n-hint="@@featureShopAdmin-shopTitleHint"
-      hint="Shown to customers instead of the name. Leave empty to use the name."
-    >
+  <fpc-item-card
+    class="d-block mb-3"
+    title="General"
+    i18n-title="@@featureInventoryArticleForm-general"
+    data-testid="inventory-article-general-card"
+  >
+    <fpc-form-field forId="inventoryArticleName" i18n-label="@@featureInventory-name" label="Name" required>
       <fpc-form-control
-        controlId="inventoryArticleShopTitle"
-        [(ngModel)]="form.shopTitle"
-        name="articleShopTitle"
+        controlId="inventoryArticleName"
+        [(ngModel)]="form.name"
+        name="articleName"
         [maxLength]="255"
+        required
+        data-testid="inventory-article-name"
       />
     </fpc-form-field>
-    <fpc-form-field
-      forId="inventoryArticleShopDescription"
-      i18n-label="@@featureShopAdmin-shopDescription"
-      label="Shop description"
-      i18n-hint="@@featureShopAdmin-shopDescriptionHint"
-      hint="Plain text; line breaks are kept."
-    >
+    <fpc-form-field forId="inventoryArticleDescription" i18n-label="@@featureInventory-description" label="Description">
       <fpc-form-control
         controlType="textarea"
-        controlId="inventoryArticleShopDescription"
-        [(ngModel)]="form.shopDescription"
-        name="articleShopDescription"
-        [maxLength]="20000"
+        controlId="inventoryArticleDescription"
+        [(ngModel)]="form.description"
+        name="articleDescription"
       />
     </fpc-form-field>
     <div class="row g-3">
-      <div class="col-sm-6">
+      <div class="col-sm-8">
         <fpc-form-field
-          forId="inventoryArticleShopMaxQuantity"
-          i18n-label="@@featureShopAdmin-maxQuantityPerOrder"
-          label="Maximum quantity per order"
-          i18n-hint="@@featureShopAdmin-maxQuantityPerOrderHint"
-          hint="Leave empty for no limit."
-          [error]="maxQuantityValid() ? null : maxQuantityError"
+          forId="inventoryArticleEan"
+          label="EAN / GTIN"
+          i18n-hint="@@featureInventoryArticleForm-eanHint"
+          hint="EAN-8, UPC-A, EAN-13 or GTIN-14 with check digit."
+          [error]="eanValid() ? null : eanError"
+        >
+          <fpc-form-control
+            controlId="inventoryArticleEan"
+            [(ngModel)]="form.ean"
+            name="articleEan"
+            [invalid]="!eanValid()"
+            data-testid="inventory-article-ean"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="inventoryArticleUnit" i18n-label="@@featureInventory-unit" label="Unit">
+          <fpc-form-control
+            controlType="select"
+            controlId="inventoryArticleUnit"
+            [(ngModel)]="form.unit"
+            name="articleUnit"
+          >
+            @for (unit of units; track unit) {
+              <option [value]="unit">{{ unitLabel(unit) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+    @if (form.ean && eanValid()) {
+      <div class="mt-3"><framework-inventory-barcode [value]="normalizedEan()" kind="gtin" /></div>
+    }
+  </fpc-item-card>
+
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Prices (net)"
+    i18n-title="@@featureInventoryArticleForm-prices"
+    data-testid="inventory-article-prices-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-3">
+        <fpc-form-field
+          forId="inventoryArticlePurchase"
+          i18n-label="@@featureInventoryArticleForm-purchasePrice"
+          label="Purchase price"
         >
           <fpc-input-group>
             <fpc-form-control
-              controlId="inventoryArticleShopMaxQuantity"
+              controlId="inventoryArticlePurchase"
               inputType="number"
-              min="0.001"
-              step="0.001"
-              [(ngModel)]="form.shopMaxQuantityPerOrder"
-              name="articleShopMaxQuantity"
-              [invalid]="!maxQuantityValid()"
+              min="0"
+              step="0.01"
+              [(ngModel)]="form.purchasePriceNet"
+              name="articlePurchase"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>{{ form.currency || 'EUR' }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-3">
+        <fpc-form-field
+          forId="inventoryArticleSales"
+          i18n-label="@@featureInventoryArticleForm-salesPrice"
+          label="Sales price"
+          i18n-hint="@@featureInventoryArticleForm-salesPriceHint"
+          hint="Prefilled on offer and invoice positions."
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleSales"
+              inputType="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="form.salesPriceNet"
+              name="articleSales"
+              data-testid="inventory-article-sales-price"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>{{ form.currency || 'EUR' }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-sm-4">
+        <fpc-form-field
+          forId="inventoryArticleCurrency"
+          i18n-label="@@featureInventoryArticleForm-currency"
+          label="Currency"
+        >
+          <framework-currency-select inputId="inventoryArticleCurrency" [(currency)]="form.currency" />
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-sm-2">
+        <fpc-form-field forId="inventoryArticleTax" i18n-label="@@featureInventoryArticleForm-tax" label="VAT">
+          <fpc-form-control
+            controlType="select"
+            controlId="inventoryArticleTax"
+            [(ngModel)]="form.taxCategory"
+            name="articleTax"
+          >
+            <option value="standard" i18n="@@featureInventoryArticleForm-taxStandard">Standard</option>
+            <option value="reduced" i18n="@@featureInventoryArticleForm-taxReduced">Reduced</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <framework-catalog-currency-prices
+          targetType="inventory_article"
+          idPrefix="inventoryArticlePrices"
+          [baseCurrency]="form.currency"
+          [eurAmount]="form.salesPriceNet"
+          [(rows)]="form.prices"
+        />
+      </div>
+    </div>
+  </fpc-item-card>
+
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Sourcing"
+    i18n-title="@@featureInventoryArticleForm-sourcing"
+    data-testid="inventory-article-sourcing-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleManufacturer"
+          i18n-label="@@featureInventoryArticleForm-manufacturer"
+          label="Manufacturer"
+        >
+          <fpc-form-control
+            controlId="inventoryArticleManufacturer"
+            [(ngModel)]="form.manufacturer"
+            name="articleManufacturer"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleMpn"
+          i18n-label="@@featureInventoryArticleForm-mpn"
+          label="Manufacturer part number"
+        >
+          <fpc-form-control
+            controlId="inventoryArticleMpn"
+            [(ngModel)]="form.manufacturerPartNumber"
+            name="articleMpn"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleSupplier"
+          i18n-label="@@featureInventoryArticleForm-supplier"
+          label="Supplier"
+        >
+          <framework-billing-admin-supplier-select
+            inputId="inventoryArticleSupplier"
+            [(selectedSupplierId)]="form.supplierId"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleSupplierNumber"
+          i18n-label="@@featureInventoryArticleForm-supplierNumber"
+          label="Supplier article number"
+        >
+          <fpc-form-control
+            controlId="inventoryArticleSupplierNumber"
+            [(ngModel)]="form.supplierArticleNumber"
+            name="articleSupplierNumber"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Stock control"
+    i18n-title="@@featureInventoryArticleForm-stockControl"
+    data-testid="inventory-article-stock-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleReorderPoint"
+          i18n-label="@@featureInventoryArticleForm-reorderPoint"
+          label="Reorder point"
+          i18n-hint="@@featureInventoryArticleForm-reorderPointHint"
+          hint="Total stock at or below this is reported as low."
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleReorderPoint"
+              inputType="number"
+              min="0"
+              step="any"
+              [(ngModel)]="form.reorderPoint"
+              name="articleReorderPoint"
             />
             <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
           </fpc-input-group>
         </fpc-form-field>
       </div>
       <div class="col-sm-6">
-        <fpc-form-check-group
-          legendId="inventoryArticleOrderHandlingLegend"
-          i18n-label="@@featureShopAdmin-orderHandling"
-          label="Order handling"
+        <fpc-form-field
+          forId="inventoryArticleReorderQuantity"
+          i18n-label="@@featureInventoryArticleForm-reorderQuantity"
+          label="Reorder quantity"
         >
-          @for (option of orderHandlingOptions; track option.value) {
-            <fpc-form-check
-              type="radio"
-              name="articleOrderHandling"
-              [checkId]="'inventoryArticleOrderHandling_' + option.value"
-              [value]="option.value"
-              [checked]="form.orderHandling === option.value"
-              (valueSelect)="form.orderHandling = $any($event)"
-              [label]="option.label"
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleReorderQuantity"
+              inputType="number"
+              min="0"
+              step="any"
+              [(ngModel)]="form.reorderQuantity"
+              name="articleReorderQuantity"
             />
-          }
-        </fpc-form-check-group>
+            <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
       </div>
-    </div>
-
-    <div class="d-flex flex-column gap-3" data-testid="inventory-article-highlights">
-      <div class="d-flex align-items-center justify-content-between gap-2">
-        <span class="fw-semibold small" i18n="@@featureShopAdmin-highlights">Highlights</span>
-        <fpc-button
-          variant="dark"
-          size="sm"
-          iconOnly
-          [disabled]="form.shopHighlights.length >= highlightsMax"
-          (clicked)="addHighlight()"
-          i18n-title="@@featureShopAdmin-addHighlight"
-          title="Add highlight"
-          i18n-ariaLabel="@@featureShopAdmin-addHighlight"
-          ariaLabel="Add highlight"
-          data-testid="inventory-article-add-highlight"
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleMinimumStock"
+          i18n-label="@@featureShopAdmin-minimumStock"
+          label="Minimum stock"
+          i18n-hint="@@featureShopAdmin-minimumStockHint"
+          hint="Orders stop when the available stock would drop below this."
+          [error]="minimumStockValid() ? null : minimumStockError"
         >
-          <i class="bi bi-plus" aria-hidden="true"></i>
-        </fpc-button>
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleMinimumStock"
+              inputType="number"
+              min="0"
+              step="0.001"
+              [(ngModel)]="form.minimumStock"
+              name="articleMinimumStock"
+              [invalid]="!minimumStockValid()"
+              data-testid="inventory-article-minimum-stock"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
+          </fpc-input-group>
+        </fpc-form-field>
       </div>
-      @for (row of form.shopHighlights; track $index; let index = $index; let last = $last) {
-        <div class="row g-2 align-items-end" data-testid="inventory-article-highlight-row">
-          <div class="col-12 col-md-4">
-            <fpc-form-field
-              [forId]="'inventoryArticleHighlightIcon' + index"
-              i18n-label="@@featureShopAdmin-highlightIcon"
-              label="Icon"
-            >
-              <fpc-input-group>
-                <span class="input-group-text" fpcInputGroupPrefix
-                  ><i [class]="'bi bi-' + row.icon" aria-hidden="true"></i
-                ></span>
-                <fpc-form-control
-                  controlType="select"
-                  [controlId]="'inventoryArticleHighlightIcon' + index"
-                  [(ngModel)]="row.icon"
-                  [name]="'articleHighlightIcon' + index"
-                >
-                  @for (icon of highlightIconOptions(row.icon); track icon) {
-                    <option [value]="icon">{{ icon }}</option>
-                  }
-                </fpc-form-control>
-              </fpc-input-group>
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-5">
-            <fpc-form-field
-              [forId]="'inventoryArticleHighlightText' + index"
-              i18n-label="@@featureShopAdmin-highlightText"
-              label="Text"
-            >
-              <fpc-form-control
-                [controlId]="'inventoryArticleHighlightText' + index"
-                [(ngModel)]="row.text"
-                [name]="'articleHighlightText' + index"
-                [maxLength]="highlightTextMax"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-3 d-flex gap-1 justify-content-md-end">
-            <fpc-button
-              variant="dark"
-              iconOnly
-              [disabled]="index === 0"
-              (clicked)="moveHighlight(index, -1)"
-              i18n-title="@@featureShopAdmin-moveUp"
-              title="Move up"
-              i18n-ariaLabel="@@featureShopAdmin-moveUp"
-              ariaLabel="Move up"
-            >
-              <i class="bi bi-arrow-up" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              variant="dark"
-              iconOnly
-              [disabled]="last"
-              (clicked)="moveHighlight(index, 1)"
-              i18n-title="@@featureShopAdmin-moveDown"
-              title="Move down"
-              i18n-ariaLabel="@@featureShopAdmin-moveDown"
-              ariaLabel="Move down"
-            >
-              <i class="bi bi-arrow-down" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              variant="danger"
-              iconOnly
-              (clicked)="removeHighlight(index)"
-              i18n-title="@@featureShopAdmin-remove"
-              title="Remove"
-              i18n-ariaLabel="@@featureShopAdmin-remove"
-              ariaLabel="Remove"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
-          </div>
-        </div>
-      }
-      @if (!highlightsValid()) {
-        <p class="small text-danger mb-0">{{ highlightsError }}</p>
-      }
+      <div class="col-sm-6 d-flex align-items-center">
+        <fpc-form-check
+          checkId="inventoryArticleAllowBackorders"
+          name="articleAllowBackorders"
+          [(ngModel)]="form.allowBackorders"
+          i18n-label="@@featureShopAdmin-allowBackorders"
+          label="Allow backorders"
+          data-testid="inventory-article-allow-backorders"
+        />
+      </div>
     </div>
+  </fpc-item-card>
 
-    <div class="d-flex flex-column gap-3" data-testid="inventory-article-specifications">
-      <div class="d-flex align-items-center justify-content-between gap-2">
-        <span class="fw-semibold small" i18n="@@featureShopAdmin-specifications">Specifications</span>
-        <fpc-button
-          variant="dark"
-          size="sm"
-          iconOnly
-          [disabled]="form.shopSpecifications.length >= specificationsMax"
-          (clicked)="addSpecification()"
-          i18n-title="@@featureShopAdmin-addSpecification"
-          title="Add specification"
-          i18n-ariaLabel="@@featureShopAdmin-addSpecification"
-          ariaLabel="Add specification"
-          data-testid="inventory-article-add-specification"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Logistics"
+    i18n-title="@@featureInventoryArticleForm-logistics"
+    data-testid="inventory-article-logistics-card"
+  >
+    <div class="row g-3">
+      <div class="col-6 col-sm-3">
+        <fpc-form-field
+          forId="inventoryArticleWeight"
+          i18n-label="@@featureInventoryArticleForm-weightLabel"
+          label="Weight"
         >
-          <i class="bi bi-plus" aria-hidden="true"></i>
-        </fpc-button>
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleWeight"
+              inputType="number"
+              min="0"
+              step="any"
+              [(ngModel)]="form.weightKg"
+              name="articleWeight"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>kg</span>
+          </fpc-input-group>
+        </fpc-form-field>
       </div>
-      @for (row of form.shopSpecifications; track $index; let index = $index; let last = $last) {
-        <div class="row g-2 align-items-end" data-testid="inventory-article-specification-row">
-          <div class="col-12 col-md-4">
-            <fpc-form-field
-              [forId]="'inventoryArticleSpecLabel' + index"
-              i18n-label="@@featureShopAdmin-specificationLabel"
-              label="Label"
-            >
-              <fpc-form-control
-                [controlId]="'inventoryArticleSpecLabel' + index"
-                [(ngModel)]="row.label"
-                [name]="'articleSpecLabel' + index"
-                [maxLength]="specificationLabelMax"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-5">
-            <fpc-form-field
-              [forId]="'inventoryArticleSpecValue' + index"
-              i18n-label="@@featureShopAdmin-specificationValue"
-              label="Value"
-            >
-              <fpc-form-control
-                [controlId]="'inventoryArticleSpecValue' + index"
-                [(ngModel)]="row.value"
-                [name]="'articleSpecValue' + index"
-                [maxLength]="specificationValueMax"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-12 col-md-3 d-flex gap-1 justify-content-md-end">
-            <fpc-button
-              variant="dark"
-              iconOnly
-              [disabled]="index === 0"
-              (clicked)="moveSpecification(index, -1)"
-              i18n-title="@@featureShopAdmin-moveUp"
-              title="Move up"
-              i18n-ariaLabel="@@featureShopAdmin-moveUp"
-              ariaLabel="Move up"
-            >
-              <i class="bi bi-arrow-up" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              variant="dark"
-              iconOnly
-              [disabled]="last"
-              (clicked)="moveSpecification(index, 1)"
-              i18n-title="@@featureShopAdmin-moveDown"
-              title="Move down"
-              i18n-ariaLabel="@@featureShopAdmin-moveDown"
-              ariaLabel="Move down"
-            >
-              <i class="bi bi-arrow-down" aria-hidden="true"></i>
-            </fpc-button>
-            <fpc-button
-              variant="danger"
-              iconOnly
-              (clicked)="removeSpecification(index)"
-              i18n-title="@@featureShopAdmin-remove"
-              title="Remove"
-              i18n-ariaLabel="@@featureShopAdmin-remove"
-              ariaLabel="Remove"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
-          </div>
-        </div>
-      }
-      @if (!specificationsValid()) {
-        <p class="small text-danger mb-0">{{ specificationsError }}</p>
-      }
-    </div>
-    @if (article()) {
-      <p class="small text-body-secondary mb-0" i18n="@@featureShopAdmin-picturesOnDetail">
-        Pictures are managed on the article page.
-      </p>
-    }
-  </div>
-
-  @if (!article()) {
-    <h6 class="fw-semibold mt-3" i18n="@@featureInventoryArticleForm-locations">Locations</h6>
-    <p class="small text-body-secondary" i18n="@@featureInventoryArticleForm-locationsHint">
-      Map the article to compartments. A quantity puts new goods away (putaway document); 0 only maps the location.
-    </p>
-    @if (form.serialTracking) {
-      <p class="small text-body-secondary" i18n="@@featureInventoryArticleForm-locationsSerialHint">
-        Serial numbers: enter one per unit put away (ranges like SN-01..SN-20 count up); none only maps the location.
-      </p>
-    }
-    @for (row of placements(); track $index; let index = $index) {
-      <div class="d-flex align-items-start gap-2 mb-2" data-testid="inventory-article-placement-row">
-        <div class="flex-grow-1 min-w-0">
-          <framework-inventory-compartment-select
-            [inputId]="'inventoryArticlePlacement' + index"
-            [selected]="row.compartment"
-            (picked)="setPlacementCompartment(index, $event)"
+      <div class="col-6 col-sm-3">
+        <fpc-form-field
+          forId="inventoryArticleLength"
+          i18n-label="@@featureInventoryArticleForm-lengthLabel"
+          label="Length"
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleLength"
+              inputType="number"
+              min="0"
+              step="any"
+              [(ngModel)]="form.lengthCm"
+              name="articleLength"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>cm</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-sm-3">
+        <fpc-form-field
+          forId="inventoryArticleWidth"
+          i18n-label="@@featureInventoryArticleForm-widthLabel"
+          label="Width"
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleWidth"
+              inputType="number"
+              min="0"
+              step="any"
+              [(ngModel)]="form.widthCm"
+              name="articleWidth"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>cm</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-6 col-sm-3">
+        <fpc-form-field
+          forId="inventoryArticleHeight"
+          i18n-label="@@featureInventoryArticleForm-heightLabel"
+          label="Height"
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              controlId="inventoryArticleHeight"
+              inputType="number"
+              min="0"
+              step="any"
+              [(ngModel)]="form.heightCm"
+              name="articleHeight"
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>cm</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleHs"
+          i18n-label="@@featureInventoryArticleForm-hsCode"
+          label="Customs tariff number (HS)"
+        >
+          <fpc-form-control controlId="inventoryArticleHs" [(ngModel)]="form.hsCode" name="articleHs" />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="inventoryArticleOrigin"
+          i18n-label="@@featureInventoryArticleForm-origin"
+          label="Country of origin"
+        >
+          <fpc-form-control
+            controlId="inventoryArticleOrigin"
+            [(ngModel)]="form.countryOfOrigin"
+            name="articleOrigin"
+            [maxLength]="2"
+            placeholder="DE"
           />
-        </div>
-        @if (!form.serialTracking) {
-          <div style="width: 10rem">
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Options"
+    i18n-title="@@featureInventoryArticleForm-optionsCardTitle"
+    data-testid="inventory-article-options-card"
+  >
+    <fpc-form-check
+      checkId="inventoryArticleActive"
+      name="articleActive"
+      [(ngModel)]="form.isActive"
+      i18n-label="@@featureInventoryArticleForm-active"
+      label="Active (can be put away and sold)"
+    />
+    <fpc-form-check
+      checkId="inventoryArticleSerialTracking"
+      name="articleSerialTracking"
+      [(ngModel)]="form.serialTracking"
+      [disabled]="serialTrackingLocked()"
+      i18n-label="@@featureInventoryArticleForm-serialTrackingSwitch"
+      label="Require serial numbers (every unit carries one)"
+      data-testid="inventory-article-serial-tracking"
+    />
+    @if (serialTrackingLocked()) {
+      <p class="small text-body-secondary mt-n2 mb-0" i18n="@@featureInventoryArticleForm-serialTrackingLocked">
+        Serial tracking can only be switched while the article has no stock and nothing is on loan.
+      </p>
+    }
+  </fpc-item-card>
+
+  <fpc-item-card
+    class="d-block"
+    title="Shop"
+    i18n-title="@@featureShopAdmin-shopSection"
+    data-testid="inventory-article-shop-card"
+  >
+    <div class="d-flex flex-column gap-3" data-testid="inventory-article-shop">
+      <fpc-form-check
+        checkId="inventoryArticleShopEnabled"
+        name="articleShopEnabled"
+        [(ngModel)]="form.shopEnabled"
+        i18n-label="@@featureShopAdmin-shopEnabled"
+        label="Available in the shop"
+        data-testid="inventory-article-shop-enabled"
+      />
+      @if (shopPriceMissing()) {
+        <fpc-alert variant="warning" [message]="shopPriceError" data-testid="inventory-article-shop-price-missing" />
+      }
+      <fpc-form-field
+        forId="inventoryArticleShopTitle"
+        i18n-label="@@featureShopAdmin-shopTitle"
+        label="Shop title"
+        i18n-hint="@@featureShopAdmin-shopTitleHint"
+        hint="Shown to customers instead of the name. Leave empty to use the name."
+      >
+        <fpc-form-control
+          controlId="inventoryArticleShopTitle"
+          [(ngModel)]="form.shopTitle"
+          name="articleShopTitle"
+          [maxLength]="255"
+        />
+      </fpc-form-field>
+      <fpc-form-field
+        forId="inventoryArticleShopDescription"
+        i18n-label="@@featureShopAdmin-shopDescription"
+        label="Shop description"
+        i18n-hint="@@featureShopAdmin-shopDescriptionHint"
+        hint="Plain text; line breaks are kept."
+      >
+        <fpc-form-control
+          controlType="textarea"
+          controlId="inventoryArticleShopDescription"
+          [(ngModel)]="form.shopDescription"
+          name="articleShopDescription"
+          [maxLength]="20000"
+        />
+      </fpc-form-field>
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="inventoryArticleShopMaxQuantity"
+            i18n-label="@@featureShopAdmin-maxQuantityPerOrder"
+            label="Maximum quantity per order"
+            i18n-hint="@@featureShopAdmin-maxQuantityPerOrderHint"
+            hint="Leave empty for no limit."
+            [error]="maxQuantityValid() ? null : maxQuantityError"
+          >
             <fpc-input-group>
               <fpc-form-control
+                controlId="inventoryArticleShopMaxQuantity"
                 inputType="number"
-                min="0"
-                step="any"
-                [ngModel]="row.quantity"
-                (ngModelChange)="setPlacementQuantity(index, $event)"
-                [name]="'articlePlacementQuantity' + index"
-                i18n-ariaLabel="@@featureInventoryArticleForm-quantityAria"
-                ariaLabel="Quantity"
-                placeholder="0"
+                min="0.001"
+                step="0.001"
+                [(ngModel)]="form.shopMaxQuantityPerOrder"
+                name="articleShopMaxQuantity"
+                [invalid]="!maxQuantityValid()"
               />
               <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
             </fpc-input-group>
-          </div>
-        }
-        <fpc-button
-          variant="link"
-          iconOnly
-          i18n-title="@@featureInventoryArticleForm-removeLocation"
-          title="Remove location"
-          i18n-ariaLabel="@@featureInventoryArticleForm-removeLocation"
-          ariaLabel="Remove location"
-          (clicked)="removePlacement(index)"
-        >
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </fpc-button>
-      </div>
-      @if (form.serialTracking) {
-        <div class="mb-3">
-          <framework-inventory-serial-input
-            [inputId]="'inventoryArticlePlacementSerials' + index"
-            testId="inventory-article-placement-serials"
-            [value]="row.serialText"
-            (valueChange)="setPlacementSerialText(index, $event)"
-            (selectionChange)="setPlacementSerials(index, $event)"
-          />
+          </fpc-form-field>
         </div>
+        <div class="col-sm-6">
+          <fpc-form-check-group
+            legendId="inventoryArticleOrderHandlingLegend"
+            i18n-label="@@featureShopAdmin-orderHandling"
+            label="Order handling"
+          >
+            @for (option of orderHandlingOptions; track option.value) {
+              <fpc-form-check
+                type="radio"
+                name="articleOrderHandling"
+                [checkId]="'inventoryArticleOrderHandling_' + option.value"
+                [value]="option.value"
+                [checked]="form.orderHandling === option.value"
+                (valueSelect)="form.orderHandling = $any($event)"
+                [label]="option.label"
+              />
+            }
+          </fpc-form-check-group>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column gap-2" data-testid="inventory-article-highlights">
+        <fpc-list-editor
+          layout="rows"
+          reorderable
+          i18n-label="@@featureShopAdmin-highlights"
+          label="Highlights"
+          i18n-addLabel="@@featureShopAdmin-addHighlight"
+          addLabel="Add highlight"
+          [emptyText]="emptyHighlights"
+          emptyIcon="stars"
+          [itemLabel]="highlightItemLabel"
+          [max]="highlightsMax"
+          [items]="form.shopHighlights"
+          (add)="addHighlight()"
+          (remove)="removeHighlight($event)"
+          (move)="moveHighlight($event)"
+        >
+          <ng-template fpcListEditorItem [fpcListEditorItemOf]="form.shopHighlights" let-row let-index="index">
+            <div class="row g-2" data-testid="inventory-article-highlight-row">
+              <div class="col-12 col-md-4">
+                <fpc-form-field
+                  [forId]="'inventoryArticleHighlightIcon' + index"
+                  i18n-label="@@featureShopAdmin-highlightIcon"
+                  label="Icon"
+                >
+                  <fpc-input-group>
+                    <span class="input-group-text" fpcInputGroupPrefix
+                      ><i [class]="'bi bi-' + row.icon" aria-hidden="true"></i
+                    ></span>
+                    <fpc-form-control
+                      controlType="select"
+                      [controlId]="'inventoryArticleHighlightIcon' + index"
+                      [(ngModel)]="row.icon"
+                      [name]="'articleHighlightIcon' + index"
+                    >
+                      @for (icon of highlightIconOptions(row.icon); track icon) {
+                        <option [value]="icon">{{ icon }}</option>
+                      }
+                    </fpc-form-control>
+                  </fpc-input-group>
+                </fpc-form-field>
+              </div>
+              <div class="col-12 col-md-8">
+                <fpc-form-field
+                  [forId]="'inventoryArticleHighlightText' + index"
+                  i18n-label="@@featureShopAdmin-highlightText"
+                  label="Text"
+                >
+                  <fpc-form-control
+                    [controlId]="'inventoryArticleHighlightText' + index"
+                    [(ngModel)]="row.text"
+                    [name]="'articleHighlightText' + index"
+                    [maxLength]="highlightTextMax"
+                  />
+                </fpc-form-field>
+              </div>
+            </div>
+          </ng-template>
+        </fpc-list-editor>
+        @if (!highlightsValid()) {
+          <p class="small text-danger mb-0">{{ highlightsError }}</p>
+        }
+      </div>
+
+      <div class="d-flex flex-column gap-2" data-testid="inventory-article-specifications">
+        <fpc-list-editor
+          layout="rows"
+          reorderable
+          i18n-label="@@featureShopAdmin-specifications"
+          label="Specifications"
+          i18n-addLabel="@@featureShopAdmin-addSpecification"
+          addLabel="Add specification"
+          [emptyText]="emptySpecifications"
+          emptyIcon="list-ul"
+          [itemLabel]="specificationItemLabel"
+          [max]="specificationsMax"
+          [items]="form.shopSpecifications"
+          (add)="addSpecification()"
+          (remove)="removeSpecification($event)"
+          (move)="moveSpecification($event)"
+        >
+          <ng-template fpcListEditorItem [fpcListEditorItemOf]="form.shopSpecifications" let-row let-index="index">
+            <div class="row g-2" data-testid="inventory-article-specification-row">
+              <div class="col-12 col-md-5">
+                <fpc-form-field
+                  [forId]="'inventoryArticleSpecLabel' + index"
+                  i18n-label="@@featureShopAdmin-specificationLabel"
+                  label="Label"
+                >
+                  <fpc-form-control
+                    [controlId]="'inventoryArticleSpecLabel' + index"
+                    [(ngModel)]="row.label"
+                    [name]="'articleSpecLabel' + index"
+                    [maxLength]="specificationLabelMax"
+                  />
+                </fpc-form-field>
+              </div>
+              <div class="col-12 col-md-7">
+                <fpc-form-field
+                  [forId]="'inventoryArticleSpecValue' + index"
+                  i18n-label="@@featureShopAdmin-specificationValue"
+                  label="Value"
+                >
+                  <fpc-form-control
+                    [controlId]="'inventoryArticleSpecValue' + index"
+                    [(ngModel)]="row.value"
+                    [name]="'articleSpecValue' + index"
+                    [maxLength]="specificationValueMax"
+                  />
+                </fpc-form-field>
+              </div>
+            </div>
+          </ng-template>
+        </fpc-list-editor>
+        @if (!specificationsValid()) {
+          <p class="small text-danger mb-0">{{ specificationsError }}</p>
+        }
+      </div>
+      @if (article()) {
+        <p class="small text-body-secondary mb-0" i18n="@@featureShopAdmin-picturesOnDetail">
+          Pictures are managed on the article page.
+        </p>
       }
-    }
+    </div>
+  </fpc-item-card>
+
+  @if (!article()) {
+    <fpc-list-editor
+      layout="rows"
+      class="d-block mt-3"
+      i18n-label="@@featureInventoryArticleForm-locations"
+      label="Locations"
+      data-testid="inventory-article-locations-card"
+      i18n-addLabel="@@featureInventoryArticleForm-addLocation"
+      addLabel="Add location"
+      [emptyText]="emptyLocations"
+      emptyIcon="geo-alt"
+      [itemLabel]="locationItemLabel"
+      [items]="placements()"
+      (add)="addPlacement()"
+      (remove)="removePlacement($event)"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="placements()" let-row let-index="index">
+        <div class="row g-2" data-testid="inventory-article-placement-row">
+          <div [class]="form.serialTracking ? 'col-12' : 'col-12 col-md-8'">
+            <framework-inventory-compartment-select
+              [inputId]="'inventoryArticlePlacement' + index"
+              [selected]="row.compartment"
+              (picked)="setPlacementCompartment(index, $event)"
+            />
+          </div>
+          @if (!form.serialTracking) {
+            <div class="col-12 col-md-4">
+              <fpc-input-group>
+                <fpc-form-control
+                  inputType="number"
+                  min="0"
+                  step="any"
+                  [ngModel]="row.quantity"
+                  (ngModelChange)="setPlacementQuantity(index, $event)"
+                  [name]="'articlePlacementQuantity' + index"
+                  i18n-ariaLabel="@@featureInventoryArticleForm-quantityAria"
+                  ariaLabel="Quantity"
+                  placeholder="0"
+                />
+                <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabel(form.unit) }}</span>
+              </fpc-input-group>
+            </div>
+          } @else {
+            <div class="col-12">
+              <framework-inventory-serial-input
+                [inputId]="'inventoryArticlePlacementSerials' + index"
+                testId="inventory-article-placement-serials"
+                [value]="row.serialText"
+                (valueChange)="setPlacementSerialText(index, $event)"
+                (selectionChange)="setPlacementSerials(index, $event)"
+              />
+            </div>
+          }
+        </div>
+      </ng-template>
+    </fpc-list-editor>
     @if (duplicateSerials().length > 0) {
-      <p class="small text-danger" i18n="@@featureInventoryArticleForm-duplicateSerials">
+      <p class="small text-danger mt-2 mb-0" i18n="@@featureInventoryArticleForm-duplicateSerials">
         Serial numbers listed in more than one location: {{ duplicateSerials().join(', ') }}
       </p>
     }
-    <fpc-button
-      variant="secondary"
-      size="sm"
-      (clicked)="addPlacement()"
-      data-testid="inventory-article-add-placement"
-      i18n="@@featureInventoryArticleForm-addLocation"
-      >Add location</fpc-button
-    >
   }
 
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">

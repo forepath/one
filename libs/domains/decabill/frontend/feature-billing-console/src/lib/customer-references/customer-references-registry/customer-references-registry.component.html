@@ -1,230 +1,57 @@
-@if (error(); as message) {
-  <fpc-alert variant="danger" class="mb-3" data-testid="customer-references-registry-error">{{ message }}</fpc-alert>
-}
-
-@if (!readOnly()) {
-  <div class="border rounded p-3 mb-3" data-testid="customer-references-registry-add">
-    <div class="row">
-      <div class="col-md-4">
-        <fpc-form-field [forId]="prefix() + 'Kind'" i18n-label="@@featureCustomerReferences-kindLabel" label="Kind">
-          <fpc-form-control
-            controlType="select"
-            [controlId]="prefix() + 'Kind'"
-            [name]="prefix() + 'Kind'"
-            [ngModel]="newKind()"
-            (ngModelChange)="newKind.set($event)"
-          >
-            @for (kind of kinds; track kind) {
-              <option [value]="kind">{{ kindLabel(kind) }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-md-8">
-        <fpc-form-field
-          [forId]="prefix() + 'Value'"
-          i18n-label="@@featureCustomerReferences-valueLabel"
-          label="Reference"
-        >
-          <fpc-form-control
-            [controlId]="prefix() + 'Value'"
-            [name]="prefix() + 'Value'"
-            [maxLength]="maxLength"
-            autocomplete="off"
-            [ngModel]="newValue()"
-            (ngModelChange)="newValue.set($event)"
-            data-testid="customer-references-registry-value"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-4">
-        <fpc-form-field
-          [forId]="prefix() + 'IssuedOn'"
-          i18n-label="@@featureCustomerReferences-issuedOnLabel"
-          label="Dated"
-        >
-          <fpc-form-control
-            [controlId]="prefix() + 'IssuedOn'"
-            [name]="prefix() + 'IssuedOn'"
-            inputType="date"
-            [ngModel]="newIssuedOn()"
-            (ngModelChange)="newIssuedOn.set($event)"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-4">
-        <fpc-form-field
-          [forId]="prefix() + 'ValidUntil'"
-          i18n-label="@@featureCustomerReferences-validUntilLabel"
-          label="Valid until"
-        >
-          <fpc-form-control
-            [controlId]="prefix() + 'ValidUntil'"
-            [name]="prefix() + 'ValidUntil'"
-            inputType="date"
-            [ngModel]="newValidUntil()"
-            (ngModelChange)="newValidUntil.set($event)"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-md-4">
-        <fpc-form-field [forId]="prefix() + 'Label'" i18n-label="@@featureCustomerReferences-labelLabel" label="Label">
-          <fpc-form-control
-            [controlId]="prefix() + 'Label'"
-            [name]="prefix() + 'Label'"
-            [maxLength]="255"
-            [ngModel]="newLabel()"
-            (ngModelChange)="newLabel.set($event)"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
-    <fpc-form-field
-      [forId]="prefix() + 'NewFile'"
-      i18n-label="@@featureCustomerReferences-documentLabel"
-      label="Document (optional)"
-      i18n-hint="@@featureCustomerReferences-documentHint"
-      hint="PDF, PNG, JPEG or XML, e.g. the signed purchase order."
-    >
-      <fpc-form-control
-        [controlId]="prefix() + 'NewFile'"
-        inputType="file"
-        [accept]="accept"
-        (filesChange)="onNewFileSelected($event)"
-      />
-    </fpc-form-field>
+<fpc-data-table
+  nested
+  [ariaLabel]="tableLabel"
+  [columns]="columns"
+  [rows]="items()"
+  [rowId]="referenceId"
+  [clientSort]="false"
+  paging="server"
+  [total]="total()"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  [loading]="loading()"
+  refreshable
+  (refresh)="paging.reload()"
+  [error]="error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="detailsRequested.emit($event)"
+  emptyIcon="link-45deg"
+  data-testid="customer-references-registry-table"
+>
+  @if (!readOnly()) {
     <fpc-button
+      fpcDataTableToolbar
       variant="primary"
-      size="sm"
-      [disabled]="!canAdd() || busy()"
-      (clicked)="add()"
+      iconOnly
+      [disabled]="busy()"
+      [title]="addLabel"
+      [ariaLabel]="addLabel"
+      (clicked)="createRequested.emit()"
       data-testid="customer-references-registry-add-button"
-      i18n="@@featureCustomerReferences-add"
-      >Add reference</fpc-button
     >
-  </div>
-}
-
-<fpc-form-field [forId]="prefix() + 'Search'" i18n-label="@@featureCustomerReferences-searchLabel" label="Search">
-  <fpc-form-control
-    [controlId]="prefix() + 'Search'"
-    [name]="prefix() + 'Search'"
-    inputType="search"
-    [ngModel]="search()"
-    (ngModelChange)="search.set($event); reload()"
-  />
-</fpc-form-field>
-
-@if (!loading() && items().length === 0) {
-  <fpc-empty-state
-    i18n-title="@@featureCustomerReferences-empty"
-    title="No references yet."
-    data-testid="customer-references-registry-empty"
-  />
-}
-
-<ul class="list-unstyled mb-0" data-testid="customer-references-registry-list">
-  @for (item of items(); track item.id) {
-    <li class="border rounded p-2 mb-2" data-testid="customer-references-registry-item">
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <fpc-badge tone="neutral" size="sm">{{ kindLabel(item.kind) }}</fpc-badge>
-        <strong class="text-break">{{ item.value }}</strong>
-        @if (item.label) {
-          <span class="text-body-secondary small">({{ item.label }})</span>
-        }
-        @if (item.inUse) {
-          <fpc-badge tone="success" size="sm" i18n="@@featureCustomerReferences-inUse">In use</fpc-badge>
-        }
-        @if (item.createdByAdmin) {
-          <fpc-badge tone="info" size="sm" i18n="@@featureCustomerReferences-byAdmin">Recorded by us</fpc-badge>
-        }
-        <span class="ms-auto small text-body-secondary">
-          @if (item.issuedOn) {
-            <span i18n="@@featureCustomerReferences-datedOn">Dated {{ date(item.issuedOn) }}</span>
-          }
-          @if (item.validUntil) {
-            <span class="ms-2" i18n="@@featureCustomerReferences-validUntilOn"
-              >Valid until {{ date(item.validUntil) }}</span
-            >
-          }
-        </span>
-        @if (!readOnly() && !item.inUse) {
-          <fpc-button
-            size="sm"
-            variant="outline-danger"
-            [disabled]="busy()"
-            (clicked)="pendingDeleteReference.set(item)"
-            data-testid="customer-references-registry-delete"
-            >{{ deleteLabel }}</fpc-button
-          >
-        }
-      </div>
-      @if (item.documents.length > 0) {
-        <ul class="list-unstyled small mt-2 mb-0">
-          @for (document of item.documents; track document.id) {
-            <li class="d-flex flex-wrap align-items-center gap-2">
-              <span class="text-break">{{ document.caption || document.fileName }}</span>
-              <span class="text-body-secondary">({{ size(document.byteSize) }})</span>
-              <fpc-button size="xs" variant="link" [disabled]="busy()" (clicked)="download(document)">{{
-                downloadLabel
-              }}</fpc-button>
-              @if (!readOnly() && document.deletable) {
-                <fpc-button
-                  size="xs"
-                  variant="link"
-                  [disabled]="busy()"
-                  (clicked)="pendingDeleteDocument.set(document)"
-                  >{{ deleteLabel }}</fpc-button
-                >
-              }
-            </li>
-          }
-        </ul>
-      }
-      @if (!readOnly()) {
-        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-          <fpc-form-control
-            class="flex-grow-1"
-            [controlId]="prefix() + 'Upload' + item.id"
-            inputType="file"
-            size="sm"
-            [accept]="accept"
-            i18n-ariaLabel="@@featureCustomerReferences-uploadAria"
-            ariaLabel="Document for this reference"
-            (filesChange)="onUploadFileSelected(item.id, $event)"
-          />
-          <fpc-button
-            size="sm"
-            variant="outline-primary"
-            [disabled]="!uploadFiles()[item.id] || busy()"
-            (clicked)="upload(item)"
-            i18n="@@featureCustomerReferences-upload"
-            >Upload</fpc-button
-          >
-        </div>
-      }
-    </li>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
   }
-</ul>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="link-45deg"
+      i18n-message="@@featureCustomerReferences-empty"
+      message="No references yet."
+      data-testid="customer-references-registry-empty"
+    />
+  </span>
+</fpc-data-table>
 
 <fpc-confirm-dialog
-  [open]="pendingDeleteReference() !== null"
-  (openChange)="!$event && pendingDeleteReference.set(null)"
-  [title]="deleteReferenceTitle"
-  [message]="deleteReferenceMessage()"
+  [open]="pendingDelete() !== null"
+  (openChange)="!$event && pendingDelete.set(null)"
+  [title]="deleteTitle"
+  [message]="deleteMessage()"
   [confirmLabel]="deleteLabel"
   danger
-  (confirmed)="confirmDeleteReference()"
-/>
-
-<fpc-confirm-dialog
-  [open]="pendingDeleteDocument() !== null"
-  (openChange)="!$event && pendingDeleteDocument.set(null)"
-  [title]="deleteDocumentTitle"
-  [message]="deleteDocumentMessage()"
-  [confirmLabel]="deleteLabel"
-  danger
-  (confirmed)="confirmDeleteDocument()"
+  (confirmed)="confirmDelete()"
 />

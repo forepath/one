@@ -26,9 +26,19 @@
   [inputLabel]="searchPlaceholder"
   (itemActivate)="onActivate($event)"
 >
-  <span fpcCommandPaletteEmpty>{{ searchQuery().trim() ? noResultsMessage : typeToSearchMessage }}</span>
+  <fpc-empty-state
+    fpcCommandPaletteEmpty
+    size="sm"
+    icon="search"
+    [message]="searchQuery().trim() ? noResultsMessage : typeToSearchMessage"
+  />
   <div fpcCommandPaletteFooter class="d-flex align-items-center gap-3">
-    <span class="d-none d-md-inline">↑ ↓ · Enter · Ctrl + Enter</span>
+    <!-- Keyboard hints as key chips (like the trigger's "Ctrl K"), no separator characters. -->
+    <span class="d-none d-md-inline-flex align-items-center gap-2" aria-hidden="true">
+      <kbd class="docs-search__key">↑</kbd><kbd class="docs-search__key">↓</kbd>
+      <kbd class="docs-search__key">Enter</kbd>
+      <kbd class="docs-search__key">Ctrl + Enter</kbd>
+    </span>
     <button
       type="button"
       class="btn btn-link btn-sm p-0 ms-auto text-decoration-none"

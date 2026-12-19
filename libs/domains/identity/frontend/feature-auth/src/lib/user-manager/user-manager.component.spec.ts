@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { AuthService, AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
+import { AuthService, AuthenticationFacade, lockUserSuccess, type UserResponseDto } from '@forepath/identity/frontend';
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
+import { type Action } from '@ngrx/store';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { IdentityUserManagerComponent } from './user-manager.component';
 
@@ -25,19 +26,27 @@ function user(id: string, email: string, overrides: Partial<UserResponseDto> = {
 describe('IdentityUserManagerComponent', () => {
   let fixture: ComponentFixture<IdentityUserManagerComponent>;
   let facade: Record<string, unknown>;
-  let authService: { lockUser: jest.Mock; unlockUser: jest.Mock; deleteUser: jest.Mock; confirmUserEmail: jest.Mock };
+  let authService: {
+    listUsers: jest.Mock;
+    lockUser: jest.Mock;
+    unlockUser: jest.Mock;
+    deleteUser: jest.Mock;
+    confirmUserEmail: jest.Mock;
+  };
+  let users: UserResponseDto[];
+  let actions$: Subject<Action>;
 
   beforeEach(async () => {
+    actions$ = new Subject<Action>();
+    users = [
+      user('self', 'admin@example.com', { role: 'admin' }),
+      user('u-1', 'ann@example.com'),
+      user('u-2', 'bob@example.com'),
+      user('u-3', 'cat@example.com', { lockedAt: '2026-10-02T10:00:00.000Z' }),
+      user('u-4', 'dan@example.com', { emailConfirmedAt: null }),
+    ];
     facade = {
-      users$: new BehaviorSubject([
-        user('self', 'admin@example.com', { role: 'admin' }),
-        user('u-1', 'ann@example.com'),
-        user('u-2', 'bob@example.com'),
-        user('u-3', 'cat@example.com', { lockedAt: '2026-10-02T10:00:00.000Z' }),
-        user('u-4', 'dan@example.com', { emailConfirmedAt: null }),
-      ]),
       user$: new BehaviorSubject({ id: 'self', email: 'admin@example.com', role: 'admin' }),
-      usersLoading$: new BehaviorSubject(false),
       usersError$: new BehaviorSubject(null),
       creatingUser$: new BehaviorSubject(false),
       updatingUser$: new BehaviorSubject(false),
@@ -51,6 +60,7 @@ describe('IdentityUserManagerComponent', () => {
       confirmUserEmail: jest.fn(),
     };
     authService = {
+      listUsers: jest.fn(() => of(users)),
       lockUser: jest.fn((id: string) =>
         id === 'u-2' ? throwError(() => new HttpErrorResponse({ status: 403 })) : of({}),
       ),
@@ -62,7 +72,7 @@ describe('IdentityUserManagerComponent', () => {
     await TestBed.configureTestingModule({
       imports: [IdentityUserManagerComponent],
       providers: [
-        provideMockActions(() => EMPTY),
+        provideMockActions(() => actions$),
         { provide: AuthenticationFacade, useValue: facade },
         { provide: AuthService, useValue: authService },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} } } },
@@ -84,6 +94,78 @@ describe('IdentityUserManagerComponent', () => {
     expect(fixture.componentInstance.columns[0].state?.(user('x', 'x@example.com', { lockedAt: 'now' }))?.label).toBe(
       'Locked',
     );
+  });
+
+  it('loads one page through the list API (pageSize + 1 rows) instead of the store load-all', () => {
+    const component = fixture.componentInstance;
+
+    expect(facade['loadUsers']).not.toHaveBeenCalled();
+    expect(authService.listUsers).toHaveBeenLastCalledWith({ limit: 26, offset: 0, search: undefined });
+    expect(component.hasNext()).toBe(false);
+
+    authService.listUsers.mockReturnValueOnce(
+      of(Array.from({ length: 26 }, (_, index) => user(`p-${index}`, `p${index}@example.com`))),
+    );
+    component.page.set(2);
+    fixture.detectChanges();
+
+    expect(authService.listUsers).toHaveBeenLastCalledWith({ limit: 26, offset: 25, search: undefined });
+    expect(component.usersExcludingSelf()).toHaveLength(25);
+    expect(component.hasNext()).toBe(true);
+  });
+
+  it('leaves the current user out of the page but decides "next page" on the full server page', () => {
+    const component = fixture.componentInstance;
+
+    authService.listUsers.mockReturnValueOnce(
+      of([
+        user('self', 'admin@example.com', { role: 'admin' }),
+        ...Array.from({ length: 25 }, (_, index) => user(`p-${index}`, `p${index}@example.com`)),
+      ]),
+    );
+    component.onRefresh();
+    fixture.detectChanges();
+
+    // 26 rows came back (one more than the page): 25 shown rows include self, which is filtered out.
+    expect(component.usersExcludingSelf()).toHaveLength(24);
+    expect(component.usersExcludingSelf().some((row) => row.id === 'self')).toBe(false);
+    expect(component.hasNext()).toBe(true);
+  });
+
+  it('sends the debounced search term to the API', async () => {
+    fixture.componentInstance.searchUserQuery.set('  ann ');
+    fixture.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    fixture.detectChanges();
+
+    expect(authService.listUsers).toHaveBeenLastCalledWith({ limit: 26, offset: 0, search: 'ann' });
+  });
+
+  it('reloads the shown page after a row action and falls back to the previous page when it became empty', () => {
+    const component = fixture.componentInstance;
+
+    component.page.set(2);
+    fixture.detectChanges();
+    authService.listUsers.mockClear();
+    authService.listUsers.mockReturnValueOnce(of([])).mockReturnValueOnce(of(users));
+
+    actions$.next(lockUserSuccess({ user: user('u-1', 'ann@example.com', { lockedAt: 'now' }) }));
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(authService.listUsers).toHaveBeenNthCalledWith(1, { limit: 26, offset: 25, search: undefined });
+    expect(authService.listUsers).toHaveBeenNthCalledWith(2, { limit: 26, offset: 0, search: undefined });
+    expect(component.page()).toBe(1);
+  });
+
+  it('shows a failed page load as table error', () => {
+    authService.listUsers.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 500, error: { message: 'boom' } })),
+    );
+    fixture.componentInstance.onRefresh();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.tableError()).toBe('boom');
   });
 
   it('locks the selected unlocked users one by one and reports per-user results (incl. denied)', async () => {
@@ -196,12 +278,13 @@ describe('IdentityUserManagerComponent', () => {
 
     beforeEach(() => {
       (facade['user$'] as BehaviorSubject<unknown>).next({ id: 'self', email: 'mgr@example.com', role: 'manager' });
-      (facade['users$'] as BehaviorSubject<UserResponseDto[]>).next([
+      users = [
         user('self', 'mgr@example.com', { role: 'manager' }),
         user('u-1', 'ann@example.com'),
         peerManager,
         admin,
-      ]);
+      ];
+      fixture.componentInstance.onRefresh();
       fixture.detectChanges();
     });
 

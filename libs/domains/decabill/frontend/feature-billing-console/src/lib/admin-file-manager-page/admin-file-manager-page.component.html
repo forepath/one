@@ -140,23 +140,30 @@
   </div>
 </div>
 
-<fpc-modal [(open)]="verifyModalOpen" [title]="verifyModalTitle" (closed)="onVerifyModalClosed()">
-  <fpc-form-field
-    forId="fileExplorerVerifyDocument"
-    i18n-label="@@featureAdminFileExplorer-verifyFileLabel"
-    label="File to verify"
+<fpc-modal [(open)]="verifyModalOpen" size="lg" [title]="verifyModalTitle" (closed)="onVerifyModalClosed()">
+  <fpc-item-card
+    class="d-block"
+    title="File"
+    i18n-title="@@featureAdminFileExplorer-verifyFileCardTitle"
+    data-testid="admin-file-explorer-verify-file-card"
   >
-    @for (key of [verifyFileInputKey()]; track key) {
-      <fpc-form-control
-        inputType="file"
-        controlId="fileExplorerVerifyDocument"
-        (filesChange)="onVerifyFileSelected($event)"
-      />
-    }
-    <div fpcFormFieldHint i18n="@@featureAdminFileExplorer-verifyHint">
-      Upload is checked in memory only and is never stored.
-    </div>
-  </fpc-form-field>
+    <fpc-form-field
+      forId="fileExplorerVerifyDocument"
+      i18n-label="@@featureAdminFileExplorer-verifyFileLabel"
+      label="File to verify"
+    >
+      @for (key of [verifyFileInputKey()]; track key) {
+        <fpc-form-control
+          inputType="file"
+          controlId="fileExplorerVerifyDocument"
+          (filesChange)="onVerifyFileSelected($event)"
+        />
+      }
+      <div fpcFormFieldHint i18n="@@featureAdminFileExplorer-verifyHint">
+        Upload is checked in memory only and is never stored.
+      </div>
+    </fpc-form-field>
+  </fpc-item-card>
 
   @if (verifyError$ | async; as verifyErr) {
     <fpc-alert class="mt-3" variant="danger" [message]="verifyErr" />
@@ -197,25 +204,32 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="searchModalOpen" [title]="searchModalTitle" (closed)="onSearchModalClosed()">
-  <fpc-form-field
-    forId="fileExplorerDocumentId"
-    i18n-label="@@featureAdminFileExplorer-searchDocumentIdLabel"
-    label="Document ID"
+<fpc-modal [(open)]="searchModalOpen" size="lg" [title]="searchModalTitle" (closed)="onSearchModalClosed()">
+  <fpc-item-card
+    class="d-block"
+    title="Document"
+    i18n-title="@@featureAdminFileExplorer-searchDocumentCardTitle"
+    data-testid="admin-file-explorer-search-document-card"
   >
-    <fpc-form-control
-      inputType="text"
-      controlId="fileExplorerDocumentId"
-      name="fileExplorerDocumentId"
-      autocomplete="off"
-      controlClass="font-monospace"
-      [ngModel]="documentIdInput()"
-      (ngModelChange)="onDocumentIdInputChange($event)"
-    />
-    <div fpcFormFieldHint i18n="@@featureAdminFileExplorer-searchHint">
-      Enter the 7-character Document ID printed on the PDF, or the full 40-character hash.
-    </div>
-  </fpc-form-field>
+    <fpc-form-field
+      forId="fileExplorerDocumentId"
+      i18n-label="@@featureAdminFileExplorer-searchDocumentIdLabel"
+      label="Document ID"
+    >
+      <fpc-form-control
+        inputType="text"
+        controlId="fileExplorerDocumentId"
+        name="fileExplorerDocumentId"
+        autocomplete="off"
+        controlClass="font-monospace"
+        [ngModel]="documentIdInput()"
+        (ngModelChange)="onDocumentIdInputChange($event)"
+      />
+      <div fpcFormFieldHint i18n="@@featureAdminFileExplorer-searchHint">
+        Enter the 7-character Document ID printed on the PDF, or the full 40-character hash.
+      </div>
+    </fpc-form-field>
+  </fpc-item-card>
 
   @if (documentIdLookupError$ | async; as lookupErr) {
     <fpc-alert class="mt-3" variant="danger" [message]="lookupErr" />

@@ -1,3 +1,6 @@
-.catalog-currency-prices__amount {
-  max-width: 12rem;
+// Amount and currency side by side, half each.
+.catalog-currency-prices__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
 }

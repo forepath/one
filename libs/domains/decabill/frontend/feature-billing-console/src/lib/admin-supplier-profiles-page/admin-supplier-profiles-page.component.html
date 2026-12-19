@@ -107,32 +107,36 @@
   i18n-title="@@featureAdminSupplierProfiles-editTitle"
   title="Edit supplier profile"
 >
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="editSupplierNumber"
-        i18n-label="@@featureAdminSupplierProfiles-supplierNumber"
-        label="Supplier number"
-      >
-        <fpc-form-control controlId="editSupplierNumber" [value]="editForm.supplierNumber || ''" readOnly disabled />
-      </fpc-form-field>
+  <ng-container
+    *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit', identityTop: editIdentityFields }"
+  ></ng-container>
+  <ng-template #editIdentityFields>
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="editSupplierNumber"
+          i18n-label="@@featureAdminSupplierProfiles-supplierNumber"
+          label="Supplier number"
+        >
+          <fpc-form-control controlId="editSupplierNumber" [value]="editForm.supplierNumber || ''" readOnly disabled />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="editDatevCreditorNumber"
+          i18n-label="@@featureAdminSupplierProfiles-datevCreditorNumber"
+          label="DATEV creditor number"
+        >
+          <fpc-form-control
+            controlId="editDatevCreditorNumber"
+            [value]="datevCreditorNumberDisplay(editForm.datevCreditorNumber)"
+            readOnly
+            disabled
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="editDatevCreditorNumber"
-        i18n-label="@@featureAdminSupplierProfiles-datevCreditorNumber"
-        label="DATEV creditor number"
-      >
-        <fpc-form-control
-          controlId="editDatevCreditorNumber"
-          [value]="datevCreditorNumberDisplay(editForm.datevCreditorNumber)"
-          readOnly
-          disabled
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <ng-container *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit' }"></ng-container>
+  </ng-template>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -168,69 +172,62 @@
   i18n-title="@@featureAdminSupplierProfiles-customDataTitle"
   title="Custom data"
 >
-  <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureAdminSupplierProfiles-customDataHelp">
-    Admin-only key/value pairs for linking this supplier to external systems. Values are stored encrypted.
-  </p>
   @if (customDataProfile) {
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-      <div>
-        <div class="text-body-secondary small" i18n="@@featureAdminSupplierProfiles-customDataFor">Custom data for</div>
-        <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
-      </div>
-      <fpc-button
-        variant="primary"
-        iconOnly
-        (clicked)="addCustomDataRow()"
-        [disabled]="customDataLoading() || customDataSaving()"
-        title="Add line"
-        i18n-title="@@featureAdminSupplierProfiles-customDataAdd"
-        ariaLabel="Add line"
-        i18n-ariaLabel="@@featureAdminSupplierProfiles-customDataAdd"
-      >
-        <i class="bi bi-plus" aria-hidden="true"></i>
-      </fpc-button>
-    </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Supplier"
+      i18n-title="@@featureAdminSupplierProfiles-customDataSupplierCardTitle"
+      data-testid="admin-supplier-custom-data-supplier-card"
+    >
+      <div class="text-body-secondary small" i18n="@@featureAdminSupplierProfiles-customDataFor">Custom data for</div>
+      <div class="fw-semibold">{{ profilePrimaryTitle(customDataProfile) }}</div>
+    </fpc-item-card>
   }
   @if (customDataLoading()) {
     <div class="d-flex justify-content-center align-items-center py-4">
       <fpc-spinner variant="primary" />
     </div>
   } @else {
-    @if (customDataRows.length === 0) {
-      <p class="text-body-secondary mb-3" i18n="@@featureAdminSupplierProfiles-customDataEmpty">
-        No custom data entries yet.
-      </p>
-    }
-    @for (row of customDataRows; track $index; let i = $index) {
-      <div class="row g-2 align-items-center mb-2">
-        <div class="col-md-4">
-          <fpc-form-control
-            [controlId]="'customDataKey' + i"
-            [(ngModel)]="row.key"
-            [name]="'customDataKey' + i"
-            [readOnly]="row.existingKey"
-            placeholder="Key"
-            i18n-placeholder="@@featureAdminSupplierProfiles-customDataKeyPlaceholder"
-            [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
-          />
+    <fpc-list-editor
+      layout="rows"
+      class="d-block"
+      label="Entries"
+      i18n-label="@@featureAdminSupplierProfiles-customDataEntriesCardTitle"
+      [addLabel]="customDataAddLabel"
+      [itemLabel]="customDataItemLabel"
+      [emptyText]="customDataEmptyText"
+      emptyIcon="database"
+      [items]="customDataRows"
+      (add)="addCustomDataRow()"
+      (remove)="removeCustomDataRow($event)"
+      data-testid="admin-supplier-custom-data-list"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="customDataRows" let-row let-i="index">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <fpc-form-control
+              [controlId]="'customDataKey' + i"
+              [(ngModel)]="row.key"
+              [name]="'customDataKey' + i"
+              [readOnly]="row.existingKey"
+              placeholder="Key"
+              i18n-placeholder="@@featureAdminSupplierProfiles-customDataKeyPlaceholder"
+              [ariaLabel]="customDataKeyLabel + ' ' + (i + 1)"
+            />
+          </div>
+          <div class="col-md-8">
+            <fpc-form-control
+              [controlId]="'customDataValue' + i"
+              [(ngModel)]="row.value"
+              [name]="'customDataValue' + i"
+              placeholder="Value"
+              i18n-placeholder="@@featureAdminSupplierProfiles-customDataValuePlaceholder"
+              [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
+            />
+          </div>
         </div>
-        <div class="col">
-          <fpc-form-control
-            [controlId]="'customDataValue' + i"
-            [(ngModel)]="row.value"
-            [name]="'customDataValue' + i"
-            placeholder="Value"
-            i18n-placeholder="@@featureAdminSupplierProfiles-customDataValuePlaceholder"
-            [ariaLabel]="customDataValueLabel + ' ' + (row.key || i + 1)"
-          />
-        </div>
-        <div class="col-auto">
-          <fpc-button variant="danger" iconOnly (clicked)="removeCustomDataRow(i)">
-            <i class="bi bi-trash" aria-hidden="true"></i>
-          </fpc-button>
-        </div>
-      </div>
-    }
+      </ng-template>
+    </fpc-list-editor>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -244,181 +241,229 @@
   </div>
 </fpc-modal>
 
-<ng-template #profileFields let-form="form" let-prefix="prefix">
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + 'FirstName'"
-        i18n-label="@@featureAdminSupplierProfiles-firstName"
-        label="First name"
-      >
-        <fpc-form-control
-          [controlId]="prefix + 'FirstName'"
-          [(ngModel)]="form.firstName"
-          [name]="prefix + 'FirstName'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + 'LastName'"
-        i18n-label="@@featureAdminSupplierProfiles-lastName"
-        label="Last name"
-      >
-        <fpc-form-control [controlId]="prefix + 'LastName'" [(ngModel)]="form.lastName" [name]="prefix + 'LastName'" />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field [forId]="prefix + 'Company'" i18n-label="@@featureAdminSupplierProfiles-company" label="Company">
-    <fpc-form-control [controlId]="prefix + 'Company'" [(ngModel)]="form.company" [name]="prefix + 'Company'" />
-  </fpc-form-field>
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="prefix + 'CustomerType'"
-        i18n-label="@@featureAdminSupplierProfiles-customerType"
-        label="Type"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'CustomerType'"
-          [(ngModel)]="form.customerType"
-          [name]="prefix + 'CustomerType'"
+<ng-template #profileFields let-form="form" let-prefix="prefix" let-identityTop="identityTop">
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Profile details"
+    i18n-title="@@featureAdminSupplierProfiles-identityCardTitle"
+    data-testid="supplier-identity-card"
+  >
+    @if (identityTop) {
+      <ng-container *ngTemplateOutlet="identityTop"></ng-container>
+    }
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'FirstName'"
+          i18n-label="@@featureAdminSupplierProfiles-firstName"
+          label="First name"
         >
-          <option value="consumer" i18n="@@featureBilling-customerTypeConsumer">Consumer</option>
-          <option value="business" i18n="@@featureBilling-customerTypeBusiness">Business</option>
-        </fpc-form-control>
-      </fpc-form-field>
+          <fpc-form-control
+            [controlId]="prefix + 'FirstName'"
+            [(ngModel)]="form.firstName"
+            [name]="prefix + 'FirstName'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'LastName'"
+          i18n-label="@@featureAdminSupplierProfiles-lastName"
+          label="Last name"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'LastName'"
+            [(ngModel)]="form.lastName"
+            [name]="prefix + 'LastName'"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'VatId'" i18n-label="@@featureAdminSupplierProfiles-vatId" label="VAT ID">
+    <fpc-form-field [forId]="prefix + 'Company'" i18n-label="@@featureAdminSupplierProfiles-company" label="Company">
+      <fpc-form-control [controlId]="prefix + 'Company'" [(ngModel)]="form.company" [name]="prefix + 'Company'" />
+    </fpc-form-field>
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="prefix + 'CustomerType'"
+          i18n-label="@@featureAdminSupplierProfiles-customerType"
+          label="Type"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + 'CustomerType'"
+            [(ngModel)]="form.customerType"
+            [name]="prefix + 'CustomerType'"
+          >
+            <option value="consumer" i18n="@@featureBilling-customerTypeConsumer">Consumer</option>
+            <option value="business" i18n="@@featureBilling-customerTypeBusiness">Business</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'VatId'" i18n-label="@@featureAdminSupplierProfiles-vatId" label="VAT ID">
+          <fpc-form-control
+            [controlId]="prefix + 'VatId'"
+            [(ngModel)]="form.vatId"
+            [name]="prefix + 'VatId'"
+            autocomplete="off"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    @if (prefix === 'edit') {
+      <fpc-form-field
+        forId="editSupplierVatIdValidation"
+        i18n-label="@@featureAdminSupplierProfiles-vatIdValidationStatus"
+        label="VAT ID validation"
+      >
+        <fpc-input-group>
+          <span class="input-group-text" fpcInputGroupPrefix data-testid="vat-id-validation-icon">
+            <i [class]="vatIdValidationStatusIconClass(editForm.vatIdValidationStatus)" aria-hidden="true"></i>
+          </span>
+          <fpc-form-control
+            controlId="editSupplierVatIdValidation"
+            [value]="vatIdValidationStatusLabel(editForm.vatIdValidationStatus)"
+            readOnly
+            disabled
+          />
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Contact"
+    i18n-title="@@featureAdminSupplierProfiles-contactCardTitle"
+    data-testid="supplier-contact-card"
+  >
+    <div class="row">
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'Email'" i18n-label="@@featureAdminSupplierProfiles-email" label="Email">
+          <fpc-form-control
+            inputType="email"
+            [controlId]="prefix + 'Email'"
+            [(ngModel)]="form.email"
+            [name]="prefix + 'Email'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'Phone'" i18n-label="@@featureAdminSupplierProfiles-phone" label="Phone">
+          <fpc-form-control [controlId]="prefix + 'Phone'" [(ngModel)]="form.phone" [name]="prefix + 'Phone'" />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Address"
+    i18n-title="@@featureAdminSupplierProfiles-addressCardTitle"
+    data-testid="supplier-address-card"
+  >
+    <fpc-form-field
+      [forId]="prefix + 'Address1'"
+      i18n-label="@@featureAdminSupplierProfiles-addressLine1"
+      label="Address line 1"
+    >
+      <fpc-form-control
+        [controlId]="prefix + 'Address1'"
+        [(ngModel)]="form.addressLine1"
+        [name]="prefix + 'Address1'"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      [forId]="prefix + 'Address2'"
+      i18n-label="@@featureAdminSupplierProfiles-addressLine2"
+      label="Address line 2"
+    >
+      <fpc-form-control
+        [controlId]="prefix + 'Address2'"
+        [(ngModel)]="form.addressLine2"
+        [name]="prefix + 'Address2'"
+      />
+    </fpc-form-field>
+    <div class="row">
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'PostalCode'"
+          i18n-label="@@featureAdminSupplierProfiles-postalCode"
+          label="Postal code"
+        >
+          <fpc-form-control
+            [controlId]="prefix + 'PostalCode'"
+            [(ngModel)]="form.postalCode"
+            [name]="prefix + 'PostalCode'"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'City'" i18n-label="@@featureAdminSupplierProfiles-city" label="City">
+          <fpc-form-control [controlId]="prefix + 'City'" [(ngModel)]="form.city" [name]="prefix + 'City'" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'State'"
+          i18n-label="@@featureAdminSupplierProfiles-state"
+          label="State / region"
+        >
+          <fpc-form-control [controlId]="prefix + 'State'" [(ngModel)]="form.state" [name]="prefix + 'State'" />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field [forId]="prefix + 'Country'" i18n-label="@@featureAdminSupplierProfiles-country" label="Country">
+      <fpc-form-control
+        controlType="select"
+        [controlId]="prefix + 'Country'"
+        [(ngModel)]="form.country"
+        [name]="prefix + 'Country'"
+      >
+        <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+        @for (country of countryOptions; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Purchasing"
+    i18n-title="@@featureAdminSupplierProfiles-purchasingCardTitle"
+    data-testid="supplier-purchasing-card"
+  >
+    <fpc-form-field
+      [forId]="prefix + 'OurCustomerNumber'"
+      i18n-label="@@featureAdminSupplierProfiles-ourCustomerNumber"
+      label="Our customer number (optional)"
+      i18n-hint="@@featureAdminSupplierProfiles-ourCustomerNumberHint"
+      hint="Our customer or account number at this supplier, as printed on their documents."
+    >
+      <fpc-form-control
+        [controlId]="prefix + 'OurCustomerNumber'"
+        [(ngModel)]="form.ourCustomerNumber"
+        [name]="prefix + 'OurCustomerNumber'"
+        maxLength="64"
+        autocomplete="off"
+        data-testid="supplier-our-customer-number"
+      />
+    </fpc-form-field>
+    @if (accountingEnabled()) {
+      <fpc-form-field
+        [forId]="prefix + 'DefaultExpenseAccount'"
+        i18n-label="@@featureAdminSupplierProfiles-defaultExpenseAccount"
+        label="Default expense account (optional)"
+        i18n-hint="@@featureAdminSupplierProfiles-defaultExpenseAccountHint"
+        hint="Account number of the active chart used for this supplier's invoice lines unless a line names its own account."
+      >
         <fpc-form-control
-          [controlId]="prefix + 'VatId'"
-          [(ngModel)]="form.vatId"
-          [name]="prefix + 'VatId'"
+          [controlId]="prefix + 'DefaultExpenseAccount'"
+          [(ngModel)]="form.defaultExpenseAccountNumber"
+          [name]="prefix + 'DefaultExpenseAccount'"
+          maxLength="20"
           autocomplete="off"
         />
       </fpc-form-field>
-    </div>
-  </div>
-  @if (prefix === 'edit') {
-    <fpc-form-field
-      forId="editSupplierVatIdValidation"
-      i18n-label="@@featureAdminSupplierProfiles-vatIdValidationStatus"
-      label="VAT ID validation"
-    >
-      <fpc-form-control
-        controlId="editSupplierVatIdValidation"
-        [value]="vatIdValidationStatusLabel(editForm.vatIdValidationStatus)"
-        readOnly
-        disabled
-      />
-    </fpc-form-field>
-  }
-  <fpc-form-field [forId]="prefix + 'Email'" i18n-label="@@featureAdminSupplierProfiles-email" label="Email">
-    <fpc-form-control
-      inputType="email"
-      [controlId]="prefix + 'Email'"
-      [(ngModel)]="form.email"
-      [name]="prefix + 'Email'"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    [forId]="prefix + 'Address1'"
-    i18n-label="@@featureAdminSupplierProfiles-addressLine1"
-    label="Address line 1"
-  >
-    <fpc-form-control [controlId]="prefix + 'Address1'" [(ngModel)]="form.addressLine1" [name]="prefix + 'Address1'" />
-  </fpc-form-field>
-  <fpc-form-field
-    [forId]="prefix + 'Address2'"
-    i18n-label="@@featureAdminSupplierProfiles-addressLine2"
-    label="Address line 2"
-  >
-    <fpc-form-control [controlId]="prefix + 'Address2'" [(ngModel)]="form.addressLine2" [name]="prefix + 'Address2'" />
-  </fpc-form-field>
-  <div class="row">
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'PostalCode'"
-        i18n-label="@@featureAdminSupplierProfiles-postalCode"
-        label="Postal code"
-      >
-        <fpc-form-control
-          [controlId]="prefix + 'PostalCode'"
-          [(ngModel)]="form.postalCode"
-          [name]="prefix + 'PostalCode'"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + 'City'" i18n-label="@@featureAdminSupplierProfiles-city" label="City">
-        <fpc-form-control [controlId]="prefix + 'City'" [(ngModel)]="form.city" [name]="prefix + 'City'" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'State'"
-        i18n-label="@@featureAdminSupplierProfiles-state"
-        label="State / region"
-      >
-        <fpc-form-control [controlId]="prefix + 'State'" [(ngModel)]="form.state" [name]="prefix + 'State'" />
-      </fpc-form-field>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'Country'" i18n-label="@@featureAdminSupplierProfiles-country" label="Country">
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'Country'"
-          [(ngModel)]="form.country"
-          [name]="prefix + 'Country'"
-        >
-          <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
-          @for (country of countryOptions; track country.code) {
-            <option [value]="country.code">{{ country.name }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'Phone'" i18n-label="@@featureAdminSupplierProfiles-phone" label="Phone">
-        <fpc-form-control [controlId]="prefix + 'Phone'" [(ngModel)]="form.phone" [name]="prefix + 'Phone'" />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field
-    [forId]="prefix + 'OurCustomerNumber'"
-    i18n-label="@@featureAdminSupplierProfiles-ourCustomerNumber"
-    label="Our customer number (optional)"
-    i18n-hint="@@featureAdminSupplierProfiles-ourCustomerNumberHint"
-    hint="Our customer or account number at this supplier, as printed on their documents."
-  >
-    <fpc-form-control
-      [controlId]="prefix + 'OurCustomerNumber'"
-      [(ngModel)]="form.ourCustomerNumber"
-      [name]="prefix + 'OurCustomerNumber'"
-      maxLength="64"
-      autocomplete="off"
-      data-testid="supplier-our-customer-number"
-    />
-  </fpc-form-field>
-  @if (accountingEnabled()) {
-    <fpc-form-field
-      [forId]="prefix + 'DefaultExpenseAccount'"
-      i18n-label="@@featureAdminSupplierProfiles-defaultExpenseAccount"
-      label="Default expense account (optional)"
-      i18n-hint="@@featureAdminSupplierProfiles-defaultExpenseAccountHint"
-      hint="Account number of the active chart used for this supplier's invoice lines unless a line names its own account."
-    >
-      <fpc-form-control
-        [controlId]="prefix + 'DefaultExpenseAccount'"
-        [(ngModel)]="form.defaultExpenseAccountNumber"
-        [name]="prefix + 'DefaultExpenseAccount'"
-        maxLength="20"
-        autocomplete="off"
-      />
-    </fpc-form-field>
-  }
+    }
+  </fpc-item-card>
 </ng-template>

@@ -38,6 +38,7 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
   'ssh-access-granted': (ctx) => `SSH access key revealed: ${asString(ctx.planName)}`,
   'dunning-notice': (ctx) => `${asString(ctx.levelName)} for invoice ${asString(ctx.invoiceNumber)}`,
   'collection-case-file': (ctx) => `Collection case ${asString(ctx.caseNumber)}`,
+  'notification-routing-changed': 'Your notification routing was changed',
 };
 
 export const BILLING_EMAIL_EVENTS = [
@@ -70,6 +71,7 @@ export const BILLING_EMAIL_EVENTS = [
   'addon.teardown_failed',
   'dunning_notice.issued',
   'collection_case.submitted',
+  'customer_profile.notification_routing_changed',
 ] as const;
 
 export type BillingEmailEventType = (typeof BILLING_EMAIL_EVENTS)[number];

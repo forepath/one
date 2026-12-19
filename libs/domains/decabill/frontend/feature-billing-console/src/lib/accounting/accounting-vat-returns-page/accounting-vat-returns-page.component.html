@@ -348,7 +348,12 @@
   </fpc-section-row>
 </div>
 
-<fpc-modal [(open)]="submitOpen" i18n-title="@@featureAccountingVat-submitTitle" title="Mark VAT return as filed">
+<fpc-modal
+  [(open)]="submitOpen"
+  size="lg"
+  i18n-title="@@featureAccountingVat-submitTitle"
+  title="Mark VAT return as filed"
+>
   @if (mutationError(); as err) {
     <fpc-alert variant="danger" [message]="err" />
   }
@@ -357,12 +362,28 @@
     i18n-message="@@featureAccountingVat-submitWarning"
     message="Filing freezes the figures and locks all accounting periods up to the period end."
   />
-  <fpc-form-field forId="vatFilingReference" i18n-label="@@featureAccountingVat-colReference" label="Filing reference">
-    <fpc-form-control controlId="vatFilingReference" [(ngModel)]="filingReference" name="vatFilingReference" />
-  </fpc-form-field>
-  <fpc-form-field forId="vatSubmitNote" i18n-label="@@featureAccountingVat-note" label="Note">
-    <fpc-form-control controlType="textarea" controlId="vatSubmitNote" [(ngModel)]="submitNote" name="vatSubmitNote" />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Filing"
+    i18n-title="@@featureAccountingVat-submitFilingCardTitle"
+    data-testid="accounting-vat-submit-filing-card"
+  >
+    <fpc-form-field
+      forId="vatFilingReference"
+      i18n-label="@@featureAccountingVat-colReference"
+      label="Filing reference"
+    >
+      <fpc-form-control controlId="vatFilingReference" [(ngModel)]="filingReference" name="vatFilingReference" />
+    </fpc-form-field>
+    <fpc-form-field forId="vatSubmitNote" i18n-label="@@featureAccountingVat-note" label="Note">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="vatSubmitNote"
+        [(ngModel)]="submitNote"
+        name="vatSubmitNote"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submit()" [disabled]="mutating()">
       @if (mutating()) {
@@ -374,28 +395,35 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="payOpen" i18n-title="@@featureAccountingVat-payTitle" title="Record VAT payment">
+<fpc-modal [(open)]="payOpen" size="lg" i18n-title="@@featureAccountingVat-payTitle" title="Record VAT payment">
   @if (mutationError(); as err) {
     <fpc-alert variant="danger" [message]="err" />
   }
-  <fpc-form-field forId="vatPayDate" i18n-label="@@featureAccountingVat-payDate" label="Payment date">
-    <fpc-form-control controlId="vatPayDate" inputType="date" [(ngModel)]="payDate" name="vatPayDate" />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="vatPayAmount"
-    i18n-label="@@featureAccountingVat-amount"
-    label="Amount"
-    i18n-hint="@@featureAccountingVat-payAmountHint"
-    hint="Defaults to the computed result. Negative amounts are refunds from the tax office."
+  <fpc-item-card
+    class="d-block"
+    title="Payment"
+    i18n-title="@@featureAccountingVat-payPaymentCardTitle"
+    data-testid="accounting-vat-pay-payment-card"
   >
-    <fpc-form-control
-      controlId="vatPayAmount"
-      inputType="number"
-      step="0.01"
-      [(ngModel)]="payAmount"
-      name="vatPayAmount"
-    />
-  </fpc-form-field>
+    <fpc-form-field forId="vatPayDate" i18n-label="@@featureAccountingVat-payDate" label="Payment date">
+      <fpc-form-control controlId="vatPayDate" inputType="date" [(ngModel)]="payDate" name="vatPayDate" />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="vatPayAmount"
+      i18n-label="@@featureAccountingVat-amount"
+      label="Amount"
+      i18n-hint="@@featureAccountingVat-payAmountHint"
+      hint="Defaults to the computed result. Negative amounts are refunds from the tax office."
+    >
+      <fpc-form-control
+        controlId="vatPayAmount"
+        inputType="number"
+        step="0.01"
+        [(ngModel)]="payAmount"
+        name="vatPayAmount"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="pay()" [disabled]="mutating() || !payDate">
       @if (mutating()) {

@@ -8,6 +8,8 @@ export const selectCustomerProfile = createSelector(selectCustomerProfileState, 
 
 export const selectCustomerProfileLoading = createSelector(selectCustomerProfileState, (state) => state.loading);
 
+export const selectCustomerProfileLoaded = createSelector(selectCustomerProfileState, (state) => state.loaded);
+
 export const selectCustomerProfileUpdating = createSelector(selectCustomerProfileState, (state) => state.updating);
 
 export const selectCustomerProfileError = createSelector(selectCustomerProfileState, (state) => state.error);

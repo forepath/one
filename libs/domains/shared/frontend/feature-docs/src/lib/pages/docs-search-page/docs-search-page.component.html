@@ -20,9 +20,9 @@
       <fpc-spinner variant="primary" i18n-label="@@featureDocsSearchPage-loading" label="Loading..." />
     </div>
   } @else if (!searchQuery().trim()) {
-    <fpc-empty-state [message]="enterQueryHint" />
+    <fpc-empty-state icon="search" [message]="enterQueryHint" />
   } @else if (searchResults().length === 0) {
-    <fpc-empty-state icon="search" message="No search results" i18n-message="@@featureDocsSearchPage-noResultsFor" />
+    <fpc-empty-state icon="search" message="No search results." i18n-message="@@featureDocsSearchPage-noResultsFor" />
   } @else {
     <fpc-list [flush]="true" [ariaLabel]="resultsAriaLabel">
       @for (result of searchResults(); track result.entry.path) {

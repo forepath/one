@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T19:50:43.557Z",
+  "generatedAt": "2026-12-18T21:30:11.025Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -10546,6 +10546,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/notification-routing.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/notification-routing.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/order-provisioning-option.dto.ts",
       "type": "dto",
       "attrs": {
@@ -19297,6 +19306,20 @@
         "memberFiles": [
           "invoice-voided.template.html",
           "invoice-voided.template.txt"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/notification-routing-changed",
+      "type": "email",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/notification-routing-changed",
+        "languageOrKind": "template",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "templateName": "notification-routing-changed",
+        "memberFiles": [
+          "notification-routing-changed.template.html",
+          "notification-routing-changed.template.txt"
         ]
       }
     },
@@ -52709,6 +52732,16 @@
       }
     },
     {
+      "id": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "type": "concept",
+      "attrs": {
+        "title": "Individuelle Benachrichtigungsweiterleitung",
+        "docPath": "docs/decabill/de/features/customer-profiles.md",
+        "sectionAnchor": "individuelle-benachrichtigungsweiterleitung",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-abrechnungsw-hrung",
       "type": "concept",
       "attrs": {
@@ -52905,6 +52938,16 @@
         "title": "Referenzregister",
         "docPath": "docs/decabill/de/features/customer-references.md",
         "sectionAnchor": "referenzregister",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-rechnungs-e-mail-weiterleitung",
+      "type": "concept",
+      "attrs": {
+        "title": "Rechnungs-E-Mail-Weiterleitung",
+        "docPath": "docs/decabill/de/features/customer-references.md",
+        "sectionAnchor": "rechnungs-e-mail-weiterleitung",
         "domain": "decabill"
       }
     },
@@ -53625,6 +53668,16 @@
         "title": "Event-Katalog (implementiert)",
         "docPath": "docs/decabill/de/features/email-notifications.md",
         "sectionAnchor": "event-katalog-implementiert",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-empf-nger-und-individuelle-benachrichtigungsweiterleitung",
+      "type": "concept",
+      "attrs": {
+        "title": "Empfänger und individuelle Benachrichtigungsweiterleitung",
+        "docPath": "docs/decabill/de/features/email-notifications.md",
+        "sectionAnchor": "empf-nger-und-individuelle-benachrichtigungsweiterleitung",
         "domain": "decabill"
       }
     },
@@ -59479,6 +59532,16 @@
       }
     },
     {
+      "id": "concept:decabill-custom-notification-routing",
+      "type": "concept",
+      "attrs": {
+        "title": "Custom notification routing",
+        "docPath": "docs/decabill/en/features/customer-profiles.md",
+        "sectionAnchor": "custom-notification-routing",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-billing-currency",
       "type": "concept",
       "attrs": {
@@ -59665,6 +59728,16 @@
         "title": "Reference registry",
         "docPath": "docs/decabill/en/features/customer-references.md",
         "sectionAnchor": "reference-registry",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-invoice-email-route",
+      "type": "concept",
+      "attrs": {
+        "title": "Invoice email route",
+        "docPath": "docs/decabill/en/features/customer-references.md",
+        "sectionAnchor": "invoice-email-route",
         "domain": "decabill"
       }
     },
@@ -60295,6 +60368,16 @@
         "title": "Event catalog (implemented)",
         "docPath": "docs/decabill/en/features/email-notifications.md",
         "sectionAnchor": "event-catalog-implemented",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-recipients-and-custom-notification-routing",
+      "type": "concept",
+      "attrs": {
+        "title": "Recipients and custom notification routing",
+        "docPath": "docs/decabill/en/features/email-notifications.md",
+        "sectionAnchor": "recipients-and-custom-notification-routing",
         "domain": "decabill"
       }
     },
@@ -71387,6 +71470,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/notification-routing.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/order-provisioning-option.dto.ts",
       "type": "contains"
     },
@@ -76188,6 +76276,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/invoice-voided",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/templates/notification-routing-changed",
       "type": "contains"
     },
     {
@@ -94972,6 +95065,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/customer-profiles.md",
+      "to": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-profiles.md",
       "to": "concept:decabill-abrechnungsw-hrung",
       "type": "contains"
     },
@@ -95088,6 +95186,11 @@
     {
       "from": "file:docs/decabill/de/features/customer-references.md",
       "to": "concept:decabill-referenzregister",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-references.md",
+      "to": "concept:decabill-rechnungs-e-mail-weiterleitung",
       "type": "contains"
     },
     {
@@ -95558,6 +95661,11 @@
     {
       "from": "file:docs/decabill/de/features/email-notifications.md",
       "to": "concept:decabill-event-katalog-implementiert",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/email-notifications.md",
+      "to": "concept:decabill-empf-nger-und-individuelle-benachrichtigungsweiterleitung",
       "type": "contains"
     },
     {
@@ -100112,6 +100220,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/customer-profiles.md",
+      "to": "concept:decabill-custom-notification-routing",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-profiles.md",
       "to": "concept:decabill-billing-currency",
       "type": "contains"
     },
@@ -100228,6 +100341,11 @@
     {
       "from": "file:docs/decabill/en/features/customer-references.md",
       "to": "concept:decabill-reference-registry",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-references.md",
+      "to": "concept:decabill-invoice-email-route",
       "type": "contains"
     },
     {
@@ -100698,6 +100816,11 @@
     {
       "from": "file:docs/decabill/en/features/email-notifications.md",
       "to": "concept:decabill-event-catalog-implemented",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/email-notifications.md",
+      "to": "concept:decabill-recipients-and-custom-notification-routing",
       "type": "contains"
     },
     {
@@ -133901,6 +134024,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/project-ticket-attachments.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-tickets.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/controllers/project-tickets.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/projects/services/project-tickets.service.ts",
       "type": "injects"
@@ -137028,11 +137156,6 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-renewal-reminder.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/service-plans.repository.ts",
-      "type": "injects"
-    },
-    {
-      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-renewal-reminder.job-handler.ts",
-      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
       "type": "injects"
     },
     {
@@ -154241,6 +154364,26 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "to": "api:HTTP:GET:/customer-references",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "to": "api:HTTP:POST:/customer-references",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-abrechnungsw-hrung",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -154791,6 +154934,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-rechnungs-e-mail-weiterleitung",
+      "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-rechnungs-e-mail-weiterleitung",
+      "to": "api:HTTP:GET:/customer-references",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-rechnungs-e-mail-weiterleitung",
+      "to": "api:HTTP:POST:/customer-references",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-referenzdokumente",
       "to": "api:HTTP:GET:/customer-references",
       "type": "documents"
@@ -155083,6 +155241,16 @@
     {
       "from": "concept:decabill-kundenreferenzen-bt-10-bt-11-bt-12-bt-13",
       "to": "api:HTTP:POST:/customer-references",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-empf-nger-und-individuelle-benachrichtigungsweiterleitung",
+      "to": "api:HTTP:POST:/auth/login",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-empf-nger-und-individuelle-benachrichtigungsweiterleitung",
+      "to": "api:HTTP:POST:/auth/register",
       "type": "documents"
     },
     {
@@ -160946,6 +161114,26 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-custom-notification-routing",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-custom-notification-routing",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-custom-notification-routing",
+      "to": "api:HTTP:GET:/customer-references",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-custom-notification-routing",
+      "to": "api:HTTP:POST:/customer-references",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-billing-currency",
       "to": "api:HTTP:GET:/service-types",
       "type": "documents"
@@ -161466,6 +161654,16 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-invoice-email-route",
+      "to": "api:HTTP:GET:/customer-references",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-invoice-email-route",
+      "to": "api:HTTP:POST:/customer-references",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-reference-documents",
       "to": "api:HTTP:GET:/customer-references",
       "type": "documents"
@@ -161733,6 +161931,11 @@
     {
       "from": "concept:decabill-customer-references-bt-10-bt-11-bt-12-bt-13",
       "to": "api:HTTP:POST:/customer-references",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-recipients-and-custom-notification-routing",
+      "to": "api:HTTP:POST:/auth/login",
       "type": "documents"
     },
     {
@@ -174986,6 +175189,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-individuelle-benachrichtigungsweiterleitung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-abrechnungsw-hrung",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -175082,6 +175290,11 @@
     },
     {
       "from": "concept:decabill-referenzregister",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-rechnungs-e-mail-weiterleitung",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -175442,6 +175655,11 @@
     },
     {
       "from": "concept:decabill-event-katalog-implementiert",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-empf-nger-und-individuelle-benachrichtigungsweiterleitung",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -178371,6 +178589,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-custom-notification-routing",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-billing-currency",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -178462,6 +178685,11 @@
     },
     {
       "from": "concept:decabill-reference-registry",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-invoice-email-route",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -178777,6 +179005,11 @@
     },
     {
       "from": "concept:decabill-event-catalog-implemented",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-recipients-and-custom-notification-routing",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

@@ -88,7 +88,7 @@ export class CartPanelComponent {
   protected readonly emptyCartMessage = $localize`:@@featureCart-emptyCartMessage:All articles and plans are removed from the cart, including their configuration and promotion codes.`;
   protected readonly loadingLabel = $localize`:@@featureCart-loading:Loading cart`;
   protected readonly emptyTitle = $localize`:@@featureCart-emptyTitle:Your cart is empty`;
-  protected readonly emptyMessage = $localize`:@@featureCart-emptyMessage:Add plans or articles from the order pages. They stay in the cart until you check out.`;
+  protected readonly emptyMessage = $localize`:@@featureCart-emptyMessage:Add plans or articles from the order pages.`;
   protected readonly quantityLabel = $localize`:@@featureShop-quantity:Quantity`;
 
   protected readonly cart = toSignal(this.facade.cart$, { initialValue: null });

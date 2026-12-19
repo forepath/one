@@ -538,7 +538,11 @@
                         }
                       </fpc-form-field>
                     </div>
-                    <div class="col-12">
+                  }
+
+                  <!-- Consent checks stack in one column (0.25rem apart, like stacked checks elsewhere). -->
+                  <div class="col-12 d-flex flex-column gap-1">
+                    @if (selectedReportType() === 'tco') {
                       <fpc-form-check
                         checkId="cr-attestation"
                         formControlName="authorityAttestation"
@@ -553,10 +557,7 @@
                             : null
                         "
                       />
-                    </div>
-                  }
-
-                  <div class="col-12">
+                    }
                     <fpc-form-check
                       checkId="cr-privacy"
                       formControlName="privacyPolicyAccepted"

@@ -13,7 +13,6 @@
   <!-- Table: State · Milestone · progress · open / done tickets · target date; ⋮ Edit / Lock / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
-    nested
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="milestones()"
@@ -82,16 +81,28 @@
   </fpc-data-table>
 </div>
 
-<fpc-modal [(open)]="createModalOpen" i18n-title="@@featureProjectMilestones-createTitle" title="Create milestone">
-  <fpc-form-field forId="milestoneName" i18n-label="@@featureProjectMilestones-nameLabel" label="Name">
-    <fpc-form-control
-      controlId="milestoneName"
-      [(ngModel)]="createForm.name"
-      name="milestoneName"
-      placeholder="Name"
-      i18n-placeholder="@@featureProjectMilestones-namePlaceholder"
-    />
-  </fpc-form-field>
+<fpc-modal
+  [(open)]="createModalOpen"
+  size="lg"
+  i18n-title="@@featureProjectMilestones-createTitle"
+  title="Create milestone"
+>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureProjectMilestones-createDetailsCardTitle"
+    data-testid="project-milestones-create-details-card"
+  >
+    <fpc-form-field forId="milestoneName" i18n-label="@@featureProjectMilestones-nameLabel" label="Name">
+      <fpc-form-control
+        controlId="milestoneName"
+        [(ngModel)]="createForm.name"
+        name="milestoneName"
+        placeholder="Name"
+        i18n-placeholder="@@featureProjectMilestones-namePlaceholder"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -104,41 +115,48 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="editModalOpen" i18n-title="@@featureProjectMilestones-editTitle" title="Edit milestone">
-  <fpc-form-field forId="editMilestoneName" i18n-label="@@featureProjectMilestones-nameLabel" label="Name">
-    <fpc-form-control
-      controlId="editMilestoneName"
-      [(ngModel)]="editForm.name"
-      name="editMilestoneName"
-      placeholder="Name"
-      i18n-placeholder="@@featureProjectMilestones-namePlaceholder"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="editMilestoneDescription"
-    i18n-label="@@featureProjectMilestones-descriptionLabel"
-    label="Description"
+<fpc-modal [(open)]="editModalOpen" size="lg" i18n-title="@@featureProjectMilestones-editTitle" title="Edit milestone">
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureProjectMilestones-editDetailsCardTitle"
+    data-testid="project-milestones-edit-details-card"
   >
-    <fpc-form-control
-      controlType="textarea"
-      controlId="editMilestoneDescription"
-      [rows]="3"
-      [(ngModel)]="editForm.description"
-      name="editMilestoneDescription"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="editMilestoneTargetDate"
-    i18n-label="@@featureProjectMilestones-targetDateLabel"
-    label="Target date"
-  >
-    <fpc-form-control
-      controlId="editMilestoneTargetDate"
-      inputType="date"
-      [(ngModel)]="editForm.targetDate"
-      name="editMilestoneTargetDate"
-    />
-  </fpc-form-field>
+    <fpc-form-field forId="editMilestoneName" i18n-label="@@featureProjectMilestones-nameLabel" label="Name">
+      <fpc-form-control
+        controlId="editMilestoneName"
+        [(ngModel)]="editForm.name"
+        name="editMilestoneName"
+        placeholder="Name"
+        i18n-placeholder="@@featureProjectMilestones-namePlaceholder"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="editMilestoneDescription"
+      i18n-label="@@featureProjectMilestones-descriptionLabel"
+      label="Description"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="editMilestoneDescription"
+        [rows]="3"
+        [(ngModel)]="editForm.description"
+        name="editMilestoneDescription"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="editMilestoneTargetDate"
+      i18n-label="@@featureProjectMilestones-targetDateLabel"
+      label="Target date"
+    >
+      <fpc-form-control
+        controlId="editMilestoneTargetDate"
+        inputType="date"
+        [(ngModel)]="editForm.targetDate"
+        name="editMilestoneTargetDate"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

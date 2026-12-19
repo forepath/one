@@ -46,7 +46,7 @@
       size="sm"
       icon="person-vcard"
       i18n-message="@@featureVehiclesDrivers-empty"
-      message="No drivers yet. Drivers appear with their first trip or licence check."
+      message="No drivers yet."
     />
   </span>
 </fpc-data-table>
@@ -59,33 +59,36 @@
   size="lg"
   data-testid="vehicle-driver-history"
 >
-  <fpc-data-table
-    [ariaLabel]="historyTitle"
-    [columns]="checkColumns"
-    [rows]="checks().data?.items ?? []"
-    [clientSort]="false"
-    paging="server"
-    [total]="checks().data?.total ?? 0"
-    [(page)]="historyPaging.page"
-    [(pageSize)]="historyPaging.pageSize"
-    [(query)]="historyPaging.search"
-    [searchPlaceholder]="historySearchPlaceholder"
-    [loading]="checks().loading"
-    [error]="checks().error"
-    [rowMenu]="checkMenu"
-    (rowAction)="onCheckAction($event.row, $event.item.id)"
-    emptyIcon="person-vcard"
-    data-testid="vehicle-driver-history-table"
-  >
-    <ng-template fpcTableCell="result" let-row>
-      @if (resultBadge(row.result); as badge) {
-        <fpc-badge [tone]="badge.tone" size="sm">{{ badge.label }}</fpc-badge>
-      }
-    </ng-template>
-    <span fpcDataTableEmpty>
-      <fpc-empty-state size="sm" icon="person-vcard" [message]="noChecksLabel" />
-    </span>
-  </fpc-data-table>
+  <fpc-item-card class="d-block" flush [title]="historyTitle" data-testid="vehicle-driver-history-card">
+    <fpc-data-table
+      nested
+      [ariaLabel]="historyTitle"
+      [columns]="checkColumns"
+      [rows]="checks().data?.items ?? []"
+      [clientSort]="false"
+      paging="server"
+      [total]="checks().data?.total ?? 0"
+      [(page)]="historyPaging.page"
+      [(pageSize)]="historyPaging.pageSize"
+      [(query)]="historyPaging.search"
+      [searchPlaceholder]="historySearchPlaceholder"
+      [loading]="checks().loading"
+      [error]="checks().error"
+      [rowMenu]="checkMenu"
+      (rowAction)="onCheckAction($event.row, $event.item.id)"
+      emptyIcon="person-vcard"
+      data-testid="vehicle-driver-history-table"
+    >
+      <ng-template fpcTableCell="result" let-row>
+        @if (resultBadge(row.result); as badge) {
+          <fpc-badge [tone]="badge.tone" size="sm">{{ badge.label }}</fpc-badge>
+        }
+      </ng-template>
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" icon="person-vcard" [message]="noChecksLabel" />
+      </span>
+    </fpc-data-table>
+  </fpc-item-card>
   @if (!readOnly()) {
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button variant="primary" (clicked)="recordFromHistory()" data-testid="vehicle-driver-record-check">

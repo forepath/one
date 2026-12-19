@@ -27,12 +27,16 @@ import {
   FpcButtonComponent,
   fpcCopyText,
   FpcDataTableComponent,
+  FpcItemCardComponent,
   FpcTableCellDirective,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcInputGroupComponent,
   FpcKeyValueDirective,
+  FpcListEditorAddDirective,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcKeyValueListComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -97,12 +101,16 @@ const milli = (value: number | null | undefined) => Math.round(Number(value ?? 0
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
+    FpcItemCardComponent,
     FpcTableCellDirective,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcInputGroupComponent,
     FpcKeyValueDirective,
+    FpcListEditorAddDirective,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     FpcKeyValueListComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -243,6 +251,8 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
   readonly rejectOpen = signal(false);
   readonly current = signal<InventoryWithdrawalRequest | null>(null);
   readonly allocations = signal<AllocationRow[]>([]);
+  readonly emptyAllocations = $localize`:@@featureInventoryRequests-noAllocations:No compartments yet.`;
+  readonly allocationItemLabel = (row: AllocationRow): string => row.label;
   readonly sources = signal<InventoryStock[]>([]);
   readonly sourcesTotal = signal(0);
   readonly sourcesPage = signal(1);

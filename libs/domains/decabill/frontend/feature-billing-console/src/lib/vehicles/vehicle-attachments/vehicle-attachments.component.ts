@@ -10,6 +10,7 @@ import {
   signal,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -25,16 +26,29 @@ import {
   FpcConfirmDialogComponent,
   FpcEmptyStateComponent,
   FpcFormControlComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemActionsDirective,
+  FpcListEditorItemDirective,
   FpcModalComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { firstValueFrom } from 'rxjs';
 
 import { formatBillingDateTime } from '../../billing-format';
+import {
+  type BillingModalSwapState,
+  restoreUnderlyingBillingModal,
+  swapToOverlayBillingModal,
+} from '../../billing-modal';
 import { DB_DL_DELETE, DB_DL_DOWNLOAD, DB_DL_PREVIEW } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
 import { emptyVehicleResource, formatFileSize, saveVehicleBlob } from '../vehicles-ui';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf';
+
+/** One row of the list: a saved file, or the picked file waiting for its caption and upload (draft). */
+export type VehicleAttachmentRow =
+  | { item: VehicleAttachment; draft?: undefined }
+  | { item?: undefined; draft: { name: string } };
 
 /** Blob → `data:` URL (the console CSP allows `data:` images, not `blob:`). */
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -48,8 +62,9 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 /**
- * Photos and documents of a vehicle, accident, fuel receipt or workshop report: list with upload (optional caption),
- * preview of photos (direct preview route), download (through the spooler) and delete.
+ * Photos and documents of a vehicle, accident, fuel receipt or workshop report: a rows list box whose header "+" picks a
+ * file into a draft row (optional caption, upload / discard), preview of photos (direct preview route), download
+ * (through the spooler) and delete.
  */
 @Component({
   selector: 'framework-vehicle-attachments',
@@ -61,6 +76,9 @@ function blobToDataUrl(blob: Blob): Promise<string> {
     FpcConfirmDialogComponent,
     FpcEmptyStateComponent,
     FpcFormControlComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemActionsDirective,
+    FpcListEditorItemDirective,
     FpcModalComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,6 +89,15 @@ export class VehicleAttachmentsComponent {
   readonly ownerType = input.required<VehicleAttachmentOwner>();
   readonly ownerId = input.required<string>();
   readonly readOnly = input(false);
+  /** Header of the list box (the section title, e.g. "Receipts"). */
+  readonly label = input<string | null>(null);
+  /**
+   * The open state of the modal this list sits in (a fuel, maintenance or accident form), if any: the preview and the
+   * delete confirmation then swap with that modal instead of stacking on top of it.
+   */
+  readonly hostModalOpen = input<WritableSignal<boolean> | null>(null);
+  /** The host's swap state, so it can tell a return from an overlay (`restoring`) from a fresh open. */
+  readonly hostSwap = input<BillingModalSwapState | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
   private readonly service = inject(AdminVehiclesService);
@@ -81,6 +108,7 @@ export class VehicleAttachmentsComponent {
   readonly fileLabel = $localize`:@@featureVehiclesFiles-file:Photo or PDF`;
   readonly captionLabel = $localize`:@@featureVehiclesFiles-caption:Caption (optional)`;
   readonly uploadLabel = $localize`:@@featureVehiclesFiles-upload:Upload`;
+  readonly addFileLabel = $localize`:@@featureVehiclesFiles-add:Add file`;
   readonly emptyLabel = $localize`:@@featureVehiclesFiles-empty:No photos or documents yet.`;
   readonly previewLabel = DB_DL_PREVIEW;
   readonly downloadLabel = DB_DL_DOWNLOAD;
@@ -99,6 +127,21 @@ export class VehicleAttachmentsComponent {
   private readonly lastMutation = toSignal(this.facade.lastMutation$, { initialValue: null });
 
   readonly file = signal<File | null>(null);
+  /** The picked file, shown as a draft row until it is uploaded or discarded. */
+  readonly draft = computed(() => {
+    const file = this.file();
+
+    return file ? { name: file.name } : null;
+  });
+  /** Saved files first, the draft (if any) last: where the header "+" adds it. */
+  readonly rows = computed<VehicleAttachmentRow[]>(() => {
+    const draft = this.draft();
+    const saved: VehicleAttachmentRow[] = this.list().map((item) => ({ item }));
+
+    return draft ? [...saved, { draft }] : saved;
+  });
+  readonly rowLabel = (row: VehicleAttachmentRow): string =>
+    row.draft ? row.draft.name : row.item.caption || row.item.fileName;
   caption = '';
   readonly uploading = signal(false);
   readonly busy = signal(false);
@@ -110,6 +153,7 @@ export class VehicleAttachmentsComponent {
   readonly confirmDeleteOpen = signal(false);
   readonly deleteTarget = signal<VehicleAttachment | null>(null);
   private readonly previews = new Map<string, string>();
+  private readonly ownSwap: BillingModalSwapState = { suspended: false };
 
   constructor() {
     effect(() => {
@@ -128,15 +172,11 @@ export class VehicleAttachmentsComponent {
         if (last.kind === 'uploadAttachment' && this.uploading()) {
           this.uploading.set(false);
           this.busy.set(false);
-          this.file.set(null);
-          this.caption = '';
-
-          const input = this.fileInput()?.nativeElement;
-
-          if (input) input.value = '';
-        } else if (last.kind === 'deleteAttachment') {
+          this.discardDraft();
+        } else if (last.kind === 'deleteAttachment' && this.confirmDeleteOpen()) {
           this.confirmDeleteOpen.set(false);
           this.deleteTarget.set(null);
+          this.restoreHost();
         }
       });
     });
@@ -165,10 +205,33 @@ export class VehicleAttachmentsComponent {
     return formatBillingDateTime(value);
   }
 
+  /** Header "+": choose the file; it then waits in a draft row for its caption. */
+  pickFile(): void {
+    this.fileInput()?.nativeElement.click();
+  }
+
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
 
-    this.file.set(input.files?.[0] ?? null);
+    if (!file) return;
+
+    this.error.set(null);
+    this.caption = '';
+    this.file.set(file);
+  }
+
+  /** Row trash: discards the draft, or asks before deleting a saved file. */
+  removeRow(row: VehicleAttachmentRow | undefined): void {
+    if (!row) return;
+
+    if (row.draft) this.discardDraft();
+    else this.askDelete(row.item);
+  }
+
+  /** A dialog of this list closed (cancel, close button, Escape): bring the host modal back. */
+  onOverlayOpenChange(open: boolean): void {
+    if (!open) this.restoreHost();
   }
 
   upload(): void {
@@ -192,7 +255,7 @@ export class VehicleAttachmentsComponent {
   async preview(item: VehicleAttachment): Promise<void> {
     this.previewTitle.set(item.caption || item.fileName);
     this.previewUrl.set(this.previews.get(item.id) ?? null);
-    this.previewOpen.set(true);
+    this.openOverlay(this.previewOpen);
 
     if (this.previews.has(item.id)) return;
 
@@ -201,8 +264,9 @@ export class VehicleAttachmentsComponent {
     if (url) {
       this.previews.set(item.id, url);
       this.previewUrl.set(url);
-    } else {
+    } else if (this.previewOpen()) {
       this.previewOpen.set(false);
+      this.restoreHost();
     }
   }
 
@@ -213,7 +277,7 @@ export class VehicleAttachmentsComponent {
   askDelete(item: VehicleAttachment): void {
     this.facade.clearMutation();
     this.deleteTarget.set(item);
-    this.confirmDeleteOpen.set(true);
+    this.openOverlay(this.confirmDeleteOpen);
   }
 
   runDelete(): void {
@@ -223,6 +287,33 @@ export class VehicleAttachmentsComponent {
       this.previews.delete(target.id);
       this.facade.mutate({ kind: 'deleteAttachment', id: target.id });
     }
+  }
+
+  private discardDraft(): void {
+    this.file.set(null);
+    this.caption = '';
+
+    const input = this.fileInput()?.nativeElement;
+
+    if (input) input.value = '';
+  }
+
+  private swapState(): BillingModalSwapState {
+    return this.hostSwap() ?? this.ownSwap;
+  }
+
+  private openOverlay(overlayOpen: WritableSignal<boolean>): void {
+    swapToOverlayBillingModal({
+      underlyingOpen: this.hostModalOpen() ?? undefined,
+      overlayOpen,
+      swapState: this.swapState(),
+    });
+  }
+
+  private restoreHost(): void {
+    const host = this.hostModalOpen();
+
+    if (host) restoreUnderlyingBillingModal({ underlyingOpen: host, swapState: this.swapState() });
   }
 
   /** Spools the file and hands its content to `use` (errors show above the list). */

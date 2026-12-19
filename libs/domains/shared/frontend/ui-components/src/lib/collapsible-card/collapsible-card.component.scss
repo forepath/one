@@ -1,0 +1,57 @@
+// The whole header toggles the card.
+:host ::ng-deep .fpc-item-card__header {
+  cursor: pointer;
+  user-select: none;
+}
+
+.fpc-collapsible-card__chevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.fpc-collapsible-card__chevron--open {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fpc-collapsible-card__chevron {
+    transition: none;
+  }
+}
+
+// Projected after the title text by the header; shown in front of it, with a little more room than the header gap.
+:host ::ng-deep .fpc-collapsible-card__warning {
+  order: -1;
+  margin-inline-end: 0.125rem;
+}
+
+// Flush body: content (e.g. a nested data table) runs edge to edge under the header.
+:host(.fpc-collapsible-card--flush) ::ng-deep .fpc-item-card__body {
+  padding: 0;
+}
+
+// A list or data table closing a flush body: its last row's separator would sit on the card's own bottom edge (a double
+// line), so it is dropped. Only when the list / table is the last element; a row followed by text or actions keeps it.
+:host(.fpc-collapsible-card--flush)
+  ::ng-deep
+  .fpc-item-card__body
+  > fpc-list:last-child
+  > fpc-list-item:last-child::after,
+:host(.fpc-collapsible-card--flush) ::ng-deep .fpc-item-card__body > fpc-list:last-child > .list-group-item:last-child,
+:host(.fpc-collapsible-card--flush)
+  ::ng-deep
+  .fpc-item-card__body
+  > fpc-data-table:last-child
+  .fpc-data-table__table
+  > tbody
+  > tr:last-child,
+:host(.fpc-collapsible-card--flush)
+  ::ng-deep
+  .fpc-item-card__body
+  > fpc-data-table:last-child
+  .fpc-data-table__table
+  > tbody
+  > tr:last-child
+  > * {
+  border-bottom-width: 0;
+}

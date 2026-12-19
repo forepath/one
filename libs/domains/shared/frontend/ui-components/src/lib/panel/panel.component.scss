@@ -55,6 +55,26 @@
   min-height: auto;
 }
 
+// A wrapper that renders the panel's content or its empty state (chart wrappers, …) opts in with `.fpc-panel__grow`: it
+// takes the body's free height and centres its empty state, while siblings below it (notes, hints) stay visible. Without
+// it the empty state's `:only-child` rule (`min-height: 100%`) resolves against the whole body and clips those siblings.
+:host ::ng-deep .fpc-panel__body:has(> .fpc-panel__grow) {
+  display: flex;
+  flex-direction: column;
+}
+
+:host ::ng-deep .fpc-panel__body > .fpc-panel__grow {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+:host ::ng-deep .fpc-panel__body > .fpc-panel__grow > .fpc-empty-state {
+  flex: 1 0 auto;
+  min-height: auto;
+}
+
 :host(.fpc-panel--flush) .fpc-panel__body {
   padding: 0;
 }

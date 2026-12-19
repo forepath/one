@@ -29,6 +29,7 @@ import {
   FpcSummaryBarComponent,
   FpcSummaryCardComponent,
   type FpcMenuItem,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { firstValueFrom } from 'rxjs';
 
@@ -65,6 +66,7 @@ type JournalFilters = Omit<CostCenterBookingsParams, 'search' | 'limit' | 'offse
   selector: 'framework-cost-center-journal-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     FxNoticeComponent,
     CommonModule,
     FormsModule,

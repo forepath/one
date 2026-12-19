@@ -201,17 +201,16 @@
   box-sizing: border-box;
 }
 
-.agent-config-editor__secret-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
+/* A list editor between settings rows: same padding and separator as a row. */
+.agent-config-editor__list-editor {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
 
-  fpc-form-control,
-  ::ng-deep fpc-form-control {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
+/* Unsaved secret value (like a dirty settings row). */
+.agent-config-editor__secret-dirty ::ng-deep .form-control {
+  border-color: var(--bs-warning);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bs-warning) 35%, transparent);
 }
 
 .agent-config-editor__catalog-models {

@@ -199,6 +199,15 @@ $_select: '.form-select:not([multiple], [size])';
   font-size: $_font-size-sm;
 }
 
+// Stacked check boxes / switches (Options and the like): the same 0.25rem between consecutive rows everywhere, like the
+// `gap-1` columns some forms wrap them in. Parents that space their children themselves (flex / grid with a
+// gap, Bootstrap rows) and rows with their own margin keep theirs, so nothing doubles.
+:where(:not(.d-flex, .d-inline-flex, .d-grid, .vstack, .hstack, .row, [class*='gap-']))
+  > :is(fpc-form-check, fpc-form-switch):not(.fpc-form-check--inline, [class*='mb-'])
+  + :is(fpc-form-check, fpc-form-switch):not(.fpc-form-check--inline, [class*='mt-']) {
+  margin-top: 0.25rem;
+}
+
 // --- Field / section subtexts ----------------------------------------------------------------------
 // Hints (`.form-text`) and errors (`.invalid-feedback`) under a field or form section follow the label rule: one line,
 // ellipsized, full text on hover (`FpcFormTextDirective`), one step below the tier's label size (md: the Bootstrap
@@ -411,8 +420,9 @@ $_select: '.form-select:not([multiple], [size])';
   @include quiet-tone-btn(danger);
 }
 
-// Batch bar of a data table (multi-selection) too: its actions are as tame as the header ones (user).
-$_header-action-slots: '.fpc-page-header__actions, .fpc-object-header__actions, .fpc-lane-header__actions, .fpc-dock-panel__actions, .fpc-summary-card__actions, .fpc-data-table__batch-actions';
+// Batch bar of a data table (multi-selection) too: its actions are as tame as the header ones (user). `.fpc-row-actions`
+// is the generic muted slot for row actions outside the list editor (e.g. remove a relation): wrap the buttons in it.
+$_header-action-slots: '.fpc-page-header__actions, .fpc-object-header__actions, .fpc-lane-header__actions, .fpc-dock-panel__actions, .fpc-summary-card__actions, .fpc-data-table__batch-actions, .fpc-list-editor__box-actions, .fpc-list-editor__actions, .fpc-row-actions';
 $_quiet-variants: '.btn-dark, .btn-secondary, .btn-info, .btn-light, .btn-outline-dark, .btn-outline-secondary';
 
 :is(#{$_header-action-slots}) .btn:is(#{$_quiet-variants}):not(.dropdown-item, .dropdown-menu .btn) {

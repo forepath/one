@@ -3,7 +3,6 @@ import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
 
-import { ADMIN_WEBHOOKS_BATCH_SIZE } from '../../constants/admin-webhooks.constants';
 import { WebhookEndpointsService } from '../../services/webhook-endpoints.service';
 
 import {
@@ -13,17 +12,9 @@ import {
   deleteAdminWebhook,
   deleteAdminWebhookFailure,
   deleteAdminWebhookSuccess,
-  loadAdminWebhookDeliveries,
-  loadAdminWebhookDeliveriesBatch,
-  loadAdminWebhookDeliveriesFailure,
-  loadAdminWebhookDeliveriesSuccess,
   loadAdminWebhookEventTypes,
   loadAdminWebhookEventTypesFailure,
   loadAdminWebhookEventTypesSuccess,
-  loadAdminWebhooks,
-  loadAdminWebhooksBatch,
-  loadAdminWebhooksFailure,
-  loadAdminWebhooksSuccess,
   rotateAdminWebhookSigningSecret,
   rotateAdminWebhookSigningSecretFailure,
   rotateAdminWebhookSigningSecretSuccess,
@@ -50,67 +41,6 @@ function normalizeError(error: unknown): string {
 
   return 'An unexpected error occurred';
 }
-
-export const loadAdminWebhooks$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(WebhookEndpointsService)) => {
-    return actions$.pipe(
-      ofType(loadAdminWebhooks),
-      switchMap(() => {
-        const batchParams = { limit: ADMIN_WEBHOOKS_BATCH_SIZE, offset: 0 };
-
-        return svc.list(batchParams).pipe(
-          switchMap((endpoints) => {
-            if (endpoints.length === 0) {
-              return of(loadAdminWebhooksSuccess({ endpoints: [] }));
-            }
-
-            if (endpoints.length < ADMIN_WEBHOOKS_BATCH_SIZE) {
-              return of(loadAdminWebhooksSuccess({ endpoints }));
-            }
-
-            return of(loadAdminWebhooksBatch({ offset: ADMIN_WEBHOOKS_BATCH_SIZE, accumulatedEndpoints: endpoints }));
-          }),
-          catchError((error) => of(loadAdminWebhooksFailure({ error: normalizeError(error) }))),
-        );
-      }),
-    );
-  },
-  { functional: true },
-);
-
-export const loadAdminWebhooksBatch$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(WebhookEndpointsService)) => {
-    return actions$.pipe(
-      ofType(loadAdminWebhooksBatch),
-      switchMap(({ offset, accumulatedEndpoints }) => {
-        const batchParams = { limit: ADMIN_WEBHOOKS_BATCH_SIZE, offset };
-
-        return svc.list(batchParams).pipe(
-          switchMap((endpoints) => {
-            const newAccumulated = [...accumulatedEndpoints, ...endpoints];
-
-            if (endpoints.length === 0) {
-              return of(loadAdminWebhooksSuccess({ endpoints: newAccumulated }));
-            }
-
-            if (endpoints.length < ADMIN_WEBHOOKS_BATCH_SIZE) {
-              return of(loadAdminWebhooksSuccess({ endpoints: newAccumulated }));
-            }
-
-            return of(
-              loadAdminWebhooksBatch({
-                offset: offset + ADMIN_WEBHOOKS_BATCH_SIZE,
-                accumulatedEndpoints: newAccumulated,
-              }),
-            );
-          }),
-          catchError((error) => of(loadAdminWebhooksFailure({ error: normalizeError(error) }))),
-        );
-      }),
-    );
-  },
-  { functional: true },
-);
 
 export const loadAdminWebhookEventTypes$ = createEffect(
   (actions$ = inject(Actions), svc = inject(WebhookEndpointsService)) => {
@@ -197,94 +127,6 @@ export const rotateAdminWebhookSigningSecret$ = createEffect(
           catchError((error) => of(rotateAdminWebhookSigningSecretFailure({ error: normalizeError(error) }))),
         ),
       ),
-    );
-  },
-  { functional: true },
-);
-
-export const loadAdminWebhookDeliveries$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(WebhookEndpointsService)) => {
-    return actions$.pipe(
-      ofType(loadAdminWebhookDeliveries),
-      switchMap(({ id }) => {
-        const batchParams = { limit: ADMIN_WEBHOOKS_BATCH_SIZE, offset: 0 };
-
-        return svc.listDeliveries(id, batchParams).pipe(
-          switchMap((response) => {
-            if (response.items.length === 0) {
-              return of(loadAdminWebhookDeliveriesSuccess({ endpointId: id, deliveries: [], total: response.total }));
-            }
-
-            if (response.items.length < ADMIN_WEBHOOKS_BATCH_SIZE || response.items.length >= response.total) {
-              return of(
-                loadAdminWebhookDeliveriesSuccess({
-                  endpointId: id,
-                  deliveries: response.items,
-                  total: response.total,
-                }),
-              );
-            }
-
-            return of(
-              loadAdminWebhookDeliveriesBatch({
-                id,
-                offset: ADMIN_WEBHOOKS_BATCH_SIZE,
-                accumulatedDeliveries: response.items,
-                total: response.total,
-              }),
-            );
-          }),
-          catchError((error) => of(loadAdminWebhookDeliveriesFailure({ error: normalizeError(error) }))),
-        );
-      }),
-    );
-  },
-  { functional: true },
-);
-
-export const loadAdminWebhookDeliveriesBatch$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(WebhookEndpointsService)) => {
-    return actions$.pipe(
-      ofType(loadAdminWebhookDeliveriesBatch),
-      switchMap(({ id, offset, accumulatedDeliveries, total }) => {
-        const batchParams = { limit: ADMIN_WEBHOOKS_BATCH_SIZE, offset };
-
-        return svc.listDeliveries(id, batchParams).pipe(
-          switchMap((response) => {
-            const newAccumulated = [...accumulatedDeliveries, ...response.items];
-
-            if (response.items.length === 0 || newAccumulated.length >= total) {
-              return of(
-                loadAdminWebhookDeliveriesSuccess({
-                  endpointId: id,
-                  deliveries: newAccumulated,
-                  total,
-                }),
-              );
-            }
-
-            if (response.items.length < ADMIN_WEBHOOKS_BATCH_SIZE) {
-              return of(
-                loadAdminWebhookDeliveriesSuccess({
-                  endpointId: id,
-                  deliveries: newAccumulated,
-                  total,
-                }),
-              );
-            }
-
-            return of(
-              loadAdminWebhookDeliveriesBatch({
-                id,
-                offset: offset + ADMIN_WEBHOOKS_BATCH_SIZE,
-                accumulatedDeliveries: newAccumulated,
-                total,
-              }),
-            );
-          }),
-          catchError((error) => of(loadAdminWebhookDeliveriesFailure({ error: normalizeError(error) }))),
-        );
-      }),
     );
   },
   { functional: true },

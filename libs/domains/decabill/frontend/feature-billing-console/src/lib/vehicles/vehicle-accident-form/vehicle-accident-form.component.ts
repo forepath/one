@@ -25,9 +25,12 @@ import {
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcItemCardComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -35,6 +38,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../billing-admin-user-select/billing-admin-user-select.component';
 import { formatBillingMoney } from '../../billing-format';
+import { type BillingModalSwapState } from '../../billing-modal';
 import { numberInputValue } from '../../optional-number-input.util';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
@@ -238,19 +242,24 @@ function cleanEntries<T extends object>(entries: readonly T[]): Array<Record<str
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
+    FpcItemCardComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     FpcModalComponent,
     FpcModalFooterDirective,
     VehicleAttachmentsComponent,
     VehicleLocationFieldComponent,
     VehicleSelectComponent,
+    FpcFormCheckComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './vehicle-accident-form.component.html',
-  styleUrl: './vehicle-accident-form.component.scss',
 })
 export class VehicleAccidentFormComponent {
   readonly open = model(false);
+  readonly photosLabel = $localize`:@@featureVehiclesAccident-sectionPhotos:Photos and documents`;
+  /** Swap state shared with the attachments list, whose dialogs swap with this modal. */
+  readonly attachmentsSwap: BillingModalSwapState = { suspended: false };
   /** Accident to edit (`null` = new report). */
   readonly accidentId = input<string | null>(null);
   readonly vehicleId = input<string | null>(null);
@@ -263,10 +272,13 @@ export class VehicleAccidentFormComponent {
   readonly editTitle = $localize`:@@featureVehiclesAccident-edit:Accident`;
   readonly addPartyLabel = $localize`:@@featureVehiclesAccident-addParty:Add other party`;
   readonly addWitnessLabel = $localize`:@@featureVehiclesAccident-addWitness:Add witness`;
-  readonly removeLabel = $localize`:@@featureVehiclesAccident-remove:Remove`;
   readonly reportLabel = $localize`:@@featureVehiclesAccident-report:Accident report (PDF)`;
   readonly partyLabel = $localize`:@@featureVehiclesAccident-party:Other party`;
   readonly witnessLabel = $localize`:@@featureVehiclesAccident-witness:Witness`;
+  readonly emptyParties = $localize`:@@featureVehiclesAccident-noPartiesYet:No other parties yet.`;
+  readonly emptyWitnesses = $localize`:@@featureVehiclesAccident-noWitnessesYet:No witnesses yet.`;
+  readonly partyItemLabel = (_party: PartyForm, index: number): string => `${this.partyLabel} ${index + 1}`;
+  readonly witnessItemLabel = (_witness: WitnessForm, index: number): string => `${this.witnessLabel} ${index + 1}`;
   readonly statuses = VEHICLE_ACCIDENT_STATUSES;
   readonly faults = VEHICLE_ACCIDENT_FAULTS;
   readonly statusLabel = accidentStatusLabel;
@@ -298,6 +310,13 @@ export class VehicleAccidentFormComponent {
   constructor() {
     effect(() => {
       if (this.open()) {
+        // Back from the attachments' preview / delete dialog (modal swap): keep the edits in progress.
+        if (this.attachmentsSwap.restoring) {
+          this.attachmentsSwap.restoring = false;
+
+          return;
+        }
+
         untracked(() => {
           const id = this.accidentId();
 

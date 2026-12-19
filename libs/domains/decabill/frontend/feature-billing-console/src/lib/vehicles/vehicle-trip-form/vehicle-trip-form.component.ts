@@ -21,9 +21,12 @@ import {
 import {
   FpcAlertComponent,
   FpcButtonComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcItemCardComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -125,12 +128,15 @@ function formFromTrip(trip: VehicleTrip): TripForm {
     FpcButtonComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
+    FpcItemCardComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     FpcModalComponent,
     FpcModalFooterDirective,
     VehicleLocationFieldComponent,
     VehicleRecordSelectComponent,
     VehicleSelectComponent,
+    FpcFormCheckComponent,
   ],
   templateUrl: './vehicle-trip-form.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -151,7 +157,10 @@ export class VehicleTripFormComponent {
 
   readonly createTitle = $localize`:@@featureVehiclesTrip-create:New trip`;
   readonly editTitle = $localize`:@@featureVehiclesTrip-edit:Edit trip`;
-  readonly removeWaypointLabel = $localize`:@@featureVehiclesTrip-removeWaypoint:Remove waypoint`;
+  readonly emptyWaypoints = $localize`:@@featureVehiclesTrip-noWaypoints:No waypoints yet.`;
+  private readonly waypointWord = $localize`:@@featureVehiclesTrip-waypoint:Waypoint`;
+  readonly waypointItemLabel = (_waypoint: VehicleLocationValue, index: number): string =>
+    `${this.waypointWord} ${index + 1}`;
   readonly types = VEHICLE_TRIP_TYPES;
   readonly typeLabel = tripTypeLabel;
   readonly dateTime = (value: string | null | undefined) => formatBillingDateTime(value ?? null);

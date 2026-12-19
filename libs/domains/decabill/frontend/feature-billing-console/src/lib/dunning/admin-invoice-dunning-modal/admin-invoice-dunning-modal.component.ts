@@ -26,6 +26,7 @@ import {
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
@@ -61,6 +62,7 @@ export type InvoiceDunningForm = 'issue' | 'pause' | 'waive' | 'handover' | 'mar
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     InvoiceDunningSummaryComponent,

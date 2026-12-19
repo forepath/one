@@ -43,6 +43,7 @@ import {
   type FpcBadgeTone,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { BehaviorSubject, firstValueFrom, map, of, switchMap } from 'rxjs';
 
@@ -98,6 +99,7 @@ type CustomerOffersTab = 'pending' | 'history';
     FpcButtonGroupComponent,
     FpcEmptyStateComponent,
     FpcConfirmDialogComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcMoneyPipe,

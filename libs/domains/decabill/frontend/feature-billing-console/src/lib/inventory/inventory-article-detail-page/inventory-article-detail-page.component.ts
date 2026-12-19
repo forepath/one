@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -29,6 +30,7 @@ import {
   FpcButtonComponent,
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
+  FpcItemCardComponent,
   FpcTableCellDirective,
   FpcEmptyStateComponent,
   fpcCopyText,
@@ -81,6 +83,7 @@ import { InventoryRouteCellComponent } from '../inventory-route-cell/inventory-r
   selector: 'framework-inventory-article-detail-page',
   standalone: true,
   imports: [
+    NgTemplateOutlet,
     FormsModule,
     RouterModule,
     FpcAlertComponent,
@@ -88,6 +91,7 @@ import { InventoryRouteCellComponent } from '../inventory-route-cell/inventory-r
     FpcButtonComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
+    FpcItemCardComponent,
     FpcTableCellDirective,
     FpcEmptyStateComponent,
     FpcFormControlComponent,

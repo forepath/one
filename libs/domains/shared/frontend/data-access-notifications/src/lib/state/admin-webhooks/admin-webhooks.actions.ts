@@ -9,20 +9,6 @@ import type {
   WebhookEventTypeResponseDto,
 } from '../../types/webhook-endpoint.types';
 
-export const loadAdminWebhooks = createAction('[Admin Webhooks] Load');
-
-export const loadAdminWebhooksBatch = createAction(
-  '[Admin Webhooks] Load Batch',
-  props<{ offset: number; accumulatedEndpoints: WebhookEndpointResponseDto[] }>(),
-);
-
-export const loadAdminWebhooksSuccess = createAction(
-  '[Admin Webhooks] Load Success',
-  props<{ endpoints: WebhookEndpointResponseDto[] }>(),
-);
-
-export const loadAdminWebhooksFailure = createAction('[Admin Webhooks] Load Failure', props<{ error: string }>());
-
 export const loadAdminWebhookEventTypes = createAction('[Admin Webhooks] Load Event Types');
 
 export const loadAdminWebhookEventTypesSuccess = createAction(
@@ -89,25 +75,6 @@ export const rotateAdminWebhookSigningSecretFailure = createAction(
 );
 
 export const clearAdminWebhookRotatedSigningSecret = createAction('[Admin Webhooks] Clear Rotated Signing Secret');
-
-export const loadAdminWebhookDeliveries = createAction('[Admin Webhooks] Load Deliveries', props<{ id: string }>());
-
-export const loadAdminWebhookDeliveriesBatch = createAction(
-  '[Admin Webhooks] Load Deliveries Batch',
-  props<{ id: string; offset: number; accumulatedDeliveries: WebhookDeliveryResponseDto[]; total: number }>(),
-);
-
-export const loadAdminWebhookDeliveriesSuccess = createAction(
-  '[Admin Webhooks] Load Deliveries Success',
-  props<{ endpointId: string; deliveries: WebhookDeliveryResponseDto[]; total: number }>(),
-);
-
-export const loadAdminWebhookDeliveriesFailure = createAction(
-  '[Admin Webhooks] Load Deliveries Failure',
-  props<{ error: string }>(),
-);
-
-export const clearAdminWebhookDeliveries = createAction('[Admin Webhooks] Clear Deliveries');
 
 export const clearAdminWebhookCreatedSigningSecret = createAction('[Admin Webhooks] Clear Created Signing Secret');
 

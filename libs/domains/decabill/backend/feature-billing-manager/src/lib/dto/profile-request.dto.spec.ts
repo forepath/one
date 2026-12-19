@@ -55,4 +55,42 @@ describe('profile request DTO validation', () => {
       pipe.transform({ ...consoleProfile(), userId: 'x' }, meta(CreateAdminCustomerProfileDto)),
     ).rejects.toThrow(BadRequestException);
   });
+
+  describe('notification routing', () => {
+    it('accepts routes per group with carbon copies and empty recipients (clearing)', async () => {
+      const routing = {
+        invoicing: { email: 'ap@example.com', cc: ['controller@example.com'] },
+        payments: { email: '' },
+        sales: null,
+      };
+
+      await expect(
+        pipe.transform({ ...consoleProfile(), notificationRouting: routing }, meta(CustomerProfileDto)),
+      ).resolves.toEqual(
+        expect.objectContaining({
+          notificationRouting: expect.objectContaining({
+            invoicing: expect.objectContaining({ email: 'ap@example.com', cc: ['controller@example.com'] }),
+          }),
+        }),
+      );
+    });
+
+    it.each([
+      ['unknown groups', { marketing: { email: 'a@example.com' } }],
+      ['invalid recipients', { invoicing: { email: 'not-an-email' } }],
+      ['invalid carbon copies', { invoicing: { email: 'a@example.com', cc: ['nope'] } }],
+      ['a missing recipient field', { invoicing: { cc: ['a@example.com'] } }],
+      ['unknown route fields', { invoicing: { email: 'a@example.com', bcc: ['b@example.com'] } }],
+      ['a list instead of an object', [{ invoicing: { email: 'a@example.com' } }]],
+      ['a list as route', { invoicing: [{ email: 'a@example.com' }] }],
+      [
+        'more than 20 carbon copies',
+        { invoicing: { email: 'a@example.com', cc: Array.from({ length: 21 }, (_, i) => `cc${i}@example.com`) } },
+      ],
+    ])('rejects %s', async (_label, notificationRouting) => {
+      await expect(
+        pipe.transform({ ...consoleProfile(), notificationRouting }, meta(CustomerProfileDto)),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
 });

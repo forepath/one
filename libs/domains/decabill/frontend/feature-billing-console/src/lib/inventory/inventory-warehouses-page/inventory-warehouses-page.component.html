@@ -373,7 +373,14 @@
                   <ng-template fpcTableCell="route" let-row>
                     <framework-inventory-route-cell [source]="row.source" [target]="row.target" />
                   </ng-template>
-                  <span fpcDataTableEmpty i18n="@@featureInventory-noMovements">No movements yet.</span>
+                  <span fpcDataTableEmpty>
+                    <fpc-empty-state
+                      size="sm"
+                      icon="file-earmark-text"
+                      i18n-message="@@featureInventory-noMovements"
+                      message="No movements yet."
+                    />
+                  </span>
                 </fpc-data-table>
               </fpc-panel>
             </fpc-panel-grid>
@@ -389,94 +396,113 @@
 <!-- Warehouse create / edit -->
 <fpc-modal
   [(open)]="warehouseModalOpen"
+  size="lg"
   [title]="warehouseForm.id ? editWarehouseLabel : addWarehouseLabel"
   data-testid="inventory-warehouse-modal"
 >
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
-  <div class="row g-3 mb-3">
-    <div class="col-sm-4">
-      <fpc-form-field forId="inventoryWarehouseCode" i18n-label="@@featureInventory-code" label="Code" required>
-        <fpc-form-control
-          controlId="inventoryWarehouseCode"
-          [(ngModel)]="warehouseForm.code"
-          name="warehouseCode"
-          [maxLength]="32"
-          required
-          data-testid="inventory-warehouse-code"
-        />
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureInventory-warehouseDetailsCardTitle"
+    data-testid="inventory-warehouse-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <fpc-form-field forId="inventoryWarehouseCode" i18n-label="@@featureInventory-code" label="Code" required>
+          <fpc-form-control
+            controlId="inventoryWarehouseCode"
+            [(ngModel)]="warehouseForm.code"
+            name="warehouseCode"
+            [maxLength]="32"
+            required
+            data-testid="inventory-warehouse-code"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-8">
+        <fpc-form-field forId="inventoryWarehouseName" i18n-label="@@featureInventory-name" label="Name" required>
+          <fpc-form-control
+            controlId="inventoryWarehouseName"
+            [(ngModel)]="warehouseForm.name"
+            name="warehouseName"
+            [maxLength]="255"
+            required
+            data-testid="inventory-warehouse-name"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-8">
-      <fpc-form-field forId="inventoryWarehouseName" i18n-label="@@featureInventory-name" label="Name" required>
-        <fpc-form-control
-          controlId="inventoryWarehouseName"
-          [(ngModel)]="warehouseForm.name"
-          name="warehouseName"
-          [maxLength]="255"
-          required
-          data-testid="inventory-warehouse-name"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field forId="inventoryWarehouseAddress1" i18n-label="@@featureInventory-address" label="Address">
-    <fpc-form-control
-      controlId="inventoryWarehouseAddress1"
-      [(ngModel)]="warehouseForm.addressLine1"
-      name="warehouseAddress1"
+    <fpc-form-field
+      forId="inventoryWarehouseDescription"
+      i18n-label="@@featureInventory-description"
+      label="Description"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="inventoryWarehouseDescription"
+        [(ngModel)]="warehouseForm.description"
+        name="warehouseDescription"
+      />
+    </fpc-form-field>
+    <fpc-form-check
+      checkId="inventoryWarehouseActive"
+      name="warehouseActive"
+      [(ngModel)]="warehouseForm.isActive"
+      i18n-label="@@featureInventory-activeSwitch"
+      label="Active (accepts new stock)"
     />
-  </fpc-form-field>
-  <fpc-form-field forId="inventoryWarehouseAddress2" i18n-label="@@featureInventory-address2" label="Address line 2">
-    <fpc-form-control
-      controlId="inventoryWarehouseAddress2"
-      [(ngModel)]="warehouseForm.addressLine2"
-      name="warehouseAddress2"
-    />
-  </fpc-form-field>
-  <div class="row g-3 mb-3">
-    <div class="col-4">
-      <fpc-form-field forId="inventoryWarehousePostal" i18n-label="@@featureInventory-postalCode" label="Postal code">
-        <fpc-form-control
-          controlId="inventoryWarehousePostal"
-          [(ngModel)]="warehouseForm.postalCode"
-          name="warehousePostal"
-        />
-      </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Address"
+    i18n-title="@@featureInventory-warehouseAddressCardTitle"
+    data-testid="inventory-warehouse-address-card"
+  >
+    <fpc-form-field forId="inventoryWarehouseAddress1" i18n-label="@@featureInventory-address" label="Address">
+      <fpc-form-control
+        controlId="inventoryWarehouseAddress1"
+        [(ngModel)]="warehouseForm.addressLine1"
+        name="warehouseAddress1"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="inventoryWarehouseAddress2" i18n-label="@@featureInventory-address2" label="Address line 2">
+      <fpc-form-control
+        controlId="inventoryWarehouseAddress2"
+        [(ngModel)]="warehouseForm.addressLine2"
+        name="warehouseAddress2"
+      />
+    </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-4">
+        <fpc-form-field forId="inventoryWarehousePostal" i18n-label="@@featureInventory-postalCode" label="Postal code">
+          <fpc-form-control
+            controlId="inventoryWarehousePostal"
+            [(ngModel)]="warehouseForm.postalCode"
+            name="warehousePostal"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-5">
+        <fpc-form-field forId="inventoryWarehouseCity" i18n-label="@@featureInventory-city" label="City">
+          <fpc-form-control controlId="inventoryWarehouseCity" [(ngModel)]="warehouseForm.city" name="warehouseCity" />
+        </fpc-form-field>
+      </div>
+      <div class="col-3">
+        <fpc-form-field forId="inventoryWarehouseCountry" i18n-label="@@featureInventory-country" label="Country">
+          <fpc-form-control
+            controlId="inventoryWarehouseCountry"
+            [(ngModel)]="warehouseForm.country"
+            name="warehouseCountry"
+            [maxLength]="2"
+            placeholder="DE"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-5">
-      <fpc-form-field forId="inventoryWarehouseCity" i18n-label="@@featureInventory-city" label="City">
-        <fpc-form-control controlId="inventoryWarehouseCity" [(ngModel)]="warehouseForm.city" name="warehouseCity" />
-      </fpc-form-field>
-    </div>
-    <div class="col-3">
-      <fpc-form-field forId="inventoryWarehouseCountry" i18n-label="@@featureInventory-country" label="Country">
-        <fpc-form-control
-          controlId="inventoryWarehouseCountry"
-          [(ngModel)]="warehouseForm.country"
-          name="warehouseCountry"
-          [maxLength]="2"
-          placeholder="DE"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field forId="inventoryWarehouseDescription" i18n-label="@@featureInventory-description" label="Description">
-    <fpc-form-control
-      controlType="textarea"
-      controlId="inventoryWarehouseDescription"
-      [(ngModel)]="warehouseForm.description"
-      name="warehouseDescription"
-    />
-  </fpc-form-field>
-  <fpc-form-switch
-    switchId="inventoryWarehouseActive"
-    name="warehouseActive"
-    [(ngModel)]="warehouseForm.isActive"
-    i18n-label="@@featureInventory-activeSwitch"
-    label="Active (accepts new stock)"
-  />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -493,51 +519,63 @@
 <!-- Compartment create / edit -->
 <fpc-modal
   [(open)]="compartmentModalOpen"
+  size="lg"
   [title]="compartmentForm.id ? editCompartmentLabel : addCompartmentLabel"
   data-testid="inventory-compartment-modal"
 >
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
-  <fpc-form-field
-    forId="inventoryCompartmentCode"
-    i18n-label="@@featureInventory-code"
-    label="Code"
-    i18n-hint="@@featureInventory-compartmentCodeHint"
-    hint="Location code, for example aisle-rack-shelf (A-01-03)."
-    required
+  <fpc-item-card
+    class="d-block"
+    title="Compartment"
+    i18n-title="@@featureInventory-compartmentCardTitle"
+    data-testid="inventory-compartment-card"
   >
-    <fpc-form-control
-      controlId="inventoryCompartmentCode"
-      [(ngModel)]="compartmentForm.code"
-      name="compartmentCode"
-      [maxLength]="64"
+    <fpc-form-field
+      forId="inventoryCompartmentCode"
+      i18n-label="@@featureInventory-code"
+      label="Code"
+      i18n-hint="@@featureInventory-compartmentCodeHint"
+      hint="Location code, for example aisle-rack-shelf (A-01-03)."
       required
-      data-testid="inventory-compartment-code"
+    >
+      <fpc-form-control
+        controlId="inventoryCompartmentCode"
+        [(ngModel)]="compartmentForm.code"
+        name="compartmentCode"
+        [maxLength]="64"
+        required
+        data-testid="inventory-compartment-code"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="inventoryCompartmentName" i18n-label="@@featureInventory-name" label="Name">
+      <fpc-form-control
+        controlId="inventoryCompartmentName"
+        [(ngModel)]="compartmentForm.name"
+        name="compartmentName"
+      />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="inventoryCompartmentDescription"
+      i18n-label="@@featureInventory-description"
+      label="Description"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="inventoryCompartmentDescription"
+        [(ngModel)]="compartmentForm.description"
+        name="compartmentDescription"
+      />
+    </fpc-form-field>
+    <fpc-form-check
+      checkId="inventoryCompartmentActive"
+      name="compartmentActive"
+      [(ngModel)]="compartmentForm.isActive"
+      i18n-label="@@featureInventory-activeSwitch"
+      label="Active (accepts new stock)"
     />
-  </fpc-form-field>
-  <fpc-form-field forId="inventoryCompartmentName" i18n-label="@@featureInventory-name" label="Name">
-    <fpc-form-control controlId="inventoryCompartmentName" [(ngModel)]="compartmentForm.name" name="compartmentName" />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="inventoryCompartmentDescription"
-    i18n-label="@@featureInventory-description"
-    label="Description"
-  >
-    <fpc-form-control
-      controlType="textarea"
-      controlId="inventoryCompartmentDescription"
-      [(ngModel)]="compartmentForm.description"
-      name="compartmentDescription"
-    />
-  </fpc-form-field>
-  <fpc-form-switch
-    switchId="inventoryCompartmentActive"
-    name="compartmentActive"
-    [(ngModel)]="compartmentForm.isActive"
-    i18n-label="@@featureInventory-activeSwitch"
-    label="Active (accepts new stock)"
-  />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -552,39 +590,46 @@
 </fpc-modal>
 
 <!-- Add an article to the selected compartment -->
-<fpc-modal [(open)]="addArticleModalOpen" [title]="addArticleLabel" data-testid="inventory-add-article-modal">
+<fpc-modal [(open)]="addArticleModalOpen" size="lg" [title]="addArticleLabel" data-testid="inventory-add-article-modal">
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
-  <fpc-form-field forId="inventoryAddArticle" i18n-label="@@featureInventory-colArticle" label="Article" required>
-    <framework-inventory-article-select
-      inputId="inventoryAddArticle"
-      [(selectedArticleId)]="addArticleId"
-      (articlePicked)="addArticle.set($event)"
-    />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="inventoryAddQuantity"
-    i18n-label="@@featureInventory-newQuantity"
-    label="New goods (putaway)"
-    i18n-hint="@@featureInventory-newQuantityHint"
-    hint="Leave empty or 0 to map the location without stock."
+  <fpc-item-card
+    class="d-block"
+    title="Article"
+    i18n-title="@@featureInventory-addArticleCardTitle"
+    data-testid="inventory-add-article-card"
   >
-    <fpc-input-group>
-      <fpc-form-control
-        controlId="inventoryAddQuantity"
-        inputType="number"
-        min="0"
-        step="any"
-        [(ngModel)]="addArticleQuantity"
-        name="inventoryAddQuantity"
-        data-testid="inventory-add-article-quantity"
+    <fpc-form-field forId="inventoryAddArticle" i18n-label="@@featureInventory-colArticle" label="Article" required>
+      <framework-inventory-article-select
+        inputId="inventoryAddArticle"
+        [(selectedArticleId)]="addArticleId"
+        (articlePicked)="addArticle.set($event)"
       />
-      <span class="input-group-text" fpcInputGroupSuffix>{{
-        unitLabelOf($safeNavigationMigration(addArticle()?.unit))
-      }}</span>
-    </fpc-input-group>
-  </fpc-form-field>
+    </fpc-form-field>
+    <fpc-form-field
+      forId="inventoryAddQuantity"
+      i18n-label="@@featureInventory-newQuantity"
+      label="New goods (putaway)"
+      i18n-hint="@@featureInventory-newQuantityHint"
+      hint="Leave empty or 0 to map the location without stock."
+    >
+      <fpc-input-group>
+        <fpc-form-control
+          controlId="inventoryAddQuantity"
+          inputType="number"
+          min="0"
+          step="any"
+          [(ngModel)]="addArticleQuantity"
+          name="inventoryAddQuantity"
+          data-testid="inventory-add-article-quantity"
+        />
+        <span class="input-group-text" fpcInputGroupSuffix>{{
+          unitLabelOf($safeNavigationMigration(addArticle()?.unit))
+        }}</span>
+      </fpc-input-group>
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex flex-wrap justify-content-end gap-2">
     <fpc-button
       variant="secondary"

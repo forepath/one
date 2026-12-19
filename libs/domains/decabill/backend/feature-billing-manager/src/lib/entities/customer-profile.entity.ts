@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, Updat
 
 import { CustomerType } from '../constants/customer-type.constants';
 import type { CustomerDeliveryPreference } from '../constants/document-delivery.constants';
+import type { NotificationRouting } from '../constants/notification-routing.constants';
 import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { CustomerTrustLevel } from '../trust-score/trust-score.types';
 
@@ -84,6 +85,19 @@ export class CustomerProfileEntity {
 
   @Column({ type: 'varchar', length: 50, nullable: true, name: 'phone' })
   phone?: string;
+
+  /**
+   * Custom notification routing: a recipient (plus carbon copies) per notification group, used instead of `email`
+   * for the emails of that group. Empty object = everything goes to `email` (else the account email), as before.
+   * Encrypted at rest via AES-256-GCM (contact data, never queried in SQL).
+   */
+  @Column({
+    type: 'text',
+    name: 'notification_routing',
+    nullable: true,
+    transformer: createJsonAes256GcmTransformer(),
+  })
+  notificationRouting?: NotificationRouting | null;
 
   /** `email` (default) or `letter` (documents are also posted, in addition to the email). */
   @Column({ type: 'varchar', length: 16, name: 'preferred_delivery_channel', default: 'email' })

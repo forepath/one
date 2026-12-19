@@ -34,6 +34,8 @@ import {
   FpcModalFooterDirective,
   FPC_DEFAULT_PAGE_SIZE,
   type FpcTableColumn,
+  FpcItemCardComponent,
+  FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { catchError, of } from 'rxjs';
 
@@ -88,6 +90,8 @@ export interface InventoryMoveLocation {
   selector: 'framework-inventory-move-dialog',
   standalone: true,
   imports: [
+    FpcEmptyStateComponent,
+    FpcItemCardComponent,
     FormsModule,
     FpcAlertComponent,
     FpcButtonComponent,

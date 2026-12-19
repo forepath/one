@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   MetersFacade,
@@ -14,13 +13,14 @@ import {
   FpcAlertComponent,
   FpcButtonComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcInputGroupComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
-  FpcFormSwitchComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -28,7 +28,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { debounceTime, distinctUntilChanged, firstValueFrom, skip } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 import { formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
@@ -40,6 +40,7 @@ import {
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import { dbPagedList } from '../shared/paged-list-loader';
 import { activeState } from '../shared/table-states';
 
 interface MeterForm {
@@ -68,12 +69,13 @@ interface MeterForm {
     FpcInputGroupComponent,
     FpcFormFieldComponent,
     FpcConfirmDialogComponent,
-    FpcFormSwitchComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
     CatalogCurrencyPricesComponent,
+    FpcFormCheckComponent,
   ],
   templateUrl: './meters-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -92,10 +94,9 @@ export class MetersPageComponent implements OnInit {
   private readonly metersService = inject(MetersService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly searchQuery = signal('');
-  readonly searchQuery$ = toObservable(this.searchQuery);
-  readonly meters = toSignal(this.facade.getMeters$(), { initialValue: [] as MeterResponse[] });
-  readonly loading$ = this.facade.getMetersLoading$();
+  /** Search + page + size → `GET /meters?limit&offset&search` (only the shown page; URL q / p / n). */
+  readonly list = dbPagedList((request) => this.metersService.listMeters(request), { url: '' });
+  readonly meters = this.list.rows;
   readonly loadingAny$ = this.facade.getMetersLoadingAny$();
   readonly creating$ = this.facade.getMetersCreating$();
   readonly updating$ = this.facade.getMetersUpdating$();
@@ -180,19 +181,12 @@ export class MetersPageComponent implements OnInit {
   meterToDelete: MeterResponse | null = null;
 
   ngOnInit(): void {
-    this.facade.loadMeters();
     this.registerModalCloseWatchers();
-
-    this.searchQuery$
-      .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((search) => {
-        this.facade.loadMeters({ search: search.trim() || undefined });
-      });
   }
 
-  /** Reloads the meters with the current search (table toolbar refresh). */
+  /** Reloads the shown page with the current search (table toolbar refresh). */
   onRefresh(): void {
-    this.facade.loadMeters({ search: this.searchQuery().trim() || undefined });
+    this.list.reload();
   }
 
   openCreateModal(): void {
@@ -270,7 +264,7 @@ export class MetersPageComponent implements OnInit {
   private finishBulk(result: DbBulkResult): void {
     this.bulkResult.set(result);
     this.selected.set([]);
-    this.facade.loadMeters({ search: this.searchQuery().trim() || undefined });
+    this.list.reload();
   }
 
   aggregatorLabel(aggregator: MeterAggregator): string {
@@ -336,6 +330,7 @@ export class MetersPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.createForm = this.defaultForm();
+        this.list.reload();
       },
     });
     watchBillingMutationModalClose({
@@ -345,6 +340,7 @@ export class MetersPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.editForm = { ...this.defaultForm(), id: '' };
+        this.list.reload();
       },
     });
     watchBillingMutationModalClose({
@@ -354,6 +350,7 @@ export class MetersPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.meterToDelete = null;
+        this.list.reload();
       },
     });
   }

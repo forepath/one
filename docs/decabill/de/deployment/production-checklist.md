@@ -52,7 +52,7 @@ Umfassende Checkliste für die Bereitstellung von Decabill in der Produktion.
 - [ ] `BILLING_DATEV_EXPORT_ENABLED=false` geprüft, wenn kein DATEV-Export benötigt wird (die Oberfläche wird über Capabilities ausgeblendet)
 - [ ] Erlaubnisliste für globale Admin-Ansichten geprüft (`TENANTS_ALLOW_GLOBAL_VIEWS` — DATEV-Gesamtexport + Datei-Explorer)
 - [ ] Beispielhafter DATEV-Export vor der Übergabe an die Steuerberatung mit dem DatevFormatPruefProgramm validiert
-- [ ] SSH-Zugang für die Bereitstellung und Cloud-API-Token beschränkt (siehe **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates)**)
+- [ ] SSH-Zugang für die Bereitstellung und Cloud-API-Token beschränkt (siehe **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen)**)
 
 ### Datenbank
 

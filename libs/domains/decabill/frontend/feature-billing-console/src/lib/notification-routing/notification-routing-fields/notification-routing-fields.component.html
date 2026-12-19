@@ -1,0 +1,48 @@
+<fpc-collapsible-card
+  class="d-block mt-3"
+  [title]="title"
+  [collapseId]="collapseId()"
+  (collapsed)="onCollapsed()"
+  data-testid="notification-routing"
+>
+  @for (group of groups; track group; let last = $last) {
+    <fpc-item-card class="d-block" [class.mb-3]="!last" [attr.data-testid]="'notification-routing-group-' + group">
+      <div class="d-flex align-items-start gap-2" [class.mb-3]="isActive(group)" [class.mb-2]="!isActive(group)">
+        <p class="form-text fpc-form-text--wrap flex-grow-1 my-0">{{ groupHints[group] }}</p>
+        @if (isActive(group)) {
+          <fpc-button
+            variant="outline-danger"
+            size="sm"
+            iconOnly
+            class="flex-shrink-0"
+            [disabled]="disabled()"
+            [attr.title]="removeLabel"
+            [ariaLabel]="removeLabel"
+            (clicked)="remove(group)"
+            data-testid="notification-routing-remove"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+        }
+      </div>
+      @if (isActive(group)) {
+        <framework-notification-route-fields
+          [prefix]="prefix() + 'Routing' + group"
+          [disabled]="disabled()"
+          [route]="routeOf(group)"
+          (routeChange)="setRoute(group, $event)"
+        />
+      } @else {
+        <fpc-button
+          variant="secondary"
+          size="sm"
+          [disabled]="disabled()"
+          (clicked)="activate(group)"
+          data-testid="notification-routing-add"
+        >
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ addLabel }}
+        </fpc-button>
+      }
+    </fpc-item-card>
+  }
+</fpc-collapsible-card>

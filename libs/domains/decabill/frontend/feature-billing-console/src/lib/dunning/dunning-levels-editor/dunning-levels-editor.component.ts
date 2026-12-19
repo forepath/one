@@ -18,7 +18,8 @@ import {
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcLaneHeaderComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { finalize } from 'rxjs';
 
@@ -62,7 +63,8 @@ function toDraft(level: DunningLevelsView['levels'][number]): DunningLevelDraft 
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcLaneHeaderComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
   ],
   templateUrl: './dunning-levels-editor.component.html',
 })
@@ -86,6 +88,11 @@ export class DunningLevelsEditorComponent implements OnInit {
   readonly defaults = signal(true);
   readonly levels = signal<DunningLevelDraft[]>([]);
   readonly resetConfirmOpen = signal(false);
+  readonly levelsLabel = $localize`:@@featureDunningLevels-levels:Dunning levels`;
+  readonly addLevelLabel = $localize`:@@featureDunningLevels-add:Add level`;
+  readonly levelsEmptyText = $localize`:@@featureDunningLevels-empty:No dunning levels yet.`;
+  private readonly levelWord = $localize`:@@featureDunningLevels-levelItem:Level`;
+  readonly levelItemLabel = (_level: DunningLevelDraft, index: number): string => `${this.levelWord} ${index + 1}`;
 
   readonly resetTitle = $localize`:@@featureDunningLevels-resetTitle:Reset to the built-in levels?`;
   readonly resetMessage = $localize`:@@featureDunningLevels-resetMessage:Your own levels are deleted and the three built-in levels apply again. Notices already issued are not changed.`;

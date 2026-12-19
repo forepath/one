@@ -65,15 +65,6 @@
   }
 }
 
-.tickets-board__hierarchy-box {
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: 2rem;
-  min-height: 2rem;
-  overflow: hidden;
-}
-
 .tickets-board__ticket-detail-modal ::ng-deep fpc-breadcrumb-item {
   max-width: min(14rem, 35vw);
 }
@@ -183,10 +174,6 @@
   min-height: 0;
 }
 
-.tickets-board__ticket-detail-toolbar {
-  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
-}
-
 .tickets-board__ticket-detail-body {
   min-height: 0;
 }
@@ -246,10 +233,6 @@
     ::ng-deep .modal-dialog {
       --bs-modal-margin: 0.5rem;
     }
-  }
-
-  .tickets-board__hierarchy-box {
-    flex-basis: 100%;
   }
 
   .tickets-board__ticket-detail-modal ::ng-deep fpc-breadcrumb-item {

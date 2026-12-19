@@ -56,6 +56,7 @@ export class EmailDeliveryService {
 
       await this.emailService.sendOrThrow({
         to: payload.to,
+        ...(payload.cc?.length ? { cc: payload.cc } : {}),
         subject,
         text: bodies.text,
         html: bodies.html,
@@ -68,6 +69,7 @@ export class EmailDeliveryService {
         scopeKey: payload.scopeKey,
         templateKey: payload.templateKey,
         recipient: payload.to,
+        ccRecipients: payload.cc?.length ? payload.cc.join(', ') : null,
         templateContext: sanitizedContext,
         success: true,
         attempt: payload.attempt,
@@ -84,6 +86,7 @@ export class EmailDeliveryService {
         scopeKey: payload.scopeKey,
         templateKey: payload.templateKey,
         recipient: payload.to,
+        ccRecipients: payload.cc?.length ? payload.cc.join(', ') : null,
         templateContext: sanitizedContext,
         success: false,
         attempt: payload.attempt,

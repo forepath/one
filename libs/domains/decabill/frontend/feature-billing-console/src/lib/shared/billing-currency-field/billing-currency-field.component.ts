@@ -3,9 +3,18 @@ import type {
   CustomerCurrencyBlocker,
   CustomerCurrencyBlockerReason,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { FpcFormFieldComponent } from '@forepath/shared/frontend/ui-components';
+import {
+  FpcFormFieldComponent,
+  type FpcKeyValueItem,
+  FpcKeyValueListComponent,
+} from '@forepath/shared/frontend/ui-components';
 
 import { CurrencySelectComponent } from '../currency-select/currency-select.component';
+
+/** Warning shown on the billing currency card while the currency cannot be changed (something is still open). */
+export function billingCurrencyLockedLabel(): string {
+  return $localize`:@@featureBillingCurrency-lockedWarning:The billing currency cannot be changed while something is still open`;
+}
 
 /** Label of an open item kind that keeps the billing currency fixed. */
 export function customerCurrencyBlockerLabel(reason: CustomerCurrencyBlockerReason): string {
@@ -34,7 +43,7 @@ export function customerCurrencyBlockerLabel(reason: CustomerCurrencyBlockerReas
   selector: 'framework-billing-currency-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FpcFormFieldComponent, CurrencySelectComponent],
+  imports: [FpcFormFieldComponent, FpcKeyValueListComponent, CurrencySelectComponent],
   templateUrl: './billing-currency-field.component.html',
 })
 export class BillingCurrencyFieldComponent {
@@ -49,7 +58,12 @@ export class BillingCurrencyFieldComponent {
 
   readonly changeableHint = $localize`:@@featureBillingCurrency-hint:Prices, invoices and payments use this currency. It can only be changed while nothing is open.`;
 
-  readonly blockerItems = computed(() =>
-    this.blockers().map((blocker) => ({ ...blocker, label: customerCurrencyBlockerLabel(blocker.reason) })),
+  /** Open item kinds with their count (key = reason). */
+  readonly blockerItems = computed<FpcKeyValueItem[]>(() =>
+    this.blockers().map((blocker) => ({
+      key: blocker.reason,
+      label: customerCurrencyBlockerLabel(blocker.reason),
+      value: blocker.count,
+    })),
   );
 }

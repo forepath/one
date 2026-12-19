@@ -2,6 +2,7 @@ import { RequireScopes } from '@forepath/identity/backend';
 import { BadRequestException, Body, Controller, Get, NotFoundException, Post, Put, Req } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
+import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
 import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-currency.dto';
 import { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
 import { CustomerProfileDto } from '../dto/customer-profile.dto';
@@ -122,6 +123,7 @@ export class CustomerProfilesController {
       country: row.country,
       email: row.email,
       phone: row.phone,
+      notificationRouting: normalizeNotificationRouting(row.notificationRouting),
       preferredDeliveryChannel: row.preferredDeliveryChannel ?? DocumentDeliveryChannel.EMAIL,
       postalDeliveryAvailable: this.customerProfilesService.isPostalDeliveryAvailable(),
       einvoiceFormat: row.einvoiceFormat ?? null,

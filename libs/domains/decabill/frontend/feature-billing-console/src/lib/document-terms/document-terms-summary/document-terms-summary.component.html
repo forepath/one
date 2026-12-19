@@ -17,14 +17,9 @@
 
 @if (hasTerms) {
   @if (layout === 'card') {
-    <div class="card">
-      <fpc-lane-header>
-        <span fpcLaneHeaderTitle i18n="@@featureDocumentTerms-title">Terms</span>
-      </fpc-lane-header>
-      <div class="card-body">
-        <ng-container [ngTemplateOutlet]="termsRows" />
-      </div>
-    </div>
+    <fpc-item-card class="d-block" title="Terms" i18n-title="@@featureDocumentTerms-title">
+      <ng-container [ngTemplateOutlet]="termsRows" />
+    </fpc-item-card>
   } @else {
     <ng-container [ngTemplateOutlet]="termsRows" />
   }

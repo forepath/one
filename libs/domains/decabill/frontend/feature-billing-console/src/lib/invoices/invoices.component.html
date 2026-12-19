@@ -228,32 +228,35 @@
   } @else {
     @if (previewDetail$ | async; as detail) {
       <article class="invoice-preview d-flex flex-column gap-3">
-        <div class="card">
-          <div class="card-body">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-              <div>
-                <h6 class="card-title fs-5 mb-2">{{ detail.invoiceNumber ?? detail.id }}</h6>
-                <fpc-badge class="d-inline-flex align-self-start" [tone]="invoiceStatusBadgeTone(detail.status)">
-                  {{ getInvoiceStatus(detail.status) }}
-                </fpc-badge>
+        <fpc-item-card
+          class="d-block"
+          title="Invoice"
+          i18n-title="@@featureInvoices-previewInvoiceCardTitle"
+          data-testid="invoice-preview-invoice-card"
+        >
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+              <h6 class="fs-5 mb-2">{{ detail.invoiceNumber ?? detail.id }}</h6>
+              <fpc-badge class="d-inline-flex align-self-start" [tone]="invoiceStatusBadgeTone(detail.status)">
+                {{ getInvoiceStatus(detail.status) }}
+              </fpc-badge>
+            </div>
+            <div class="row g-3 mb-0">
+              <div class="col-auto">
+                <div class="small text-body-secondary" i18n="@@featureInvoices-issuedAt">Issued</div>
+                <div class="fw-medium">{{ formatDate(detail.issuedAt ?? detail.createdAt) }}</div>
               </div>
-              <div class="row g-3 mb-0">
-                <div class="col-auto">
-                  <div class="small text-body-secondary" i18n="@@featureInvoices-issuedAt">Issued</div>
-                  <div class="fw-medium">{{ formatDate(detail.issuedAt ?? detail.createdAt) }}</div>
-                </div>
-                <div class="col-auto">
-                  <div class="small text-body-secondary" i18n="@@featureInvoices-dueDate">Due date</div>
-                  <div class="fw-medium">{{ formatDate(detail.dueDate) }}</div>
-                </div>
-                <div class="col-auto">
-                  <div class="small text-body-secondary" i18n="@@featureInvoices-currency">Currency</div>
-                  <div class="fw-medium">{{ detail.currency }}</div>
-                </div>
+              <div class="col-auto">
+                <div class="small text-body-secondary" i18n="@@featureInvoices-dueDate">Due date</div>
+                <div class="fw-medium">{{ formatDate(detail.dueDate) }}</div>
+              </div>
+              <div class="col-auto">
+                <div class="small text-body-secondary" i18n="@@featureInvoices-currency">Currency</div>
+                <div class="fw-medium">{{ detail.currency }}</div>
               </div>
             </div>
           </div>
-        </div>
+        </fpc-item-card>
 
         <framework-document-terms-summary [terms]="detail" />
 
@@ -273,10 +276,7 @@
           <framework-invoice-dunning-summary [dunning]="dunning" (noticeAction)="onPreviewNoticeAction($event)" />
         }
 
-        <div class="card">
-          <fpc-lane-header>
-            <span fpcLaneHeaderTitle i18n="@@featureInvoices-lineItems">Line items</span>
-          </fpc-lane-header>
+        <fpc-item-card class="d-block" flush title="Line items" i18n-title="@@featureInvoices-lineItems">
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
               <thead>
@@ -307,27 +307,21 @@
               </tbody>
             </table>
           </div>
-        </div>
+        </fpc-item-card>
 
         <div class="row g-3 justify-content-end">
           @if (detail.taxBreakdown.length > 0) {
             <div class="col-md-6 col-lg-5">
-              <div class="card bg-body-tertiary h-100">
-                <fpc-lane-header>
-                  <span fpcLaneHeaderTitle i18n="@@featureInvoices-taxBreakdown">Tax breakdown</span>
-                </fpc-lane-header>
-                <fpc-key-value-list class="d-block p-3" [items]="taxItems(detail)" />
-              </div>
+              <fpc-item-card class="d-block h-100" title="Tax breakdown" i18n-title="@@featureInvoices-taxBreakdown">
+                <fpc-key-value-list [items]="taxItems(detail)" />
+              </fpc-item-card>
             </div>
           }
 
           <div class="col-md-6 col-lg-4">
-            <div class="card bg-body-tertiary h-100">
-              <fpc-lane-header>
-                <span fpcLaneHeaderTitle i18n="@@featureInvoices-summary">Summary</span>
-              </fpc-lane-header>
-              <fpc-key-value-list class="d-block p-3" [items]="summaryItems(detail)" />
-            </div>
+            <fpc-item-card class="d-block h-100" title="Summary" i18n-title="@@featureInvoices-summary">
+              <fpc-key-value-list [items]="summaryItems(detail)" />
+            </fpc-item-card>
           </div>
         </div>
       </article>
@@ -353,14 +347,26 @@
   }
 </fpc-modal>
 
-<fpc-modal [(open)]="createInvoiceModalOpen" i18n-title="@@featureInvoices-createTitle" title="Create invoice">
-  <fpc-form-field forId="createInvoiceDescription" i18n-label="@@featureInvoices-description" label="Description">
-    <fpc-form-control
-      controlId="createInvoiceDescription"
-      [(ngModel)]="createInvoiceDescription"
-      name="createInvoiceDescription"
-    />
-  </fpc-form-field>
+<fpc-modal
+  [(open)]="createInvoiceModalOpen"
+  size="lg"
+  i18n-title="@@featureInvoices-createTitle"
+  title="Create invoice"
+>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureInvoices-createDetailsCardTitle"
+    data-testid="invoices-create-details-card"
+  >
+    <fpc-form-field forId="createInvoiceDescription" i18n-label="@@featureInvoices-description" label="Description">
+      <fpc-form-control
+        controlId="createInvoiceDescription"
+        [(ngModel)]="createInvoiceDescription"
+        name="createInvoiceDescription"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

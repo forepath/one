@@ -1,64 +1,44 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import {
-  CUSTOMER_REFERENCE_KINDS,
-  CUSTOMER_REFERENCE_MAX_LENGTH,
   type CustomerReferenceItem,
-  type CustomerReferenceKind,
   CustomerReferencesService,
   type CustomerReferenceScope,
-  REFERENCE_DOCUMENT_ACCEPT,
-  type ReferenceDocument,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
-  FpcAlertComponent,
-  FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
+  FpcDataTableComponent,
   FpcEmptyStateComponent,
-  FpcFormControlComponent,
-  FpcFormFieldComponent,
+  type FpcMenuItem,
+  type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import type { Observable } from 'rxjs';
 
 import { formatBillingDate } from '../../billing-format';
-import { saveDunningBlob } from '../../dunning/dunning.util';
-import { DB_DL_DELETE, DB_DL_DOWNLOAD } from '../../shared/data-list';
-import { formatFileSize } from '../../vehicles/vehicles-ui';
+import { DB_DL_DELETE } from '../../shared/data-list';
+import { dbServerPaging } from '../../shared/server-paging';
 import { customerReferenceKindLabel, referencesErrorMessage } from '../customer-references.util';
 
-/** Entries shown at once (newest first); the search narrows larger registries. */
-const PAGE_SIZE = 50;
+/** Invoice email route of a reference as one line (`ap@x.de (+2 CC)`), empty without a route. */
+export function customerReferenceRouteLabel(item: Pick<CustomerReferenceItem, 'notificationRoute'>): string {
+  const route = item.notificationRoute;
+
+  if (!route?.email) return '';
+
+  return route.cc.length > 0 ? `${route.email} (+${route.cc.length} CC)` : route.email;
+}
 
 /**
- * The reference registry of a customer: purchase orders, contracts, projects and buyer references used on their
- * orders, with the documents backing them (signed purchase order, order e-document). Entries and documents of final
- * orders / invoices are archived (no delete).
+ * The reference registry of a customer as a nested data table: purchase orders, contracts, projects and buyer
+ * references used on their orders, with document count, invoice email route and usage. Search and server paging come
+ * from the table; the plus asks the host to open the create dialog, a row asks for the details dialog (both dialogs
+ * live outside the profile modal: see `framework-customer-reference-dialogs`). Unused entries can be deleted here;
+ * entries and documents of final orders / invoices are archived.
  */
 @Component({
   selector: 'framework-customer-references-registry',
   standalone: true,
-  imports: [
-    FormsModule,
-    FpcAlertComponent,
-    FpcBadgeComponent,
-    FpcButtonComponent,
-    FpcConfirmDialogComponent,
-    FpcEmptyStateComponent,
-    FpcFormControlComponent,
-    FpcFormFieldComponent,
-  ],
+  imports: [FpcButtonComponent, FpcConfirmDialogComponent, FpcDataTableComponent, FpcEmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-references-registry.component.html',
 })
@@ -67,172 +47,160 @@ export class CustomerReferencesRegistryComponent {
   readonly readOnly = input(false);
   /** Control id prefix (unique per page). */
   readonly prefix = input('registry');
+  /** Bump to reload the list (e.g. after a dialog changed an entry). */
+  readonly reloadToken = input(0);
+
+  /** The plus was clicked: open the create dialog. */
+  readonly createRequested = output<void>();
+  /** A row was activated: open its details dialog (documents, invoice recipient). */
+  readonly detailsRequested = output<CustomerReferenceItem>();
 
   private readonly service = inject(CustomerReferencesService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly kinds = CUSTOMER_REFERENCE_KINDS;
-  readonly maxLength = CUSTOMER_REFERENCE_MAX_LENGTH;
-  readonly accept = REFERENCE_DOCUMENT_ACCEPT;
-  readonly downloadLabel = DB_DL_DOWNLOAD;
-  readonly deleteLabel = DB_DL_DELETE;
-
   readonly items = signal<CustomerReferenceItem[]>([]);
   readonly total = signal(0);
   readonly loading = signal(false);
-  readonly busy = signal(false);
   readonly error = signal<string | null>(null);
-  readonly search = signal('');
+  readonly busy = signal(false);
+  readonly pendingDelete = signal<CustomerReferenceItem | null>(null);
 
-  readonly newKind = signal<CustomerReferenceKind>('order');
-  readonly newValue = signal('');
-  readonly newIssuedOn = signal('');
-  readonly newValidUntil = signal('');
-  readonly newLabel = signal('');
-  readonly newFile = signal<File | null>(null);
-  readonly canAdd = computed(() => !!this.newValue().trim() && this.newValue().trim().length <= this.maxLength);
+  readonly paging = dbServerPaging((query) => this.load(query), {
+    filters: () => [this.scope(), this.reloadToken()],
+  });
 
-  /** Pending upload per reference id. */
-  readonly uploadFiles = signal<Record<string, File | null>>({});
-  readonly pendingDeleteReference = signal<CustomerReferenceItem | null>(null);
-  readonly pendingDeleteDocument = signal<ReferenceDocument | null>(null);
-
-  readonly deleteReferenceTitle = $localize`:@@featureCustomerReferences-deleteTitle:Delete reference?`;
-  readonly deleteReferenceMessage = computed(() => {
-    const target = this.pendingDeleteReference();
+  readonly tableLabel = $localize`:@@featureCustomerReferences-tableLabel:References`;
+  readonly searchPlaceholder = $localize`:@@featureCustomerReferences-searchPlaceholder:Search references`;
+  readonly addLabel = $localize`:@@featureCustomerReferences-addAria:Add reference`;
+  readonly deleteLabel = DB_DL_DELETE;
+  readonly detailsLabel = $localize`:@@featureCustomerReferences-details:Details`;
+  readonly deleteTitle = $localize`:@@featureCustomerReferences-deleteTitle:Delete reference?`;
+  readonly deleteMessage = computed(() => {
+    const target = this.pendingDelete();
 
     return target
       ? $localize`:@@featureCustomerReferences-deleteMessage:Delete ${target.value}:value: and its documents? Orders and invoices keep their copy of the reference.`
       : '';
   });
-  readonly deleteDocumentTitle = $localize`:@@featureCustomerReferences-deleteDocumentTitle:Delete document?`;
-  readonly deleteDocumentMessage = computed(() => this.pendingDeleteDocument()?.fileName ?? '');
 
-  constructor() {
-    effect(() => {
-      const scope = this.scope();
+  readonly columns: FpcTableColumn<CustomerReferenceItem>[] = [
+    {
+      id: 'inUse',
+      label: $localize`:@@featureCustomerReferences-colInUse:In use`,
+      type: 'state',
+      state: (item) =>
+        item.inUse
+          ? { label: $localize`:@@featureCustomerReferences-inUse:In use`, tone: 'success', icon: 'link-45deg' }
+          : {
+              label: $localize`:@@featureCustomerReferences-notInUse:Not used yet`,
+              tone: 'neutral',
+              icon: 'dash-circle',
+            },
+    },
+    {
+      id: 'kind',
+      label: $localize`:@@featureCustomerReferences-kindLabel:Kind`,
+      value: (item) => customerReferenceKindLabel(item.kind),
+      priority: 2,
+    },
+    {
+      id: 'value',
+      label: $localize`:@@featureCustomerReferences-valueLabel:Reference`,
+      value: (item) => item.value,
+      required: true,
+      priority: 1,
+    },
+    {
+      id: 'label',
+      label: $localize`:@@featureCustomerReferences-labelLabel:Label`,
+      value: (item) => item.label ?? '',
+      priority: 3,
+    },
+    {
+      id: 'issuedOn',
+      label: $localize`:@@featureCustomerReferences-issuedOnLabel:Dated`,
+      value: (item) => (item.issuedOn ? formatBillingDate(item.issuedOn) : ''),
+      priority: 3,
+    },
+    {
+      id: 'validUntil',
+      label: $localize`:@@featureCustomerReferences-validUntilLabel:Valid until`,
+      value: (item) => (item.validUntil ? formatBillingDate(item.validUntil) : ''),
+      priority: 3,
+      hidden: true,
+    },
+    {
+      id: 'recipient',
+      label: $localize`:@@featureCustomerReferences-colRecipient:Invoice recipient`,
+      value: (item) => customerReferenceRouteLabel(item),
+      priority: 2,
+    },
+    {
+      id: 'documents',
+      label: $localize`:@@featureCustomerReferences-colDocuments:Documents`,
+      value: (item) => item.documents.length,
+      align: 'end',
+      priority: 3,
+    },
+  ];
 
-      untracked(() => this.load(scope));
-    });
+  readonly referenceId = (item: CustomerReferenceItem): string => item.id;
+
+  readonly rowMenu = (item: CustomerReferenceItem): readonly FpcMenuItem[] => [
+    { id: 'details', label: this.detailsLabel, icon: 'card-text' },
+    ...(!this.readOnly() && !item.inUse
+      ? [{ id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true }]
+      : []),
+  ];
+
+  onRowAction(item: CustomerReferenceItem, action: string): void {
+    if (action === 'details') {
+      this.detailsRequested.emit(item);
+    } else if (action === 'delete') {
+      this.pendingDelete.set(item);
+    }
   }
 
-  kindLabel(kind: CustomerReferenceKind): string {
-    return customerReferenceKindLabel(kind);
+  confirmDelete(): void {
+    const target = this.pendingDelete();
+
+    this.pendingDelete.set(null);
+
+    if (!target || this.busy()) return;
+
+    this.busy.set(true);
+    this.error.set(null);
+    this.service
+      .delete(this.scope(), target.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.paging.reload();
+        },
+        error: (error: unknown) => {
+          this.busy.set(false);
+          this.error.set(referencesErrorMessage(error));
+        },
+      });
   }
 
-  date(value: string | null): string {
-    return value ? formatBillingDate(value) : '';
-  }
-
-  size(bytes: number): string {
-    return formatFileSize(bytes);
-  }
-
-  reload(): void {
-    this.load(this.scope());
-  }
-
-  onNewFileSelected(files: FileList | null): void {
-    this.newFile.set(files?.[0] ?? null);
-  }
-
-  onUploadFileSelected(referenceId: string, files: FileList | null): void {
-    this.uploadFiles.update((current) => ({ ...current, [referenceId]: files?.[0] ?? null }));
-  }
-
-  add(): void {
-    if (!this.canAdd() || this.busy()) return;
-
-    const scope = this.scope();
-    const file = this.newFile();
-
-    this.run(
-      this.service.create(scope, {
-        kind: this.newKind(),
-        value: this.newValue().trim(),
-        issuedOn: this.newIssuedOn() || null,
-        validUntil: this.newValidUntil() || null,
-        label: this.newLabel().trim() || null,
-      }),
-      (created) => {
-        this.newValue.set('');
-        this.newIssuedOn.set('');
-        this.newValidUntil.set('');
-        this.newLabel.set('');
-        this.newFile.set(null);
-
-        if (file) {
-          this.run(this.service.uploadDocument(scope, created.id, file), () => this.reload());
-        } else {
-          this.reload();
-        }
-      },
-    );
-  }
-
-  upload(reference: CustomerReferenceItem): void {
-    const file = this.uploadFiles()[reference.id];
-
-    if (!file || this.busy()) return;
-
-    this.run(this.service.uploadDocument(this.scope(), reference.id, file), () => {
-      this.uploadFiles.update((current) => ({ ...current, [reference.id]: null }));
-      this.reload();
-    });
-  }
-
-  download(document: ReferenceDocument): void {
-    this.run(this.service.downloadDocument(this.scope(), document.id), (blob) =>
-      saveDunningBlob(blob, document.fileName),
-    );
-  }
-
-  confirmDeleteReference(): void {
-    const target = this.pendingDeleteReference();
-
-    this.pendingDeleteReference.set(null);
-
-    if (target) this.run(this.service.delete(this.scope(), target.id), () => this.reload());
-  }
-
-  confirmDeleteDocument(): void {
-    const target = this.pendingDeleteDocument();
-
-    this.pendingDeleteDocument.set(null);
-
-    if (target) this.run(this.service.deleteDocument(this.scope(), target.id), () => this.reload());
-  }
-
-  private load(scope: CustomerReferenceScope): void {
+  private load(query: { search?: string; page: number; pageSize: number }): void {
     this.loading.set(true);
     this.service
-      .list(scope, { search: this.search().trim() || undefined, limit: PAGE_SIZE })
+      .list(this.scope(), { search: query.search, limit: query.pageSize, offset: (query.page - 1) * query.pageSize })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
           this.items.set(page.items);
           this.total.set(page.total);
           this.loading.set(false);
+          this.error.set(null);
         },
         error: (error: unknown) => {
           this.error.set(referencesErrorMessage(error));
           this.loading.set(false);
         },
       });
-  }
-
-  private run<T>(request: Observable<T>, done: (result: T) => void): void {
-    this.busy.set(true);
-    this.error.set(null);
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (result) => {
-        this.busy.set(false);
-        done(result);
-      },
-      error: (error: unknown) => {
-        this.busy.set(false);
-        this.error.set(referencesErrorMessage(error));
-      },
-    });
   }
 }

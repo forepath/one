@@ -53,6 +53,7 @@ import {
   FpcTabGroupComponent,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
@@ -115,6 +116,7 @@ interface TaxCodeForm {
   selector: 'framework-accounting-accounts-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

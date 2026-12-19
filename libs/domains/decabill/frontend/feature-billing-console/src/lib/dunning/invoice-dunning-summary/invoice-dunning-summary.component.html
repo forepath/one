@@ -1,8 +1,11 @@
-<div class="card" data-testid="invoice-dunning-summary">
-  <fpc-lane-header>
-    <span fpcLaneHeaderTitle i18n="@@featureDunningSummary-title">Payment reminders</span>
-    <framework-dunning-badges fpcLaneHeaderActions [level]="dunning().level" [status]="dunning().status" />
-  </fpc-lane-header>
+<fpc-item-card
+  class="d-block"
+  flush
+  title="Payment reminders"
+  i18n-title="@@featureDunningSummary-title"
+  data-testid="invoice-dunning-summary"
+>
+  <framework-dunning-badges fpcItemCardActions [level]="dunning().level" [status]="dunning().status" />
   <div class="p-3 d-flex flex-column gap-3">
     @if (dunning().collection; as collection) {
       <fpc-alert
@@ -127,4 +130,4 @@
       </table>
     </div>
   }
-</div>
+</fpc-item-card>

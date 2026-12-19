@@ -22,6 +22,7 @@ import {
   FpcTableCellDirective,
   type FpcKeyValueItem,
   type FpcTableColumn,
+  FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { finalize, type Subscription } from 'rxjs';
 
@@ -56,6 +57,7 @@ type BucketRow = ProjectStatisticsBucket & { rowId: string };
   selector: 'framework-project-statistics',
   standalone: true,
   imports: [
+    FpcEmptyStateComponent,
     FormsModule,
     CostCenterChartComponent,
     FpcAlertComponent,

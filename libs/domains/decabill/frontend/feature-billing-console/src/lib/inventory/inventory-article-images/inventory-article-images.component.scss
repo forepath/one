@@ -1,3 +1,8 @@
+// Content-sized column: the empty state keeps its natural height (and padding) instead of its fill-the-parent flex basis.
+.inventory-article-images > .fpc-empty-state {
+  flex: 0 0 auto;
+}
+
 .inventory-article-images__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));

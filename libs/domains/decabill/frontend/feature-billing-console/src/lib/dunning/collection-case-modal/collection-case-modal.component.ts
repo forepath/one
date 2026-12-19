@@ -33,6 +33,7 @@ import {
   FpcModalFooterDirective,
   FpcMoneyPipe,
   type FpcKeyValueItem,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { finalize, type Observable } from 'rxjs';
 
@@ -61,6 +62,7 @@ export const COLLECTION_OUTCOME_OPTIONS: readonly CollectionCaseOutcome[] = [
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FpcItemCardComponent,
     FormsModule,
     FpcAlertComponent,
     FpcBadgeComponent,

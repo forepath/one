@@ -1,9 +1,8 @@
 <fpc-list-editor
-  layout="inline"
+  layout="rows"
   [reorderable]="false"
   [disabled]="disabled()"
   [label]="isRate() ? rateLabel : label"
-  [hint]="hint()"
   [addLabel]="addLabel"
   [emptyText]="emptyText()"
   [labels]="editorLabels"
@@ -16,29 +15,34 @@
   <ng-template fpcListEditorItem let-index="index">
     @let row = rowAt(index);
     <div class="d-flex flex-column flex-grow-1 gap-1">
-      <div class="d-flex flex-wrap gap-2">
+      <div class="catalog-currency-prices__pair">
+        <fpc-input-group>
+          <fpc-form-control
+            inputType="number"
+            min="0"
+            [step]="step()"
+            [controlId]="idPrefix() + 'Amount' + index"
+            [name]="idPrefix() + 'Amount' + index"
+            [value]="row.amount"
+            (valueChange)="setAmount(index, $event)"
+            [disabled]="disabled()"
+            [ariaLabel]="amountLabel"
+            [placeholder]="derivedPlaceholder(row.currency)"
+            data-testid="catalog-currency-price-amount"
+          />
+          @if (row.currency) {
+            <span class="input-group-text" fpcInputGroupSuffix data-testid="catalog-currency-price-code">{{
+              row.currency
+            }}</span>
+          }
+        </fpc-input-group>
         <framework-currency-select
-          class="flex-grow-1"
           [inputId]="idPrefix() + 'Currency' + index"
           [currency]="row.currency"
           (currencyChange)="setCurrency(index, $event)"
           [excludeCodes]="excludedFor(index)"
           [disabled]="disabled()"
           [ariaLabel]="currencyLabel"
-        />
-        <fpc-form-control
-          class="catalog-currency-prices__amount"
-          inputType="number"
-          min="0"
-          [step]="step()"
-          [controlId]="idPrefix() + 'Amount' + index"
-          [name]="idPrefix() + 'Amount' + index"
-          [value]="row.amount"
-          (valueChange)="setAmount(index, $event)"
-          [disabled]="disabled()"
-          [ariaLabel]="amountLabel"
-          [placeholder]="derivedPlaceholder(row.currency)"
-          data-testid="catalog-currency-price-amount"
         />
       </div>
       @if (rowHint(row); as text) {

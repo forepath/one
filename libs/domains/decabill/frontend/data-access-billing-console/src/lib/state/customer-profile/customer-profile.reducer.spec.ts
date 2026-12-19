@@ -53,6 +53,12 @@ describe('customerProfileReducer', () => {
       expect(newState.profile).toEqual(mockProfile);
       expect(newState.loading).toBe(false);
       expect(newState.error).toBeNull();
+      expect(newState.loaded).toBe(true);
+    });
+
+    it('starts not loaded, so forms opened before the first load can wait for it', () => {
+      expect(initialCustomerProfileState.loaded).toBe(false);
+      expect(customerProfileReducer(initialCustomerProfileState, loadCustomerProfile()).loaded).toBe(false);
     });
   });
 
@@ -63,6 +69,7 @@ describe('customerProfileReducer', () => {
 
       expect(newState.error).toBe('Load failed');
       expect(newState.loading).toBe(false);
+      expect(newState.loaded).toBe(true);
     });
   });
 

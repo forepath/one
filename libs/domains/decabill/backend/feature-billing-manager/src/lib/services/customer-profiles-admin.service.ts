@@ -2,6 +2,7 @@ import { UsersRepository } from '@forepath/identity/backend';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { DocumentDeliveryChannel } from '../constants/document-delivery.constants';
+import { normalizeNotificationRouting } from '../constants/notification-routing.constants';
 import type {
   AdminCustomerProfileDetailDto,
   AdminCustomerProfileListItemDto,
@@ -268,7 +269,7 @@ export class CustomerProfilesAdminService {
     }
   }
 
-  private sanitizeUpdate(dto: CustomerProfileDto): Partial<CustomerProfileEntity> {
+  private sanitizeUpdate(dto: CustomerProfileDto): CustomerProfileDto {
     const { ...fields } = dto;
 
     return fields;
@@ -343,6 +344,7 @@ export class CustomerProfilesAdminService {
       country: row.country,
       email: row.email,
       phone: row.phone,
+      notificationRouting: normalizeNotificationRouting(row.notificationRouting),
       preferredDeliveryChannel: row.preferredDeliveryChannel ?? DocumentDeliveryChannel.EMAIL,
       postalDeliveryAvailable: this.customerProfilesService.isPostalDeliveryAvailable(),
       einvoiceFormat: row.einvoiceFormat ?? null,

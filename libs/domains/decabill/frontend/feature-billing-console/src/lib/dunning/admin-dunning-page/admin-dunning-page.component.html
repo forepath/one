@@ -222,6 +222,7 @@
 </div>
 
 <fpc-modal
+  size="lg"
   [(open)]="releaseOpen"
   i18n-title="@@featureAdminDunning-releaseTitle"
   title="Release notices"
@@ -231,7 +232,14 @@
     Issues the next notice for {{ releaseTargets().length }} selected invoices. Each notice includes the default
     interest accrued so far and the documented costs of its level; the first notice is always free of charge.
   </p>
-  <framework-delivery-choice idPrefix="dunningReleaseChannel" [allowNone]="true" [(value)]="releaseChannel" />
+  <fpc-item-card
+    class="d-block"
+    title="Delivery"
+    i18n-title="@@featureAdminDunning-releaseDeliveryCardTitle"
+    data-testid="dunning-release-delivery-card"
+  >
+    <framework-delivery-choice idPrefix="dunningReleaseChannel" [allowNone]="true" [(value)]="releaseChannel" />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [loading]="releasing()" (clicked)="release()" data-testid="dunning-release-submit">
       <span>{{ releaseLabel }}</span>

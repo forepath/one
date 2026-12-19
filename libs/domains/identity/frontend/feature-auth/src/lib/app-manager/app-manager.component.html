@@ -130,87 +130,96 @@
     @if (error(); as message) {
       <fpc-alert variant="danger" [message]="message" />
     }
-    <div class="row g-3">
-      <div class="col-12">
-        <fpc-form-field forId="appName" i18n-label="@@featureAppManager-nameLabel" label="Name" required>
-          <fpc-form-control
-            controlId="appName"
-            name="appName"
-            [(ngModel)]="form.name"
-            required
-            maxLength="255"
-            [disabled]="saving()"
-          />
-        </fpc-form-field>
-      </div>
-      <div class="col-12">
-        <fpc-form-field forId="appDescription" i18n-label="@@featureAppManager-descriptionLabel" label="Description">
-          <fpc-form-control
-            controlType="textarea"
-            controlId="appDescription"
-            name="appDescription"
-            [rows]="3"
-            [(ngModel)]="form.description"
-            maxLength="2000"
-            [disabled]="saving()"
-          />
-          <div fpcFormFieldHint i18n="@@featureAppManager-descriptionHint">
-            Shown to users on the authorization page.
-          </div>
-        </fpc-form-field>
-      </div>
-      <div class="col-12">
-        <fpc-form-field
-          forId="appReturnUrl"
-          i18n-label="@@featureAppManager-returnUrlLabel"
-          label="Return URL"
-          required
-        >
-          <fpc-form-control
-            controlId="appReturnUrl"
-            name="appReturnUrl"
-            inputType="url"
-            [(ngModel)]="form.returnUrl"
-            required
-            placeholder="https://app.example.com/callback"
-            maxLength="2048"
-            [invalid]="isReturnUrlInvalid()"
-            [disabled]="saving()"
-          />
-          @if (isReturnUrlInvalid()) {
-            <div fpcFormFieldError i18n="@@featureAppManager-returnUrlInvalid">
-              Use an absolute https URL (http only for localhost) without credentials or #fragment.
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureAppManager-detailsCardTitle"
+      data-testid="app-manager-details-card"
+    >
+      <div class="row g-3">
+        <div class="col-12">
+          <fpc-form-field forId="appName" i18n-label="@@featureAppManager-nameLabel" label="Name" required>
+            <fpc-form-control
+              controlId="appName"
+              name="appName"
+              [(ngModel)]="form.name"
+              required
+              maxLength="255"
+              [disabled]="saving()"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-field forId="appDescription" i18n-label="@@featureAppManager-descriptionLabel" label="Description">
+            <fpc-form-control
+              controlType="textarea"
+              controlId="appDescription"
+              name="appDescription"
+              [rows]="3"
+              [(ngModel)]="form.description"
+              maxLength="2000"
+              [disabled]="saving()"
+            />
+            <div fpcFormFieldHint i18n="@@featureAppManager-descriptionHint">
+              Shown to users on the authorization page.
             </div>
-          } @else {
-            <div fpcFormFieldHint i18n="@@featureAppManager-returnUrlHint">
-              Users are sent here after authorizing, with status, code and state as query parameters.
-            </div>
-          }
-        </fpc-form-field>
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-field
+            forId="appReturnUrl"
+            i18n-label="@@featureAppManager-returnUrlLabel"
+            label="Return URL"
+            required
+          >
+            <fpc-form-control
+              controlId="appReturnUrl"
+              name="appReturnUrl"
+              inputType="url"
+              [(ngModel)]="form.returnUrl"
+              required
+              placeholder="https://app.example.com/callback"
+              maxLength="2048"
+              [invalid]="isReturnUrlInvalid()"
+              [disabled]="saving()"
+            />
+            @if (isReturnUrlInvalid()) {
+              <div fpcFormFieldError i18n="@@featureAppManager-returnUrlInvalid">
+                Use an absolute https URL (http only for localhost) without credentials or #fragment.
+              </div>
+            } @else {
+              <div fpcFormFieldHint i18n="@@featureAppManager-returnUrlHint">
+                Users are sent here after authorizing, with status, code and state as query parameters.
+              </div>
+            }
+          </fpc-form-field>
+        </div>
       </div>
-      <div class="col-12">
-        <fpc-label i18n="@@featureAppManager-scopesLabel" [required]="true">Scopes</fpc-label>
-        <p class="form-text mt-0" i18n="@@featureAppManager-scopesHint">
-          Users can only grant the scopes their own account has. Adding scopes later asks users to authorize again.
-        </p>
-        @if (scopesLoading()) {
-          <p class="form-text mb-0" i18n="@@featureAppManager-loadingScopes">Loading scopes...</p>
-        } @else if (scopes().length === 0) {
-          <p class="form-text mb-0" i18n="@@featureAppManager-noScopes">No scopes available</p>
-        } @else {
-          <fpc-check-picker
-            idPrefix="app-scope"
-            [items]="scopePickerItems()"
-            [selected]="form.scopes"
-            (selectedChange)="form.scopes = $event"
-            [disabled]="saving()"
-            [searchPlaceholder]="scopeSearchPlaceholder"
-            [noMatchesText]="scopeNoMatchesText"
-            [selectAllAriaLabel]="allScopesAriaLabel"
-          />
-        }
-      </div>
-    </div>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Scopes"
+      i18n-title="@@featureAppManager-scopesLabel"
+      data-testid="app-manager-scopes-card"
+    >
+      @if (scopesLoading()) {
+        <p class="form-text mb-0" i18n="@@featureAppManager-loadingScopes">Loading scopes...</p>
+      } @else {
+        <fpc-check-picker
+          idPrefix="app-scope"
+          emptyText="No scopes available"
+          i18n-emptyText="@@featureAppManager-noScopes"
+          emptyIcon="shield-lock"
+          [items]="scopePickerItems()"
+          [selected]="form.scopes"
+          (selectedChange)="form.scopes = $event"
+          [disabled]="saving()"
+          [searchPlaceholder]="scopeSearchPlaceholder"
+          [noMatchesText]="scopeNoMatchesText"
+          [selectAllAriaLabel]="allScopesAriaLabel"
+        />
+      }
+    </fpc-item-card>
     <div *fpcModalFooter>
       <fpc-button
         type="submit"
@@ -322,40 +331,48 @@
     Revoking an authorization ends the app's sessions for that user. The user has to authorize the app again (incl.
     two-factor verification) before it regains access.
   </p>
-  <fpc-data-table
-    nested
-    [searchable]="false"
-    [ariaLabel]="grantsTitle"
-    [columns]="grantColumns"
-    [rows]="grants()"
-    [loading]="grantsLoading() && grants().length === 0"
-    refreshable
-    (refresh)="onRefreshGrants()"
-    [error]="grantsError()"
-    [rowMenu]="grantRowMenu"
-    (rowAction)="onGrantAction($event.row, $event.item.id)"
-    emptyIcon="people"
-    data-testid="app-manager-grants-table"
+  <fpc-item-card
+    class="d-block mb-3"
+    flush
+    title="Authorizations"
+    i18n-title="@@featureAppManager-grantsCardTitle"
+    data-testid="app-manager-grants-card"
   >
-    <span fpcDataTableEmpty>
-      <fpc-empty-state icon="people" [message]="noGrantsMessage" />
-    </span>
-    <ng-template fpcTableCell="grantScopes" let-row>
-      <fpc-tooltip
-        [text]="scopesText(row.scopes)"
-        placement="top"
-        appearance="panel"
-        [nativeTitle]="false"
-        [tooltipId]="'grant-scopes-' + row.id"
-      >
-        <fpc-badge variant="info" color="secondary" tabindex="0">
-          {{ row.scopes.length }}
-          <ng-container i18n="@@featureAppManager-scopes">scopes</ng-container>
-        </fpc-badge>
-      </fpc-tooltip>
-    </ng-template>
-    <ng-template fpcTableCell="lastUsed" let-row>{{ row.lastUsedAt | fpcDate: 'datetime' }}</ng-template>
-  </fpc-data-table>
+    <fpc-data-table
+      nested
+      [searchable]="false"
+      [ariaLabel]="grantsTitle"
+      [columns]="grantColumns"
+      [rows]="grants()"
+      [loading]="grantsLoading() && grants().length === 0"
+      refreshable
+      (refresh)="onRefreshGrants()"
+      [error]="grantsError()"
+      [rowMenu]="grantRowMenu"
+      (rowAction)="onGrantAction($event.row, $event.item.id)"
+      emptyIcon="people"
+      data-testid="app-manager-grants-table"
+    >
+      <span fpcDataTableEmpty>
+        <fpc-empty-state icon="people" [message]="noGrantsMessage" />
+      </span>
+      <ng-template fpcTableCell="grantScopes" let-row>
+        <fpc-tooltip
+          [text]="scopesText(row.scopes)"
+          placement="top"
+          appearance="panel"
+          [nativeTitle]="false"
+          [tooltipId]="'grant-scopes-' + row.id"
+        >
+          <fpc-badge variant="info" color="secondary" tabindex="0">
+            {{ row.scopes.length }}
+            <ng-container i18n="@@featureAppManager-scopes">scopes</ng-container>
+          </fpc-badge>
+        </fpc-tooltip>
+      </ng-template>
+      <ng-template fpcTableCell="lastUsed" let-row>{{ row.lastUsedAt | fpcDate: 'datetime' }}</ng-template>
+    </fpc-data-table>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button
       variant="danger"

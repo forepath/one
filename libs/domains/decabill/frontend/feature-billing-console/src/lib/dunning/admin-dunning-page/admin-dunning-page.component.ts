@@ -29,6 +29,7 @@ import {
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -115,6 +116,7 @@ export function dunningInvoiceLink(invoiceNumber: string | null | undefined): st
     FpcTabComponent,
     FpcTabGroupComponent,
     FpcTableCellDirective,
+    FpcItemCardComponent,
   ],
   templateUrl: './admin-dunning-page.component.html',
 })

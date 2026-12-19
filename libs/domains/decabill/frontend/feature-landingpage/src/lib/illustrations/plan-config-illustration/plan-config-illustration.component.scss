@@ -10,9 +10,10 @@
 
 .plan-config-illustration__meter {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
   gap: 1.5rem;
-  padding: 0.625rem 1rem;
+  padding: 0.25rem 1rem;
   font-size: 0.875rem;
 
   & + & {

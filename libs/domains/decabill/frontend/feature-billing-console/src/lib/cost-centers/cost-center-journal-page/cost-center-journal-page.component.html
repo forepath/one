@@ -157,112 +157,123 @@
         size="sm"
         icon="journal-text"
         i18n-message="@@featureCostCenterJournal-empty"
-        message="No bookings. Issued invoices, credit notes and supplier invoices are booked onto cost centers automatically."
+        message="No bookings."
       />
     </span>
   </fpc-data-table>
 </div>
 
-<fpc-modal [(open)]="reallocateOpen" [title]="reallocateLabel" data-testid="cost-center-reallocate-modal">
+<fpc-modal [(open)]="reallocateOpen" size="lg" [title]="reallocateLabel" data-testid="cost-center-reallocate-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
   }
-  <p class="small text-body-secondary" i18n="@@featureCostCenterJournal-reallocateHint">
-    Moves an amount from one cost center to another (internal transfer); both bookings are reversible together.
-  </p>
-  <div class="row g-3 mb-3">
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="ccReallocFrom"
-        i18n-label="@@featureCostCenterJournal-fromCenter"
-        label="From cost center"
-        required
-      >
-        <framework-cost-center-select
-          inputId="ccReallocFrom"
-          [costCenterId]="reallocation.fromCostCenterId || null"
-          (costCenterIdChange)="reallocation.fromCostCenterId = $event ?? ''"
-          [viewTenantId]="viewTenantId()"
-          [emptyLabel]="searchCostCenterLabel"
-          data-testid="cost-center-reallocate-from"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="ccReallocTo"
-        i18n-label="@@featureCostCenterJournal-toCenter"
-        label="To cost center"
-        required
-      >
-        <framework-cost-center-select
-          inputId="ccReallocTo"
-          [costCenterId]="reallocation.toCostCenterId || null"
-          (costCenterIdChange)="reallocation.toCostCenterId = $event ?? ''"
-          [viewTenantId]="viewTenantId()"
-          [emptyLabel]="searchCostCenterLabel"
-          data-testid="cost-center-reallocate-to"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <div class="row g-3 mb-3">
-    <div class="col-sm-4">
-      <fpc-form-field forId="ccReallocDate" i18n-label="@@featureCostCenterJournal-date" label="Date" required>
-        <fpc-form-control
-          controlId="ccReallocDate"
-          inputType="date"
-          [(ngModel)]="reallocation.date"
-          name="ccReallocDate"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-4">
-      <fpc-form-field forId="ccReallocDirection" i18n-label="@@featureCostCenterJournal-direction" label="Type">
-        <fpc-form-control
-          controlType="select"
-          controlId="ccReallocDirection"
-          [(ngModel)]="reallocation.direction"
-          name="ccReallocDirection"
-        >
-          @for (direction of directions; track direction) {
-            <option [value]="direction">{{ directionLabel(direction) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-4">
-      <fpc-form-field
-        forId="ccReallocAmount"
-        i18n-label="@@featureCostCenterJournal-amount"
-        label="Amount (net)"
-        [hint]="amountHint()"
-        required
-      >
-        <fpc-form-control
-          controlId="ccReallocAmount"
-          inputType="number"
-          [(ngModel)]="reallocation.amount"
-          name="ccReallocAmount"
-          data-testid="cost-center-reallocate-amount"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field
-    forId="ccReallocDescription"
-    i18n-label="@@featureCostCenterJournal-description"
-    label="Reason"
-    required
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Cost centers"
+    i18n-title="@@featureCostCenterJournal-reallocateCentersCardTitle"
+    data-testid="cost-center-reallocate-centers-card"
   >
-    <fpc-form-control
-      controlId="ccReallocDescription"
-      [(ngModel)]="reallocation.description"
-      name="ccReallocDescription"
-      [maxLength]="255"
-      data-testid="cost-center-reallocate-description"
-    />
-  </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="ccReallocFrom"
+          i18n-label="@@featureCostCenterJournal-fromCenter"
+          label="From cost center"
+          required
+        >
+          <framework-cost-center-select
+            inputId="ccReallocFrom"
+            [costCenterId]="reallocation.fromCostCenterId || null"
+            (costCenterIdChange)="reallocation.fromCostCenterId = $event ?? ''"
+            [viewTenantId]="viewTenantId()"
+            [emptyLabel]="searchCostCenterLabel"
+            data-testid="cost-center-reallocate-from"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="ccReallocTo"
+          i18n-label="@@featureCostCenterJournal-toCenter"
+          label="To cost center"
+          required
+        >
+          <framework-cost-center-select
+            inputId="ccReallocTo"
+            [costCenterId]="reallocation.toCostCenterId || null"
+            (costCenterIdChange)="reallocation.toCostCenterId = $event ?? ''"
+            [viewTenantId]="viewTenantId()"
+            [emptyLabel]="searchCostCenterLabel"
+            data-testid="cost-center-reallocate-to"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Booking"
+    i18n-title="@@featureCostCenterJournal-reallocateBookingCardTitle"
+    data-testid="cost-center-reallocate-booking-card"
+  >
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <fpc-form-field forId="ccReallocDate" i18n-label="@@featureCostCenterJournal-date" label="Date" required>
+          <fpc-form-control
+            controlId="ccReallocDate"
+            inputType="date"
+            [(ngModel)]="reallocation.date"
+            name="ccReallocDate"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field forId="ccReallocDirection" i18n-label="@@featureCostCenterJournal-direction" label="Type">
+          <fpc-form-control
+            controlType="select"
+            controlId="ccReallocDirection"
+            [(ngModel)]="reallocation.direction"
+            name="ccReallocDirection"
+          >
+            @for (direction of directions; track direction) {
+              <option [value]="direction">{{ directionLabel(direction) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="ccReallocAmount"
+          i18n-label="@@featureCostCenterJournal-amount"
+          label="Amount (net)"
+          [hint]="amountHint()"
+          required
+        >
+          <fpc-form-control
+            controlId="ccReallocAmount"
+            inputType="number"
+            [(ngModel)]="reallocation.amount"
+            name="ccReallocAmount"
+            data-testid="cost-center-reallocate-amount"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+    <fpc-form-field
+      forId="ccReallocDescription"
+      i18n-label="@@featureCostCenterJournal-description"
+      label="Reason"
+      required
+    >
+      <fpc-form-control
+        controlId="ccReallocDescription"
+        [(ngModel)]="reallocation.description"
+        name="ccReallocDescription"
+        [maxLength]="255"
+        data-testid="cost-center-reallocate-description"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

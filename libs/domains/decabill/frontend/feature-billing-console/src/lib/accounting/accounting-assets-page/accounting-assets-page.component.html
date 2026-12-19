@@ -166,7 +166,7 @@
                 size="sm"
                 icon="pc-display"
                 i18n-message="@@featureAccountingAssets-empty"
-                message="No fixed assets yet. Supplier invoice lines booked as assets appear here."
+                message="No fixed assets yet."
               />
             </span>
           </fpc-data-table>
@@ -244,88 +244,116 @@
 
 <fpc-modal [(open)]="createOpen" size="lg" [title]="createLabel" data-testid="accounting-assets-create-modal">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
   }
-  <fpc-form-field forId="assetName" i18n-label="@@featureAccountingAssets-colName" label="Name" [required]="true">
-    <fpc-form-control controlId="assetName" [(ngModel)]="form.name" name="assetName" />
-  </fpc-form-field>
-  <div class="row g-3 mb-3">
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="assetDate"
-        i18n-label="@@featureAccountingAssets-colAcquired"
-        label="Acquired"
-        [required]="true"
-      >
-        <fpc-form-control controlId="assetDate" inputType="date" [(ngModel)]="form.acquisitionDate" name="assetDate" />
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAccountingAssets-createDetailsCardTitle"
+    data-testid="accounting-assets-create-details-card"
+  >
+    <fpc-form-field forId="assetName" i18n-label="@@featureAccountingAssets-colName" label="Name" [required]="true">
+      <fpc-form-control controlId="assetName" [(ngModel)]="form.name" name="assetName" />
+    </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="assetDate"
+          i18n-label="@@featureAccountingAssets-colAcquired"
+          label="Acquired"
+          [required]="true"
+        >
+          <fpc-form-control
+            controlId="assetDate"
+            inputType="date"
+            [(ngModel)]="form.acquisitionDate"
+            name="assetDate"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="assetCost"
+          i18n-label="@@featureAccountingAssets-netCost"
+          label="Net cost"
+          [required]="true"
+        >
+          <fpc-form-control
+            controlId="assetCost"
+            inputType="number"
+            step="0.01"
+            min="0"
+            [(ngModel)]="form.acquisitionCost"
+            name="assetCost"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="assetCost"
-        i18n-label="@@featureAccountingAssets-netCost"
-        label="Net cost"
-        [required]="true"
-      >
-        <fpc-form-control
-          controlId="assetCost"
-          inputType="number"
-          step="0.01"
-          min="0"
-          [(ngModel)]="form.acquisitionCost"
-          name="assetCost"
-        />
-      </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Depreciation"
+    i18n-title="@@featureAccountingAssets-createDepreciationCardTitle"
+    data-testid="accounting-assets-create-depreciation-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field
+          forId="assetMethod"
+          i18n-label="@@featureAccountingAssets-colMethod"
+          label="Method"
+          i18n-hint="@@featureAccountingAssets-methodHint"
+          hint="Empty: classified by cost (low-value, pool or straight line)."
+        >
+          <fpc-form-control controlType="select" controlId="assetMethod" [(ngModel)]="form.method" name="assetMethod">
+            <option value="" i18n="@@featureAccountingAssets-methodAuto">Automatic</option>
+            <option value="straight_line" i18n="@@featureAccounting-methodStraightLine">Straight line</option>
+            <option value="immediate" i18n="@@featureAccounting-methodImmediate">Immediate write-off</option>
+            <option value="pool" i18n="@@featureAccounting-methodPool">Asset pool</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="assetLife" i18n-label="@@featureAccountingAssets-colLife" label="Useful life (months)">
+          <fpc-form-control
+            controlId="assetLife"
+            inputType="number"
+            min="1"
+            max="1200"
+            [(ngModel)]="form.usefulLifeMonths"
+            name="assetLife"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="assetAccount" i18n-label="@@featureAccountingAssets-colAccount" label="Asset account">
+          <fpc-form-control controlId="assetAccount" [(ngModel)]="form.assetAccountNumber" name="assetAccount" />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="assetResidual" i18n-label="@@featureAccountingAssets-residual" label="Residual value">
+          <fpc-form-control
+            controlId="assetResidual"
+            inputType="number"
+            step="0.01"
+            min="0"
+            [(ngModel)]="form.residualValue"
+            name="assetResidual"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        forId="assetMethod"
-        i18n-label="@@featureAccountingAssets-colMethod"
-        label="Method"
-        i18n-hint="@@featureAccountingAssets-methodHint"
-        hint="Empty: classified by cost (low-value, pool or straight line)."
-      >
-        <fpc-form-control controlType="select" controlId="assetMethod" [(ngModel)]="form.method" name="assetMethod">
-          <option value="" i18n="@@featureAccountingAssets-methodAuto">Automatic</option>
-          <option value="straight_line" i18n="@@featureAccounting-methodStraightLine">Straight line</option>
-          <option value="immediate" i18n="@@featureAccounting-methodImmediate">Immediate write-off</option>
-          <option value="pool" i18n="@@featureAccounting-methodPool">Asset pool</option>
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="assetLife" i18n-label="@@featureAccountingAssets-colLife" label="Useful life (months)">
-        <fpc-form-control
-          controlId="assetLife"
-          inputType="number"
-          min="1"
-          max="1200"
-          [(ngModel)]="form.usefulLifeMonths"
-          name="assetLife"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="assetAccount" i18n-label="@@featureAccountingAssets-colAccount" label="Asset account">
-        <fpc-form-control controlId="assetAccount" [(ngModel)]="form.assetAccountNumber" name="assetAccount" />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field forId="assetResidual" i18n-label="@@featureAccountingAssets-residual" label="Residual value">
-        <fpc-form-control
-          controlId="assetResidual"
-          inputType="number"
-          step="0.01"
-          min="0"
-          [(ngModel)]="form.residualValue"
-          name="assetResidual"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field forId="assetNote" i18n-label="@@featureAccountingAssets-note" label="Note">
-    <fpc-form-control controlType="textarea" controlId="assetNote" [(ngModel)]="form.note" name="assetNote" />
-  </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Notes"
+    i18n-title="@@featureAccountingAssets-createNotesCardTitle"
+    data-testid="accounting-assets-create-notes-card"
+  >
+    <fpc-form-field forId="assetNote" i18n-label="@@featureAccountingAssets-note" label="Note">
+      <fpc-form-control controlType="textarea" controlId="assetNote" [(ngModel)]="form.note" name="assetNote" />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitCreate()" [disabled]="mutating() || !formValid()">
       @if (mutating()) {
@@ -337,21 +365,33 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="depreciationOpen" [title]="depreciationLabel" data-testid="accounting-assets-depreciation-modal">
+<fpc-modal
+  [(open)]="depreciationOpen"
+  size="lg"
+  [title]="depreciationLabel"
+  data-testid="accounting-assets-depreciation-modal"
+>
   @if (mutationError(); as err) {
     <fpc-alert variant="danger" [message]="err" />
   }
   <p class="small text-body-secondary" i18n="@@featureAccountingAssets-depreciationHint">
     Books the planned depreciation of all active assets up to and including the month.
   </p>
-  <fpc-form-field forId="depreciationMonth" i18n-label="@@featureAccountingAssets-through" label="Through month">
-    <fpc-form-control
-      controlId="depreciationMonth"
-      inputType="month"
-      [(ngModel)]="depreciationMonth"
-      name="depreciationMonth"
-    />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Period"
+    i18n-title="@@featureAccountingAssets-depreciationPeriodCardTitle"
+    data-testid="accounting-assets-depreciation-period-card"
+  >
+    <fpc-form-field forId="depreciationMonth" i18n-label="@@featureAccountingAssets-through" label="Through month">
+      <fpc-form-control
+        controlId="depreciationMonth"
+        inputType="month"
+        [(ngModel)]="depreciationMonth"
+        name="depreciationMonth"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   @if (depreciationResult(); as result) {
     <fpc-alert
       variant="success"
@@ -382,33 +422,54 @@
   } @else if (asset().error; as err) {
     <fpc-alert variant="danger" [message]="err" />
   } @else if (asset().data; as detail) {
-    <fpc-key-value-list [items]="detailItems()" [columns]="2" />
-    <h6 class="accounting-section-title" i18n="@@featureAccountingAssets-plan">Depreciation plan</h6>
-    @if (planRows().length === 0) {
-      <p class="small text-body-secondary" i18n="@@featureAccountingAssets-planEmpty">No depreciation planned.</p>
-    } @else {
-      <table class="accounting-table">
-        <thead>
-          <tr>
-            <th i18n="@@featureAccountingAssets-month">Month</th>
-            <th class="accounting-amount" i18n="@@featureAccountingAssets-amount">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of planRows(); track row.month) {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Asset"
+      i18n-title="@@featureAccountingAssets-assetCardTitle"
+      data-testid="accounting-assets-detail-summary-card"
+    >
+      <fpc-key-value-list [items]="detailItems()" [columns]="2" />
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      flush
+      title="Depreciation plan"
+      i18n-title="@@featureAccountingAssets-plan"
+      data-testid="accounting-assets-detail-plan-card"
+    >
+      @if (planRows().length === 0) {
+        <fpc-empty-state
+          size="sm"
+          icon="graph-down"
+          i18n-message="@@featureAccountingAssets-planEmpty"
+          message="No depreciation planned."
+        />
+      } @else {
+        <table class="accounting-table">
+          <thead>
             <tr>
-              <td>{{ row.month }}</td>
-              <td class="accounting-amount">{{ money(row.amount) }}</td>
+              <th i18n="@@featureAccountingAssets-month">Month</th>
+              <th class="accounting-amount" i18n="@@featureAccountingAssets-amount">Amount</th>
             </tr>
-          }
-        </tbody>
-      </table>
-      @if (planTruncated() && !showFullPlan()) {
-        <fpc-button variant="link" size="sm" (clicked)="showFullPlan.set(true)">
-          <span i18n="@@featureAccountingAssets-showAll">Show all</span>
-        </fpc-button>
+          </thead>
+          <tbody>
+            @for (row of planRows(); track row.month) {
+              <tr>
+                <td>{{ row.month }}</td>
+                <td class="accounting-amount">{{ money(row.amount) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (planTruncated() && !showFullPlan()) {
+          <div class="px-3 py-2">
+            <fpc-button variant="link" size="sm" (clicked)="showFullPlan.set(true)">
+              <span i18n="@@featureAccountingAssets-showAll">Show all</span>
+            </fpc-button>
+          </div>
+        }
       }
-    }
+    </fpc-item-card>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button variant="secondary" (clicked)="openBookings(detail.id)">
         <span i18n="@@featureAccountingAssets-bookings">Bookings</span>
@@ -424,6 +485,7 @@
 
 <fpc-modal
   [(open)]="disposeOpen"
+  size="lg"
   i18n-title="@@featureAccountingAssets-disposeTitle"
   title="Dispose asset"
   accent="danger"
@@ -435,12 +497,19 @@
   <p class="small text-body-secondary" i18n="@@featureAccountingAssets-disposeHint">
     Books the remaining book value as disposal loss and removes the asset from the register.
   </p>
-  <fpc-form-field forId="disposeDate" i18n-label="@@featureAccountingAssets-disposeDate" label="Disposal date">
-    <fpc-form-control controlId="disposeDate" inputType="date" [(ngModel)]="disposeDate" name="disposeDate" />
-  </fpc-form-field>
-  <fpc-form-field forId="disposeNote" i18n-label="@@featureAccountingAssets-note" label="Note">
-    <fpc-form-control controlType="textarea" controlId="disposeNote" [(ngModel)]="disposeNote" name="disposeNote" />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Disposal"
+    i18n-title="@@featureAccountingAssets-disposeDetailsCardTitle"
+    data-testid="accounting-assets-dispose-details-card"
+  >
+    <fpc-form-field forId="disposeDate" i18n-label="@@featureAccountingAssets-disposeDate" label="Disposal date">
+      <fpc-form-control controlId="disposeDate" inputType="date" [(ngModel)]="disposeDate" name="disposeDate" />
+    </fpc-form-field>
+    <fpc-form-field forId="disposeNote" i18n-label="@@featureAccountingAssets-note" label="Note">
+      <fpc-form-control controlType="textarea" controlId="disposeNote" [(ngModel)]="disposeNote" name="disposeNote" />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="danger" (clicked)="submitDispose()" [disabled]="mutating() || !disposeDate">
       @if (mutating()) {

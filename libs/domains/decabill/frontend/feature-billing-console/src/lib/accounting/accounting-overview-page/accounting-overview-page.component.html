@@ -164,7 +164,7 @@
             size="sm"
             icon="calendar3"
             i18n-message="@@featureAccountingOverview-noYears"
-            message="No fiscal years yet. The first booking opens the fiscal year of the bookkeeping start."
+            message="No fiscal years yet."
           />
         }
         @for (year of years(); track year.id) {
@@ -271,7 +271,7 @@
               size="sm"
               icon="list-ol"
               i18n-message="@@featureAccountingOverview-noCharts"
-              message="No chart of accounts yet. Create one from a template of the country profile."
+              message="No chart of accounts yet."
             />
           </span>
         </fpc-data-table>
@@ -310,7 +310,7 @@
               size="sm"
               icon="check2-circle"
               i18n-message="@@featureAccountingOverview-noIssues"
-              message="No open posting issues. Every document is booked."
+              message="No open posting issues."
             />
           </span>
         </fpc-data-table>
@@ -406,83 +406,98 @@
 
 <fpc-modal
   [(open)]="chartModalOpen"
+  size="lg"
   i18n-title="@@featureAccountingOverview-createChart"
   title="Create chart of accounts"
   data-testid="accounting-chart-modal"
 >
-  <fpc-form-field forId="accChartMode" i18n-label="@@featureAccountingOverview-chartStart" label="Start from">
-    <fpc-form-control controlType="select" controlId="accChartMode" [(ngModel)]="chartForm.mode" name="accChartMode">
-      <option value="template" i18n="@@featureAccountingOverview-fromTemplate">Template</option>
-      <option value="empty" i18n="@@featureAccountingOverview-fromEmpty">Empty chart</option>
-    </fpc-form-control>
-  </fpc-form-field>
-  @if (chartForm.mode === 'template') {
-    <fpc-form-field forId="accChartTemplate" i18n-label="@@featureAccountingOverview-template" label="Template">
-      <fpc-form-control
-        controlType="select"
-        controlId="accChartTemplate"
-        [(ngModel)]="chartForm.templateKey"
-        name="accChartTemplate"
-      >
-        <option value="" disabled i18n="@@featureAccountingOverview-chooseTemplate">Choose a template</option>
-        @for (template of templates().data ?? []; track template.key) {
-          <option [value]="template.key">
-            {{ template.name }} ({{ template.key }}, {{ template.accountCount }} / {{ template.taxCodeCount }})
-          </option>
-        }
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Starting point"
+    i18n-title="@@featureAccountingOverview-chartStartCardTitle"
+    data-testid="accounting-chart-start-card"
+  >
+    <fpc-form-field forId="accChartMode" i18n-label="@@featureAccountingOverview-chartStart" label="Start from">
+      <fpc-form-control controlType="select" controlId="accChartMode" [(ngModel)]="chartForm.mode" name="accChartMode">
+        <option value="template" i18n="@@featureAccountingOverview-fromTemplate">Template</option>
+        <option value="empty" i18n="@@featureAccountingOverview-fromEmpty">Empty chart</option>
       </fpc-form-control>
     </fpc-form-field>
-    @for (template of templates().data ?? []; track template.key) {
-      @if (template.key === chartForm.templateKey) {
-        <p class="small text-body-secondary">{{ template.description }}</p>
-        <p class="small text-body-secondary">{{ template.source }}</p>
+    @if (chartForm.mode === 'template') {
+      <fpc-form-field forId="accChartTemplate" i18n-label="@@featureAccountingOverview-template" label="Template">
+        <fpc-form-control
+          controlType="select"
+          controlId="accChartTemplate"
+          [(ngModel)]="chartForm.templateKey"
+          name="accChartTemplate"
+        >
+          <option value="" disabled i18n="@@featureAccountingOverview-chooseTemplate">Choose a template</option>
+          @for (template of templates().data ?? []; track template.key) {
+            <option [value]="template.key">
+              {{ template.name }} ({{ template.key }}, {{ template.accountCount }} / {{ template.taxCodeCount }})
+            </option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      @for (template of templates().data ?? []; track template.key) {
+        @if (template.key === chartForm.templateKey) {
+          <p class="small text-body-secondary">{{ template.description }}</p>
+          <p class="small text-body-secondary">{{ template.source }}</p>
+        }
       }
     }
-  }
-  <fpc-form-field
-    forId="accChartCode"
-    i18n-label="@@featureAccountingOverview-chartCode"
-    label="Code"
-    [required]="chartForm.mode === 'empty'"
-    i18n-hint="@@featureAccountingOverview-chartCodeHint"
-    hint="2–32 letters, digits or dashes; templates default to their key."
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureAccountingOverview-chartDetailsCardTitle"
+    data-testid="accounting-chart-details-card"
   >
-    <fpc-form-control controlId="accChartCode" [(ngModel)]="chartForm.code" name="accChartCode" />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="accChartName"
-    i18n-label="@@featureAccountingOverview-chartName"
-    label="Name"
-    [required]="chartForm.mode === 'empty'"
-  >
-    <fpc-form-control controlId="accChartName" [(ngModel)]="chartForm.name" name="accChartName" />
-  </fpc-form-field>
-  @if (chartForm.mode === 'empty') {
-    <fpc-form-field forId="accChartCountry" i18n-label="@@featureAccountingOverview-chartCountry" label="Country">
-      <fpc-form-control
-        controlId="accChartCountry"
-        [(ngModel)]="chartForm.country"
-        name="accChartCountry"
-        placeholder="DE"
-      />
+    <fpc-form-field
+      forId="accChartCode"
+      i18n-label="@@featureAccountingOverview-chartCode"
+      label="Code"
+      [required]="chartForm.mode === 'empty'"
+      i18n-hint="@@featureAccountingOverview-chartCodeHint"
+      hint="2–32 letters, digits or dashes; templates default to their key."
+    >
+      <fpc-form-control controlId="accChartCode" [(ngModel)]="chartForm.code" name="accChartCode" />
     </fpc-form-field>
     <fpc-form-field
-      forId="accChartLength"
-      i18n-label="@@featureAccountingOverview-chartAccountLength"
-      label="Account number length"
+      forId="accChartName"
+      i18n-label="@@featureAccountingOverview-chartName"
+      label="Name"
+      [required]="chartForm.mode === 'empty'"
     >
-      <fpc-form-control
-        controlId="accChartLength"
-        inputType="number"
-        min="3"
-        max="8"
-        [(ngModel)]="chartForm.accountLength"
-        name="accChartLength"
-      />
+      <fpc-form-control controlId="accChartName" [(ngModel)]="chartForm.name" name="accChartName" />
     </fpc-form-field>
-  }
+    @if (chartForm.mode === 'empty') {
+      <fpc-form-field forId="accChartCountry" i18n-label="@@featureAccountingOverview-chartCountry" label="Country">
+        <fpc-form-control
+          controlId="accChartCountry"
+          [(ngModel)]="chartForm.country"
+          name="accChartCountry"
+          placeholder="DE"
+        />
+      </fpc-form-field>
+      <fpc-form-field
+        forId="accChartLength"
+        i18n-label="@@featureAccountingOverview-chartAccountLength"
+        label="Account number length"
+      >
+        <fpc-form-control
+          controlId="accChartLength"
+          inputType="number"
+          min="3"
+          max="8"
+          [(ngModel)]="chartForm.accountLength"
+          name="accChartLength"
+        />
+      </fpc-form-field>
+    }
+  </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert class="d-block mt-3" variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !chartFormValid()" (clicked)="submitChart()">
@@ -497,31 +512,39 @@
 
 <fpc-modal
   [(open)]="fxModalOpen"
+  size="lg"
   i18n-title="@@featureAccountingOverview-addRate"
   title="Add manual rate"
   data-testid="accounting-fx-modal"
 >
-  <fpc-form-field forId="accFxCurrency" i18n-label="@@featureAccountingOverview-fxCurrency" label="Currency" required>
-    <framework-currency-select inputId="accFxCurrency" [excludeCodes]="['EUR']" [(currency)]="fxForm.currency" />
-  </fpc-form-field>
-  <fpc-form-field forId="accFxDate" i18n-label="@@featureAccountingOverview-fxDate" label="Date" required>
-    <fpc-form-control controlId="accFxDate" inputType="date" [(ngModel)]="fxForm.rateDate" name="accFxDate" />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="accFxRate"
-    i18n-label="@@featureAccountingOverview-fxRate"
-    label="Rate (units per 1 EUR)"
-    required
+  <fpc-item-card
+    class="d-block"
+    title="Rate"
+    i18n-title="@@featureAccountingOverview-fxRateCardTitle"
+    data-testid="accounting-fx-rate-card"
   >
-    <fpc-form-control
-      controlId="accFxRate"
-      inputType="number"
-      step="0.000001"
-      min="0"
-      [(ngModel)]="fxForm.rate"
-      name="accFxRate"
-    />
-  </fpc-form-field>
+    <fpc-form-field forId="accFxCurrency" i18n-label="@@featureAccountingOverview-fxCurrency" label="Currency" required>
+      <framework-currency-select inputId="accFxCurrency" [excludeCodes]="['EUR']" [(currency)]="fxForm.currency" />
+    </fpc-form-field>
+    <fpc-form-field forId="accFxDate" i18n-label="@@featureAccountingOverview-fxDate" label="Date" required>
+      <fpc-form-control controlId="accFxDate" inputType="date" [(ngModel)]="fxForm.rateDate" name="accFxDate" />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="accFxRate"
+      i18n-label="@@featureAccountingOverview-fxRate"
+      label="Rate (units per 1 EUR)"
+      required
+    >
+      <fpc-form-control
+        controlId="accFxRate"
+        inputType="number"
+        step="0.000001"
+        min="0"
+        [(ngModel)]="fxForm.rate"
+        name="accFxRate"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   @if (mutationError(); as err) {
     <fpc-alert variant="danger" [message]="err" />
   }
@@ -545,36 +568,39 @@
       Balance-sheet accounts and open items carry forward into the next year, the result goes to retained earnings and
       the closed year becomes immutable.
     </p>
-    <fpc-form-field
-      forId="accCloseChart"
-      i18n-label="@@featureAccountingOverview-nextChart"
-      label="Chart of the next year"
-      i18n-hint="@@featureAccountingOverview-nextChartHint"
-      hint="Only changeable while the next year has no bookings."
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Next year"
+      i18n-title="@@featureAccountingOverview-closeNextYearCardTitle"
+      data-testid="accounting-close-year-next-card"
     >
-      <fpc-form-control
-        controlType="select"
-        controlId="accCloseChart"
-        [(ngModel)]="closeNextChartId"
-        (ngModelChange)="loadClosePreview()"
-        name="accCloseChart"
+      <fpc-form-field
+        forId="accCloseChart"
+        i18n-label="@@featureAccountingOverview-nextChart"
+        label="Chart of the next year"
+        i18n-hint="@@featureAccountingOverview-nextChartHint"
+        hint="Only changeable while the next year has no bookings."
       >
-        <option value="" i18n="@@featureAccountingOverview-keepChart">Keep the current chart</option>
-        @for (chart of charts().data ?? []; track chart.id) {
-          <option [value]="chart.id">{{ chart.name }} ({{ chart.code }})</option>
-        }
-      </fpc-form-control>
-    </fpc-form-field>
+        <fpc-form-control
+          controlType="select"
+          controlId="accCloseChart"
+          [(ngModel)]="closeNextChartId"
+          (ngModelChange)="loadClosePreview()"
+          name="accCloseChart"
+        >
+          <option value="" i18n="@@featureAccountingOverview-keepChart">Keep the current chart</option>
+          @for (chart of charts().data ?? []; track chart.id) {
+            <option [value]="chart.id">{{ chart.name }} ({{ chart.code }})</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+    </fpc-item-card>
 
     @if (closePreview().loading) {
       <fpc-empty-state size="sm" loading />
     } @else if (closePreview().error; as err) {
       <fpc-alert variant="danger" [message]="err" />
     } @else if (closePreview().data; as preview) {
-      <p class="mb-2">
-        <span i18n="@@featureAccountingOverview-yearResult">Result of {{ year.name }}:</span>
-        <strong class="ms-1">{{ money(preview.result) }}</strong>
-      </p>
       @if (preview.unmapped.length > 0) {
         <fpc-alert
           variant="warning"
@@ -583,42 +609,63 @@
           data-testid="accounting-close-unmapped"
         />
       }
-      <table class="accounting-table">
-        <thead>
-          <tr>
-            <th i18n="@@featureAccountingOverview-colAccount">Account</th>
-            <th class="accounting-amount" i18n="@@featureAccountingOverview-colBalance">Balance</th>
-            <th i18n="@@featureAccountingOverview-colTarget">Carried to</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of preview.balances; track row.number) {
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Result"
+        i18n-title="@@featureAccountingOverview-closeResultCardTitle"
+        data-testid="accounting-close-year-result-card"
+      >
+        <p>
+          <span i18n="@@featureAccountingOverview-yearResult">Result of {{ year.name }}:</span>
+          <strong class="ms-1">{{ money(preview.result) }}</strong>
+        </p>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        flush
+        title="Balances"
+        i18n-title="@@featureAccountingOverview-closeBalancesCardTitle"
+        data-testid="accounting-close-year-balances-card"
+      >
+        <table class="accounting-table">
+          <thead>
             <tr>
-              <td>
-                <span class="accounting-mono">{{ row.number }}</span> {{ row.name }}
-              </td>
-              <td class="accounting-amount">{{ money(row.balance) }}</td>
-              <td>
-                @if (preview.chartChanges || preview.unmapped.length > 0) {
-                  <input
-                    class="form-control form-control-sm accounting-mono"
-                    [attr.aria-label]="row.number"
-                    [value]="mappingValue(row)"
-                    (change)="setMapping(row.number, $any($event.target).value)"
-                  />
-                } @else {
-                  <span class="accounting-mono">{{ row.targetNumber ?? row.number }}</span>
-                }
-              </td>
+              <th i18n="@@featureAccountingOverview-colAccount">Account</th>
+              <th class="accounting-amount" i18n="@@featureAccountingOverview-colBalance">Balance</th>
+              <th i18n="@@featureAccountingOverview-colTarget">Carried to</th>
             </tr>
-          }
-        </tbody>
-      </table>
-      @if (preview.chartChanges || preview.unmapped.length > 0) {
-        <fpc-button class="mt-2" variant="link" size="sm" (clicked)="loadClosePreview()">
-          <span i18n="@@featureAccountingOverview-refreshPreview">Refresh preview</span>
-        </fpc-button>
-      }
+          </thead>
+          <tbody>
+            @for (row of preview.balances; track row.number) {
+              <tr>
+                <td>
+                  <span class="accounting-mono">{{ row.number }}</span> {{ row.name }}
+                </td>
+                <td class="accounting-amount">{{ money(row.balance) }}</td>
+                <td>
+                  @if (preview.chartChanges || preview.unmapped.length > 0) {
+                    <input
+                      class="form-control form-control-sm accounting-mono"
+                      [attr.aria-label]="row.number"
+                      [value]="mappingValue(row)"
+                      (change)="setMapping(row.number, $any($event.target).value)"
+                    />
+                  } @else {
+                    <span class="accounting-mono">{{ row.targetNumber ?? row.number }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (preview.chartChanges || preview.unmapped.length > 0) {
+          <div class="px-3 py-2">
+            <fpc-button variant="link" size="sm" (clicked)="loadClosePreview()">
+              <span i18n="@@featureAccountingOverview-refreshPreview">Refresh preview</span>
+            </fpc-button>
+          </div>
+        }
+      </fpc-item-card>
     }
     @if (mutationError(); as err) {
       <fpc-alert variant="danger" [message]="err" />

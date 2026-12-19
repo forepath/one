@@ -10,9 +10,7 @@ import {
   createExternalImportConfig,
   deleteAtlassianConnection,
   deleteExternalImportConfig,
-  loadAtlassianContextImport,
   loadAtlassianConnections,
-  loadExternalImportConfigsList,
   runExternalImportConfig,
   testAtlassianConnection,
   updateAtlassianConnection,
@@ -28,7 +26,6 @@ import {
   selectAtlassianContextImportSaving,
   selectAtlassianContextImportTestingConnectionId,
   selectAtlassianLastConnectionTest,
-  selectExternalImportConfigs,
 } from './context-import.selectors';
 import type {
   AtlassianConnectionTestResultDto,
@@ -45,7 +42,6 @@ export class AtlassianContextImportFacade {
   private readonly store = inject(Store);
 
   readonly connections$ = this.store.select(selectAtlassianConnections);
-  readonly configs$ = this.store.select(selectExternalImportConfigs);
   readonly loading$ = this.store.select(selectAtlassianContextImportLoading);
   readonly error$ = this.store.select(selectAtlassianContextImportError);
   readonly saving$ = this.store.select(selectAtlassianContextImportSaving);
@@ -56,16 +52,8 @@ export class AtlassianContextImportFacade {
   readonly lastConnectionTest$: Observable<{ connectionId: string; result: AtlassianConnectionTestResultDto } | null> =
     this.store.select(selectAtlassianLastConnectionTest);
 
-  load(params?: { connectionsSearch?: string; configsSearch?: string }): void {
-    this.store.dispatch(loadAtlassianContextImport(params ?? {}));
-  }
-
   loadConnections(search?: string): void {
     this.store.dispatch(loadAtlassianConnections({ search: search?.trim() || undefined }));
-  }
-
-  loadConfigs(search?: string): void {
-    this.store.dispatch(loadExternalImportConfigsList({ search: search?.trim() || undefined }));
   }
 
   createConnection(dto: CreateAtlassianSiteConnectionDto): void {

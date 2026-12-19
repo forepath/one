@@ -62,6 +62,10 @@ export class CustomerReferencesService {
     });
   }
 
+  get(scope: CustomerReferenceScope, id: string): Observable<CustomerReferenceItem> {
+    return this.http.get<CustomerReferenceItem>(`${this.base(scope)}/${id}`);
+  }
+
   create(scope: CustomerReferenceScope, dto: CreateCustomerReferenceDto): Observable<CustomerReferenceItem> {
     return this.http.post<CustomerReferenceItem>(
       this.base(scope),

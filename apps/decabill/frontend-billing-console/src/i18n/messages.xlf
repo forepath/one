@@ -458,7 +458,7 @@
         <source>Schedule</source>
         </trans-unit>
       <trans-unit id="featureAccountingAssets-empty" datatype="html">
-        <source>No fixed assets yet. Supplier invoice lines booked as assets appear here.</source>
+        <source>No fixed assets yet.</source>
         </trans-unit>
       <trans-unit id="featureAccountingAssets-scheduleEmpty" datatype="html">
         <source>No assets in the selected period.</source>
@@ -680,7 +680,7 @@
         <source>All accounts</source>
         </trans-unit>
       <trans-unit id="featureAccountingBanking-txEmpty" datatype="html">
-        <source>No transactions. Upload a bank statement to get started.</source>
+        <source>No transactions.</source>
         </trans-unit>
       <trans-unit id="featureAccountingBanking-importsEmpty" datatype="html">
         <source>No statement files uploaded yet.</source>
@@ -689,10 +689,10 @@
         <source>No bank, cash or processor accounts yet.</source>
         </trans-unit>
       <trans-unit id="featureAccountingBanking-mappingsEmpty" datatype="html">
-        <source>No saved CSV mappings. Built-in presets cover common banks.</source>
+        <source>No saved CSV mappings.</source>
         </trans-unit>
       <trans-unit id="featureAccountingBanking-rulesEmpty" datatype="html">
-        <source>No match rules. Matching with “learn” creates them.</source>
+        <source>No match rules.</source>
         </trans-unit>
       <trans-unit id="featureAccountingBanking-matchTitle" datatype="html">
         <source>Match transaction</source>
@@ -735,9 +735,6 @@
         </trans-unit>
       <trans-unit id="featureAccountingBanking-colAmount" datatype="html">
         <source>Amount</source>
-        </trans-unit>
-      <trans-unit id="featureAccountingBanking-removeTarget" datatype="html">
-        <source>Remove target</source>
         </trans-unit>
       <trans-unit id="featureAccountingBanking-addTarget" datatype="html">
         <source>Add target</source>
@@ -1070,7 +1067,7 @@
         <source>Account</source>
         </trans-unit>
       <trans-unit id="featureAccountingJournal-empty" datatype="html">
-        <source>No bookings. Invoices, payments and supplier invoices are booked automatically.</source>
+        <source>No bookings.</source>
         </trans-unit>
       <trans-unit id="featureAccountingJournal-reversedNotice" datatype="html">
         <source>This entry was reversed.</source>
@@ -1186,9 +1183,6 @@
       <trans-unit id="featureAccountingJournal-noTaxCode" datatype="html">
         <source>No tax</source>
         </trans-unit>
-      <trans-unit id="featureAccountingJournal-removeLine" datatype="html">
-        <source>Remove line</source>
-        </trans-unit>
       <trans-unit id="featureAccountingJournal-addLine" datatype="html">
         <source>Add line</source>
         </trans-unit>
@@ -1203,9 +1197,6 @@
         </trans-unit>
       <trans-unit id="featureAccountingJournal-unbalanced" datatype="html">
         <source>Debit and credit differ</source>
-        </trans-unit>
-      <trans-unit id="featureAccountingJournal-grossHint" datatype="html">
-        <source> Lines with a tax code are entered gross; the VAT is split off to the tax code&apos;s account. </source>
         </trans-unit>
       <trans-unit id="featureAccountingJournal-book" datatype="html">
         <source>Book</source>
@@ -1478,7 +1469,7 @@
         <source>Open next fiscal year</source>
         </trans-unit>
       <trans-unit id="featureAccountingOverview-noYears" datatype="html">
-        <source>No fiscal years yet. The first booking opens the fiscal year of the bookkeeping start.</source>
+        <source>No fiscal years yet.</source>
         </trans-unit>
       <trans-unit id="featureAccountingOverview-yearClosed" datatype="html">
         <source>Closed</source>
@@ -1514,13 +1505,13 @@
         <source>Create chart of accounts</source>
         </trans-unit>
       <trans-unit id="featureAccountingOverview-noCharts" datatype="html">
-        <source>No chart of accounts yet. Create one from a template of the country profile.</source>
+        <source>No chart of accounts yet.</source>
         </trans-unit>
       <trans-unit id="featureAccountingOverview-catchUp" datatype="html">
         <source>Run catch-up</source>
         </trans-unit>
       <trans-unit id="featureAccountingOverview-noIssues" datatype="html">
-        <source>No open posting issues. Every document is booked.</source>
+        <source>No open posting issues.</source>
         </trans-unit>
       <trans-unit id="featureAccountingOverview-ecbStored" datatype="html">
         <source>ECB reference rates fetched: <x id="INTERPOLATION" equiv-text="{{ ecbResult() }}"/> rates stored.</source>
@@ -2188,9 +2179,6 @@
       <trans-unit id="featureAddons-moduleDefaults" datatype="html">
         <source>Module defaults</source>
         </trans-unit>
-      <trans-unit id="featureAddons-moduleDefaultsHelp" datatype="html">
-        <source> Defaults for module environment variables. Schema is defined by the registered module; leave blank when unused. </source>
-        </trans-unit>
       <trans-unit id="featureAddons-randomDefaultHint" datatype="html">
         <source> Uses a random default at provision time. </source>
         </trans-unit>
@@ -2202,9 +2190,6 @@
         </trans-unit>
       <trans-unit id="featureAddons-envVariables" datatype="html">
         <source>Environment variables</source>
-        </trans-unit>
-      <trans-unit id="featureAddons-addEnvVar" datatype="html">
-        <source>Add line</source>
         </trans-unit>
       <trans-unit id="featureAddons-envKey" datatype="html">
         <source>Key</source>
@@ -2230,15 +2215,6 @@
       <trans-unit id="featureAddons-envOrder" datatype="html">
         <source>Order</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-moveHighlightUp" datatype="html">
-        <source>Move up</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-moveHighlightDown" datatype="html">
-        <source>Move down</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-removeHighlight" datatype="html">
-        <source>Remove</source>
-        </trans-unit>
       <trans-unit id="featureAddons-basePrice" datatype="html">
         <source>Base price</source>
         </trans-unit>
@@ -2250,9 +2226,6 @@
         </trans-unit>
       <trans-unit id="featureAddons-meters" datatype="html">
         <source>Usage meters</source>
-        </trans-unit>
-      <trans-unit id="featureAddons-metersHelp" datatype="html">
-        <source> Attach usage meters to this add-on with optional unit price and included usage overrides. </source>
         </trans-unit>
       <trans-unit id="featureAddons-metersLoading" datatype="html">
         <source>Loading meters...</source>
@@ -2266,14 +2239,8 @@
       <trans-unit id="featureAddons-updateMeterPrice" datatype="html">
         <source>Update price</source>
         </trans-unit>
-      <trans-unit id="featureAddons-detachMeter" datatype="html">
-        <source>Detach meter</source>
-        </trans-unit>
       <trans-unit id="featureAddons-requiredMeter" datatype="html">
         <source>Required</source>
-        </trans-unit>
-      <trans-unit id="featureAddons-noMetersAttached" datatype="html">
-        <source> No meters attached to this add-on yet. </source>
         </trans-unit>
       <trans-unit id="featureAddons-attachMeter" datatype="html">
         <source>Attach meter</source>
@@ -2281,23 +2248,8 @@
       <trans-unit id="featureAddons-selectMeter" datatype="html">
         <source>Select meter</source>
         </trans-unit>
-      <trans-unit id="featureAddons-attachMeterPrice" datatype="html">
-        <source>Override price (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureAddons-attachMeterIncludedUsage" datatype="html">
-        <source>Override included usage (optional)</source>
-        </trans-unit>
       <trans-unit id="featureAddons-attachMeterAction" datatype="html">
         <source>Attach meter</source>
-        </trans-unit>
-      <trans-unit id="featureAddons-noCatalogMeters" datatype="html">
-        <source> No active meters in the catalog. Create meters under Administration &gt; Usage meters first. </source>
-        </trans-unit>
-      <trans-unit id="featureAddons-allMetersAttached" datatype="html">
-        <source> All active catalog meters are already attached to this add-on. </source>
-        </trans-unit>
-      <trans-unit id="featureAddons-metersCatalogLoading" datatype="html">
-        <source> Loading meter catalog... </source>
         </trans-unit>
       <trans-unit id="featureAddons-active" datatype="html">
         <source>Active</source>
@@ -2901,26 +2853,17 @@
       <trans-unit id="featureAdminProfiles-customDataTitle" datatype="html">
         <source>Custom data</source>
         </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataHelp" datatype="html">
-        <source> Admin-only key/value pairs for linking this customer to external systems. Values are stored encrypted. </source>
-        </trans-unit>
       <trans-unit id="featureAdminProfiles-customDataFor" datatype="html">
         <source>Custom data for</source>
         </trans-unit>
       <trans-unit id="featureAdminProfiles-customDataAdd" datatype="html">
         <source>Add line</source>
         </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataEmpty" datatype="html">
-        <source>No custom data entries yet.</source>
-        </trans-unit>
       <trans-unit id="featureAdminProfiles-customDataKeyPlaceholder" datatype="html">
         <source>Key</source>
         </trans-unit>
       <trans-unit id="featureAdminProfiles-customDataValuePlaceholder" datatype="html">
         <source>Value</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-customDataRemove" datatype="html">
-        <source>Remove entry</source>
         </trans-unit>
       <trans-unit id="featureAdminProfiles-customDataSave" datatype="html">
         <source> Save </source>
@@ -2978,9 +2921,6 @@
         </trans-unit>
       <trans-unit id="featureAdminProfiles-phone" datatype="html">
         <source>Phone</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-einvoiceHeading" datatype="html">
-        <source>E-invoicing</source>
         </trans-unit>
       <trans-unit id="featureAdminProfiles-title" datatype="html">
         <source>Customer profiles</source>
@@ -4194,17 +4134,11 @@
       <trans-unit id="featureAdminSupplierProfiles-customDataTitle" datatype="html">
         <source>Custom data</source>
         </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataHelp" datatype="html">
-        <source> Admin-only key/value pairs for linking this supplier to external systems. Values are stored encrypted. </source>
-        </trans-unit>
       <trans-unit id="featureAdminSupplierProfiles-customDataFor" datatype="html">
         <source>Custom data for</source>
         </trans-unit>
       <trans-unit id="featureAdminSupplierProfiles-customDataAdd" datatype="html">
         <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureAdminSupplierProfiles-customDataEmpty" datatype="html">
-        <source> No custom data entries yet. </source>
         </trans-unit>
       <trans-unit id="featureAdminSupplierProfiles-customDataKeyPlaceholder" datatype="html">
         <source>Key</source>
@@ -5245,7 +5179,7 @@
         <source>Search locations</source>
         </trans-unit>
       <trans-unit id="featureInventoryArticleDetail-noLocations" datatype="html">
-        <source>Not stored anywhere yet. Add a location or put new goods away.</source>
+        <source>Not stored anywhere yet.</source>
         </trans-unit>
       <trans-unit id="featureInventorySerials-search" datatype="html">
         <source>Search serial number or borrower</source>
@@ -5266,7 +5200,7 @@
         <source>Withdrawn</source>
         </trans-unit>
       <trans-unit id="featureInventorySerials-empty" datatype="html">
-        <source>No serial numbers yet. Putaways register them.</source>
+        <source>No serial numbers yet.</source>
         </trans-unit>
       <trans-unit id="featureInventory-searchMovements" datatype="html">
         <source>Search number, location, reference</source>
@@ -5526,17 +5460,8 @@
       <trans-unit id="featureInventoryArticleForm-locations" datatype="html">
         <source>Locations</source>
         </trans-unit>
-      <trans-unit id="featureInventoryArticleForm-locationsHint" datatype="html">
-        <source> Map the article to compartments. A quantity puts new goods away (putaway document); 0 only maps the location. </source>
-        </trans-unit>
-      <trans-unit id="featureInventoryArticleForm-locationsSerialHint" datatype="html">
-        <source> Serial numbers: enter one per unit put away (ranges like SN-01..SN-20 count up); none only maps the location. </source>
-        </trans-unit>
       <trans-unit id="featureInventoryArticleForm-quantityAria" datatype="html">
         <source>Quantity</source>
-        </trans-unit>
-      <trans-unit id="featureInventoryArticleForm-removeLocation" datatype="html">
-        <source>Remove location</source>
         </trans-unit>
       <trans-unit id="featureInventoryArticleForm-duplicateSerials" datatype="html">
         <source> Serial numbers listed in more than one location: <x id="INTERPOLATION" equiv-text="{{ duplicateSerials().join(&apos;, &apos;) }}"/> </source>
@@ -5627,9 +5552,6 @@
         </trans-unit>
       <trans-unit id="featureInventoryLabels-kinds" datatype="html">
         <source>Labels</source>
-        </trans-unit>
-      <trans-unit id="featureInventoryLabels-kindsHint" datatype="html">
-        <source> Property stickers name the company from the billing settings. Serial-tracked articles get one sticker per unit in stock or on loan; articles without an EAN get no EAN label. </source>
         </trans-unit>
       <trans-unit id="featureInventoryLabels-layout" datatype="html">
         <source>Layout</source>
@@ -5809,7 +5731,7 @@
         <source>No compartment holds this article.</source>
         </trans-unit>
       <trans-unit id="featureInventoryMove-noTargets" datatype="html">
-        <source>No other compartment holds this article yet. Search for a compartment above.</source>
+        <source>No other compartment holds this article yet.</source>
         </trans-unit>
       <trans-unit id="featureInventoryLend-borrowerAccount" datatype="html">
         <source>Customer or staff account</source>
@@ -5917,13 +5839,10 @@
         <source>Search document, article</source>
         </trans-unit>
       <trans-unit id="featureInventoryRequests-empty" datatype="html">
-        <source>No withdrawal requests. Offers, invoices and subscriptions with article positions raise them.</source>
+        <source>No withdrawal requests.</source>
         </trans-unit>
       <trans-unit id="featureInventoryRequests-takeFrom" datatype="html">
         <source>Take from</source>
-        </trans-unit>
-      <trans-unit id="featureInventoryRequests-pickSources" datatype="html">
-        <source> Pick the compartments to take the article from (suggested below, or search). </source>
         </trans-unit>
       <trans-unit id="featureInventoryRequests-remaining" datatype="html">
         <source>Still to allocate:</source>
@@ -6708,9 +6627,6 @@
         </trans-unit>
       <trans-unit id="featureProjectBoard-downloadAttachment" datatype="html">
         <source>Download attachment</source>
-        </trans-unit>
-      <trans-unit id="featureProjectBoard-deleteAttachment" datatype="html">
-        <source>Delete attachment</source>
         </trans-unit>
       <trans-unit id="featureProjectBoard-subtasksHeading" datatype="html">
         <source>Subtasks</source>
@@ -7526,7 +7442,7 @@
         <source>Block I/O</source>
         </trans-unit>
       <trans-unit id="featureContainerManager-noStatsHistory" datatype="html">
-        <source> No resource history is available for this container yet. </source>
+        <source>No resource history yet.</source>
         </trans-unit>
       <trans-unit id="featureContainerManager-logsTitle" datatype="html">
         <source>Container logs</source>
@@ -7535,7 +7451,7 @@
         <source>Loading logs...</source>
         </trans-unit>
       <trans-unit id="featureContainerManager-noLogs" datatype="html">
-        <source> No log output is available for this container yet. </source>
+        <source>No log output yet.</source>
         </trans-unit>
       <trans-unit id="featureContainerManager-logsTruncated" datatype="html">
         <source> Showing the most recent log chunk; older lines were truncated. </source>
@@ -7593,12 +7509,6 @@
         </trans-unit>
       <trans-unit id="featureServicePlans-orderingHighlights" datatype="html">
         <source>Ordering highlights</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-addHighlight" datatype="html">
-        <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-orderingHighlightsHint" datatype="html">
-        <source> Optional icon key and label text for the order page (in addition to the description). </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-highlightIcon" datatype="html">
         <source>Icon</source>
@@ -7678,9 +7588,6 @@
       <trans-unit id="featureServicePlans-productDefaults" datatype="html">
         <source>Product defaults</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-productDefaultsHelp" datatype="html">
-        <source> Defaults for integrated stacks and script environment variables required by the selected customer options. </source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-addons" datatype="html">
         <source>Customer-selectable add-ons</source>
         </trans-unit>
@@ -7753,9 +7660,6 @@
       <trans-unit id="featureServicePlans-meters" datatype="html">
         <source>Usage meters</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-metersHelp" datatype="html">
-        <source> Attach usage meters billed in arrears. Optional unit price and included usage override catalog defaults. </source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-metersLoading" datatype="html">
         <source>Loading meters...</source>
         </trans-unit>
@@ -7771,35 +7675,14 @@
       <trans-unit id="featureServicePlans-updateMeterPrice" datatype="html">
         <source>Update price</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-detachMeter" datatype="html">
-        <source>Detach meter</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-noMetersAttached" datatype="html">
-        <source> No meters attached to this plan yet. </source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-attachMeter" datatype="html">
         <source>Attach meter</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-selectMeter" datatype="html">
         <source>Select meter</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-attachMeterPrice" datatype="html">
-        <source>Override price (optional)</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-attachMeterIncludedUsage" datatype="html">
-        <source>Override included usage (optional)</source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-attachMeterAction" datatype="html">
         <source>Attach meter</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-noCatalogMeters" datatype="html">
-        <source> No active meters in the catalog. Create meters under Administration &gt; Usage meters first. </source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-allMetersAttached" datatype="html">
-        <source> All active catalog meters are already attached to this plan. </source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-metersCatalogLoading" datatype="html">
-        <source> Loading meter catalog... </source>
         </trans-unit>
       <trans-unit id="featureServicePlans-addInventoryArticle" datatype="html">
         <source>Add article</source>
@@ -7810,9 +7693,6 @@
       <trans-unit id="featureServicePlans-inventoryQuantity" datatype="html">
         <source>Quantity</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-removeInventoryArticle" datatype="html">
-        <source>Remove</source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-title" datatype="html">
         <source>Service plans</source>
         </trans-unit>
@@ -7821,12 +7701,6 @@
         </trans-unit>
       <trans-unit id="featureServicePlans-searchPlaceholder" datatype="html">
         <source>Search plans</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-showProductDefaults" datatype="html">
-        <source>Show</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-hideProductDefaults" datatype="html">
-        <source>Hide</source>
         </trans-unit>
       <trans-unit id="featureServicePlans-colStatus" datatype="html">
         <source>Status</source>
@@ -7882,9 +7756,6 @@
       <trans-unit id="featureServiceTypes-providerDefaults" datatype="html">
         <source>Provider defaults</source>
         </trans-unit>
-      <trans-unit id="featureServiceTypes-providerDefaultsHelp" datatype="html">
-        <source> Overrides platform environment variables for this service type. Leave blank to use the environment default. </source>
-        </trans-unit>
       <trans-unit id="featureServiceTypes-providerDefaultsGroupIntro" datatype="html">
         <source> Defaults for <x id="INTERPOLATION" equiv-text="{{ group.label }}"/> </source>
         </trans-unit>
@@ -7909,9 +7780,6 @@
       <trans-unit id="featureServiceTypes-meters" datatype="html">
         <source>Usage meters</source>
         </trans-unit>
-      <trans-unit id="featureServiceTypes-metersHelp" datatype="html">
-        <source> Provider-declared meters are required. Attach extra catalog meters with optional unit price and included usage overrides. </source>
-        </trans-unit>
       <trans-unit id="featureServiceTypes-requiredMeter" datatype="html">
         <source>Required</source>
         </trans-unit>
@@ -7927,32 +7795,14 @@
       <trans-unit id="featureServiceTypes-updateMeterPrice" datatype="html">
         <source>Update price</source>
         </trans-unit>
-      <trans-unit id="featureServiceTypes-detachMeter" datatype="html">
-        <source>Detach meter</source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-noMetersAttached" datatype="html">
-        <source> No meters attached to this service type yet. </source>
-        </trans-unit>
       <trans-unit id="featureServiceTypes-attachMeter" datatype="html">
         <source>Attach meter</source>
         </trans-unit>
       <trans-unit id="featureServiceTypes-selectMeter" datatype="html">
         <source>Select meter</source>
         </trans-unit>
-      <trans-unit id="featureServiceTypes-attachMeterPrice" datatype="html">
-        <source>Price override</source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-attachMeterIncludedUsage" datatype="html">
-        <source>Included usage override</source>
-        </trans-unit>
       <trans-unit id="featureServiceTypes-attachMeterAction" datatype="html">
         <source>Attach meter</source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-noCatalogMeters" datatype="html">
-        <source> No active meters in the catalog. Create meters under Administration &gt; Usage meters first. </source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-metersCatalogLoading" datatype="html">
-        <source> Loading meter catalog... </source>
         </trans-unit>
       <trans-unit id="featureServiceTypes-deleteTitle" datatype="html">
         <source>Delete service provider?</source>
@@ -7974,12 +7824,6 @@
         </trans-unit>
       <trans-unit id="featureServiceTypes-searchPlaceholder" datatype="html">
         <source>Search providers</source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-showProviderDefaults" datatype="html">
-        <source>Show</source>
-        </trans-unit>
-      <trans-unit id="featureServiceTypes-hideProviderDefaults" datatype="html">
-        <source>Hide</source>
         </trans-unit>
       <trans-unit id="featureServiceTypes-noneProvider" datatype="html">
         <source>None</source>
@@ -9490,14 +9334,8 @@
       <trans-unit id="featureSubscriptions-phone" datatype="html">
         <source>Phone</source>
         </trans-unit>
-      <trans-unit id="featureSubscriptions-einvoiceHeading" datatype="html">
-        <source>E-invoicing</source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-autoBillingHeading" datatype="html">
         <source>Auto-billing</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-autoBillingHint" datatype="html">
-        <source> When enabled, open invoices are charged automatically. Manual payment is blocked until auto-payment succeeds or retries are exhausted. </source>
         </trans-unit>
       <trans-unit id="featureSubscriptions-autoBillingSetupWaiting" datatype="html">
         <source> Payment method submitted. Waiting for confirmation from the payment provider... </source>
@@ -10056,9 +9894,6 @@
         </trans-unit>
       <trans-unit id="featureAppManager-scopesLabel" datatype="html">
         <source>Scopes</source>
-        </trans-unit>
-      <trans-unit id="featureAppManager-scopesHint" datatype="html">
-        <source> Users can only grant the scopes their own account has. Adding scopes later asks users to authorize again. </source>
         </trans-unit>
       <trans-unit id="featureAppManager-loadingScopes" datatype="html">
         <source>Loading scopes...</source>
@@ -11135,7 +10970,7 @@
         <source>Pages</source>
         </trans-unit>
       <trans-unit id="featureDocsSearch-noResults" datatype="html">
-        <source>No search results</source>
+        <source>No search results.</source>
         </trans-unit>
       <trans-unit id="featureDocsSearch-typeToSearch" datatype="html">
         <source>Type to search the documentation.</source>
@@ -11156,13 +10991,13 @@
         <source>Loading...</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-noResultsFor" datatype="html">
-        <source>No search results</source>
+        <source>No search results.</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-title" datatype="html">
         <source>Search Documentation</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-enterQueryHint" datatype="html">
-        <source>No search query yet</source>
+        <source>No search query yet.</source>
         </trans-unit>
       <trans-unit id="featureDocsSearchPage-resultsAriaLabel" datatype="html">
         <source>Search results</source>
@@ -12144,7 +11979,7 @@
         <source>All done</source>
         </trans-unit>
       <trans-unit id="featureActionCenter-emptyMessage" datatype="html">
-        <source>Nothing needs your attention right now. New to-dos appear here as soon as they come up.</source>
+        <source>Nothing needs your attention right now.</source>
         </trans-unit>
       <trans-unit id="featureActionCenter-noSilencesTitle" datatype="html">
         <source>Nothing silenced</source>
@@ -13172,20 +13007,11 @@
       <trans-unit id="featureDunningLevels-errorName" datatype="html">
         <source>Level <x id="level" equiv-text="number"/> needs a name.</source>
       </trans-unit>
-      <trans-unit id="featureDunningLevels-intro" datatype="html">
-        <source> Dunning does not charge fixed fees. The first level is a free payment reminder; later levels may pass on the material and postage costs a notice actually causes (at most 5 per notice, documented). Default interest and the flat fee for business customers are set in the dunning settings and added automatically. </source>
-      </trans-unit>
       <trans-unit id="featureDunningLevels-introHint" datatype="html">
         <source>Printed above the amounts.</source>
       </trans-unit>
-      <trans-unit id="featureDunningLevels-levelTitle" datatype="html">
-        <source>Level <x id="INTERPOLATION" equiv-text="{{ index + 1 }}"/></source>
-      </trans-unit>
       <trans-unit id="featureDunningLevels-name" datatype="html">
         <source>Name</source>
-      </trans-unit>
-      <trans-unit id="featureDunningLevels-remove" datatype="html">
-        <source>Remove level</source>
       </trans-unit>
       <trans-unit id="featureDunningLevels-reset" datatype="html">
         <source>Reset to defaults</source>
@@ -14133,7 +13959,7 @@
         <source>Actual income</source>
       </trans-unit>
       <trans-unit id="featureCostCenterAllocations-emptyKeys" datatype="html">
-        <source>No allocation keys. A key distributes the monthly expenses of a sender (for example IT or rent) to the cost centers that use it.</source>
+        <source>No allocation keys.</source>
       </trans-unit>
       <trans-unit id="featureCostCenterAllocations-emptyRuns" datatype="html">
         <source>No allocations booked yet.</source>
@@ -14149,9 +13975,6 @@
       </trans-unit>
       <trans-unit id="featureCostCenterAllocations-receivers" datatype="html">
         <source>Receivers</source>
-      </trans-unit>
-      <trans-unit id="featureCostCenterAllocations-removeShare" datatype="html">
-        <source>Remove receiver</source>
       </trans-unit>
       <trans-unit id="featureCostCenterAllocations-addShare" datatype="html">
         <source>Add receiver</source>
@@ -14190,7 +14013,7 @@
         <source>Reverse allocation run?</source>
       </trans-unit>
       <trans-unit id="featureCostCenterAssignments-aggregate" datatype="html">
-        <source>Assignments are master data of one tenant. Choose a tenant to manage them.</source>
+        <source>Assignments are master data of one tenant.</source>
       </trans-unit>
       <trans-unit id="featureCostCenterJournal-any" datatype="html">
         <source>Any</source>
@@ -14232,13 +14055,13 @@
         <source>Delete budget</source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-noAssignments" datatype="html">
-        <source> Not the default of any master data yet. </source>
+        <source>Not the default of any master data yet.</source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-manageAssignments" datatype="html">
         <source>Manage assignments</source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-noChildren" datatype="html">
-        <source> No sub cost centers. </source>
+        <source>No sub cost centers yet.</source>
       </trans-unit>
       <trans-unit id="featureCostCenterDetail-noBookings" datatype="html">
         <source>No bookings in the selected period.</source>
@@ -14268,10 +14091,7 @@
         <source>Assigned by</source>
       </trans-unit>
       <trans-unit id="featureCostCenterJournal-empty" datatype="html">
-        <source>No bookings. Issued invoices, credit notes and supplier invoices are booked onto cost centers automatically.</source>
-      </trans-unit>
-      <trans-unit id="featureCostCenterJournal-reallocateHint" datatype="html">
-        <source> Moves an amount from one cost center to another (internal transfer); both bookings are reversible together. </source>
+        <source>No bookings.</source>
       </trans-unit>
       <trans-unit id="featureCostCenterJournal-fromCenter" datatype="html">
         <source>From cost center</source>
@@ -14298,7 +14118,7 @@
         <source>Active cost centers only</source>
       </trans-unit>
       <trans-unit id="featureCostCenters-empty" datatype="html">
-        <source>No cost centers yet. Create one and mark it as default to collect everything not assigned otherwise.</source>
+        <source>No cost centers yet.</source>
       </trans-unit>
       <trans-unit id="featureCostCenters-number" datatype="html">
         <source>Number</source>
@@ -14540,14 +14360,8 @@
       <trans-unit id="featureCatalogPrices-label" datatype="html">
         <source>Prices in other currencies</source>
       </trans-unit>
-      <trans-unit id="featureCatalogPrices-hint" datatype="html">
-        <source>Optional. Currencies without a price here are derived from the EUR price at today&apos;s ECB rate.</source>
-      </trans-unit>
       <trans-unit id="featureCatalogPrices-add" datatype="html">
         <source>Add currency</source>
-      </trans-unit>
-      <trans-unit id="featureCatalogPrices-empty" datatype="html">
-        <source>No prices in other currencies: all currencies are derived from EUR.</source>
       </trans-unit>
       <trans-unit id="featureCatalogPrices-currency" datatype="html">
         <source>Currency</source>
@@ -14653,9 +14467,6 @@
       </trans-unit>
       <trans-unit id="featureProjectDetail-billEffortNothing" datatype="html">
         <source> Nothing to bill: no unbilled time entries or trips are selected. </source>
-      </trans-unit>
-      <trans-unit id="featureProjectDetail-billEffortAdditionalLinesHint" datatype="html">
-        <source> Unbilled work and travel are billed as the first invoice lines. Add extra lines here if needed. </source>
       </trans-unit>
       <trans-unit id="featureAdminSupplierInvoices-lineVehicle" datatype="html">
         <source>Vehicle (optional)</source>
@@ -14921,9 +14732,6 @@
       <trans-unit id="featureVehiclesAccident-addWitness" datatype="html">
         <source>Add witness</source>
       </trans-unit>
-      <trans-unit id="featureVehiclesAccident-remove" datatype="html">
-        <source>Remove</source>
-      </trans-unit>
       <trans-unit id="featureVehiclesAccident-report" datatype="html">
         <source>Accident report (PDF)</source>
       </trans-unit>
@@ -15032,6 +14840,9 @@
       <trans-unit id="featureVehiclesFiles-upload" datatype="html">
         <source>Upload</source>
       </trans-unit>
+      <trans-unit id="featureVehiclesFiles-add" datatype="html">
+        <source>Add file</source>
+      </trans-unit>
       <trans-unit id="featureVehiclesFiles-empty" datatype="html">
         <source>No photos or documents yet.</source>
       </trans-unit>
@@ -15087,7 +14898,7 @@
         <source>Next check due</source>
       </trans-unit>
       <trans-unit id="featureVehiclesDrivers-empty" datatype="html">
-        <source>No drivers yet. Drivers appear with their first trip or licence check.</source>
+        <source>No drivers yet.</source>
       </trans-unit>
       <trans-unit id="featureVehiclesDrivers-deleteTitle" datatype="html">
         <source>Delete licence check?</source>
@@ -15196,9 +15007,6 @@
       </trans-unit>
       <trans-unit id="featureVehiclesTrip-edit" datatype="html">
         <source>Edit trip</source>
-      </trans-unit>
-      <trans-unit id="featureVehiclesTrip-removeWaypoint" datatype="html">
-        <source>Remove waypoint</source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrips-title" datatype="html">
         <source>Logbook</source>
@@ -16110,7 +15918,7 @@
         <source>Receipts</source>
       </trans-unit>
       <trans-unit id="featureVehiclesFuel-immutableHint" datatype="html">
-        <source> Fuel entries are bookings: once saved only notes and the supplier invoice can change. Void wrong entries with a reason. Add receipts after saving. </source>
+        <source>Fuel entries are bookings: once saved only notes and the supplier invoice can change. Void wrong entries with a reason.</source>
       </trans-unit>
       <trans-unit id="featureVehiclesFuel-supplierInvoice" datatype="html">
         <source>Supplier invoice (fuel card statement)</source>
@@ -16167,7 +15975,7 @@
         <source>Unbilled travel only</source>
       </trans-unit>
       <trans-unit id="featureVehiclesTrips-empty" datatype="html">
-        <source>No trips yet. Record a trip or import a GPX track.</source>
+        <source>No trips yet.</source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-tripBadge" datatype="html">
         <source>Logbook entry</source>
@@ -16181,23 +15989,14 @@
       <trans-unit id="featureVehiclesAccident-sectionParties" datatype="html">
         <source>Other parties</source>
       </trans-unit>
-      <trans-unit id="featureVehiclesAccident-noParties" datatype="html">
-        <source> No other parties involved. </source>
-      </trans-unit>
       <trans-unit id="featureVehiclesAccident-sectionWitnesses" datatype="html">
         <source>Witnesses</source>
-      </trans-unit>
-      <trans-unit id="featureVehiclesAccident-noWitnesses" datatype="html">
-        <source> No witnesses recorded. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-sectionDamage" datatype="html">
         <source>Damage and costs</source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-sectionPhotos" datatype="html">
         <source>Photos and documents</source>
-      </trans-unit>
-      <trans-unit id="featureVehiclesAccident-photosAfterSave" datatype="html">
-        <source> Add photos and documents after saving the report. </source>
       </trans-unit>
       <trans-unit id="featureVehiclesAccident-occurredAt" datatype="html">
         <source>Date and time</source>
@@ -16383,7 +16182,7 @@
         <source>Due and overdue only</source>
       </trans-unit>
       <trans-unit id="featureVehiclesMaintenance-emptyItems" datatype="html">
-        <source>No maintenance scheduled. Add the general inspection, services and other recurring checks.</source>
+        <source>No maintenance scheduled.</source>
       </trans-unit>
       <trans-unit id="featureVehiclesMaintenance-emptyRecords" datatype="html">
         <source>No maintenance recorded yet.</source>
@@ -16413,7 +16212,7 @@
         <source>All vehicle types</source>
       </trans-unit>
       <trans-unit id="featureVehicles-empty" datatype="html">
-        <source>No vehicles yet. Add the first vehicle of the fleet.</source>
+        <source>No vehicles yet.</source>
       </trans-unit>
       <trans-unit id="featureVehicles-deleteTitle" datatype="html">
         <source>Delete vehicle?</source>
@@ -18692,7 +18491,7 @@
         <source>All</source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-articleOrdersEmpty" datatype="html">
-        <source>No article orders yet. Customers order articles that are available in the shop.</source>
+        <source>No article orders yet.</source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-confirmArticleOrderTitle" datatype="html">
         <source>Confirm order?</source>
@@ -18928,15 +18727,6 @@
       <trans-unit id="featureShopAdmin-highlightText" datatype="html">
         <source>Text</source>
         </trans-unit>
-      <trans-unit id="featureShopAdmin-moveUp" datatype="html">
-        <source>Move up</source>
-        </trans-unit>
-      <trans-unit id="featureShopAdmin-moveDown" datatype="html">
-        <source>Move down</source>
-        </trans-unit>
-      <trans-unit id="featureShopAdmin-remove" datatype="html">
-        <source>Remove</source>
-        </trans-unit>
       <trans-unit id="featureShopAdmin-addSpecification" datatype="html">
         <source>Add specification</source>
         </trans-unit>
@@ -19036,9 +18826,6 @@
       <trans-unit id="featureServicePlans-planArticles" datatype="html">
         <source>Articles</source>
         </trans-unit>
-      <trans-unit id="featureServicePlans-planArticlesHint" datatype="html">
-        <source> Per billing period: every issued period invoice raises a withdrawal request. One time: one withdrawal request when the subscription starts. Lending: one lending request when the subscription starts. Requests are accepted in the inventory. </source>
-        </trans-unit>
       <trans-unit id="featureServicePlans-planArticleMode" datatype="html">
         <source>Handed out</source>
         </trans-unit>
@@ -19119,9 +18906,6 @@
         </trans-unit>
       <trans-unit id="featureShop-deleteAddressAction" datatype="html">
         <source> Delete </source>
-        </trans-unit>
-      <trans-unit id="featureShop-keepAddress" datatype="html">
-        <source> Keep </source>
         </trans-unit>
       <trans-unit id="featureShop-addDeliveryAddress" datatype="html">
         <source>Add address</source>
@@ -19498,12 +19282,6 @@
       <trans-unit id="featureServicePlans-baseCurrencyProviderPriced" datatype="html">
         <source>Plans priced by the provider stay in EUR.</source>
         </trans-unit>
-      <trans-unit id="featureCatalogPrices-hintBase" datatype="html">
-        <source>Optional. Currencies without a price here are converted from the <x id="base" equiv-text="base"/> price at today&apos;s ECB rate.</source>
-        </trans-unit>
-      <trans-unit id="featureCatalogPrices-emptyBase" datatype="html">
-        <source>No prices in other currencies: all currencies are converted from <x id="base" equiv-text="base"/>.</source>
-        </trans-unit>
       <trans-unit id="featureShop-description" datatype="html">
         <source>Description</source>
         </trans-unit>
@@ -19547,7 +19325,7 @@
         <source>Track parcel</source>
         </trans-unit>
       <trans-unit id="featureShipments-empty" datatype="html">
-        <source>No shipments yet. Shipped articles appear here with their tracking link.</source>
+        <source>No shipments yet.</source>
         </trans-unit>
       <trans-unit id="featureShipments-colStatus" datatype="html">
         <source>Status</source>
@@ -19616,7 +19394,7 @@
         <source>Withdrawn articles of this customer and address</source>
         </trans-unit>
       <trans-unit id="featureShipmentsAdmin-candidatesEmpty" datatype="html">
-        <source>No other withdrawn articles of this customer and delivery address are waiting for shipment.</source>
+        <source>No other articles are waiting for shipment.</source>
         </trans-unit>
       <trans-unit id="featureShipmentsAdmin-editCarrier" datatype="html">
         <source>Edit carrier and tracking</source>
@@ -19649,7 +19427,7 @@
         <source>All</source>
         </trans-unit>
       <trans-unit id="featureShipmentsAdmin-empty" datatype="html">
-        <source>No shipments yet. Add accepted withdrawal requests with a delivery address to a shipment from the inventory requests.</source>
+        <source>No shipments yet.</source>
         </trans-unit>
       <trans-unit id="featureShipmentsAdmin-colStatus" datatype="html">
         <source>Status</source>
@@ -19865,7 +19643,7 @@
         <source>Order <x id="name" equiv-text="name"/> was declined.</source>
         </trans-unit>
       <trans-unit id="featureBackordersAdmin-empty" datatype="html">
-        <source>No backorders. Plans and articles that cannot be delivered yet are listed here.</source>
+        <source>No backorders.</source>
         </trans-unit>
       <trans-unit id="featureBackordersAdmin-cancelTitle" datatype="html">
         <source>Cancel backorder?</source>
@@ -19934,7 +19712,7 @@
         <source>Your cart is empty</source>
         </trans-unit>
       <trans-unit id="featureCart-emptyMessage" datatype="html">
-        <source>Add plans or articles from the order pages. They stay in the cart until you check out.</source>
+        <source>Add plans or articles from the order pages.</source>
         </trans-unit>
       <trans-unit id="featureCart-removeLine" datatype="html">
         <source>Remove &quot;<x id="name" equiv-text="cartLineTitle(item)"/>&quot; from the cart</source>
@@ -20200,9 +19978,6 @@
       <trans-unit id="featureShipping-editTitle" datatype="html">
         <source>Edit shipping zone</source>
         </trans-unit>
-      <trans-unit id="featureShipping-removeRate" datatype="html">
-        <source>Remove rate</source>
-        </trans-unit>
       <trans-unit id="featureShipping-rateWeight" datatype="html">
         <source>Up to (kg)</source>
         </trans-unit>
@@ -20237,7 +20012,7 @@
         <source>No active shipping zone: shipping is not charged. Once zones exist, countries without a zone cannot receive goods.</source>
         </trans-unit>
       <trans-unit id="featureShipping-empty" datatype="html">
-        <source>No shipping zones yet. Without an active zone shipping is not charged.</source>
+        <source>No shipping zones yet.</source>
         </trans-unit>
       <trans-unit id="featureShipping-name" datatype="html">
         <source>Name</source>
@@ -20265,9 +20040,6 @@
         </trans-unit>
       <trans-unit id="featureShipping-rates" datatype="html">
         <source>Rates</source>
-        </trans-unit>
-      <trans-unit id="featureShipping-ratesHint" datatype="html">
-        <source>The smallest bracket whose maximum weight covers the order weight applies. Leave the weight empty for a rate that applies to any weight.</source>
         </trans-unit>
       <trans-unit id="featureShipping-addRate" datatype="html">
         <source>Add rate</source>
@@ -20376,9 +20148,6 @@
         </trans-unit>
       <trans-unit id="featureServicePlans-pictures" datatype="html">
         <source>Pictures</source>
-        </trans-unit>
-      <trans-unit id="featureServicePlans-picturesHint" datatype="html">
-        <source> Shown on the plan in the order catalog; the first picture is the cover. </source>
         </trans-unit>
       <trans-unit id="featureShopAdmin-planPictureDeleteMessage" datatype="html">
         <source>The picture <x id="name" equiv-text="name"/> will be removed from the plan.</source>
@@ -20951,17 +20720,11 @@
       <trans-unit id="featureAdminEmployeeProfiles-customDataTitle" datatype="html">
         <source>Custom data</source>
         </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataHelp" datatype="html">
-        <source> Admin-only key/value pairs for linking this employee to external systems (HR, payroll). Values are stored encrypted. </source>
-        </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-customDataFor" datatype="html">
         <source>Custom data for</source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-customDataAdd" datatype="html">
         <source>Add line</source>
-        </trans-unit>
-      <trans-unit id="featureAdminEmployeeProfiles-customDataEmpty" datatype="html">
-        <source> No custom data entries yet. </source>
         </trans-unit>
       <trans-unit id="featureAdminEmployeeProfiles-customDataKeyPlaceholder" datatype="html">
         <source>Key</source>
@@ -21274,12 +21037,6 @@
         </trans-unit>
       <trans-unit id="featureCatalogPrices-rateLabel" datatype="html">
         <source>Rates in other currencies</source>
-        </trans-unit>
-      <trans-unit id="featureCatalogPrices-rateHint" datatype="html">
-        <source>Optional. Currencies without a rate here are converted from the <x id="base" equiv-text="base"/> rate at the ECB rate of the day it applies.</source>
-        </trans-unit>
-      <trans-unit id="featureCatalogPrices-rateEmpty" datatype="html">
-        <source>No rates in other currencies: all currencies are converted from <x id="base" equiv-text="base"/>.</source>
         </trans-unit>
       <trans-unit id="featureVehiclesStatistics-driverTime" datatype="html">
         <source>Driver time (internal)</source>
@@ -21642,7 +21399,7 @@
         <source>Required by <x id="parents" equiv-text="parents"/></source>
         </trans-unit>
       <trans-unit id="featureChildAddonsPicker-empty" datatype="html">
-        <source> No other active add-ons in the catalog. </source>
+        <source>No other active add-ons yet.</source>
         </trans-unit>
       <trans-unit id="featureChildAddonsPicker-mandatory" datatype="html">
         <source>Mandatory</source>
@@ -21724,9 +21481,6 @@
         </trans-unit>
       <trans-unit id="featureDnsZones-labelMode" datatype="html">
         <source>Subdomain</source>
-        </trans-unit>
-      <trans-unit id="featureDnsZones-removeOffer" datatype="html">
-        <source>Remove</source>
         </trans-unit>
       <trans-unit id="featureDnsZones-offersDuplicate" datatype="html">
         <source>Each plan may only be listed once.</source>
@@ -21849,7 +21603,7 @@
         <source>No records yet.</source>
         </trans-unit>
       <trans-unit id="featureDnsManager-noGrants" datatype="html">
-        <source>No zones are available for this service yet. Add a subdomain or your own domain.</source>
+        <source>No zones are available for this service yet.</source>
         </trans-unit>
       <trans-unit id="featureDnsManager-type" datatype="html">
         <source>Type</source>
@@ -23059,9 +22813,6 @@
       <trans-unit id="featureScripts-envVariables" datatype="html">
         <source>Environment variables</source>
         </trans-unit>
-      <trans-unit id="featureScripts-addEnvVar" datatype="html">
-        <source>Add line</source>
-        </trans-unit>
       <trans-unit id="featureScripts-childAddons" datatype="html">
         <source>Child add-ons</source>
         </trans-unit>
@@ -23755,9 +23506,6 @@
       <trans-unit id="featureAdminOffers-issueHeldNotifyHint" datatype="html">
         <source>By email, and also by post to customers who prefer letters.</source>
         </trans-unit>
-      <trans-unit id="featureAdminInvoices-referencesHint" datatype="html">
-        <source> Leave empty to use the references of the selected subscription. </source>
-        </trans-unit>
       <trans-unit id="featureAdminInvoices-referencesTitle" datatype="html">
         <source>Customer references</source>
         </trans-unit>
@@ -23772,9 +23520,6 @@
         </trans-unit>
       <trans-unit id="featureAdminOffers-referencesTitle" datatype="html">
         <source>Customer references</source>
-        </trans-unit>
-      <trans-unit id="featureAdminProfiles-orderReferencesHeading" datatype="html">
-        <source>Order references</source>
         </trans-unit>
       <trans-unit id="featureAdminProfiles-referenceRegistryHeading" datatype="html">
         <source>References and documents</source>
@@ -23817,9 +23562,6 @@
         </trans-unit>
       <trans-unit id="featureCustomerReferences-contractReferenceLabel" datatype="html">
         <source>Contract reference</source>
-        </trans-unit>
-      <trans-unit id="featureCustomerReferences-datedOn" datatype="html">
-        <source>Dated <x id="INTERPOLATION" equiv-text="{{ date(item.issuedOn) }}"/></source>
         </trans-unit>
       <trans-unit id="featureCustomerReferences-deleteDocumentTitle" datatype="html">
         <source>Delete document?</source>
@@ -23911,9 +23653,6 @@
       <trans-unit id="featureCustomerReferences-save" datatype="html">
         <source>Save</source>
         </trans-unit>
-      <trans-unit id="featureCustomerReferences-searchLabel" datatype="html">
-        <source>Search</source>
-        </trans-unit>
       <trans-unit id="featureCustomerReferences-standingHint" datatype="html">
         <source>Printed as your reference on documents without an order reference of their own, e.g. a framework order.</source>
         </trans-unit>
@@ -23938,9 +23677,6 @@
       <trans-unit id="featureCustomerReferences-validUntilLabel" datatype="html">
         <source>Valid until</source>
         </trans-unit>
-      <trans-unit id="featureCustomerReferences-validUntilOn" datatype="html">
-        <source>Valid until <x id="INTERPOLATION" equiv-text="{{ date(item.validUntil) }}"/></source>
-        </trans-unit>
       <trans-unit id="featureCustomerReferences-valueLabel" datatype="html">
         <source>Reference</source>
         </trans-unit>
@@ -23956,14 +23692,8 @@
       <trans-unit id="featureOffers-acceptDialogTitle" datatype="html">
         <source>Accept offer</source>
         </trans-unit>
-      <trans-unit id="featureSubscriptions-orderReferencesHeading" datatype="html">
-        <source>Order references</source>
-        </trans-unit>
       <trans-unit id="featureSubscriptions-referenceRegistryHeading" datatype="html">
         <source>Your references and documents</source>
-        </trans-unit>
-      <trans-unit id="featureSubscriptions-referenceRegistryHint" datatype="html">
-        <source> Purchase orders, contracts and other references you used on orders, with the documents backing them. They are offered again on your next order. </source>
         </trans-unit>
       <trans-unit id="featureSupplierReferences-buyerReference" datatype="html">
         <source>Buyer reference</source>
@@ -24037,6 +23767,1035 @@
       <trans-unit id="featureSupplierReferences-previewTitle" datatype="html">
         <source>Our references</source>
         </trans-unit>
+      <trans-unit id="featureNotificationRouting-email" datatype="html">
+        <source>Email</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-cc" datatype="html">
+        <source>CC</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-addCc" datatype="html">
+        <source>Add CC</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccEmpty" datatype="html">
+        <source>No carbon copies.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-removeCc" datatype="html">
+        <source>Remove {label}</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccAdded" datatype="html">
+        <source>{label} added</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-ccRemoved" datatype="html">
+        <source>{label} removed</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-title" datatype="html">
+        <source>Custom notification routing</source>
+      </trans-unit>
+      <trans-unit id="fpcCollapsibleCard-show" datatype="html">
+        <source>Show</source>
+      </trans-unit>
+      <trans-unit id="fpcCollapsibleCard-hide" datatype="html">
+        <source>Hide</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintInvoicing" datatype="html">
+        <source>Invoices, credit notes and partial credits.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintPayments" datatype="html">
+        <source>Payment confirmations, failed payments and dunning notices.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintSales" datatype="html">
+        <source>Offers, order confirmations and shipment notices.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintContracts" datatype="html">
+        <source>Renewal reminders, price changes, cancellations and withdrawals.</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintService" datatype="html">
+        <source>Configuration changes, add-ons and access notices.</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeLabel" datatype="html">
+        <source>Invoice emails for this reference</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-routeSave" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-setRecipient" datatype="html">
+        <source>Set recipient</source>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-removeRecipient" datatype="html">
+        <source>Remove custom recipient</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-referencesCardTitle" datatype="html">
+        <source>E-invoicing and order references</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-referencesCardTitle" datatype="html">
+        <source>E-invoicing and order references</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-contactCardTitle" datatype="html">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-addressCardTitle" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-contactCardTitle" datatype="html">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-addressCardTitle" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-contactCardTitle" datatype="html">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-addressCardTitle" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-billingCurrencyCardTitle" datatype="html">
+        <source>Billing currency</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-billingCurrencyCardTitle" datatype="html">
+        <source>Billing currency</source>
+      </trans-unit>
+      <trans-unit id="featureBillingCurrency-lockedWarning" datatype="html">
+        <source>The billing currency cannot be changed while something is still open</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-identityCardTitle" datatype="html">
+        <source>Profile details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-identityCardTitle" datatype="html">
+        <source>Profile details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-identityCardTitle" datatype="html">
+        <source>Profile details</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-addAria" datatype="html">
+        <source>Add reference</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-colDocuments" datatype="html">
+        <source>Documents</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-colInUse" datatype="html">
+        <source>In use</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-colRecipient" datatype="html">
+        <source>Invoice recipient</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-createReferenceCard" datatype="html">
+        <source>Reference</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-createTitle" datatype="html">
+        <source>Add reference</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-details" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-documentsCard" datatype="html">
+        <source>Documents</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-noDocuments" datatype="html">
+        <source>No documents yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-notInUse" datatype="html">
+        <source>Not used yet</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-searchPlaceholder" datatype="html">
+        <source>Search references</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-tableLabel" datatype="html">
+        <source>References</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-identityCardTitle" datatype="html">
+        <source>Profile details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-contactCardTitle" datatype="html">
+        <source>Contact</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-addressCardTitle" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-accountDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-accountSettingsCardTitle" datatype="html">
+        <source>Settings</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-taxCodeAccountsCardTitle" datatype="html">
+        <source>Accounts</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-taxCodeBoxesCardTitle" datatype="html">
+        <source>Tax return boxes</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-taxCodeDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-taxCodeOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAssets-createDepreciationCardTitle" datatype="html">
+        <source>Depreciation</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAssets-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAssets-createNotesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-accountBankCardTitle" datatype="html">
+        <source>Bank details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-accountDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-accountOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-mappingColumnsCardTitle" datatype="html">
+        <source>Column mapping</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-mappingDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-ruleConditionCardTitle" datatype="html">
+        <source>Condition</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-ruleTargetCardTitle" datatype="html">
+        <source>Assign to</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-uploadFileCardTitle" datatype="html">
+        <source>File</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-uploadOptionsCardTitle" datatype="html">
+        <source>Import options</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingJournal-manualDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingOverview-chartDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingOverview-chartStartCardTitle" datatype="html">
+        <source>Starting point</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-implementationCardTitle" datatype="html">
+        <source>Implementation</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-pricingCardTitle" datatype="html">
+        <source>Pricing</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDatevExports-periodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDatevExports-scopeCardTitle" datatype="html">
+        <source>Scope</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createCustomerCardTitle" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createNoteCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createSupplierCardTitle" datatype="html">
+        <source>Supplier</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createSupplierDatesCardTitle" datatype="html">
+        <source>Dates</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createSupplierDocumentCardTitle" datatype="html">
+        <source>Document</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createSupplierOrderRefsCardTitle" datatype="html">
+        <source>Order references</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-editNoteCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-editSupplierDatesCardTitle" datatype="html">
+        <source>Dates</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-editSupplierDetailsCardTitle" datatype="html">
+        <source>Invoice details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-editSupplierOrderRefsCardTitle" datatype="html">
+        <source>Order references</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-createPricingCardTitle" datatype="html">
+        <source>Pricing</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-createTravelCardTitle" datatype="html">
+        <source>Travel</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-editDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-editPricingCardTitle" datatype="html">
+        <source>Pricing</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProjects-editTravelCardTitle" datatype="html">
+        <source>Travel</source>
+      </trans-unit>
+      <trans-unit id="featureAdminPromotions-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminPromotions-discountCardTitle" datatype="html">
+        <source>Discount</source>
+      </trans-unit>
+      <trans-unit id="featureAdminPromotions-redemptionCardTitle" datatype="html">
+        <source>Redemption</source>
+      </trans-unit>
+      <trans-unit id="featureAdminPromotions-scopeCardTitle" datatype="html">
+        <source>Applies to</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutAmountsCardTitle" datatype="html">
+        <source>Amounts</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-payoutDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-budgetAmountsCardTitle" datatype="html">
+        <source>Budget</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterDetail-budgetNotesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reallocateBookingCardTitle" datatype="html">
+        <source>Booking</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterJournal-reallocateCentersCardTitle" datatype="html">
+        <source>Cost centers</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-formDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-formOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-formValidityCardTitle" datatype="html">
+        <source>Validity</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-recordCardTitle" datatype="html">
+        <source>Record</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-recordOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-editDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-editOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-optionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-providerCardTitle" datatype="html">
+        <source>Provider</source>
+      </trans-unit>
+      <trans-unit id="featureInventory-warehouseAddressCardTitle" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureInventory-warehouseDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryArticleForm-optionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryLend-lendingCardTitle" datatype="html">
+        <source>Lending</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryMove-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryMove-locationCardTitle" datatype="html">
+        <source>Location</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryMove-quantityCardTitle" datatype="html">
+        <source>Quantity</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryReturn-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryReturn-returnCardTitle" datatype="html">
+        <source>Return</source>
+      </trans-unit>
+      <trans-unit id="featureMeters-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureMeters-pricingCardTitle" datatype="html">
+        <source>Usage and pricing</source>
+      </trans-unit>
+      <trans-unit id="featureNotifications-endpointCardTitle" datatype="html">
+        <source>Endpoint</source>
+      </trans-unit>
+      <trans-unit id="featureNotifications-eventsCardTitle" datatype="html">
+        <source>Events</source>
+      </trans-unit>
+      <trans-unit id="featureNotifications-securityCardTitle" datatype="html">
+        <source>Security</source>
+      </trans-unit>
+      <trans-unit id="featureProjectBoard-createContentCardTitle" datatype="html">
+        <source>Content</source>
+      </trans-unit>
+      <trans-unit id="featureProjectBoard-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billBillingCardTitle" datatype="html">
+        <source>Billing</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billDeliveryCardTitle" datatype="html">
+        <source>Note and delivery</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-billPeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-createTimeDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-createTimeTimeCardTitle" datatype="html">
+        <source>Time</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-editTimeDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-editTimeTimeCardTitle" datatype="html">
+        <source>Time</source>
+      </trans-unit>
+      <trans-unit id="featureScripts-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureScripts-provisioningCardTitle" datatype="html">
+        <source>Provisioning</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-billingCardTitle" datatype="html">
+        <source>Billing</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-customerChoicesCardTitle" datatype="html">
+        <source>Customer choices</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-pricesCardTitle" datatype="html">
+        <source>Prices</source>
+      </trans-unit>
+      <trans-unit id="featureServiceTypes-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureServiceTypes-optionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureShipping-currencyCardTitle" datatype="html">
+        <source>Currency and free shipping</source>
+      </trans-unit>
+      <trans-unit id="featureShipping-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureShop-deliveryAddressCardTitle" datatype="html">
+        <source>Address</source>
+      </trans-unit>
+      <trans-unit id="featureShop-deliveryRecipientCardTitle" datatype="html">
+        <source>Recipient</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderConfigurationCardTitle" datatype="html">
+        <source>Configuration</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderPlanCardTitle" datatype="html">
+        <source>Plan</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-orderServerCardTitle" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-createAccessCardTitle" datatype="html">
+        <source>Access</source>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-createConfirmationCardTitle" datatype="html">
+        <source>Confirmation</source>
+      </trans-unit>
+      <trans-unit id="featureTokenManager-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureVehicles-notesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-checkCardTitle" datatype="html">
+        <source>Check</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-driverCardTitle" datatype="html">
+        <source>Driver</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-licenceCardTitle" datatype="html">
+        <source>Driving licence</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesDrivers-notesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-amountsCardTitle" datatype="html">
+        <source>Amounts</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-driverCardTitle" datatype="html">
+        <source>Driver</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-locationCardTitle" datatype="html">
+        <source>Location</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-notesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-refuellingCardTitle" datatype="html">
+        <source>Refuelling</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-detailsCardTitle" datatype="html">
+        <source>Trip details</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesGpx-trackCardTitle" datatype="html">
+        <source>Track</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-itemDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-itemNotesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-itemRemindersCardTitle" datatype="html">
+        <source>Reminders</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-itemScheduleCardTitle" datatype="html">
+        <source>Schedule</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-recordCostsCardTitle" datatype="html">
+        <source>Workshop and costs</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-recordDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-recordNotesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-businessCardTitle" datatype="html">
+        <source>Business purpose</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-driverCardTitle" datatype="html">
+        <source>Driver</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-notesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-routeCardTitle" datatype="html">
+        <source>Route</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-tripCardTitle" datatype="html">
+        <source>Trip</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-loadFailed" datatype="html">
+        <source>Service plans could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceTypes-loadFailed" datatype="html">
+        <source>Service providers could not be loaded.</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-importFileCardTitle" datatype="html">
+        <source>File</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAssets-depreciationPeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAssets-disposeDetailsCardTitle" datatype="html">
+        <source>Disposal</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingOverview-fxRateCardTitle" datatype="html">
+        <source>Rate</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingOverview-closeNextYearCardTitle" datatype="html">
+        <source>Next year</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingOverview-closeBalancesCardTitle" datatype="html">
+        <source>Balances</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingVat-submitFilingCardTitle" datatype="html">
+        <source>Filing</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingVat-payPaymentCardTitle" datatype="html">
+        <source>Payment</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-billNowCustomersCardTitle" datatype="html">
+        <source>Customers</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-confirmActionDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-issueSupplierDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-issueDeliveryCardTitle" datatype="html">
+        <source>Delivery</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-customDataEntriesCardTitle" datatype="html">
+        <source>Entries</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataEntriesCardTitle" datatype="html">
+        <source>Entries</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-revaluePeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureAdminFileExplorer-verifyFileCardTitle" datatype="html">
+        <source>File</source>
+      </trans-unit>
+      <trans-unit id="featureAdminFileExplorer-searchDocumentCardTitle" datatype="html">
+        <source>Document</source>
+      </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierCostCardTitle" datatype="html">
+        <source>Cost</source>
+      </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addRequestsCardTitle" datatype="html">
+        <source>Requests</source>
+      </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierTrackingCardTitle" datatype="html">
+        <source>Tracking</source>
+      </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-carrierNotesCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-customDataEntriesCardTitle" datatype="html">
+        <source>Entries</source>
+      </trans-unit>
+      <trans-unit id="featureInventory-compartmentCardTitle" datatype="html">
+        <source>Compartment</source>
+      </trans-unit>
+      <trans-unit id="featureInventory-addArticleCardTitle" datatype="html">
+        <source>Article</source>
+      </trans-unit>
+      <trans-unit id="featureDnsManager-addDomainCardTitle" datatype="html">
+        <source>Domain</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-optionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-periodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenters-rebuildPeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureCustomerReferences-subscriptionReferencesCardTitle" datatype="html">
+        <source>References</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-issueCardTitle" datatype="html">
+        <source>Delivery</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-pauseCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-waiveCardTitle" datatype="html">
+        <source>Note</source>
+      </trans-unit>
+      <trans-unit id="featureDunningModal-markSentCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureInventory-addLocationCardTitle" datatype="html">
+        <source>Location</source>
+      </trans-unit>
+      <trans-unit id="featureInventory-imageAltCardTitle" datatype="html">
+        <source>Picture</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryLabels-labelsCardTitle" datatype="html">
+        <source>Labels</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryLabels-printCardTitle" datatype="html">
+        <source>Print</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryLendings-articleCardTitle" datatype="html">
+        <source>Article</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryRequests-acceptDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryRequests-rejectReasonCardTitle" datatype="html">
+        <source>Reason</source>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-odometerReadingCardTitle" datatype="html">
+        <source>Reading</source>
+      </trans-unit>
+      <trans-unit id="featureVehicleDetail-logbookPeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesVoid-reasonCardTitle" datatype="html">
+        <source>Reason</source>
+      </trans-unit>
+      <trans-unit id="featureExchangeRates-rateCardTitle" datatype="html">
+        <source>Rate</source>
+      </trans-unit>
+      <trans-unit id="featureInvoices-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-acceptReferencesCardTitle" datatype="html">
+        <source>References</source>
+      </trans-unit>
+      <trans-unit id="featureProjectBoard-timeEntryCardTitle" datatype="html">
+        <source>Time entry</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-effortReportPeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-effortReportOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureProjectMilestones-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureProjectMilestones-editDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featurePromotions-applyCodeCardTitle" datatype="html">
+        <source>Promotion code</source>
+      </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendReasonCardTitle" datatype="html">
+        <source>Reason</source>
+      </trans-unit>
+      <trans-unit id="featureShop-articleOrderCardTitle" datatype="html">
+        <source>Order</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeServerTypeCardTitle" datatype="html">
+        <source>Server type</source>
+      </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeAddonsCardTitle" datatype="html">
+        <source>Add-ons</source>
+      </trans-unit>
+      <trans-unit id="featureAppManager-detailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureUserManager-accountCardTitle" datatype="html">
+        <source>Account</source>
+      </trans-unit>
+      <trans-unit id="featureUserManager-emailConfirmationCardTitle" datatype="html">
+        <source>Email confirmation</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-purchasingCardTitle" datatype="html">
+        <source>Purchasing</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-entryDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-noteCardTitle" datatype="html">
+        <source>Note</source>
+      </trans-unit>
+      <trans-unit id="featureCollectionCase-closeCardTitle" datatype="html">
+        <source>Outcome</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-createDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-editDetailsCardTitle" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-createNoteCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-editNoteCardTitle" datatype="html">
+        <source>Notes</source>
+      </trans-unit>
+      <trans-unit id="featureAdminInvoices-createTypeCardTitle" datatype="html">
+        <source>Invoice</source>
+      </trans-unit>
+      <trans-unit id="featureNotifications-rotateOverlapCardTitle" datatype="html">
+        <source>Rotation</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-deleteOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addToShipmentCardTitle" datatype="html">
+        <source>Shipment</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-redeployOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureContainerManager-removeOptionsCardTitle" datatype="html">
+        <source>Options</source>
+      </trans-unit>
+      <trans-unit id="featureAdminDunning-releaseDeliveryCardTitle" datatype="html">
+        <source>Delivery</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-matchTransactionCardTitle" datatype="html">
+        <source>Transaction</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-ledgerPeriodCardTitle" datatype="html">
+        <source>Period</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAccounts-ledgerBookingsCardTitle" datatype="html">
+        <source>Bookings</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingJournal-entryCardTitle" datatype="html">
+        <source>Entry</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingAssets-assetCardTitle" datatype="html">
+        <source>Asset</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingOverview-closeResultCardTitle" datatype="html">
+        <source>Result</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-uploadImportCardTitle" datatype="html">
+        <source>Import</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-sharesCardTitle" datatype="html">
+        <source>Shares</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryRequests-requestCardTitle" datatype="html">
+        <source>Request</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryReturn-lendingCardTitle" datatype="html">
+        <source>Lending</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryMove-articleCardTitle" datatype="html">
+        <source>Article</source>
+      </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addToShipmentArticleCardTitle" datatype="html">
+        <source>Article</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesFuel-entryCardTitle" datatype="html">
+        <source>Entry</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesMaintenance-recordCardTitle" datatype="html">
+        <source>Record</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-statusCardTitle" datatype="html">
+        <source>Status</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-routeCardTitle" datatype="html">
+        <source>Route</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTripDetail-tripCardTitle" datatype="html">
+        <source>Trip</source>
+      </trans-unit>
+      <trans-unit id="featureInvoices-previewInvoiceCardTitle" datatype="html">
+        <source>Invoice</source>
+      </trans-unit>
+      <trans-unit id="featureOffers-previewOfferCardTitle" datatype="html">
+        <source>Offer</source>
+      </trans-unit>
+      <trans-unit id="featureAdminBilling-auditEntriesCardTitle" datatype="html">
+        <source>Entries</source>
+      </trans-unit>
+      <trans-unit id="featureAdminOffers-auditEntriesCardTitle" datatype="html">
+        <source>Entries</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-customDataCustomerCardTitle" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-trustCustomerCardTitle" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-customDataSupplierCardTitle" datatype="html">
+        <source>Supplier</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataEmployeeCardTitle" datatype="html">
+        <source>Employee</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-metersSubscriptionCardTitle" datatype="html">
+        <source>Subscription</source>
+      </trans-unit>
+      <trans-unit id="featureAdminPromotions-redemptionsEntriesCardTitle" datatype="html">
+        <source>Entries</source>
+      </trans-unit>
+      <trans-unit id="featureShipments-detailsShipmentCardTitle" datatype="html">
+        <source>Shipment</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-editZoneCardTitle" datatype="html">
+        <source>Zone</source>
+      </trans-unit>
+      <trans-unit id="featureNotifications-deliveriesCardTitle" datatype="html">
+        <source>Deliveries</source>
+      </trans-unit>
+      <trans-unit id="featureAppManager-grantsCardTitle" datatype="html">
+        <source>Authorizations</source>
+      </trans-unit>
+      <trans-unit id="featureProjectBoard-activityActionAttachmentAdded" datatype="html">
+        <source>Attachment added</source>
+      </trans-unit>
+      <trans-unit id="featureProjectBoard-activityActionAttachmentRemoved" datatype="html">
+        <source>Attachment removed</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-add" datatype="html">
+        <source>Add</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-remove" datatype="html">
+        <source>Remove {label}</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-moveUp" datatype="html">
+        <source>Move {label} up</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-moveDown" datatype="html">
+        <source>Move {label} down</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-empty" datatype="html">
+        <source>No entries yet.</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-added" datatype="html">
+        <source>{label} added</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-removed" datatype="html">
+        <source>{label} removed</source>
+      </trans-unit>
+      <trans-unit id="fpcListEditor-moved" datatype="html">
+        <source>{label} moved</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-addEnvVariable" datatype="html">
+        <source>Add variable</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-noEnvVariables" datatype="html">
+        <source>No variables yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-envVariableItem" datatype="html">
+        <source>Variable</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-noMetersYet" datatype="html">
+        <source>No meters attached yet.</source>
+      </trans-unit>
+      <trans-unit id="featureScripts-addEnvVariable" datatype="html">
+        <source>Add variable</source>
+      </trans-unit>
+      <trans-unit id="featureScripts-noEnvVariables" datatype="html">
+        <source>No variables yet.</source>
+      </trans-unit>
+      <trans-unit id="featureScripts-envVariableItem" datatype="html">
+        <source>Variable</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-addOrderingHighlight" datatype="html">
+        <source>Add highlight</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-noHighlights" datatype="html">
+        <source>No highlights yet.</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-highlightItem" datatype="html">
+        <source>Highlight</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-noInventoryArticles" datatype="html">
+        <source>No articles yet.</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-inventoryArticleItem" datatype="html">
+        <source>Article</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-noMetersYet" datatype="html">
+        <source>No meters attached yet.</source>
+      </trans-unit>
+      <trans-unit id="featureServiceTypes-noMetersYet" datatype="html">
+        <source>No meters attached yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingBanking-targetItem" datatype="html">
+        <source>Target</source>
+      </trans-unit>
+      <trans-unit id="featureAccountingJournal-lineItem" datatype="html">
+        <source>Line</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-sharePercent" datatype="html">
+        <source>Percent</source>
+      </trans-unit>
+      <trans-unit id="featureCostCenterAllocations-receiverItem" datatype="html">
+        <source>Receiver</source>
+      </trans-unit>
+      <trans-unit id="featureDnsZones-offersEmpty" datatype="html">
+        <source>No plan offers yet.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-levels" datatype="html">
+        <source>Dunning levels</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-empty" datatype="html">
+        <source>No dunning levels yet.</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-levelItem" datatype="html">
+        <source>Level</source>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-introLabel" datatype="html">
+        <source>Introduction</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-customDataNone" datatype="html">
+        <source>No custom data yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminProfiles-customDataItem" datatype="html">
+        <source>Entry</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataNone" datatype="html">
+        <source>No custom data yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-customDataItem" datatype="html">
+        <source>Entry</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-customDataNone" datatype="html">
+        <source>No custom data yet.</source>
+      </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-customDataItem" datatype="html">
+        <source>Entry</source>
+      </trans-unit>
+      <trans-unit id="featureShopAdmin-noHighlights" datatype="html">
+        <source>No highlights yet.</source>
+      </trans-unit>
+      <trans-unit id="featureShopAdmin-noSpecifications" datatype="html">
+        <source>No specifications yet.</source>
+      </trans-unit>
+      <trans-unit id="featureShopAdmin-highlightItem" datatype="html">
+        <source>Highlight</source>
+      </trans-unit>
+      <trans-unit id="featureShopAdmin-specificationItem" datatype="html">
+        <source>Specification</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryArticleForm-noLocations" datatype="html">
+        <source>No locations yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryArticleForm-locationItem" datatype="html">
+        <source>Location</source>
+      </trans-unit>
+      <trans-unit id="featureInventoryRequests-noAllocations" datatype="html">
+        <source>No compartments yet.</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-noPartiesYet" datatype="html">
+        <source>No other parties yet.</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesAccident-noWitnessesYet" datatype="html">
+        <source>No witnesses yet.</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-noWaypoints" datatype="html">
+        <source>No waypoints yet.</source>
+      </trans-unit>
+      <trans-unit id="featureVehiclesTrip-waypoints" datatype="html">
+        <source>Waypoints</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-emptyShort" datatype="html">
+        <source>No prices in other currencies yet.</source>
+      </trans-unit>
+      <trans-unit id="featureCatalogPrices-rateEmptyShort" datatype="html">
+        <source>No rates in other currencies yet.</source>
+      </trans-unit>
+      <trans-unit id="featureShipping-rateWord" datatype="html">
+        <source>Rate</source>
+      </trans-unit>
+      <trans-unit id="featureAddons-newMeterRow" datatype="html">
+        <source>New meter</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-newMeterRow" datatype="html">
+        <source>New meter</source>
+      </trans-unit>
+      <trans-unit id="featureServiceTypes-newMeterRow" datatype="html">
+        <source>New meter</source>
+      </trans-unit>
+      <trans-unit id="featureServicePlans-requiredMeter" datatype="html">
+        <source>Required</source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-includedUsage" datatype="html">
+        <source><x id="count" equiv-text="included"/> included</source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-oneExtraCurrency" datatype="html">
+        <source>+1 currency</source>
+      </trans-unit>
+      <trans-unit id="featureMeterAttachments-extraCurrencies" datatype="html">
+        <source>+<x id="count" equiv-text="count"/> currencies</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

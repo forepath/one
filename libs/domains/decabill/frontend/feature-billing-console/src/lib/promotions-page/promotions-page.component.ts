@@ -35,6 +35,7 @@ import {
   FpcTabGroupComponent,
   FpcTableCellDirective,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { map, switchMap } from 'rxjs';
 
@@ -74,6 +75,7 @@ type PromotionsTab = 'active' | 'history';
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcEmptyStateComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcTabComponent,

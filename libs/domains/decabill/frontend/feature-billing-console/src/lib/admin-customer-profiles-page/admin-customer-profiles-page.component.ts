@@ -23,6 +23,10 @@ import {
   type CustomerProfileDto,
   type CustomerReferenceScope,
   type VatIdValidationStatus,
+  fromNotificationRoutingForm,
+  type NotificationRoutingForm,
+  toNotificationRoutingForm,
+  type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
 import {
@@ -42,14 +46,24 @@ import {
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
-  FpcFormTextDirective,
+  FpcItemCardComponent,
+  FpcInputGroupComponent,
+  FpcCollapsibleCardComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { firstValueFrom } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE, withOptionalCountry } from '../billing-country-options';
 import { DEFAULT_BILLING_CURRENCY, formatBillingDate } from '../billing-format';
-import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import {
+  showBillingModal,
+  watchBillingMutationModalClose,
+  type BillingModalSwapState,
+  restoreUnderlyingBillingModal,
+  swapToOverlayBillingModal,
+} from '../billing-modal';
 import {
   getCustomerTrustLevelIconClass,
   getCustomerTrustLevelLabel,
@@ -58,14 +72,20 @@ import {
   getProfileCompleteLabel,
   getProfileCompleteTextClass,
   getUnavailableLabel,
+  getVatIdValidationStatusIconClass,
   getVatIdValidationStatusLabel,
 } from '../billing-status-labels';
+import { CustomerReferenceDialogsComponent } from '../customer-references/customer-reference-dialogs/customer-reference-dialogs.component';
 import { CustomerReferencesRegistryComponent } from '../customer-references/customer-references-registry/customer-references-registry.component';
 import { StandingReferenceFieldsComponent } from '../customer-references/standing-reference-fields/standing-reference-fields.component';
 import { DeliveryPreferenceFieldComponent } from '../document-delivery/delivery-preference-field/delivery-preference-field.component';
 import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-fields/einvoice-settings-fields.component';
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
-import { BillingCurrencyFieldComponent } from '../shared/billing-currency-field/billing-currency-field.component';
+import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
+import {
+  BillingCurrencyFieldComponent,
+  billingCurrencyLockedLabel,
+} from '../shared/billing-currency-field/billing-currency-field.component';
 import {
   DB_DL_DELETE,
   dbBulkSummary,
@@ -82,11 +102,17 @@ import { trustState } from '../shared/table-states';
   selector: 'framework-admin-customer-profiles-page',
   standalone: true,
   imports: [
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
+    FpcInputGroupComponent,
     CustomerReferencesRegistryComponent,
+    CustomerReferenceDialogsComponent,
     StandingReferenceFieldsComponent,
+    NotificationRoutingFieldsComponent,
+    FpcCollapsibleCardComponent,
+    FpcItemCardComponent,
     DeliveryPreferenceFieldComponent,
     BillingCurrencyFieldComponent,
-    FpcFormTextDirective,
     CommonModule,
     FormsModule,
     BillingAdminUserSelectComponent,
@@ -114,6 +140,14 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
   readonly createModalOpen = signal(false);
   readonly editModalOpen = signal(false);
+  /** Reference registry card: open state kept across the dialog swap (the profile modal re-renders its content). */
+  readonly referenceRegistryOpen = signal(false);
+  readonly referenceRegistryReload = signal(0);
+  readonly referenceCreateOpen = signal(false);
+  readonly referenceDetailsOpen = signal(false);
+  readonly referenceDetailsItem = signal<CustomerReferenceItem | null>(null);
+  private readonly referenceDialogSwap: BillingModalSwapState = { suspended: false };
+
   readonly deleteModalOpen = signal(false);
   readonly trustScoreModalOpen = signal(false);
   readonly customDataModalOpen = signal(false);
@@ -259,6 +293,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
   readonly deleteLabel = DB_DL_DELETE;
   /** Accessible names of the custom-data row inputs (no visible label): "Key 1", "Value <key>". */
   readonly customDataKeyLabel = $localize`:@@featureAdminProfiles-customDataKeyPlaceholder:Key`;
+  readonly customDataAddLabel = $localize`:@@featureAdminProfiles-customDataAdd:Add line`;
+  readonly customDataEmptyText = $localize`:@@featureAdminProfiles-customDataNone:No custom data yet.`;
+  private readonly customDataEntryWord = $localize`:@@featureAdminProfiles-customDataItem:Entry`;
+  readonly customDataItemLabel = (row: { key: string }, index: number): string =>
+    row.key.trim() || `${this.customDataEntryWord} ${index + 1}`;
   readonly customDataValueLabel = $localize`:@@featureAdminProfiles-customDataValuePlaceholder:Value`;
   readonly recomputeLabel = $localize`:@@featureAdminProfiles-bulkRecompute:Recompute trust`;
   readonly bulkDeleteTitle = $localize`:@@featureAdminProfiles-bulkDeleteTitle:Delete billing profiles?`;
@@ -284,6 +323,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
   ];
 
   createForm: CustomerProfileDto & { userId: string } = this.emptyCreateForm();
+  /** Custom notification routing of the create / edit forms (shared `profileFields` template, keyed by prefix). */
+  /** Warning on the billing currency card while the currency cannot change. */
+  readonly currencyLockedLabel = billingCurrencyLockedLabel();
+  createRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
+  editRouting: NotificationRoutingForm = toNotificationRoutingForm(null);
   /** Reference registry of the customer being edited. */
   readonly editReferencesScope = signal<CustomerReferenceScope | null>(null);
   editForm: CustomerProfileDto & {
@@ -368,6 +412,29 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
     queueMicrotask(() => this.createUserSelect?.reset());
   }
 
+  /** Plus in the registry: the profile modal steps aside for the create dialog and comes back when it closes. */
+  openReferenceCreate(): void {
+    swapToOverlayBillingModal({
+      underlyingOpen: this.editModalOpen,
+      overlayOpen: this.referenceCreateOpen,
+      swapState: this.referenceDialogSwap,
+    });
+  }
+
+  /** A registry row: same swap for the details dialog (documents, invoice recipient). */
+  openReferenceDetails(item: CustomerReferenceItem): void {
+    this.referenceDetailsItem.set(item);
+    swapToOverlayBillingModal({
+      underlyingOpen: this.editModalOpen,
+      overlayOpen: this.referenceDetailsOpen,
+      swapState: this.referenceDialogSwap,
+    });
+  }
+
+  onReferenceDialogClosed(): void {
+    restoreUnderlyingBillingModal({ underlyingOpen: this.editModalOpen, swapState: this.referenceDialogSwap });
+  }
+
   openEditModal(profile: AdminCustomerProfileListItem): void {
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
@@ -397,6 +464,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
           orderReferenceRequired: full.orderReferenceRequired ?? false,
           preferredDeliveryChannel: full.preferredDeliveryChannel ?? 'email',
         };
+        this.editRouting = toNotificationRoutingForm(full.notificationRouting);
         this.editReferencesScope.set({ kind: 'admin', userId: full.userId });
         this.editCurrency = full.effectiveCurrency || DEFAULT_BILLING_CURRENCY;
         this.editCurrencyInitial = this.editCurrency;
@@ -454,6 +522,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
     this.customDataRows = list;
   }
 
+  /** The e-invoice address is empty or valid (an invalid one blocks saving, so its card opens). */
+  einvoiceEndpointValid(endpoint: string | null | undefined): boolean {
+    return isEinvoiceEndpointValid(endpoint);
+  }
+
   submitCreate(): void {
     if (!this.createForm.userId) return;
 
@@ -462,7 +535,13 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
     const { userId, ...dto } = this.createForm;
 
     this.facade.createProfile(
-      withOptionalCountry({ userId, ...dto, ...einvoiceSettingsPayload(dto), ...standingReferencePayload(dto) }),
+      withOptionalCountry({
+        userId,
+        ...dto,
+        ...einvoiceSettingsPayload(dto),
+        ...standingReferencePayload(dto),
+        notificationRouting: fromNotificationRoutingForm(this.createRouting),
+      }),
     );
   }
 
@@ -482,7 +561,12 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
     // The billing currency is only sent when it was changed (and may change: nothing open).
     const currencyChanged = this.editCurrencyChangeable && this.editCurrency !== this.editCurrencyInitial;
-    const profile = withOptionalCountry({ ...dto, ...einvoiceSettingsPayload(dto), ...standingReferencePayload(dto) });
+    const profile = withOptionalCountry({
+      ...dto,
+      ...einvoiceSettingsPayload(dto),
+      ...standingReferencePayload(dto),
+      notificationRouting: fromNotificationRoutingForm(this.editRouting),
+    });
 
     if (currencyChanged) {
       this.facade.updateProfile(id, profile, this.editCurrency);
@@ -577,6 +661,10 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
     return getVatIdValidationStatusLabel(status);
   }
 
+  vatIdValidationStatusIconClass(status: string | null | undefined): string {
+    return getVatIdValidationStatusIconClass(status);
+  }
+
   profileTrustLabel(level: CustomerTrustLevel | null | undefined): string {
     return getCustomerTrustLevelLabel(level);
   }
@@ -663,10 +751,24 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
 
   private resetCreateForm(): void {
     this.createForm = this.emptyCreateForm();
+    this.createRouting = toNotificationRoutingForm(null);
+  }
+
+  routingFor(prefix: string): NotificationRoutingForm {
+    return prefix === 'edit' ? this.editRouting : this.createRouting;
+  }
+
+  setRouting(prefix: string, routing: NotificationRoutingForm): void {
+    if (prefix === 'edit') {
+      this.editRouting = routing;
+    } else {
+      this.createRouting = routing;
+    }
   }
 
   private resetEditForm(): void {
     this.editForm = this.emptyEditForm();
+    this.editRouting = toNotificationRoutingForm(null);
   }
 
   private resetCustomDataForm(): void {

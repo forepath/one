@@ -1,11 +1,13 @@
-<h3 class="h6 mt-3" i18n="@@featureSupplierReferences-supportingTitle">Supporting documents</h3>
 @if (error(); as message) {
   <fpc-alert variant="danger" class="mb-2" [message]="message" />
 }
 @if (documents().length === 0) {
-  <p class="small text-body-secondary" i18n="@@featureSupplierReferences-supportingEmpty">
-    No supporting documents yet.
-  </p>
+  <fpc-empty-state
+    size="sm"
+    icon="paperclip"
+    i18n-message="@@featureSupplierReferences-supportingEmpty"
+    message="No supporting documents yet."
+  />
 }
 <ul class="list-unstyled small mb-2" data-testid="supplier-supporting-documents">
   @for (document of documents(); track document.id) {

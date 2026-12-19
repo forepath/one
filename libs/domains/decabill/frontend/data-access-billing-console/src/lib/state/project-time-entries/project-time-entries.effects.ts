@@ -5,7 +5,6 @@ import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
 
 import { billingPageWindow } from '../../constants/list-paging.constants';
 import { ProjectTimeEntriesService } from '../../services/project-time-entries.service';
-import type { ProjectTimeEntryResponse } from '../../types/projects.types';
 import { closeProjectTicketDetail, openProjectTicketDetail } from '../project-tickets/project-tickets.actions';
 import { selectProjectTicketsProjectId } from '../project-tickets/project-tickets.selectors';
 import { loadProjectSummary } from '../projects/projects.actions';
@@ -18,10 +17,9 @@ import {
   deleteProjectTimeEntry,
   deleteProjectTimeEntryFailure,
   deleteProjectTimeEntrySuccess,
-  loadProjectTicketTimeEntries,
-  loadProjectTicketTimeEntriesBatch,
   loadProjectTicketTimeEntriesFailure,
-  loadProjectTicketTimeEntriesSuccess,
+  loadProjectTicketTimeEntriesPage,
+  loadProjectTicketTimeEntriesPageSuccess,
   loadProjectTimeEntries,
   loadProjectTimeEntriesFailure,
   loadProjectTimeEntriesSuccess,
@@ -29,6 +27,7 @@ import {
   updateProjectTimeEntryFailure,
   updateProjectTimeEntrySuccess,
 } from './project-time-entries.actions';
+import { selectProjectTicketTimeEntriesScope } from './project-time-entries.selectors';
 
 function normalizeError(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -39,8 +38,6 @@ function normalizeError(error: unknown): string {
 
   return 'An unexpected error occurred';
 }
-
-const BATCH_SIZE = 10;
 
 export const loadProjectTimeEntries$ = createEffect(
   (actions$ = inject(Actions), service = inject(ProjectTimeEntriesService)) =>
@@ -58,83 +55,70 @@ export const loadProjectTimeEntries$ = createEffect(
   { functional: true },
 );
 
-function loadTicketTimeEntriesBatchChain(
-  service: ProjectTimeEntriesService,
-  projectId: string,
-  ticketId: string,
-  offset: number,
-  accumulatedEntries: ProjectTimeEntryResponse[],
-) {
-  return service.list(projectId, { limit: BATCH_SIZE, offset, ticketId }).pipe(
-    switchMap((response) => {
-      const newAccumulated = [...accumulatedEntries, ...response.items];
-
-      if (response.items.length === 0 || response.items.length < BATCH_SIZE) {
-        return of(loadProjectTicketTimeEntriesSuccess({ entries: newAccumulated }));
-      }
-
-      return of(
-        loadProjectTicketTimeEntriesBatch({
-          projectId,
-          ticketId,
-          offset: offset + BATCH_SIZE,
-          accumulatedEntries: newAccumulated,
-        }),
-      );
-    }),
-    catchError((error) => of(loadProjectTicketTimeEntriesFailure({ error: normalizeError(error) }))),
-  );
-}
-
-export const loadProjectTicketTimeEntries$ = createEffect(
+/**
+ * One page of the open ticket's time entries (replace-page, the paged table of the ticket detail). A page that came
+ * back empty while entries exist (the last row of the last page was deleted) falls back to the last page.
+ */
+export const loadProjectTicketTimeEntriesPage$ = createEffect(
   (actions$ = inject(Actions), service = inject(ProjectTimeEntriesService)) =>
     actions$.pipe(
-      ofType(loadProjectTicketTimeEntries),
-      switchMap(({ projectId, ticketId }) =>
-        service.list(projectId, { limit: BATCH_SIZE, offset: 0, ticketId }).pipe(
-          switchMap((response) => {
-            if (response.items.length === 0) {
-              return of(loadProjectTicketTimeEntriesSuccess({ entries: [] }));
-            }
+      ofType(loadProjectTicketTimeEntriesPage),
+      switchMap(({ projectId, ticketId, page, pageSize }) => {
+        const window = billingPageWindow(page, pageSize);
 
-            if (response.items.length < BATCH_SIZE) {
-              return of(loadProjectTicketTimeEntriesSuccess({ entries: response.items }));
-            }
-
-            return of(
-              loadProjectTicketTimeEntriesBatch({
+        return service.list(projectId, { limit: window.limit, offset: window.offset, ticketId }).pipe(
+          map((response) => {
+            if (response.items.length === 0 && window.page > 1 && response.total > 0) {
+              return loadProjectTicketTimeEntriesPage({
                 projectId,
                 ticketId,
-                offset: BATCH_SIZE,
-                accumulatedEntries: response.items,
-              }),
-            );
+                page: Math.ceil(response.total / window.pageSize),
+                pageSize: window.pageSize,
+              });
+            }
+
+            return loadProjectTicketTimeEntriesPageSuccess({ entries: response.items, total: response.total });
           }),
           catchError((error) => of(loadProjectTicketTimeEntriesFailure({ error: normalizeError(error) }))),
-        ),
-      ),
+        );
+      }),
     ),
   { functional: true },
 );
 
-export const loadProjectTicketTimeEntriesBatch$ = createEffect(
-  (actions$ = inject(Actions), service = inject(ProjectTimeEntriesService)) =>
-    actions$.pipe(
-      ofType(loadProjectTicketTimeEntriesBatch),
-      switchMap(({ projectId, ticketId, offset, accumulatedEntries }) =>
-        loadTicketTimeEntriesBatchChain(service, projectId, ticketId, offset, accumulatedEntries),
-      ),
-    ),
-  { functional: true },
-);
-
+/** Opening a ticket loads the first page of its time entries (in the last chosen page size). */
 export const loadProjectTicketTimeEntriesOnDetailOpen$ = createEffect(
   (actions$ = inject(Actions), store = inject(Store)) =>
     actions$.pipe(
       ofType(openProjectTicketDetail),
-      withLatestFrom(store.select(selectProjectTicketsProjectId)),
+      withLatestFrom(store.select(selectProjectTicketsProjectId), store.select(selectProjectTicketTimeEntriesScope)),
       filter(([, projectId]) => projectId != null && projectId !== ''),
-      map(([{ id }, projectId]) => loadProjectTicketTimeEntries({ projectId: projectId!, ticketId: id })),
+      map(([{ id }, projectId, scope]) =>
+        loadProjectTicketTimeEntriesPage({ projectId: projectId!, ticketId: id, page: 1, pageSize: scope.pageSize }),
+      ),
+    ),
+  { functional: true },
+);
+
+/** A time entry created / changed / deleted from the console reloads the open ticket's current page. */
+export const reloadProjectTicketTimeEntriesPageAfterChange$ = createEffect(
+  (actions$ = inject(Actions), store = inject(Store)) =>
+    actions$.pipe(
+      ofType(createProjectTimeEntrySuccess, updateProjectTimeEntrySuccess, deleteProjectTimeEntrySuccess),
+      withLatestFrom(store.select(selectProjectTicketTimeEntriesScope)),
+      filter(([action, scope]) => {
+        const projectId = 'entry' in action ? action.entry.projectId : action.projectId;
+
+        return scope.ticketId != null && scope.projectId === projectId;
+      }),
+      map(([, scope]) =>
+        loadProjectTicketTimeEntriesPage({
+          projectId: scope.projectId!,
+          ticketId: scope.ticketId!,
+          page: scope.page,
+          pageSize: scope.pageSize,
+        }),
+      ),
     ),
   { functional: true },
 );

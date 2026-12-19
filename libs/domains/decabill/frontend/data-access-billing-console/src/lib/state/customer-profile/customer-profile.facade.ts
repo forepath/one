@@ -15,6 +15,7 @@ import {
 import {
   selectCustomerProfile,
   selectCustomerProfileError,
+  selectCustomerProfileLoaded,
   selectCustomerProfileLoading,
   selectCustomerProfileLoadingAny,
   selectCustomerProfileUpdating,
@@ -34,6 +35,11 @@ export class CustomerProfileFacade {
 
   getCustomerProfileLoading$(): Observable<boolean> {
     return this.store.select(selectCustomerProfileLoading);
+  }
+
+  /** A load has completed since the store was created / cleared (false before the first load). */
+  getCustomerProfileLoaded$(): Observable<boolean> {
+    return this.store.select(selectCustomerProfileLoaded);
   }
 
   getCustomerProfileUpdating$(): Observable<boolean> {

@@ -183,7 +183,7 @@ Häufige Probleme in Decabill und ihre Lösungen.
 - Prüfen Sie, ob `HETZNER_API_TOKEN` bzw. `DIGITALOCEAN_API_TOKEN` gültig ist
 - Prüfen Sie die Worker-Logs auf Fehler der Cloud-API
 - Untersuchen Sie die Jobs `backorder-retry` in Bull Board
-- Lesen Sie **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates)** zur SSH-Konfiguration neuer Instanzen
+- Lesen Sie **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen)** zur SSH-Konfiguration neuer Instanzen
 
 ## Probleme mit Rate Limits
 

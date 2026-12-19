@@ -111,4 +111,4 @@ Stellen Sie die Container für **Billing API, Worker und Scheduler** aus **demse
 
 ---
 
-_Zum akzeptierten Risiko beim Bereitstellungs-SSH auf bereitgestellten Instanzen siehe [DR-001](./accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates)._
+_Zum akzeptierten Risiko beim Bereitstellungs-SSH auf bereitgestellten Instanzen siehe [DR-001](./accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen)._

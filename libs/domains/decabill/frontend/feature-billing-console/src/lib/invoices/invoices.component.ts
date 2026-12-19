@@ -36,7 +36,6 @@ import {
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcKeyValueListComponent,
-  FpcLaneHeaderComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -53,6 +52,7 @@ import {
   FpcTabGroupComponent,
   type FpcBadgeTone,
   FpcMoneyPipe,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import {
   BehaviorSubject,
@@ -120,7 +120,6 @@ type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
     FpcBadgeComponent,
     FpcDataTableComponent,
     FpcKeyValueListComponent,
-    FpcLaneHeaderComponent,
     FpcPageHeaderComponent,
     FpcSpinnerComponent,
     FpcSummaryBarComponent,
@@ -128,6 +127,7 @@ type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
     FpcSummaryCardValueDirective,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcButtonComponent,

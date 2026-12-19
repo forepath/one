@@ -14281,6 +14281,11 @@ paths:
         - name: offset
           in: query
           schema: { type: integer, default: 0 }
+        - name: search
+          in: query
+          required: false
+          description: Matches name, URL or a subscribed event type (case-insensitive).
+          schema: { type: string }
       responses:
         '200':
           description: Webhook endpoints
@@ -28306,6 +28311,14 @@ components:
             How documents reach the customer. `email` (default). `letter`: invoices, credit notes and offers that are
             emailed are additionally posted as a letter (supplementary, the email is still sent). Choosing `letter`
             needs a configured postal provider (`postalDeliveryAvailable`, else 400) and a complete postal address.
+        notificationRouting:
+          oneOf:
+            - $ref: '#/components/schemas/NotificationRoutingInput'
+            - { type: 'null' }
+          description: >-
+            Custom notification routing. Replaces the stored routing as a whole when given (null or {} removes it);
+            omitted = unchanged. Every routing change sends a security notice to the previous profile email (copy to the account
+            email).
     CustomerProfileResponse:
       type: object
       properties:
@@ -28323,6 +28336,8 @@ components:
         postalDeliveryAvailable:
           type: boolean
           description: Letters can be chosen as preferred delivery (the tenant has a configured postal provider)
+        notificationRouting:
+          $ref: '#/components/schemas/NotificationRouting'
         id: { type: string, format: uuid }
         userId: { type: string, format: uuid }
         customerNumber:
@@ -33858,6 +33873,7 @@ components:
           issuedOn,
           validUntil,
           label,
+          notificationRoute,
           createdByAdmin,
           inUse,
           documents,
@@ -33882,6 +33898,13 @@ components:
             description: Last day the reference applies (informational).,
           }
         label: { type: [string, 'null'], maxLength: 255 }
+        notificationRoute:
+          oneOf:
+            - $ref: '#/components/schemas/NotificationRoute'
+            - { type: 'null' }
+          description: >-
+            Recipient of invoice based emails (invoices, credit notes, payment emails, dunning notices) of documents
+            carrying this reference; wins over the profile routing. Null = profile routing applies.
         createdByAdmin: { type: boolean }
         inUse:
           type: boolean
@@ -33909,6 +33932,11 @@ components:
         issuedOn: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
         validUntil: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
         label: { type: [string, 'null'], maxLength: 255 }
+        notificationRoute:
+          oneOf:
+            - $ref: '#/components/schemas/NotificationRouteInput'
+            - { type: 'null' }
+          description: Recipient (plus carbon copies) of invoice based emails of documents carrying this reference.
     AdminCreateCustomerReferenceDto:
       allOf:
         - $ref: '#/components/schemas/CreateCustomerReferenceDto'
@@ -33924,6 +33952,90 @@ components:
         issuedOn: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
         validUntil: { type: [string, 'null'], pattern: '^\d{4}-\d{2}-\d{2}$' }
         label: { type: [string, 'null'], maxLength: 255 }
+        notificationRoute:
+          oneOf:
+            - $ref: '#/components/schemas/NotificationRouteInput'
+            - { type: 'null' }
+          description: Recipient (plus carbon copies) of invoice based emails; null or an empty email clears it.
+    NotificationRoute:
+      type: object
+      description: Recipient of a notification route and its carbon copies (deduplicated, never the recipient).
+      required: [email, cc]
+      properties:
+        email: { type: string, format: email, maxLength: 255 }
+        cc:
+          type: array
+          maxItems: 20
+          items: { type: string, format: email, maxLength: 255 }
+    NotificationRouteInput:
+      type: object
+      additionalProperties: false
+      description: >-
+        Recipient and carbon copies of a route. An empty `email` clears the route; carbon copies without a recipient
+        are refused (400). Carbon copies are trimmed and deduplicated (case-insensitive) and never repeat the recipient.
+      required: [email]
+      properties:
+        email:
+          oneOf:
+            - { type: string, format: email, maxLength: 255 }
+            - { type: string, enum: [''] }
+        cc:
+          type: array
+          maxItems: 20
+          items: { type: string, format: email, maxLength: 255 }
+    NotificationRouting:
+      type: object
+      additionalProperties: false
+      description: >-
+        Custom notification routing of a customer profile: a route per notification group, used instead of the
+        profile email for the emails of that group (groups without a route are absent). Resolution order of an email:
+        route of a customer reference on the document (invoice based emails only; order, contract, project, buyer),
+        the profile route of the email's group, the profile email, the account email. Groups: `invoicing` (invoices,
+        credit notes), `payments` (payment emails, dunning notices, the email given to the payment checkout), `sales`
+        (offers, order confirmations, shipments), `contracts` (renewal reminders, price changes, cancellations,
+        withdrawals), `service` (configuration changes, add-ons). Never routed: SSH access alerts, statutory
+        withdrawal codes, collection case files, account (login) emails and the routing change notice.
+      properties:
+        invoicing: { $ref: '#/components/schemas/NotificationRoute' }
+        payments: { $ref: '#/components/schemas/NotificationRoute' }
+        sales: { $ref: '#/components/schemas/NotificationRoute' }
+        contracts: { $ref: '#/components/schemas/NotificationRoute' }
+        service: { $ref: '#/components/schemas/NotificationRoute' }
+    NotificationRoutingInput:
+      type: object
+      additionalProperties: false
+      description: Routes by group; null or an empty `email` clears a group. Unknown groups are refused (400).
+      properties:
+        invoicing:
+          oneOf:
+            [
+              { $ref: '#/components/schemas/NotificationRouteInput' },
+              { type: 'null' },
+            ]
+        payments:
+          oneOf:
+            [
+              { $ref: '#/components/schemas/NotificationRouteInput' },
+              { type: 'null' },
+            ]
+        sales:
+          oneOf:
+            [
+              { $ref: '#/components/schemas/NotificationRouteInput' },
+              { type: 'null' },
+            ]
+        contracts:
+          oneOf:
+            [
+              { $ref: '#/components/schemas/NotificationRouteInput' },
+              { type: 'null' },
+            ]
+        service:
+          oneOf:
+            [
+              { $ref: '#/components/schemas/NotificationRouteInput' },
+              { type: 'null' },
+            ]
     ReferenceDocumentUpload:
       type: object
       required: [file]

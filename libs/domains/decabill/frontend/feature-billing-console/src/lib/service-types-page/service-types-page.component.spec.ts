@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   MetersFacade,
   ServiceTypesFacade,
@@ -24,17 +24,20 @@ const serviceType = (id: string, isActive = true): ServiceTypeResponse =>
   }) as ServiceTypeResponse;
 
 describe('ServiceTypesPageComponent (data list)', () => {
-  let service: { updateServiceType: jest.Mock; deleteServiceType: jest.Mock };
+  let service: { listServiceTypes: jest.Mock; updateServiceType: jest.Mock; deleteServiceType: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: ServiceTypesPageComponent;
 
   beforeEach(() => {
-    service = { updateServiceType: jest.fn(), deleteServiceType: jest.fn() };
+    service = {
+      listServiceTypes: jest.fn(() => of([serviceType('s1'), serviceType('s2'), serviceType('s3', false)])),
+      updateServiceType: jest.fn(),
+      deleteServiceType: jest.fn(),
+    };
     facade = {
-      getServiceTypes$: jest.fn(() => of([serviceType('s1'), serviceType('s2'), serviceType('s3', false)])),
+      getServiceTypes$: jest.fn(() => of([])),
       getProviderDetails$: jest.fn(() => of([{ id: 'hetzner', displayName: 'Hetzner Cloud' }])),
       getProviderDetailsLoading$: jest.fn(() => of(false)),
-      getServiceTypesLoading$: jest.fn(() => of(false)),
       getServiceTypesLoadingAny$: jest.fn(() => of(false)),
       getServiceTypesError$: jest.fn(() => of(null)),
       getServiceTypesCreating$: jest.fn(() => of(false)),
@@ -83,7 +86,70 @@ describe('ServiceTypesPageComponent (data list)', () => {
     expect(component.createForm.allowedProviders).toEqual([]);
   });
 
+  /** Runs the paging effect and its search debounce. */
+  function settle(): void {
+    TestBed.tick();
+    tick(300);
+    TestBed.tick();
+  }
+
+  it('loads one table page (pageSize + 1 rows) instead of every service type', fakeAsync(() => {
+    settle();
+
+    expect(service.listServiceTypes).toHaveBeenCalledTimes(1);
+    expect(service.listServiceTypes).toHaveBeenCalledWith({
+      search: undefined,
+      limit: component.paging.pageSize() + 1,
+      offset: 0,
+    });
+    expect(facade['loadServiceTypes']).not.toHaveBeenCalled();
+    expect(component.serviceTypes().map((st) => st.id)).toEqual(['s1', 's2', 's3']);
+    expect(component.serviceTypesHasNext()).toBe(false);
+  }));
+
+  it('shows pageSize rows with hasNext, sends search and offset to the API', fakeAsync(() => {
+    service.listServiceTypes.mockReturnValue(of([serviceType('a'), serviceType('b'), serviceType('c')]));
+    component.paging.pageSize.set(2);
+    settle();
+
+    expect(component.serviceTypes().map((st) => st.id)).toEqual(['a', 'b']);
+    expect(component.serviceTypesHasNext()).toBe(true);
+
+    component.paging.page.set(3);
+    settle();
+    expect(service.listServiceTypes).toHaveBeenLastCalledWith({ search: undefined, limit: 3, offset: 4 });
+
+    component.paging.search.set(' hetz ');
+    component.paging.page.set(1);
+    settle();
+    expect(service.listServiceTypes).toHaveBeenLastCalledWith({ search: 'hetz', limit: 3, offset: 0 });
+  }));
+
+  it('falls back to the previous page when the current one came back empty', fakeAsync(() => {
+    component.paging.pageSize.set(2);
+    component.paging.page.set(2);
+    service.listServiceTypes.mockImplementation(({ offset }: { offset: number }) =>
+      of(offset === 0 ? [serviceType('a'), serviceType('b')] : []),
+    );
+    settle();
+    settle();
+
+    expect(component.paging.page()).toBe(1);
+    expect(component.serviceTypes().map((st) => st.id)).toEqual(['a', 'b']);
+  }));
+
+  it('shows a load error on the table', fakeAsync(() => {
+    service.listServiceTypes.mockReturnValue(throwError(() => ({ error: { message: 'Boom' } })));
+    settle();
+
+    expect(component.serviceTypesError()).toBe('Boom');
+    expect(component.serviceTypesLoading()).toBe(false);
+  }));
+
   it('bulk Activate / Delete fan out per provider with per-item results (incl. denied)', async () => {
+    const reload = jest.spyOn(component.paging, 'reload').mockImplementation(() => undefined);
+
+    component.serviceTypes.set([serviceType('s1'), serviceType('s2'), serviceType('s3', false)]);
     service.updateServiceType.mockReturnValue(of({}));
     component.selected.set(['s1', 's3']);
     await component.setActiveSelected(true);
@@ -97,6 +163,72 @@ describe('ServiceTypesPageComponent (data list)', () => {
     await component.deleteSelected();
     expect(service.deleteServiceType).toHaveBeenCalledTimes(2);
     expect(component.bulkResult()?.message).toContain('1 not allowed');
-    expect(facade['loadServiceTypes']).toHaveBeenCalled();
+    // The current page is reloaded (not the whole list).
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(facade['loadServiceTypes']).not.toHaveBeenCalled();
+  });
+  it('keeps meter changes local until Save, then sends detach / attach / update before the service type', () => {
+    const attached = (meterId: string, extra: Record<string, unknown> = {}) => ({
+      meterId,
+      key: `meter_${meterId}`,
+      name: `Meter ${meterId}`,
+      aggregator: 'sum',
+      defaultUnitPriceNet: 0.5,
+      unitPriceNetOverride: null,
+      effectiveUnitPriceNet: 0.5,
+      defaultIncludedUsage: 0,
+      includedUsageOverride: null,
+      effectiveIncludedUsage: 0,
+      isActive: true,
+      required: false,
+      ...extra,
+    });
+    const meterCalls = {
+      listServiceTypeMeters: jest.fn(() => of([attached('m1'), attached('m2'), attached('m3', { required: true })])),
+      attachServiceTypeMeter: jest.fn(() => of({})),
+      updateServiceTypeMeter: jest.fn(() => of({})),
+      detachServiceTypeMeter: jest.fn(() => of(undefined)),
+    };
+
+    Object.assign(service, meterCalls);
+    facade['updateServiceType'] = jest.fn();
+    component.openEditModal(serviceType('s1'));
+
+    const first = component.editAttachedMeters[0];
+
+    component.toggleMeterRow('edit', first);
+    expect(component.isMeterRowOpen('edit', first)).toBe(true);
+    component.setMeterEdit('edit', first, 'price', '0.9');
+    component.removeMeterRow('edit', 1);
+    // Required meters stay.
+    component.removeMeterRow('edit', 1);
+    component.openMeterDraft('edit');
+    component.pickDraftMeter('edit', 'm4', [
+      { id: 'm4', key: 'meter_m4', name: 'Meter m4', aggregator: 'sum', defaultUnitPriceNet: 1, isActive: true },
+    ] as never);
+
+    expect(component.editAttachedMeters.map((meter) => meter.meterId)).toEqual(['m1', 'm3', 'm4']);
+    expect(meterCalls.attachServiceTypeMeter).not.toHaveBeenCalled();
+    expect(meterCalls.updateServiceTypeMeter).not.toHaveBeenCalled();
+    expect(meterCalls.detachServiceTypeMeter).not.toHaveBeenCalled();
+
+    component.onSubmitEdit();
+
+    expect(meterCalls.detachServiceTypeMeter).toHaveBeenCalledWith('s1', 'm2');
+    expect(meterCalls.attachServiceTypeMeter).toHaveBeenCalledWith('s1', {
+      meterId: 'm4',
+      unitPriceNet: undefined,
+      includedUsage: undefined,
+      prices: undefined,
+    });
+    expect(meterCalls.updateServiceTypeMeter).toHaveBeenCalledWith('s1', 'm1', {
+      unitPriceNet: 0.9,
+      includedUsage: null,
+      prices: undefined,
+    });
+    expect(facade['updateServiceType']).toHaveBeenCalledWith('s1', expect.objectContaining({ name: 'Provider s1' }));
+    // Reloaded after the save: no pending changes, rows collapsed.
+    expect(meterCalls.listServiceTypeMeters).toHaveBeenCalledTimes(2);
+    expect(component.isMeterRowOpen('edit', component.editAttachedMeters[0])).toBe(false);
   });
 });

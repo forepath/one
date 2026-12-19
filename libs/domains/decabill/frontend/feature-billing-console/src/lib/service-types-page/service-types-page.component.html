@@ -19,14 +19,18 @@
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="serviceTypes()"
-    paging="client"
+    [clientSort]="false"
+    paging="server"
+    [hasNext]="serviceTypesHasNext()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
     persistKey="decabill-service-types"
-    [(query)]="searchQuery"
+    [(query)]="paging.search"
     [searchPlaceholder]="searchPlaceholder"
-    [loading]="(loading$ | async) === true"
+    [loading]="serviceTypesLoading()"
     refreshable
     (refresh)="onRefresh()"
-    [error]="(error$ | async) ?? null"
+    [error]="serviceTypesError() ?? (error$ | async) ?? null"
     selectable
     [(selected)]="selected"
     [rowMenu]="rowMenu"
@@ -111,151 +115,131 @@
   [closable]="(creating$ | async) !== true"
 >
   <form (ngSubmit)="onSubmitCreate()">
-    <fpc-form-field forId="createKey" i18n-label="@@featureServiceTypes-key" label="Key" required>
-      <fpc-form-control
-        controlId="createKey"
-        name="key"
-        [(ngModel)]="createForm.key"
-        required
-        [disabled]="(creating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="createName" i18n-label="@@featureServiceTypes-name" label="Name" required>
-      <fpc-form-control
-        controlId="createName"
-        name="name"
-        [(ngModel)]="createForm.name"
-        required
-        [disabled]="(creating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="createDescription" i18n-label="@@featureServiceTypes-description" label="Description">
-      <fpc-form-control
-        controlId="createDescription"
-        name="description"
-        [(ngModel)]="createForm.description"
-        [disabled]="(creating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="createProvider" i18n-label="@@featureServiceTypes-provider" label="Providers">
-      @if (providerDetailsLoading$ | async) {
-        <div class="form-control-plaintext text-body-secondary" i18n="@@featureServiceTypes-loadingProviders">
-          Loading providers...
-        </div>
-      } @else {
-        @if (providerDetails$ | async; as providers) {
-          @if (providers.length > 0) {
-            <fpc-multi-select
-              controlId="createProvider"
-              name="provider"
-              [options]="providerMultiOptions('create', providers)"
-              [ngModel]="createSelectedProviders"
-              (ngModelChange)="onProvidersSelectionChange('create', $event, providers)"
-              [disabled]="(creating$ | async) === true"
-              [searchPlaceholder]="multiSelectSearchLabel"
-              [emptyLabel]="multiSelectEmptyLabel"
-              [selectAll]="false"
-            />
-          } @else {
-            <fpc-form-control
-              controlId="createProvider"
-              name="providerManual"
-              [ngModel]="createForm.provider ?? ''"
-              (ngModelChange)="onProvidersSelectionChange('create', $event?.trim() ? [$event.trim()] : [], providers)"
-              [disabled]="(creating$ | async) === true"
-              i18n-placeholder="@@featureServiceTypes-providerPlaceholder"
-              placeholder="e.g. hetzner"
-            />
-            <div fpcFormFieldHint i18n="@@featureServiceTypes-noProvidersHint">
-              No providers configured. Enter provider id manually.
-            </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureServiceTypes-detailsCardTitle"
+      data-testid="create-service-type-details-card"
+    >
+      <fpc-form-field forId="createKey" i18n-label="@@featureServiceTypes-key" label="Key" required>
+        <fpc-form-control
+          controlId="createKey"
+          name="key"
+          [(ngModel)]="createForm.key"
+          required
+          [disabled]="(creating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="createName" i18n-label="@@featureServiceTypes-name" label="Name" required>
+        <fpc-form-control
+          controlId="createName"
+          name="name"
+          [(ngModel)]="createForm.name"
+          required
+          [disabled]="(creating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="createDescription" i18n-label="@@featureServiceTypes-description" label="Description">
+        <fpc-form-control
+          controlId="createDescription"
+          name="description"
+          [(ngModel)]="createForm.description"
+          [disabled]="(creating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="createProvider" i18n-label="@@featureServiceTypes-provider" label="Providers">
+        @if (providerDetailsLoading$ | async) {
+          <div class="form-control-plaintext text-body-secondary" i18n="@@featureServiceTypes-loadingProviders">
+            Loading providers...
+          </div>
+        } @else {
+          @if (providerDetails$ | async; as providers) {
+            @if (providers.length > 0) {
+              <fpc-multi-select
+                controlId="createProvider"
+                name="provider"
+                [options]="providerMultiOptions('create', providers)"
+                [ngModel]="createSelectedProviders"
+                (ngModelChange)="onProvidersSelectionChange('create', $event, providers)"
+                [disabled]="(creating$ | async) === true"
+                [searchPlaceholder]="multiSelectSearchLabel"
+                [emptyLabel]="multiSelectEmptyLabel"
+                [selectAll]="false"
+              />
+            } @else {
+              <fpc-form-control
+                controlId="createProvider"
+                name="providerManual"
+                [ngModel]="createForm.provider ?? ''"
+                (ngModelChange)="onProvidersSelectionChange('create', $event?.trim() ? [$event.trim()] : [], providers)"
+                [disabled]="(creating$ | async) === true"
+                i18n-placeholder="@@featureServiceTypes-providerPlaceholder"
+                placeholder="e.g. hetzner"
+              />
+              <div fpcFormFieldHint i18n="@@featureServiceTypes-noProvidersHint">
+                No providers configured. Enter provider id manually.
+              </div>
+            }
           }
         }
-      }
-    </fpc-form-field>
+      </fpc-form-field>
+    </fpc-item-card>
     @if (providerDetails$ | async; as providers) {
       @if (hasProviderDefaultsSection('create', providers)) {
-        <fpc-item-card
+        <fpc-collapsible-card
           class="d-block mb-3"
           title="Provider defaults"
           i18n-title="@@featureServiceTypes-providerDefaults"
+          collapseId="createProviderDefaults"
+          [(expanded)]="createProviderDefaultsExpanded"
         >
-          <span fpcItemCardActions class="d-flex align-items-center gap-1">
-            <fpc-button
-              variant="dark"
-              data-bs-toggle="collapse"
-              data-bs-target="#createProviderDefaults"
-              [attr.aria-expanded]="createProviderDefaultsExpanded()"
-              aria-controls="createProviderDefaults"
-              [attr.title]="createProviderDefaultsExpanded() ? hideProviderDefaultsLabel : showProviderDefaultsLabel"
-              [ariaLabel]="createProviderDefaultsExpanded() ? hideProviderDefaultsLabel : showProviderDefaultsLabel"
-              class="flex-shrink-0"
-            >
-              @if (createProviderDefaultsExpanded()) {
-                <i class="bi bi-eye-slash" aria-hidden="true"></i>
-              } @else {
-                <i class="bi bi-eye" aria-hidden="true"></i>
-              }
-            </fpc-button>
-          </span>
-          <div
-            class="collapse"
-            id="createProviderDefaults"
-            (shown.bs.collapse)="createProviderDefaultsExpanded.set(true)"
-            (hidden.bs.collapse)="createProviderDefaultsExpanded.set(false)"
-          >
-            <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServiceTypes-providerDefaultsHelp">
-              Overrides platform environment variables for this service type. Leave blank to use the environment
-              default.
-            </p>
-            @if (getProviderDefaultsGroups('create', providers); as groups) {
-              @if (groups.length > 1) {
-                @for (group of groups; track group.providerId) {
-                  <div class="border rounded p-3 mb-3">
-                    <div
-                      class="form-text fpc-form-text--wrap mb-2 mt-0"
-                      i18n="@@featureServiceTypes-providerDefaultsGroupIntro"
-                    >
-                      Defaults for {{ group.label }}
-                    </div>
-                    @for (field of group.fields; track field.envKey) {
-                      <fpc-form-field
-                        [forId]="'createProviderDefault_' + group.providerId + '_' + field.envKey"
-                        [label]="field.label"
-                      >
-                        <fpc-form-control
-                          [inputType]="field.sensitive ? 'password' : 'text'"
-                          [controlId]="'createProviderDefault_' + group.providerId + '_' + field.envKey"
-                          [name]="'createProviderDefault_' + group.providerId + '_' + field.envKey"
-                          [ngModel]="getProviderDefaultValue('create', field.envKey)"
-                          (ngModelChange)="setProviderDefaultValue('create', field.envKey, $event)"
-                          [disabled]="(creating$ | async) === true"
-                          i18n-placeholder="@@featureServiceTypes-providerDefaultEnvPlaceholder"
-                          placeholder="Using environment default"
-                        />
-                      </fpc-form-field>
-                    }
+          @if (getProviderDefaultsGroups('create', providers); as groups) {
+            @if (groups.length > 1) {
+              @for (group of groups; track group.providerId) {
+                <div class="border rounded p-3 mb-3">
+                  <div
+                    class="form-text fpc-form-text--wrap mb-2 mt-0"
+                    i18n="@@featureServiceTypes-providerDefaultsGroupIntro"
+                  >
+                    Defaults for {{ group.label }}
                   </div>
-                }
-              } @else {
-                @for (field of getSelectedProvidersEnvDefaultFields('create', providers); track field.envKey) {
-                  <fpc-form-field [forId]="'createProviderDefault_' + field.envKey" [label]="field.label">
-                    <fpc-form-control
-                      [inputType]="field.sensitive ? 'password' : 'text'"
-                      [controlId]="'createProviderDefault_' + field.envKey"
-                      [name]="'createProviderDefault_' + field.envKey"
-                      [ngModel]="getProviderDefaultValue('create', field.envKey)"
-                      (ngModelChange)="setProviderDefaultValue('create', field.envKey, $event)"
-                      [disabled]="(creating$ | async) === true"
-                      i18n-placeholder="@@featureServiceTypes-providerDefaultEnvPlaceholder"
-                      placeholder="Using environment default"
-                    />
-                  </fpc-form-field>
-                }
+                  @for (field of group.fields; track field.envKey) {
+                    <fpc-form-field
+                      [forId]="'createProviderDefault_' + group.providerId + '_' + field.envKey"
+                      [label]="field.label"
+                    >
+                      <fpc-form-control
+                        [inputType]="field.sensitive ? 'password' : 'text'"
+                        [controlId]="'createProviderDefault_' + group.providerId + '_' + field.envKey"
+                        [name]="'createProviderDefault_' + group.providerId + '_' + field.envKey"
+                        [ngModel]="getProviderDefaultValue('create', field.envKey)"
+                        (ngModelChange)="setProviderDefaultValue('create', field.envKey, $event)"
+                        [disabled]="(creating$ | async) === true"
+                        i18n-placeholder="@@featureServiceTypes-providerDefaultEnvPlaceholder"
+                        placeholder="Using environment default"
+                      />
+                    </fpc-form-field>
+                  }
+                </div>
+              }
+            } @else {
+              @for (field of getSelectedProvidersEnvDefaultFields('create', providers); track field.envKey) {
+                <fpc-form-field [forId]="'createProviderDefault_' + field.envKey" [label]="field.label">
+                  <fpc-form-control
+                    [inputType]="field.sensitive ? 'password' : 'text'"
+                    [controlId]="'createProviderDefault_' + field.envKey"
+                    [name]="'createProviderDefault_' + field.envKey"
+                    [ngModel]="getProviderDefaultValue('create', field.envKey)"
+                    (ngModelChange)="setProviderDefaultValue('create', field.envKey, $event)"
+                    [disabled]="(creating$ | async) === true"
+                    i18n-placeholder="@@featureServiceTypes-providerDefaultEnvPlaceholder"
+                    placeholder="Using environment default"
+                  />
+                </fpc-form-field>
               }
             }
-          </div>
-        </fpc-item-card>
+          }
+        </fpc-collapsible-card>
       }
     }
     <ng-container
@@ -268,23 +252,29 @@
         }
       "
     />
-    <fpc-form-switch
-      switchId="createIsActive"
-      name="isActive"
-      [(ngModel)]="createForm.isActive"
-      [disabled]="(creating$ | async) === true"
-      i18n-label="@@featureServiceTypes-active"
-      label="Active"
-    />
-    <fpc-form-check
-      class="mt-2"
-      checkId="createDisallowStatutoryWithdrawal"
-      name="disallowStatutoryWithdrawal"
-      [(ngModel)]="createForm.disallowStatutoryWithdrawal"
-      [disabled]="(creating$ | async) === true"
-      i18n-label="@@featureServiceTypes-disallowStatutoryWithdrawal"
-      label="Disallow statutory withdrawal after provisioning"
-    />
+    <fpc-item-card
+      class="d-block"
+      title="Options"
+      i18n-title="@@featureServiceTypes-optionsCardTitle"
+      data-testid="create-service-type-options-card"
+    >
+      <fpc-form-check
+        checkId="createIsActive"
+        name="isActive"
+        [(ngModel)]="createForm.isActive"
+        [disabled]="(creating$ | async) === true"
+        i18n-label="@@featureServiceTypes-active"
+        label="Active"
+      />
+      <fpc-form-check
+        checkId="createDisallowStatutoryWithdrawal"
+        name="disallowStatutoryWithdrawal"
+        [(ngModel)]="createForm.disallowStatutoryWithdrawal"
+        [disabled]="(creating$ | async) === true"
+        i18n-label="@@featureServiceTypes-disallowStatutoryWithdrawal"
+        label="Disallow statutory withdrawal after provisioning"
+      />
+    </fpc-item-card>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
@@ -306,147 +296,127 @@
   [closable]="(updating$ | async) !== true"
 >
   <form (ngSubmit)="onSubmitEdit()">
-    <fpc-form-field forId="editName" i18n-label="@@featureServiceTypes-name" label="Name">
-      <fpc-form-control
-        controlId="editName"
-        name="name"
-        [(ngModel)]="editForm.name"
-        [disabled]="(updating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="editDescription" i18n-label="@@featureServiceTypes-description" label="Description">
-      <fpc-form-control
-        controlId="editDescription"
-        name="description"
-        [(ngModel)]="editForm.description"
-        [disabled]="(updating$ | async) === true"
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="editProvider" i18n-label="@@featureServiceTypes-provider" label="Providers">
-      @if (providerDetailsLoading$ | async) {
-        <div class="form-control-plaintext text-body-secondary" i18n="@@featureServiceTypes-loadingProviders">
-          Loading providers...
-        </div>
-      } @else {
-        @if (providerDetails$ | async; as providers) {
-          @if (providers.length > 0) {
-            <fpc-multi-select
-              controlId="editProvider"
-              name="provider"
-              [options]="providerMultiOptions('edit', providers)"
-              [ngModel]="editSelectedProviders"
-              (ngModelChange)="onProvidersSelectionChange('edit', $event, providers)"
-              [disabled]="(updating$ | async) === true"
-              [searchPlaceholder]="multiSelectSearchLabel"
-              [emptyLabel]="multiSelectEmptyLabel"
-              [selectAll]="false"
-            />
-          } @else {
-            <fpc-form-control
-              controlId="editProvider"
-              name="providerManual"
-              [ngModel]="editForm.provider ?? ''"
-              (ngModelChange)="onProvidersSelectionChange('edit', $event?.trim() ? [$event.trim()] : [], providers)"
-              [disabled]="(updating$ | async) === true"
-              i18n-placeholder="@@featureServiceTypes-providerPlaceholder"
-              placeholder="e.g. hetzner"
-            />
-            <div fpcFormFieldHint i18n="@@featureServiceTypes-noProvidersHint">
-              No providers configured. Enter provider id manually.
-            </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Details"
+      i18n-title="@@featureServiceTypes-detailsCardTitle"
+      data-testid="edit-service-type-details-card"
+    >
+      <fpc-form-field forId="editName" i18n-label="@@featureServiceTypes-name" label="Name">
+        <fpc-form-control
+          controlId="editName"
+          name="name"
+          [(ngModel)]="editForm.name"
+          [disabled]="(updating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="editDescription" i18n-label="@@featureServiceTypes-description" label="Description">
+        <fpc-form-control
+          controlId="editDescription"
+          name="description"
+          [(ngModel)]="editForm.description"
+          [disabled]="(updating$ | async) === true"
+        />
+      </fpc-form-field>
+      <fpc-form-field forId="editProvider" i18n-label="@@featureServiceTypes-provider" label="Providers">
+        @if (providerDetailsLoading$ | async) {
+          <div class="form-control-plaintext text-body-secondary" i18n="@@featureServiceTypes-loadingProviders">
+            Loading providers...
+          </div>
+        } @else {
+          @if (providerDetails$ | async; as providers) {
+            @if (providers.length > 0) {
+              <fpc-multi-select
+                controlId="editProvider"
+                name="provider"
+                [options]="providerMultiOptions('edit', providers)"
+                [ngModel]="editSelectedProviders"
+                (ngModelChange)="onProvidersSelectionChange('edit', $event, providers)"
+                [disabled]="(updating$ | async) === true"
+                [searchPlaceholder]="multiSelectSearchLabel"
+                [emptyLabel]="multiSelectEmptyLabel"
+                [selectAll]="false"
+              />
+            } @else {
+              <fpc-form-control
+                controlId="editProvider"
+                name="providerManual"
+                [ngModel]="editForm.provider ?? ''"
+                (ngModelChange)="onProvidersSelectionChange('edit', $event?.trim() ? [$event.trim()] : [], providers)"
+                [disabled]="(updating$ | async) === true"
+                i18n-placeholder="@@featureServiceTypes-providerPlaceholder"
+                placeholder="e.g. hetzner"
+              />
+              <div fpcFormFieldHint i18n="@@featureServiceTypes-noProvidersHint">
+                No providers configured. Enter provider id manually.
+              </div>
+            }
           }
         }
-      }
-    </fpc-form-field>
+      </fpc-form-field>
+    </fpc-item-card>
     @if (providerDetails$ | async; as providers) {
       @if (hasProviderDefaultsSection('edit', providers)) {
-        <fpc-item-card
+        <fpc-collapsible-card
           class="d-block mb-3"
           title="Provider defaults"
           i18n-title="@@featureServiceTypes-providerDefaults"
+          collapseId="editProviderDefaults"
+          [(expanded)]="editProviderDefaultsExpanded"
         >
-          <span fpcItemCardActions class="d-flex align-items-center gap-1">
-            <fpc-button
-              variant="dark"
-              data-bs-toggle="collapse"
-              data-bs-target="#editProviderDefaults"
-              [attr.aria-expanded]="editProviderDefaultsExpanded()"
-              aria-controls="editProviderDefaults"
-              [attr.title]="editProviderDefaultsExpanded() ? hideProviderDefaultsLabel : showProviderDefaultsLabel"
-              [ariaLabel]="editProviderDefaultsExpanded() ? hideProviderDefaultsLabel : showProviderDefaultsLabel"
-              class="flex-shrink-0"
-            >
-              @if (editProviderDefaultsExpanded()) {
-                <i class="bi bi-eye-slash" aria-hidden="true"></i>
-              } @else {
-                <i class="bi bi-eye" aria-hidden="true"></i>
-              }
-            </fpc-button>
-          </span>
-          <div
-            class="collapse"
-            id="editProviderDefaults"
-            (shown.bs.collapse)="editProviderDefaultsExpanded.set(true)"
-            (hidden.bs.collapse)="editProviderDefaultsExpanded.set(false)"
-          >
-            <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServiceTypes-providerDefaultsHelp">
-              Overrides platform environment variables for this service type. Leave blank to use the environment
-              default.
-            </p>
-            @if (getProviderDefaultsGroups('edit', providers); as groups) {
-              @if (groups.length > 1) {
-                @for (group of groups; track group.providerId) {
-                  <div class="border rounded p-3 mb-3">
-                    <div
-                      class="form-text fpc-form-text--wrap mb-2 mt-0"
-                      i18n="@@featureServiceTypes-providerDefaultsGroupIntro"
-                    >
-                      Defaults for {{ group.label }}
-                    </div>
-                    @for (field of group.fields; track field.envKey) {
-                      <fpc-form-field
-                        [forId]="'editProviderDefault_' + group.providerId + '_' + field.envKey"
-                        [label]="field.label"
-                      >
-                        <fpc-form-control
-                          [inputType]="field.sensitive ? 'password' : 'text'"
-                          [controlId]="'editProviderDefault_' + group.providerId + '_' + field.envKey"
-                          [name]="'editProviderDefault_' + group.providerId + '_' + field.envKey"
-                          [ngModel]="getProviderDefaultValue('edit', field.envKey)"
-                          (ngModelChange)="setProviderDefaultValue('edit', field.envKey, $event)"
-                          [disabled]="(updating$ | async) === true"
-                          [placeholder]="
-                            isProviderDefaultConfigured('edit', field.envKey)
-                              ? 'Override configured. Leave blank to clear.'
-                              : 'Using environment default'
-                          "
-                        />
-                      </fpc-form-field>
-                    }
+          @if (getProviderDefaultsGroups('edit', providers); as groups) {
+            @if (groups.length > 1) {
+              @for (group of groups; track group.providerId) {
+                <div class="border rounded p-3 mb-3">
+                  <div
+                    class="form-text fpc-form-text--wrap mb-2 mt-0"
+                    i18n="@@featureServiceTypes-providerDefaultsGroupIntro"
+                  >
+                    Defaults for {{ group.label }}
                   </div>
-                }
-              } @else {
-                @for (field of getSelectedProvidersEnvDefaultFields('edit', providers); track field.envKey) {
-                  <fpc-form-field [forId]="'editProviderDefault_' + field.envKey" [label]="field.label">
-                    <fpc-form-control
-                      [inputType]="field.sensitive ? 'password' : 'text'"
-                      [controlId]="'editProviderDefault_' + field.envKey"
-                      [name]="'editProviderDefault_' + field.envKey"
-                      [ngModel]="getProviderDefaultValue('edit', field.envKey)"
-                      (ngModelChange)="setProviderDefaultValue('edit', field.envKey, $event)"
-                      [disabled]="(updating$ | async) === true"
-                      [placeholder]="
-                        isProviderDefaultConfigured('edit', field.envKey)
-                          ? 'Override configured. Leave blank to clear.'
-                          : 'Using environment default'
-                      "
-                    />
-                  </fpc-form-field>
-                }
+                  @for (field of group.fields; track field.envKey) {
+                    <fpc-form-field
+                      [forId]="'editProviderDefault_' + group.providerId + '_' + field.envKey"
+                      [label]="field.label"
+                    >
+                      <fpc-form-control
+                        [inputType]="field.sensitive ? 'password' : 'text'"
+                        [controlId]="'editProviderDefault_' + group.providerId + '_' + field.envKey"
+                        [name]="'editProviderDefault_' + group.providerId + '_' + field.envKey"
+                        [ngModel]="getProviderDefaultValue('edit', field.envKey)"
+                        (ngModelChange)="setProviderDefaultValue('edit', field.envKey, $event)"
+                        [disabled]="(updating$ | async) === true"
+                        [placeholder]="
+                          isProviderDefaultConfigured('edit', field.envKey)
+                            ? 'Override configured. Leave blank to clear.'
+                            : 'Using environment default'
+                        "
+                      />
+                    </fpc-form-field>
+                  }
+                </div>
+              }
+            } @else {
+              @for (field of getSelectedProvidersEnvDefaultFields('edit', providers); track field.envKey) {
+                <fpc-form-field [forId]="'editProviderDefault_' + field.envKey" [label]="field.label">
+                  <fpc-form-control
+                    [inputType]="field.sensitive ? 'password' : 'text'"
+                    [controlId]="'editProviderDefault_' + field.envKey"
+                    [name]="'editProviderDefault_' + field.envKey"
+                    [ngModel]="getProviderDefaultValue('edit', field.envKey)"
+                    (ngModelChange)="setProviderDefaultValue('edit', field.envKey, $event)"
+                    [disabled]="(updating$ | async) === true"
+                    [placeholder]="
+                      isProviderDefaultConfigured('edit', field.envKey)
+                        ? 'Override configured. Leave blank to clear.'
+                        : 'Using environment default'
+                    "
+                  />
+                </fpc-form-field>
               }
             }
-          </div>
-        </fpc-item-card>
+          }
+        </fpc-collapsible-card>
       }
     }
     <ng-container
@@ -459,28 +429,34 @@
         }
       "
     />
-    <fpc-form-switch
-      switchId="editIsActive"
-      name="isActive"
-      [(ngModel)]="editForm.isActive"
-      [disabled]="(updating$ | async) === true"
-      i18n-label="@@featureServiceTypes-active"
-      label="Active"
-    />
-    <fpc-form-check
-      class="mt-2"
-      checkId="editDisallowStatutoryWithdrawal"
-      name="disallowStatutoryWithdrawal"
-      [(ngModel)]="editForm.disallowStatutoryWithdrawal"
-      [disabled]="(updating$ | async) === true"
-      i18n-label="@@featureServiceTypes-disallowStatutoryWithdrawal"
-      label="Disallow statutory withdrawal after provisioning"
-    />
+    <fpc-item-card
+      class="d-block"
+      title="Options"
+      i18n-title="@@featureServiceTypes-optionsCardTitle"
+      data-testid="edit-service-type-options-card"
+    >
+      <fpc-form-check
+        checkId="editIsActive"
+        name="isActive"
+        [(ngModel)]="editForm.isActive"
+        [disabled]="(updating$ | async) === true"
+        i18n-label="@@featureServiceTypes-active"
+        label="Active"
+      />
+      <fpc-form-check
+        checkId="editDisallowStatutoryWithdrawal"
+        name="disallowStatutoryWithdrawal"
+        [(ngModel)]="editForm.disallowStatutoryWithdrawal"
+        [disabled]="(updating$ | async) === true"
+        i18n-label="@@featureServiceTypes-disallowStatutoryWithdrawal"
+        label="Disallow statutory withdrawal after provisioning"
+      />
+    </fpc-item-card>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
       <fpc-button
         variant="primary"
         type="submit"
-        [disabled]="(updating$ | async) === true"
+        [disabled]="(updating$ | async) === true || meterSaving"
         i18n="@@featureServiceTypes-save"
       >
         Save
@@ -490,291 +466,181 @@
 </fpc-modal>
 
 <ng-template #serviceTypeMetersSection let-mode="mode" let-disabled="disabled" let-providerId="providerId">
-  <fpc-item-card class="d-block mb-3" title="Usage meters" i18n-title="@@featureServiceTypes-meters">
-    <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureServiceTypes-metersHelp">
-      Provider-declared meters are required. Attach extra catalog meters with optional unit price and included usage
-      overrides.
-    </p>
-    @if (mode === 'edit' && meterAttachError) {
-      <fpc-alert class="py-2" variant="danger" [message]="meterAttachError" />
-    }
-    @if (mode === 'create') {
-      @if (providerDetails$ | async; as providers) {
-        @for (declared of getProviderDeclaredMeters(providerId, providers); track declared.key) {
-          <div class="row g-2 mb-2 align-items-end">
-            <div class="col-12">
-              <div class="fw-semibold">{{ declared.name }}</div>
-              <div class="d-flex flex-wrap align-items-center gap-2 small">
-                <span class="font-monospace text-break">{{ declared.key }}</span>
-                <span class="text-body-secondary">{{ declared.aggregator }}</span>
-                <span class="text-body-secondary"
-                  >{{ declared.defaultUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
-                  @if (declared.unitLabel) {
-                    / {{ declared.unitLabel }}
-                  }
-                </span>
-                <span class="text-body-secondary" i18n="@@featureServiceTypes-requiredMeter">Required</span>
-              </div>
+  @if (mode === 'edit' && meterAttachError) {
+    <fpc-alert class="py-2" variant="danger" [message]="meterAttachError" />
+  }
+  @if (mode === 'create') {
+    @if (providerDetails$ | async; as providers) {
+      @for (declared of getProviderDeclaredMeters(providerId, providers); track declared.key) {
+        <div class="row g-2 mb-2 align-items-end">
+          <div class="col-12">
+            <div class="fw-semibold">{{ declared.name }}</div>
+            <div class="d-flex flex-wrap align-items-center gap-2 small">
+              <span class="font-monospace text-break">{{ declared.key }}</span>
+              <span class="text-body-secondary">{{ declared.aggregator }}</span>
+              <span class="text-body-secondary"
+                >{{ declared.defaultUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
+                @if (declared.unitLabel) {
+                  / {{ declared.unitLabel }}
+                }
+              </span>
+              <span class="text-body-secondary" i18n="@@featureServiceTypes-requiredMeter">Required</span>
             </div>
           </div>
-        }
+        </div>
       }
     }
-    @if (mode === 'edit' && meterAttachLoading && attachedMetersFor('edit').length === 0) {
-      <div class="text-body-secondary small mb-2" i18n="@@featureServiceTypes-metersLoading">Loading meters...</div>
-    }
-    @for (attached of attachedMetersFor(mode); track attached.meterId) {
-      <div class="row g-2 mb-3 align-items-end">
-        <div class="col-12">
-          <div class="fw-semibold">{{ attached.name }}</div>
-          <div class="d-flex flex-wrap align-items-center gap-2 small">
-            <span class="font-monospace text-break">{{ attached.key }}</span>
-            <span class="text-body-secondary">{{ attached.aggregator }}</span>
-            <span class="text-body-secondary"
-              >{{ attached.effectiveUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
-              @if (attached.unitLabel) {
-                / {{ attached.unitLabel }}
+  }
+  @if (mode === 'edit' && meterAttachLoading && attachedMetersFor('edit').length === 0) {
+    <div class="text-body-secondary small mb-2" i18n="@@featureServiceTypes-metersLoading">Loading meters...</div>
+  }
+  @let serviceTypeMeterBusy = mode === 'edit' && (meterAttachLoading || meterSaving);
+  @let serviceTypeCatalogMeters = activeMeters$ | async;
+  @let serviceTypeProviders = providerDetails$ | async;
+  @let serviceTypeAttachableMeters =
+    availableMetersForAttach(serviceTypeCatalogMeters ?? null, mode, serviceTypeProviders);
+  <!-- Meter changes stay in the working copy until the modal's Save. -->
+  <fpc-list-editor
+    class="d-block mb-3"
+    layout="rows"
+    label="Usage meters"
+    i18n-label="@@featureServiceTypes-meters"
+    [removable]="meterRemovable"
+    addLabel="Attach meter"
+    i18n-addLabel="@@featureServiceTypes-attachMeterAction"
+    [emptyText]="mode === 'edit' && !meterAttachLoading ? noMetersAttachedText : null"
+    emptyIcon="speedometer2"
+    [itemLabel]="meterItemLabel"
+    [disabled]="disabled === true"
+    [max]="
+      meterDraftOpen[mode] || serviceTypeMeterBusy || serviceTypeAttachableMeters.length === 0
+        ? meterRowsFor(mode).length
+        : null
+    "
+    [items]="meterRowsFor(mode)"
+    (add)="openMeterDraft(mode)"
+    (remove)="removeMeterRow(mode, $event)"
+    [attr.data-testid]="mode + '-service-type-meters'"
+  >
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="meterRowsFor(mode)" let-row>
+      @if (isMeterDraft(row)) {
+        <!-- New meter: picking one adds it as a row (saved with the modal); the trash discards the draft. -->
+        <div class="w-100" [attr.data-testid]="mode + '-service-type-meter-draft'">
+          <fpc-form-field
+            [forId]="mode + 'AttachServiceTypeMeter'"
+            i18n-label="@@featureServiceTypes-attachMeter"
+            label="Attach meter"
+          >
+            <fpc-form-control
+              controlType="select"
+              [controlId]="mode + 'AttachServiceTypeMeter'"
+              value=""
+              (valueChange)="pickDraftMeter(mode, $event, serviceTypeAttachableMeters)"
+              [disabled]="serviceTypeMeterBusy"
+            >
+              <option value="" i18n="@@featureServiceTypes-selectMeter">Select meter</option>
+              @for (meter of serviceTypeAttachableMeters; track meter.id) {
+                <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      } @else {
+        <div class="w-100" [attr.data-testid]="mode + '-service-type-meter-row'">
+          <div class="fw-semibold">{{ row.name }}</div>
+          <div class="d-flex flex-wrap align-items-center column-gap-2 small text-body-secondary">
+            <span class="font-monospace text-break">{{ row.key }}</span>
+            <span>{{ row.aggregator }}</span>
+            <span
+              >{{ row.effectiveUnitPriceNet | fpcMoney: null : { unitPrice: true } }}
+              @if (row.unitLabel) {
+                / {{ row.unitLabel }}
               }
             </span>
+            @if (meterIncludedUsageText(row); as included) {
+              <span>{{ included }}</span>
+            }
+            @if (meterExtraCurrenciesText(row); as currencies) {
+              <span>{{ currencies }}</span>
+            }
+            @if (row.required) {
+              <fpc-badge tone="neutral" i18n="@@featureServiceTypes-requiredMeter">Required</fpc-badge>
+            }
           </div>
-          @if (attached.required) {
-            <div class="small text-body-secondary" i18n="@@featureServiceTypes-requiredMeter">Required</div>
-          }
-        </div>
-        <div class="col">
-          <div class="row g-2">
-            <div class="col-12 col-sm-6">
-              <fpc-form-field
-                [forId]="mode + 'ServiceTypeMeterOverride' + attached.meterId"
-                i18n-label="@@featureServiceTypes-meterUnitPriceOverride"
-                label="Unit price override (net)"
-              >
-                <fpc-input-group>
-                  <fpc-form-control
-                    #serviceTypeMeterOverride
-                    inputType="number"
-                    min="0"
-                    step="0.0001"
-                    [controlId]="mode + 'ServiceTypeMeterOverride' + attached.meterId"
-                    [value]="attachedMeterOverrideInput(attached)"
-                    [disabled]="disabled || (mode === 'edit' && meterAttachLoading)"
-                  />
-                  <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
-                </fpc-input-group>
-              </fpc-form-field>
-            </div>
-            <div class="col-12 col-sm-6">
-              <fpc-form-field
-                [forId]="mode + 'ServiceTypeMeterIncludedUsage' + attached.meterId"
-                i18n-label="@@featureServiceTypes-meterIncludedUsageOverride"
-                label="Included usage override"
-              >
-                <fpc-form-control
-                  #serviceTypeMeterIncludedUsage
-                  inputType="number"
-                  min="0"
-                  step="1"
-                  [controlId]="mode + 'ServiceTypeMeterIncludedUsage' + attached.meterId"
-                  [value]="attachedMeterIncludedUsageOverrideInput(attached)"
-                  [disabled]="disabled || (mode === 'edit' && meterAttachLoading)"
-                />
-              </fpc-form-field>
-            </div>
-          </div>
-        </div>
-        <div class="col-auto d-flex gap-1 mb-3">
-          <fpc-button
-            (clicked)="
-              updateAttachedServiceTypeMeter(
-                mode,
-                attached,
-                serviceTypeMeterOverride.value(),
-                serviceTypeMeterIncludedUsage.value()
-              )
-            "
-            variant="dark"
-            iconOnly
-            [disabled]="disabled || (mode === 'edit' && meterAttachLoading)"
-            title="Update price"
-            i18n-title="@@featureServiceTypes-updateMeterPrice"
-            ariaLabel="Update price"
-            i18n-ariaLabel="@@featureServiceTypes-updateMeterPrice"
-          >
-            <i class="bi bi-check-lg" aria-hidden="true"></i>
-          </fpc-button>
-          @if (!attached.required) {
-            <fpc-button
-              variant="danger"
-              iconOnly
-              (clicked)="detachServiceTypeMeter(mode, attached)"
-              [disabled]="disabled || (mode === 'edit' && meterAttachLoading)"
-              title="Detach meter"
-              i18n-title="@@featureServiceTypes-detachMeter"
-              ariaLabel="Detach meter"
-              i18n-ariaLabel="@@featureServiceTypes-detachMeter"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
-          }
-        </div>
-        @if (serviceTypeMeterOverride.value().trim()) {
-          <div class="col-12">
-            <framework-catalog-currency-prices
-              targetType="service_type_meter"
-              [idPrefix]="mode + 'ServiceTypeMeterPrices' + attached.meterId"
-              [eurAmount]="serviceTypeMeterOverride.value()"
-              [rows]="overridePrices.get(mode, attached)"
-              (rowsChange)="overridePrices.set(mode, attached.meterId, $event)"
-              [disabled]="disabled === true || (mode === 'edit' && meterAttachLoading)"
-            />
-          </div>
-        }
-      </div>
-    } @empty {
-      @if (mode === 'edit' && !meterAttachLoading) {
-        <p class="text-body-secondary small mb-3" i18n="@@featureServiceTypes-noMetersAttached">
-          No meters attached to this service type yet.
-        </p>
-      }
-    }
-    @if (activeMeters$ | async; as meters) {
-      @if (providerDetails$ | async; as providers) {
-        @if (availableMetersForAttach(meters, mode, providers); as availableMeters) {
-          @if (availableMeters.length > 0) {
-            <!-- DB-07 / DB-08 d: one control line (gutter-grid fields have no bottom margin), so the "+" carries none either; the row spaces itself. -->
-            <div class="row g-2 gy-3 mb-3 align-items-end">
-              <div class="col-12">
-                <fpc-form-field
-                  [forId]="mode + 'AttachServiceTypeMeter'"
-                  i18n-label="@@featureServiceTypes-attachMeter"
-                  label="Attach meter"
-                >
-                  @if (mode === 'create') {
+          @if (isMeterRowOpen(mode, row) && row.inherited !== true) {
+            <!-- Overrides (row pencil): full row width, edits the working copy. -->
+            <div class="w-100 mt-2" [attr.data-testid]="mode + '-service-type-meter-fields'">
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                  <fpc-form-field
+                    [forId]="mode + 'ServiceTypeMeterOverride' + row.meterId"
+                    i18n-label="@@featureServiceTypes-meterUnitPriceOverride"
+                    label="Unit price override (net)"
+                  >
+                    <fpc-input-group>
+                      <fpc-form-control
+                        inputType="number"
+                        min="0"
+                        step="0.0001"
+                        [controlId]="mode + 'ServiceTypeMeterOverride' + row.meterId"
+                        [value]="meterEditValue(mode, row, 'price')"
+                        (valueChange)="setMeterEdit(mode, row, 'price', $event)"
+                        [disabled]="disabled || serviceTypeMeterBusy"
+                      />
+                      <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+                    </fpc-input-group>
+                  </fpc-form-field>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <fpc-form-field
+                    [forId]="mode + 'ServiceTypeMeterIncludedUsage' + row.meterId"
+                    i18n-label="@@featureServiceTypes-meterIncludedUsageOverride"
+                    label="Included usage override"
+                  >
                     <fpc-form-control
-                      controlType="select"
-                      [controlId]="mode + 'AttachServiceTypeMeter'"
-                      [(ngModel)]="createMeterAttachMeterId"
-                      [name]="mode + 'AttachServiceTypeMeter'"
-                      [disabled]="disabled"
-                    >
-                      <option value="" i18n="@@featureServiceTypes-selectMeter">Select meter</option>
-                      @for (meter of availableMeters; track meter.id) {
-                        <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
-                      }
-                    </fpc-form-control>
-                  } @else {
-                    <fpc-form-control
-                      controlType="select"
-                      [controlId]="mode + 'AttachServiceTypeMeter'"
-                      [(ngModel)]="editMeterAttachMeterId"
-                      [name]="mode + 'AttachServiceTypeMeter'"
-                      [disabled]="disabled || meterAttachLoading"
-                    >
-                      <option value="" i18n="@@featureServiceTypes-selectMeter">Select meter</option>
-                      @for (meter of availableMeters; track meter.id) {
-                        <option [value]="meter.id">{{ meter.name }} ({{ meter.key }})</option>
-                      }
-                    </fpc-form-control>
-                  }
-                </fpc-form-field>
-              </div>
-              <div class="col">
-                <div class="row g-2 gy-3">
-                  <div class="col-12 col-sm-6">
-                    <fpc-form-field
-                      [forId]="mode + 'AttachServiceTypeMeterPrice'"
-                      i18n-label="@@featureServiceTypes-attachMeterPrice"
-                      label="Price override"
-                    >
-                      @if (mode === 'create') {
-                        <fpc-input-group>
-                          <fpc-form-control
-                            inputType="number"
-                            min="0"
-                            step="0.0001"
-                            [controlId]="mode + 'AttachServiceTypeMeterPrice'"
-                            [(ngModel)]="createMeterAttachUnitPrice"
-                            [name]="mode + 'AttachServiceTypeMeterPrice'"
-                            [disabled]="disabled"
-                          />
-                          <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
-                        </fpc-input-group>
-                      } @else {
-                        <fpc-form-control
-                          inputType="number"
-                          min="0"
-                          step="0.0001"
-                          [controlId]="mode + 'AttachServiceTypeMeterPrice'"
-                          [(ngModel)]="editMeterAttachUnitPrice"
-                          [name]="mode + 'AttachServiceTypeMeterPrice'"
-                          [disabled]="disabled || meterAttachLoading"
-                        />
-                      }
-                    </fpc-form-field>
-                  </div>
-                  <div class="col-12 col-sm-6">
-                    <fpc-form-field
-                      [forId]="mode + 'AttachServiceTypeMeterIncludedUsage'"
-                      i18n-label="@@featureServiceTypes-attachMeterIncludedUsage"
-                      label="Included usage override"
-                    >
-                      @if (mode === 'create') {
-                        <fpc-form-control
-                          inputType="number"
-                          min="0"
-                          step="1"
-                          [controlId]="mode + 'AttachServiceTypeMeterIncludedUsage'"
-                          [(ngModel)]="createMeterAttachIncludedUsage"
-                          [name]="mode + 'AttachServiceTypeMeterIncludedUsage'"
-                          [disabled]="disabled"
-                        />
-                      } @else {
-                        <fpc-form-control
-                          inputType="number"
-                          min="0"
-                          step="1"
-                          [controlId]="mode + 'AttachServiceTypeMeterIncludedUsage'"
-                          [(ngModel)]="editMeterAttachIncludedUsage"
-                          [name]="mode + 'AttachServiceTypeMeterIncludedUsage'"
-                          [disabled]="disabled || meterAttachLoading"
-                        />
-                      }
-                    </fpc-form-field>
-                  </div>
+                      inputType="number"
+                      min="0"
+                      step="1"
+                      [controlId]="mode + 'ServiceTypeMeterIncludedUsage' + row.meterId"
+                      [value]="meterEditValue(mode, row, 'included')"
+                      (valueChange)="setMeterEdit(mode, row, 'included', $event)"
+                      [disabled]="disabled || serviceTypeMeterBusy"
+                    />
+                  </fpc-form-field>
                 </div>
               </div>
-              <div class="col-auto">
-                <fpc-button
-                  variant="dark"
-                  iconOnly
-                  (clicked)="attachServiceTypeMeter(mode)"
-                  [disabled]="
-                    disabled ||
-                    (mode === 'edit' && meterAttachLoading) ||
-                    (mode === 'create' ? !createMeterAttachMeterId : !editMeterAttachMeterId)
-                  "
-                  title="Attach meter"
-                  i18n-title="@@featureServiceTypes-attachMeterAction"
-                  ariaLabel="Attach meter"
-                  i18n-ariaLabel="@@featureServiceTypes-attachMeterAction"
-                >
-                  <i class="bi bi-plus" aria-hidden="true"></i>
-                </fpc-button>
-              </div>
+              @if (meterEditValue(mode, row, 'price').trim()) {
+                <framework-catalog-currency-prices
+                  class="d-block mt-2"
+                  targetType="service_type_meter"
+                  [idPrefix]="mode + 'ServiceTypeMeterPrices' + row.meterId"
+                  [eurAmount]="meterEditValue(mode, row, 'price')"
+                  [rows]="overridePrices.get(mode, row)"
+                  (rowsChange)="setMeterPrices(mode, row, $event)"
+                  [disabled]="disabled === true || serviceTypeMeterBusy"
+                />
+              }
             </div>
-          } @else if (meters.length === 0) {
-            <p class="text-body-secondary small mb-0" i18n="@@featureServiceTypes-noCatalogMeters">
-              No active meters in the catalog. Create meters under Administration &gt; Usage meters first.
-            </p>
           }
-        }
+        </div>
       }
-    } @else {
-      <p class="text-body-secondary small mb-0" i18n="@@featureServiceTypes-metersCatalogLoading">
-        Loading meter catalog...
-      </p>
-    }
-  </fpc-item-card>
+    </ng-template>
+    <ng-template fpcListEditorItemActions [fpcListEditorItemActionsOf]="meterRowsFor(mode)" let-row>
+      @if (!isMeterDraft(row) && row.inherited !== true) {
+        <button
+          type="button"
+          class="btn btn-sm btn-dark"
+          (click)="toggleMeterRow(mode, row)"
+          [attr.aria-expanded]="isMeterRowOpen(mode, row)"
+          [title]="editMeterLabel"
+          [attr.aria-label]="editMeterLabel"
+          [attr.data-testid]="mode + '-meter-edit'"
+        >
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </button>
+      }
+    </ng-template>
+  </fpc-list-editor>
 </ng-template>
 
 <fpc-confirm-dialog

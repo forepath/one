@@ -580,6 +580,22 @@ export function getVatIdValidationStatusLabel(status: string | null | undefined)
   }
 }
 
+/** Bootstrap icon + text color of a VAT ID validation status (prefix of the read-only status field). */
+export function getVatIdValidationStatusIconClass(status: string | null | undefined): string {
+  switch (status) {
+    case 'valid':
+      return 'bi bi-check-circle-fill text-success';
+    case 'invalid':
+      return 'bi bi-x-circle-fill text-danger';
+    case 'pending':
+      return 'bi bi-hourglass-split text-info';
+    case 'unavailable':
+      return 'bi bi-exclamation-triangle-fill text-warning';
+    default:
+      return 'bi bi-dash-circle text-body-secondary';
+  }
+}
+
 export function getProfileCompleteTextClass(isComplete: boolean): string {
   return isComplete ? 'text-success' : 'text-warning';
 }

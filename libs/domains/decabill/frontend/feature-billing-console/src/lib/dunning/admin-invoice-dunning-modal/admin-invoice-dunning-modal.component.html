@@ -15,12 +15,6 @@
           Issues the next notice now, even if it is not due yet. The first notice never carries costs; later notices
           include the documented costs of their level and the default interest accrued so far.
         </p>
-        <framework-delivery-choice
-          idPrefix="dunningIssueChannel"
-          [postalAvailable]="postalAvailable()"
-          [allowNone]="true"
-          [(value)]="issueChannel"
-        />
         @if (!actions()?.canIssueNotice) {
           <fpc-alert
             variant="warning"
@@ -28,53 +22,80 @@
             message="No further notice can be issued for this invoice (paused, in collection, closed or all levels issued)."
           />
         }
+        <fpc-item-card
+          class="d-block"
+          title="Delivery"
+          i18n-title="@@featureDunningModal-issueCardTitle"
+          data-testid="dunning-issue-card"
+        >
+          <framework-delivery-choice
+            idPrefix="dunningIssueChannel"
+            [postalAvailable]="postalAvailable()"
+            [allowNone]="true"
+            [(value)]="issueChannel"
+          />
+        </fpc-item-card>
       }
       @case ('pause') {
         <p class="text-body-secondary" i18n="@@featureDunningModal-pauseIntro">
           While paused, no notices are issued and the invoice is not handed over (for example during a dispute or an
           agreed payment plan). Default interest keeps accruing.
         </p>
-        <fpc-form-field
-          forId="dunningPauseUntil"
-          i18n-label="@@featureDunningModal-pauseUntil"
-          label="Paused until"
-          i18n-hint="@@featureDunningModal-pauseUntilHint"
-          hint="Leave empty to pause until you resume it."
+        <fpc-item-card
+          class="d-block"
+          title="Details"
+          i18n-title="@@featureDunningModal-pauseCardTitle"
+          data-testid="dunning-pause-card"
         >
-          <fpc-form-control
-            controlId="dunningPauseUntil"
-            inputType="date"
-            [min]="today"
-            [(ngModel)]="pauseUntil"
-            name="dunningPauseUntil"
-          />
-        </fpc-form-field>
-        <fpc-form-field forId="dunningPauseReason" i18n-label="@@featureDunningModal-pauseReason" label="Reason">
-          <fpc-form-control
-            controlId="dunningPauseReason"
-            controlType="textarea"
-            [rows]="2"
-            [maxLength]="noteMaxLength"
-            [(ngModel)]="pauseReason"
-            name="dunningPauseReason"
-          />
-        </fpc-form-field>
+          <fpc-form-field
+            forId="dunningPauseUntil"
+            i18n-label="@@featureDunningModal-pauseUntil"
+            label="Paused until"
+            i18n-hint="@@featureDunningModal-pauseUntilHint"
+            hint="Leave empty to pause until you resume it."
+          >
+            <fpc-form-control
+              controlId="dunningPauseUntil"
+              inputType="date"
+              [min]="today"
+              [(ngModel)]="pauseUntil"
+              name="dunningPauseUntil"
+            />
+          </fpc-form-field>
+          <fpc-form-field forId="dunningPauseReason" i18n-label="@@featureDunningModal-pauseReason" label="Reason">
+            <fpc-form-control
+              controlId="dunningPauseReason"
+              controlType="textarea"
+              [rows]="2"
+              [maxLength]="noteMaxLength"
+              [(ngModel)]="pauseReason"
+              name="dunningPauseReason"
+            />
+          </fpc-form-field>
+        </fpc-item-card>
       }
       @case ('waive') {
         <p class="text-body-secondary" i18n="@@featureDunningModal-waiveIntro">
           Waives all open dunning charges (default interest, costs and the flat fee) of this invoice. Charges already
           paid stay booked. The invoice amount itself remains due.
         </p>
-        <fpc-form-field forId="dunningWaiveNote" i18n-label="@@featureDunningModal-waiveNote" label="Note">
-          <fpc-form-control
-            controlId="dunningWaiveNote"
-            controlType="textarea"
-            [rows]="2"
-            [maxLength]="noteMaxLength"
-            [(ngModel)]="waiveNote"
-            name="dunningWaiveNote"
-          />
-        </fpc-form-field>
+        <fpc-item-card
+          class="d-block"
+          title="Note"
+          i18n-title="@@featureDunningModal-waiveCardTitle"
+          data-testid="dunning-waive-card"
+        >
+          <fpc-form-field forId="dunningWaiveNote" i18n-label="@@featureDunningModal-waiveNote" label="Note">
+            <fpc-form-control
+              controlId="dunningWaiveNote"
+              controlType="textarea"
+              [rows]="2"
+              [maxLength]="noteMaxLength"
+              [(ngModel)]="waiveNote"
+              name="dunningWaiveNote"
+            />
+          </fpc-form-field>
+        </fpc-item-card>
       }
       @case ('handover') {
         <fpc-alert
@@ -87,15 +108,22 @@
         <p class="text-body-secondary" i18n="@@featureDunningModal-markSentIntro">
           Records that you delivered {{ markSentNotice()?.number }} yourself (for example by hand or by your own post).
         </p>
-        <fpc-form-field forId="dunningMarkSentDate" i18n-label="@@featureDunningModal-markSentDate" label="Sent on">
-          <fpc-form-control
-            controlId="dunningMarkSentDate"
-            inputType="date"
-            [max]="today"
-            [(ngModel)]="markSentDate"
-            name="dunningMarkSentDate"
-          />
-        </fpc-form-field>
+        <fpc-item-card
+          class="d-block"
+          title="Details"
+          i18n-title="@@featureDunningModal-markSentCardTitle"
+          data-testid="dunning-mark-sent-card"
+        >
+          <fpc-form-field forId="dunningMarkSentDate" i18n-label="@@featureDunningModal-markSentDate" label="Sent on">
+            <fpc-form-control
+              controlId="dunningMarkSentDate"
+              inputType="date"
+              [max]="today"
+              [(ngModel)]="markSentDate"
+              name="dunningMarkSentDate"
+            />
+          </fpc-form-field>
+        </fpc-item-card>
       }
       @case ('customer-block') {
         @if (customerBlocked()) {

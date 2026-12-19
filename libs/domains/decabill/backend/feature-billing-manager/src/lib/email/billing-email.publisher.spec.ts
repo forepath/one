@@ -270,13 +270,15 @@ describe('BillingEmailPublisher', () => {
   });
 
   it('publishes renewal reminder', async () => {
-    await publisher.publishRenewalReminder({ id: 'sub-1' } as never, 'Pro Plan', 'a@example.com', 'Ada', '2026-09-01');
+    await expect(
+      publisher.publishRenewalReminder({ id: 'sub-1', userId: 'user-1' } as never, 'Pro Plan', '2026-09-01'),
+    ).resolves.toBe(true);
 
     expect(emailDispatcher.publish).toHaveBeenCalledWith(
       expect.objectContaining({
         eventType: 'subscription.renewal_reminder',
         templateKey: 'subscription-renewal-reminder',
-        to: 'a@example.com',
+        to: 'billing@example.com',
         templateContext: {
           recipientName: 'Ada',
           planName: 'Pro Plan',
@@ -525,5 +527,175 @@ describe('BillingEmailPublisher', () => {
     });
 
     expect(emailDispatcher.publish).not.toHaveBeenCalled();
+  });
+
+  describe('custom notification routing', () => {
+    const tenantRequired = () => 'tenant-a';
+    const queryBuilder = {
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getMany: jest.fn(),
+    };
+    const dataSource = { getRepository: jest.fn(() => ({ createQueryBuilder: () => queryBuilder })) };
+    let routed: BillingEmailPublisher;
+    const routedProfile = {
+      email: 'main@example.com',
+      firstName: 'Ada',
+      notificationRouting: {
+        invoicing: { email: 'ap@example.com', cc: ['controller@example.com', 'AP@example.com'] },
+        payments: { email: 'treasury@example.com', cc: [] },
+        sales: { email: 'purchasing@example.com', cc: [] },
+        contracts: { email: 'legal@example.com', cc: [] },
+        service: { email: 'ops@example.com', cc: ['oncall@example.com'] },
+      },
+    };
+
+    beforeEach(() => {
+      jest
+        .spyOn(jest.requireActual('../utils/tenant-query.utils'), 'getRequiredTenantId')
+        .mockImplementation(tenantRequired);
+      queryBuilder.getMany.mockResolvedValue([]);
+      customerProfilesRepository.findByUserId.mockResolvedValue(routedProfile);
+      routed = new BillingEmailPublisher(
+        emailDispatcher as never,
+        customerProfilesRepository as never,
+        usersRepository as never,
+        dataSource as never,
+      );
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    function lastPublish(): { to: string; cc?: string[] } {
+      return emailDispatcher.publish.mock.calls.at(-1)?.[0] as { to: string; cc?: string[] };
+    }
+
+    it('sends each group to its route, with carbon copies (deduplicated, never the recipient)', async () => {
+      await routed.publishInvoiceIssued(invoice as never, 'pdf-key');
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'ap@example.com', cc: ['controller@example.com'] }));
+
+      await routed.publishPaymentFailed(invoice as never);
+      expect(lastPublish().to).toBe('treasury@example.com');
+      expect(lastPublish()).not.toHaveProperty('cc');
+
+      await routed.publishOfferArchived(
+        { id: 'o1', userId: 'user-1', offerNumber: 'OFF-1', totalGross: 1, currency: 'EUR' } as never,
+        'k',
+      );
+      expect(lastPublish().to).toBe('purchasing@example.com');
+
+      await routed.publishSubscriptionCanceled({ id: 's1', userId: 'user-1' } as never, 'Plan');
+      expect(lastPublish().to).toBe('legal@example.com');
+
+      await routed.publishAddonActivated({ id: 's1', userId: 'user-1' } as never, 'Plan', 'Backup');
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'ops@example.com', cc: ['oncall@example.com'] }));
+    });
+
+    it('falls back to the profile email for groups without a route, then to the login email', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({
+        email: 'main@example.com',
+        notificationRouting: { invoicing: { email: 'ap@example.com', cc: [] } },
+      });
+      await routed.publishSubscriptionCanceled({ id: 's1', userId: 'user-1' } as never, 'Plan');
+      expect(lastPublish().to).toBe('main@example.com');
+
+      customerProfilesRepository.findByUserId.mockResolvedValue({ email: '', notificationRouting: null });
+      usersRepository.findByIdForTenant.mockResolvedValue({ email: 'login@example.com' });
+      await routed.publishInvoiceIssued(invoice as never, 'pdf-key');
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'login@example.com' }));
+      expect(lastPublish()).not.toHaveProperty('cc');
+    });
+
+    it('prefers the route of a reference on the invoice (order before contract) over the profile route', async () => {
+      queryBuilder.getMany.mockResolvedValue([
+        { kind: 'contract', value: 'C-1', notificationRoute: { email: 'contract@example.com', cc: [] } },
+        { kind: 'order', value: 'po-77', notificationRoute: { email: 'po@example.com', cc: ['buyer@example.com'] } },
+      ]);
+      const referenced = { ...invoice, customerOrderReference: 'PO-77', customerContractReference: 'C-1' };
+
+      await routed.publishInvoiceIssued(referenced as never, 'pdf-key');
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'po@example.com', cc: ['buyer@example.com'] }));
+
+      await routed.publishDunningNotice(
+        { id: 'n1', userId: 'user-1', number: 'DUN-1', levelName: 'Reminder', totalDue: 1, currency: 'EUR' } as never,
+        referenced as never,
+        'k',
+      );
+      expect(lastPublish().to).toBe('po@example.com');
+    });
+
+    it('ignores reference routes for emails that are not invoice based, and on lookup errors', async () => {
+      queryBuilder.getMany.mockResolvedValue([
+        { kind: 'order', value: 'PO-77', notificationRoute: { email: 'po@example.com', cc: [] } },
+      ]);
+      await routed.publishOfferAcceptedConfirmation({
+        id: 'o1',
+        userId: 'user-1',
+        offerNumber: 'OFF-1',
+        totalGross: 1,
+        currency: 'EUR',
+        customerOrderReference: 'PO-77',
+      } as never);
+      expect(lastPublish().to).toBe('purchasing@example.com');
+
+      queryBuilder.getMany.mockRejectedValue(new Error('db down'));
+      await routed.publishInvoiceIssued({ ...invoice, customerOrderReference: 'PO-77' } as never, 'pdf-key');
+      expect(lastPublish().to).toBe('ap@example.com');
+    });
+
+    it('never reroutes the SSH access alert', async () => {
+      await routed.publishSshAccessGranted({ id: 's1', userId: 'user-1', number: 'SUB-1' } as never, 'Plan', {
+        itemId: 'i1',
+        grantedAt: new Date(),
+      });
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({ eventType: 'subscription.ssh_access_granted', to: 'main@example.com' }),
+      );
+      expect(lastPublish()).not.toHaveProperty('cc');
+    });
+
+    it('never reroutes the withdrawal code', async () => {
+      await routed.publishWithdrawalConfirmation('main@example.com', '123456', new Date(Date.now() + 3600_000));
+      expect(lastPublish().to).toBe('main@example.com');
+    });
+
+    it('hands the payments route to the checkout, else the profile email', async () => {
+      await expect(routed.resolveCheckoutEmail(routedProfile as never)).resolves.toBe('treasury@example.com');
+      await expect(routed.resolveCheckoutEmail({ email: 'main@example.com' } as never)).resolves.toBe(
+        'main@example.com',
+      );
+      await expect(routed.resolveCheckoutEmail(null)).resolves.toBeUndefined();
+    });
+
+    it('copies the routing change notice to the account email when it differs', async () => {
+      usersRepository.findByIdForTenant.mockResolvedValue({ email: 'login@example.com' });
+      await routed.publishNotificationRoutingChanged('user-1', ['payments'] as never, 'old@example.com');
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'old@example.com', cc: ['login@example.com'] }));
+
+      await routed.publishNotificationRoutingChanged('user-1', ['payments'] as never, 'LOGIN@example.com');
+      expect(lastPublish()).not.toHaveProperty('cc');
+
+      customerProfilesRepository.findByUserId.mockResolvedValue(null);
+      await routed.publishNotificationRoutingChanged('user-1', ['payments'] as never, null);
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'login@example.com' }));
+    });
+
+    it('sends the routing change notice to the previous profile email, naming groups only', async () => {
+      await expect(
+        routed.publishNotificationRoutingChanged('user-1', ['invoicing'] as never, 'old@example.com'),
+      ).resolves.toBe(true);
+
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          eventType: 'customer_profile.notification_routing_changed',
+          templateKey: 'notification-routing-changed',
+          to: 'old@example.com',
+          templateContext: { recipientName: 'Ada', groups: ['Invoices and credit notes'] },
+        }),
+      );
+      expect(lastPublish()).not.toHaveProperty('cc');
+    });
   });
 });

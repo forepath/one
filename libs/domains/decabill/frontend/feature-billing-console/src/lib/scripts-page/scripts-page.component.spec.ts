@@ -55,6 +55,7 @@ const integrated = (moduleKey: string, overrides: Partial<ScriptResponse> = {}):
 
 describe('ScriptsPageComponent (data list)', () => {
   let service: {
+    listScripts: jest.Mock;
     updateScript: jest.Mock;
     deleteScript: jest.Mock;
     getScript: jest.Mock;
@@ -86,6 +87,9 @@ describe('ScriptsPageComponent (data list)', () => {
       ),
     };
     service = {
+      listScripts: jest.fn(() =>
+        of([config('c1'), config('c2'), config('c3', false), integrated('agenstra-controller')]),
+      ),
       updateScript: jest.fn(),
       deleteScript: jest.fn(),
       getScript: jest.fn(),
@@ -95,10 +99,6 @@ describe('ScriptsPageComponent (data list)', () => {
       loadAddons: jest.fn(),
     };
     facade = {
-      getScripts$: jest.fn(() =>
-        of([config('c1'), config('c2'), config('c3', false), integrated('agenstra-controller')]),
-      ),
-      getScriptsLoading$: jest.fn(() => of(false)),
       getScriptsLoadingAny$: jest.fn(() => of(false)),
       getScriptsCreating$: jest.fn(() => of(false)),
       getScriptsUpdating$: jest.fn(() => of(false)),
@@ -117,6 +117,17 @@ describe('ScriptsPageComponent (data list)', () => {
       ],
     });
     component = TestBed.runInInjectionContext(() => new ScriptsPageComponent());
+    TestBed.tick();
+  });
+
+  it('loads only the shown page of scripts and the full add-on list for the child add-on picker', () => {
+    component.ngOnInit();
+
+    expect(service.listScripts).toHaveBeenCalledTimes(1);
+    expect(service.listScripts).toHaveBeenCalledWith({ search: undefined, limit: 26, offset: 0 });
+    expect(component.list.hasNext()).toBe(false);
+    expect(facade['loadScripts']).not.toHaveBeenCalled();
+    expect(addonsFacade.loadAddons).toHaveBeenCalledWith();
   });
 
   it('shows State + name columns with a readable mode and no raw id column', () => {
@@ -140,7 +151,9 @@ describe('ScriptsPageComponent (data list)', () => {
     await component.deleteSelected();
     expect(service.deleteScript).toHaveBeenCalledTimes(2);
     expect(component.bulkResult()?.message).toContain('1 not allowed');
-    expect(facade['loadScripts']).toHaveBeenCalled();
+    // Each bulk run reloads the shown page (initial load + two reloads).
+    expect(service.listScripts).toHaveBeenCalledTimes(3);
+    expect(facade['loadScripts']).not.toHaveBeenCalled();
   });
 
   it('sends the child addon selection on create', () => {

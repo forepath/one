@@ -184,7 +184,7 @@
               size="sm"
               icon="diagram-3"
               i18n-message="@@featureCostCenters-empty"
-              message="No cost centers yet. Create one and mark it as default to collect everything not assigned otherwise."
+              message="No cost centers yet."
             />
           </span>
         </fpc-data-table>
@@ -194,120 +194,151 @@
 </div>
 
 <!-- Create / edit -->
-<fpc-modal [(open)]="formOpen" [title]="form.id ? editLabel : createLabel" data-testid="cost-center-form-modal">
+<fpc-modal
+  [(open)]="formOpen"
+  size="lg"
+  [title]="form.id ? editLabel : createLabel"
+  data-testid="cost-center-form-modal"
+>
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
   }
-  <div class="row g-3 mb-3">
-    <div class="col-sm-4">
-      <fpc-form-field
-        forId="costCenterNumber"
-        i18n-label="@@featureCostCenters-number"
-        label="Number"
-        i18n-hint="@@featureCostCenters-numberHint"
-        hint="Exported as DATEV KOST1."
-        required
-      >
-        <fpc-form-control
-          controlId="costCenterNumber"
-          [(ngModel)]="form.number"
-          name="costCenterNumber"
-          [maxLength]="32"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureCostCenters-formDetailsCardTitle"
+    data-testid="cost-center-form-details-card"
+  >
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4">
+        <fpc-form-field
+          forId="costCenterNumber"
+          i18n-label="@@featureCostCenters-number"
+          label="Number"
+          i18n-hint="@@featureCostCenters-numberHint"
+          hint="Exported as DATEV KOST1."
           required
-          data-testid="cost-center-number"
-        />
-      </fpc-form-field>
+        >
+          <fpc-form-control
+            controlId="costCenterNumber"
+            [(ngModel)]="form.number"
+            name="costCenterNumber"
+            [maxLength]="32"
+            required
+            data-testid="cost-center-number"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-8">
+        <fpc-form-field forId="costCenterName" i18n-label="@@featureCostCenters-name" label="Name" required>
+          <fpc-form-control
+            controlId="costCenterName"
+            [(ngModel)]="form.name"
+            name="costCenterName"
+            [maxLength]="120"
+            required
+            data-testid="cost-center-name"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-8">
-      <fpc-form-field forId="costCenterName" i18n-label="@@featureCostCenters-name" label="Name" required>
-        <fpc-form-control
-          controlId="costCenterName"
-          [(ngModel)]="form.name"
-          name="costCenterName"
-          [maxLength]="120"
-          required
-          data-testid="cost-center-name"
-        />
-      </fpc-form-field>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="costCenterKind" i18n-label="@@featureCostCenters-kind" label="Kind">
+          <fpc-form-control
+            controlType="select"
+            controlId="costCenterKind"
+            [(ngModel)]="form.kind"
+            name="costCenterKind"
+          >
+            @for (kind of kinds; track kind) {
+              <option [value]="kind">{{ kindLabel(kind) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="costCenterParent" i18n-label="@@featureCostCenters-parent" label="Parent cost center">
+          <framework-cost-center-select
+            inputId="costCenterParent"
+            [costCenterId]="form.parentId || null"
+            (costCenterIdChange)="form.parentId = $event ?? ''"
+            [viewTenantId]="viewTenantId()"
+            [excludeIds]="parentExcluded"
+            [emptyLabel]="noParentLabel"
+            data-testid="cost-center-parent"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-  </div>
-  <div class="row g-3 mb-3">
-    <div class="col-sm-6">
-      <fpc-form-field forId="costCenterKind" i18n-label="@@featureCostCenters-kind" label="Kind">
-        <fpc-form-control controlType="select" controlId="costCenterKind" [(ngModel)]="form.kind" name="costCenterKind">
-          @for (kind of kinds; track kind) {
-            <option [value]="kind">{{ kindLabel(kind) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
+    <fpc-form-field forId="costCenterResponsible" i18n-label="@@featureCostCenters-responsible" label="Responsible">
+      <fpc-form-control
+        controlId="costCenterResponsible"
+        [(ngModel)]="form.responsible"
+        name="costCenterResponsible"
+        [maxLength]="120"
+      />
+    </fpc-form-field>
+    <fpc-form-field forId="costCenterDescription" i18n-label="@@featureCostCenters-description" label="Description">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="costCenterDescription"
+        [(ngModel)]="form.description"
+        name="costCenterDescription"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Validity"
+    i18n-title="@@featureCostCenters-formValidityCardTitle"
+    data-testid="cost-center-form-validity-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="costCenterValidFrom" i18n-label="@@featureCostCenters-validFrom" label="Valid from">
+          <fpc-form-control
+            controlId="costCenterValidFrom"
+            inputType="date"
+            [(ngModel)]="form.validFrom"
+            name="costCenterValidFrom"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="costCenterValidTo" i18n-label="@@featureCostCenters-validTo" label="Valid to">
+          <fpc-form-control
+            controlId="costCenterValidTo"
+            inputType="date"
+            [(ngModel)]="form.validTo"
+            name="costCenterValidTo"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-6">
-      <fpc-form-field forId="costCenterParent" i18n-label="@@featureCostCenters-parent" label="Parent cost center">
-        <framework-cost-center-select
-          inputId="costCenterParent"
-          [costCenterId]="form.parentId || null"
-          (costCenterIdChange)="form.parentId = $event ?? ''"
-          [viewTenantId]="viewTenantId()"
-          [excludeIds]="parentExcluded"
-          [emptyLabel]="noParentLabel"
-          data-testid="cost-center-parent"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-field forId="costCenterResponsible" i18n-label="@@featureCostCenters-responsible" label="Responsible">
-    <fpc-form-control
-      controlId="costCenterResponsible"
-      [(ngModel)]="form.responsible"
-      name="costCenterResponsible"
-      [maxLength]="120"
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Options"
+    i18n-title="@@featureCostCenters-formOptionsCardTitle"
+    data-testid="cost-center-form-options-card"
+  >
+    <fpc-form-check
+      checkId="costCenterDefault"
+      name="costCenterDefault"
+      [(ngModel)]="form.isDefault"
+      i18n-label="@@featureCostCenters-defaultSwitch"
+      label="Default cost center (receives everything not assigned otherwise)"
+      data-testid="cost-center-default"
     />
-  </fpc-form-field>
-  <fpc-form-field forId="costCenterDescription" i18n-label="@@featureCostCenters-description" label="Description">
-    <fpc-form-control
-      controlType="textarea"
-      controlId="costCenterDescription"
-      [(ngModel)]="form.description"
-      name="costCenterDescription"
+    <fpc-form-check
+      checkId="costCenterActive"
+      name="costCenterActive"
+      [(ngModel)]="form.active"
+      i18n-label="@@featureCostCenters-activeSwitch"
+      label="Active (used by default assignments)"
     />
-  </fpc-form-field>
-  <div class="row g-3 mb-3">
-    <div class="col-sm-6">
-      <fpc-form-field forId="costCenterValidFrom" i18n-label="@@featureCostCenters-validFrom" label="Valid from">
-        <fpc-form-control
-          controlId="costCenterValidFrom"
-          inputType="date"
-          [(ngModel)]="form.validFrom"
-          name="costCenterValidFrom"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-sm-6">
-      <fpc-form-field forId="costCenterValidTo" i18n-label="@@featureCostCenters-validTo" label="Valid to">
-        <fpc-form-control
-          controlId="costCenterValidTo"
-          inputType="date"
-          [(ngModel)]="form.validTo"
-          name="costCenterValidTo"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
-  <fpc-form-switch
-    switchId="costCenterDefault"
-    name="costCenterDefault"
-    [(ngModel)]="form.isDefault"
-    i18n-label="@@featureCostCenters-defaultSwitch"
-    label="Default cost center (receives everything not assigned otherwise)"
-    data-testid="cost-center-default"
-  />
-  <fpc-form-switch
-    switchId="costCenterActive"
-    name="costCenterActive"
-    [(ngModel)]="form.active"
-    i18n-label="@@featureCostCenters-activeSwitch"
-    label="Active (used by default assignments)"
-  />
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -322,7 +353,7 @@
 </fpc-modal>
 
 <!-- Rebuild a period -->
-<fpc-modal [(open)]="rebuildOpen" [title]="rebuildLabel" data-testid="cost-centers-rebuild-modal">
+<fpc-modal [(open)]="rebuildOpen" size="lg" [title]="rebuildLabel" data-testid="cost-centers-rebuild-modal">
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
@@ -330,28 +361,35 @@
     Automatic bookings of the period are booked again with today's assignments and defaults. Manual reallocations and
     allocation runs stay; reverse and repeat allocation runs of the period if their base changed.
   </p>
-  <div class="row g-3">
-    <div class="col-sm-6">
-      <fpc-form-field forId="costCentersRebuildFrom" i18n-label="@@featureCostCenters-from" label="From" required>
-        <fpc-form-control
-          controlId="costCentersRebuildFrom"
-          inputType="date"
-          [(ngModel)]="rebuildFrom"
-          name="costCentersRebuildFrom"
-        />
-      </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Period"
+    i18n-title="@@featureCostCenters-rebuildPeriodCardTitle"
+    data-testid="cost-centers-rebuild-period-card"
+  >
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="costCentersRebuildFrom" i18n-label="@@featureCostCenters-from" label="From" required>
+          <fpc-form-control
+            controlId="costCentersRebuildFrom"
+            inputType="date"
+            [(ngModel)]="rebuildFrom"
+            name="costCentersRebuildFrom"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="costCentersRebuildTo" i18n-label="@@featureCostCenters-to" label="To" required>
+          <fpc-form-control
+            controlId="costCentersRebuildTo"
+            inputType="date"
+            [(ngModel)]="rebuildTo"
+            name="costCentersRebuildTo"
+          />
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-6">
-      <fpc-form-field forId="costCentersRebuildTo" i18n-label="@@featureCostCenters-to" label="To" required>
-        <fpc-form-control
-          controlId="costCentersRebuildTo"
-          inputType="date"
-          [(ngModel)]="rebuildTo"
-          name="costCentersRebuildTo"
-        />
-      </fpc-form-field>
-    </div>
-  </div>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

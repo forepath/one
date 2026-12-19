@@ -1,10 +1,5 @@
 @if (text; as noteText) {
-  <div class="card">
-    <fpc-lane-header>
-      <span fpcLaneHeaderTitle i18n="@@featureDocumentNote-title">Notes</span>
-    </fpc-lane-header>
-    <div class="card-body">
-      <p class="mb-0 text-break document-note-summary__text">{{ noteText }}</p>
-    </div>
-  </div>
+  <fpc-item-card class="d-block" title="Notes" i18n-title="@@featureDocumentNote-title">
+    <p class="mb-0 text-break document-note-summary__text">{{ noteText }}</p>
+  </fpc-item-card>
 }

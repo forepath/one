@@ -16,6 +16,7 @@ import {
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
@@ -27,7 +28,9 @@ import {
   FpcTableCellDirective,
   type FpcMenuItem,
   type FpcTableColumn,
-  FpcFormTextDirective,
+  FpcInputGroupComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { firstValueFrom } from 'rxjs';
 
@@ -39,6 +42,7 @@ import {
   getProfileCompleteLabel,
   getProfileCompleteTextClass,
   getUnavailableLabel,
+  getVatIdValidationStatusIconClass,
   getVatIdValidationStatusLabel,
 } from '../billing-status-labels';
 import {
@@ -56,7 +60,9 @@ import { profileCompleteState } from '../shared/table-states';
   selector: 'framework-admin-supplier-profiles-page',
   standalone: true,
   imports: [
-    FpcFormTextDirective,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
+    FpcInputGroupComponent,
     CommonModule,
     FormsModule,
     FpcAlertComponent,
@@ -64,6 +70,7 @@ import { profileCompleteState } from '../shared/table-states';
     FpcDataTableComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcConfirmDialogComponent,
     FpcEmptyStateComponent,
     FpcModalComponent,
@@ -163,6 +170,11 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
   readonly deleteLabel = DB_DL_DELETE;
   /** Accessible names of the custom-data row inputs (no visible label): "Key 1", "Value <key>". */
   readonly customDataKeyLabel = $localize`:@@featureAdminSupplierProfiles-customDataKeyPlaceholder:Key`;
+  readonly customDataAddLabel = $localize`:@@featureAdminSupplierProfiles-customDataAdd:Add line`;
+  readonly customDataEmptyText = $localize`:@@featureAdminSupplierProfiles-customDataNone:No custom data yet.`;
+  private readonly customDataEntryWord = $localize`:@@featureAdminSupplierProfiles-customDataItem:Entry`;
+  readonly customDataItemLabel = (row: { key: string }, index: number): string =>
+    row.key.trim() || `${this.customDataEntryWord} ${index + 1}`;
   readonly customDataValueLabel = $localize`:@@featureAdminSupplierProfiles-customDataValuePlaceholder:Value`;
   readonly bulkDeleteTitle = $localize`:@@featureAdminSupplierProfiles-bulkDeleteTitle:Delete supplier profiles?`;
 
@@ -411,6 +423,10 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
 
   vatIdValidationStatusLabel(status: string | null | undefined): string {
     return getVatIdValidationStatusLabel(status);
+  }
+
+  vatIdValidationStatusIconClass(status: string | null | undefined): string {
+    return getVatIdValidationStatusIconClass(status);
   }
 
   private profilePersonName(profile: AdminSupplierProfileListItem): string {

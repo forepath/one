@@ -445,43 +445,68 @@
   </fpc-tab-group>
 </div>
 
-<fpc-modal [(open)]="createTimeModalOpen" i18n-title="@@featureProjectDetail-createTimeTitle" title="Create time entry">
-  <fpc-form-field forId="timeStartedAt" i18n-label="@@featureProjectDetail-startLabel" label="Start" required>
-    <fpc-form-control
-      controlId="timeStartedAt"
-      inputType="datetime-local"
-      [(ngModel)]="timeFormStartedAt"
-      name="timeStartedAt"
-      required
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="timeEndedAt" i18n-label="@@featureProjectDetail-endLabel" label="End" required>
-    <fpc-form-control
-      controlId="timeEndedAt"
-      inputType="datetime-local"
-      [(ngModel)]="timeFormEndedAt"
-      name="timeEndedAt"
-      required
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="timeDesc" i18n-label="@@featureProjectDetail-descriptionLabel" label="Description">
-    <fpc-form-control controlId="timeDesc" [(ngModel)]="timeFormDescription" name="description" />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="timeEmployee"
-    i18n-label="@@featureProjectDetail-employeeLabel"
-    label="Employee"
-    i18n-hint="@@featureProjectDetail-employeeHint"
-    hint="Admin or manager account whose hours these are. Leave empty for the recording account."
+<fpc-modal
+  [(open)]="createTimeModalOpen"
+  size="lg"
+  i18n-title="@@featureProjectDetail-createTimeTitle"
+  title="Create time entry"
+>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Time"
+    i18n-title="@@featureProjectDetail-createTimeTimeCardTitle"
+    data-testid="project-create-time-time-card"
   >
-    <framework-billing-admin-user-select
-      inputId="timeEmployee"
-      [roles]="timeEntryEmployeeRoles"
-      [users]="knownUserList()"
-      [(selectedUserId)]="timeFormEmployeeUserId"
-      data-testid="project-time-employee"
-    />
-  </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field forId="timeStartedAt" i18n-label="@@featureProjectDetail-startLabel" label="Start" required>
+          <fpc-form-control
+            controlId="timeStartedAt"
+            inputType="datetime-local"
+            [(ngModel)]="timeFormStartedAt"
+            name="timeStartedAt"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="timeEndedAt" i18n-label="@@featureProjectDetail-endLabel" label="End" required>
+          <fpc-form-control
+            controlId="timeEndedAt"
+            inputType="datetime-local"
+            [(ngModel)]="timeFormEndedAt"
+            name="timeEndedAt"
+            required
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureProjectDetail-createTimeDetailsCardTitle"
+    data-testid="project-create-time-details-card"
+  >
+    <fpc-form-field forId="timeDesc" i18n-label="@@featureProjectDetail-descriptionLabel" label="Description">
+      <fpc-form-control controlId="timeDesc" [(ngModel)]="timeFormDescription" name="description" />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="timeEmployee"
+      i18n-label="@@featureProjectDetail-employeeLabel"
+      label="Employee"
+      i18n-hint="@@featureProjectDetail-employeeHint"
+      hint="Admin or manager account whose hours these are. Leave empty for the recording account."
+    >
+      <framework-billing-admin-user-select
+        inputId="timeEmployee"
+        [roles]="timeEntryEmployeeRoles"
+        [users]="knownUserList()"
+        [(selectedUserId)]="timeFormEmployeeUserId"
+        data-testid="project-time-employee"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -494,43 +519,68 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="editTimeModalOpen" i18n-title="@@featureProjectDetail-editTimeTitle" title="Edit time entry">
-  <fpc-form-field forId="editTimeStartedAt" i18n-label="@@featureProjectDetail-startLabel" label="Start" required>
-    <fpc-form-control
-      controlId="editTimeStartedAt"
-      inputType="datetime-local"
-      [(ngModel)]="editTimeFormStartedAt"
-      name="editTimeStartedAt"
-      required
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="editTimeEndedAt" i18n-label="@@featureProjectDetail-endLabel" label="End" required>
-    <fpc-form-control
-      controlId="editTimeEndedAt"
-      inputType="datetime-local"
-      [(ngModel)]="editTimeFormEndedAt"
-      name="editTimeEndedAt"
-      required
-    />
-  </fpc-form-field>
-  <fpc-form-field forId="editTimeDesc" i18n-label="@@featureProjectDetail-descriptionLabel" label="Description">
-    <fpc-form-control controlId="editTimeDesc" [(ngModel)]="editTimeFormDescription" name="editTimeDesc" />
-  </fpc-form-field>
-  <fpc-form-field
-    forId="editTimeEmployee"
-    i18n-label="@@featureProjectDetail-employeeLabel"
-    label="Employee"
-    i18n-hint="@@featureProjectDetail-employeeHint"
-    hint="Admin or manager account whose hours these are. Leave empty for the recording account."
+<fpc-modal
+  [(open)]="editTimeModalOpen"
+  size="lg"
+  i18n-title="@@featureProjectDetail-editTimeTitle"
+  title="Edit time entry"
+>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Time"
+    i18n-title="@@featureProjectDetail-editTimeTimeCardTitle"
+    data-testid="project-edit-time-time-card"
   >
-    <framework-billing-admin-user-select
-      inputId="editTimeEmployee"
-      [roles]="timeEntryEmployeeRoles"
-      [users]="knownUserList()"
-      [(selectedUserId)]="editTimeFormEmployeeUserId"
-      data-testid="project-edit-time-employee"
-    />
-  </fpc-form-field>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field forId="editTimeStartedAt" i18n-label="@@featureProjectDetail-startLabel" label="Start" required>
+          <fpc-form-control
+            controlId="editTimeStartedAt"
+            inputType="datetime-local"
+            [(ngModel)]="editTimeFormStartedAt"
+            name="editTimeStartedAt"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="editTimeEndedAt" i18n-label="@@featureProjectDetail-endLabel" label="End" required>
+          <fpc-form-control
+            controlId="editTimeEndedAt"
+            inputType="datetime-local"
+            [(ngModel)]="editTimeFormEndedAt"
+            name="editTimeEndedAt"
+            required
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureProjectDetail-editTimeDetailsCardTitle"
+    data-testid="project-edit-time-details-card"
+  >
+    <fpc-form-field forId="editTimeDesc" i18n-label="@@featureProjectDetail-descriptionLabel" label="Description">
+      <fpc-form-control controlId="editTimeDesc" [(ngModel)]="editTimeFormDescription" name="editTimeDesc" />
+    </fpc-form-field>
+    <fpc-form-field
+      forId="editTimeEmployee"
+      i18n-label="@@featureProjectDetail-employeeLabel"
+      label="Employee"
+      i18n-hint="@@featureProjectDetail-employeeHint"
+      hint="Admin or manager account whose hours these are. Leave empty for the recording account."
+    >
+      <framework-billing-admin-user-select
+        inputId="editTimeEmployee"
+        [roles]="timeEntryEmployeeRoles"
+        [users]="knownUserList()"
+        [(selectedUserId)]="editTimeFormEmployeeUserId"
+        data-testid="project-edit-time-employee"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"
@@ -605,148 +655,172 @@
       />
     </div>
   } @else {
-    <fpc-form-field forId="billTimeFrom" i18n-label="@@featureProjectDetail-billTimeFromLabel" label="From" required>
-      <fpc-form-control
-        controlId="billTimeFrom"
-        inputType="datetime-local"
-        [(ngModel)]="billFormFrom"
-        name="billTimeFrom"
-        required
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="billTimeTo" i18n-label="@@featureProjectDetail-billTimeToLabel" label="To" required>
-      <fpc-form-control
-        controlId="billTimeTo"
-        inputType="datetime-local"
-        [(ngModel)]="billFormTo"
-        name="billTimeTo"
-        required
-      />
-    </fpc-form-field>
-    <p class="form-text mb-3" i18n="@@featureProjectDetail-billEffortRangeHint">
-      Only time entries and trips fully within the range are included.
-    </p>
-    <p class="text-body-secondary small mb-3" data-testid="project-bill-effort-bounds">{{ billBoundsHint() }}</p>
-    @if (billRatesUnavailable()) {
-      <fpc-alert
-        class="d-block mb-3"
-        variant="warning"
-        icon="currency-exchange"
-        i18n-message="@@featureProjectDetail-billEffortNoRate"
-        message="No exchange rate into the billing currency exists yet. The effort cannot be billed until a rate exists."
-        data-testid="project-bill-effort-no-rate"
-      />
-    } @else if (billRateItems().length > 0) {
-      <fpc-key-value-list
-        class="d-block mb-3"
-        [items]="billRateItems()"
-        [columns]="2"
-        data-testid="project-bill-effort-rates"
-      />
+    @if (error$ | async; as err) {
+      <fpc-alert variant="danger" [message]="err" />
     }
-    <fpc-form-switch
-      switchId="billEffortIncludeTime"
-      name="billEffortIncludeTime"
-      [(ngModel)]="billIncludeTime"
-      i18n-label="@@featureProjectDetail-billEffortIncludeTime"
-      label="Include time"
-      data-testid="project-bill-include-time"
-    />
-    @if (billHasTravelPrice()) {
-      <fpc-form-switch
-        switchId="billEffortIncludeTravel"
-        name="billEffortIncludeTravel"
-        [(ngModel)]="billIncludeTravel"
-        i18n-label="@@featureProjectDetail-billEffortIncludeTravel"
-        label="Include travel"
-        data-testid="project-bill-include-travel"
-      />
-    }
-    @if (!hasBillableSelection()) {
-      <p class="text-body-secondary small mt-2 mb-3" i18n="@@featureProjectDetail-billEffortNothing">
-        Nothing to bill: no unbilled time entries or trips are selected.
-      </p>
-    }
-    @if (billPricingModel() === 'fixed') {
-      <fpc-form-field
-        forId="billTimeAmount"
-        i18n-label="@@featureProjectDetail-billTimeAmountLabel"
-        label="Amount (net, optional)"
-        [hint]="billFixedAmountHint()"
-      >
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Period"
+      i18n-title="@@featureProjectDetail-billPeriodCardTitle"
+      data-testid="project-bill-period-card"
+    >
+      <fpc-form-field forId="billTimeFrom" i18n-label="@@featureProjectDetail-billTimeFromLabel" label="From" required>
         <fpc-form-control
-          controlId="billTimeAmount"
-          inputType="number"
-          [(ngModel)]="billAmountNet"
-          name="billTimeAmount"
-          min="0.01"
-          step="0.01"
-          data-testid="project-bill-amount"
+          controlId="billTimeFrom"
+          inputType="datetime-local"
+          [(ngModel)]="billFormFrom"
+          name="billTimeFrom"
+          required
         />
       </fpc-form-field>
-    } @else if (billPricingModel() === 'capped') {
-      <p class="form-text fpc-form-text--wrap mb-3" data-testid="project-bill-capped-hint">
-        {{ billCappedHint() }}
+      <fpc-form-field forId="billTimeTo" i18n-label="@@featureProjectDetail-billTimeToLabel" label="To" required>
+        <fpc-form-control
+          controlId="billTimeTo"
+          inputType="datetime-local"
+          [(ngModel)]="billFormTo"
+          name="billTimeTo"
+          required
+        />
+      </fpc-form-field>
+      <p class="form-text mb-3" i18n="@@featureProjectDetail-billEffortRangeHint">
+        Only time entries and trips fully within the range are included.
       </p>
-    }
-    <fpc-form-field
-      forId="billTimeSubscription"
-      i18n-label="@@featureProjectDetail-billTimeSubscription"
-      label="Subscription (optional)"
+      <p class="text-body-secondary small mb-3" data-testid="project-bill-effort-bounds">{{ billBoundsHint() }}</p>
+      @if (billRatesUnavailable()) {
+        <fpc-alert
+          class="d-block mb-3"
+          variant="warning"
+          icon="currency-exchange"
+          i18n-message="@@featureProjectDetail-billEffortNoRate"
+          message="No exchange rate into the billing currency exists yet. The effort cannot be billed until a rate exists."
+          data-testid="project-bill-effort-no-rate"
+        />
+      } @else if (billRateItems().length > 0) {
+        <fpc-key-value-list
+          class="d-block mb-3"
+          [items]="billRateItems()"
+          [columns]="2"
+          data-testid="project-bill-effort-rates"
+        />
+      }
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Billing"
+      i18n-title="@@featureProjectDetail-billBillingCardTitle"
+      data-testid="project-bill-billing-card"
     >
-      <framework-billing-admin-subscription-select
-        #billTimeSubscriptionSelect
-        inputId="billTimeSubscription"
-        [subscriptions]="billTimeSubscriptions()"
-        [loading]="billTimeSubscriptionsLoading()"
-        [(selectedSubscriptionId)]="billSubscriptionId"
-      />
-    </fpc-form-field>
-    <h6 class="mb-2" i18n="@@featureProjectDetail-billTimeAdditionalLines">Additional line items (optional)</h6>
-    <p class="form-text fpc-form-text--wrap" i18n="@@featureProjectDetail-billEffortAdditionalLinesHint">
-      Unbilled work and travel are billed as the first invoice lines. Add extra lines here if needed.
-    </p>
-    @for (line of billCustomLineItems; track $index; let i = $index) {
-      <ng-container
-        *ngTemplateOutlet="billTimeLineItem; context: { line: line, index: i, itemCount: billCustomLineItems.length }"
-      ></ng-container>
-    }
-    <fpc-button
-      variant="dark"
-      iconOnly
-      (clicked)="addBillTimeLineItem()"
-      title="Add line item"
-      i18n-title="@@featureProjectDetail-billTimeAddLine"
-      ariaLabel="Add line item"
-      i18n-ariaLabel="@@featureProjectDetail-billTimeAddLine"
-    >
-      <i class="bi bi-plus" aria-hidden="true"></i>
-    </fpc-button>
-    <framework-document-note-field class="d-block mt-3" controlId="billTimeNote" [(value)]="billNote" />
-    @if (postalAvailable()) {
-      <framework-delivery-choice
-        class="d-block mt-3"
-        idPrefix="billTimeDelivery"
-        [postalAvailable]="true"
-        [allowNone]="true"
-        [(value)]="billDelivery"
-        data-testid="project-bill-time-delivery"
-      />
-    } @else {
       <fpc-form-check
-        class="d-block mt-3"
-        checkId="billTimeNotifyCustomer"
-        [(checked)]="billNotifyCustomer"
-        i18n-label="@@featureAdminInvoices-issueNotify"
-        label="Email the invoice to the customer"
-        i18n-hint="@@featureAdminInvoices-issueNotifyHint"
-        hint="Otherwise you can send it later from the invoice."
-        data-testid="project-bill-time-notify"
+        checkId="billEffortIncludeTime"
+        name="billEffortIncludeTime"
+        [(ngModel)]="billIncludeTime"
+        i18n-label="@@featureProjectDetail-billEffortIncludeTime"
+        label="Include time"
+        data-testid="project-bill-include-time"
       />
-    }
-    @if (error$ | async; as err) {
-      <fpc-alert class="mt-3" variant="danger" [message]="err" />
-    }
+      @if (billHasTravelPrice()) {
+        <fpc-form-check
+          checkId="billEffortIncludeTravel"
+          name="billEffortIncludeTravel"
+          [(ngModel)]="billIncludeTravel"
+          i18n-label="@@featureProjectDetail-billEffortIncludeTravel"
+          label="Include travel"
+          data-testid="project-bill-include-travel"
+        />
+      }
+      @if (!hasBillableSelection()) {
+        <p class="text-body-secondary small mt-2 mb-3" i18n="@@featureProjectDetail-billEffortNothing">
+          Nothing to bill: no unbilled time entries or trips are selected.
+        </p>
+      }
+      @if (billPricingModel() === 'fixed') {
+        <fpc-form-field
+          forId="billTimeAmount"
+          i18n-label="@@featureProjectDetail-billTimeAmountLabel"
+          label="Amount (net, optional)"
+          [hint]="billFixedAmountHint()"
+        >
+          <fpc-form-control
+            controlId="billTimeAmount"
+            inputType="number"
+            [(ngModel)]="billAmountNet"
+            name="billTimeAmount"
+            min="0.01"
+            step="0.01"
+            data-testid="project-bill-amount"
+          />
+        </fpc-form-field>
+      } @else if (billPricingModel() === 'capped') {
+        <p class="form-text fpc-form-text--wrap mb-3" data-testid="project-bill-capped-hint">
+          {{ billCappedHint() }}
+        </p>
+      }
+      <fpc-form-field
+        forId="billTimeSubscription"
+        i18n-label="@@featureProjectDetail-billTimeSubscription"
+        label="Subscription (optional)"
+      >
+        <framework-billing-admin-subscription-select
+          #billTimeSubscriptionSelect
+          inputId="billTimeSubscription"
+          [subscriptions]="billTimeSubscriptions()"
+          [loading]="billTimeSubscriptionsLoading()"
+          [(selectedSubscriptionId)]="billSubscriptionId"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Additional line items (optional)"
+      i18n-title="@@featureProjectDetail-billTimeAdditionalLines"
+      data-testid="project-bill-lines-card"
+    >
+      @for (line of billCustomLineItems; track $index; let i = $index) {
+        <ng-container
+          *ngTemplateOutlet="billTimeLineItem; context: { line: line, index: i, itemCount: billCustomLineItems.length }"
+        ></ng-container>
+      }
+      <fpc-button
+        variant="dark"
+        iconOnly
+        (clicked)="addBillTimeLineItem()"
+        title="Add line item"
+        i18n-title="@@featureProjectDetail-billTimeAddLine"
+        ariaLabel="Add line item"
+        i18n-ariaLabel="@@featureProjectDetail-billTimeAddLine"
+      >
+        <i class="bi bi-plus" aria-hidden="true"></i>
+      </fpc-button>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Note and delivery"
+      i18n-title="@@featureProjectDetail-billDeliveryCardTitle"
+      data-testid="project-bill-delivery-card"
+    >
+      <framework-document-note-field class="d-block" controlId="billTimeNote" [(value)]="billNote" />
+      @if (postalAvailable()) {
+        <framework-delivery-choice
+          class="d-block mt-3"
+          idPrefix="billTimeDelivery"
+          [postalAvailable]="true"
+          [allowNone]="true"
+          [(value)]="billDelivery"
+          data-testid="project-bill-time-delivery"
+        />
+      } @else {
+        <fpc-form-check
+          class="d-block mt-3"
+          checkId="billTimeNotifyCustomer"
+          [(checked)]="billNotifyCustomer"
+          i18n-label="@@featureAdminInvoices-issueNotify"
+          label="Email the invoice to the customer"
+          i18n-hint="@@featureAdminInvoices-issueNotifyHint"
+          hint="Otherwise you can send it later from the invoice."
+          data-testid="project-bill-time-notify"
+        />
+      }
+    </fpc-item-card>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -767,7 +841,7 @@
   </div>
 </fpc-modal>
 
-<fpc-modal [(open)]="effortReportModalOpen" [title]="effortReportLabel">
+<fpc-modal [(open)]="effortReportModalOpen" size="lg" [title]="effortReportLabel">
   @if (effortReportBoundsLoading()) {
     <div class="d-flex justify-content-center py-3">
       <fpc-spinner
@@ -778,40 +852,59 @@
       />
     </div>
   } @else {
-    <fpc-form-field
-      forId="effortReportFrom"
-      i18n-label="@@featureProjectDetail-effortReportFromLabel"
-      label="From"
-      required
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Period"
+      i18n-title="@@featureProjectDetail-effortReportPeriodCardTitle"
+      data-testid="project-detail-effort-report-period-card"
     >
-      <fpc-form-control
-        controlId="effortReportFrom"
-        inputType="datetime-local"
-        [(ngModel)]="effortReportFormFrom"
-        name="effortReportFrom"
+      <fpc-form-field
+        forId="effortReportFrom"
+        i18n-label="@@featureProjectDetail-effortReportFromLabel"
+        label="From"
         required
-      />
-    </fpc-form-field>
-    <fpc-form-field forId="effortReportTo" i18n-label="@@featureProjectDetail-effortReportToLabel" label="To" required>
-      <fpc-form-control
-        controlId="effortReportTo"
-        inputType="datetime-local"
-        [(ngModel)]="effortReportFormTo"
-        name="effortReportTo"
+      >
+        <fpc-form-control
+          controlId="effortReportFrom"
+          inputType="datetime-local"
+          [(ngModel)]="effortReportFormFrom"
+          name="effortReportFrom"
+          required
+        />
+      </fpc-form-field>
+      <fpc-form-field
+        forId="effortReportTo"
+        i18n-label="@@featureProjectDetail-effortReportToLabel"
+        label="To"
         required
+      >
+        <fpc-form-control
+          controlId="effortReportTo"
+          inputType="datetime-local"
+          [(ngModel)]="effortReportFormTo"
+          name="effortReportTo"
+          required
+        />
+      </fpc-form-field>
+      <p class="form-text mb-3" i18n="@@featureProjectDetail-effortReportRangeHint">
+        Work and trips fully within the range are included.
+      </p>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Options"
+      i18n-title="@@featureProjectDetail-effortReportOptionsCardTitle"
+      data-testid="project-detail-effort-report-options-card"
+    >
+      <fpc-form-check
+        class="mb-0"
+        checkId="effortReportUnbilledOnly"
+        [(ngModel)]="effortReportUnbilledOnly"
+        name="effortReportUnbilledOnly"
+        i18n-label="@@featureProjectDetail-effortReportUnbilledOnly"
+        label="Only include unbilled positions"
       />
-    </fpc-form-field>
-    <p class="form-text mb-3" i18n="@@featureProjectDetail-effortReportRangeHint">
-      Work and trips fully within the range are included.
-    </p>
-    <fpc-form-check
-      class="mb-0"
-      checkId="effortReportUnbilledOnly"
-      [(ngModel)]="effortReportUnbilledOnly"
-      name="effortReportUnbilledOnly"
-      i18n-label="@@featureProjectDetail-effortReportUnbilledOnly"
-      label="Only include unbilled positions"
-    />
+    </fpc-item-card>
     @if (effortReportError(); as err) {
       <fpc-alert class="mt-3" variant="danger" [message]="err" />
     }

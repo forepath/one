@@ -41,6 +41,7 @@ import {
   type FpcKeyValueItem,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
@@ -82,6 +83,7 @@ const PLAN_PREVIEW_ROWS = 60;
   selector: 'framework-accounting-assets-page',
   standalone: true,
   imports: [
+    FpcItemCardComponent,
     CommonModule,
     FormsModule,
     NgApexchartsModule,

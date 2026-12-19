@@ -13,39 +13,26 @@
       data-testid="dunning-levels-defaults"
     />
   }
-  <p class="small text-body-secondary mb-0" i18n="@@featureDunningLevels-intro">
-    Dunning does not charge fixed fees. The first level is a free payment reminder; later levels may pass on the
-    material and postage costs a notice actually causes (at most 5 per notice, documented). Default interest and the
-    flat fee for business customers are set in the dunning settings and added automatically.
-  </p>
 
   @if (loading() && levels().length === 0) {
     <fpc-empty-state size="sm" loading />
-  }
-
-  @for (level of levels(); track $index; let index = $index) {
-    <div class="card" [attr.data-testid]="'dunning-level-' + (index + 1)">
-      <fpc-lane-header>
-        <span fpcLaneHeaderTitle i18n="@@featureDunningLevels-levelTitle">Level {{ index + 1 }}</span>
-        @if (levels().length > 1) {
-          <span fpcLaneHeaderActions>
-            <fpc-button
-              variant="outline-danger"
-              size="sm"
-              iconOnly
-              i18n-ariaLabel="@@featureDunningLevels-remove"
-              ariaLabel="Remove level"
-              i18n-title="@@featureDunningLevels-remove"
-              title="Remove level"
-              (clicked)="removeLevel(index)"
-            >
-              <i class="bi bi-trash" aria-hidden="true"></i>
-            </fpc-button>
-          </span>
-        }
-      </fpc-lane-header>
-      <div class="card-body">
-        <div class="row g-3">
+  } @else {
+    <fpc-list-editor
+      layout="rows"
+      [label]="levelsLabel"
+      [addLabel]="addLevelLabel"
+      [itemLabel]="levelItemLabel"
+      [emptyText]="levelsEmptyText"
+      emptyIcon="bell"
+      [min]="1"
+      [max]="maxLevels"
+      [items]="levels()"
+      (add)="addLevel()"
+      (remove)="removeLevel($event)"
+      data-testid="dunning-levels-list"
+    >
+      <ng-template fpcListEditorItem [fpcListEditorItemOf]="levels()" let-level let-index="index">
+        <div class="row g-2" [attr.data-testid]="'dunning-level-' + (index + 1)">
           <div class="col-md-6">
             <fpc-form-field
               [forId]="'dunningLevelName' + index"
@@ -120,7 +107,7 @@
           <div class="col-md-6">
             <fpc-form-field
               [forId]="'dunningLevelIntro' + index"
-              i18n-label="@@featureDunningLevels-intro"
+              i18n-label="@@featureDunningLevels-introLabel"
               label="Introduction"
               i18n-hint="@@featureDunningLevels-introHint"
               hint="Printed above the amounts."
@@ -154,20 +141,11 @@
             </fpc-form-field>
           </div>
         </div>
-      </div>
-    </div>
+      </ng-template>
+    </fpc-list-editor>
   }
 
-  <div class="d-flex flex-wrap justify-content-between gap-2">
-    <fpc-button
-      variant="outline-secondary"
-      [disabled]="levels().length >= maxLevels || saving()"
-      (clicked)="addLevel()"
-      data-testid="dunning-levels-add"
-    >
-      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-      <span i18n="@@featureDunningLevels-add">Add level</span>
-    </fpc-button>
+  <div class="d-flex flex-wrap justify-content-end gap-2">
     <div class="d-flex flex-wrap gap-2">
       @if (!defaults()) {
         <fpc-button variant="outline-danger" [disabled]="saving()" (clicked)="resetConfirmOpen.set(true)">

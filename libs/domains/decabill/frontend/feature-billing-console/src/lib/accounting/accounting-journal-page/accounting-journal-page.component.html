@@ -31,9 +31,12 @@
       } @else if (byLink().error; as error) {
         <fpc-alert variant="danger" [message]="error" />
       } @else if ((byLink().data ?? []).length === 0) {
-        <p class="small text-body-secondary mb-0 mt-2" i18n="@@featureAccountingJournal-linkContextEmpty">
-          No bookings for this document yet.
-        </p>
+        <fpc-empty-state
+          size="sm"
+          icon="journal-text"
+          i18n-message="@@featureAccountingJournal-linkContextEmpty"
+          message="No bookings for this document yet."
+        />
       } @else {
         <div class="table-responsive mt-2">
           <table class="accounting-table">
@@ -359,7 +362,7 @@
               size="sm"
               icon="journal-text"
               i18n-message="@@featureAccountingJournal-empty"
-              message="No bookings. Invoices, payments and supplier invoices are booked automatically."
+              message="No bookings."
             />
           </span>
         </fpc-data-table>
@@ -378,9 +381,6 @@
     @if (mutationError(); as error) {
       <fpc-alert variant="danger" [message]="error" data-testid="accounting-entry-error" />
     }
-    <p class="fw-semibold mb-2">{{ current.description }}</p>
-    <fpc-key-value-list class="d-block mb-3" [columns]="2" [items]="entryItems()" />
-
     @if (current.reversedByEntryId) {
       <fpc-alert
         variant="warning"
@@ -388,179 +388,216 @@
         message="This entry was reversed."
       />
     }
-    @if (current.reversalOfEntryId) {
-      <p class="small mb-2">
-        <span i18n="@@featureAccountingJournal-reversalOf">Reverses entry</span>
-        <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="openEntry(current.reversalOfEntryId)">
-          <span i18n="@@featureAccountingJournal-openOriginal">Open original</span>
-        </button>
-      </p>
-    }
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Entry"
+      i18n-title="@@featureAccountingJournal-entryCardTitle"
+      data-testid="accounting-entry-summary-card"
+    >
+      <p class="fw-semibold mb-2">{{ current.description }}</p>
+      <fpc-key-value-list class="d-block" [columns]="2" [items]="entryItems()" />
+      @if (current.reversalOfEntryId) {
+        <p class="small mt-2 mb-0">
+          <span i18n="@@featureAccountingJournal-reversalOf">Reverses entry</span>
+          <button type="button" class="btn btn-link btn-sm p-0 ms-1" (click)="openEntry(current.reversalOfEntryId)">
+            <span i18n="@@featureAccountingJournal-openOriginal">Open original</span>
+          </button>
+        </p>
+      }
+    </fpc-item-card>
 
-    <h6 class="accounting-section-title" i18n="@@featureAccountingJournal-lines">Lines</h6>
-    <div class="table-responsive">
-      <table class="accounting-table" data-testid="accounting-entry-lines">
-        <thead>
-          <tr>
-            <th i18n="@@featureAccountingJournal-lineAccount">Account</th>
-            <th class="accounting-amount" i18n="@@featureAccountingJournal-lineDebit">Debit</th>
-            <th class="accounting-amount" i18n="@@featureAccountingJournal-lineCredit">Credit</th>
-            @if (hasOriginalAmounts()) {
-              <th class="accounting-amount" i18n="@@featureAccountingJournal-lineOriginal">Original amount</th>
-            }
-            <th class="accounting-amount" i18n="@@featureAccountingJournal-lineTaxRate">Tax rate</th>
-            <th i18n="@@featureAccountingJournal-lineDescription">Description</th>
-            <th i18n="@@featureAccountingJournal-lineCounterparty">Counterparty</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (line of entryLines(); track line.id) {
+    <fpc-item-card
+      class="d-block mb-3"
+      flush
+      title="Lines"
+      i18n-title="@@featureAccountingJournal-lines"
+      data-testid="accounting-entry-lines-card"
+    >
+      <div class="table-responsive">
+        <table class="accounting-table" data-testid="accounting-entry-lines">
+          <thead>
             <tr>
-              <td>{{ accountLabel(line) }}</td>
-              <td class="accounting-amount">{{ lineAmount(line.debit) }}</td>
-              <td class="accounting-amount">{{ lineAmount(line.credit) }}</td>
+              <th i18n="@@featureAccountingJournal-lineAccount">Account</th>
+              <th class="accounting-amount" i18n="@@featureAccountingJournal-lineDebit">Debit</th>
+              <th class="accounting-amount" i18n="@@featureAccountingJournal-lineCredit">Credit</th>
               @if (hasOriginalAmounts()) {
-                <td class="accounting-amount">{{ lineOriginal(line) }}</td>
+                <th class="accounting-amount" i18n="@@featureAccountingJournal-lineOriginal">Original amount</th>
               }
-              <td class="accounting-amount">{{ lineTaxRate(line) }}</td>
-              <td>{{ line.description ?? '' }}</td>
-              <td>{{ lineCounterparty(line) }}</td>
+              <th class="accounting-amount" i18n="@@featureAccountingJournal-lineTaxRate">Tax rate</th>
+              <th i18n="@@featureAccountingJournal-lineDescription">Description</th>
+              <th i18n="@@featureAccountingJournal-lineCounterparty">Counterparty</th>
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            @for (line of entryLines(); track line.id) {
+              <tr>
+                <td>{{ accountLabel(line) }}</td>
+                <td class="accounting-amount">{{ lineAmount(line.debit) }}</td>
+                <td class="accounting-amount">{{ lineAmount(line.credit) }}</td>
+                @if (hasOriginalAmounts()) {
+                  <td class="accounting-amount">{{ lineOriginal(line) }}</td>
+                }
+                <td class="accounting-amount">{{ lineTaxRate(line) }}</td>
+                <td>{{ line.description ?? '' }}</td>
+                <td>{{ lineCounterparty(line) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </fpc-item-card>
 
-    <h6 class="accounting-section-title" i18n="@@featureAccountingJournal-links">Links and receipts</h6>
     @if (downloadError(); as error) {
       <fpc-alert variant="danger" [message]="error" />
     }
-    @if (entryLinks().length === 0) {
-      <p class="small text-body-secondary" i18n="@@featureAccountingJournal-noLinks">No linked documents.</p>
-    } @else {
-      <ul class="list-unstyled mb-2" data-testid="accounting-entry-links">
-        @for (link of entryLinks(); track link.id) {
-          <li class="d-flex align-items-center gap-2 py-1 border-bottom">
-            <i
-              class="bi"
-              [class.bi-paperclip]="isReceipt(link)"
-              [class.bi-link-45deg]="!isReceipt(link)"
-              aria-hidden="true"
-            ></i>
-            <span class="small text-body-secondary">{{ linkTypeLabel(link.linkType) }}</span>
-            <span class="text-truncate flex-grow-1">{{ linkLabel(link) }}</span>
-            <span class="small text-body-secondary">{{ link.role }}</span>
-            @if (isReceipt(link)) {
-              <fpc-button
-                variant="secondary"
-                size="sm"
-                iconOnly
-                i18n-ariaLabel="@@featureAccountingJournal-downloadReceipt"
-                ariaLabel="Download receipt"
-                (clicked)="downloadReceipt(link)"
-              >
-                <i class="bi bi-download" aria-hidden="true"></i>
-              </fpc-button>
-            }
-            @if (link.role !== 'source') {
-              <fpc-button
-                variant="secondary"
-                size="sm"
-                iconOnly
-                [disabled]="mutating()"
-                i18n-ariaLabel="@@featureAccountingJournal-removeLink"
-                ariaLabel="Remove link"
-                (clicked)="removeLink(link)"
-              >
-                <i class="bi bi-x-lg" aria-hidden="true"></i>
-              </fpc-button>
-            }
-          </li>
-        }
-      </ul>
-    }
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Links and receipts"
+      i18n-title="@@featureAccountingJournal-links"
+      data-testid="accounting-entry-links-card"
+    >
+      @if (entryLinks().length === 0) {
+        <fpc-empty-state
+          size="sm"
+          icon="link-45deg"
+          i18n-message="@@featureAccountingJournal-noLinks"
+          message="No linked documents."
+        />
+      } @else {
+        <ul class="list-unstyled mb-2" data-testid="accounting-entry-links">
+          @for (link of entryLinks(); track link.id) {
+            <li class="d-flex align-items-center gap-2 py-1 border-bottom">
+              <i
+                class="bi"
+                [class.bi-paperclip]="isReceipt(link)"
+                [class.bi-link-45deg]="!isReceipt(link)"
+                aria-hidden="true"
+              ></i>
+              <span class="small text-body-secondary">{{ linkTypeLabel(link.linkType) }}</span>
+              <span class="text-truncate flex-grow-1">{{ linkLabel(link) }}</span>
+              <span class="small text-body-secondary">{{ link.role }}</span>
+              @if (isReceipt(link)) {
+                <fpc-button
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  i18n-ariaLabel="@@featureAccountingJournal-downloadReceipt"
+                  ariaLabel="Download receipt"
+                  (clicked)="downloadReceipt(link)"
+                >
+                  <i class="bi bi-download" aria-hidden="true"></i>
+                </fpc-button>
+              }
+              @if (link.role !== 'source') {
+                <fpc-button
+                  variant="secondary"
+                  size="sm"
+                  iconOnly
+                  [disabled]="mutating()"
+                  i18n-ariaLabel="@@featureAccountingJournal-removeLink"
+                  ariaLabel="Remove link"
+                  (clicked)="removeLink(link)"
+                >
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </fpc-button>
+              }
+            </li>
+          }
+        </ul>
+      }
 
-    <div class="row g-3 mb-3 align-items-end">
-      <div class="col-12 col-md-3">
-        <fpc-form-field forId="entryLinkType" i18n-label="@@featureAccountingJournal-linkType" label="Document type">
-          <fpc-form-control
-            controlType="select"
-            controlId="entryLinkType"
-            [(ngModel)]="linkTypeDraft"
-            name="entryLinkType"
+      <div class="row g-3 mb-3 align-items-end">
+        <div class="col-12 col-md-3">
+          <fpc-form-field forId="entryLinkType" i18n-label="@@featureAccountingJournal-linkType" label="Document type">
+            <fpc-form-control
+              controlType="select"
+              controlId="entryLinkType"
+              [(ngModel)]="linkTypeDraft"
+              name="entryLinkType"
+            >
+              @for (type of linkTypes; track type) {
+                <option [value]="type">{{ linkTypeLabel(type) }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-12 col-md-3">
+          <fpc-form-field
+            forId="entryLinkTarget"
+            i18n-label="@@featureAccountingJournal-linkTarget"
+            label="Document number"
           >
-            @for (type of linkTypes; track type) {
-              <option [value]="type">{{ linkTypeLabel(type) }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-      <div class="col-12 col-md-3">
-        <fpc-form-field
-          forId="entryLinkTarget"
-          i18n-label="@@featureAccountingJournal-linkTarget"
-          label="Document number"
-        >
-          <fpc-form-control controlId="entryLinkTarget" [(ngModel)]="linkTargetDraft" name="entryLinkTarget" />
-        </fpc-form-field>
-      </div>
-      <div class="col-6 col-md-2">
-        <fpc-form-field forId="entryLinkRole" i18n-label="@@featureAccountingJournal-linkRole" label="Role">
-          <fpc-form-control
-            controlType="select"
-            controlId="entryLinkRole"
-            [(ngModel)]="linkRoleDraft"
-            name="entryLinkRole"
+            <fpc-form-control controlId="entryLinkTarget" [(ngModel)]="linkTargetDraft" name="entryLinkTarget" />
+          </fpc-form-field>
+        </div>
+        <div class="col-6 col-md-2">
+          <fpc-form-field forId="entryLinkRole" i18n-label="@@featureAccountingJournal-linkRole" label="Role">
+            <fpc-form-control
+              controlType="select"
+              controlId="entryLinkRole"
+              [(ngModel)]="linkRoleDraft"
+              name="entryLinkRole"
+            >
+              <option value="related" i18n="@@featureAccountingJournal-roleRelated">Related</option>
+              <option value="settles" i18n="@@featureAccountingJournal-roleSettles">Settles</option>
+              <option value="receipt" i18n="@@featureAccountingJournal-roleReceipt">Receipt</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-6 col-md-2">
+          <fpc-form-field forId="entryLinkLabel" i18n-label="@@featureAccountingJournal-linkLabel" label="Label">
+            <fpc-form-control controlId="entryLinkLabel" [(ngModel)]="linkLabelDraft" name="entryLinkLabel" />
+          </fpc-form-field>
+        </div>
+        <div class="col-12 col-md-2">
+          <fpc-button
+            variant="secondary"
+            [block]="true"
+            [disabled]="mutating() || !linkTargetDraft.trim()"
+            (clicked)="submitLink()"
+            data-testid="accounting-entry-add-link"
           >
-            <option value="related" i18n="@@featureAccountingJournal-roleRelated">Related</option>
-            <option value="settles" i18n="@@featureAccountingJournal-roleSettles">Settles</option>
-            <option value="receipt" i18n="@@featureAccountingJournal-roleReceipt">Receipt</option>
-          </fpc-form-control>
-        </fpc-form-field>
+            <span i18n="@@featureAccountingJournal-addLink">Add link</span>
+          </fpc-button>
+        </div>
       </div>
-      <div class="col-6 col-md-2">
-        <fpc-form-field forId="entryLinkLabel" i18n-label="@@featureAccountingJournal-linkLabel" label="Label">
-          <fpc-form-control controlId="entryLinkLabel" [(ngModel)]="linkLabelDraft" name="entryLinkLabel" />
-        </fpc-form-field>
-      </div>
-      <div class="col-12 col-md-2">
-        <fpc-button
-          variant="secondary"
-          [block]="true"
-          [disabled]="mutating() || !linkTargetDraft.trim()"
-          (clicked)="submitLink()"
-          data-testid="accounting-entry-add-link"
-        >
-          <span i18n="@@featureAccountingJournal-addLink">Add link</span>
-        </fpc-button>
-      </div>
-    </div>
 
-    <fpc-form-field forId="entryReceipt" i18n-label="@@featureAccountingJournal-uploadReceipt" label="Upload receipt">
-      <input
-        id="entryReceipt"
-        type="file"
-        class="form-control"
-        [disabled]="mutating()"
-        (change)="onReceiptSelected($event)"
-        data-testid="accounting-entry-receipt"
-      />
-    </fpc-form-field>
+      <fpc-form-field forId="entryReceipt" i18n-label="@@featureAccountingJournal-uploadReceipt" label="Upload receipt">
+        <input
+          id="entryReceipt"
+          type="file"
+          class="form-control"
+          [disabled]="mutating()"
+          (change)="onReceiptSelected($event)"
+          data-testid="accounting-entry-receipt"
+        />
+      </fpc-form-field>
+    </fpc-item-card>
 
     @if (reverseOpen()) {
-      <h6 class="accounting-section-title" i18n="@@featureAccountingJournal-reverseTitle">Reverse entry</h6>
-      <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-4">
-          <fpc-form-field forId="reverseDate" i18n-label="@@featureAccountingJournal-reverseDate" label="Reversal date">
-            <fpc-form-control controlId="reverseDate" inputType="date" [(ngModel)]="reverseDate" name="reverseDate" />
-          </fpc-form-field>
+      <fpc-item-card
+        class="d-block"
+        title="Reverse entry"
+        i18n-title="@@featureAccountingJournal-reverseTitle"
+        data-testid="accounting-entry-reverse-card"
+      >
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <fpc-form-field
+              forId="reverseDate"
+              i18n-label="@@featureAccountingJournal-reverseDate"
+              label="Reversal date"
+            >
+              <fpc-form-control controlId="reverseDate" inputType="date" [(ngModel)]="reverseDate" name="reverseDate" />
+            </fpc-form-field>
+          </div>
+          <div class="col-12 col-md-8">
+            <fpc-form-field forId="reverseReason" i18n-label="@@featureAccountingJournal-reverseReason" label="Reason">
+              <fpc-form-control controlId="reverseReason" [(ngModel)]="reverseReason" name="reverseReason" />
+            </fpc-form-field>
+          </div>
         </div>
-        <div class="col-12 col-md-8">
-          <fpc-form-field forId="reverseReason" i18n-label="@@featureAccountingJournal-reverseReason" label="Reason">
-            <fpc-form-control controlId="reverseReason" [(ngModel)]="reverseReason" name="reverseReason" />
-          </fpc-form-field>
-        </div>
-      </div>
+      </fpc-item-card>
     }
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
@@ -593,155 +630,186 @@
 <!-- Manual booking (gross lines with a tax code split off the VAT automatically). -->
 <fpc-modal [(open)]="manualOpen" size="xl" [title]="createEntryLabel" data-testid="accounting-manual-entry-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
   }
   @if (linkContext()) {
     <fpc-alert
+      class="d-block mb-3"
       variant="info"
       i18n-message="@@featureAccountingJournal-manualLinked"
       message="The booking will be linked to the selected document."
     />
   }
-  <div class="row g-3">
-    <div class="col-12 col-md-3">
-      <fpc-form-field
-        forId="manualDate"
-        i18n-label="@@featureAccountingJournal-documentDate"
-        label="Document date"
-        [required]="true"
-      >
-        <fpc-form-control controlId="manualDate" inputType="date" [(ngModel)]="manualDocumentDate" name="manualDate" />
-      </fpc-form-field>
-    </div>
-    <div class="col-12 col-md-3">
-      <fpc-form-field
-        forId="manualDocNumber"
-        i18n-label="@@featureAccountingJournal-documentNumber"
-        label="Document number"
-      >
-        <fpc-form-control controlId="manualDocNumber" [(ngModel)]="manualDocumentNumber" name="manualDocNumber" />
-      </fpc-form-field>
-    </div>
-    <div class="col-12" [class.col-md-6]="!globalAccess()" [class.col-md-4]="globalAccess()">
-      <fpc-form-field
-        forId="manualDescription"
-        i18n-label="@@featureAccountingJournal-description"
-        label="Description"
-        [required]="true"
-      >
-        <fpc-form-control controlId="manualDescription" [(ngModel)]="manualDescription" name="manualDescription" />
-      </fpc-form-field>
-    </div>
-    @if (globalAccess()) {
-      <div class="col-12 col-md-2">
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureAccountingJournal-manualDetailsCardTitle"
+    data-testid="accounting-manual-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-12 col-md-3">
         <fpc-form-field
-          forId="manualTenant"
-          i18n-label="@@featureAccountingJournal-tenant"
-          label="Tenant"
-          i18n-hint="@@featureAccountingJournal-tenantHint"
-          hint="Empty = current tenant"
+          forId="manualDate"
+          i18n-label="@@featureAccountingJournal-documentDate"
+          label="Document date"
+          [required]="true"
         >
-          <fpc-form-control controlId="manualTenant" [(ngModel)]="manualTenantId" name="manualTenant" />
+          <fpc-form-control
+            controlId="manualDate"
+            inputType="date"
+            [(ngModel)]="manualDocumentDate"
+            name="manualDate"
+          />
         </fpc-form-field>
       </div>
-    }
-  </div>
-
-  <h6 class="accounting-section-title" i18n="@@featureAccountingJournal-lines">Lines</h6>
-  <div class="accounting-lines" data-testid="accounting-manual-lines">
-    @for (line of manualLines; track $index; let index = $index) {
-      <div class="accounting-line">
-        <fpc-form-control
-          controlType="select"
-          [controlId]="'manualAccount' + index"
-          [name]="'manualAccount' + index"
-          [(ngModel)]="line.accountNumber"
-          i18n-ariaLabel="@@featureAccountingJournal-lineAccount"
-          ariaLabel="Account"
+      <div class="col-12 col-md-3">
+        <fpc-form-field
+          forId="manualDocNumber"
+          i18n-label="@@featureAccountingJournal-documentNumber"
+          label="Document number"
         >
-          <option value="" i18n="@@featureAccountingJournal-selectAccount">Account…</option>
-          @for (account of bookableAccounts(); track account.id) {
-            <option [value]="account.number">{{ account.number }} {{ account.name }}</option>
-          }
-        </fpc-form-control>
-        <fpc-form-control
-          inputType="number"
-          step="0.01"
-          min="0"
-          [controlId]="'manualDebit' + index"
-          [name]="'manualDebit' + index"
-          [(ngModel)]="line.debit"
-          i18n-placeholder="@@featureAccountingJournal-lineDebit"
-          placeholder="Debit"
-          i18n-ariaLabel="@@featureAccountingJournal-lineDebit"
-          ariaLabel="Debit"
-        />
-        <fpc-form-control
-          inputType="number"
-          step="0.01"
-          min="0"
-          [controlId]="'manualCredit' + index"
-          [name]="'manualCredit' + index"
-          [(ngModel)]="line.credit"
-          i18n-placeholder="@@featureAccountingJournal-lineCredit"
-          placeholder="Credit"
-          i18n-ariaLabel="@@featureAccountingJournal-lineCredit"
-          ariaLabel="Credit"
-        />
-        <fpc-form-control
-          controlType="select"
-          [controlId]="'manualTax' + index"
-          [name]="'manualTax' + index"
-          [(ngModel)]="line.taxCode"
-          i18n-ariaLabel="@@featureAccountingJournal-lineTaxCode"
-          ariaLabel="Tax code"
-        >
-          <option value="" i18n="@@featureAccountingJournal-noTaxCode">No tax</option>
-          @for (taxCode of activeTaxCodes(); track taxCode.id) {
-            <option [value]="taxCode.code">{{ taxCode.code }} – {{ taxCode.name }}</option>
-          }
-        </fpc-form-control>
-        <fpc-form-control
-          controlType="select"
-          [controlId]="'manualCostCenter' + index"
-          [name]="'manualCostCenter' + index"
-          [(ngModel)]="line.costCenter"
-          i18n-ariaLabel="@@featureAccountingJournal-lineCostCenter"
-          ariaLabel="Cost center"
-          data-testid="accounting-manual-cost-center"
-        >
-          <option value="" i18n="@@featureAccountingJournal-noCostCenter">No cost center</option>
-          @for (center of costCenterOptions(); track center.id) {
-            <option [value]="center.number">{{ center.number }} {{ center.name }}</option>
-          }
-        </fpc-form-control>
-        <fpc-form-control
-          [controlId]="'manualLineDescription' + index"
-          [name]="'manualLineDescription' + index"
-          [(ngModel)]="line.description"
-          i18n-placeholder="@@featureAccountingJournal-lineDescription"
-          placeholder="Description"
-          i18n-ariaLabel="@@featureAccountingJournal-lineDescription"
-          ariaLabel="Description"
-        />
-        <fpc-button
-          variant="secondary"
-          iconOnly
-          [disabled]="manualLines.length <= 2"
-          i18n-ariaLabel="@@featureAccountingJournal-removeLine"
-          ariaLabel="Remove line"
-          (clicked)="removeLine(index)"
-        >
-          <i class="bi bi-trash" aria-hidden="true"></i>
-        </fpc-button>
+          <fpc-form-control controlId="manualDocNumber" [(ngModel)]="manualDocumentNumber" name="manualDocNumber" />
+        </fpc-form-field>
       </div>
-    }
-  </div>
+      <div class="col-12" [class.col-md-6]="!globalAccess()" [class.col-md-4]="globalAccess()">
+        <fpc-form-field
+          forId="manualDescription"
+          i18n-label="@@featureAccountingJournal-description"
+          label="Description"
+          [required]="true"
+        >
+          <fpc-form-control controlId="manualDescription" [(ngModel)]="manualDescription" name="manualDescription" />
+        </fpc-form-field>
+      </div>
+      @if (globalAccess()) {
+        <div class="col-12 col-md-2">
+          <fpc-form-field
+            forId="manualTenant"
+            i18n-label="@@featureAccountingJournal-tenant"
+            label="Tenant"
+            i18n-hint="@@featureAccountingJournal-tenantHint"
+            hint="Empty = current tenant"
+          >
+            <fpc-form-control controlId="manualTenant" [(ngModel)]="manualTenantId" name="manualTenant" />
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  <fpc-list-editor
+    layout="rows"
+    class="d-block"
+    label="Lines"
+    i18n-label="@@featureAccountingJournal-lines"
+    [addLabel]="addLineLabel"
+    [itemLabel]="lineItemLabel"
+    [min]="2"
+    [items]="manualLines"
+    (add)="addLine()"
+    (remove)="removeLine($event)"
+    data-testid="accounting-manual-lines"
+  >
+    <ng-template fpcListEditorItem [fpcListEditorItemOf]="manualLines" let-line let-index="index">
+      <div class="row g-2">
+        <div class="col-md-4">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="'manualAccount' + index"
+            [name]="'manualAccount' + index"
+            [(ngModel)]="line.accountNumber"
+            i18n-ariaLabel="@@featureAccountingJournal-lineAccount"
+            ariaLabel="Account"
+          >
+            <option value="" i18n="@@featureAccountingJournal-selectAccount">Account…</option>
+            @for (account of bookableAccounts(); track account.id) {
+              <option [value]="account.number">{{ account.number }} {{ account.name }}</option>
+            }
+          </fpc-form-control>
+        </div>
+        <div class="col-md-4">
+          <fpc-input-group>
+            <fpc-form-control
+              inputType="number"
+              step="0.01"
+              min="0"
+              [controlId]="'manualDebit' + index"
+              [name]="'manualDebit' + index"
+              [(ngModel)]="line.debit"
+              i18n-placeholder="@@featureAccountingJournal-lineDebit"
+              placeholder="Debit"
+              i18n-ariaLabel="@@featureAccountingJournal-lineDebit"
+              ariaLabel="Debit"
+            />
+            @if (functionalCurrency(); as code) {
+              <span class="input-group-text" fpcInputGroupSuffix>{{ code }}</span>
+            }
+          </fpc-input-group>
+        </div>
+        <div class="col-md-4">
+          <fpc-input-group>
+            <fpc-form-control
+              inputType="number"
+              step="0.01"
+              min="0"
+              [controlId]="'manualCredit' + index"
+              [name]="'manualCredit' + index"
+              [(ngModel)]="line.credit"
+              i18n-placeholder="@@featureAccountingJournal-lineCredit"
+              placeholder="Credit"
+              i18n-ariaLabel="@@featureAccountingJournal-lineCredit"
+              ariaLabel="Credit"
+            />
+            @if (functionalCurrency(); as code) {
+              <span class="input-group-text" fpcInputGroupSuffix>{{ code }}</span>
+            }
+          </fpc-input-group>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="'manualTax' + index"
+            [name]="'manualTax' + index"
+            [(ngModel)]="line.taxCode"
+            i18n-ariaLabel="@@featureAccountingJournal-lineTaxCode"
+            ariaLabel="Tax code"
+          >
+            <option value="" i18n="@@featureAccountingJournal-noTaxCode">No tax</option>
+            @for (taxCode of activeTaxCodes(); track taxCode.id) {
+              <option [value]="taxCode.code">{{ taxCode.code }} – {{ taxCode.name }}</option>
+            }
+          </fpc-form-control>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="'manualCostCenter' + index"
+            [name]="'manualCostCenter' + index"
+            [(ngModel)]="line.costCenter"
+            i18n-ariaLabel="@@featureAccountingJournal-lineCostCenter"
+            ariaLabel="Cost center"
+            data-testid="accounting-manual-cost-center"
+          >
+            <option value="" i18n="@@featureAccountingJournal-noCostCenter">No cost center</option>
+            @for (center of costCenterOptions(); track center.id) {
+              <option [value]="center.number">{{ center.number }} {{ center.name }}</option>
+            }
+          </fpc-form-control>
+        </div>
+        <div class="col-md-4">
+          <fpc-form-control
+            [controlId]="'manualLineDescription' + index"
+            [name]="'manualLineDescription' + index"
+            [(ngModel)]="line.description"
+            i18n-placeholder="@@featureAccountingJournal-lineDescription"
+            placeholder="Description"
+            i18n-ariaLabel="@@featureAccountingJournal-lineDescription"
+            ariaLabel="Description"
+          />
+        </div>
+      </div>
+    </ng-template>
+  </fpc-list-editor>
   <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
-    <fpc-button variant="secondary" size="sm" (clicked)="addLine()" data-testid="accounting-manual-add-line">
-      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-      <span i18n="@@featureAccountingJournal-addLine">Add line</span>
-    </fpc-button>
     <span class="small">
       <span i18n="@@featureAccountingJournal-debitTotal">Debit</span>
       <span class="accounting-amount ms-1">{{ money(debitTotal()) }}</span>
@@ -762,9 +830,6 @@
       </span>
     }
   </div>
-  <p class="small text-body-secondary mt-2 mb-0" i18n="@@featureAccountingJournal-grossHint">
-    Lines with a tax code are entered gross; the VAT is split off to the tax code's account.
-  </p>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

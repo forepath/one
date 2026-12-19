@@ -181,37 +181,57 @@
   title="Usage meters"
 >
   @if (subscriptionForMeters; as sub) {
-    <p class="text-body-secondary small d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-      <span>{{ subscriptionTitle(sub) }}</span>
-      <span [attr.title]="customerTitle(sub)">{{ customerLabel(sub) }}</span>
-    </p>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Subscription"
+      i18n-title="@@featureAdminSubscriptions-metersSubscriptionCardTitle"
+      data-testid="admin-subscription-meters-subscription-card"
+    >
+      <p class="text-body-secondary small d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span>{{ subscriptionTitle(sub) }}</span>
+        <span [attr.title]="customerTitle(sub)">{{ customerLabel(sub) }}</span>
+      </p>
+    </fpc-item-card>
   }
   @if (metersError$ | async; as metersError) {
-    <fpc-alert variant="danger" [message]="metersError" />
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="metersError" />
   }
   <div class="row g-4">
     <div class="col-lg-5">
-      <h6 class="mb-2" i18n="@@featureAdminSubscriptions-meterSummaries">Current period summaries</h6>
-      @if (meterSummariesLoading()) {
-        <div class="text-body-secondary small" i18n="@@featureAdminSubscriptions-metersLoading">Loading meters...</div>
-      } @else {
-        <fpc-data-table
-          nested
-          [ariaLabel]="meterSummariesLabel"
-          [columns]="meterColumns"
-          [rows]="meterSummaries()"
-          [rowId]="meterRowId"
-          paging="client"
-          persistKey="decabill-admin-subscription-meter-summaries"
-          [searchable]="false"
-          data-testid="admin-subscription-meter-summaries"
-        >
-          <span fpcDataTableEmpty i18n="@@featureAdminSubscriptions-noMeterSummaries">No meter summaries.</span>
-        </fpc-data-table>
-      }
+      <fpc-item-card
+        class="d-block"
+        flush
+        title="Current period summaries"
+        i18n-title="@@featureAdminSubscriptions-meterSummaries"
+        data-testid="admin-subscription-meter-summaries-card"
+      >
+        @if (meterSummariesLoading()) {
+          <div class="text-body-secondary small px-3 py-2" i18n="@@featureAdminSubscriptions-metersLoading">
+            Loading meters...
+          </div>
+        } @else {
+          <fpc-data-table
+            nested
+            [ariaLabel]="meterSummariesLabel"
+            [columns]="meterColumns"
+            [rows]="meterSummaries()"
+            [rowId]="meterRowId"
+            paging="client"
+            persistKey="decabill-admin-subscription-meter-summaries"
+            [searchable]="false"
+            data-testid="admin-subscription-meter-summaries"
+          >
+            <fpc-empty-state
+              size="sm"
+              icon="speedometer2"
+              i18n-message="@@featureAdminSubscriptions-noMeterSummaries"
+              message="No meter summaries."
+            />
+          </fpc-data-table>
+        }
+      </fpc-item-card>
     </div>
     <div class="col-lg-7">
-      <h6 class="mb-2" i18n="@@featureAdminSubscriptions-meterEntries">Meter entries</h6>
       @if (entryBulkResult(); as result) {
         <fpc-alert
           class="mb-2"
@@ -222,40 +242,52 @@
           data-testid="admin-subscription-meter-entries-bulk-result"
         />
       }
-      <fpc-data-table
-        class="mb-3"
-        nested
-        [ariaLabel]="meterEntriesLabel"
-        [columns]="entryColumns"
-        [rows]="meterEntries()"
-        paging="server"
-        [total]="meterEntriesTotal()"
-        [(page)]="entriesPage"
-        [(pageSize)]="entriesPageSize"
-        persistKey="decabill-admin-subscription-meter-entries"
-        [searchable]="false"
-        [loading]="meterEntriesLoading()"
-        selectable
-        [(selected)]="selectedEntries"
-        [rowMenu]="entryRowMenu"
-        (rowAction)="onEntryAction($event.row, $event.item.id)"
-        data-testid="admin-subscription-meter-entries"
+      <fpc-item-card
+        class="d-block mb-3"
+        flush
+        title="Meter entries"
+        i18n-title="@@featureAdminSubscriptions-meterEntries"
+        data-testid="admin-subscription-meter-entries-card"
       >
-        <fpc-button
-          fpcDataTableBatch
-          variant="danger"
-          [disabled]="selectedEntries().length === 0"
-          (clicked)="confirmBulkEntryDelete.set(true)"
-          data-testid="admin-subscription-meter-entries-bulk-delete"
-          iconOnly
-          [ariaLabel]="deleteEntryLabel"
-          [title]="deleteEntryLabel"
+        <fpc-data-table
+          nested
+          [ariaLabel]="meterEntriesLabel"
+          [columns]="entryColumns"
+          [rows]="meterEntries()"
+          paging="server"
+          [total]="meterEntriesTotal()"
+          [(page)]="entriesPage"
+          [(pageSize)]="entriesPageSize"
+          persistKey="decabill-admin-subscription-meter-entries"
+          [searchable]="false"
+          [loading]="meterEntriesLoading()"
+          selectable
+          [(selected)]="selectedEntries"
+          [rowMenu]="entryRowMenu"
+          (rowAction)="onEntryAction($event.row, $event.item.id)"
+          data-testid="admin-subscription-meter-entries"
         >
-          <i class="bi bi-trash" aria-hidden="true"></i>
-        </fpc-button>
-        <span fpcDataTableEmpty i18n="@@featureAdminSubscriptions-noMeterEntries">No entries yet.</span>
-        <ng-template fpcTableCell="period" let-row>{{ entryPeriodLabel(row) }}</ng-template>
-      </fpc-data-table>
+          <fpc-button
+            fpcDataTableBatch
+            variant="danger"
+            [disabled]="selectedEntries().length === 0"
+            (clicked)="confirmBulkEntryDelete.set(true)"
+            data-testid="admin-subscription-meter-entries-bulk-delete"
+            iconOnly
+            [ariaLabel]="deleteEntryLabel"
+            [title]="deleteEntryLabel"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+          </fpc-button>
+          <fpc-empty-state
+            size="sm"
+            icon="speedometer2"
+            i18n-message="@@featureAdminSubscriptions-noMeterEntries"
+            message="No entries yet."
+          />
+          <ng-template fpcTableCell="period" let-row>{{ entryPeriodLabel(row) }}</ng-template>
+        </fpc-data-table>
+      </fpc-item-card>
       <fpc-item-card class="d-block" title="Record meter entry" i18n-title="@@featureAdminSubscriptions-createEntry">
         <form (ngSubmit)="submitMeterEntry()">
           <div class="row g-3">

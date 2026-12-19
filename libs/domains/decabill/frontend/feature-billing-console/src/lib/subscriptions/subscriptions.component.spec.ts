@@ -703,4 +703,64 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     component.onSubmitProfile();
     expect(profileFacade['updateCustomerProfile'].mock.calls[2]).toHaveLength(1);
   });
+
+  describe('profile modal opened before the profile loaded (deep link ?profile=true)', () => {
+    function useProfileStore(initial: { profile: unknown; loading: boolean; loaded: boolean }) {
+      const profile$ = new BehaviorSubject<unknown>(initial.profile);
+      const loading$ = new BehaviorSubject(initial.loading);
+      const loaded$ = new BehaviorSubject(initial.loaded);
+      const facade = TestBed.inject(CustomerProfileFacade) as unknown as Record<string, jest.Mock>;
+
+      facade['getCustomerProfile$'] = jest.fn(() => profile$);
+      facade['getCustomerProfileLoading$'] = jest.fn(() => loading$);
+      facade['getCustomerProfileLoaded$'] = jest.fn(() => loaded$);
+      facade['loadCustomerProfile'] = jest.fn(() => loading$.next(true));
+
+      return { profile$, loading$, loaded$, facade };
+    }
+
+    const stored = {
+      firstName: 'Ada',
+      city: 'Berlin',
+      email: 'ada@example.com',
+      notificationRouting: { invoicing: { email: 'ap@example.com', cc: ['c@example.com'] } },
+    };
+
+    it('waits for the load instead of filling the form from the initial empty state', () => {
+      const store = useProfileStore({ profile: null, loading: false, loaded: false });
+
+      component.openEditProfileModal();
+
+      // Initial state: nothing taken yet; the opener starts the load itself.
+      expect(component.profileForm.city).toBeUndefined();
+      expect(store.facade['loadCustomerProfile']).toHaveBeenCalledTimes(1);
+
+      store.profile$.next(stored);
+      store.loaded$.next(true);
+      store.loading$.next(false);
+
+      expect(component.profileForm).toEqual(
+        expect.objectContaining({ firstName: 'Ada', city: 'Berlin', email: 'ada@example.com' }),
+      );
+      expect(component.profileRouting.invoicing).toEqual({ email: 'ap@example.com', cc: ['c@example.com'] });
+    });
+
+    it('does not start a second load while one is running', () => {
+      const store = useProfileStore({ profile: null, loading: true, loaded: false });
+
+      component.openEditProfileModal();
+
+      expect(store.facade['loadCustomerProfile']).not.toHaveBeenCalled();
+      expect(component.profileForm.city).toBeUndefined();
+    });
+
+    it('fills the form right away when the profile is already loaded', () => {
+      const store = useProfileStore({ profile: stored, loading: false, loaded: true });
+
+      component.openEditProfileModal();
+
+      expect(store.facade['loadCustomerProfile']).not.toHaveBeenCalled();
+      expect(component.profileForm.city).toBe('Berlin');
+    });
+  });
 });

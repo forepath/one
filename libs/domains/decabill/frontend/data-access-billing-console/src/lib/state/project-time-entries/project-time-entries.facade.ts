@@ -7,13 +7,16 @@ import {
   createProjectTimeEntry,
   deleteProjectTimeEntry,
   loadProjectTimeEntries,
-  loadProjectTicketTimeEntries,
+  loadProjectTicketTimeEntriesPage,
   updateProjectTimeEntry,
 } from './project-time-entries.actions';
 import {
   selectProjectTicketTimeEntries,
   selectProjectTicketTimeEntriesError,
   selectProjectTicketTimeEntriesLoading,
+  selectProjectTicketTimeEntriesPage,
+  selectProjectTicketTimeEntriesPageSize,
+  selectProjectTicketTimeEntriesTotal,
   selectProjectTimeEntries,
   selectProjectTimeEntriesError,
   selectProjectTimeEntriesLoading,
@@ -40,14 +43,18 @@ export class ProjectTimeEntriesFacade {
   readonly ticketEntries$ = this.store.select(selectProjectTicketTimeEntries);
   readonly ticketLoading$ = this.store.select(selectProjectTicketTimeEntriesLoading);
   readonly ticketError$ = this.store.select(selectProjectTicketTimeEntriesError);
+  readonly ticketTotal$ = this.store.select(selectProjectTicketTimeEntriesTotal);
+  readonly ticketPage$ = this.store.select(selectProjectTicketTimeEntriesPage);
+  readonly ticketPageSize$ = this.store.select(selectProjectTicketTimeEntriesPageSize);
 
   /** Loads one page of the project's time entries (page 1 by default); the page replaces the current rows. */
   load(projectId: string, page?: number, pageSize?: number, search?: string): void {
     this.store.dispatch(loadProjectTimeEntries({ projectId, page, pageSize, search: search?.trim() || undefined }));
   }
 
-  loadForTicket(projectId: string, ticketId: string): void {
-    this.store.dispatch(loadProjectTicketTimeEntries({ projectId, ticketId }));
+  /** Loads one page of a ticket's time entries (page 1 by default); the page replaces the current rows. */
+  loadTicketPage(projectId: string, ticketId: string, page?: number, pageSize?: number): void {
+    this.store.dispatch(loadProjectTicketTimeEntriesPage({ projectId, ticketId, page, pageSize }));
   }
 
   create(projectId: string, dto: CreateProjectTimeEntryDto): void {

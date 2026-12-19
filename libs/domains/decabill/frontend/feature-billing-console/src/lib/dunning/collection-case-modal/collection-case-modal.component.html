@@ -15,116 +15,146 @@
           Record what the agency collected. The amount settles the invoice and its dunning charges; the commission the
           agency kept is booked as an expense.
         </p>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="collectionPayoutAmount"
-              i18n-label="@@featureCollectionCase-payoutAmount"
-              label="Amount collected"
-              required
-            >
-              <fpc-form-control
-                controlId="collectionPayoutAmount"
-                inputType="number"
-                min="0.01"
-                step="0.01"
-                [(ngModel)]="payoutAmount"
-                name="collectionPayoutAmount"
-              />
-            </fpc-form-field>
+        <fpc-item-card
+          class="d-block mb-3"
+          title="Amounts"
+          i18n-title="@@featureCollectionCase-payoutAmountsCardTitle"
+          data-testid="collection-payout-amounts-card"
+        >
+          <div class="row g-3">
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="collectionPayoutAmount"
+                i18n-label="@@featureCollectionCase-payoutAmount"
+                label="Amount collected"
+                required
+              >
+                <fpc-form-control
+                  controlId="collectionPayoutAmount"
+                  inputType="number"
+                  min="0.01"
+                  step="0.01"
+                  [(ngModel)]="payoutAmount"
+                  name="collectionPayoutAmount"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="collectionPayoutCommission"
+                i18n-label="@@featureCollectionCase-payoutCommission"
+                label="Commission kept by the agency"
+              >
+                <fpc-form-control
+                  controlId="collectionPayoutCommission"
+                  inputType="number"
+                  min="0"
+                  step="0.01"
+                  [(ngModel)]="payoutCommission"
+                  name="collectionPayoutCommission"
+                />
+              </fpc-form-field>
+            </div>
           </div>
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="collectionPayoutCommission"
-              i18n-label="@@featureCollectionCase-payoutCommission"
-              label="Commission kept by the agency"
-            >
-              <fpc-form-control
-                controlId="collectionPayoutCommission"
-                inputType="number"
-                min="0"
-                step="0.01"
-                [(ngModel)]="payoutCommission"
-                name="collectionPayoutCommission"
-              />
-            </fpc-form-field>
+        </fpc-item-card>
+        <fpc-item-card
+          class="d-block"
+          title="Details"
+          i18n-title="@@featureCollectionCase-payoutDetailsCardTitle"
+          data-testid="collection-payout-details-card"
+        >
+          <div class="row g-3">
+            <div class="col-md-6">
+              <fpc-form-field forId="collectionPayoutDate" i18n-label="@@featureCollectionCase-payoutDate" label="Date">
+                <fpc-form-control
+                  controlId="collectionPayoutDate"
+                  inputType="date"
+                  [max]="today"
+                  [(ngModel)]="payoutDate"
+                  name="collectionPayoutDate"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-md-6">
+              <fpc-form-field
+                forId="collectionPayoutReference"
+                i18n-label="@@featureCollectionCase-payoutReference"
+                label="Reference"
+              >
+                <fpc-form-control
+                  controlId="collectionPayoutReference"
+                  maxLength="255"
+                  [(ngModel)]="payoutReference"
+                  name="collectionPayoutReference"
+                />
+              </fpc-form-field>
+            </div>
           </div>
-          <div class="col-md-6">
-            <fpc-form-field forId="collectionPayoutDate" i18n-label="@@featureCollectionCase-payoutDate" label="Date">
-              <fpc-form-control
-                controlId="collectionPayoutDate"
-                inputType="date"
-                [max]="today"
-                [(ngModel)]="payoutDate"
-                name="collectionPayoutDate"
-              />
-            </fpc-form-field>
-          </div>
-          <div class="col-md-6">
-            <fpc-form-field
-              forId="collectionPayoutReference"
-              i18n-label="@@featureCollectionCase-payoutReference"
-              label="Reference"
-            >
-              <fpc-form-control
-                controlId="collectionPayoutReference"
-                maxLength="255"
-                [(ngModel)]="payoutReference"
-                name="collectionPayoutReference"
-              />
-            </fpc-form-field>
-          </div>
-        </div>
-        <fpc-form-field forId="collectionPayoutNote" i18n-label="@@featureCollectionCase-note" label="Note">
-          <fpc-form-control
-            controlId="collectionPayoutNote"
-            controlType="textarea"
-            [rows]="2"
-            [maxLength]="noteMaxLength"
-            [(ngModel)]="payoutNote"
-            name="collectionPayoutNote"
-          />
-        </fpc-form-field>
+          <fpc-form-field forId="collectionPayoutNote" i18n-label="@@featureCollectionCase-note" label="Note">
+            <fpc-form-control
+              controlId="collectionPayoutNote"
+              controlType="textarea"
+              [rows]="2"
+              [maxLength]="noteMaxLength"
+              [(ngModel)]="payoutNote"
+              name="collectionPayoutNote"
+            />
+          </fpc-form-field>
+        </fpc-item-card>
       }
       @case ('close') {
         <p class="text-body-secondary" i18n="@@featureCollectionCase-closeIntro">
           Closing ends the case. Partially recovered and uncollectible write the open remainder off; withdrawn pauses
           dunning while the invoice stays open; recovered requires the invoice to be settled.
         </p>
-        <fpc-form-field forId="collectionCloseOutcome" i18n-label="@@featureCollectionCase-outcome" label="Outcome">
-          <fpc-form-control
-            controlType="select"
-            controlId="collectionCloseOutcome"
-            [(ngModel)]="closeOutcome"
-            name="collectionCloseOutcome"
-          >
-            @for (outcome of outcomes; track outcome) {
-              <option [value]="outcome">{{ outcomeLabel(outcome) }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-        <fpc-form-field forId="collectionCloseNote" i18n-label="@@featureCollectionCase-note" label="Note">
-          <fpc-form-control
-            controlId="collectionCloseNote"
-            controlType="textarea"
-            [rows]="2"
-            [maxLength]="noteMaxLength"
-            [(ngModel)]="closeNote"
-            name="collectionCloseNote"
-          />
-        </fpc-form-field>
+        <fpc-item-card
+          class="d-block"
+          title="Outcome"
+          i18n-title="@@featureCollectionCase-closeCardTitle"
+          data-testid="collection-case-close-card"
+        >
+          <fpc-form-field forId="collectionCloseOutcome" i18n-label="@@featureCollectionCase-outcome" label="Outcome">
+            <fpc-form-control
+              controlType="select"
+              controlId="collectionCloseOutcome"
+              [(ngModel)]="closeOutcome"
+              name="collectionCloseOutcome"
+            >
+              @for (outcome of outcomes; track outcome) {
+                <option [value]="outcome">{{ outcomeLabel(outcome) }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+          <fpc-form-field forId="collectionCloseNote" i18n-label="@@featureCollectionCase-note" label="Note">
+            <fpc-form-control
+              controlId="collectionCloseNote"
+              controlType="textarea"
+              [rows]="2"
+              [maxLength]="noteMaxLength"
+              [(ngModel)]="closeNote"
+              name="collectionCloseNote"
+            />
+          </fpc-form-field>
+        </fpc-item-card>
       }
       @case ('note') {
-        <fpc-form-field forId="collectionNoteText" i18n-label="@@featureCollectionCase-note" label="Note" required>
-          <fpc-form-control
-            controlId="collectionNoteText"
-            controlType="textarea"
-            [rows]="3"
-            [maxLength]="noteMaxLength"
-            [(ngModel)]="noteText"
-            name="collectionNoteText"
-          />
-        </fpc-form-field>
+        <fpc-item-card
+          class="d-block"
+          title="Note"
+          i18n-title="@@featureCollectionCase-noteCardTitle"
+          data-testid="collection-case-note-card"
+        >
+          <fpc-form-field forId="collectionNoteText" i18n-label="@@featureCollectionCase-note" label="Note" required>
+            <fpc-form-control
+              controlId="collectionNoteText"
+              controlType="textarea"
+              [rows]="3"
+              [maxLength]="noteMaxLength"
+              [(ngModel)]="noteText"
+              name="collectionNoteText"
+            />
+          </fpc-form-field>
+        </fpc-item-card>
       }
       @default {
         <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -155,7 +185,12 @@
         <fpc-key-value-list [items]="items()" [columns]="2" />
         <h6 class="mt-4 mb-2" i18n="@@featureCollectionCase-history">History</h6>
         @if (events().length === 0) {
-          <p class="small text-body-secondary mb-0" i18n="@@featureCollectionCase-noEvents">No events yet.</p>
+          <fpc-empty-state
+            size="sm"
+            icon="clock-history"
+            i18n-message="@@featureCollectionCase-noEvents"
+            message="No events yet."
+          />
         } @else {
           <ul class="list-unstyled mb-0 d-flex flex-column gap-2" data-testid="collection-case-events">
             @for (event of events(); track event.id) {

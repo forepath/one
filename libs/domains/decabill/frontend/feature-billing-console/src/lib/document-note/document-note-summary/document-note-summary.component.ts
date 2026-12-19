@@ -1,11 +1,11 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { FpcLaneHeaderComponent } from '@forepath/shared/frontend/ui-components';
+import { FpcItemCardComponent } from '@forepath/shared/frontend/ui-components';
 
 /** Read-only document note for invoice and offer details. Renders nothing without a note. */
 @Component({
   selector: 'framework-document-note-summary',
   standalone: true,
-  imports: [FpcLaneHeaderComponent],
+  imports: [FpcItemCardComponent],
   templateUrl: './document-note-summary.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './document-note-summary.component.scss',

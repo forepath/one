@@ -1,8 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CustomerReferencesService } from '@forepath/decabill/frontend/data-access-billing-console';
 import { of, throwError } from 'rxjs';
 
-import { CustomerReferencesRegistryComponent } from './customer-references-registry.component';
+import {
+  CustomerReferencesRegistryComponent,
+  customerReferenceRouteLabel,
+} from './customer-references-registry.component';
 
 describe('CustomerReferencesRegistryComponent', () => {
   const item = {
@@ -13,28 +16,16 @@ describe('CustomerReferencesRegistryComponent', () => {
     issuedOn: null,
     validUntil: null,
     label: null,
+    notificationRoute: { email: 'po@example.com', cc: ['buyer@example.com'] },
     createdByAdmin: false,
     inUse: false,
-    documents: [
-      {
-        id: 'd1',
-        ownerType: 'customer_reference',
-        ownerId: 'r1',
-        fileName: 'po.pdf',
-        contentType: 'application/pdf',
-        byteSize: 10,
-        caption: null,
-        uploadedByAdmin: false,
-        deletable: true,
-        createdAt: '2026-12-01T00:00:00Z',
-      },
-    ],
+    documents: [],
     createdAt: '2026-12-01T00:00:00Z',
     updatedAt: '2026-12-01T00:00:00Z',
   };
   let service: Record<string, jest.Mock>;
 
-  function create(scope: unknown = { kind: 'admin', userId: 'u1' }) {
+  function create() {
     TestBed.configureTestingModule({
       imports: [CustomerReferencesRegistryComponent],
       providers: [{ provide: CustomerReferencesService, useValue: service }],
@@ -42,7 +33,7 @@ describe('CustomerReferencesRegistryComponent', () => {
 
     const fixture = TestBed.createComponent(CustomerReferencesRegistryComponent);
 
-    fixture.componentRef.setInput('scope', scope);
+    fixture.componentRef.setInput('scope', { kind: 'admin', userId: 'u1' });
     fixture.detectChanges();
 
     return fixture;
@@ -51,49 +42,75 @@ describe('CustomerReferencesRegistryComponent', () => {
   beforeEach(() => {
     service = {
       list: jest.fn().mockReturnValue(of({ items: [item], total: 1 })),
-      create: jest.fn().mockReturnValue(of({ ...item, id: 'r2' })),
-      uploadDocument: jest.fn().mockReturnValue(of({})),
       delete: jest.fn().mockReturnValue(of(undefined)),
-      deleteDocument: jest.fn().mockReturnValue(of(undefined)),
-      downloadDocument: jest.fn().mockReturnValue(of(new Blob(['x']))),
     };
   });
 
-  it('loads the registry of the scope', () => {
+  it('loads a server page of the scope and shows it in the table', fakeAsync(() => {
     const fixture = create();
 
-    expect(service.list).toHaveBeenCalledWith({ kind: 'admin', userId: 'u1' }, { search: undefined, limit: 50 });
-    expect(fixture.nativeElement.querySelectorAll('[data-testid="customer-references-registry-item"]').length).toBe(1);
-  });
+    tick(300);
+    fixture.detectChanges();
 
-  it('adds a reference and uploads its document', () => {
-    const component = create().componentInstance;
-    const file = new File(['%PDF'], 'po.pdf');
-
-    component.newValue.set(' PO-2 ');
-    component.newIssuedOn.set('2026-12-02');
-    component.newFile.set(file);
-    component.add();
-
-    expect(service.create).toHaveBeenCalledWith(
+    expect(service['list']).toHaveBeenCalledWith(
       { kind: 'admin', userId: 'u1' },
-      { kind: 'order', value: 'PO-2', issuedOn: '2026-12-02', validUntil: null, label: null },
+      expect.objectContaining({ offset: 0, limit: expect.any(Number) }),
     );
-    expect(service.uploadDocument).toHaveBeenCalledWith({ kind: 'admin', userId: 'u1' }, 'r2', file);
-    expect(service.list).toHaveBeenCalledTimes(2);
-    expect(component.newValue()).toBe('');
-  });
+    expect(fixture.componentInstance.items()).toEqual([item]);
+    expect(fixture.nativeElement.querySelector('[data-testid="customer-references-registry-table"]')).toBeTruthy();
+  }));
 
-  it('deletes references and documents after confirmation and shows server errors', () => {
-    const component = create({ kind: 'customer' }).componentInstance;
+  it('asks the host for the create dialog (plus) and the details dialog (row)', fakeAsync(() => {
+    const fixture = create();
+    const created = jest.fn();
+    const details = jest.fn();
 
-    component.pendingDeleteDocument.set(item.documents[0] as never);
-    component.confirmDeleteDocument();
-    expect(service.deleteDocument).toHaveBeenCalledWith({ kind: 'customer' }, 'd1');
+    fixture.componentInstance.createRequested.subscribe(created);
+    fixture.componentInstance.detailsRequested.subscribe(details);
+    tick(300);
+    fixture.detectChanges();
 
-    service.delete.mockReturnValue(throwError(() => ({ error: { message: 'in use' } })));
-    component.pendingDeleteReference.set(item as never);
-    component.confirmDeleteReference();
-    expect(component.error()).toBe('in use');
+    (
+      fixture.nativeElement.querySelector(
+        '[data-testid="customer-references-registry-add-button"] button',
+      ) as HTMLElement
+    ).click();
+    fixture.componentInstance.onRowAction(item as never, 'details');
+
+    expect(created).toHaveBeenCalledTimes(1);
+    expect(details).toHaveBeenCalledWith(item);
+  }));
+
+  it('offers delete only for unused entries and reloads after deleting', fakeAsync(() => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+
+    tick(300);
+    expect(component.rowMenu(item as never).map((entry) => entry.id)).toEqual(['details', 'delete']);
+    expect(component.rowMenu({ ...item, inUse: true } as never).map((entry) => entry.id)).toEqual(['details']);
+
+    component.onRowAction(item as never, 'delete');
+    component.confirmDelete();
+    tick(300);
+
+    expect(service['delete']).toHaveBeenCalledWith({ kind: 'admin', userId: 'u1' }, 'r1');
+    expect(service['list'].mock.calls.length).toBeGreaterThan(1);
+  }));
+
+  it('shows the error of a failed delete', fakeAsync(() => {
+    service['delete'].mockReturnValue(throwError(() => ({ error: { message: 'Reference is in use' } })));
+
+    const component = create().componentInstance;
+
+    tick(300);
+    component.onRowAction(item as never, 'delete');
+    component.confirmDelete();
+
+    expect(component.error()).toBe('Reference is in use');
+  }));
+
+  it('summarizes the invoice email route of a row', () => {
+    expect(customerReferenceRouteLabel(item as never)).toBe('po@example.com (+1 CC)');
+    expect(customerReferenceRouteLabel({ notificationRoute: null } as never)).toBe('');
   });
 });

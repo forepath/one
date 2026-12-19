@@ -24,6 +24,11 @@ import {
 export interface CustomerProfileState {
   profile: CustomerProfileResponse | null;
   loading: boolean;
+  /**
+   * A load has completed (successfully or not) since the store was created / cleared. Lets forms that open before
+   * the first load (deep links such as `?profile=true`) wait for the profile instead of taking the initial empty state.
+   */
+  loaded: boolean;
   updating: boolean;
   error: string | null;
 }
@@ -31,6 +36,7 @@ export interface CustomerProfileState {
 export const initialCustomerProfileState: CustomerProfileState = {
   profile: null,
   loading: false,
+  loaded: false,
   updating: false,
   error: null,
 };
@@ -46,11 +52,13 @@ export const customerProfileReducer = createReducer(
     ...state,
     profile,
     loading: false,
+    loaded: true,
     error: null,
   })),
   on(loadCustomerProfileFailure, (state, { error }) => ({
     ...state,
     loading: false,
+    loaded: true,
     error,
   })),
   on(updateCustomerProfile, (state) => ({
@@ -61,6 +69,7 @@ export const customerProfileReducer = createReducer(
   on(updateCustomerProfileSuccess, (state, { profile }) => ({
     ...state,
     profile,
+    loaded: true,
     updating: false,
     error: null,
   })),

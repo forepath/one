@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, forkJoin, map, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 import { ContextImportAdminService } from '../../services/context-import-admin.service';
 
@@ -21,16 +21,9 @@ import {
   deleteExternalImportConfig,
   deleteExternalImportConfigFailure,
   deleteExternalImportConfigSuccess,
-  loadAtlassianContextImportBatch,
-  loadAtlassianContextImport,
-  loadAtlassianContextImportFailure,
-  loadAtlassianContextImportSuccess,
   loadAtlassianConnections,
   loadAtlassianConnectionsFailure,
   loadAtlassianConnectionsSuccess,
-  loadExternalImportConfigsList,
-  loadExternalImportConfigsListFailure,
-  loadExternalImportConfigsListSuccess,
   runExternalImportConfig,
   runExternalImportConfigFailure,
   runExternalImportConfigSuccess,
@@ -61,124 +54,6 @@ function normalizeError(error: unknown): string {
   return 'An unexpected error occurred';
 }
 
-const ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE = 10;
-
-export const loadAtlassianContextImport$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(ContextImportAdminService)) => {
-    return actions$.pipe(
-      ofType(loadAtlassianContextImport),
-      switchMap(({ connectionsSearch, configsSearch }) =>
-        forkJoin({
-          configs: svc.listConfigs({
-            limit: ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE,
-            offset: 0,
-            search: configsSearch?.trim() || undefined,
-          }),
-          connections: svc.listConnections({
-            limit: ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE,
-            offset: 0,
-            search: connectionsSearch?.trim() || undefined,
-          }),
-        }).pipe(
-          switchMap(({ configs, connections }) => {
-            const nextConnectionOffset =
-              connections.length < ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE ? null : ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE;
-            const nextConfigOffset =
-              configs.length < ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE ? null : ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE;
-
-            if (nextConnectionOffset === null && nextConfigOffset === null) {
-              return of(loadAtlassianContextImportSuccess({ connections, configs }));
-            }
-
-            return of(
-              loadAtlassianContextImportBatch({
-                accumulatedConnections: connections,
-                accumulatedConfigs: configs,
-                nextConnectionOffset,
-                nextConfigOffset,
-              }),
-            );
-          }),
-          catchError((error) => of(loadAtlassianContextImportFailure({ error: normalizeError(error) }))),
-        ),
-      ),
-    );
-  },
-  { functional: true },
-);
-
-export const loadAtlassianContextImportBatch$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(ContextImportAdminService)) => {
-    return actions$.pipe(
-      ofType(loadAtlassianContextImportBatch),
-      switchMap(({ accumulatedConnections, accumulatedConfigs, nextConnectionOffset, nextConfigOffset }) => {
-        const requests: {
-          connections?: ReturnType<ContextImportAdminService['listConnections']>;
-          configs?: ReturnType<ContextImportAdminService['listConfigs']>;
-        } = {};
-
-        if (nextConnectionOffset != null) {
-          requests.connections = svc.listConnections({
-            limit: ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE,
-            offset: nextConnectionOffset,
-          });
-        }
-
-        if (nextConfigOffset != null) {
-          requests.configs = svc.listConfigs({
-            limit: ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE,
-            offset: nextConfigOffset,
-          });
-        }
-
-        return forkJoin(requests).pipe(
-          switchMap((pages) => {
-            let accConn = [...accumulatedConnections];
-            let accCfg = [...accumulatedConfigs];
-            let nextCO = nextConnectionOffset;
-            let nextFO = nextConfigOffset;
-
-            if (pages.connections) {
-              const page = pages.connections;
-
-              accConn = [...accConn, ...page];
-              nextCO =
-                page.length < ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE
-                  ? null
-                  : nextConnectionOffset! + ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE;
-            }
-
-            if (pages.configs) {
-              const page = pages.configs;
-
-              accCfg = [...accCfg, ...page];
-              nextFO =
-                page.length < ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE
-                  ? null
-                  : nextConfigOffset! + ATLASSIAN_CONTEXT_IMPORT_BATCH_SIZE;
-            }
-
-            if (nextCO === null && nextFO === null) {
-              return of(loadAtlassianContextImportSuccess({ connections: accConn, configs: accCfg }));
-            }
-
-            return of(
-              loadAtlassianContextImportBatch({
-                accumulatedConnections: accConn,
-                accumulatedConfigs: accCfg,
-                nextConnectionOffset: nextCO,
-                nextConfigOffset: nextFO,
-              }),
-            );
-          }),
-          catchError((error) => of(loadAtlassianContextImportFailure({ error: normalizeError(error) }))),
-        );
-      }),
-    );
-  },
-  { functional: true },
-);
-
 export const loadAtlassianConnections$ = createEffect(
   (actions$ = inject(Actions), svc = inject(ContextImportAdminService)) => {
     return actions$.pipe(
@@ -193,27 +68,6 @@ export const loadAtlassianConnections$ = createEffect(
         return svc.listConnections(listParams).pipe(
           map((connections) => loadAtlassianConnectionsSuccess({ connections })),
           catchError((error) => of(loadAtlassianConnectionsFailure({ error: normalizeError(error) }))),
-        );
-      }),
-    );
-  },
-  { functional: true },
-);
-
-export const loadExternalImportConfigsList$ = createEffect(
-  (actions$ = inject(Actions), svc = inject(ContextImportAdminService)) => {
-    return actions$.pipe(
-      ofType(loadExternalImportConfigsList),
-      switchMap(({ search }) => {
-        const listParams = {
-          limit: 500,
-          offset: 0,
-          search: search?.trim() || undefined,
-        };
-
-        return svc.listConfigs(listParams).pipe(
-          map((configs) => loadExternalImportConfigsListSuccess({ configs })),
-          catchError((error) => of(loadExternalImportConfigsListFailure({ error: normalizeError(error) }))),
         );
       }),
     );
@@ -332,7 +186,8 @@ export const runExternalImportConfig$ = createEffect(
       ofType(runExternalImportConfig),
       switchMap(({ id }) =>
         svc.runConfig(id).pipe(
-          mergeMap(() => [runExternalImportConfigSuccess({ id }), loadAtlassianContextImport({})]),
+          // No full reload: the admin page refreshes its current table page on success.
+          map(() => runExternalImportConfigSuccess({ id })),
           catchError((error) => of(runExternalImportConfigFailure({ error: normalizeError(error) }))),
         ),
       ),

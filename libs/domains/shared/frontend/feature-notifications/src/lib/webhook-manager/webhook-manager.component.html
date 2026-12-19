@@ -41,15 +41,19 @@
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="endpoints()"
-    paging="client"
+    paging="server"
+    [(page)]="page"
+    [(pageSize)]="pageSize"
+    [hasNext]="hasNext()"
+    [clientSort]="false"
     persistKey="shared-webhooks"
     [(query)]="searchQuery"
     [searchPlaceholder]="searchPlaceholder"
     [filtered]="!!searchQuery().trim()"
-    [loading]="(endpointsLoading$ | async) === true && endpoints().length === 0"
+    [loading]="endpointsLoading()"
     refreshable
     (refresh)="onRefresh()"
-    [error]="endpointsError()"
+    [error]="tableError()"
     selectable
     [(selected)]="selectedEndpointIds"
     [rowMenu]="endpointRowMenu"
@@ -221,173 +225,203 @@
   let-readonly="readonly"
   let-hasExistingAuthValue="hasExistingAuthValue"
 >
-  <div class="row g-3">
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="formPrefix + 'Name'"
-        i18n-label="@@featureNotifications-nameLabel"
-        label="Name"
-        [required]="true"
-      >
-        <fpc-form-control
-          [controlId]="formPrefix + 'Name'"
-          [(ngModel)]="form.name"
-          [name]="formPrefix + 'Name'"
-          required
-          [disabled]="(saving$ | async) === true || readonly"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="formPrefix + 'HttpMethod'"
-        i18n-label="@@featureNotifications-httpMethodLabel"
-        label="HTTP method"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="formPrefix + 'HttpMethod'"
-          [(ngModel)]="form.httpMethod"
-          [name]="formPrefix + 'HttpMethod'"
-          [disabled]="(saving$ | async) === true || readonly"
-        >
-          <option [value]="WebhookHttpMethod.POST">POST</option>
-          <option [value]="WebhookHttpMethod.GET">GET</option>
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-12">
-      <fpc-form-field
-        [forId]="formPrefix + 'Url'"
-        i18n-label="@@featureNotifications-urlLabel"
-        label="URL"
-        [required]="true"
-      >
-        <fpc-form-control
-          [controlId]="formPrefix + 'Url'"
-          [(ngModel)]="form.url"
-          [name]="formPrefix + 'Url'"
-          required
-          autocomplete="url"
-          [disabled]="(saving$ | async) === true || readonly"
-        />
-      </fpc-form-field>
-    </div>
-    @if (clientFilterEnabled) {
-      <div class="col-12">
-        <fpc-form-field [forId]="formPrefix + 'Client'" i18n-label="@@featureNotifications-clientLabel" label="Client">
-          <fpc-form-control
-            controlType="select"
-            [controlId]="formPrefix + 'Client'"
-            [(ngModel)]="form.clientId"
-            [name]="formPrefix + 'Client'"
-            [disabled]="(saving$ | async) === true || readonly"
-          >
-            <option value="" i18n="@@featureNotifications-allClientsOption">All clients</option>
-            @for (client of clients(); track client.id) {
-              <option [value]="client.id">{{ client.label }}</option>
-            }
-          </fpc-form-control>
-        </fpc-form-field>
-      </div>
-    }
-    <div class="col-md-6">
-      <fpc-form-field
-        [forId]="formPrefix + 'AuthType'"
-        i18n-label="@@featureNotifications-authTypeLabel"
-        label="Authentication"
-      >
-        <fpc-form-control
-          controlType="select"
-          [controlId]="formPrefix + 'AuthType'"
-          [(ngModel)]="form.authType"
-          [name]="formPrefix + 'AuthType'"
-          [disabled]="(saving$ | async) === true || readonly"
-        >
-          <option [value]="WebhookAuthType.NONE" i18n="@@featureNotifications-authNone">None</option>
-          <option [value]="WebhookAuthType.AUTHORIZATION" i18n="@@featureNotifications-authAuthorization">
-            Authorization header
-          </option>
-          <option [value]="WebhookAuthType.CUSTOM_HEADER" i18n="@@featureNotifications-authCustomHeader">
-            Custom header
-          </option>
-          <option [value]="WebhookAuthType.QUERY_PARAM" i18n="@@featureNotifications-authQueryParam">
-            Query parameter
-          </option>
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6 d-flex align-items-end">
-      <fpc-form-switch
-        [switchId]="formPrefix + 'Enabled'"
-        i18n-label="@@featureNotifications-enabledLabel"
-        label="Enabled"
-        [(ngModel)]="form.enabled"
-        [name]="formPrefix + 'Enabled'"
-        [disabled]="(saving$ | async) === true || readonly"
-      />
-    </div>
-    @if (authHeaderRequired(form.authType)) {
-      <div class="col-12">
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Endpoint"
+    i18n-title="@@featureNotifications-endpointCardTitle"
+    data-testid="webhook-form-card-endpoint"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
         <fpc-form-field
-          [forId]="formPrefix + 'AuthHeaderName'"
-          i18n-label="@@featureNotifications-authHeaderNameLabel"
-          label="Header name"
+          [forId]="formPrefix + 'Name'"
+          i18n-label="@@featureNotifications-nameLabel"
+          label="Name"
           [required]="true"
         >
           <fpc-form-control
-            [controlId]="formPrefix + 'AuthHeaderName'"
-            [(ngModel)]="form.authHeaderName"
-            [name]="formPrefix + 'AuthHeaderName'"
+            [controlId]="formPrefix + 'Name'"
+            [(ngModel)]="form.name"
+            [name]="formPrefix + 'Name'"
+            required
             [disabled]="(saving$ | async) === true || readonly"
           />
         </fpc-form-field>
       </div>
-    }
-    @if (authValueRequired(form.authType)) {
-      <div class="col-12">
+      <div class="col-md-6">
         <fpc-form-field
-          [forId]="formPrefix + 'AuthValue'"
-          i18n-label="@@featureNotifications-authValueLabel"
-          label="Auth value"
-          [required]="!hasExistingAuthValue"
+          [forId]="formPrefix + 'HttpMethod'"
+          i18n-label="@@featureNotifications-httpMethodLabel"
+          label="HTTP method"
         >
           <fpc-form-control
-            [controlId]="formPrefix + 'AuthValue'"
-            inputType="password"
-            [(ngModel)]="form.authValue"
-            [name]="formPrefix + 'AuthValue'"
-            [placeholder]="hasExistingAuthValue ? keepAuthValuePlaceholder : ''"
+            controlType="select"
+            [controlId]="formPrefix + 'HttpMethod'"
+            [(ngModel)]="form.httpMethod"
+            [name]="formPrefix + 'HttpMethod'"
             [disabled]="(saving$ | async) === true || readonly"
-          />
-          @if (hasExistingAuthValue) {
-            <span fpcFormFieldHint i18n="@@featureNotifications-authValueKeepHint"
-              >Leave empty to keep the current value</span
-            >
-          }
+          >
+            <option [value]="WebhookHttpMethod.POST">POST</option>
+            <option [value]="WebhookHttpMethod.GET">GET</option>
+          </fpc-form-control>
         </fpc-form-field>
       </div>
-    }
-    <div class="col-12">
-      <fpc-label i18n="@@featureNotifications-subscribedEventsLabel" [required]="true">Subscribed events</fpc-label>
-      @if ((eventTypesLoading$ | async) === true) {
-        <p class="form-text mb-0" i18n="@@featureNotifications-loadingEventTypes">Loading event types...</p>
-      } @else if (eventTypes().length === 0) {
-        <p class="form-text mb-0" i18n="@@featureNotifications-noEventTypes">No event types available</p>
-      } @else {
-        <fpc-check-picker
-          [idPrefix]="formPrefix + '-event'"
-          [items]="eventPickerItems()"
-          [selected]="form.subscribedEvents"
-          (selectedChange)="form.subscribedEvents = $event"
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="formPrefix + 'Url'"
+          i18n-label="@@featureNotifications-urlLabel"
+          label="URL"
+          [required]="true"
+        >
+          <fpc-form-control
+            [controlId]="formPrefix + 'Url'"
+            [(ngModel)]="form.url"
+            [name]="formPrefix + 'Url'"
+            required
+            autocomplete="url"
+            [disabled]="(saving$ | async) === true || readonly"
+          />
+        </fpc-form-field>
+      </div>
+      @if (clientFilterEnabled) {
+        <div class="col-12">
+          <fpc-form-field
+            [forId]="formPrefix + 'Client'"
+            i18n-label="@@featureNotifications-clientLabel"
+            label="Client"
+          >
+            <fpc-form-control
+              controlType="select"
+              [controlId]="formPrefix + 'Client'"
+              [(ngModel)]="form.clientId"
+              [name]="formPrefix + 'Client'"
+              [disabled]="(saving$ | async) === true || readonly"
+            >
+              <option value="" i18n="@@featureNotifications-allClientsOption">All clients</option>
+              @for (client of clients(); track client.id) {
+                <option [value]="client.id">{{ client.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-12">
+        <fpc-form-check
+          [checkId]="formPrefix + 'Enabled'"
+          i18n-label="@@featureNotifications-enabledLabel"
+          label="Enabled"
+          [(ngModel)]="form.enabled"
+          [name]="formPrefix + 'Enabled'"
           [disabled]="(saving$ | async) === true || readonly"
-          [searchPlaceholder]="eventSearchPlaceholder"
-          [noMatchesText]="eventNoMatchesText"
-          [selectAllAriaLabel]="allEventsAriaLabel"
         />
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Security"
+    i18n-title="@@featureNotifications-securityCardTitle"
+    data-testid="webhook-form-card-security"
+  >
+    <div class="row g-3">
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="formPrefix + 'AuthType'"
+          i18n-label="@@featureNotifications-authTypeLabel"
+          label="Authentication"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="formPrefix + 'AuthType'"
+            [(ngModel)]="form.authType"
+            [name]="formPrefix + 'AuthType'"
+            [disabled]="(saving$ | async) === true || readonly"
+          >
+            <option [value]="WebhookAuthType.NONE" i18n="@@featureNotifications-authNone">None</option>
+            <option [value]="WebhookAuthType.AUTHORIZATION" i18n="@@featureNotifications-authAuthorization">
+              Authorization header
+            </option>
+            <option [value]="WebhookAuthType.CUSTOM_HEADER" i18n="@@featureNotifications-authCustomHeader">
+              Custom header
+            </option>
+            <option [value]="WebhookAuthType.QUERY_PARAM" i18n="@@featureNotifications-authQueryParam">
+              Query parameter
+            </option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      @if (authHeaderRequired(form.authType)) {
+        <div class="col-12">
+          <fpc-form-field
+            [forId]="formPrefix + 'AuthHeaderName'"
+            i18n-label="@@featureNotifications-authHeaderNameLabel"
+            label="Header name"
+            [required]="true"
+          >
+            <fpc-form-control
+              [controlId]="formPrefix + 'AuthHeaderName'"
+              [(ngModel)]="form.authHeaderName"
+              [name]="formPrefix + 'AuthHeaderName'"
+              [disabled]="(saving$ | async) === true || readonly"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      @if (authValueRequired(form.authType)) {
+        <div class="col-12">
+          <fpc-form-field
+            [forId]="formPrefix + 'AuthValue'"
+            i18n-label="@@featureNotifications-authValueLabel"
+            label="Auth value"
+            [required]="!hasExistingAuthValue"
+          >
+            <fpc-form-control
+              [controlId]="formPrefix + 'AuthValue'"
+              inputType="password"
+              [(ngModel)]="form.authValue"
+              [name]="formPrefix + 'AuthValue'"
+              [placeholder]="hasExistingAuthValue ? keepAuthValuePlaceholder : ''"
+              [disabled]="(saving$ | async) === true || readonly"
+            />
+            @if (hasExistingAuthValue) {
+              <span fpcFormFieldHint i18n="@@featureNotifications-authValueKeepHint"
+                >Leave empty to keep the current value</span
+              >
+            }
+          </fpc-form-field>
+        </div>
       }
     </div>
-  </div>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Events"
+    i18n-title="@@featureNotifications-eventsCardTitle"
+    data-testid="webhook-form-card-events"
+  >
+    <div class="row g-3">
+      <div class="col-12">
+        <fpc-label i18n="@@featureNotifications-subscribedEventsLabel" [required]="true">Subscribed events</fpc-label>
+        @if ((eventTypesLoading$ | async) === true) {
+          <p class="form-text mb-0" i18n="@@featureNotifications-loadingEventTypes">Loading event types...</p>
+        } @else {
+          <fpc-check-picker
+            [idPrefix]="formPrefix + '-event'"
+            emptyText="No event types available"
+            i18n-emptyText="@@featureNotifications-noEventTypes"
+            emptyIcon="bell"
+            [items]="eventPickerItems()"
+            [selected]="form.subscribedEvents"
+            (selectedChange)="form.subscribedEvents = $event"
+            [disabled]="(saving$ | async) === true || readonly"
+            [searchPlaceholder]="eventSearchPlaceholder"
+            [noMatchesText]="eventNoMatchesText"
+            [selectAllAriaLabel]="allEventsAriaLabel"
+          />
+        }
+      </div>
+    </div>
+  </fpc-item-card>
 </ng-template>
 
 <fpc-confirm-dialog
@@ -422,55 +456,64 @@
   (closed)="onCloseDeliveries()"
 >
   <!-- Deliveries as a nested table with server paging (total from the API); payload / response in the row detail. -->
-  <fpc-data-table
-    nested
-    [ariaLabel]="deliveriesTitle"
-    [columns]="deliveryColumns"
-    [rows]="deliveries()"
-    [searchable]="false"
-    paging="server"
-    [(page)]="deliveriesPage"
-    [(pageSize)]="deliveriesPageSize"
-    [total]="deliveriesTotal()"
-    persistKey="shared-webhook-deliveries"
-    [loading]="deliveriesLoading()"
-    [error]="deliveriesError()"
-    [expandedRowId]="expandedDeliveryId()"
-    (rowActivate)="toggleDelivery($event.id)"
-    emptyIcon="send"
-    data-testid="webhook-deliveries-table"
+  <fpc-item-card
+    class="d-block mb-3"
+    flush
+    title="Deliveries"
+    i18n-title="@@featureNotifications-deliveriesCardTitle"
+    data-testid="webhook-deliveries-card"
   >
-    <span fpcDataTableEmpty>
-      <fpc-empty-state size="sm" message="No deliveries yet" i18n-message="@@featureNotifications-noDeliveries" />
-    </span>
+    <fpc-data-table
+      nested
+      [ariaLabel]="deliveriesTitle"
+      [columns]="deliveryColumns"
+      [rows]="deliveries()"
+      [searchable]="false"
+      paging="server"
+      [(page)]="deliveriesPage"
+      [(pageSize)]="deliveriesPageSize"
+      [total]="deliveriesTotal()"
+      persistKey="shared-webhook-deliveries"
+      [loading]="deliveriesLoading()"
+      [error]="deliveriesError()"
+      [expandedRowId]="expandedDeliveryId()"
+      (rowActivate)="toggleDelivery($event.id)"
+      emptyIcon="send"
+      data-testid="webhook-deliveries-table"
+    >
+      <span fpcDataTableEmpty>
+        <fpc-empty-state size="sm" message="No deliveries yet" i18n-message="@@featureNotifications-noDeliveries" />
+      </span>
 
-    <ng-template fpcTableCell="name" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
-    <ng-template fpcTableCell="event" let-row>
-      <span [title]="row.eventType">{{ eventLabel(row.eventType) }}</span>
-    </ng-template>
+      <ng-template fpcTableCell="name" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
+      <ng-template fpcTableCell="event" let-row>
+        <span [title]="row.eventType">{{ eventLabel(row.eventType) }}</span>
+      </ng-template>
 
-    <ng-template fpcTableRowDetail let-row>
-      <div class="p-3">
-        @if (row.errorMessage) {
-          <div class="delivery-detail-error small text-danger mb-2">
-            <span class="fw-semibold" i18n="@@featureNotifications-deliveryError">Error</span>:
-            {{ row.errorMessage }}
+      <ng-template fpcTableRowDetail let-row>
+        <div class="p-3">
+          @if (row.errorMessage) {
+            <div class="delivery-detail-error small text-danger mb-2">
+              <span class="fw-semibold" i18n="@@featureNotifications-deliveryError">Error</span>:
+              {{ row.errorMessage }}
+            </div>
+          }
+          <div class="delivery-detail-block">
+            <div class="delivery-detail-label" i18n="@@featureNotifications-deliveryPayload">Payload</div>
+            <pre class="delivery-detail-content">{{ formatDeliveryPayload(row.payload) }}</pre>
           </div>
-        }
-        <div class="delivery-detail-block">
-          <div class="delivery-detail-label" i18n="@@featureNotifications-deliveryPayload">Payload</div>
-          <pre class="delivery-detail-content">{{ formatDeliveryPayload(row.payload) }}</pre>
+          <div class="delivery-detail-block">
+            <div class="delivery-detail-label" i18n="@@featureNotifications-deliveryResponse">Response</div>
+            <pre class="delivery-detail-content">{{ formatDeliveryResponse(row.responseBody) }}</pre>
+          </div>
         </div>
-        <div class="delivery-detail-block">
-          <div class="delivery-detail-label" i18n="@@featureNotifications-deliveryResponse">Response</div>
-          <pre class="delivery-detail-content">{{ formatDeliveryResponse(row.responseBody) }}</pre>
-        </div>
-      </div>
-    </ng-template>
-  </fpc-data-table>
+      </ng-template>
+    </fpc-data-table>
+  </fpc-item-card>
 </fpc-modal>
 
 <fpc-modal
+  size="lg"
   [(open)]="rotateSecretModalOpen"
   [title]="rotateSecretLabel"
   [closable]="(rotating$ | async) !== true"
@@ -516,27 +559,34 @@
         >. During the overlap, every delivery carries signatures with both the old and the new secret, so the receiver
         keeps accepting deliveries while you replace the secret.
       </p>
-      <fpc-form-check-group
+      <fpc-item-card
         class="d-block"
-        legendId="webhookRotateOverlapLegend"
-        i18n-label="@@featureNotifications-rotateOverlapLabel"
-        label="Old secret stops working"
+        title="Rotation"
+        i18n-title="@@featureNotifications-rotateOverlapCardTitle"
+        data-testid="webhook-rotate-overlap-card"
       >
-        @for (option of rotateOverlapOptions; track option.hours) {
-          <fpc-form-check
-            type="radio"
-            name="webhookRotateOverlap"
-            [checkId]="'webhookRotateOverlap-' + option.hours"
-            [value]="'' + option.hours"
-            [label]="option.label"
-            [hint]="option.hint"
-            [checked]="rotateOverlapHours() === option.hours"
-            (checkedChange)="$event && rotateOverlapHours.set(option.hours)"
-            [disabled]="(rotating$ | async) === true"
-            [attr.data-testid]="'webhook-rotate-overlap-' + option.hours"
-          />
-        }
-      </fpc-form-check-group>
+        <fpc-form-check-group
+          class="d-block"
+          legendId="webhookRotateOverlapLegend"
+          i18n-label="@@featureNotifications-rotateOverlapLabel"
+          label="Old secret stops working"
+        >
+          @for (option of rotateOverlapOptions; track option.hours) {
+            <fpc-form-check
+              type="radio"
+              name="webhookRotateOverlap"
+              [checkId]="'webhookRotateOverlap-' + option.hours"
+              [value]="'' + option.hours"
+              [label]="option.label"
+              [hint]="option.hint"
+              [checked]="rotateOverlapHours() === option.hours"
+              (checkedChange)="$event && rotateOverlapHours.set(option.hours)"
+              [disabled]="(rotating$ | async) === true"
+              [attr.data-testid]="'webhook-rotate-overlap-' + option.hours"
+            />
+          }
+        </fpc-form-check-group>
+      </fpc-item-card>
       @if (rotateError(); as error) {
         <fpc-alert variant="danger" [message]="error" />
       }

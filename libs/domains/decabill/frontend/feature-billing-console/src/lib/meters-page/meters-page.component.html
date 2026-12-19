@@ -18,14 +18,18 @@
     [ariaLabel]="pageTitle"
     [columns]="columns"
     [rows]="meters()"
-    paging="client"
+    [clientSort]="false"
+    paging="server"
+    [(page)]="list.page"
+    [(pageSize)]="list.pageSize"
+    [hasNext]="list.hasNext()"
     persistKey="decabill-meters"
-    [(query)]="searchQuery"
+    [(query)]="list.search"
     [searchPlaceholder]="searchPlaceholder"
-    [loading]="(loading$ | async) === true"
+    [loading]="list.loading()"
     refreshable
     (refresh)="onRefresh()"
-    [error]="(error$ | async) ?? null"
+    [error]="list.error() ?? (error$ | async) ?? null"
     selectable
     [(selected)]="selected"
     [rowMenu]="rowMenu"
@@ -124,129 +128,145 @@
 </fpc-modal>
 
 <ng-template #meterForm let-form="form" let-prefix="prefix" let-disabled="disabled">
-  <div class="row g-3">
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'MeterKey'" i18n-label="@@featureMeters-key" label="Key" required>
-        <fpc-form-control
-          [controlId]="prefix + 'MeterKey'"
-          [(ngModel)]="form.key"
-          [name]="prefix + 'MeterKey'"
-          [disabled]="prefix === 'edit' || disabled"
-          required
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-6">
-      <fpc-form-field [forId]="prefix + 'MeterName'" i18n-label="@@featureMeters-name" label="Name" required>
-        <fpc-form-control
-          [controlId]="prefix + 'MeterName'"
-          [(ngModel)]="form.name"
-          [name]="prefix + 'MeterName'"
-          [disabled]="disabled"
-          required
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-12">
-      <fpc-form-field
-        [forId]="prefix + 'MeterDescription'"
-        i18n-label="@@featureMeters-description"
-        label="Description"
-      >
-        <fpc-form-control
-          controlType="textarea"
-          [rows]="2"
-          [controlId]="prefix + 'MeterDescription'"
-          [(ngModel)]="form.description"
-          [name]="prefix + 'MeterDescription'"
-          [disabled]="disabled"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + 'MeterUnitLabel'" i18n-label="@@featureMeters-unitLabel" label="Unit label">
-        <fpc-form-control
-          [controlId]="prefix + 'MeterUnitLabel'"
-          [(ngModel)]="form.unitLabel"
-          [name]="prefix + 'MeterUnitLabel'"
-          [disabled]="disabled"
-        />
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field [forId]="prefix + 'MeterAggregator'" i18n-label="@@featureMeters-aggregator" label="Aggregator">
-        <fpc-form-control
-          controlType="select"
-          [controlId]="prefix + 'MeterAggregator'"
-          [(ngModel)]="form.aggregator"
-          [name]="prefix + 'MeterAggregator'"
-          [disabled]="disabled"
-        >
-          @for (aggregator of aggregators; track aggregator) {
-            <option [value]="aggregator">{{ aggregatorLabel(aggregator) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'MeterDefaultPrice'"
-        i18n-label="@@featureMeters-defaultUnitPriceNet"
-        label="Default unit price (net)"
-        required
-      >
-        <fpc-input-group>
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureMeters-detailsCardTitle"
+    data-testid="meter-details-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'MeterKey'" i18n-label="@@featureMeters-key" label="Key" required>
           <fpc-form-control
-            inputType="number"
-            min="0"
-            step="0.0001"
-            [controlId]="prefix + 'MeterDefaultPrice'"
-            [(ngModel)]="form.defaultUnitPriceNet"
-            [name]="prefix + 'MeterDefaultPrice'"
+            [controlId]="prefix + 'MeterKey'"
+            [(ngModel)]="form.key"
+            [name]="prefix + 'MeterKey'"
+            [disabled]="prefix === 'edit' || disabled"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field [forId]="prefix + 'MeterName'" i18n-label="@@featureMeters-name" label="Name" required>
+          <fpc-form-control
+            [controlId]="prefix + 'MeterName'"
+            [(ngModel)]="form.name"
+            [name]="prefix + 'MeterName'"
             [disabled]="disabled"
             required
           />
-          <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
-        </fpc-input-group>
-      </fpc-form-field>
-    </div>
-    <div class="col-md-4">
-      <fpc-form-field
-        [forId]="prefix + 'MeterDefaultIncludedUsage'"
-        i18n-label="@@featureMeters-defaultIncludedUsage"
-        label="Default included usage"
-      >
-        <fpc-form-control
-          inputType="number"
-          min="0"
-          step="1"
-          [controlId]="prefix + 'MeterDefaultIncludedUsage'"
-          [(ngModel)]="form.defaultIncludedUsage"
-          [name]="prefix + 'MeterDefaultIncludedUsage'"
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field
+          [forId]="prefix + 'MeterDescription'"
+          i18n-label="@@featureMeters-description"
+          label="Description"
+        >
+          <fpc-form-control
+            controlType="textarea"
+            [rows]="2"
+            [controlId]="prefix + 'MeterDescription'"
+            [(ngModel)]="form.description"
+            [name]="prefix + 'MeterDescription'"
+            [disabled]="disabled"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-check
+          [checkId]="prefix + 'MeterActive'"
+          [(ngModel)]="form.isActive"
+          [name]="prefix + 'MeterActive'"
           [disabled]="disabled"
+          i18n-label="@@featureMeters-active"
+          label="Active"
         />
-      </fpc-form-field>
+      </div>
     </div>
-    <div class="col-12">
-      <framework-catalog-currency-prices
-        targetType="meter"
-        [idPrefix]="prefix + 'MeterPrices'"
-        [eurAmount]="form.defaultUnitPriceNet"
-        [(rows)]="form.prices"
-        [disabled]="disabled === true"
-      />
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Usage and pricing"
+    i18n-title="@@featureMeters-pricingCardTitle"
+    data-testid="meter-pricing-card"
+  >
+    <div class="row g-3">
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'MeterUnitLabel'" i18n-label="@@featureMeters-unitLabel" label="Unit label">
+          <fpc-form-control
+            [controlId]="prefix + 'MeterUnitLabel'"
+            [(ngModel)]="form.unitLabel"
+            [name]="prefix + 'MeterUnitLabel'"
+            [disabled]="disabled"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field [forId]="prefix + 'MeterAggregator'" i18n-label="@@featureMeters-aggregator" label="Aggregator">
+          <fpc-form-control
+            controlType="select"
+            [controlId]="prefix + 'MeterAggregator'"
+            [(ngModel)]="form.aggregator"
+            [name]="prefix + 'MeterAggregator'"
+            [disabled]="disabled"
+          >
+            @for (aggregator of aggregators; track aggregator) {
+              <option [value]="aggregator">{{ aggregatorLabel(aggregator) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'MeterDefaultPrice'"
+          i18n-label="@@featureMeters-defaultUnitPriceNet"
+          label="Default unit price (net)"
+          required
+        >
+          <fpc-input-group>
+            <fpc-form-control
+              inputType="number"
+              min="0"
+              step="0.0001"
+              [controlId]="prefix + 'MeterDefaultPrice'"
+              [(ngModel)]="form.defaultUnitPriceNet"
+              [name]="prefix + 'MeterDefaultPrice'"
+              [disabled]="disabled"
+              required
+            />
+            <span class="input-group-text" fpcInputGroupSuffix>EUR</span>
+          </fpc-input-group>
+        </fpc-form-field>
+      </div>
+      <div class="col-md-4">
+        <fpc-form-field
+          [forId]="prefix + 'MeterDefaultIncludedUsage'"
+          i18n-label="@@featureMeters-defaultIncludedUsage"
+          label="Default included usage"
+        >
+          <fpc-form-control
+            inputType="number"
+            min="0"
+            step="1"
+            [controlId]="prefix + 'MeterDefaultIncludedUsage'"
+            [(ngModel)]="form.defaultIncludedUsage"
+            [name]="prefix + 'MeterDefaultIncludedUsage'"
+            [disabled]="disabled"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <framework-catalog-currency-prices
+          targetType="meter"
+          [idPrefix]="prefix + 'MeterPrices'"
+          [eurAmount]="form.defaultUnitPriceNet"
+          [(rows)]="form.prices"
+          [disabled]="disabled === true"
+        />
+      </div>
     </div>
-    <div class="col-12">
-      <fpc-form-switch
-        [switchId]="prefix + 'MeterActive'"
-        [(ngModel)]="form.isActive"
-        [name]="prefix + 'MeterActive'"
-        [disabled]="disabled"
-        i18n-label="@@featureMeters-active"
-        label="Active"
-      />
-    </div>
-  </div>
+  </fpc-item-card>
 </ng-template>
 
 <fpc-confirm-dialog

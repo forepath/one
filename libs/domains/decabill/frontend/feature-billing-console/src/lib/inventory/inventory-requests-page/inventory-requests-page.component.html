@@ -76,7 +76,7 @@
         size="sm"
         icon="inbox"
         i18n-message="@@featureInventoryRequests-empty"
-        message="No withdrawal requests. Offers, invoices and subscriptions with article positions raise them."
+        message="No withdrawal requests."
       />
     </span>
   </fpc-data-table>
@@ -92,153 +92,177 @@
     @if (mutationError(); as error) {
       <fpc-alert variant="danger" [message]="error" data-testid="inventory-accept-error" />
     }
-    <fpc-key-value-list class="d-block mb-3" [items]="requestItems()">
-      <ng-template fpcKeyValue="deliveryAddress">
-        <framework-delivery-address-lines [address]="current()?.deliveryAddress" />
-      </ng-template>
-    </fpc-key-value-list>
     @if (request.kind === 'lending') {
       <p class="small text-body-secondary" i18n="@@featureShopAdmin-acceptLendingHint">
         Accepting opens a lending to the customer. The goods stay inventory property until they are returned.
       </p>
     }
-
-    <h6 class="fw-semibold" i18n="@@featureInventoryRequests-takeFrom">Take from</h6>
-    @for (row of allocations(); track row.compartmentId; let index = $index) {
-      <div class="d-flex align-items-center gap-2 mb-2" data-testid="inventory-allocation-row">
-        <span class="font-monospace flex-grow-1">{{ row.label }}</span>
-        <span class="text-body-secondary small">/ {{ formatQuantity(row.available) }}</span>
-        @if (serialTracking()) {
-          <span class="small" data-testid="inventory-allocation-serial-count">{{
-            formatQuantity(row.serials.serialNumbers.length)
-          }}</span>
-        } @else {
-          <div style="width: 10rem">
-            <fpc-input-group>
-              <fpc-form-control
-                inputType="number"
-                min="0"
-                step="any"
-                [max]="row.available"
-                [ngModel]="row.quantity"
-                (ngModelChange)="setQuantity(index, $event)"
-                [name]="'allocation' + index"
-                i18n-ariaLabel="@@featureInventory-colQuantity"
-                ariaLabel="Quantity"
-                data-testid="inventory-allocation-quantity"
-              />
-              <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabelOf(request.article.unit) }}</span>
-            </fpc-input-group>
-          </div>
-        }
-        <fpc-button
-          variant="link"
-          iconOnly
-          i18n-title="@@featureInventoryArticleForm-removeLocation"
-          title="Remove location"
-          i18n-ariaLabel="@@featureInventoryArticleForm-removeLocation"
-          ariaLabel="Remove location"
-          (clicked)="removeAllocation(index)"
-        >
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </fpc-button>
-      </div>
-      @if (serialTracking()) {
-        <div class="mb-3">
-          <framework-inventory-serial-input
-            [inputId]="'inventoryAllocationSerials' + index"
-            testId="inventory-allocation-serials"
-            [available]="row.availableSerials"
-            [value]="row.serialText"
-            (valueChange)="setSerialText(index, $event)"
-            (selectionChange)="setSerials(index, $event)"
-          />
-        </div>
-      }
-    } @empty {
-      <p class="small text-body-secondary" i18n="@@featureInventoryRequests-pickSources">
-        Pick the compartments to take the article from (suggested below, or search).
-      </p>
-    }
-    <p class="small" [class.text-danger]="remaining() !== 0" data-testid="inventory-allocation-remaining">
-      <ng-container i18n="@@featureInventoryRequests-remaining">Still to allocate:</ng-container>
-      {{ formatQuantity(remaining()) }}
-    </p>
-
-    <fpc-form-field
-      forId="inventoryAcceptSearch"
-      i18n-label="@@featureInventoryRequests-searchCompartment"
-      label="Other compartment"
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Request"
+      i18n-title="@@featureInventoryRequests-requestCardTitle"
+      data-testid="inventory-accept-request-card"
     >
-      <framework-inventory-compartment-select
-        inputId="inventoryAcceptSearch"
-        [selected]="extraCompartment()"
-        (picked)="addExtraCompartment($event)"
-      />
-    </fpc-form-field>
-    @if (missingStock()) {
-      <fpc-alert
-        variant="warning"
-        [dismissible]="true"
-        (closed)="missingStock.set(null)"
-        i18n-message="@@featureInventoryRequests-noStockThere"
-        message="That compartment holds none of this article."
-      />
-    }
+      <fpc-key-value-list [items]="requestItems()">
+        <ng-template fpcKeyValue="deliveryAddress">
+          <framework-delivery-address-lines [address]="current()?.deliveryAddress" />
+        </ng-template>
+      </fpc-key-value-list>
+    </fpc-item-card>
 
-    <div class="small fw-semibold text-body-secondary mb-1" i18n="@@featureInventoryRequests-suggestions">
-      Compartments holding this article
-    </div>
-    <fpc-data-table
-      nested
-      i18n-ariaLabel="@@featureInventoryRequests-suggestions"
-      ariaLabel="Compartments holding this article"
-      [columns]="sourceColumns"
-      [rows]="sources()"
-      paging="server"
-      [total]="sourcesTotal()"
-      [(page)]="sourcesPage"
-      [(pageSize)]="sourcesPageSize"
-      [searchable]="false"
-      [showColumnChooser]="false"
-      [loading]="sourcesLoading()"
-      (rowActivate)="addSource($event)"
-      emptyIcon="box"
-      data-testid="inventory-accept-sources"
-    >
-      <span fpcDataTableEmpty i18n="@@featureInventoryMove-noSources">No compartment holds this article.</span>
-    </fpc-data-table>
-
-    @if (request.kind === 'lending') {
-      <fpc-form-field
-        class="mt-3"
-        forId="inventoryAcceptDueDate"
-        i18n-label="@@featureInventoryLend-dueDate"
-        label="Due back"
-        i18n-hint="@@featureInventoryLend-dueDateHint"
-        hint="Optional. Open lendings past this date are flagged as overdue."
-        [error]="dueDateValid() ? null : dueDatePastError"
+    <div class="mb-3">
+      <fpc-list-editor
+        layout="rows"
+        class="d-block"
+        i18n-label="@@featureInventoryRequests-takeFrom"
+        label="Take from"
+        [emptyText]="emptyAllocations"
+        emptyIcon="box-seam"
+        [itemLabel]="allocationItemLabel"
+        [items]="allocations()"
+        (remove)="removeAllocation($event)"
+        data-testid="inventory-allocations"
       >
+        <ng-template fpcListEditorItem [fpcListEditorItemOf]="allocations()" let-row let-index="index">
+          <div class="row g-2 align-items-center" data-testid="inventory-allocation-row">
+            <div class="col-12 col-md-8 d-flex align-items-center gap-2 min-w-0">
+              <span class="font-monospace text-truncate">{{ row.label }}</span>
+              <span class="text-body-secondary small text-nowrap">/ {{ formatQuantity(row.available) }}</span>
+            </div>
+            <div class="col-12 col-md-4">
+              @if (serialTracking()) {
+                <span class="small" data-testid="inventory-allocation-serial-count">{{
+                  formatQuantity(row.serials.serialNumbers.length)
+                }}</span>
+              } @else {
+                <fpc-input-group>
+                  <fpc-form-control
+                    inputType="number"
+                    min="0"
+                    step="any"
+                    [max]="row.available"
+                    [ngModel]="row.quantity"
+                    (ngModelChange)="setQuantity(index, $event)"
+                    [name]="'allocation' + index"
+                    i18n-ariaLabel="@@featureInventory-colQuantity"
+                    ariaLabel="Quantity"
+                    data-testid="inventory-allocation-quantity"
+                  />
+                  <span class="input-group-text" fpcInputGroupSuffix>{{ unitLabelOf(request.article.unit) }}</span>
+                </fpc-input-group>
+              }
+            </div>
+            @if (serialTracking()) {
+              <div class="col-12">
+                <framework-inventory-serial-input
+                  [inputId]="'inventoryAllocationSerials' + index"
+                  testId="inventory-allocation-serials"
+                  [available]="row.availableSerials"
+                  [value]="row.serialText"
+                  (valueChange)="setSerialText(index, $event)"
+                  (selectionChange)="setSerials(index, $event)"
+                />
+              </div>
+            }
+          </div>
+        </ng-template>
+        <div fpcListEditorAdd class="d-flex gap-2 align-items-end">
+          <fpc-form-field
+            class="flex-grow-1"
+            forId="inventoryAcceptSearch"
+            i18n-label="@@featureInventoryRequests-searchCompartment"
+            label="Other compartment"
+          >
+            <framework-inventory-compartment-select
+              inputId="inventoryAcceptSearch"
+              [selected]="extraCompartment()"
+              (picked)="addExtraCompartment($event)"
+            />
+          </fpc-form-field>
+        </div>
+      </fpc-list-editor>
+      <p class="small mt-2 mb-2" [class.text-danger]="remaining() !== 0" data-testid="inventory-allocation-remaining">
+        <ng-container i18n="@@featureInventoryRequests-remaining">Still to allocate:</ng-container>
+        {{ formatQuantity(remaining()) }}
+      </p>
+      @if (missingStock()) {
+        <fpc-alert
+          variant="warning"
+          [dismissible]="true"
+          (closed)="missingStock.set(null)"
+          i18n-message="@@featureInventoryRequests-noStockThere"
+          message="That compartment holds none of this article."
+        />
+      }
+    </div>
+    <fpc-item-card
+      class="d-block mb-3"
+      flush
+      title="Compartments holding this article"
+      i18n-title="@@featureInventoryRequests-suggestions"
+      data-testid="inventory-accept-sources-card"
+    >
+      <fpc-data-table
+        nested
+        i18n-ariaLabel="@@featureInventoryRequests-suggestions"
+        ariaLabel="Compartments holding this article"
+        [columns]="sourceColumns"
+        [rows]="sources()"
+        paging="server"
+        [total]="sourcesTotal()"
+        [(page)]="sourcesPage"
+        [(pageSize)]="sourcesPageSize"
+        [searchable]="false"
+        [showColumnChooser]="false"
+        [loading]="sourcesLoading()"
+        (rowActivate)="addSource($event)"
+        emptyIcon="box"
+        data-testid="inventory-accept-sources"
+      >
+        <fpc-empty-state
+          size="sm"
+          icon="box-seam"
+          i18n-message="@@featureInventoryMove-noSources"
+          message="No compartment holds this article."
+        />
+      </fpc-data-table>
+    </fpc-item-card>
+    <fpc-item-card
+      class="d-block"
+      title="Details"
+      i18n-title="@@featureInventoryRequests-acceptDetailsCardTitle"
+      data-testid="inventory-accept-details-card"
+    >
+      @if (request.kind === 'lending') {
+        <fpc-form-field
+          forId="inventoryAcceptDueDate"
+          i18n-label="@@featureInventoryLend-dueDate"
+          label="Due back"
+          i18n-hint="@@featureInventoryLend-dueDateHint"
+          hint="Optional. Open lendings past this date are flagged as overdue."
+          [error]="dueDateValid() ? null : dueDatePastError"
+        >
+          <fpc-form-control
+            controlId="inventoryAcceptDueDate"
+            inputType="date"
+            [min]="today"
+            [(ngModel)]="dueDate"
+            name="inventoryAcceptDueDate"
+            [invalid]="!dueDateValid()"
+            data-testid="inventory-accept-due-date"
+          />
+        </fpc-form-field>
+      }
+      <fpc-form-field forId="inventoryAcceptNote" i18n-label="@@featureInventoryMove-note" label="Note">
         <fpc-form-control
-          controlId="inventoryAcceptDueDate"
-          inputType="date"
-          [min]="today"
-          [(ngModel)]="dueDate"
-          name="inventoryAcceptDueDate"
-          [invalid]="!dueDateValid()"
-          data-testid="inventory-accept-due-date"
+          controlType="textarea"
+          controlId="inventoryAcceptNote"
+          [(ngModel)]="note"
+          name="acceptNote"
+          [maxLength]="2000"
         />
       </fpc-form-field>
-    }
-    <fpc-form-field class="mt-3" forId="inventoryAcceptNote" i18n-label="@@featureInventoryMove-note" label="Note">
-      <fpc-form-control
-        controlType="textarea"
-        controlId="inventoryAcceptNote"
-        [(ngModel)]="note"
-        name="acceptNote"
-        [maxLength]="2000"
-      />
-    </fpc-form-field>
+    </fpc-item-card>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -259,26 +283,40 @@
 
 <framework-add-to-shipment-dialog [(open)]="shipmentOpen" [request]="current()" (added)="paging.reload()" />
 
-<fpc-modal [(open)]="rejectOpen" [title]="rejectLabel" data-testid="inventory-reject-modal">
+<fpc-modal [(open)]="rejectOpen" size="lg" [title]="rejectLabel" data-testid="inventory-reject-modal">
   @if (mutationError(); as error) {
     <fpc-alert variant="danger" [message]="error" />
   }
   @if (current(); as request) {
-    <fpc-key-value-list class="d-block mb-3" [items]="requestItems()">
-      <ng-template fpcKeyValue="deliveryAddress">
-        <framework-delivery-address-lines [address]="current()?.deliveryAddress" />
-      </ng-template>
-    </fpc-key-value-list>
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Request"
+      i18n-title="@@featureInventoryRequests-requestCardTitle"
+      data-testid="inventory-reject-request-card"
+    >
+      <fpc-key-value-list [items]="requestItems()">
+        <ng-template fpcKeyValue="deliveryAddress">
+          <framework-delivery-address-lines [address]="current()?.deliveryAddress" />
+        </ng-template>
+      </fpc-key-value-list>
+    </fpc-item-card>
   }
-  <fpc-form-field forId="inventoryRejectNote" i18n-label="@@featureInventoryRequests-reason" label="Reason">
-    <fpc-form-control
-      controlType="textarea"
-      controlId="inventoryRejectNote"
-      [(ngModel)]="note"
-      name="rejectNote"
-      [maxLength]="2000"
-    />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Reason"
+    i18n-title="@@featureInventoryRequests-rejectReasonCardTitle"
+    data-testid="inventory-reject-reason-card"
+  >
+    <fpc-form-field forId="inventoryRejectNote" i18n-label="@@featureInventoryRequests-reason" label="Reason">
+      <fpc-form-control
+        controlType="textarea"
+        controlId="inventoryRejectNote"
+        [(ngModel)]="note"
+        name="rejectNote"
+        [maxLength]="2000"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="danger"

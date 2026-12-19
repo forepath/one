@@ -43,8 +43,8 @@
         <target>Alle Ergebnisse anzeigen</target>
       </trans-unit>
       <trans-unit id="featureDocsSearch-noResults" datatype="html">
-        <source>No search results</source>
-        <target>Keine Suchergebnisse</target>
+        <source>No search results.</source>
+        <target>Keine Suchergebnisse.</target>
       </trans-unit>
       <trans-unit id="featureDocsSearch-searchTitle" datatype="html">
         <source>Search documentation (Ctrl / ⌘ + K)</source>
@@ -99,12 +99,12 @@
         <target>Laden...</target>
       </trans-unit>
       <trans-unit id="featureDocsSearchPage-noResultsFor" datatype="html">
-        <source>No search results</source>
-        <target>Keine Suchergebnisse</target>
+        <source>No search results.</source>
+        <target>Keine Suchergebnisse.</target>
       </trans-unit>
       <trans-unit id="featureDocsSearchPage-enterQueryHint" datatype="html">
-        <source>No search query yet</source>
-        <target>Noch keine Suchanfrage</target>
+        <source>No search query yet.</source>
+        <target>Noch keine Suchanfrage.</target>
       </trans-unit>
       <trans-unit id="featureDocsSearchPage-resultsAriaLabel" datatype="html">
         <source>Search results</source>

@@ -65,6 +65,20 @@ describe('WebhookEndpointsService', () => {
     req.flush(endpoints);
   });
 
+  it('forwards a trimmed search term and omits a blank one', () => {
+    service.list({ limit: 26, offset: 25, search: '  billing ' }).subscribe();
+    service.list({ limit: 26, offset: 0, search: '  ' }).subscribe();
+
+    const [withSearch, blank] = httpMock.match((request) => request.url === baseUrl);
+
+    expect(withSearch.request.params.get('search')).toBe('billing');
+    expect(withSearch.request.params.get('limit')).toBe('26');
+    expect(withSearch.request.params.get('offset')).toBe('25');
+    expect(blank.request.params.has('search')).toBe(false);
+    withSearch.flush([]);
+    blank.flush([]);
+  });
+
   it('creates webhook endpoints', (done) => {
     const dto = {
       name: 'Primary',

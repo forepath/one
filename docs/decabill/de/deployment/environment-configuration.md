@@ -388,7 +388,7 @@ DNS-Zonen einschließlich der Hostnamen-Zone verwalten Sie unter **Administratio
 
 Überschreibungen von `HETZNER_API_TOKEN` und `DIGITALOCEAN_API_TOKEN` je Servicetyp konfigurieren Sie in der Billing Console unter **Administration → Anbieter → Anbieter-Standardwerte**. Die Überschreibungen werden mit `ENCRYPTION_KEY` verschlüsselt (AES-256-GCM) in der Datenbank gespeichert. Ist für einen Servicetyp nichts gesetzt, gelten die oben genannten globalen Umgebungsvariablen.
 
-Die SSH-Sicherheitslage bei der Bereitstellung ist im akzeptierten Risiko **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-cloud-init-templates)** dokumentiert.
+Die SSH-Sicherheitslage bei der Bereitstellung ist im akzeptierten Risiko **[DR-001](../security/accepted-risks.md#dr-001-bereitstellungs-ssh-skript-vorlagen)** dokumentiert.
 
 #### Abruf von Skripten
 

@@ -509,56 +509,6 @@
     </div>
   </div>
   <div class="tickets-board__ticket-detail-layout d-flex flex-column flex-grow-1 min-h-0 overflow-hidden w-100">
-    @if (detail(); as d) {
-      <div
-        class="tickets-board__ticket-detail-toolbar d-flex w-100 flex-wrap align-items-center gap-2 px-3 pt-2 pb-2 flex-shrink-0 min-width-0"
-      >
-        <!-- Parent tickets only: the open ticket's own title is the modal title (AG-05: no second, truncated copy). -->
-        @if (detailBreadcrumb().length > 1) {
-          <div class="tickets-board__hierarchy-box flex-grow-1 min-width-0 px-1">
-            <fpc-breadcrumbs
-              size="sm"
-              divider="›"
-              i18n-ariaLabel="@@featureTicketsBoard-breadcrumbNavAria"
-              ariaLabel="Ticket hierarchy"
-            >
-              @for (crumb of detailBreadcrumb(); track crumb.id) {
-                @if (crumb.id !== d.id) {
-                  <fpc-breadcrumb-item
-                    [label]="crumb.title"
-                    [title]="crumb.title"
-                    href="#"
-                    (selected)="onHierarchyBreadcrumbSelected($event, crumb.id)"
-                  />
-                }
-              }
-            </fpc-breadcrumbs>
-          </div>
-        }
-        <div class="fpc-lane-header__actions d-flex align-items-center gap-1 flex-shrink-0 align-self-center ms-auto">
-          <fpc-button
-            variant="primary"
-            (clicked)="onPrototypeInChat()"
-            [disabled]="bodyGenInProgress()"
-            i18n="@@featureTicketsBoard-prototypeButton"
-          >
-            Open prototype in chat
-          </fpc-button>
-          @if (effectiveWorkspace()?.client?.canManageWorkspaceConfiguration && migrationTargetChoices().length > 0) {
-            <fpc-button
-              variant="dark"
-              [iconOnly]="true"
-              (clicked)="openTicketMigrationModal()"
-              [disabled]="ticketsSaving()"
-              i18n-title="@@featureTicketsBoard-migrateWorkspaceTitle"
-              title="Move ticket to another workspace"
-            >
-              <i class="bi bi-folder-symlink" aria-hidden="true"></i>
-            </fpc-button>
-          }
-        </div>
-      </div>
-    }
     <div class="tickets-board__ticket-detail-body d-flex overflow-hidden w-100 flex-grow-1 min-h-0">
       @if (detailLoading$ | async) {
         <div class="d-flex justify-content-center py-4">
@@ -568,331 +518,409 @@
         @if (detail(); as d) {
           <div class="row g-0 w-100 tickets-board__ticket-detail-columns">
             <div class="col-lg-7 tickets-board__ticket-detail-pane p-3">
-              <dl class="row small mb-3 align-items-center">
-                @if (d.shas.short || d.shas.long) {
-                  <!-- D11: the short hash only; the full one is in the tooltip (and copyable from the row menu). -->
-                  <dt class="col-sm-3 mb-2" i18n="@@featureTicketsBoard-fieldShas">SHAs</dt>
-                  <dd class="col-sm-9 mb-2 d-flex align-items-center gap-2">
-                    <fpc-badge tone="neutral" [attr.title]="d.shas.long || d.shas.short">{{
-                      d.shas.short || (d.shas.long ?? '').slice(0, 7)
-                    }}</fpc-badge>
-                  </dd>
-                }
-                <dt class="col-sm-3">
-                  <label for="ticketDetailStatus" i18n="@@featureTicketsBoard-fieldStatus">Status</label>
-                </dt>
-                <dd class="col-sm-9 mb-0">
-                  <fpc-form-control
-                    controlId="ticketDetailStatus"
-                    controlType="select"
-                    [ngModel]="d.status"
-                    (ngModelChange)="onDetailStatusModelChange(d.id, $event)"
+              <fpc-item-card
+                class="d-block mb-3"
+                title="Details"
+                i18n-title="@@featureTicketsBoard-detailDetailsCardTitle"
+                data-testid="ticket-detail-details-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <fpc-button
+                    variant="primary"
+                    iconOnly
+                    (clicked)="onPrototypeInChat()"
+                    [disabled]="bodyGenInProgress()"
+                    i18n-title="@@featureTicketsBoard-prototypeButton"
+                    title="Open prototype in chat"
+                    i18n-ariaLabel="@@featureTicketsBoard-prototypeButton"
+                    ariaLabel="Open prototype in chat"
+                    data-testid="ticket-detail-prototype-in-chat"
                   >
-                    @for (s of statusOptions; track s) {
-                      <option [value]="s">{{ laneLabel(s) }}</option>
-                    }
-                  </fpc-form-control>
-                </dd>
-                <dt class="col-sm-3 mt-2">
-                  <label for="ticketDetailPriority" i18n="@@featureTicketsBoard-fieldPriority">Priority</label>
-                </dt>
-                <dd class="col-sm-9 mt-2 mb-0">
-                  <fpc-form-control
-                    controlId="ticketDetailPriority"
-                    controlType="select"
-                    [ngModel]="d.priority"
-                    (ngModelChange)="onDetailPriorityModelChange(d.id, $event)"
-                  >
-                    @for (p of priorityOptions; track p) {
-                      <option [value]="p">{{ priorityLabel(p) }}</option>
-                    }
-                  </fpc-form-control>
-                </dd>
-                <dt class="col-sm-3 mt-2">
-                  <label for="ticketAgentSelect" i18n="@@featureTicketsBoard-agentLabel">
-                    Environment for chat / AI
-                  </label>
-                </dt>
-                <dd class="col-sm-9 mt-2 mb-0">
-                  <framework-agent-select
-                    inputId="ticketAgentSelect"
-                    [clientId]="effectiveClientId() ?? ''"
-                    [agents]="automationAgentChoices()"
-                    [selectedAgentId]="selectedAgentForAi()"
-                    (selectedAgentIdChange)="onPreferredChatAgentChange(d, $event)"
-                    i18n-placeholder="@@featureTicketsBoard-agentPlaceholder"
-                    placeholder="Select environment..."
-                  />
-                </dd>
-                <dt class="col-sm-3 mt-2">
-                  <label for="ticketModelSelect" i18n="@@featureTicketsBoard-modelLabel">Model for chat / AI</label>
-                </dt>
-                <dd class="col-sm-9 mt-2 mb-0">
-                  <fpc-form-control
-                    controlId="ticketModelSelect"
-                    controlType="select"
-                    name="ticketModelSelect"
-                    [ngModel]="selectedModelForAi() ?? ''"
-                    (ngModelChange)="onPreferredChatModelChange(d, $event || null)"
-                    [disabled]="!selectedAgentForAi() || ticketAiModelsLoading() || ticketAiModelOptions().length === 0"
-                  >
-                    @if (ticketAiModelOptions().length === 0) {
-                      <option value="">{{ ticketAiModelPlaceholder() }}</option>
-                    }
-                    @for (model of ticketAiModelOptions(); track model.value) {
-                      <option [value]="model.value">{{ model.label }}</option>
-                    }
-                  </fpc-form-control>
-                </dd>
-                @let total = d.tasks.open + d.tasks.children.open + d.tasks.done + d.tasks.children.done;
-                @if (total > 0) {
-                  <dt class="col-sm-3 mt-2" id="ticketAcceptanceLabel" i18n="@@featureTicketsBoard-acceptanceLabel">
-                    Acceptance
-                    @let percentage = ((d.tasks.done + d.tasks.children.done) / total) * 100;
-                    <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="percentage + '%'"
-                      >{{ percentage | number: '1.0-0' }}%</span
+                    <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                  </fpc-button>
+                  @if (
+                    effectiveWorkspace()?.client?.canManageWorkspaceConfiguration && migrationTargetChoices().length > 0
+                  ) {
+                    <fpc-button
+                      variant="dark"
+                      [iconOnly]="true"
+                      (clicked)="openTicketMigrationModal()"
+                      [disabled]="ticketsSaving()"
+                      i18n-title="@@featureTicketsBoard-migrateWorkspaceTitle"
+                      title="Move ticket to another workspace"
                     >
+                      <i class="bi bi-folder-symlink" aria-hidden="true"></i>
+                    </fpc-button>
+                  }
+                </span>
+                @if (detailBreadcrumb().length > 1) {
+                  <div class="min-width-0 mb-3">
+                    <fpc-breadcrumbs
+                      size="sm"
+                      divider="›"
+                      i18n-ariaLabel="@@featureTicketsBoard-breadcrumbNavAria"
+                      ariaLabel="Ticket hierarchy"
+                    >
+                      @for (crumb of detailBreadcrumb(); track crumb.id) {
+                        @if (crumb.id !== d.id) {
+                          <fpc-breadcrumb-item
+                            [label]="crumb.title"
+                            [title]="crumb.title"
+                            href="#"
+                            (selected)="onHierarchyBreadcrumbSelected($event, crumb.id)"
+                          />
+                        }
+                      }
+                    </fpc-breadcrumbs>
+                  </div>
+                }
+                <dl class="row small mb-0 align-items-center">
+                  @if (d.shas.short || d.shas.long) {
+                    <!-- D11: the short hash only; the full one is in the tooltip (and copyable from the row menu). -->
+                    <dt class="col-sm-3 mb-2" i18n="@@featureTicketsBoard-fieldShas">SHAs</dt>
+                    <dd class="col-sm-9 mb-2 d-flex align-items-center gap-2">
+                      <fpc-badge tone="neutral" [attr.title]="d.shas.long || d.shas.short">{{
+                        d.shas.short || (d.shas.long ?? '').slice(0, 7)
+                      }}</fpc-badge>
+                    </dd>
+                  }
+                  <dt class="col-sm-3">
+                    <label for="ticketDetailStatus" i18n="@@featureTicketsBoard-fieldStatus">Status</label>
                   </dt>
-                  <dd class="col-sm-9 mt-2 mb-0 d-flex align-items-center gap-2">
-                    <fpc-progress
-                      class="tickets-board__progress w-100"
-                      [value]="percentage"
-                      i18n-ariaLabel="@@featureTicketsBoard-acceptanceProgressAria"
-                      ariaLabel="Acceptance progress"
+                  <dd class="col-sm-9 mb-0">
+                    <fpc-form-control
+                      controlId="ticketDetailStatus"
+                      controlType="select"
+                      [ngModel]="d.status"
+                      (ngModelChange)="onDetailStatusModelChange(d.id, $event)"
+                    >
+                      @for (s of statusOptions; track s) {
+                        <option [value]="s">{{ laneLabel(s) }}</option>
+                      }
+                    </fpc-form-control>
+                  </dd>
+                  <dt class="col-sm-3 mt-2">
+                    <label for="ticketDetailPriority" i18n="@@featureTicketsBoard-fieldPriority">Priority</label>
+                  </dt>
+                  <dd class="col-sm-9 mt-2 mb-0">
+                    <fpc-form-control
+                      controlId="ticketDetailPriority"
+                      controlType="select"
+                      [ngModel]="d.priority"
+                      (ngModelChange)="onDetailPriorityModelChange(d.id, $event)"
+                    >
+                      @for (p of priorityOptions; track p) {
+                        <option [value]="p">{{ priorityLabel(p) }}</option>
+                      }
+                    </fpc-form-control>
+                  </dd>
+                  <dt class="col-sm-3 mt-2">
+                    <label for="ticketAgentSelect" i18n="@@featureTicketsBoard-agentLabel">
+                      Environment for chat / AI
+                    </label>
+                  </dt>
+                  <dd class="col-sm-9 mt-2 mb-0">
+                    <framework-agent-select
+                      inputId="ticketAgentSelect"
+                      [clientId]="effectiveClientId() ?? ''"
+                      [agents]="automationAgentChoices()"
+                      [selectedAgentId]="selectedAgentForAi()"
+                      (selectedAgentIdChange)="onPreferredChatAgentChange(d, $event)"
+                      i18n-placeholder="@@featureTicketsBoard-agentPlaceholder"
+                      placeholder="Select environment..."
                     />
                   </dd>
-                }
-                @if (d.subtaskCounts; as st) {
-                  @let stTotal = st.open + st.done;
-                  @if (stTotal > 0) {
-                    @let stPct = (st.done / stTotal) * 100;
-                    <dt
-                      class="col-sm-3 mt-2"
-                      id="ticketSubtaskProgressLabel"
-                      i18n="@@featureTicketsBoard-subtaskProgressLabel"
+                  <dt class="col-sm-3 mt-2">
+                    <label for="ticketModelSelect" i18n="@@featureTicketsBoard-modelLabel">Model for chat / AI</label>
+                  </dt>
+                  <dd class="col-sm-9 mt-2 mb-0">
+                    <fpc-form-control
+                      controlId="ticketModelSelect"
+                      controlType="select"
+                      name="ticketModelSelect"
+                      [ngModel]="selectedModelForAi() ?? ''"
+                      (ngModelChange)="onPreferredChatModelChange(d, $event || null)"
+                      [disabled]="
+                        !selectedAgentForAi() || ticketAiModelsLoading() || ticketAiModelOptions().length === 0
+                      "
                     >
-                      Subtasks
-                      <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="stPct + '%'"
-                        >{{ stPct | number: '1.0-0' }}%</span
+                      @if (ticketAiModelOptions().length === 0) {
+                        <option value="">{{ ticketAiModelPlaceholder() }}</option>
+                      }
+                      @for (model of ticketAiModelOptions(); track model.value) {
+                        <option [value]="model.value">{{ model.label }}</option>
+                      }
+                    </fpc-form-control>
+                  </dd>
+                  @let total = d.tasks.open + d.tasks.children.open + d.tasks.done + d.tasks.children.done;
+                  @if (total > 0) {
+                    <dt class="col-sm-3 mt-2" id="ticketAcceptanceLabel" i18n="@@featureTicketsBoard-acceptanceLabel">
+                      Acceptance
+                      @let percentage = ((d.tasks.done + d.tasks.children.done) / total) * 100;
+                      <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="percentage + '%'"
+                        >{{ percentage | number: '1.0-0' }}%</span
                       >
                     </dt>
                     <dd class="col-sm-9 mt-2 mb-0 d-flex align-items-center gap-2">
                       <fpc-progress
                         class="tickets-board__progress w-100"
-                        variant="secondary"
-                        [value]="stPct"
-                        i18n-ariaLabel="@@featureTicketsBoard-subtaskProgressAria"
-                        ariaLabel="Subtask progress"
+                        [value]="percentage"
+                        i18n-ariaLabel="@@featureTicketsBoard-acceptanceProgressAria"
+                        ariaLabel="Acceptance progress"
                       />
                     </dd>
                   }
-                }
-              </dl>
+                  @if (d.subtaskCounts; as st) {
+                    @let stTotal = st.open + st.done;
+                    @if (stTotal > 0) {
+                      @let stPct = (st.done / stTotal) * 100;
+                      <dt
+                        class="col-sm-3 mt-2"
+                        id="ticketSubtaskProgressLabel"
+                        i18n="@@featureTicketsBoard-subtaskProgressLabel"
+                      >
+                        Subtasks
+                        <span class="text-body-secondary small d-block fw-normal" [attr.aria-label]="stPct + '%'"
+                          >{{ stPct | number: '1.0-0' }}%</span
+                        >
+                      </dt>
+                      <dd class="col-sm-9 mt-2 mb-0 d-flex align-items-center gap-2">
+                        <fpc-progress
+                          class="tickets-board__progress w-100"
+                          variant="secondary"
+                          [value]="stPct"
+                          i18n-ariaLabel="@@featureTicketsBoard-subtaskProgressAria"
+                          ariaLabel="Subtask progress"
+                        />
+                      </dd>
+                    }
+                  }
+                </dl>
+              </fpc-item-card>
 
-              <div class="d-flex flex-column gap-3">
-                <div>
-                  <div
-                    class="fpc-lane-header__actions d-flex justify-content-between align-items-center gap-2 flex-wrap mb-2"
+              <fpc-item-card
+                class="d-block mb-3"
+                title="Description"
+                i18n-title="@@featureTicketsBoard-descriptionHeading"
+                data-testid="ticket-detail-description-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <fpc-button
+                    variant="dark"
+                    [iconOnly]="true"
+                    [loading]="bodyGenInProgress()"
+                    (clicked)="onGenerateBody()"
+                    [disabled]="bodyGenInProgress()"
+                    i18n-title="@@featureTicketsBoard-generateBodyTitle"
+                    title="Generate description with AI (uses the selected environment)"
+                    i18n-ariaLabel="@@featureTicketsBoard-generateBodyTitle"
+                    ariaLabel="Generate description with AI (uses selected agent)"
                   >
-                    <h3 class="h6 mb-0" i18n="@@featureTicketsBoard-descriptionHeading">Description</h3>
-                    <fpc-button
-                      variant="dark"
-                      [iconOnly]="true"
-                      [loading]="bodyGenInProgress()"
-                      (clicked)="onGenerateBody()"
-                      [disabled]="bodyGenInProgress()"
-                      i18n-title="@@featureTicketsBoard-generateBodyTitle"
-                      title="Generate description with AI (uses the selected environment)"
-                      i18n-ariaLabel="@@featureTicketsBoard-generateBodyTitle"
-                      ariaLabel="Generate description with AI (uses selected agent)"
-                    >
-                      <i class="bi bi-magic" aria-hidden="true"></i>
-                    </fpc-button>
-                  </div>
-                  <framework-ticket-editor
-                    i18n-ariaLabel="@@featureTicketsBoard-descriptionLabel"
-                    ariaLabel="Ticket description"
-                    [markdown]="descriptionDraft()"
-                    (markdownChange)="descriptionDraft.set($event)"
-                    (blurred)="onDescriptionDraftCommit()"
-                    i18n-placeholder="@@featureTicketsBoard-descriptionPlaceholder"
-                    placeholder="Describe the ticket. Changes save when you leave this field."
-                  ></framework-ticket-editor>
-                </div>
+                    <i class="bi bi-magic" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+                <framework-ticket-editor
+                  i18n-ariaLabel="@@featureTicketsBoard-descriptionLabel"
+                  ariaLabel="Ticket description"
+                  [markdown]="descriptionDraft()"
+                  (markdownChange)="descriptionDraft.set($event)"
+                  (blurred)="onDescriptionDraftCommit()"
+                  i18n-placeholder="@@featureTicketsBoard-descriptionPlaceholder"
+                  placeholder="Describe the ticket. Changes save when you leave this field."
+                ></framework-ticket-editor>
+              </fpc-item-card>
 
-                <div>
-                  <div
-                    class="fpc-lane-header__actions d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2"
+              <fpc-item-card
+                class="d-block mb-3"
+                flush
+                title="Attachments"
+                i18n-title="@@featureTicketsBoard-attachmentsHeading"
+                data-testid="ticket-detail-attachments-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <input
+                    #ticketAttachmentInput
+                    type="file"
+                    class="d-none"
+                    multiple
+                    (change)="onTicketAttachmentSelected($event, d)"
+                  />
+                  <fpc-button
+                    variant="dark"
+                    iconOnly
+                    (clicked)="ticketAttachmentInput.click()"
+                    i18n-title="@@featureTicketsBoard-addAttachment"
+                    title="Add attachment"
+                    i18n-ariaLabel="@@featureTicketsBoard-addAttachment"
+                    ariaLabel="Add attachment"
                   >
-                    <h3 class="h6 mb-0" i18n="@@featureTicketsBoard-attachmentsHeading">Attachments</h3>
-                    <input
-                      #ticketAttachmentInput
-                      type="file"
-                      class="d-none"
-                      multiple
-                      (change)="onTicketAttachmentSelected($event, d)"
-                    />
-                    <fpc-button
-                      variant="dark"
-                      iconOnly
-                      (clicked)="ticketAttachmentInput.click()"
-                      i18n-title="@@featureTicketsBoard-addAttachment"
-                      title="Add attachment"
-                      i18n-ariaLabel="@@featureTicketsBoard-addAttachment"
-                      ariaLabel="Add attachment"
-                    >
-                      <i class="bi bi-paperclip" aria-hidden="true"></i>
-                    </fpc-button>
-                  </div>
-                  @if ((d.attachments ?? []).length === 0) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureTicketsBoard-attachmentsEmpty">
-                      No attachments yet.
-                    </p>
-                  } @else {
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+                @if ((d.attachments ?? []).length === 0) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="paperclip"
+                    i18n-message="@@featureTicketsBoard-attachmentsEmpty"
+                    message="No attachments yet."
+                  />
+                } @else {
+                  <div class="px-3 py-2">
                     <framework-attachment-chips
                       [attachments]="d.attachments ?? []"
                       (download)="downloadTicketAttachment($event)"
                       (remove)="deleteTicketAttachment(d, $event)"
                     />
-                  }
-                </div>
-
-                <div>
-                  <div
-                    class="fpc-lane-header__actions d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2"
-                  >
-                    <h3 class="h6 mb-0" i18n="@@featureTicketsBoard-subtasksHeading">Subtasks</h3>
-                    <fpc-button
-                      variant="dark"
-                      [iconOnly]="true"
-                      (clicked)="showCreateSubtaskModal()"
-                      [disabled]="!!(saving$ | async)"
-                      i18n-title="@@featureTicketsBoard-addSubtask"
-                      title="Add subtask"
-                      i18n-ariaLabel="@@featureTicketsBoard-addSubtask"
-                      ariaLabel="Add subtask"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
                   </div>
-                  @if (detailSubtaskRows().length === 0) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureTicketsBoard-subtasksEmpty">
-                      No subtasks yet.
-                    </p>
-                  } @else {
-                    <fpc-data-table
-                      nested
-                      [searchable]="false"
-                      [showColumnChooser]="false"
-                      [ariaLabel]="subtasksLabel"
-                      [columns]="subtaskColumns"
-                      [rows]="detailSubtaskRows()"
-                      [rowId]="ticketRowId"
-                      [rowMenu]="subtaskRowMenu"
-                      (rowAction)="onTicketRowAction($event.row, $event.item.id)"
-                      (rowActivate)="openTicketDetailFlow($event.ticket.id)"
-                      paging="client"
-                      persistKey="agenstra-ticket-subtasks"
-                      data-testid="ticket-subtasks-table"
-                    >
-                      <ng-template fpcTableCell="ticket" let-row>
-                        <span class="d-inline-flex align-items-center gap-2 min-width-0" [title]="row.ticket.title">
-                          @if (row.ticket.shas.short) {
-                            <small class="text-body-secondary flex-shrink-0">{{ row.ticket.shas.short }}</small>
-                          }
-                          <span class="text-truncate">{{ row.ticket.title }}</span>
-                          @if (row.ticket.automationEligible) {
-                            <fpc-badge
-                              tone="primary"
-                              icon="lightning-charge-fill"
-                              [iconOnly]="true"
-                              [label]="automationEligibleLabel"
-                            />
-                          }
-                        </span>
-                      </ng-template>
-                      <ng-template fpcTableCell="priority" let-row>
-                        <fpc-badge [tone]="ticketPriorityBadgeTone(row.ticket.priority)">{{
-                          priorityLabel(row.ticket.priority)
-                        }}</fpc-badge>
-                      </ng-template>
-                      <ng-template fpcTableCell="updated" let-row>{{
-                        row.ticket.updatedAt | fpcDate: 'datetime'
-                      }}</ng-template>
-                    </fpc-data-table>
-                  }
-                </div>
+                }
+              </fpc-item-card>
 
-                <div>
-                  <div
-                    class="fpc-lane-header__actions d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2"
+              <fpc-item-card
+                class="d-block mb-3"
+                flush
+                title="Subtasks"
+                i18n-title="@@featureTicketsBoard-subtasksHeading"
+                data-testid="ticket-detail-subtasks-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <fpc-button
+                    variant="dark"
+                    [iconOnly]="true"
+                    (clicked)="showCreateSubtaskModal()"
+                    [disabled]="!!(saving$ | async)"
+                    i18n-title="@@featureTicketsBoard-addSubtask"
+                    title="Add subtask"
+                    i18n-ariaLabel="@@featureTicketsBoard-addSubtask"
+                    ariaLabel="Add subtask"
                   >
-                    <h3 class="h6 mb-0" i18n="@@featureTicketsBoard-relationsHeading">Relations</h3>
-                    <fpc-button
-                      variant="dark"
-                      [iconOnly]="true"
-                      (clicked)="openTicketRelationsModal()"
-                      [disabled]="!!(saving$ | async)"
-                      i18n-title="@@featureTicketsBoard-addRelations"
-                      title="Add relations"
-                      i18n-ariaLabel="@@featureTicketsBoard-addRelations"
-                      ariaLabel="Add relations"
-                    >
-                      <i class="bi bi-plus" aria-hidden="true"></i>
-                    </fpc-button>
-                  </div>
-                  @if (ticketRelationsLoading()) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureTicketsBoard-loadingRelations">
-                      Loading relations...
-                    </p>
-                  } @else if (ticketRelations().length === 0) {
-                    <p class="text-body-secondary small mb-0" i18n="@@featureTicketsBoard-relationsEmpty">
-                      No relations yet.
-                    </p>
-                  } @else {
-                    <ul
-                      class="list-group list-group-flush tickets-board__detail-relations border rounded small mb-0"
-                      role="list"
-                    >
-                      @for (relation of ticketRelations(); track relation.id) {
-                        @let relationNode = ticketRelationNodeById(relation.targetNodeId);
-                        <li class="list-group-item tickets-board__detail-relation-row py-2 px-3" role="listitem">
-                          <div class="d-flex align-items-center gap-2 min-width-0">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+                @if (detailSubtaskRows().length === 0) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="list-check"
+                    i18n-message="@@featureTicketsBoard-subtasksEmpty"
+                    message="No subtasks yet."
+                  />
+                } @else {
+                  <fpc-data-table
+                    nested
+                    [searchable]="false"
+                    [showColumnChooser]="false"
+                    [ariaLabel]="subtasksLabel"
+                    [columns]="subtaskColumns"
+                    [rows]="detailSubtaskRows()"
+                    [rowId]="ticketRowId"
+                    [rowMenu]="subtaskRowMenu"
+                    (rowAction)="onTicketRowAction($event.row, $event.item.id)"
+                    (rowActivate)="openTicketDetailFlow($event.ticket.id)"
+                    paging="client"
+                    persistKey="agenstra-ticket-subtasks"
+                    data-testid="ticket-subtasks-table"
+                  >
+                    <ng-template fpcTableCell="ticket" let-row>
+                      <span class="d-inline-flex align-items-center gap-2 min-width-0" [title]="row.ticket.title">
+                        @if (row.ticket.shas.short) {
+                          <small class="text-body-secondary flex-shrink-0">{{ row.ticket.shas.short }}</small>
+                        }
+                        <span class="text-truncate">{{ row.ticket.title }}</span>
+                        @if (row.ticket.automationEligible) {
+                          <fpc-badge
+                            tone="primary"
+                            icon="lightning-charge-fill"
+                            [iconOnly]="true"
+                            [label]="automationEligibleLabel"
+                          />
+                        }
+                      </span>
+                    </ng-template>
+                    <ng-template fpcTableCell="priority" let-row>
+                      <fpc-badge [tone]="ticketPriorityBadgeTone(row.ticket.priority)">{{
+                        priorityLabel(row.ticket.priority)
+                      }}</fpc-badge>
+                    </ng-template>
+                    <ng-template fpcTableCell="updated" let-row>{{
+                      row.ticket.updatedAt | fpcDate: 'datetime'
+                    }}</ng-template>
+                  </fpc-data-table>
+                }
+              </fpc-item-card>
+
+              <fpc-item-card
+                class="d-block mb-3"
+                flush
+                title="Relations"
+                i18n-title="@@featureTicketsBoard-relationsHeading"
+                data-testid="ticket-detail-relations-card"
+              >
+                <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                  <fpc-button
+                    variant="dark"
+                    [iconOnly]="true"
+                    (clicked)="openTicketRelationsModal()"
+                    [disabled]="!!(saving$ | async)"
+                    i18n-title="@@featureTicketsBoard-addRelations"
+                    title="Add relations"
+                    i18n-ariaLabel="@@featureTicketsBoard-addRelations"
+                    ariaLabel="Add relations"
+                  >
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  </fpc-button>
+                </span>
+                @if (ticketRelationsLoading()) {
+                  <p class="text-body-secondary small px-3 py-2 mb-0" i18n="@@featureTicketsBoard-loadingRelations">
+                    Loading relations...
+                  </p>
+                } @else if (ticketRelations().length === 0) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="diagram-3"
+                    i18n-message="@@featureTicketsBoard-relationsEmpty"
+                    message="No relations yet."
+                  />
+                } @else {
+                  <ul class="list-group list-group-flush tickets-board__detail-relations small mb-0" role="list">
+                    @for (relation of ticketRelations(); track relation.id) {
+                      @let relationNode = ticketRelationNodeById(relation.targetNodeId);
+                      <li class="list-group-item tickets-board__detail-relation-row py-2 px-3" role="listitem">
+                        <div class="d-flex align-items-center gap-2 min-width-0">
+                          <fpc-button
+                            variant="link"
+                            [block]="true"
+                            btnClass="p-0 text-start text-decoration-none justify-content-start"
+                            class="tickets-board__detail-relation-btn flex-grow-1 min-width-0"
+                            (clicked)="onTicketRelationClick(relation)"
+                            i18n-title="@@featureTicketsBoard-openRelationTitle"
+                            title="Open relation"
+                          >
+                            <span class="d-flex align-items-center gap-2 w-100 min-width-0">
+                              <fpc-badge variant="info" color="secondary" class="flex-shrink-0">{{
+                                relation.targetType === 'folder'
+                                  ? 'Folder'
+                                  : relation.targetType === 'page'
+                                    ? 'Page'
+                                    : 'Ticket'
+                              }}</fpc-badge>
+                              @if (relation.targetType === 'ticket') {
+                                <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
+                                  ticketRelationTicketShortSha(relation.targetTicketLongSha)
+                                }}</small>
+                              } @else if (relationNode?.shas?.short) {
+                                <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
+                                  relationNode?.shas?.short
+                                }}</small>
+                              }
+                              <span class="fw-medium text-break flex-grow-1 min-width-0">{{
+                                relation.targetType === 'ticket'
+                                  ? ticketRelationTicketTitle(relation.targetTicketLongSha)
+                                  : relationKnowledgeTitle($safeNavigationMigration(relationNode?.title))
+                              }}</span>
+                            </span>
+                          </fpc-button>
+                          <span class="fpc-row-actions flex-shrink-0">
                             <fpc-button
-                              variant="link"
-                              [block]="true"
-                              btnClass="p-0 text-start text-decoration-none justify-content-start"
-                              class="tickets-board__detail-relation-btn flex-grow-1 min-width-0"
-                              (clicked)="onTicketRelationClick(relation)"
-                              i18n-title="@@featureTicketsBoard-openRelationTitle"
-                              title="Open relation"
-                            >
-                              <span class="d-flex align-items-center gap-2 w-100 min-width-0">
-                                <fpc-badge variant="info" color="secondary" class="flex-shrink-0">{{
-                                  relation.targetType === 'folder'
-                                    ? 'Folder'
-                                    : relation.targetType === 'page'
-                                      ? 'Page'
-                                      : 'Ticket'
-                                }}</fpc-badge>
-                                @if (relation.targetType === 'ticket') {
-                                  <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
-                                    ticketRelationTicketShortSha(relation.targetTicketLongSha)
-                                  }}</small>
-                                } @else if (relationNode?.shas?.short) {
-                                  <small class="text-body-secondary flex-shrink-0 small fw-medium">{{
-                                    relationNode?.shas?.short
-                                  }}</small>
-                                }
-                                <span class="fw-medium text-break flex-grow-1 min-width-0">{{
-                                  relation.targetType === 'ticket'
-                                    ? ticketRelationTicketTitle(relation.targetTicketLongSha)
-                                    : relationKnowledgeTitle($safeNavigationMigration(relationNode?.title))
-                                }}</span>
-                              </span>
-                            </fpc-button>
-                            <fpc-button
-                              variant="danger"
+                              variant="outline-danger"
                               class="flex-shrink-0"
                               [iconOnly]="true"
                               (clicked)="onRemoveTicketRelation(relation)"
@@ -903,587 +931,547 @@
                             >
                               <i class="bi bi-trash" aria-hidden="true"></i>
                             </fpc-button>
-                          </div>
-                        </li>
-                      }
-                    </ul>
-                  }
-                </div>
+                          </span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </fpc-item-card>
 
-                <div class="accordion mb-0" id="ticketAutomationAccordion">
-                  <div class="accordion-item">
-                    <h3 class="accordion-header">
-                      <button
-                        class="accordion-button"
-                        [class.collapsed]="!ticketAutomationAccordionExpanded()"
-                        type="button"
-                        (click)="toggleTicketAutomationAccordion()"
-                        [attr.aria-expanded]="ticketAutomationAccordionExpanded()"
-                        aria-controls="ticketAutomationCollapse"
-                      >
-                        <span class="d-inline-flex align-items-center gap-2 flex-wrap">
-                          <span i18n="@@featureTicketsBoard-automationAccordionTitle">Autonomous prototyping</span>
-                          @if (ticketAutomationBranchBadge(); as automationBranch) {
-                            <fpc-badge
-                              color="secondary"
-                              [pill]="true"
-                              class="text-truncate tickets-board__automation-branch-badge"
-                              [attr.title]="automationBranch"
-                              >{{ automationBranch }}</fpc-badge
-                            >
-                          }
-                        </span>
-                      </button>
-                    </h3>
-                    <div
-                      id="ticketAutomationCollapse"
-                      class="accordion-collapse collapse"
-                      [class.show]="ticketAutomationAccordionExpanded()"
-                    >
-                      <div class="accordion-body small">
-                        @if (ticketAutomationError(); as ae) {
-                          <fpc-alert variant="danger" class="py-2">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                              <span>{{ ae }}</span>
-                              <fpc-button
-                                variant="danger"
-                                (clicked)="onDismissTicketAutomationError()"
-                                i18n="@@featureTicketsBoard-automationDismissError"
-                              >
-                                Dismiss
-                              </fpc-button>
-                            </div>
-                          </fpc-alert>
-                        }
-                        @if (ticketAutomationLoadingConfig()) {
-                          <div class="d-flex align-items-center gap-2 text-body-secondary py-2">
-                            <fpc-spinner size="sm" variant="primary" />
-                            <span i18n="@@featureTicketsBoard-automationLoadingConfig"
-                              >Loading automation settings...</span
-                            >
+              <fpc-collapsible-card
+                class="mb-0"
+                title="Autonomous prototyping"
+                i18n-title="@@featureTicketsBoard-automationAccordionTitle"
+                collapseId="ticketAutomationCollapse"
+                [(expanded)]="ticketAutomationAccordionExpanded"
+                data-testid="ticket-automation-card"
+              >
+                @if (ticketAutomationBranchBadge(); as automationBranch) {
+                  <fpc-badge
+                    fpcCollapsibleCardTitle
+                    color="secondary"
+                    [pill]="true"
+                    class="text-truncate tickets-board__automation-branch-badge"
+                    [attr.title]="automationBranch"
+                    >{{ automationBranch }}</fpc-badge
+                  >
+                }
+                <div class="small">
+                  @if (ticketAutomationError(); as ae) {
+                    <fpc-alert variant="danger" class="py-2">
+                      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>{{ ae }}</span>
+                        <fpc-button
+                          variant="danger"
+                          (clicked)="onDismissTicketAutomationError()"
+                          i18n="@@featureTicketsBoard-automationDismissError"
+                        >
+                          Dismiss
+                        </fpc-button>
+                      </div>
+                    </fpc-alert>
+                  }
+                  @if (ticketAutomationLoadingConfig()) {
+                    <div class="d-flex align-items-center gap-2 text-body-secondary py-2">
+                      <fpc-spinner size="sm" variant="primary" />
+                      <span i18n="@@featureTicketsBoard-automationLoadingConfig">Loading automation settings...</span>
+                    </div>
+                  } @else if (ticketAutomationConfig(); as acfg) {
+                    <fpc-form-check
+                      checkId="ticketAutomationEligible"
+                      i18n-label="@@featureTicketsBoard-automationEligible"
+                      label="Eligible for automated runs"
+                      [checked]="automationDraftEligible()"
+                      (checkedChange)="automationDraftEligible.set($event)"
+                    />
+                    <fpc-form-check
+                      class="mb-3"
+                      checkId="ticketAutomationRequiresApproval"
+                      i18n-label="@@featureTicketsBoard-automationRequiresApproval"
+                      label="Require approval before running"
+                      [checked]="automationDraftRequiresApproval()"
+                      (checkedChange)="automationDraftRequiresApproval.set($event)"
+                    />
+                    @if (acfg.requiresApproval) {
+                      @if (acfg.approvedAt) {
+                        <fpc-alert variant="success" class="mb-3">
+                          <div class="fw-semibold mb-1" i18n="@@featureTicketsBoard-automationApprovedHeading">
+                            Approved for automation
                           </div>
-                        } @else if (ticketAutomationConfig(); as acfg) {
-                          <fpc-form-switch
-                            class="mb-2"
-                            switchId="ticketAutomationEligible"
-                            i18n-label="@@featureTicketsBoard-automationEligible"
-                            label="Eligible for automated runs"
-                            [checked]="automationDraftEligible()"
-                            (checkedChange)="automationDraftEligible.set($event)"
-                          />
-                          <fpc-form-switch
-                            class="mb-3"
-                            switchId="ticketAutomationRequiresApproval"
-                            i18n-label="@@featureTicketsBoard-automationRequiresApproval"
-                            label="Require approval before running"
-                            [checked]="automationDraftRequiresApproval()"
-                            (checkedChange)="automationDraftRequiresApproval.set($event)"
-                          />
-                          @if (acfg.requiresApproval) {
-                            @if (acfg.approvedAt) {
-                              <fpc-alert variant="success" class="mb-3">
-                                <div class="fw-semibold mb-1" i18n="@@featureTicketsBoard-automationApprovedHeading">
-                                  Approved for automation
-                                </div>
-                                <div class="text-break">{{ acfg.approvedAt | fpcDate: 'datetime' }}</div>
-                              </fpc-alert>
-                            } @else {
-                              <fpc-alert variant="warning" class="mb-3">
-                                <span i18n="@@featureTicketsBoard-automationNeedsApproval"
-                                  >Configuration changes may require approval before runs execute.</span
-                                >
-                              </fpc-alert>
-                            }
-                          }
-                          <div class="mb-3">
-                            <div
-                              class="form-label"
-                              id="ticketAutomationAgentsLabel"
-                              i18n="@@featureTicketsBoard-automationAllowedAgents"
-                            >
-                              Allowed environments
-                            </div>
-                            @if (automationTicketAutomationAgentChoices().length > 0) {
-                              <p
-                                class="form-text fpc-form-text--wrap mt-0 mb-2"
-                                i18n="@@featureTicketsBoard-automationAllowedAgentsHint"
-                              >
-                                If none are selected, every environment with prototype autonomy enabled for this
-                                workspace may run this ticket. Select specific environments to restrict who can pick it
-                                up.
-                              </p>
-                            }
-                            @if (
-                              (automationAgentsLoading() || autonomyEnabledAgentIdsLoading()) &&
-                              automationTicketAutomationAgentChoices().length === 0
-                            ) {
-                              <div class="text-body-secondary d-flex align-items-center gap-2 py-1">
-                                <fpc-spinner size="sm" variant="primary" />
-                                <span i18n="@@featureTicketsBoard-automationLoadingAgents"
-                                  >Loading environments...</span
-                                >
-                              </div>
-                            } @else if (automationAgentChoices().length === 0) {
-                              <div
-                                class="text-body-secondary"
-                                i18n="@@featureTicketsBoard-automationNoAgents"
-                                role="status"
-                              >
-                                No environments in this workspace.
-                              </div>
-                            } @else if (automationTicketAutomationAgentChoices().length === 0) {
-                              <div
-                                class="text-body-secondary"
-                                i18n="@@featureTicketsBoard-automationNoAutonomyAgents"
-                                role="status"
-                              >
-                                No environments have prototype autonomy enabled for this workspace. Enable it for an
-                                environment in chat under Prototype autonomy. Only those environments can run autonomous
-                                ticket work.
-                              </div>
-                            } @else {
-                              <fpc-check-picker
-                                idPrefix="ticketAutomationAgents"
-                                [items]="automationAllowedAgentPickerItems()"
-                                [selected]="automationDraftAllowedAgentIds()"
-                                [searchPlaceholder]="automationEnvironmentSearchPlaceholder"
-                                [noMatchesText]="automationEnvironmentNoMatches"
-                                (selectAllChanged)="onAutomationAllowedAgentsToggleAll($event.ids, $event.checked)"
-                              >
-                                <ng-template fpcCheckPickerRow let-item>
-                                  @if (pickAgentById(automationTicketAutomationAgentChoices(), item.id); as a) {
-                                    <div
-                                      [attr.title]="
-                                        isAutomationAllowedAgentLockedToChat(a.id)
-                                          ? ticketAutomationChatAgentLockTitle
-                                          : null
-                                      "
-                                    >
-                                      <fpc-form-check
-                                        class="mb-0 min-h-0"
-                                        [checkId]="'ticketAutomationAgent' + a.id"
-                                        [checked]="isAutomationAgentAllowed(a.id)"
-                                        [disabled]="isAutomationAllowedAgentLockedToChat(a.id)"
-                                        (checkedChange)="onAutomationAllowedAgentToggle(a.id, $event)"
-                                      >
-                                        <label class="form-check-label w-100" [for]="'ticketAutomationAgent' + a.id">
-                                          <span class="fw-medium">{{ a.name }}</span>
-                                          <small class="text-body-secondary small ms-1">({{ a.agentType }})</small>
-                                        </label>
-                                      </fpc-form-check>
-                                    </div>
-                                  }
-                                </ng-template>
-                              </fpc-check-picker>
-                            }
-                            @if (automationOrphanAllowedAgentIds().length > 0) {
-                              <fpc-alert variant="warning" class="mt-2 small">
-                                <div
-                                  class="fw-semibold mb-2"
-                                  i18n="@@featureTicketsBoard-automationOrphanAgentsHeading"
-                                >
-                                  Allowed environments not listed above. Uncheck to remove them (e.g. autonomy off or
-                                  environment removed).
-                                </div>
-                                @for (oid of automationOrphanAllowedAgentIds(); track oid) {
-                                  <div
-                                    class="mb-1"
-                                    [attr.title]="
-                                      isAutomationAllowedAgentLockedToChat(oid)
-                                        ? ticketAutomationChatAgentLockTitle
-                                        : null
-                                    "
-                                  >
-                                    <fpc-form-check
-                                      [checkId]="'ticketAutomationAgentOrphan' + oid"
-                                      [inputClass]="'font-monospace'"
-                                      [checked]="isAutomationAgentAllowed(oid)"
-                                      [disabled]="isAutomationAllowedAgentLockedToChat(oid)"
-                                      (checkedChange)="onAutomationAllowedAgentToggle(oid, $event)"
-                                    >
-                                      <label
-                                        class="form-check-label font-monospace text-break"
-                                        [for]="'ticketAutomationAgentOrphan' + oid"
-                                        >{{ oid }}</label
-                                      >
-                                    </fpc-form-check>
-                                  </div>
-                                }
-                              </fpc-alert>
-                            }
-                          </div>
-                          <fpc-form-field
-                            forId="ticketAutomationModelSelect"
-                            i18n-label="@@featureTicketsBoard-automationPreferredModel"
-                            label="Model for automation"
+                          <div class="text-break">{{ acfg.approvedAt | fpcDate: 'datetime' }}</div>
+                        </fpc-alert>
+                      } @else {
+                        <fpc-alert variant="warning" class="mb-3">
+                          <span i18n="@@featureTicketsBoard-automationNeedsApproval"
+                            >Configuration changes may require approval before runs execute.</span
                           >
-                            <span fpcFormFieldHint i18n="@@featureTicketsBoard-automationPreferredModelHint">
-                              Required for automation; OpenCode can't pick a model itself.
-                            </span>
-                            <fpc-form-control
-                              controlId="ticketAutomationModelSelect"
-                              controlType="select"
-                              name="ticketAutomationModelSelect"
-                              [ngModel]="automationDraftPreferredModel() ?? ''"
-                              (ngModelChange)="onAutomationPreferredModelChange($event || null)"
-                              [disabled]="ticketAiModelsLoading() || ticketAiModelOptions().length === 0"
-                            >
-                              @if (ticketAiModelOptions().length === 0) {
-                                <option value="">{{ ticketAiModelPlaceholder() }}</option>
-                              }
-                              @for (model of ticketAiModelOptions(); track model.value) {
-                                <option [value]="model.value">{{ model.label }}</option>
-                              }
-                            </fpc-form-control>
-                          </fpc-form-field>
-                          <div class="mb-3" role="group" aria-labelledby="ticketAutomationContextLabel">
-                            <div
-                              class="form-label"
-                              id="ticketAutomationContextLabel"
-                              i18n="@@featureTicketsBoard-automationContextHeading"
-                            >
-                              Context enrichment
-                            </div>
-                            <fpc-form-switch
-                              class="mb-2"
-                              switchId="ticketAutomationIncludeWorkspaceContext"
-                              i18n-label="@@featureTicketsBoard-automationIncludeWorkspaceContext"
-                              label="Include workspace context"
-                              [checked]="automationDraftIncludeWorkspaceContext()"
-                              (checkedChange)="automationDraftIncludeWorkspaceContext.set($event)"
-                            />
-                            <fpc-form-switch
-                              class="mb-2"
-                              switchId="ticketAutomationAutoEnrichmentEnabled"
-                              label="Auto-enrich context"
-                              [checked]="automationDraftAutoEnrichmentEnabled()"
-                              (checkedChange)="automationDraftAutoEnrichmentEnabled.set($event)"
-                            />
-                            <p
-                              class="form-text fpc-form-text--wrap mt-0 mb-2"
-                              i18n="@@featureTicketsBoard-automationContextHint"
-                            >
-                              Select additional environments to enrich context more specifically. The active run
-                              environment is included automatically.
-                            </p>
-                            @if (automationAgentChoices().length === 0) {
+                        </fpc-alert>
+                      }
+                    }
+                    <div class="mb-3">
+                      <div
+                        class="form-label"
+                        id="ticketAutomationAgentsLabel"
+                        i18n="@@featureTicketsBoard-automationAllowedAgents"
+                      >
+                        Allowed environments
+                      </div>
+                      @if (automationTicketAutomationAgentChoices().length > 0) {
+                        <p
+                          class="form-text fpc-form-text--wrap mt-0 mb-2"
+                          i18n="@@featureTicketsBoard-automationAllowedAgentsHint"
+                        >
+                          If none are selected, every environment with prototype autonomy enabled for this workspace may
+                          run this ticket. Select specific environments to restrict who can pick it up.
+                        </p>
+                      }
+                      @if (
+                        (automationAgentsLoading() || autonomyEnabledAgentIdsLoading()) &&
+                        automationTicketAutomationAgentChoices().length === 0
+                      ) {
+                        <div class="text-body-secondary d-flex align-items-center gap-2 py-1">
+                          <fpc-spinner size="sm" variant="primary" />
+                          <span i18n="@@featureTicketsBoard-automationLoadingAgents">Loading environments...</span>
+                        </div>
+                      } @else if (
+                        automationAgentChoices().length > 0 && automationTicketAutomationAgentChoices().length === 0
+                      ) {
+                        <div
+                          class="text-body-secondary"
+                          i18n="@@featureTicketsBoard-automationNoAutonomyAgents"
+                          role="status"
+                        >
+                          No environments have prototype autonomy enabled for this workspace. Enable it for an
+                          environment in chat under Prototype autonomy. Only those environments can run autonomous
+                          ticket work.
+                        </div>
+                      } @else {
+                        <fpc-check-picker
+                          idPrefix="ticketAutomationAgents"
+                          emptyText="No environments in this workspace."
+                          i18n-emptyText="@@featureTicketsBoard-automationNoAgents"
+                          emptyIcon="hdd-network"
+                          [items]="automationAllowedAgentPickerItems()"
+                          [selected]="automationDraftAllowedAgentIds()"
+                          [searchPlaceholder]="automationEnvironmentSearchPlaceholder"
+                          [noMatchesText]="automationEnvironmentNoMatches"
+                          (selectAllChanged)="onAutomationAllowedAgentsToggleAll($event.ids, $event.checked)"
+                        >
+                          <ng-template fpcCheckPickerRow let-item>
+                            @if (pickAgentById(automationTicketAutomationAgentChoices(), item.id); as a) {
                               <div
-                                class="text-body-secondary small"
-                                role="status"
-                                i18n="@@featureTicketsBoard-automationContextNoEnvironments"
-                              >
-                                No environments available for context enrichment.
-                              </div>
-                            } @else {
-                              <fpc-check-picker
-                                idPrefix="ticketAutomationContextEnvironments"
-                                [items]="automationContextEnvironmentPickerItems()"
-                                [selected]="automationDraftContextEnvironmentIds()"
-                                [searchPlaceholder]="automationEnvironmentSearchPlaceholder"
-                                [noMatchesText]="automationEnvironmentNoMatches"
-                                (selectAllChanged)="
-                                  onAutomationContextEnvironmentsToggleAll($event.ids, $event.checked)
+                                [attr.title]="
+                                  isAutomationAllowedAgentLockedToChat(a.id) ? ticketAutomationChatAgentLockTitle : null
                                 "
                               >
-                                <ng-template fpcCheckPickerRow let-item>
-                                  @if (pickAgentById(automationAgentChoices(), item.id); as a) {
-                                    <div
-                                      [attr.title]="
-                                        isAutomationContextEnvironmentLockedToChat(a.id)
-                                          ? ticketAutomationChatAgentLockTitle
-                                          : null
-                                      "
-                                    >
-                                      <fpc-form-check
-                                        class="mb-0 min-h-0"
-                                        [checkId]="'ticketAutomationContextEnvironment' + a.id"
-                                        [checked]="isAutomationContextEnvironmentSelected(a.id)"
-                                        [disabled]="isAutomationContextEnvironmentLockedToChat(a.id)"
-                                        (checkedChange)="onAutomationContextEnvironmentToggle(a.id, $event)"
-                                      >
-                                        <label
-                                          class="form-check-label w-100"
-                                          [for]="'ticketAutomationContextEnvironment' + a.id"
-                                        >
-                                          <span class="fw-medium">{{ a.name }}</span>
-                                          @if (isAutomationContextEnvironmentLocalRepo(a)) {
-                                            <small class="text-body-secondary small ms-1">(Local repository)</small>
-                                          } @else if (getAutomationContextEnvironmentGitLabel(a); as repo) {
-                                            <small class="text-body-secondary small ms-1">({{ repo }})</small>
-                                          }
-                                        </label>
-                                      </fpc-form-check>
-                                    </div>
-                                  }
-                                </ng-template>
-                              </fpc-check-picker>
+                                <fpc-form-check
+                                  class="mb-0 min-h-0"
+                                  [checkId]="'ticketAutomationAgent' + a.id"
+                                  [checked]="isAutomationAgentAllowed(a.id)"
+                                  [disabled]="isAutomationAllowedAgentLockedToChat(a.id)"
+                                  (checkedChange)="onAutomationAllowedAgentToggle(a.id, $event)"
+                                >
+                                  <label class="form-check-label w-100" [for]="'ticketAutomationAgent' + a.id">
+                                    <span class="fw-medium">{{ a.name }}</span>
+                                    <small class="text-body-secondary small ms-1">({{ a.agentType }})</small>
+                                  </label>
+                                </fpc-form-check>
+                              </div>
                             }
+                          </ng-template>
+                        </fpc-check-picker>
+                      }
+                      @if (automationOrphanAllowedAgentIds().length > 0) {
+                        <fpc-alert variant="warning" class="mt-2 small">
+                          <div class="fw-semibold mb-2" i18n="@@featureTicketsBoard-automationOrphanAgentsHeading">
+                            Allowed environments not listed above. Uncheck to remove them (e.g. autonomy off or
+                            environment removed).
                           </div>
-                          <div class="mb-3" role="group" aria-labelledby="ticketAutomationContentWritesLabel">
+                          @for (oid of automationOrphanAllowedAgentIds(); track oid) {
                             <div
-                              class="form-label"
-                              id="ticketAutomationContentWritesLabel"
-                              i18n="@@featureTicketsBoard-automationContentWritesHeading"
+                              class="mb-1"
+                              [attr.title]="
+                                isAutomationAllowedAgentLockedToChat(oid) ? ticketAutomationChatAgentLockTitle : null
+                              "
                             >
-                              Ticket changes
-                            </div>
-                            <p
-                              class="form-text fpc-form-text--wrap mt-0 mb-2"
-                              i18n="@@featureTicketsBoard-automationContentWritesHint"
-                            >
-                              Autonomous runs may make these changes without asking, only to tickets of this ticket's
-                              tree (updates only to its subtasks). Leave empty to keep runs from changing tickets.
-                            </p>
-                            @for (option of automationContentWriteOptions; track option.operation) {
                               <fpc-form-check
-                                class="mb-1"
-                                [checkId]="'ticketAutomationContentWrite-' + option.operation"
-                                [label]="option.label"
-                                [checked]="isAutomationContentWriteAllowed(option.operation)"
-                                (checkedChange)="onAutomationContentWriteToggle(option.operation, $event)"
-                              />
-                            }
-                          </div>
-                          <div class="mb-3" role="group" aria-labelledby="ticketAutomationDeploymentOperationsLabel">
-                            <div class="form-label" id="ticketAutomationDeploymentOperationsLabel">
-                              {{ automationDeploymentOperationsHeading }}
-                            </div>
-                            <p class="form-text fpc-form-text--wrap mt-0 mb-2">
-                              {{ automationDeploymentOperationsHint }}
-                            </p>
-                            @for (option of automationDeploymentOperationOptions; track option.operation) {
-                              <fpc-form-check
-                                class="mb-1"
-                                [checkId]="'ticketAutomationDeploymentOperation-' + option.operation"
-                                [label]="option.label"
-                                [checked]="isAutomationDeploymentOperationAllowed(option.operation)"
-                                (checkedChange)="onAutomationDeploymentOperationToggle(option.operation, $event)"
-                              />
-                            }
-                          </div>
-                          <fpc-form-field
-                            forId="ticketAutomationBranch"
-                            i18n-label="@@featureTicketsBoard-automationDefaultBranch"
-                            label="Default branch override"
-                          >
-                            <agenstra-reference-combobox
-                              inputId="ticketAutomationBranch"
-                              [monospace]="true"
-                              [value]="automationDraftDefaultBranch()"
-                              (valueChange)="automationDraftDefaultBranch.set($event)"
-                              [loader]="automationBranchLoader()"
-                              [emptyText]="automationBranchEmpty"
-                              i18n-placeholder="@@featureTicketsBoard-automationDefaultBranchPh"
-                              placeholder="Optional. Leave empty to use the repository default."
-                              data-testid="ticket-automation-branch"
-                            />
-                          </fpc-form-field>
-                          <fpc-form-field
-                            forId="ticketAutomationBranchStrategy"
-                            i18n-label="@@featureTicketsBoard-automationBranchStrategyLabel"
-                            label="Automation branch"
-                          >
-                            <fpc-form-control
-                              controlId="ticketAutomationBranchStrategy"
-                              controlType="select"
-                              [ngModel]="automationDraftBranchStrategy()"
-                              (ngModelChange)="onAutomationBranchStrategyChange($event)"
-                            >
-                              <option value="reuse_per_ticket" i18n="@@featureTicketsBoard-automationBranchReuse">
-                                Reuse one branch per ticket (default)
-                              </option>
-                              <option value="new_per_run" i18n="@@featureTicketsBoard-automationBranchNewPerRun">
-                                New branch every run
-                              </option>
-                            </fpc-form-control>
-                            @if (automationDraftBranchStrategy() === 'reuse_per_ticket') {
-                              <fpc-form-check
-                                class="mt-2 mb-0"
-                                checkId="ticketAutomationForceNewBranch"
-                                [ngModel]="automationDraftForceNewBranchNextRun()"
-                                (ngModelChange)="automationDraftForceNewBranchNextRun.set($event)"
+                                [checkId]="'ticketAutomationAgentOrphan' + oid"
+                                [inputClass]="'font-monospace'"
+                                [checked]="isAutomationAgentAllowed(oid)"
+                                [disabled]="isAutomationAllowedAgentLockedToChat(oid)"
+                                (checkedChange)="onAutomationAllowedAgentToggle(oid, $event)"
                               >
-                                <label class="form-check-label" for="ticketAutomationForceNewBranch">
-                                  <span i18n="@@featureTicketsBoard-automationForceNewBranchLabel"
-                                    >Force a fresh branch on the next run</span
-                                  >
-                                  <span
-                                    class="form-text d-block"
-                                    i18n="@@featureTicketsBoard-automationForceNewBranchHint"
-                                    >For stuck runs; clears after the next run starts.</span
-                                  >
+                                <label
+                                  class="form-check-label font-monospace text-break"
+                                  [for]="'ticketAutomationAgentOrphan' + oid"
+                                  >{{ oid }}</label
+                                >
+                              </fpc-form-check>
+                            </div>
+                          }
+                        </fpc-alert>
+                      }
+                    </div>
+                    <fpc-form-field
+                      forId="ticketAutomationModelSelect"
+                      i18n-label="@@featureTicketsBoard-automationPreferredModel"
+                      label="Model for automation"
+                    >
+                      <span fpcFormFieldHint i18n="@@featureTicketsBoard-automationPreferredModelHint">
+                        Required for automation; OpenCode can't pick a model itself.
+                      </span>
+                      <fpc-form-control
+                        controlId="ticketAutomationModelSelect"
+                        controlType="select"
+                        name="ticketAutomationModelSelect"
+                        [ngModel]="automationDraftPreferredModel() ?? ''"
+                        (ngModelChange)="onAutomationPreferredModelChange($event || null)"
+                        [disabled]="ticketAiModelsLoading() || ticketAiModelOptions().length === 0"
+                      >
+                        @if (ticketAiModelOptions().length === 0) {
+                          <option value="">{{ ticketAiModelPlaceholder() }}</option>
+                        }
+                        @for (model of ticketAiModelOptions(); track model.value) {
+                          <option [value]="model.value">{{ model.label }}</option>
+                        }
+                      </fpc-form-control>
+                    </fpc-form-field>
+                    <div class="mb-3" role="group" aria-labelledby="ticketAutomationContextLabel">
+                      <div
+                        class="form-label"
+                        id="ticketAutomationContextLabel"
+                        i18n="@@featureTicketsBoard-automationContextHeading"
+                      >
+                        Context enrichment
+                      </div>
+                      <fpc-form-check
+                        checkId="ticketAutomationIncludeWorkspaceContext"
+                        i18n-label="@@featureTicketsBoard-automationIncludeWorkspaceContext"
+                        label="Include workspace context"
+                        [checked]="automationDraftIncludeWorkspaceContext()"
+                        (checkedChange)="automationDraftIncludeWorkspaceContext.set($event)"
+                      />
+                      <fpc-form-check
+                        class="mb-2"
+                        checkId="ticketAutomationAutoEnrichmentEnabled"
+                        label="Auto-enrich context"
+                        [checked]="automationDraftAutoEnrichmentEnabled()"
+                        (checkedChange)="automationDraftAutoEnrichmentEnabled.set($event)"
+                      />
+                      <p
+                        class="form-text fpc-form-text--wrap mt-0 mb-2"
+                        i18n="@@featureTicketsBoard-automationContextHint"
+                      >
+                        Select additional environments to enrich context more specifically. The active run environment
+                        is included automatically.
+                      </p>
+                      <fpc-check-picker
+                        idPrefix="ticketAutomationContextEnvironments"
+                        emptyText="No environments available for context enrichment."
+                        i18n-emptyText="@@featureTicketsBoard-automationContextNoEnvironments"
+                        emptyIcon="hdd-network"
+                        [items]="automationContextEnvironmentPickerItems()"
+                        [selected]="automationDraftContextEnvironmentIds()"
+                        [searchPlaceholder]="automationEnvironmentSearchPlaceholder"
+                        [noMatchesText]="automationEnvironmentNoMatches"
+                        (selectAllChanged)="onAutomationContextEnvironmentsToggleAll($event.ids, $event.checked)"
+                      >
+                        <ng-template fpcCheckPickerRow let-item>
+                          @if (pickAgentById(automationAgentChoices(), item.id); as a) {
+                            <div
+                              [attr.title]="
+                                isAutomationContextEnvironmentLockedToChat(a.id)
+                                  ? ticketAutomationChatAgentLockTitle
+                                  : null
+                              "
+                            >
+                              <fpc-form-check
+                                class="mb-0 min-h-0"
+                                [checkId]="'ticketAutomationContextEnvironment' + a.id"
+                                [checked]="isAutomationContextEnvironmentSelected(a.id)"
+                                [disabled]="isAutomationContextEnvironmentLockedToChat(a.id)"
+                                (checkedChange)="onAutomationContextEnvironmentToggle(a.id, $event)"
+                              >
+                                <label
+                                  class="form-check-label w-100"
+                                  [for]="'ticketAutomationContextEnvironment' + a.id"
+                                >
+                                  <span class="fw-medium">{{ a.name }}</span>
+                                  @if (isAutomationContextEnvironmentLocalRepo(a)) {
+                                    <small class="text-body-secondary small ms-1">(Local repository)</small>
+                                  } @else if (getAutomationContextEnvironmentGitLabel(a); as repo) {
+                                    <small class="text-body-secondary small ms-1">({{ repo }})</small>
+                                  }
                                 </label>
                               </fpc-form-check>
-                            }
-                          </fpc-form-field>
-                          <div class="mb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <div class="form-label mb-0" i18n="@@featureTicketsBoard-automationVerifierHeading">
-                              Verifier commands
-                            </div>
-                            <fpc-button
-                              variant="dark"
-                              (clicked)="addAutomationVerifierRow()"
-                              i18n="@@featureTicketsBoard-automationVerifierAdd"
-                            >
-                              Add command
-                            </fpc-button>
-                          </div>
-                          @for (row of automationVerifierRows(); track $index) {
-                            <div class="row g-2 mb-2 align-items-end">
-                              <div class="col-md-6">
-                                <label
-                                  class="visually-hidden"
-                                  [attr.for]="'automationVerifierCmd' + $index"
-                                  i18n="@@featureTicketsBoard-automationVerifierCmd"
-                                  >Command</label
-                                >
-                                <fpc-form-control
-                                  [controlId]="'automationVerifierCmd' + $index"
-                                  controlClass="font-monospace"
-                                  [ngModel]="row.cmd"
-                                  (ngModelChange)="
-                                    automationVerifierRows.update((list) =>
-                                      list.map((r, i) => (i === $index ? { ...r, cmd: $event } : r))
-                                    )
-                                  "
-                                  i18n-placeholder="@@featureTicketsBoard-automationVerifierCmdPh"
-                                  placeholder="Command"
-                                />
-                              </div>
-                              <div class="col-md-5">
-                                <label
-                                  class="visually-hidden"
-                                  [attr.for]="'automationVerifierCwd' + $index"
-                                  i18n="@@featureTicketsBoard-automationVerifierCwd"
-                                  >Working directory</label
-                                >
-                                <fpc-form-control
-                                  [controlId]="'automationVerifierCwd' + $index"
-                                  controlClass="font-monospace"
-                                  [ngModel]="row.cwd"
-                                  (ngModelChange)="
-                                    automationVerifierRows.update((list) =>
-                                      list.map((r, i) => (i === $index ? { ...r, cwd: $event } : r))
-                                    )
-                                  "
-                                  i18n-placeholder="@@featureTicketsBoard-automationVerifierCwdPh"
-                                  placeholder="cwd (optional)"
-                                />
-                              </div>
-                              <div class="col-md-1 d-flex justify-content-end">
-                                <fpc-button
-                                  variant="danger"
-                                  [iconOnly]="true"
-                                  (clicked)="removeAutomationVerifierRow($index)"
-                                  i18n-title="@@featureTicketsBoard-automationVerifierRemoveTitle"
-                                  title="Remove"
-                                >
-                                  <i class="bi bi-trash" aria-hidden="true"></i>
-                                </fpc-button>
-                              </div>
                             </div>
                           }
-                          <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-                            @if (ticketAutomationSaving()) {
-                              <span
-                                class="text-body-secondary small d-inline-flex align-items-center gap-2"
-                                role="status"
-                                i18n="@@featureTicketsBoard-automationSaving"
-                              >
-                                <fpc-spinner size="sm" variant="primary" />
-                                Saving automation settings...
-                              </span>
-                            }
-                            @if (acfg.requiresApproval && !acfg.approvedAt) {
-                              <fpc-button
-                                variant="primary"
-                                (clicked)="onApproveTicketAutomation()"
-                                [disabled]="ticketAutomationSaving()"
-                                i18n="@@featureTicketsBoard-automationApprove"
-                              >
-                                Approve
-                              </fpc-button>
-                            }
-                            @if (acfg.requiresApproval && acfg.approvedAt) {
-                              <fpc-button
-                                variant="warning"
-                                (clicked)="onUnapproveTicketAutomation()"
-                                [disabled]="ticketAutomationSaving()"
-                                i18n="@@featureTicketsBoard-automationUnapprove"
-                              >
-                                Unapprove
-                              </fpc-button>
-                            }
-                          </div>
-                          @if (acfg.consecutiveFailureCount > 0 || acfg.nextRetryAt) {
-                            <fpc-alert variant="dark" class="mb-3">
-                              @if (acfg.consecutiveFailureCount > 0) {
-                                <div i18n="@@featureTicketsBoard-automationFailures">
-                                  Consecutive failures: {{ acfg.consecutiveFailureCount }}
-                                </div>
-                              }
-                              @if (acfg.nextRetryAt) {
-                                <div i18n="@@featureTicketsBoard-automationNextRetry">
-                                  Next retry: {{ acfg.nextRetryAt | fpcDate: 'datetime' }}
-                                </div>
-                              }
-                            </fpc-alert>
-                          }
-                          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                            <h4 class="h6 mb-0" i18n="@@featureTicketsBoard-automationRunsHeading">Runs</h4>
-                            <fpc-button
-                              variant="primary"
-                              [iconOnly]="true"
-                              [loading]="ticketAutomationLoadingRuns()"
-                              (clicked)="onRefreshTicketAutomationRuns()"
-                              [disabled]="ticketAutomationLoadingRuns()"
-                              i18n-title="@@featureTicketsBoard-automationRefreshRunsTitle"
-                              title="Refresh runs"
-                            >
-                              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-                            </fpc-button>
-                          </div>
-                          @if (automationSortedRuns().length === 0) {
-                            <p class="text-body-secondary mb-0" i18n="@@featureTicketsBoard-automationNoRuns">
-                              No runs yet.
-                            </p>
-                          } @else {
-                            <fpc-data-table
-                              class="mb-3"
-                              nested
-                              [searchable]="false"
-                              [ariaLabel]="automationRunsLabel"
-                              [columns]="automationRunColumns"
-                              [rows]="automationSortedRuns()"
-                              [rowMenu]="automationRunMenu"
-                              (rowAction)="onAutomationRunAction($event.row, $event.item.id)"
-                              (rowActivate)="openTicketAutomationRunDetailModal($event.id)"
-                              paging="client"
-                              persistKey="agenstra-ticket-automation-runs"
-                              data-testid="ticket-automation-runs-table"
-                            >
-                              <ng-template fpcTableCell="started" let-row>{{
-                                row.startedAt | fpcDate: 'datetime'
-                              }}</ng-template>
-                              <ng-template fpcTableCell="verification" let-row>
-                                @if (row.verificationPassed === true) {
-                                  <fpc-badge tone="success" i18n="@@featureTicketsBoard-automationVerifyOk"
-                                    >Verify: passed</fpc-badge
-                                  >
-                                } @else if (row.verificationPassed === false) {
-                                  <fpc-badge tone="warning" i18n="@@featureTicketsBoard-automationVerifyFail"
-                                    >Verify: failed</fpc-badge
-                                  >
-                                }
-                              </ng-template>
-                            </fpc-data-table>
-                          }
-                        }
-                      </div>
+                        </ng-template>
+                      </fpc-check-picker>
                     </div>
-                  </div>
+                    <div class="mb-3" role="group" aria-labelledby="ticketAutomationContentWritesLabel">
+                      <div
+                        class="form-label"
+                        id="ticketAutomationContentWritesLabel"
+                        i18n="@@featureTicketsBoard-automationContentWritesHeading"
+                      >
+                        Ticket changes
+                      </div>
+                      <p
+                        class="form-text fpc-form-text--wrap mt-0 mb-2"
+                        i18n="@@featureTicketsBoard-automationContentWritesHint"
+                      >
+                        Autonomous runs may make these changes without asking, only to tickets of this ticket's tree
+                        (updates only to its subtasks). Leave empty to keep runs from changing tickets.
+                      </p>
+                      @for (option of automationContentWriteOptions; track option.operation) {
+                        <fpc-form-check
+                          class="mb-1"
+                          [checkId]="'ticketAutomationContentWrite-' + option.operation"
+                          [label]="option.label"
+                          [checked]="isAutomationContentWriteAllowed(option.operation)"
+                          (checkedChange)="onAutomationContentWriteToggle(option.operation, $event)"
+                        />
+                      }
+                    </div>
+                    <div class="mb-3" role="group" aria-labelledby="ticketAutomationDeploymentOperationsLabel">
+                      <div class="form-label" id="ticketAutomationDeploymentOperationsLabel">
+                        {{ automationDeploymentOperationsHeading }}
+                      </div>
+                      <p class="form-text fpc-form-text--wrap mt-0 mb-2">
+                        {{ automationDeploymentOperationsHint }}
+                      </p>
+                      @for (option of automationDeploymentOperationOptions; track option.operation) {
+                        <fpc-form-check
+                          class="mb-1"
+                          [checkId]="'ticketAutomationDeploymentOperation-' + option.operation"
+                          [label]="option.label"
+                          [checked]="isAutomationDeploymentOperationAllowed(option.operation)"
+                          (checkedChange)="onAutomationDeploymentOperationToggle(option.operation, $event)"
+                        />
+                      }
+                    </div>
+                    <fpc-form-field
+                      forId="ticketAutomationBranch"
+                      i18n-label="@@featureTicketsBoard-automationDefaultBranch"
+                      label="Default branch override"
+                    >
+                      <agenstra-reference-combobox
+                        inputId="ticketAutomationBranch"
+                        [monospace]="true"
+                        [value]="automationDraftDefaultBranch()"
+                        (valueChange)="automationDraftDefaultBranch.set($event)"
+                        [loader]="automationBranchLoader()"
+                        [emptyText]="automationBranchEmpty"
+                        i18n-placeholder="@@featureTicketsBoard-automationDefaultBranchPh"
+                        placeholder="Optional. Leave empty to use the repository default."
+                        data-testid="ticket-automation-branch"
+                      />
+                    </fpc-form-field>
+                    <fpc-form-field
+                      forId="ticketAutomationBranchStrategy"
+                      i18n-label="@@featureTicketsBoard-automationBranchStrategyLabel"
+                      label="Automation branch"
+                    >
+                      <fpc-form-control
+                        controlId="ticketAutomationBranchStrategy"
+                        controlType="select"
+                        [ngModel]="automationDraftBranchStrategy()"
+                        (ngModelChange)="onAutomationBranchStrategyChange($event)"
+                      >
+                        <option value="reuse_per_ticket" i18n="@@featureTicketsBoard-automationBranchReuse">
+                          Reuse one branch per ticket (default)
+                        </option>
+                        <option value="new_per_run" i18n="@@featureTicketsBoard-automationBranchNewPerRun">
+                          New branch every run
+                        </option>
+                      </fpc-form-control>
+                      @if (automationDraftBranchStrategy() === 'reuse_per_ticket') {
+                        <fpc-form-check
+                          class="mt-2 mb-0"
+                          checkId="ticketAutomationForceNewBranch"
+                          [ngModel]="automationDraftForceNewBranchNextRun()"
+                          (ngModelChange)="automationDraftForceNewBranchNextRun.set($event)"
+                        >
+                          <label class="form-check-label" for="ticketAutomationForceNewBranch">
+                            <span i18n="@@featureTicketsBoard-automationForceNewBranchLabel"
+                              >Force a fresh branch on the next run</span
+                            >
+                            <span class="form-text d-block" i18n="@@featureTicketsBoard-automationForceNewBranchHint"
+                              >For stuck runs; clears after the next run starts.</span
+                            >
+                          </label>
+                        </fpc-form-check>
+                      }
+                    </fpc-form-field>
+                    <fpc-list-editor
+                      class="d-block mb-3"
+                      layout="rows"
+                      [label]="automationVerifierListLabel"
+                      [addLabel]="automationVerifierAddLabel"
+                      [itemLabel]="automationVerifierItemLabel"
+                      [items]="automationVerifierRows()"
+                      (add)="addAutomationVerifierRow()"
+                      (remove)="removeAutomationVerifierRow($event)"
+                    >
+                      <ng-template
+                        fpcListEditorItem
+                        [fpcListEditorItemOf]="automationVerifierRows()"
+                        let-row
+                        let-index="index"
+                      >
+                        <div class="row g-2">
+                          <div class="col-md-6">
+                            <label
+                              class="visually-hidden"
+                              [attr.for]="'automationVerifierCmd' + index"
+                              i18n="@@featureTicketsBoard-automationVerifierCmd"
+                              >Command</label
+                            >
+                            <fpc-form-control
+                              [controlId]="'automationVerifierCmd' + index"
+                              controlClass="font-monospace"
+                              [ngModel]="row.cmd"
+                              (ngModelChange)="
+                                automationVerifierRows.update((list) =>
+                                  list.map((r, i) => (i === index ? { ...r, cmd: $event } : r))
+                                )
+                              "
+                              i18n-placeholder="@@featureTicketsBoard-automationVerifierCmdPh"
+                              placeholder="Command"
+                            />
+                          </div>
+                          <div class="col-md-6">
+                            <label
+                              class="visually-hidden"
+                              [attr.for]="'automationVerifierCwd' + index"
+                              i18n="@@featureTicketsBoard-automationVerifierCwd"
+                              >Working directory</label
+                            >
+                            <fpc-form-control
+                              [controlId]="'automationVerifierCwd' + index"
+                              controlClass="font-monospace"
+                              [ngModel]="row.cwd"
+                              (ngModelChange)="
+                                automationVerifierRows.update((list) =>
+                                  list.map((r, i) => (i === index ? { ...r, cwd: $event } : r))
+                                )
+                              "
+                              i18n-placeholder="@@featureTicketsBoard-automationVerifierCwdPh"
+                              placeholder="cwd (optional)"
+                            />
+                          </div>
+                        </div>
+                      </ng-template>
+                    </fpc-list-editor>
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                      @if (ticketAutomationSaving()) {
+                        <span
+                          class="text-body-secondary small d-inline-flex align-items-center gap-2"
+                          role="status"
+                          i18n="@@featureTicketsBoard-automationSaving"
+                        >
+                          <fpc-spinner size="sm" variant="primary" />
+                          Saving automation settings...
+                        </span>
+                      }
+                      @if (acfg.requiresApproval && !acfg.approvedAt) {
+                        <fpc-button
+                          variant="primary"
+                          (clicked)="onApproveTicketAutomation()"
+                          [disabled]="ticketAutomationSaving()"
+                          i18n="@@featureTicketsBoard-automationApprove"
+                        >
+                          Approve
+                        </fpc-button>
+                      }
+                      @if (acfg.requiresApproval && acfg.approvedAt) {
+                        <fpc-button
+                          variant="warning"
+                          (clicked)="onUnapproveTicketAutomation()"
+                          [disabled]="ticketAutomationSaving()"
+                          i18n="@@featureTicketsBoard-automationUnapprove"
+                        >
+                          Unapprove
+                        </fpc-button>
+                      }
+                    </div>
+                    @if (acfg.consecutiveFailureCount > 0 || acfg.nextRetryAt) {
+                      <fpc-alert variant="dark" class="mb-3">
+                        @if (acfg.consecutiveFailureCount > 0) {
+                          <div i18n="@@featureTicketsBoard-automationFailures">
+                            Consecutive failures: {{ acfg.consecutiveFailureCount }}
+                          </div>
+                        }
+                        @if (acfg.nextRetryAt) {
+                          <div i18n="@@featureTicketsBoard-automationNextRetry">
+                            Next retry: {{ acfg.nextRetryAt | fpcDate: 'datetime' }}
+                          </div>
+                        }
+                      </fpc-alert>
+                    }
+                    <fpc-item-card
+                      class="d-block"
+                      flush
+                      title="Runs"
+                      i18n-title="@@featureTicketsBoard-automationRunsHeading"
+                      data-testid="ticket-automation-runs-card"
+                    >
+                      <span fpcItemCardActions class="d-inline-flex align-items-center gap-1">
+                        <fpc-button
+                          variant="dark"
+                          [iconOnly]="true"
+                          [loading]="ticketAutomationLoadingRuns()"
+                          (clicked)="onRefreshTicketAutomationRuns()"
+                          [disabled]="ticketAutomationLoadingRuns()"
+                          i18n-title="@@featureTicketsBoard-automationRefreshRunsTitle"
+                          title="Refresh runs"
+                        >
+                          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                        </fpc-button>
+                      </span>
+                      @if (automationSortedRuns().length === 0) {
+                        <fpc-empty-state
+                          size="sm"
+                          icon="play-circle"
+                          i18n-message="@@featureTicketsBoard-automationNoRuns"
+                          message="No runs yet."
+                        />
+                      } @else {
+                        <fpc-data-table
+                          nested
+                          [searchable]="false"
+                          [ariaLabel]="automationRunsLabel"
+                          [columns]="automationRunColumns"
+                          [rows]="automationSortedRuns()"
+                          [rowMenu]="automationRunMenu"
+                          (rowAction)="onAutomationRunAction($event.row, $event.item.id)"
+                          (rowActivate)="openTicketAutomationRunDetailModal($event.id)"
+                          paging="client"
+                          persistKey="agenstra-ticket-automation-runs"
+                          data-testid="ticket-automation-runs-table"
+                        >
+                          <ng-template fpcTableCell="started" let-row>{{
+                            row.startedAt | fpcDate: 'datetime'
+                          }}</ng-template>
+                          <ng-template fpcTableCell="verification" let-row>
+                            @if (row.verificationPassed === true) {
+                              <fpc-badge tone="success" i18n="@@featureTicketsBoard-automationVerifyOk"
+                                >Verify: passed</fpc-badge
+                              >
+                            } @else if (row.verificationPassed === false) {
+                              <fpc-badge tone="warning" i18n="@@featureTicketsBoard-automationVerifyFail"
+                                >Verify: failed</fpc-badge
+                              >
+                            }
+                          </ng-template>
+                        </fpc-data-table>
+                      }
+                    </fpc-item-card>
+                  }
                 </div>
-              </div>
+              </fpc-collapsible-card>
 
               @if (prototypeError(); as pe) {
                 <fpc-alert variant="warning" class="small mt-2 mb-0" [message]="pe" />
@@ -1493,73 +1481,96 @@
               }
             </div>
             <div class="col-lg-5 tickets-board__ticket-detail-pane tickets-board__ticket-detail-sidebar p-3">
-              <h3 class="h6" i18n="@@featureTicketsBoard-commentsHeading">Comments</h3>
-              <div class="tickets-board__comment-composer mb-3">
-                <div class="form-control form-control-sm tickets-board__comment-shell">
-                  <textarea
-                    class="tickets-board__comment-textarea"
-                    rows="3"
-                    [value]="newCommentText()"
-                    (input)="newCommentText.set($any($event.target).value)"
-                    i18n-placeholder="@@featureTicketsBoard-commentPlaceholder"
-                    placeholder="Add a comment..."
-                    [attr.aria-label]="commentInputAriaLabel"
-                  ></textarea>
-                </div>
-                <div class="tickets-board__comment-send">
-                  <fpc-button
-                    variant="primary"
-                    iconOnly
-                    (clicked)="onSubmitComment()"
-                    [disabled]="!!(saving$ | async) || !newCommentText().trim()"
-                    i18n-ariaLabel="@@featureTicketsBoard-addComment"
-                    ariaLabel="Add"
-                    i18n-title="@@featureTicketsBoard-addComment"
-                    title="Add"
-                  >
-                    <i class="bi bi-send" aria-hidden="true"></i>
-                  </fpc-button>
-                </div>
-              </div>
-              <ul class="list-unstyled small tickets-board__scroll">
-                @for (c of comments$ | async; track c.id) {
-                  <li class="mb-2 py-2 px-3 bg-body-tertiary rounded">
-                    <div
-                      class="tickets-board__activity-line d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-1 small"
-                    >
-                      <span class="text-body-secondary">{{ c.createdAt | fpcDate: 'datetime' }}</span>
-                      @if (c.authorEmail) {
-                        <span class="text-body-secondary text-truncate tickets-board__activity-actor">{{
-                          c.authorEmail
-                        }}</span>
-                      } @else {
-                        <span
-                          class="text-body-secondary tickets-board__activity-actor tickets-board__comment-author-unknown"
-                          i18n-title="@@featureTicketsBoard-commentAuthorUnknownTitle"
-                          title="Author email not available"
-                          i18n="@@featureTicketsBoard-commentAuthorDash"
-                          >-</span
-                        >
-                      }
-                    </div>
-                    <div class="text-break">{{ c.body }}</div>
-                  </li>
-                }
-              </ul>
-
-              <h3 class="h6 mt-3" i18n="@@featureTicketsBoard-activityHeading">Activity</h3>
-              <fpc-data-table
-                nested
-                [ariaLabel]="activityLabel"
-                [columns]="activityColumns"
-                [rows]="(activity$ | async) ?? []"
-                paging="client"
-                persistKey="agenstra-ticket-activity"
-                [searchable]="false"
-                data-testid="tickets-activity"
+              <fpc-item-card
+                class="d-block mb-3"
+                title="Comments"
+                i18n-title="@@featureTicketsBoard-commentsHeading"
+                data-testid="ticket-detail-comments-card"
               >
-                <ng-template fpcTableCell="time" let-row>{{ row.occurredAt | fpcDate: 'datetime' }}</ng-template>
-              </fpc-data-table>
+                <div class="tickets-board__comment-composer mb-3">
+                  <div class="form-control form-control-sm tickets-board__comment-shell">
+                    <textarea
+                      class="tickets-board__comment-textarea"
+                      rows="3"
+                      [value]="newCommentText()"
+                      (input)="newCommentText.set($any($event.target).value)"
+                      i18n-placeholder="@@featureTicketsBoard-commentPlaceholder"
+                      placeholder="Add a comment..."
+                      [attr.aria-label]="commentInputAriaLabel"
+                    ></textarea>
+                  </div>
+                  <div class="tickets-board__comment-send">
+                    <fpc-button
+                      variant="primary"
+                      iconOnly
+                      (clicked)="onSubmitComment()"
+                      [disabled]="!!(saving$ | async) || !newCommentText().trim()"
+                      i18n-ariaLabel="@@featureTicketsBoard-addComment"
+                      ariaLabel="Add"
+                      i18n-title="@@featureTicketsBoard-addComment"
+                      title="Add"
+                    >
+                      <i class="bi bi-send" aria-hidden="true"></i>
+                    </fpc-button>
+                  </div>
+                </div>
+                @let detailComments = (comments$ | async) ?? [];
+                @if (detailComments.length === 0) {
+                  <fpc-empty-state
+                    size="sm"
+                    icon="chat-left-text"
+                    i18n-message="@@featureTicketsBoard-commentsEmpty"
+                    message="No comments yet."
+                  />
+                } @else {
+                  <ul class="list-unstyled small tickets-board__scroll d-flex flex-column gap-2 mb-0">
+                    @for (c of detailComments; track c.id) {
+                      <li class="py-2 px-3 bg-body-tertiary rounded">
+                        <div
+                          class="tickets-board__activity-line d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-1 small"
+                        >
+                          <span class="text-body-secondary">{{ c.createdAt | fpcDate: 'datetime' }}</span>
+                          @if (c.authorEmail) {
+                            <span class="text-body-secondary text-truncate tickets-board__activity-actor">{{
+                              c.authorEmail
+                            }}</span>
+                          } @else {
+                            <span
+                              class="text-body-secondary tickets-board__activity-actor tickets-board__comment-author-unknown"
+                              i18n-title="@@featureTicketsBoard-commentAuthorUnknownTitle"
+                              title="Author email not available"
+                              i18n="@@featureTicketsBoard-commentAuthorDash"
+                              >-</span
+                            >
+                          }
+                        </div>
+                        <div class="text-break">{{ c.body }}</div>
+                      </li>
+                    }
+                  </ul>
+                }
+              </fpc-item-card>
+
+              <fpc-item-card
+                class="d-block"
+                flush
+                title="Activity"
+                i18n-title="@@featureTicketsBoard-activityHeading"
+                data-testid="tickets-activity-card"
+              >
+                <fpc-data-table
+                  nested
+                  [ariaLabel]="activityLabel"
+                  [columns]="activityColumns"
+                  [rows]="(activity$ | async) ?? []"
+                  paging="client"
+                  persistKey="agenstra-ticket-activity"
+                  [searchable]="false"
+                  data-testid="tickets-activity"
+                >
+                  <ng-template fpcTableCell="time" let-row>{{ row.occurredAt | fpcDate: 'datetime' }}</ng-template>
+                </fpc-data-table>
+              </fpc-item-card>
             </div>
           </div>
         }
@@ -1671,6 +1682,7 @@
   [(open)]="ticketMigrateModalOpen"
   i18n-title="@@featureTicketsBoard-migrateModalTitle"
   title="Move ticket to workspace"
+  size="lg"
   [closeOnBackdrop]="false"
   (closed)="onTicketMigrateModalClosed()"
 >
@@ -1681,23 +1693,30 @@
   @if (listError$ | async; as migErr) {
     <fpc-alert variant="danger" class="small mb-3" [message]="migErr" />
   }
-  <fpc-form-field
-    forId="ticketMigrateTargetSelect"
-    i18n-label="@@featureTicketsBoard-migrateTargetLabel"
-    label="Target workspace"
+  <fpc-item-card
+    class="d-block"
+    title="Destination"
+    i18n-title="@@featureTicketsBoard-migrateCardTitle"
+    data-testid="ticket-migrate-destination-card"
   >
-    <fpc-form-control
-      controlId="ticketMigrateTargetSelect"
-      controlType="select"
-      [ngModel]="migrationTargetClientId()"
-      (ngModelChange)="migrationTargetClientId.set($event)"
-      [disabled]="ticketsSaving()"
+    <fpc-form-field
+      forId="ticketMigrateTargetSelect"
+      i18n-label="@@featureTicketsBoard-migrateTargetLabel"
+      label="Target workspace"
     >
-      @for (c of migrationTargetChoices(); track c.id) {
-        <option [value]="c.id">{{ effectiveWorkspaceTitle({ id: c.id, client: c }) }}</option>
-      }
-    </fpc-form-control>
-  </fpc-form-field>
+      <fpc-form-control
+        controlId="ticketMigrateTargetSelect"
+        controlType="select"
+        [ngModel]="migrationTargetClientId()"
+        (ngModelChange)="migrationTargetClientId.set($event)"
+        [disabled]="ticketsSaving()"
+      >
+        @for (c of migrationTargetChoices(); track c.id) {
+          <option [value]="c.id">{{ effectiveWorkspaceTitle({ id: c.id, client: c }) }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button
       variant="primary"
@@ -1816,14 +1835,20 @@
           }
         </div>
       } @else {
-        <p class="text-body-secondary mb-0" i18n="@@featureTicketsBoard-automationNoSteps">
-          No steps recorded for this run.
-        </p>
+        <fpc-empty-state
+          size="sm"
+          icon="list-ol"
+          i18n-message="@@featureTicketsBoard-automationNoSteps"
+          message="No steps recorded for this run."
+        />
       }
     } @else {
-      <p class="text-body-secondary mb-0" i18n="@@featureTicketsBoard-automationRunModalEmpty">
-        Open a run from the ticket detail panel.
-      </p>
+      <fpc-empty-state
+        size="sm"
+        icon="play-circle"
+        i18n-message="@@featureTicketsBoard-automationRunModalEmpty"
+        message="Open a run from the ticket detail panel."
+      />
     }
   </div>
   <div *fpcModalFooter>
@@ -1890,60 +1915,79 @@
   @if (createTicketError(); as cte) {
     <fpc-alert variant="danger" class="small" [message]="cte" />
   }
-  <fpc-form-field forId="createTicketTitle" i18n-label="@@featureTicketsBoard-createTitleLabel" label="Title" required>
-    <fpc-form-control
-      controlId="createTicketTitle"
-      [ngModel]="createTicketTitle()"
-      (ngModelChange)="createTicketTitle.set($event)"
-      i18n-placeholder="@@featureTicketsBoard-createTitlePlaceholder"
-      placeholder="Short summary"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Details"
+    i18n-title="@@featureTicketsBoard-createDetailsCardTitle"
+    data-testid="tickets-create-card-details"
+  >
+    <fpc-form-field
+      forId="createTicketTitle"
+      i18n-label="@@featureTicketsBoard-createTitleLabel"
+      label="Title"
       required
-    />
-  </fpc-form-field>
-  <fpc-form-field i18n-label="@@featureTicketsBoard-createContentLabel" label="Description">
-    <framework-ticket-editor
-      i18n-ariaLabel="@@featureTicketsBoard-createContentLabel"
-      ariaLabel="Description"
-      [markdown]="createTicketContent()"
-      (markdownChange)="createTicketContent.set($event)"
-      i18n-placeholder="@@featureTicketsBoard-createContentPlaceholder"
-      placeholder="Optional details"
-    ></framework-ticket-editor>
-  </fpc-form-field>
-  <div class="row g-2">
-    <div class="col-sm-6">
-      <fpc-form-field forId="createTicketStatus" i18n-label="@@featureTicketsBoard-createStatusLabel" label="Status">
-        <fpc-form-control
-          controlId="createTicketStatus"
-          controlType="select"
-          [ngModel]="createTicketStatus()"
-          (ngModelChange)="createTicketStatus.set($event)"
+    >
+      <fpc-form-control
+        controlId="createTicketTitle"
+        [ngModel]="createTicketTitle()"
+        (ngModelChange)="createTicketTitle.set($event)"
+        i18n-placeholder="@@featureTicketsBoard-createTitlePlaceholder"
+        placeholder="Short summary"
+        required
+      />
+    </fpc-form-field>
+    <fpc-form-field i18n-label="@@featureTicketsBoard-createContentLabel" label="Description">
+      <framework-ticket-editor
+        i18n-ariaLabel="@@featureTicketsBoard-createContentLabel"
+        ariaLabel="Description"
+        [markdown]="createTicketContent()"
+        (markdownChange)="createTicketContent.set($event)"
+        i18n-placeholder="@@featureTicketsBoard-createContentPlaceholder"
+        placeholder="Optional details"
+      ></framework-ticket-editor>
+    </fpc-form-field>
+  </fpc-item-card>
+  <fpc-item-card
+    class="d-block"
+    title="Status and priority"
+    i18n-title="@@featureTicketsBoard-createStatusPriorityCardTitle"
+    data-testid="tickets-create-card-status"
+  >
+    <div class="row g-2">
+      <div class="col-sm-6">
+        <fpc-form-field forId="createTicketStatus" i18n-label="@@featureTicketsBoard-createStatusLabel" label="Status">
+          <fpc-form-control
+            controlId="createTicketStatus"
+            controlType="select"
+            [ngModel]="createTicketStatus()"
+            (ngModelChange)="createTicketStatus.set($event)"
+          >
+            @for (s of statusOptions; track s) {
+              <option [value]="s">{{ laneLabel(s) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="createTicketPriority"
+          i18n-label="@@featureTicketsBoard-createPriorityLabel"
+          label="Priority"
         >
-          @for (s of statusOptions; track s) {
-            <option [value]="s">{{ laneLabel(s) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
+          <fpc-form-control
+            controlId="createTicketPriority"
+            controlType="select"
+            [ngModel]="createTicketPriority()"
+            (ngModelChange)="createTicketPriority.set($event)"
+          >
+            @for (p of priorityOptions; track p) {
+              <option [value]="p">{{ priorityLabel(p) }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
     </div>
-    <div class="col-sm-6">
-      <fpc-form-field
-        forId="createTicketPriority"
-        i18n-label="@@featureTicketsBoard-createPriorityLabel"
-        label="Priority"
-      >
-        <fpc-form-control
-          controlId="createTicketPriority"
-          controlType="select"
-          [ngModel]="createTicketPriority()"
-          (ngModelChange)="createTicketPriority.set($event)"
-        >
-          @for (p of priorityOptions; track p) {
-            <option [value]="p">{{ priorityLabel(p) }}</option>
-          }
-        </fpc-form-control>
-      </fpc-form-field>
-    </div>
-  </div>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button variant="primary" (clicked)="onSubmitCreateTicket()">
       <span i18n="@@featureTicketsBoard-create">Create</span>

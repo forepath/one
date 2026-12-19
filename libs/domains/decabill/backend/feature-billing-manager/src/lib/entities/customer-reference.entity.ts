@@ -1,6 +1,8 @@
+import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 import { CustomerReferenceKind } from '../constants/customer-reference.constants';
+import type { NotificationRoute } from '../constants/notification-routing.constants';
 
 /**
  * Registry entry of a customer reference (purchase order, contract, project or buyer reference). Entries are created
@@ -37,6 +39,18 @@ export class CustomerReferenceEntity {
 
   @Column({ type: 'varchar', length: 255, nullable: true, name: 'label' })
   label?: string | null;
+
+  /**
+   * Notification route of invoice based emails (invoices, credit notes, payments, dunning notices) of documents that
+   * carry this reference; wins over the profile routing. Encrypted at rest via AES-256-GCM.
+   */
+  @Column({
+    type: 'text',
+    name: 'notification_route',
+    nullable: true,
+    transformer: createJsonAes256GcmTransformer(),
+  })
+  notificationRoute?: NotificationRoute | null;
 
   @Column({ type: 'uuid', nullable: true, name: 'created_by_user_id' })
   createdByUserId?: string | null;

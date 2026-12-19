@@ -75,6 +75,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
   let fixture: ComponentFixture<ProjectBoardComponent>;
   let service: { update: jest.Mock; delete: jest.Mock; list: jest.Mock };
   let facade: Record<string, unknown> & { loadTickets: jest.Mock; update: jest.Mock };
+  let timeFacade: Record<string, unknown> & { loadTicketPage: jest.Mock };
   const tickets = [ticket('a', 'Alpha'), ticket('b', 'Bravo', { status: 'draft' }), ticket('c', 'Charlie')];
   const lanes: Record<string, ProjectTicketBoardRow[]> = {
     draft: [{ ticket: tickets[1], depth: 0 }],
@@ -97,6 +98,17 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
       error$: new BehaviorSubject(null),
       loadTickets: jest.fn(),
       update: jest.fn(),
+    };
+    timeFacade = {
+      ticketEntries$: new BehaviorSubject([]),
+      ticketLoading$: new BehaviorSubject(false),
+      ticketError$: new BehaviorSubject(null),
+      ticketTotal$: new BehaviorSubject(60),
+      ticketPage$: new BehaviorSubject(1),
+      ticketPageSize$: new BehaviorSubject(25),
+      saving$: new BehaviorSubject(false),
+      error$: new BehaviorSubject(null),
+      loadTicketPage: jest.fn(),
     };
     service = {
       list: jest.fn(() => of([])),
@@ -121,16 +133,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
           useValue: autoMock({ milestones$: new BehaviorSubject([]), load: jest.fn() }),
         },
         { provide: ProjectMilestonesService, useValue: autoMock({ list: jest.fn(() => of([])) }) },
-        {
-          provide: ProjectTimeEntriesFacade,
-          useValue: autoMock({
-            ticketEntries$: new BehaviorSubject([]),
-            ticketLoading$: new BehaviorSubject(false),
-            ticketError$: new BehaviorSubject(null),
-            saving$: new BehaviorSubject(false),
-            error$: new BehaviorSubject(null),
-          }),
-        },
+        { provide: ProjectTimeEntriesFacade, useValue: autoMock(timeFacade) },
         { provide: Actions, useValue: NEVER },
       ],
     }).compileComponents();
@@ -314,6 +317,47 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
 
     laneRows('draft')[0].click();
     expect(open).toHaveBeenCalledWith('b');
+  });
+
+  it('pages the ticket time entries on the server: one page per pager change, the open ticket only', async () => {
+    await create();
+    const component = fixture.componentInstance;
+
+    component.loadTicketTimePage(2);
+    expect(timeFacade.loadTicketPage).not.toHaveBeenCalled();
+
+    (facade['detail$'] as BehaviorSubject<unknown>).next(tickets[0]);
+    component.loadTicketTimePage(2);
+    expect(timeFacade.loadTicketPage).toHaveBeenLastCalledWith('p-1', 'a', 2, 25);
+
+    // The pager echoing the current page / size loads nothing.
+    timeFacade.loadTicketPage.mockClear();
+    component.loadTicketTimePage(1, 25);
+    expect(timeFacade.loadTicketPage).not.toHaveBeenCalled();
+
+    component.loadTicketTimePage(1, 50);
+    expect(timeFacade.loadTicketPage).toHaveBeenLastCalledWith('p-1', 'a', 1, 50);
+
+    component.reloadTicketTimePage();
+    expect(timeFacade.loadTicketPage).toHaveBeenLastCalledWith('p-1', 'a', 1, 25);
+    expect(component.ticketTimeTotal()).toBe(60);
+  });
+
+  it('keeps the ticket detail open when a comment or update finishes, and closes it only after a confirmed delete', async () => {
+    await create();
+    const component = fixture.componentInstance;
+    const saving$ = facade['saving$'] as BehaviorSubject<boolean>;
+
+    component.detailModalOpen.set(true);
+    saving$.next(true);
+    saving$.next(false);
+    expect(component.detailModalOpen()).toBe(true);
+
+    component.ticketPendingDelete.set({ id: 'a', title: 'Alpha' });
+    saving$.next(true);
+    saving$.next(false);
+    expect(component.detailModalOpen()).toBe(false);
+    expect(component.ticketPendingDelete()).toBeNull();
   });
 });
 

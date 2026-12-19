@@ -117,8 +117,13 @@
               <span i18n="@@featureShop-articleNotOrderable">This article cannot be ordered right now.</span>
             </fpc-alert>
           } @else {
-            <div class="card bg-body-tertiary border">
-              <div class="card-body d-flex flex-column gap-2">
+            <fpc-item-card
+              class="d-block"
+              title="Order"
+              i18n-title="@@featureShop-articleOrderCardTitle"
+              data-testid="article-order-order-card"
+            >
+              <div class="d-flex flex-column gap-2">
                 <div>
                   <div class="d-flex align-items-center justify-content-between gap-3">
                     <label class="form-label mb-0" for="articleOrderQuantity" i18n="@@featureShop-quantity"
@@ -168,7 +173,7 @@
                   </fpc-alert>
                 }
               </div>
-            </div>
+            </fpc-item-card>
           }
         </div>
       }

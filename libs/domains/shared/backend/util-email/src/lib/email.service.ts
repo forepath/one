@@ -21,6 +21,8 @@ export interface EmailAttachment {
 
 export interface EmailOptions {
   to: string;
+  /** Carbon-copy recipients. */
+  cc?: string[];
   subject: string;
   text: string;
   html?: string;
@@ -228,6 +230,7 @@ export class EmailService {
       await resolved.transporter.sendMail({
         from: resolved.from,
         to: options.to,
+        ...(options.cc?.length ? { cc: options.cc } : {}),
         subject: options.subject,
         text: options.text,
         html: options.html ?? options.text.replace(/\n/g, '<br>'),

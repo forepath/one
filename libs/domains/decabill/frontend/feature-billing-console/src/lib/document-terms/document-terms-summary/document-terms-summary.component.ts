@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import type { DocumentTerms } from '@forepath/decabill/frontend/data-access-billing-console';
-import { FpcLaneHeaderComponent } from '@forepath/shared/frontend/ui-components';
+import { FpcItemCardComponent } from '@forepath/shared/frontend/ui-components';
 
 import { formatDeliveryTermsLabel, formatPaymentTermsLabel } from '../document-terms.util';
 
@@ -11,7 +11,7 @@ export type DocumentTermsSummaryLayout = 'card' | 'inline';
 @Component({
   selector: 'framework-document-terms-summary',
   standalone: true,
-  imports: [NgTemplateOutlet, FpcLaneHeaderComponent],
+  imports: [NgTemplateOutlet, FpcItemCardComponent],
   templateUrl: './document-terms-summary.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './document-terms-summary.component.scss',

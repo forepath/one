@@ -14,6 +14,8 @@ export type CostCenterChartOptions = AccountingSeriesChart | AccountingDonutChar
   imports: [NgApexchartsModule, FpcEmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cost-center-chart.component.html',
+  // Takes the panel body's free height; notes rendered after the chart stay visible below it.
+  host: { class: 'fpc-panel__grow' },
 })
 export class CostCenterChartComponent {
   readonly chart = input<CostCenterChartOptions | null>(null);

@@ -18,9 +18,12 @@
       @if ((loading$ | async) && addresses().length === 0) {
         <div class="d-flex justify-content-center py-3"><fpc-spinner size="sm" /></div>
       } @else if (addresses().length === 0) {
-        <p class="text-body-secondary small mb-0" i18n="@@featureShop-noDeliveryAddresses">
-          No delivery addresses saved yet.
-        </p>
+        <fpc-empty-state
+          size="sm"
+          icon="geo-alt"
+          i18n-message="@@featureShop-noDeliveryAddresses"
+          message="No delivery addresses saved yet."
+        />
       } @else {
         @for (address of addresses(); track address.id) {
           <div class="card border" [attr.data-testid]="'delivery-address-' + address.id">
@@ -72,30 +75,6 @@
               <address class="small text-body-secondary mb-0">
                 <framework-delivery-address-lines [address]="address" />
               </address>
-              @if (deleteCandidateId() === address.id) {
-                <fpc-alert class="mb-0" variant="warning">
-                  <span i18n="@@featureShop-deleteAddressConfirm">Delete this delivery address?</span>
-                  <div class="d-flex flex-wrap gap-2 mt-2">
-                    <fpc-button
-                      variant="danger"
-                      [disabled]="saving()"
-                      [loading]="saving()"
-                      (clicked)="confirmDelete(address)"
-                      i18n="@@featureShop-deleteAddressAction"
-                    >
-                      Delete
-                    </fpc-button>
-                    <fpc-button
-                      variant="outline-secondary"
-                      [disabled]="saving()"
-                      (clicked)="cancelDelete()"
-                      i18n="@@featureShop-keepAddress"
-                    >
-                      Keep
-                    </fpc-button>
-                  </div>
-                </fpc-alert>
-              }
             </div>
           </div>
         }
@@ -124,150 +103,164 @@
           <span i18n="@@featureShop-copyFromBillingProfile">Copy from billing profile</span>
         </fpc-button>
       }
-      <fpc-form-field forId="deliveryAddressLabel" i18n-label="@@featureShop-addressLabel" label="Label">
-        <fpc-form-control
-          controlId="deliveryAddressLabel"
-          name="label"
-          [(ngModel)]="form.label"
-          [disabled]="saving()"
-          i18n-placeholder="@@featureShop-addressLabelPlaceholder"
-          placeholder="e.g. Office"
-        />
-      </fpc-form-field>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="deliveryAddressRecipient"
-            i18n-label="@@featureShop-recipientName"
-            label="Recipient name"
-            required
-          >
-            <fpc-form-control
-              controlId="deliveryAddressRecipient"
-              name="recipientName"
-              [(ngModel)]="form.recipientName"
-              [disabled]="saving()"
-              required
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field forId="deliveryAddressCompany" i18n-label="@@featureSubscriptions-company" label="Company">
-            <fpc-form-control
-              controlId="deliveryAddressCompany"
-              name="company"
-              [(ngModel)]="form.company"
-              [disabled]="saving()"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      <fpc-form-field
-        forId="deliveryAddressLine1"
-        i18n-label="@@featureSubscriptions-addressLine1"
-        label="Address line 1"
-        required
+      <fpc-item-card
+        class="d-block"
+        title="Recipient"
+        i18n-title="@@featureShop-deliveryRecipientCardTitle"
+        data-testid="delivery-address-recipient-card"
       >
-        <fpc-form-control
-          controlId="deliveryAddressLine1"
-          name="addressLine1"
-          [(ngModel)]="form.addressLine1"
-          [disabled]="saving()"
-          required
-        />
-      </fpc-form-field>
-      <fpc-form-field
-        forId="deliveryAddressLine2"
-        i18n-label="@@featureSubscriptions-addressLine2"
-        label="Address line 2"
-      >
-        <fpc-form-control
-          controlId="deliveryAddressLine2"
-          name="addressLine2"
-          [(ngModel)]="form.addressLine2"
-          [disabled]="saving()"
-        />
-      </fpc-form-field>
-      <div class="row g-3">
-        <div class="col-md-4">
-          <fpc-form-field
-            forId="deliveryAddressPostalCode"
-            i18n-label="@@featureSubscriptions-postalCode"
-            label="Postal code"
-            required
-          >
-            <fpc-form-control
-              controlId="deliveryAddressPostalCode"
-              name="postalCode"
-              [(ngModel)]="form.postalCode"
-              [disabled]="saving()"
-              required
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-8">
-          <fpc-form-field forId="deliveryAddressCity" i18n-label="@@featureSubscriptions-city" label="City" required>
-            <fpc-form-control
-              controlId="deliveryAddressCity"
-              name="city"
-              [(ngModel)]="form.city"
-              [disabled]="saving()"
-              required
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-      <div class="row g-3">
-        <div class="col-md-6">
-          <fpc-form-field forId="deliveryAddressState" i18n-label="@@featureSubscriptions-state" label="State / region">
-            <fpc-form-control
-              controlId="deliveryAddressState"
-              name="state"
-              [(ngModel)]="form.state"
-              [disabled]="saving()"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-6">
-          <fpc-form-field
-            forId="deliveryAddressCountry"
-            i18n-label="@@featureSubscriptions-country"
-            label="Country"
-            required
-          >
-            <fpc-form-control
-              controlType="select"
-              controlId="deliveryAddressCountry"
-              name="country"
-              [(ngModel)]="form.country"
-              [disabled]="saving()"
+        <fpc-form-field forId="deliveryAddressLabel" i18n-label="@@featureShop-addressLabel" label="Label">
+          <fpc-form-control
+            controlId="deliveryAddressLabel"
+            name="label"
+            [(ngModel)]="form.label"
+            [disabled]="saving()"
+            i18n-placeholder="@@featureShop-addressLabelPlaceholder"
+            placeholder="e.g. Office"
+          />
+        </fpc-form-field>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <fpc-form-field
+              forId="deliveryAddressRecipient"
+              i18n-label="@@featureShop-recipientName"
+              label="Recipient name"
               required
             >
-              <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
-              @for (c of countryOptions; track c.code) {
-                <option [value]="c.code">{{ c.name }}</option>
-              }
-            </fpc-form-control>
-          </fpc-form-field>
+              <fpc-form-control
+                controlId="deliveryAddressRecipient"
+                name="recipientName"
+                [(ngModel)]="form.recipientName"
+                [disabled]="saving()"
+                required
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-6">
+            <fpc-form-field forId="deliveryAddressCompany" i18n-label="@@featureSubscriptions-company" label="Company">
+              <fpc-form-control
+                controlId="deliveryAddressCompany"
+                name="company"
+                [(ngModel)]="form.company"
+                [disabled]="saving()"
+              />
+            </fpc-form-field>
+          </div>
         </div>
-      </div>
-      <fpc-form-field forId="deliveryAddressPhone" i18n-label="@@featureSubscriptions-phone" label="Phone">
-        <fpc-form-control
-          controlId="deliveryAddressPhone"
-          name="phone"
-          inputType="tel"
-          [(ngModel)]="form.phone"
+        <fpc-form-field forId="deliveryAddressPhone" i18n-label="@@featureSubscriptions-phone" label="Phone">
+          <fpc-form-control
+            controlId="deliveryAddressPhone"
+            name="phone"
+            inputType="tel"
+            [(ngModel)]="form.phone"
+            [disabled]="saving()"
+          />
+        </fpc-form-field>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Address"
+        i18n-title="@@featureShop-deliveryAddressCardTitle"
+        data-testid="delivery-address-address-card"
+      >
+        <fpc-form-field
+          forId="deliveryAddressLine1"
+          i18n-label="@@featureSubscriptions-addressLine1"
+          label="Address line 1"
+          required
+        >
+          <fpc-form-control
+            controlId="deliveryAddressLine1"
+            name="addressLine1"
+            [(ngModel)]="form.addressLine1"
+            [disabled]="saving()"
+            required
+          />
+        </fpc-form-field>
+        <fpc-form-field
+          forId="deliveryAddressLine2"
+          i18n-label="@@featureSubscriptions-addressLine2"
+          label="Address line 2"
+        >
+          <fpc-form-control
+            controlId="deliveryAddressLine2"
+            name="addressLine2"
+            [(ngModel)]="form.addressLine2"
+            [disabled]="saving()"
+          />
+        </fpc-form-field>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="deliveryAddressPostalCode"
+              i18n-label="@@featureSubscriptions-postalCode"
+              label="Postal code"
+              required
+            >
+              <fpc-form-control
+                controlId="deliveryAddressPostalCode"
+                name="postalCode"
+                [(ngModel)]="form.postalCode"
+                [disabled]="saving()"
+                required
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field forId="deliveryAddressCity" i18n-label="@@featureSubscriptions-city" label="City" required>
+              <fpc-form-control
+                controlId="deliveryAddressCity"
+                name="city"
+                [(ngModel)]="form.city"
+                [disabled]="saving()"
+                required
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="deliveryAddressState"
+              i18n-label="@@featureSubscriptions-state"
+              label="State / region"
+            >
+              <fpc-form-control
+                controlId="deliveryAddressState"
+                name="state"
+                [(ngModel)]="form.state"
+                [disabled]="saving()"
+              />
+            </fpc-form-field>
+          </div>
+        </div>
+        <fpc-form-field
+          forId="deliveryAddressCountry"
+          i18n-label="@@featureSubscriptions-country"
+          label="Country"
+          required
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="deliveryAddressCountry"
+            name="country"
+            [(ngModel)]="form.country"
+            [disabled]="saving()"
+            required
+          >
+            <option value="" i18n="@@featureBilling-selectCountry">Select country</option>
+            @for (c of countryOptions; track c.code) {
+              <option [value]="c.code">{{ c.name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        <fpc-form-check
+          checkId="deliveryAddressDefault"
+          name="isDefault"
+          [(ngModel)]="form.isDefault"
           [disabled]="saving()"
+          i18n-label="@@featureShop-makeDefaultAddress"
+          label="Use as default delivery address"
         />
-      </fpc-form-field>
-      <fpc-form-check
-        checkId="deliveryAddressDefault"
-        name="isDefault"
-        [(ngModel)]="form.isDefault"
-        [disabled]="saving()"
-        i18n-label="@@featureShop-makeDefaultAddress"
-        label="Use as default delivery address"
-      />
+      </fpc-item-card>
       <div *fpcModalFooter class="d-flex justify-content-between gap-2 w-100">
         <fpc-button
           variant="dark"
@@ -290,3 +283,17 @@
     </form>
   }
 </fpc-modal>
+
+<fpc-confirm-dialog
+  [open]="deleteConfirmOpen()"
+  (openChange)="onDeleteConfirmOpenChange($event)"
+  i18n-title="@@featureShop-deleteAddressConfirm"
+  title="Delete this delivery address?"
+  [message]="pendingDeleteTitle()"
+  i18n-confirmLabel="@@featureShop-deleteAddressAction"
+  confirmLabel="Delete"
+  danger
+  [busy]="saving()"
+  (confirmed)="confirmDelete()"
+  data-testid="delivery-address-delete-confirm"
+/>

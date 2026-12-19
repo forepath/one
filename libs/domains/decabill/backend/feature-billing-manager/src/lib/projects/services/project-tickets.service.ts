@@ -382,6 +382,30 @@ export class ProjectTicketsService {
     return mapped;
   }
 
+  /**
+   * Pushes a ticket changed outside this service (e.g. its attachments) to the project room, with its newest activity
+   * entry, so open boards and ticket details update live.
+   */
+  async broadcastTicketChanged(projectId: string, ticketId: string, req: RequestWithUser): Promise<void> {
+    const mapped = await this.findOne(projectId, ticketId, false, getUserFromRequest(req));
+
+    this.projectBoardRealtime.emitToProject(
+      projectId,
+      PROJECTS_BOARD_EVENTS.ticketUpsert,
+      await this.toRoomTicket(mapped),
+    );
+
+    const activityRows = await this.activitiesRepository.findAllByTicket(ticketId, 1, 0);
+
+    if (activityRows[0]) {
+      this.projectBoardRealtime.emitToProject(
+        projectId,
+        PROJECTS_BOARD_EVENTS.ticketActivityCreated,
+        this.mapActivity(activityRows[0]),
+      );
+    }
+  }
+
   async listActivity(
     projectId: string,
     ticketId: string,

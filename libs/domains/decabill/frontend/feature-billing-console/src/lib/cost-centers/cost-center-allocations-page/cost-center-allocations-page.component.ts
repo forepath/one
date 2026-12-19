@@ -17,9 +17,10 @@ import {
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
+  FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
-  FpcFormSwitchComponent,
+  FpcItemCardComponent,
   FpcLaneHeaderComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
@@ -30,6 +31,9 @@ import {
   FpcSummaryCardComponent,
   type FpcMenuItem,
   type FpcTableColumn,
+  FpcInputGroupComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
 
 import { accountingMoney } from '../../accounting/accounting-ui';
@@ -81,7 +85,7 @@ function percentValue(value: number | string): number {
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
-    FpcFormSwitchComponent,
+    FpcItemCardComponent,
     FpcLaneHeaderComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
@@ -90,6 +94,10 @@ function percentValue(value: number | string): number {
     FpcSectionRowComponent,
     FpcSummaryBarComponent,
     FpcSummaryCardComponent,
+    FpcFormCheckComponent,
+    FpcInputGroupComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
   ],
   templateUrl: './cost-center-allocations-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -103,6 +111,11 @@ export class CostCenterAllocationsPageComponent implements OnInit {
   readonly searchCostCenterLabel = $localize`:@@featureCostCenterAssignments-typeahead:Search cost center`;
   readonly keysTitle = $localize`:@@featureCostCenterAllocations-keys:Allocation keys`;
   readonly runsTitle = $localize`:@@featureCostCenterAllocations-runs:Runs`;
+  readonly addShareLabel = $localize`:@@featureCostCenterAllocations-addShare:Add receiver`;
+  readonly sharePercentLabel = $localize`:@@featureCostCenterAllocations-sharePercent:Percent`;
+  private readonly receiverWord = $localize`:@@featureCostCenterAllocations-receiverItem:Receiver`;
+  readonly shareItemLabel = (_share: KeyForm['shares'][number], index: number): string =>
+    `${this.receiverWord} ${index + 1}`;
   readonly createLabel = $localize`:@@featureCostCenterAllocations-create:New allocation key`;
   readonly editLabel = $localize`:@@featureCostCenterAllocations-edit:Edit allocation key`;
   readonly runLabel = $localize`:@@featureCostCenterAllocations-run:Allocate`;

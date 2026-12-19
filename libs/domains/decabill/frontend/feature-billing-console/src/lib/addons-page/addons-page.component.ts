@@ -9,7 +9,7 @@ import {
   type WritableSignal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AddonsFacade,
@@ -35,6 +35,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
   FpcAlertComponent,
+  FpcBadgeComponent,
   FpcButtonComponent,
   FpcEmptyStateComponent,
   FpcFormCheckComponent,
@@ -44,7 +45,7 @@ import {
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
-  FpcFormSwitchComponent,
+  FpcListEditorItemActionsDirective,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcPageHeaderComponent,
@@ -52,32 +53,20 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
   FpcItemCardComponent,
-  FpcLabelComponent,
+  FpcListEditorComponent,
+  FpcListEditorItemDirective,
   FpcMoneyPipe,
   FpcMultiSelectComponent,
   type FpcMultiSelectOption,
-  FpcFormTextDirective,
 } from '@forepath/shared/frontend/ui-components';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import {
-  catchError,
-  debounceTime,
-  distinctUntilChanged,
-  firstValueFrom,
-  forkJoin,
-  map,
-  of,
-  skip,
-  switchMap,
-  take,
-} from 'rxjs';
+import { catchError, concat, firstValueFrom, forkJoin, map, type Observable, of, switchMap, take, tap } from 'rxjs';
 
 import { formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { BILLING_MULTI_SELECT_LABELS } from '../billing-multi-select';
 import { getBillingIntervalLabel, resolveNamedLabel } from '../billing-status-labels';
 import { MonacoEditorWrapperComponent } from '../monaco-editor-wrapper/monaco-editor-wrapper.component';
-import { optionalNumberInputValue } from '../optional-number-input.util';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -96,6 +85,24 @@ import { ChildAddonsPickerComponent } from '../shared/child-addons-picker/child-
 import { CurrencySelectComponent } from '../shared/currency-select/currency-select.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
 import {
+  applyMeterIncludedUsageOverride,
+  applyMeterOverridePrices,
+  applyMeterUnitPriceOverride,
+  attachMeterPayload,
+  cloneAttachedMeters,
+  hasMeterAttachmentChanges,
+  isMeterDraftRow,
+  MeterAttachmentSaveError,
+  meterAttachmentChanges,
+  type MeterDraftRow,
+  type MeterEditorRow,
+  meterExtraCurrenciesText,
+  meterIncludedUsageText,
+  MeterRowExpansion,
+  saveMeterAttachments,
+  toPendingAttachedMeter,
+} from '../shared/meter-attachments/meter-attachments';
+import {
   loadOsImageCatalogsByProvider,
   OsImagePatternsFieldComponent,
   osImagePatternsFromInput,
@@ -103,6 +110,7 @@ import {
   osImagePatternsLabel,
   osImagePatternsToInput,
 } from '../shared/os-image-patterns-field/os-image-patterns-field.component';
+import { dbPagedList } from '../shared/paged-list-loader';
 import { activeState } from '../shared/table-states';
 
 interface EnvVariableFormRow {
@@ -153,11 +161,11 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
   selector: 'framework-billing-addons-page',
   standalone: true,
   imports: [
-    FpcLabelComponent,
-    FpcFormTextDirective,
     FpcMultiSelectComponent,
     FpcMoneyPipe,
     FpcItemCardComponent,
+    FpcListEditorComponent,
+    FpcListEditorItemDirective,
     CommonModule,
     FormsModule,
     MonacoEditorWrapperComponent,
@@ -169,7 +177,6 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     FpcFormFieldComponent,
     FpcInputGroupComponent,
     FpcConfirmDialogComponent,
-    FpcFormSwitchComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcEmptyStateComponent,
@@ -178,12 +185,16 @@ const MIN_RANDOM_DEFAULT_LENGTH = 21;
     CurrencySelectComponent,
     ChildAddonsPickerComponent,
     OsImagePatternsFieldComponent,
+    FpcListEditorItemActionsDirective,
+    FpcBadgeComponent,
   ],
   templateUrl: './addons-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './addons-page.component.scss',
 })
 export class AddonsPageComponent implements OnInit {
+  /** Required / inherited meters cannot be detached: no remove action on their rows. */
+  readonly meterRemovable = (row: MeterEditorRow): boolean => isMeterDraftRow(row) || !row.required;
   readonly createModalOpen = signal(false);
   readonly editModalOpen = signal(false);
   readonly deleteConfirmModalOpen = signal(false);
@@ -205,10 +216,10 @@ export class AddonsPageComponent implements OnInit {
   readonly searchPlaceholder = $localize`:@@featureAddons-searchPlaceholder:Search add-ons`;
   readonly baseCurrencyHint = $localize`:@@featureAddons-baseCurrencyHint:The base price is in this currency.`;
 
-  readonly searchQuery = signal('');
-  readonly searchQuery$ = toObservable(this.searchQuery);
-  readonly addons = toSignal(this.facade.getAddons$(), { initialValue: [] as AddonResponse[] });
-  /** Active catalog addons offered as child addons. */
+  /** Search + page + size → `GET /addons?limit&offset&search` (only the shown page; URL q / p / n). */
+  readonly list = dbPagedList((request) => this.addonsService.listAddons(request), { url: '' });
+  readonly addons = this.list.rows;
+  /** Active catalog addons offered as child addons (full list, loaded when a create / edit modal opens). */
   readonly activeAddons = toSignal(this.facade.getActiveAddons$(), { initialValue: [] as AddonResponse[] });
   /** Registered addon modules (their declared child addons are shown locked in the create form). */
   readonly addonModules = signal<AddonModuleDetail[]>([]);
@@ -219,7 +230,6 @@ export class AddonsPageComponent implements OnInit {
   private readonly providers = toSignal(this.serviceTypesFacade.getProviderDetails$(), {
     initialValue: [] as ProviderDetail[],
   });
-  readonly loading$ = this.facade.getAddonsLoading$();
   readonly loadingAny$ = this.facade.getAddonsLoadingAny$();
   readonly creating$ = this.facade.getAddonsCreating$();
   readonly updating$ = this.facade.getAddonsUpdating$();
@@ -325,48 +335,63 @@ export class AddonsPageComponent implements OnInit {
   /** Currency prices of the meter overrides being edited (per modal and meter). */
   readonly overridePrices = new MeterOverridePriceRows();
   addonToDelete: AddonResponse | null = null;
+  readonly noMetersAttachedText = $localize`:@@featureAddons-noMetersYet:No meters attached yet.`;
+  private readonly envVariableWord = $localize`:@@featureAddons-envVariableItem:Variable`;
+  /** Row names of the environment variable editor (screen readers): the key, else "Variable 2". */
+  readonly envVariableItemLabel = (row: EnvVariableFormRow, index: number): string =>
+    row.key.trim() || `${this.envVariableWord} ${index + 1}`;
+  readonly meterItemLabel = (row: MeterEditorRow): string => (isMeterDraftRow(row) ? this.newMeterLabel : row.name);
+  readonly newMeterLabel = $localize`:@@featureAddons-newMeterRow:New meter`;
+  readonly editMeterLabel = DB_DL_EDIT;
+  /** Rows of the meter list editor: the attached meters plus, after the header "+", one draft row (meter select). */
+  readonly meterDraftOpen: Record<string, boolean> = { create: false, edit: false };
+  private readonly meterDraftRow: MeterDraftRow = { draft: true };
+  private readonly meterRowsCache = new Map<
+    string,
+    { source: AttachedMeterResponse[]; draft: boolean; rows: MeterEditorRow[] }
+  >();
+  /** Override inputs as typed (per mode and meter); the working copy holds the parsed values. */
+  private readonly meterEdits = new Map<string, { price?: string; included?: string }>();
+  /** Rows whose override fields are shown (row pencil); collapsed by default. */
+  readonly meterExpansion = new MeterRowExpansion();
+  readonly isMeterDraft = isMeterDraftRow;
+  readonly meterIncludedUsageText = meterIncludedUsageText;
+  readonly meterExtraCurrenciesText = meterExtraCurrenciesText;
   createAttachedMeters: AttachedMeterResponse[] = [];
+  /** Working copy of the edited add-on's meters: changes are saved with the modal's Save. */
   editAttachedMeters: AttachedMeterResponse[] = [];
-  createAddonMeterAttachMeterId = '';
-  createAddonMeterAttachUnitPrice: string | number | null = '';
-  createAddonMeterAttachIncludedUsage: string | number | null = '';
-  editAddonMeterAttachMeterId = '';
-  editAddonMeterAttachUnitPrice: string | number | null = '';
-  editAddonMeterAttachIncludedUsage: string | number | null = '';
+  /** The edited add-on's meters as loaded (the modal's Save sends the difference to the working copy). */
+  private editMeterSnapshot: AttachedMeterResponse[] = [];
   addonMeterAttachLoading = false;
+  /** The modal's Save is sending the meter changes. */
+  addonMeterSaving = false;
   addonMeterAttachError: string | null = null;
 
   ngOnInit(): void {
-    this.searchQuery$
-      .pipe(skip(1), debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((search) => {
-        this.facade.loadAddons({ search: search.trim() || undefined });
-      });
-
-    this.facade.loadAddons();
     this.metersFacade.loadMeters();
     this.serviceTypesFacade.loadProviderDetails();
     this.loadAddonModules();
     this.registerModalCloseWatchers();
   }
 
-  /** Reloads the add-ons with the current search (table toolbar refresh). */
+  /** Reloads the shown page with the current search (table toolbar refresh). */
   onRefresh(): void {
-    this.facade.loadAddons({ search: this.searchQuery().trim() || undefined });
+    this.list.reload();
   }
 
   openCreateModal(): void {
     this.createForm = this.defaultForm();
+    // The child add-on picker offers every active add-on (the table only holds its page).
+    this.facade.loadAddons();
     this.metersFacade.loadMeters();
-    this.createAttachedMeters = [];
-    this.overridePrices.reset('create');
-    this.resetAddonMeterAttachForm('create');
+    this.resetCreateAttachedMeters();
     this.addonMeterAttachError = null;
     this.loadOsImageCatalogs();
     this.openModalWithMonacoLayout(this.createModalOpen);
   }
 
   openEditModal(addon: AddonResponse): void {
+    this.facade.loadAddons();
     this.metersFacade.loadMeters();
     this.loadOsImageCatalogs();
     this.addonsService
@@ -422,9 +447,10 @@ export class AddonsPageComponent implements OnInit {
               ),
         };
         showBillingModal(this.editModalOpen);
-        this.resetAddonMeterAttachForm('edit');
         this.addonMeterAttachError = null;
-        this.editAttachedMeters = detail.meters ?? [];
+        this.addonMeterSaving = false;
+        // Reopening discards unsaved meter changes: the loaded meters are the new snapshot and working copy.
+        this.setEditAttachedMeters(detail.meters ?? []);
         this.loadAddonAttachedMeters(detail.id);
         this.scheduleMonacoLayout();
       });
@@ -473,10 +499,34 @@ export class AddonsPageComponent implements OnInit {
     return mode === 'create' ? this.createAttachedMeters : this.editAttachedMeters;
   }
 
+  private setAttachedMeters(mode: string, meters: AttachedMeterResponse[]): void {
+    if (mode === 'create') this.createAttachedMeters = meters;
+    else this.editAttachedMeters = meters;
+  }
+
   availableMetersForAddonAttach(meters: MeterResponse[] | null, mode: string): MeterResponse[] {
     const attachedIds = new Set(this.attachedMetersFor(mode).map((item) => item.meterId));
 
     return (meters ?? []).filter((meter) => !attachedIds.has(meter.id));
+  }
+
+  /** Loaded meters of the edited add-on: new snapshot and working copy (unsaved meter changes are dropped). */
+  private setEditAttachedMeters(meters: AttachedMeterResponse[]): void {
+    this.editMeterSnapshot = cloneAttachedMeters(meters);
+    this.editAttachedMeters = cloneAttachedMeters(meters);
+    this.overridePrices.reset('edit');
+    this.clearMeterEdits('edit');
+    this.meterExpansion.reset('edit');
+    this.meterDraftOpen['edit'] = false;
+  }
+
+  /** Fresh meter state of the create modal. */
+  private resetCreateAttachedMeters(): void {
+    this.createAttachedMeters = [];
+    this.overridePrices.reset('create');
+    this.clearMeterEdits('create');
+    this.meterExpansion.reset('create');
+    this.meterDraftOpen['create'] = false;
   }
 
   loadAddonAttachedMeters(addonId: string): void {
@@ -487,8 +537,7 @@ export class AddonsPageComponent implements OnInit {
       .pipe(take(1))
       .subscribe({
         next: (meters) => {
-          this.editAttachedMeters = meters;
-          this.overridePrices.reset('edit');
+          this.setEditAttachedMeters(meters);
           this.addonMeterAttachLoading = false;
         },
         error: (error: unknown) => {
@@ -498,162 +547,141 @@ export class AddonsPageComponent implements OnInit {
       });
   }
 
-  resetAddonMeterAttachForm(mode: string): void {
-    if (mode === 'create') {
-      this.createAddonMeterAttachMeterId = '';
-      this.createAddonMeterAttachUnitPrice = '';
-      this.createAddonMeterAttachIncludedUsage = '';
+  /** Stable rows array (the list editor tracks rows by reference). */
+  meterRowsFor(mode: string): MeterEditorRow[] {
+    const source = this.attachedMetersFor(mode);
+    const draft = this.meterDraftOpen[mode] === true;
+    const cached = this.meterRowsCache.get(mode);
+
+    if (cached && cached.source === source && cached.draft === draft) return cached.rows;
+
+    const rows: MeterEditorRow[] = draft ? [...source, this.meterDraftRow] : [...source];
+
+    this.meterRowsCache.set(mode, { source, draft, rows });
+
+    return rows;
+  }
+
+  /** Header "+": opens the draft row (meter select) at the end of the list. */
+  openMeterDraft(mode: string): void {
+    this.meterDraftOpen[mode] = true;
+  }
+
+  /** Draft row: the picked meter becomes a pending row (saved with the modal's Save); the draft closes. */
+  pickDraftMeter(mode: string, meterId: string, meters: readonly MeterResponse[]): void {
+    const meter = meters.find((item) => item.id === meterId);
+
+    if (!meter) return;
+
+    this.setAttachedMeters(mode, [...this.attachedMetersFor(mode), toPendingAttachedMeter(meter, null, null)]);
+    this.meterDraftOpen[mode] = false;
+  }
+
+  /** Trash of a row: discards the draft row or removes the meter from the working copy (required ones stay). */
+  removeMeterRow(mode: string, index: number): void {
+    const row = this.meterRowsFor(mode)[index];
+
+    if (!row) return;
+
+    if (isMeterDraftRow(row)) {
+      this.meterDraftOpen[mode] = false;
 
       return;
     }
 
-    this.editAddonMeterAttachMeterId = '';
-    this.editAddonMeterAttachUnitPrice = '';
-    this.editAddonMeterAttachIncludedUsage = '';
-  }
+    if (!this.meterRemovable(row)) return;
 
-  attachAddonMeter(mode: string): void {
-    const meterId = mode === 'create' ? this.createAddonMeterAttachMeterId : this.editAddonMeterAttachMeterId;
-    const unitPriceRaw = optionalNumberInputValue(
-      mode === 'create' ? this.createAddonMeterAttachUnitPrice : this.editAddonMeterAttachUnitPrice,
+    this.setAttachedMeters(
+      mode,
+      this.attachedMetersFor(mode).filter((item) => item.meterId !== row.meterId),
     );
-    const includedUsageRaw = optionalNumberInputValue(
-      mode === 'create' ? this.createAddonMeterAttachIncludedUsage : this.editAddonMeterAttachIncludedUsage,
+    this.meterEdits.delete(`${mode}:${row.meterId}`);
+    // A re-added meter starts without override prices.
+    this.overridePrices.set(mode, row.meterId, []);
+  }
+
+  /** Drops the override inputs as typed of a mode (fresh server data, reopened modal). */
+  clearMeterEdits(mode: string): void {
+    for (const key of [...this.meterEdits.keys()]) {
+      if (key.startsWith(`${mode}:`)) this.meterEdits.delete(key);
+    }
+  }
+
+  meterEditValue(mode: string, meter: AttachedMeterResponse, field: 'price' | 'included'): string {
+    const edit = this.meterEdits.get(`${mode}:${meter.meterId}`)?.[field];
+
+    if (edit !== undefined) return edit;
+
+    return field === 'price'
+      ? this.attachedMeterOverrideInput(meter)
+      : this.attachedMeterIncludedUsageOverrideInput(meter);
+  }
+
+  /** An override input of a row: kept as typed and applied to the working copy. */
+  setMeterEdit(mode: string, meter: AttachedMeterResponse, field: 'price' | 'included', value: string): void {
+    const key = `${mode}:${meter.meterId}`;
+
+    this.meterEdits.set(key, { ...this.meterEdits.get(key), [field]: value });
+
+    if (field === 'price') applyMeterUnitPriceOverride(meter, value);
+    else applyMeterIncludedUsageOverride(meter, value);
+  }
+
+  /** The override's currency prices of a row (working copy). */
+  setMeterPrices(mode: string, meter: AttachedMeterResponse, rows: CatalogPriceRow[]): void {
+    this.overridePrices.set(mode, meter.meterId, rows);
+    applyMeterOverridePrices(meter, rows);
+  }
+
+  /** Row pencil: shows / hides the override fields of a meter row. */
+  toggleMeterRow(mode: string, meter: AttachedMeterResponse): void {
+    this.meterExpansion.toggle(mode, meter.meterId);
+  }
+
+  isMeterRowOpen(mode: string, meter: AttachedMeterResponse): boolean {
+    return this.meterExpansion.isOpen(mode, meter.meterId);
+  }
+
+  /**
+   * Modal Save (edit): sends the meter changes (detach, attach, update) and reloads the meters; emits whether all
+   * calls succeeded (errors show above the meter list).
+   */
+  private saveAddonMeterChanges(addonId: string): Observable<boolean> {
+    const changes = meterAttachmentChanges(this.editMeterSnapshot, this.editAttachedMeters);
+
+    if (!hasMeterAttachmentChanges(changes)) return of(true);
+
+    this.addonMeterSaving = true;
+    this.addonMeterAttachError = null;
+
+    return concat(
+      saveMeterAttachments(
+        changes,
+        {
+          attach: (dto) => this.addonsService.attachAddonMeter(addonId, dto),
+          update: (meterId, dto) => this.addonsService.updateAddonMeter(addonId, meterId, dto),
+          detach: (meterId) => this.addonsService.detachAddonMeter(addonId, meterId),
+        },
+        this.overridePrices,
+        'edit',
+        (update) => (this.editMeterSnapshot = update(this.editMeterSnapshot)),
+      ),
+      of(true),
+    ).pipe(
+      tap(() => {
+        this.addonMeterSaving = false;
+        this.loadAddonAttachedMeters(addonId);
+      }),
+      catchError((error: unknown) => {
+        this.addonMeterAttachError =
+          error instanceof MeterAttachmentSaveError
+            ? this.formatMeterHttpError(error.error, error.fallback)
+            : this.formatMeterHttpError(error, 'Failed to save meters');
+        this.addonMeterSaving = false;
+
+        return of(false);
+      }),
     );
-
-    if (!meterId) return;
-
-    if (mode === 'create') {
-      this.addonMeterAttachError = null;
-      this.activeMeters$.pipe(take(1)).subscribe((meters) => {
-        const meter = meters.find((item) => item.id === meterId);
-
-        if (!meter) {
-          this.addonMeterAttachError = 'Selected meter is not available';
-
-          return;
-        }
-
-        const override = unitPriceRaw ? Number(unitPriceRaw) : null;
-        const includedOverride = includedUsageRaw ? Number(includedUsageRaw) : null;
-
-        this.createAttachedMeters = [
-          ...this.createAttachedMeters,
-          this.toPendingAttachedMeter(
-            meter,
-            Number.isFinite(override as number) ? override : null,
-            Number.isFinite(includedOverride as number) ? includedOverride : null,
-          ),
-        ];
-        this.resetAddonMeterAttachForm('create');
-      });
-
-      return;
-    }
-
-    if (!this.editForm.id) return;
-
-    this.addonMeterAttachLoading = true;
-    this.addonMeterAttachError = null;
-    this.addonsService
-      .attachAddonMeter(this.editForm.id, {
-        meterId,
-        unitPriceNet: unitPriceRaw ? Number(unitPriceRaw) : undefined,
-        includedUsage: includedUsageRaw ? Number(includedUsageRaw) : undefined,
-      })
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.resetAddonMeterAttachForm('edit');
-          this.loadAddonAttachedMeters(this.editForm.id);
-          this.facade.loadAddons();
-        },
-        error: (error: unknown) => {
-          this.addonMeterAttachError = this.formatMeterHttpError(error, 'Failed to attach meter');
-          this.addonMeterAttachLoading = false;
-        },
-      });
-  }
-
-  updateAttachedAddonMeter(
-    mode: string,
-    meter: AttachedMeterResponse,
-    unitPriceInput: string,
-    includedUsageInput: string,
-  ): void {
-    const trimmed = unitPriceInput.trim();
-    const override = trimmed ? Number(trimmed) : null;
-    const includedTrimmed = includedUsageInput.trim();
-    const includedOverride = includedTrimmed ? Number(includedTrimmed) : null;
-
-    if (mode === 'create') {
-      this.createAttachedMeters = this.createAttachedMeters.map((item) =>
-        item.meterId === meter.meterId
-          ? {
-              ...item,
-              unitPriceNetOverride: Number.isFinite(override as number) ? override : null,
-              effectiveUnitPriceNet:
-                Number.isFinite(override as number) && override != null ? override : item.defaultUnitPriceNet,
-              includedUsageOverride: Number.isFinite(includedOverride as number) ? includedOverride : null,
-              effectiveIncludedUsage:
-                Number.isFinite(includedOverride as number) && includedOverride != null
-                  ? includedOverride
-                  : item.defaultIncludedUsage,
-              prices: this.overridePrices.payload('create', item.meterId, override != null) ?? item.prices,
-            }
-          : item,
-      );
-
-      return;
-    }
-
-    if (!this.editForm.id) return;
-
-    this.addonMeterAttachLoading = true;
-    this.addonMeterAttachError = null;
-    this.addonsService
-      .updateAddonMeter(this.editForm.id, meter.meterId, {
-        unitPriceNet: trimmed ? Number(trimmed) : null,
-        includedUsage: includedTrimmed ? Number(includedTrimmed) : null,
-        prices: this.overridePrices.payload('edit', meter.meterId, Boolean(trimmed)),
-      })
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.loadAddonAttachedMeters(this.editForm.id);
-          this.facade.loadAddons();
-        },
-        error: (error: unknown) => {
-          this.addonMeterAttachError = this.formatMeterHttpError(error, 'Failed to update meter price');
-          this.addonMeterAttachLoading = false;
-        },
-      });
-  }
-
-  detachAddonMeter(mode: string, meterId: string): void {
-    if (mode === 'create') {
-      this.createAttachedMeters = this.createAttachedMeters.filter((item) => item.meterId !== meterId);
-
-      return;
-    }
-
-    if (!this.editForm.id) return;
-
-    this.addonMeterAttachLoading = true;
-    this.addonMeterAttachError = null;
-    this.addonsService
-      .detachAddonMeter(this.editForm.id, meterId)
-      .pipe(take(1))
-      .subscribe({
-        next: () => {
-          this.loadAddonAttachedMeters(this.editForm.id);
-          this.facade.loadAddons();
-        },
-        error: (error: unknown) => {
-          this.addonMeterAttachError = this.formatMeterHttpError(error, 'Failed to detach meter');
-          this.addonMeterAttachLoading = false;
-        },
-      });
   }
 
   attachedMeterOverrideInput(meter: AttachedMeterResponse): string {
@@ -666,30 +694,6 @@ export class AddonsPageComponent implements OnInit {
 
   addonMeterCount(addon: AddonResponse): number {
     return addon.meters?.length ?? 0;
-  }
-
-  private toPendingAttachedMeter(
-    meter: MeterResponse,
-    unitPriceNetOverride: number | null,
-    includedUsageOverride: number | null,
-  ): AttachedMeterResponse {
-    return {
-      meterId: meter.id,
-      key: meter.key,
-      name: meter.name,
-      description: meter.description ?? null,
-      unitLabel: meter.unitLabel ?? null,
-      aggregator: meter.aggregator,
-      defaultUnitPriceNet: meter.defaultUnitPriceNet,
-      unitPriceNetOverride,
-      effectiveUnitPriceNet: unitPriceNetOverride != null ? unitPriceNetOverride : meter.defaultUnitPriceNet,
-      defaultIncludedUsage: meter.defaultIncludedUsage ?? 0,
-      includedUsageOverride,
-      effectiveIncludedUsage: includedUsageOverride != null ? includedUsageOverride : (meter.defaultIncludedUsage ?? 0),
-      isActive: meter.isActive,
-      source: 'manual',
-      required: false,
-    };
   }
 
   private flushPendingCreateAddonMeters(pendingMeters?: AttachedMeterResponse[]): void {
@@ -711,22 +715,14 @@ export class AddonsPageComponent implements OnInit {
           return forkJoin(
             pending.map((meter) =>
               this.addonsService
-                .attachAddonMeter(addon.id, {
-                  meterId: meter.meterId,
-                  unitPriceNet: meter.unitPriceNetOverride ?? undefined,
-                  includedUsage: meter.includedUsageOverride ?? undefined,
-                  prices:
-                    meter.unitPriceNetOverride != null
-                      ? (this.overridePrices.payload('create', meter.meterId, true) ?? meter.prices)
-                      : undefined,
-                })
+                .attachAddonMeter(addon.id, attachMeterPayload(meter, this.overridePrices, 'create'))
                 .pipe(catchError(() => of(null))),
             ),
           );
         }),
         take(1),
       )
-      .subscribe(() => this.facade.loadAddons());
+      .subscribe(() => this.list.reload());
   }
 
   private formatMeterHttpError(error: unknown, fallback: string): string {
@@ -768,10 +764,18 @@ export class AddonsPageComponent implements OnInit {
     this.facade.createAddon(this.buildCreateDto(this.createForm));
   }
 
+  /** Edit Save: the meter changes first (detach, attach, update), then the add-on itself. */
   onSubmitEdit(): void {
-    if (!this.editForm.id || !this.isValid(this.editForm)) return;
+    if (!this.editForm.id || !this.isValid(this.editForm) || this.addonMeterSaving) return;
 
-    this.facade.updateAddon(this.editForm.id, this.buildUpdateDto(this.editForm));
+    const id = this.editForm.id;
+    const dto = this.buildUpdateDto(this.editForm);
+
+    this.saveAddonMeterChanges(id)
+      .pipe(take(1))
+      .subscribe((saved) => {
+        if (saved) this.facade.updateAddon(id, dto);
+      });
   }
 
   confirmDelete(): void {
@@ -814,7 +818,7 @@ export class AddonsPageComponent implements OnInit {
   private finishBulk(result: DbBulkResult): void {
     this.bulkResult.set(result);
     this.selected.set([]);
-    this.facade.loadAddons({ search: this.searchQuery().trim() || undefined });
+    this.list.reload();
   }
 
   implementationTypeLabel(type: AddonImplementationType): string {
@@ -879,6 +883,11 @@ export class AddonsPageComponent implements OnInit {
       form.moduleEnvFields = [];
       form.moduleDefaultValues = {};
     }
+  }
+
+  /** The env rows of a form (typed for the list editor: the form template's `form` context is untyped). */
+  envVariableRowsOf(form: AddonForm): EnvVariableFormRow[] {
+    return form.environmentVariableRows;
   }
 
   addEnvVariable(form: AddonForm): void {
@@ -1196,8 +1205,9 @@ export class AddonsPageComponent implements OnInit {
 
         this.createForm = this.defaultForm();
         this.createAttachedMeters = [];
-        this.resetAddonMeterAttachForm('create');
+        this.meterDraftOpen['create'] = false;
         this.addonMeterAttachError = null;
+        this.list.reload();
         this.flushPendingCreateAddonMeters(pendingMeters);
       },
     });
@@ -1208,9 +1218,9 @@ export class AddonsPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.editForm = { ...this.defaultForm(), id: '' };
-        this.editAttachedMeters = [];
-        this.resetAddonMeterAttachForm('edit');
+        this.setEditAttachedMeters([]);
         this.addonMeterAttachError = null;
+        this.list.reload();
       },
     });
     watchBillingMutationModalClose({
@@ -1220,6 +1230,7 @@ export class AddonsPageComponent implements OnInit {
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.addonToDelete = null;
+        this.list.reload();
       },
     });
   }

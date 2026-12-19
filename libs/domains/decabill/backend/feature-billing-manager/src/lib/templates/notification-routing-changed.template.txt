@@ -1,0 +1,12 @@
+Notification routing changed
+
+Dear {{recipientName}},
+
+The recipients of the following notifications of your customer account were changed{{#if referenceValue}} for documents with the reference "{{referenceValue}}"{{/if}}:
+{{#each groups}}
+- {{this}}
+{{/each}}
+
+From now on these emails go to the addresses set {{#if referenceValue}}on this reference{{else}}under "Custom notification routing" in your customer profile{{/if}}.
+
+If you did not make or request this change, please contact support immediately.

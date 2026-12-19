@@ -1,0 +1,18 @@
+{{#> email-layout}}
+<h1 class="email-title">Notification routing changed</h1>
+<p>Dear {{recipientName}},</p>
+<p>
+  The recipients of the following notifications of your customer account were changed{{#if referenceValue}} for
+  documents with the reference "<strong>{{referenceValue}}</strong>"{{/if}}:
+</p>
+<ul>
+  {{#each groups}}
+  <li>{{this}}</li>
+  {{/each}}
+</ul>
+<p>
+  From now on these emails go to the addresses set {{#if referenceValue}}on this reference{{else}}under "Custom
+  notification routing" in your customer profile{{/if}}.
+</p>
+<p>If you did not make or request this change, please contact support immediately.</p>
+{{/email-layout}}

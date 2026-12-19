@@ -8,8 +8,10 @@ import {
   input,
   output,
   signal,
+  TemplateRef,
   untracked,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -28,11 +30,17 @@ import {
   FpcEmptyStateComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcItemCardComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
+import {
+  type BillingModalSwapState,
+  restoreUnderlyingBillingModal,
+  swapToOverlayBillingModal,
+} from '../../billing-modal';
 import { DB_DL_DELETE } from '../../shared/data-list';
 import { SHOP_IMAGE_ACCEPT, SHOP_IMAGE_MAX_BYTES, SHOP_IMAGE_TYPES, SHOP_IMAGES_MAX } from '../inventory-shop.util';
 
@@ -70,6 +78,7 @@ export type ShopImagesOwnerKind = 'article' | 'plan';
     FpcEmptyStateComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
   ],
@@ -81,6 +90,11 @@ export class InventoryArticleImagesComponent {
   /** Id of the article or plan (see `kind`). */
   readonly articleId = input.required<string>();
   readonly kind = input<ShopImagesOwnerKind>('article');
+  /**
+   * The open state of the modal this component sits in (a plan's edit modal), if any: the delete confirmation and the
+   * alternative-text dialog then swap with that modal instead of stacking on top of it.
+   */
+  readonly hostModalOpen = input<WritableSignal<boolean> | null>(null);
   /** Emitted after the list changed (the owner's picture count). */
   readonly changed = output<number>();
 
@@ -88,10 +102,18 @@ export class InventoryArticleImagesComponent {
   private readonly plansService = inject(ServicePlansService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  /**
+   * The upload action (muted icon button and its file input), for the owner to render in its card header or section
+   * label row via `ngTemplateOutlet`, like the "+" of a list editor.
+   */
+  readonly uploadAction = viewChild.required<TemplateRef<unknown>>('uploadAction');
 
   readonly accept = SHOP_IMAGE_ACCEPT;
   readonly maxImages = SHOP_IMAGES_MAX;
   readonly uploadLabel = $localize`:@@featureShopAdmin-pictureUpload:Upload picture`;
+  private readonly uploadHint = $localize`:@@featureShopAdmin-picturesHint:PNG, JPEG or WebP, up to 5 MB each.`;
+  /** Hover text of the upload action: what it does and which files it takes. */
+  readonly uploadTitle = `${this.uploadLabel} (${this.uploadHint})`;
   readonly moveLeftLabel = $localize`:@@featureShopAdmin-pictureMoveLeft:Move left`;
   readonly moveRightLabel = $localize`:@@featureShopAdmin-pictureMoveRight:Move right`;
   readonly editAltLabel = $localize`:@@featureShopAdmin-pictureEditAlt:Edit alternative text`;
@@ -111,6 +133,7 @@ export class InventoryArticleImagesComponent {
   altText = '';
   readonly confirmOpen = signal(false);
   readonly deleteTarget = signal<ShopImage | null>(null);
+  private readonly hostSwap: BillingModalSwapState = { suspended: false };
 
   constructor() {
     effect(() => {
@@ -177,7 +200,7 @@ export class InventoryArticleImagesComponent {
     this.error.set(null);
     this.altTarget.set(image);
     this.altText = image.altText ?? '';
-    this.altOpen.set(true);
+    this.openOverlay(this.altOpen);
   }
 
   saveAltText(): void {
@@ -187,6 +210,7 @@ export class InventoryArticleImagesComponent {
 
     this.run(this.api().update(this.articleId(), target.id, { altText: this.altText.trim() || null }), (images) => {
       this.altOpen.set(false);
+      this.restoreHost();
       this.setImages(images);
     });
   }
@@ -194,7 +218,26 @@ export class InventoryArticleImagesComponent {
   askDelete(image: ShopImage): void {
     this.error.set(null);
     this.deleteTarget.set(image);
-    this.confirmOpen.set(true);
+    this.openOverlay(this.confirmOpen);
+  }
+
+  /** A dialog of this component closed (cancel, close button, Escape, or done): bring the host modal back. */
+  onOverlayOpenChange(open: boolean): void {
+    if (!open) this.restoreHost();
+  }
+
+  private openOverlay(overlayOpen: WritableSignal<boolean>): void {
+    swapToOverlayBillingModal({
+      underlyingOpen: this.hostModalOpen() ?? undefined,
+      overlayOpen,
+      swapState: this.hostSwap,
+    });
+  }
+
+  private restoreHost(): void {
+    const host = this.hostModalOpen();
+
+    if (host) restoreUnderlyingBillingModal({ underlyingOpen: host, swapState: this.hostSwap });
   }
 
   runDelete(): void {
@@ -204,6 +247,7 @@ export class InventoryArticleImagesComponent {
 
     this.run(this.api().delete(this.articleId(), target.id), () => {
       this.confirmOpen.set(false);
+      this.restoreHost();
       this.deleteTarget.set(null);
       this.previews.update((previews) => {
         const next = { ...previews };

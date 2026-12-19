@@ -16,7 +16,7 @@ describe('ProjectTicketAttachmentsController', () => {
         meta: { contentType, fileName: 'evil.html' },
       }),
     };
-    const controller = new ProjectTicketAttachmentsController(attachments as never);
+    const controller = new ProjectTicketAttachmentsController(attachments as never, {} as never);
     const headers: Record<string, string> = {};
     const res = { setHeader: jest.fn((name: string, value: string) => (headers[name] = value)) };
 
@@ -56,5 +56,51 @@ describe('ProjectTicketAttachmentsController', () => {
       'image/webp',
       'text/plain',
     ]);
+  });
+
+  describe('live board updates', () => {
+    function setup(broadcast = jest.fn().mockResolvedValue(undefined)) {
+      const attachments = {
+        upload: jest.fn().mockResolvedValue({ id: attachmentId }),
+        delete: jest.fn().mockResolvedValue(undefined),
+      };
+      const tickets = { broadcastTicketChanged: broadcast };
+      const controller = new ProjectTicketAttachmentsController(attachments as never, tickets as never);
+
+      return { controller, attachments, broadcast };
+    }
+
+    it('broadcasts the ticket after an upload and after a delete', async () => {
+      const { controller, broadcast } = setup();
+      const req = {} as never;
+
+      await expect(controller.upload(projectId, ticketId, { buffer: Buffer.from('x') }, req)).resolves.toEqual({
+        id: attachmentId,
+      });
+      expect(broadcast).toHaveBeenLastCalledWith(projectId, ticketId, req);
+
+      await controller.delete(projectId, ticketId, attachmentId, req);
+      expect(broadcast).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not fail the request when the broadcast fails', async () => {
+      const { controller, attachments } = setup(jest.fn().mockRejectedValue(new Error('socket down')));
+
+      await expect(controller.upload(projectId, ticketId, { buffer: Buffer.from('x') }, {} as never)).resolves.toEqual({
+        id: attachmentId,
+      });
+      await expect(controller.delete(projectId, ticketId, attachmentId, {} as never)).resolves.toBeUndefined();
+      expect(attachments.delete).toHaveBeenCalled();
+    });
+
+    it('does not broadcast when the attachment change fails', async () => {
+      const { controller, attachments, broadcast } = setup();
+
+      attachments.upload.mockRejectedValueOnce(new Error('too large'));
+      await expect(controller.upload(projectId, ticketId, { buffer: Buffer.from('x') }, {} as never)).rejects.toThrow(
+        'too large',
+      );
+      expect(broadcast).not.toHaveBeenCalled();
+    });
   });
 });

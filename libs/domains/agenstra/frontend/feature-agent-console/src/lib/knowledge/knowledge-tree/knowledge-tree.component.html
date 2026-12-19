@@ -374,17 +374,25 @@
   [(open)]="renameModalOpen"
   i18n-title="@@featureKnowledgeTree-renameModalTitle"
   title="Rename item"
+  size="lg"
   (closed)="onCancelRename()"
 >
-  <fpc-form-field forId="knowledgeRenameTitle" i18n-label="@@featureKnowledgeTree-renameTitleLabel" label="Title">
-    <fpc-form-control
-      controlId="knowledgeRenameTitle"
-      [ngModel]="renameDraft()"
-      (ngModelChange)="renameDraft.set($event)"
-      (keydown.enter)="onConfirmRename()"
-      (keydown.escape)="onCancelRename()"
-    />
-  </fpc-form-field>
+  <fpc-item-card
+    class="d-block"
+    title="Details"
+    i18n-title="@@featureKnowledgeTree-renameCardTitle"
+    data-testid="knowledge-rename-details-card"
+  >
+    <fpc-form-field forId="knowledgeRenameTitle" i18n-label="@@featureKnowledgeTree-renameTitleLabel" label="Title">
+      <fpc-form-control
+        controlId="knowledgeRenameTitle"
+        [ngModel]="renameDraft()"
+        (ngModelChange)="renameDraft.set($event)"
+        (keydown.enter)="onConfirmRename()"
+        (keydown.escape)="onCancelRename()"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button variant="primary" [disabled]="!renameDraft().trim()" (clicked)="onConfirmRename()">
       <span i18n="@@featureKnowledgeTree-rename">Rename</span>
@@ -396,24 +404,32 @@
   [(open)]="moveModalOpen"
   i18n-title="@@featureKnowledgeTree-moveModalTitle"
   title="Move item"
+  size="lg"
   (closed)="onCancelMove()"
 >
-  <fpc-form-field
-    forId="knowledgeMoveParentId"
-    i18n-label="@@featureKnowledgeTree-destinationFolder"
-    label="Destination folder"
+  <fpc-item-card
+    class="d-block"
+    title="Location"
+    i18n-title="@@featureKnowledgeTree-moveCardTitle"
+    data-testid="knowledge-move-location-card"
   >
-    <fpc-form-control
-      controlType="select"
-      controlId="knowledgeMoveParentId"
-      [ngModel]="moveTargetParentId() ?? ''"
-      (ngModelChange)="moveTargetParentId.set($event || null)"
+    <fpc-form-field
+      forId="knowledgeMoveParentId"
+      i18n-label="@@featureKnowledgeTree-destinationFolder"
+      label="Destination folder"
     >
-      @for (opt of moveParentOptions(); track opt.id) {
-        <option [value]="opt.id ?? ''">{{ opt.label }}</option>
-      }
-    </fpc-form-control>
-  </fpc-form-field>
+      <fpc-form-control
+        controlType="select"
+        controlId="knowledgeMoveParentId"
+        [ngModel]="moveTargetParentId() ?? ''"
+        (ngModelChange)="moveTargetParentId.set($event || null)"
+      >
+        @for (opt of moveParentOptions(); track opt.id) {
+          <option [value]="opt.id ?? ''">{{ opt.label }}</option>
+        }
+      </fpc-form-control>
+    </fpc-form-field>
+  </fpc-item-card>
   <div *fpcModalFooter>
     <fpc-button variant="primary" (clicked)="onConfirmMove()" i18n="@@featureKnowledgeTree-move">Move</fpc-button>
   </div>

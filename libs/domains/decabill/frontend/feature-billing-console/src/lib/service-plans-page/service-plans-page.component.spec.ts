@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
   AddonsFacade,
   AdminBillingService,
@@ -97,16 +97,18 @@ const plan = (id: string, isActive = true): ServicePlanResponse =>
   }) as unknown as ServicePlanResponse;
 
 describe('ServicePlansPageComponent (data list)', () => {
-  let service: { updateServicePlan: jest.Mock; deleteServicePlan: jest.Mock };
+  let service: { listServicePlans: jest.Mock; updateServicePlan: jest.Mock; deleteServicePlan: jest.Mock };
   let plansFacade: Record<string, unknown>;
   let dnsZones: { listZones: jest.Mock; getPlanZoneOffers: jest.Mock; setPlanZoneOffers: jest.Mock };
   let component: ServicePlansPageComponent;
 
   beforeEach(() => {
-    service = { updateServicePlan: jest.fn(), deleteServicePlan: jest.fn() };
+    service = {
+      listServicePlans: jest.fn(() => of([plan('p1'), plan('p2'), plan('p3', false)])),
+      updateServicePlan: jest.fn(),
+      deleteServicePlan: jest.fn(),
+    };
     plansFacade = facadeStub({
-      getServicePlans$: jest.fn(() => of([plan('p1'), plan('p2'), plan('p3', false)])),
-      getServicePlansLoading$: jest.fn(() => of(false)),
       getServicePlansError$: jest.fn(() => of(null)),
       loadServicePlans: jest.fn(),
     });
@@ -172,7 +174,68 @@ describe('ServicePlansPageComponent (data list)', () => {
     expect(component.serverTypeMultiOptions().map((option) => option.hint)).toEqual([undefined, undefined]);
   });
 
+  /** Runs the paging effect and its search debounce. */
+  function settle(): void {
+    TestBed.tick();
+    tick(300);
+    TestBed.tick();
+  }
+
+  it('loads one table page (pageSize + 1 rows) instead of every plan', fakeAsync(() => {
+    component.ngOnInit();
+    settle();
+
+    expect(service.listServicePlans).toHaveBeenCalledTimes(1);
+    expect(service.listServicePlans).toHaveBeenCalledWith({
+      search: undefined,
+      limit: component.paging.pageSize() + 1,
+      offset: 0,
+    });
+    expect(plansFacade['loadServicePlans']).not.toHaveBeenCalled();
+    expect(component.servicePlans().map((p) => p.id)).toEqual(['p1', 'p2', 'p3']);
+    expect(component.plansHasNext()).toBe(false);
+  }));
+
+  it('shows pageSize rows with hasNext, sends search and offset to the API', fakeAsync(() => {
+    service.listServicePlans.mockReturnValue(of([plan('a'), plan('b'), plan('c')]));
+    component.paging.pageSize.set(2);
+    settle();
+
+    expect(component.servicePlans().map((p) => p.id)).toEqual(['a', 'b']);
+    expect(component.plansHasNext()).toBe(true);
+
+    component.paging.page.set(2);
+    settle();
+    expect(service.listServicePlans).toHaveBeenLastCalledWith({ search: undefined, limit: 3, offset: 2 });
+
+    component.paging.search.set('gold');
+    component.paging.page.set(1);
+    settle();
+    expect(service.listServicePlans).toHaveBeenLastCalledWith({ search: 'gold', limit: 3, offset: 0 });
+  }));
+
+  it('falls back to the previous page when the current one came back empty, shows load errors', fakeAsync(() => {
+    component.paging.pageSize.set(2);
+    component.paging.page.set(2);
+    service.listServicePlans.mockImplementation(({ offset }: { offset: number }) =>
+      of(offset === 0 ? [plan('a')] : []),
+    );
+    settle();
+    settle();
+
+    expect(component.paging.page()).toBe(1);
+    expect(component.servicePlans().map((p) => p.id)).toEqual(['a']);
+
+    service.listServicePlans.mockReturnValue(throwError(() => new Error('Boom')));
+    component.onRefresh();
+    expect(component.plansError()).toBe('Boom');
+    expect(component.plansLoading()).toBe(false);
+  }));
+
   it('bulk Deactivate / Delete fan out per plan with per-item results (incl. denied)', async () => {
+    const reload = jest.spyOn(component.paging, 'reload').mockImplementation(() => undefined);
+
+    component.servicePlans.set([plan('p1'), plan('p2'), plan('p3', false)]);
     service.updateServicePlan.mockReturnValue(of({}));
     component.selected.set(['p1', 'p3']);
     await component.setActiveSelected(false);
@@ -186,7 +249,9 @@ describe('ServicePlansPageComponent (data list)', () => {
     await component.deleteSelected();
     expect(service.deleteServicePlan).toHaveBeenCalledTimes(2);
     expect(component.bulkResult()?.message).toContain('1 not allowed');
-    expect(plansFacade['loadServicePlans']).toHaveBeenCalled();
+    // The current page is reloaded (not the whole list).
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(plansFacade['loadServicePlans']).not.toHaveBeenCalled();
   });
 
   it('articles per billing period: add / remove rows, validate and restore them when editing', () => {
@@ -456,5 +521,62 @@ describe('ServicePlansPageComponent (data list)', () => {
     component.openEditModal({ ...plan('p2'), basePrice: '5', marginFixed: '1' } as unknown as ServicePlanResponse);
     expect(component.planBaseCurrency('edit')).toBe('EUR');
     expect(component.editForm.basePrice).toBe('5');
+  });
+  it('usage meters: inherited rows stay read only; changes are sent with the modal Save', () => {
+    const attached = (meterId: string, extra: Record<string, unknown> = {}) => ({
+      meterId,
+      key: `meter_${meterId}`,
+      name: `Meter ${meterId}`,
+      aggregator: 'sum',
+      defaultUnitPriceNet: 0.5,
+      unitPriceNetOverride: null,
+      effectiveUnitPriceNet: 0.5,
+      defaultIncludedUsage: 0,
+      includedUsageOverride: null,
+      effectiveIncludedUsage: 0,
+      isActive: true,
+      required: false,
+      ...extra,
+    });
+    const meterCalls = {
+      listPlanMeters: jest.fn(() => of([attached('m0', { inherited: true }), attached('m1'), attached('m2')])),
+      attachPlanMeter: jest.fn(() => of({})),
+      updatePlanMeter: jest.fn(() => of({})),
+      detachPlanMeter: jest.fn(() => of(undefined)),
+    };
+
+    Object.assign(service, meterCalls);
+    component.openEditModal({ ...plan('p1'), basePrice: '10' } as unknown as ServicePlanResponse);
+
+    const [inherited, first] = component.editAttachedMeters;
+
+    expect(component.meterRemovable(inherited)).toBe(false);
+    component.setMeterEdit('edit', inherited, 'price', '9');
+    expect(inherited.unitPriceNetOverride).toBeNull();
+
+    component.toggleMeterRow('edit', first);
+    expect(component.isMeterRowOpen('edit', first)).toBe(true);
+    component.setMeterEdit('edit', first, 'included', '10');
+    component.toggleMeterRow('edit', first);
+    expect(component.isMeterRowOpen('edit', first)).toBe(false);
+    component.removeMeterRow('edit', 2);
+    component.openMeterDraft('edit');
+    component.pickDraftMeter('edit', 'm3', [
+      { id: 'm3', key: 'meter_m3', name: 'Meter m3', aggregator: 'sum', defaultUnitPriceNet: 1, isActive: true },
+    ] as never);
+    expect(meterCalls.attachPlanMeter).not.toHaveBeenCalled();
+
+    component.onSubmitEdit();
+
+    expect(meterCalls.detachPlanMeter).toHaveBeenCalledTimes(1);
+    expect(meterCalls.detachPlanMeter).toHaveBeenCalledWith('p1', 'm2');
+    expect(meterCalls.attachPlanMeter).toHaveBeenCalledWith('p1', expect.objectContaining({ meterId: 'm3' }));
+    expect(meterCalls.updatePlanMeter).toHaveBeenCalledTimes(1);
+    expect(meterCalls.updatePlanMeter).toHaveBeenCalledWith('p1', 'm1', {
+      unitPriceNet: null,
+      includedUsage: 10,
+      prices: undefined,
+    });
+    expect(plansFacade['updateServicePlan']).toHaveBeenCalledWith('p1', expect.objectContaining({ name: 'Plan p1' }));
   });
 });

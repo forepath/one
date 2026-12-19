@@ -24,12 +24,15 @@ import {
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
+  FpcConfirmDialogComponent,
+  FpcEmptyStateComponent,
   FpcFormCheckComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
   FpcModalComponent,
   FpcModalFooterDirective,
   FpcSpinnerComponent,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { filter, take } from 'rxjs';
 
@@ -38,6 +41,11 @@ import {
   DEFAULT_BILLING_COUNTRY_CODE,
   type BillingCountryOption,
 } from '../../billing-country-options';
+import {
+  restoreUnderlyingBillingModal,
+  swapToOverlayBillingModal,
+  type BillingModalSwapState,
+} from '../../billing-modal';
 import { DeliveryAddressLinesComponent } from '../delivery-address-lines/delivery-address-lines.component';
 
 /** Form model of one delivery address (strings, as the inputs bind them). */
@@ -82,7 +90,7 @@ function optionalText(value: string): string | null {
 /**
  * Manager of the customer's saved delivery addresses (Orders page card, article order modal, plan order wizard,
  * overview): list with the default badge, add / edit form (prefill from the billing profile), set default, delete
- * (inline confirmation, so no second dialog stacks on top of this one). Emits `closed` when the dialog closed (callers
+ * (a confirm dialog swapped in for this one and swapped back when it closes, so no dialogs stack). Emits `closed` when the dialog closed (callers
  * that swapped another modal away restore it then).
  */
 @Component({
@@ -90,18 +98,21 @@ function optionalText(value: string): string | null {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FpcItemCardComponent,
     DeliveryAddressLinesComponent,
     AsyncPipe,
     FormsModule,
     FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
+    FpcConfirmDialogComponent,
     FpcFormCheckComponent,
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcSpinnerComponent,
+    FpcEmptyStateComponent,
   ],
   templateUrl: './delivery-addresses-modal.component.html',
 })
@@ -124,8 +135,15 @@ export class DeliveryAddressesModalComponent {
   readonly view = signal<DeliveryAddressesView>('list');
   /** Address being edited; null while adding a new one. */
   readonly editingId = signal<string | null>(null);
-  /** Address waiting for the inline delete confirmation. */
-  readonly deleteCandidateId = signal<string | null>(null);
+  /** Address waiting in the delete confirm dialog (swapped in for this modal). */
+  readonly pendingDelete = signal<DeliveryAddress | null>(null);
+  readonly deleteConfirmOpen = signal(false);
+  readonly pendingDeleteTitle = computed(() => {
+    const address = this.pendingDelete();
+
+    return address ? this.addressTitle(address) : null;
+  });
+  private readonly deleteSwap: BillingModalSwapState = { suspended: false };
   form: DeliveryAddressForm = emptyForm(false);
 
   readonly modalTitle = computed(() =>
@@ -153,7 +171,6 @@ export class DeliveryAddressesModalComponent {
 
     this.shopFacade.deliveryAddressMutated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((action) => {
       if (action.type === mutateDeliveryAddressSuccess.type && this.open()) {
-        this.deleteCandidateId.set(null);
         this.backToList();
       }
     });
@@ -165,14 +182,12 @@ export class DeliveryAddressesModalComponent {
 
   startAdd(): void {
     this.editingId.set(null);
-    this.deleteCandidateId.set(null);
     this.form = emptyForm(this.addresses().length === 0);
     this.view.set('form');
   }
 
   startEdit(address: DeliveryAddress): void {
     this.editingId.set(address.id);
-    this.deleteCandidateId.set(null);
     this.form = {
       label: address.label ?? '',
       recipientName: address.recipientName ?? '',
@@ -273,31 +288,49 @@ export class DeliveryAddressesModalComponent {
     this.shopFacade.setDefaultDeliveryAddress(address.id);
   }
 
+  /** Swaps this modal for the delete confirm dialog; {@link onDeleteConfirmOpenChange} swaps it back. */
   requestDelete(address: DeliveryAddress): void {
-    this.deleteCandidateId.set(address.id);
-  }
-
-  cancelDelete(): void {
-    this.deleteCandidateId.set(null);
-  }
-
-  confirmDelete(address: DeliveryAddress): void {
     if (this.saving()) {
+      return;
+    }
+
+    this.pendingDelete.set(address);
+    swapToOverlayBillingModal({
+      underlyingOpen: this.open,
+      overlayOpen: this.deleteConfirmOpen,
+      swapState: this.deleteSwap,
+    });
+  }
+
+  confirmDelete(): void {
+    const address = this.pendingDelete();
+
+    if (!address || this.saving()) {
       return;
     }
 
     this.shopFacade.deleteDeliveryAddress(address.id);
   }
 
+  /** The confirm dialog closed (deleted, kept or dismissed): back to the address list. */
+  onDeleteConfirmOpenChange(isOpen: boolean): void {
+    this.deleteConfirmOpen.set(isOpen);
+
+    if (isOpen) {
+      return;
+    }
+
+    this.pendingDelete.set(null);
+    restoreUnderlyingBillingModal({ underlyingOpen: this.open, swapState: this.deleteSwap });
+  }
+
   onModalClosed(): void {
     this.backToList();
-    this.deleteCandidateId.set(null);
     this.closed.emit();
   }
 
   private onOpened(): void {
     this.backToList();
-    this.deleteCandidateId.set(null);
     this.shopFacade.loadDeliveryAddresses();
 
     // The prefill needs the billing profile; load it once when the store has none yet.

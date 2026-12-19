@@ -2,64 +2,77 @@
   <span fpcModalTitle>
     <i class="bi bi-diagram-3 me-2"></i><span i18n="@@featureGitBranchModal-header">Git branches</span>
   </span>
-  <!-- Current Branch - Show immediately (doesn't depend on branches list) -->
-  @if (currentBranch$ | async; as currentBranch) {
-    <fpc-form-field
-      forId="gitCurrentBranch"
-      i18n-label="@@featureGitBranchModal-currentBranchLabel"
-      label="Current branch"
-    >
-      <fpc-input-group>
-        <span fpcInputGroupPrefix class="input-group-text bg-primary text-white">
-          <i class="bi bi-check-circle-fill"></i>
-        </span>
-        <fpc-form-control controlId="gitCurrentBranch" [value]="currentBranch" [readOnly]="true" />
-      </fpc-input-group>
-    </fpc-form-field>
-  }
-
-  <!-- Quick Switch - Allows manual branch checkout before lists load -->
-  <fpc-form-field
-    forId="gitQuickSwitch"
-    i18n-label="@@featureGitBranchModal-quickSwitchLabel"
-    label="Quick switch to branch"
+  <fpc-item-card
+    class="d-block mb-3"
+    title="Switch branch"
+    i18n-title="@@featureGitBranchModal-switchCardTitle"
+    data-testid="git-branch-switch-card"
   >
-    <span fpcFormFieldHint i18n="@@featureGitBranchModal-quickSwitchHint">
-      Branch name or remote ref, e.g. <code>origin/feature/new-ui</code>.
-    </span>
-    <div class="d-flex align-items-start gap-2">
-      <agenstra-reference-combobox
-        class="flex-grow-1"
-        style="min-width: 0"
-        inputId="gitQuickSwitch"
-        i18n-placeholder="@@featureGitBranchModal-branchNamePlaceholder"
-        placeholder="Enter branch name or remote ref"
-        [monospace]="true"
-        [value]="manualSwitchBranchName()"
-        (valueChange)="manualSwitchBranchName.set($event)"
-        [options]="quickSwitchOptions()"
-        [loading]="(loadingBranches$ | async) === true"
-        [emptyText]="noBranchesFoundLabel"
-        (enter)="onManualSwitchBranch()"
-        [disabled]="!!(switchingBranch$ | async)"
-      />
-      <fpc-button
-        variant="primary"
-        (clicked)="onManualSwitchBranch()"
-        [disabled]="!manualSwitchBranchName().trim() || !!(switchingBranch$ | async)"
-        [loading]="manualSwitchInProgress()"
+    <!-- Current Branch - Show immediately (doesn't depend on branches list) -->
+    @if (currentBranch$ | async; as currentBranch) {
+      <fpc-form-field
+        forId="gitCurrentBranch"
+        i18n-label="@@featureGitBranchModal-currentBranchLabel"
+        label="Current branch"
       >
-        @if (!manualSwitchInProgress()) {
-          <i class="bi bi-arrow-repeat"></i>
-          <span class="ms-1" i18n="@@featureGitBranchModal-switchButton">Switch</span>
-        }
-      </fpc-button>
-    </div>
-  </fpc-form-field>
+        <fpc-input-group>
+          <span fpcInputGroupPrefix class="input-group-text bg-primary text-white">
+            <i class="bi bi-check-circle-fill"></i>
+          </span>
+          <fpc-form-control controlId="gitCurrentBranch" [value]="currentBranch" [readOnly]="true" />
+        </fpc-input-group>
+      </fpc-form-field>
+    }
+
+    <!-- Quick Switch - Allows manual branch checkout before lists load -->
+    <fpc-form-field
+      forId="gitQuickSwitch"
+      i18n-label="@@featureGitBranchModal-quickSwitchLabel"
+      label="Quick switch to branch"
+    >
+      <span fpcFormFieldHint i18n="@@featureGitBranchModal-quickSwitchHint">
+        Branch name or remote ref, e.g. <code>origin/feature/new-ui</code>.
+      </span>
+      <div class="d-flex align-items-start gap-2">
+        <agenstra-reference-combobox
+          class="flex-grow-1"
+          style="min-width: 0"
+          inputId="gitQuickSwitch"
+          i18n-placeholder="@@featureGitBranchModal-branchNamePlaceholder"
+          placeholder="Enter branch name or remote ref"
+          [monospace]="true"
+          [value]="manualSwitchBranchName()"
+          (valueChange)="manualSwitchBranchName.set($event)"
+          [options]="quickSwitchOptions()"
+          [loading]="(loadingBranches$ | async) === true"
+          [emptyText]="noBranchesFoundLabel"
+          (enter)="onManualSwitchBranch()"
+          [disabled]="!!(switchingBranch$ | async)"
+        />
+        <fpc-button
+          variant="primary"
+          (clicked)="onManualSwitchBranch()"
+          [disabled]="!manualSwitchBranchName().trim() || !!(switchingBranch$ | async)"
+          [loading]="manualSwitchInProgress()"
+        >
+          @if (!manualSwitchInProgress()) {
+            <i class="bi bi-arrow-repeat"></i>
+            <span class="ms-1" i18n="@@featureGitBranchModal-switchButton">Switch</span>
+          }
+        </fpc-button>
+      </div>
+    </fpc-form-field>
+  </fpc-item-card>
 
   <!-- Branches: Local | Remote tabs, one nested table each (3.38 decision 4) -->
   @let branchesLoading = (loadingBranches$ | async) === true;
-  <div class="mb-3">
+  <fpc-item-card
+    class="d-block mb-3"
+    flush
+    title="Branches"
+    i18n-title="@@featureGitBranchModal-branchesCardTitle"
+    data-testid="git-branch-branches-card"
+  >
     <fpc-tab-group [activeId]="branchTab()" (activeIdChange)="onBranchTabChange($event)">
       <fpc-tab id="local" i18n-label="@@featureGitBranchModal-localBranchesLabel" label="Local Branches" />
       <fpc-tab id="remote" i18n-label="@@featureGitBranchModal-remoteBranchesLabel" label="Remote Branches" />
@@ -154,11 +167,15 @@
         </fpc-data-table>
       }
     }
-  </div>
+  </fpc-item-card>
 
   <!-- Create New Branch - Show immediately (doesn't depend on branches list) -->
-  <div class="border-top pt-3">
-    <fpc-label i18n="@@featureGitBranchModal-createBranchLabel">Create new branch</fpc-label>
+  <fpc-item-card
+    class="d-block"
+    title="Create new branch"
+    i18n-title="@@featureGitBranchModal-createBranchLabel"
+    data-testid="git-branch-create-card"
+  >
     <div class="mb-2">
       <fpc-form-check
         checkId="useConventionalPrefix"
@@ -233,7 +250,7 @@
         >
       }
     </div>
-  </div>
+  </fpc-item-card>
 </fpc-modal>
 
 <fpc-confirm-dialog

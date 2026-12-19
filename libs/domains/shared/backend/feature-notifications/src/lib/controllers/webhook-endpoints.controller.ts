@@ -61,10 +61,11 @@ export class WebhookEndpointsController {
     @Req() req: Request,
     @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
     @Query('offset', new ParseIntPipe({ optional: true })) offset?: number,
+    @Query('search') search?: string,
   ): Promise<WebhookEndpointResponseDto[]> {
     this.assertAdmin(req);
 
-    return await this.webhookEndpointService.list(limit ?? 10, offset ?? 0);
+    return await this.webhookEndpointService.list(limit ?? 10, offset ?? 0, search);
   }
 
   @Post()

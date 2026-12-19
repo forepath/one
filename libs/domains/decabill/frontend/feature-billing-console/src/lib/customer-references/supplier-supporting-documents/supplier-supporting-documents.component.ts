@@ -19,6 +19,7 @@ import {
   FpcButtonComponent,
   FpcFormControlComponent,
   FpcFormFieldComponent,
+  FpcEmptyStateComponent,
 } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
@@ -31,7 +32,13 @@ import { referencesErrorMessage } from '../customer-references.util';
 @Component({
   selector: 'framework-supplier-supporting-documents',
   standalone: true,
-  imports: [FpcAlertComponent, FpcButtonComponent, FpcFormControlComponent, FpcFormFieldComponent],
+  imports: [
+    FpcEmptyStateComponent,
+    FpcAlertComponent,
+    FpcButtonComponent,
+    FpcFormControlComponent,
+    FpcFormFieldComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './supplier-supporting-documents.component.html',
 })

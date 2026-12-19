@@ -25,6 +25,7 @@ import {
   type FpcTableColumn,
   type FpcTableState,
   FpcDatePipe,
+  FpcItemCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { firstValueFrom } from 'rxjs';
 
@@ -52,6 +53,7 @@ type MilestoneEditForm = {
     FpcFormControlComponent,
     FpcFormFieldComponent,
     FpcConfirmDialogComponent,
+    FpcItemCardComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
     FpcTableCellDirective,

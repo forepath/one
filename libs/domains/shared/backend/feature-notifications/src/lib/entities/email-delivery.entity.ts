@@ -28,6 +28,15 @@ export class EmailDeliveryEntity {
   })
   recipient!: string;
 
+  /** Carbon-copy recipients (comma separated) or null; encrypted at rest via AES-256-GCM. */
+  @Column({
+    type: 'text',
+    name: 'cc_recipients',
+    nullable: true,
+    transformer: createAes256GcmTransformer(),
+  })
+  ccRecipients?: string | null;
+
   /**
    * Sanitized template context for debugging (no OTP/reset codes).
    * Encrypted at rest via AES-256-GCM JSON transformer.

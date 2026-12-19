@@ -8,7 +8,7 @@ import { FpcItemCardComponent } from './item-card.component';
   imports: [FpcItemCardComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    <fpc-item-card [title]="title">
+    <fpc-item-card [title]="title" [flush]="flush">
       <span fpcItemCardTitle data-testid="title-extra">extra</span>
       <button fpcItemCardActions type="button" data-testid="action">Remove</button>
       <p data-testid="body">Fields</p>
@@ -17,6 +17,7 @@ import { FpcItemCardComponent } from './item-card.component';
 })
 class HostComponent {
   title = 'Line 1';
+  flush = false;
 }
 
 describe('FpcItemCardComponent', () => {
@@ -48,5 +49,16 @@ describe('FpcItemCardComponent', () => {
 
     expect(host.querySelector('.fpc-item-card__header')).toBeNull();
     expect(host.querySelector('.fpc-item-card__body [data-testid="body"]')).not.toBeNull();
+  });
+
+  it('marks the host flush only when asked', () => {
+    const card = host.querySelector('fpc-item-card');
+
+    expect(card?.classList).not.toContain('fpc-item-card--flush');
+
+    fixture.componentInstance.flush = true;
+    fixture.detectChanges();
+
+    expect(card?.classList).toContain('fpc-item-card--flush');
   });
 });
