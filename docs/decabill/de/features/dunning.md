@@ -113,7 +113,7 @@ Sperren durch das Mahnwesen werden automatisch aufgehoben, sobald kein offener F
 | `POST /admin/billing/dunning/notices/{noticeId}/mark-sent` `{ sentAt? }`                        | `dunning:admin`                     |
 | `GET /admin/billing/dunning/notices/{noticeId}/pdf`                                             | `dunning:admin`                     |
 | `PUT /admin/billing/dunning/customers/{userId}/block` `{ blocked }`                             | `dunning:admin`                     |
-| `GET /admin/billing/collection/cases?view=&search=`, `GET .../cases/{caseId}`                   | `collection:admin`                  |
+| `GET /admin/billing/collection/cases?view=&search=&userId=`, `GET .../cases/{caseId}`           | `collection:admin`                  |
 | `POST /admin/billing/invoices/{id}/collection/handover`                                         | `collection:admin`                  |
 | `POST /admin/billing/collection/cases/{caseId}/retry`, `/payouts`, `/close`, `/notes`           | `collection:admin`                  |
 | `GET /admin/billing/collection/cases/{caseId}/file?kind=pdf\|json`                              | `collection:admin`                  |

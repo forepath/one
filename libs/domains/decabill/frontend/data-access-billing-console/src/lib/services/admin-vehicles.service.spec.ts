@@ -87,6 +87,21 @@ describe('AdminVehiclesService', () => {
       .flush({ items: [], total: 0, limit: 10, offset: 10 });
   });
 
+  it('narrows trips, fuel entries, accidents and licence checks to one driver', () => {
+    const driverUserId = '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b';
+    const byDriver = (url: string) =>
+      http.expectOne((r) => r.url === url && r.params.get('driverUserId') === driverUserId);
+
+    service.listTrips({ driverUserId, limit: 5 }).subscribe();
+    byDriver(trips).flush({ items: [], total: 0, limit: 5, offset: 0 });
+    service.listFuel({ driverUserId }).subscribe();
+    byDriver(`${base}/fuel-entries`).flush({ items: [], total: 0, limit: 50, offset: 0 });
+    service.listAccidents({ driverUserId, openOnly: true }).subscribe();
+    byDriver(`${base}/accidents`).flush({ items: [], total: 0, limit: 50, offset: 0 });
+    service.listLicenceChecks({ driverUserId }).subscribe();
+    byDriver(`${base}/licence-checks`).flush({ items: [], total: 0, limit: 50, offset: 0 });
+  });
+
   it('uses the logbook endpoints', () => {
     service.listTrips({ vehicleId: 'v1' } as never).subscribe();
     http.expectOne((r) => r.url === trips && r.params.get('vehicleId') === 'v1').flush({ items: [], total: 0 });

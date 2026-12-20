@@ -150,6 +150,10 @@ export class VehicleTripFormComponent {
   /** Preselected project of a new business trip (project travel tab) and its name for the picker. */
   readonly projectId = input<string | null>(null);
   readonly projectName = input<string | null>(null);
+  /** Fixed driver (e.g. employee profile): new entries get it and the driver fields are hidden. */
+  readonly presetDriverUserId = input<string | null>(null);
+  /** Display name stored with the preset driver. */
+  readonly presetDriverName = input<string | null>(null);
   /** Emitted after the trip was saved (create or update). */
   readonly saved = output<void>();
 
@@ -182,6 +186,13 @@ export class VehicleTripFormComponent {
           this.facade.clearMutation();
           this.submitted.set(false);
           this.form = trip ? formFromTrip(trip) : emptyForm(this.vehicleId(), this.projectId());
+
+          const presetDriverUserId = this.presetDriverUserId();
+
+          if (!trip && presetDriverUserId) {
+            this.form.driverUserId = presetDriverUserId;
+            this.form.driverName = this.presetDriverName() ?? '';
+          }
         });
       }
     });
@@ -214,6 +225,14 @@ export class VehicleTripFormComponent {
 
   get locked(): boolean {
     return Boolean(this.trip()?.locked);
+  }
+
+  /** The driver fields are hidden while the driver is fixed by {@link presetDriverUserId}. */
+  driverLocked(): boolean {
+    const preset = this.presetDriverUserId();
+    const trip = this.trip();
+
+    return Boolean(preset) && (!trip || trip.driverUserId === preset);
   }
 
   get isPrivate(): boolean {

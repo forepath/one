@@ -26,9 +26,9 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Dunning and collection](./dunning.md)** Numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
-- **[Employee Profiles](./employee-profiles.md)** Admin-only staff records of admins and managers with `EMP-` numbers, shown in the top bar in admin mode
+- **[Employee Profiles](./employee-profiles.md)** Admin-only staff records of admins and managers with `EMP-` numbers, shown in the top bar in admin mode, with a detail page of the employee's records and account
 - **VAT and tax treatment** EU place-of-supply modes, VIES VAT ID validation, OSS threshold, reverse charge
-- **Customer Trust Score** Admin-only traffic-light trust ranking on billing profiles
+- **[Profile Trust Score](./customer-trust-score.md)** Admin-only traffic-light trust ranking of customer, supplier and employee profiles
 - **Dashboard and Server Control** Overview of subscriptions with start, stop, and restart actions
 - **Real-time Status** WebSocket dashboard stream for provisioned server status
 - **Backorders** Queue and retry when provider capacity is unavailable
@@ -309,14 +309,15 @@ Billing metadata required before subscription orders and for compliant invoice i
 - Stripe customer ID stored on profile when payments are initiated
 - Completeness validation before `POST /subscriptions`
 - Customer type, VAT ID, and VIES validation status for reverse-charge eligibility
+- Admin detail page with the customer's records, trust score and account actions
 
 ### [VAT and tax treatment](./vat-and-tax-treatment.md)
 
 EU place-of-supply tax modes (domestic, reverse charge, OSS, third-country), country VAT rate table, invoice snapshots, eInvoice/DATEV parity, and OSS €10k threshold.
 
-### [Customer Trust Score](./customer-trust-score.md)
+### [Profile Trust Score](./customer-trust-score.md)
 
-Admin-only trust ranking for billing profiles based on Decabill subscription, invoice, payment, auto-billing, dunning, collection, withdrawal, and backorder history.
+Admin-only trust ranking on one scale for customer, supplier and employee profiles: customers by subscription, invoice, payment, auto-billing, dunning, collection, withdrawal and backorder history, suppliers by their data and booked invoices, employees by time tracking and fleet records; customers and employees also by the security state of their account.
 
 ### [Dashboard and Server Control](./dashboard-and-server-control.md)
 
@@ -520,7 +521,7 @@ graph TB
     CP --> INV
     CP --> BA
     CP --> PRJ
-    CP --> CTS[Customer Trust Score]
+    CP --> CTS[Profile Trust Score]
     BA --> CTS
     SUB --> SP
     SUB --> BO

@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   inject,
+  input,
   OnInit,
   signal,
   ViewChild,
@@ -92,6 +93,11 @@ import { AdminProjectsStatisticsLaneComponent } from './admin-projects-statistic
 /** Phone column switch (md and up show both columns side by side). */
 type AdminProjectsTab = 'statistics' | 'projects';
 
+/**
+ * Projects of all customers (statistics and list) with their actions. Embedded (`embeddedUserId` set, e.g. a tab of
+ * the customer profile): one customer's projects with the same actions; no page header, statistics or customer column,
+ * and new projects are created for that customer.
+ */
 @Component({
   selector: 'framework-admin-projects-page',
   standalone: true,
@@ -138,6 +144,10 @@ export class AdminProjectsPageComponent implements OnInit {
   @ViewChild('createUserSelect') private createUserSelect?: BillingAdminUserSelectComponent;
   @ViewChild(AdminProjectsStatisticsLaneComponent) private statisticsLane?: AdminProjectsStatisticsLaneComponent;
 
+  /** Customer whose projects the page shows inside another page (profile tab); null = the routed page. */
+  readonly embeddedUserId = input<string | null>(null);
+  readonly embedded = computed(() => !!this.embeddedUserId());
+
   /** Phone column switch (md and up show both columns side by side); statistics first, as on offers. */
   readonly activeTab = signal<AdminProjectsTab>('statistics');
 
@@ -164,8 +174,15 @@ export class AdminProjectsPageComponent implements OnInit {
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly error = toSignal(this.facade.error$, { initialValue: null });
 
-  /** Search + page + page size → `GET /admin/projects?limit&offset&search` (replace-page). */
-  readonly paging = dbServerPaging((query) => this.facade.loadAdminProjects(query));
+  /** Search + page + page size (+ embedded customer) → `GET /admin/projects?limit&offset&search&userId`. */
+  readonly paging = dbServerPaging(
+    (query) => {
+      const userId = this.embeddedUserId();
+
+      this.facade.loadAdminProjects(userId ? { ...query, userId } : query);
+    },
+    { filters: () => this.embeddedUserId() },
+  );
 
   readonly columns: FpcTableColumn<AdminProjectListItem>[] = [
     {
@@ -218,6 +235,11 @@ export class AdminProjectsPageComponent implements OnInit {
     },
   ];
 
+  /** Embedded: one customer's projects, so no customer column. */
+  readonly tableColumns = computed(() =>
+    this.embedded() ? this.columns.filter((column) => column.id !== 'customer') : this.columns,
+  );
+
   /** Pricing column: the rate as text, a capped project's limit as a badge next to it (no joined text). */
   readonly pricing = (project: AdminProjectListItem): string => formatProjectPricing(project);
   readonly priceLimit = (project: AdminProjectListItem): string | null => formatProjectPriceLimitBadge(project);
@@ -244,7 +266,12 @@ export class AdminProjectsPageComponent implements OnInit {
   );
 
   readonly projectLink = (project: AdminProjectListItem): string =>
-    this.router.serializeUrl(this.router.createUrlTree([project.id, 'board'], { relativeTo: this.projectsRoute }));
+    this.router.serializeUrl(
+      this.embedded()
+        ? // Embedded in another page's route: the board of the admin projects area.
+          this.router.createUrlTree(['/administration', 'projects', project.id, 'board'])
+        : this.router.createUrlTree([project.id, 'board'], { relativeTo: this.projectsRoute }),
+    );
   readonly rowMenu = (): FpcMenuItem[] => [
     dbOpenItem(),
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
@@ -294,7 +321,9 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.authFacade.loadUsers();
+    // Embedded the customer is preset (no customer picker).
+    if (!this.embedded()) this.authFacade.loadUsers();
+
     this.registerModalCloseWatchers();
   }
 
@@ -502,7 +531,13 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   private emptyCreateForm(): CreateAdminProjectDto {
-    return { userId: '', name: '', hourlyRateNet: 100, pricingModel: 'hourly', priceLimitNet: null };
+    return {
+      userId: this.embeddedUserId() ?? '',
+      name: '',
+      hourlyRateNet: 100,
+      pricingModel: 'hourly',
+      priceLimitNet: null,
+    };
   }
 
   private resetCreateCurrencyState(): void {

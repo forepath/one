@@ -98,6 +98,52 @@ export class SupplierInvoicesRepository {
     return await this.repository.count({ where: { supplierId } });
   }
 
+  /**
+   * Trust-score aggregates of one supplier (current tenant). Booked = neither draft nor void. A mismatch is a booked
+   * invoice whose captured supplier VAT ID / country differs from the profile's current values (only compared where
+   * both sides are set).
+   */
+  async trustStatsBySupplierId(
+    supplierId: string,
+    profile: { vatId?: string | null; country?: string | null },
+  ): Promise<{
+    bookedMonths: number;
+    documented: number;
+    undocumented: number;
+    voided: number;
+    identityMismatches: number;
+  }> {
+    const rows: Array<Record<string, string | number | null>> = await this.repository.query(
+      `SELECT
+         COUNT(DISTINCT date_trunc('month', COALESCE(si.issue_date::timestamp, si.issued_at, si.created_at)))
+           FILTER (WHERE si.status NOT IN ('draft', 'void')) AS booked_months,
+         COUNT(*) FILTER (WHERE si.status NOT IN ('draft', 'void') AND si.has_uploaded_document = true) AS documented,
+         COUNT(*) FILTER (WHERE si.status NOT IN ('draft', 'void') AND si.has_uploaded_document = false) AS undocumented,
+         COUNT(*) FILTER (WHERE si.status = 'void') AS voided,
+         COUNT(*) FILTER (
+           WHERE si.status NOT IN ('draft', 'void')
+             AND (
+               ($2::text IS NOT NULL AND si.supplier_vat_id IS NOT NULL
+                 AND UPPER(REPLACE(si.supplier_vat_id, ' ', '')) <> UPPER(REPLACE($2::text, ' ', '')))
+               OR ($3::text IS NOT NULL AND si.supplier_country IS NOT NULL AND UPPER(si.supplier_country) <> UPPER($3::text))
+             )
+         ) AS identity_mismatches
+       FROM billing_supplier_invoices si
+       INNER JOIN billing_supplier_profiles sp ON sp.id = si.supplier_id
+       WHERE si.supplier_id = $1 AND sp.tenant_id = $4`,
+      [supplierId, profile.vatId?.trim() || null, profile.country?.trim() || null, getRequiredTenantId()],
+    );
+    const row = rows?.[0] ?? {};
+
+    return {
+      bookedMonths: Number(row['booked_months'] ?? 0),
+      documented: Number(row['documented'] ?? 0),
+      undocumented: Number(row['undocumented'] ?? 0),
+      voided: Number(row['voided'] ?? 0),
+      identityMismatches: Number(row['identity_mismatches'] ?? 0),
+    };
+  }
+
   /** Invoice of the supplier with that number (numbers are the supplier's own, unique per supplier). */
   async findIdByInvoiceNumber(invoiceNumber: string, supplierId: string, excludeId?: string): Promise<string | null> {
     const qb = this.repository

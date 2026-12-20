@@ -88,6 +88,10 @@ function nextStatus(status: string): string | null {
 })
 export class VehicleAccidentsListComponent {
   readonly vehicleId = input<string | null>(null);
+  /** Only this driver's entries (employee profile); new entries get the driver preset. */
+  readonly driverUserId = input<string | null>(null);
+  /** Display name stored with the driver of new entries. */
+  readonly driverName = input<string | null>(null);
   /** Deep link (action center): opens this accident once. */
   readonly openAccidentId = input<string | null>(null);
   private openedFromLink: string | null = null;
@@ -141,6 +145,7 @@ export class VehicleAccidentsListComponent {
         key: 'accidents',
         params: {
           vehicleId: untracked(this.vehicleId) ?? f.vehicleId ?? undefined,
+          driverUserId: untracked(this.driverUserId) ?? undefined,
           accidentStatus: f.status || undefined,
           openOnly: f.openOnly || undefined,
           search: query.search,
@@ -149,7 +154,7 @@ export class VehicleAccidentsListComponent {
         },
       });
     },
-    { filters: () => [this.vehicleId(), this.filters()] },
+    { filters: () => [this.vehicleId(), this.driverUserId(), this.filters()] },
   );
 
   readonly columns = computed<FpcTableColumn<VehicleAccident>[]>(() => [

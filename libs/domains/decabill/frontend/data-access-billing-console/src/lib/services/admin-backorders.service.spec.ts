@@ -37,6 +37,15 @@ describe('AdminBackordersService', () => {
     req.flush({ items: [], total: 0 });
   });
 
+  it('narrows the list to one customer', () => {
+    TestBed.inject(AdminBackordersService).list({ userId: '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b' }).subscribe();
+
+    const req = httpMock.expectOne((request) => request.url === `${apiUrl}/admin/billing/backorders`);
+
+    expect(req.request.params.get('userId')).toBe('7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b');
+    req.flush({ items: [], total: 0 });
+  });
+
   it('omits empty filters', () => {
     TestBed.inject(AdminBackordersService).list({ search: '  ', limit: 10 }).subscribe();
 
@@ -46,6 +55,7 @@ describe('AdminBackordersService', () => {
     expect(req.request.params.has('status')).toBe(false);
     expect(req.request.params.has('search')).toBe(false);
     expect(req.request.params.has('offset')).toBe(false);
+    expect(req.request.params.has('userId')).toBe(false);
     req.flush({ items: [], total: 0 });
   });
 

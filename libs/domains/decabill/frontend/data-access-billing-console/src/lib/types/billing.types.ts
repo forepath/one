@@ -2055,6 +2055,8 @@ export interface CustomerTrustScoreFactor {
   points: number;
   source: string;
   metadata?: Record<string, unknown>;
+  /** Highest level reachable while the factor applies (e.g. `red` for a locked account). */
+  capLevel?: CustomerTrustLevel;
 }
 
 export interface CustomerTrustScoreDetail {

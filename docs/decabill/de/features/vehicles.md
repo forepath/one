@@ -278,7 +278,7 @@ Alle Admin-Routen liegen unter `/admin/billing`:
 | Dateien     | `GET/POST vehicles/attachments/{ownerType}/{ownerId}`, `POST vehicles/attachments/{id}/spool`, `GET vehicles/attachments/{id}/download`, `GET vehicles/attachments/{id}/preview`, `DELETE vehicles/attachments/{id}`       |
 | Karten      | `GET vehicles/geo/config`, `GET vehicles/geo/search`, `GET vehicles/geo/reverse`                                                                                                                                           |
 
-Alle Listen sind wie die übrigen Admin-Listen seitenweise abrufbar: `limit` (1 bis 500, Standard 50), `offset` und `search`, Antwort als `{ items, total, limit, offset }`. Kundenroute: `GET /projects/{projectId}/trips` (`limit`, `offset`). Das vollständige Schema finden Sie in der [OpenAPI-Spezifikation](../api-reference/README.md).
+Alle Listen sind wie die übrigen Admin-Listen seitenweise abrufbar: `limit` (1 bis 500, Standard 50), `offset` und `search`, Antwort als `{ items, total, limit, offset }`. Die Listen der Fahrten, Tankvorgänge, Unfälle und Führerscheinkontrollen akzeptieren außerdem optional `driverUserId` (UUID), um die Datensätze eines Fahrers aufzulisten (genutzt von der Detailseite des Mitarbeiters, siehe [Mitarbeiterprofile](./employee-profiles.md#detailseite)). Kundenroute: `GET /projects/{projectId}/trips` (`limit`, `offset`). Das vollständige Schema finden Sie in der [OpenAPI-Spezifikation](../api-reference/README.md).
 
 ## Weiterführende Dokumentation
 

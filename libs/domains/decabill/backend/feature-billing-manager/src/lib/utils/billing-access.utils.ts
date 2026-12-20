@@ -102,3 +102,25 @@ export function canSeeInternalCosts(userInfo: UserInfoFromRequest): boolean {
     return false;
   }
 }
+
+/** PAT scope of the identity user management; the account security block of a profile is part of it. */
+export const ACCOUNT_SECURITY_SCOPE = 'users:admin';
+
+/**
+ * Whether the caller may see the security state of the account behind a profile (2FA, sessions, failed sign-ins):
+ * console sessions and the static credential always (role checked by the route), personal access tokens only with
+ * `users:admin`, like the identity user API.
+ */
+export function canSeeAccountSecurity(userInfo: UserInfoFromRequest): boolean {
+  if (userInfo.isApiKeyAuth) {
+    return true;
+  }
+
+  try {
+    assertPatScopes(userInfo, ACCOUNT_SECURITY_SCOPE);
+
+    return true;
+  } catch {
+    return false;
+  }
+}

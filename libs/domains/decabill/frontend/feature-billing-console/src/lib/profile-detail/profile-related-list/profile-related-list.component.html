@@ -1,0 +1,42 @@
+@if (openInList(); as link) {
+  <div class="d-flex justify-content-end px-3 py-2 border-bottom">
+    <a
+      class="small"
+      [routerLink]="link.url.split('?')[0]"
+      [queryParams]="queryParamsOf(link.url)"
+      data-testid="profile-related-open-in-list"
+    >
+      <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>{{ link.label }}
+    </a>
+  </div>
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns()"
+  [rows]="rows()"
+  [rowId]="rowId()"
+  [rowLink]="rowLink()"
+  paging="server"
+  [total]="total()"
+  [page]="page()"
+  (pageChange)="page.set($event)"
+  [pageSize]="pageSize()"
+  (pageSizeChange)="pageSize.set($event); page.set(1)"
+  [searchable]="searchable()"
+  [query]="query()"
+  (queryChange)="onQueryChange($event)"
+  [loading]="loading()"
+  [error]="error()"
+  refreshable
+  (refresh)="reload()"
+  [persistKey]="persistKey()"
+  [emptyIcon]="emptyIcon()"
+  [rowMenu]="rowMenu()"
+  (rowAction)="rowAction.emit({ row: $event.row, action: $event.item.id })"
+>
+  <ng-container ngProjectAs="[fpcDataTableToolbar]"><ng-content select="[fpcDataTableToolbar]" /></ng-container>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state [icon]="emptyIcon()" size="sm" [message]="emptyMessage()" />
+  </span>
+</fpc-data-table>

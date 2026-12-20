@@ -210,6 +210,11 @@ export class CollectionCaseListQueryDto {
   @MaxLength(200)
   search?: string;
 
+  /** Only the collection cases of this customer (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  userId?: string;
+
   @IsOptional()
   @Type(() => Number)
   @IsInt()

@@ -20,13 +20,19 @@ import {
   type PaginatedAdminSupplierProfilesResponseDto,
 } from '../dto/admin-supplier-profile.dto';
 import { AddSupplierProfileCustomDataDto, UpdateSupplierProfileCustomDataDto } from '../dto/admin-supplier-profile.dto';
+import type { ProfileTrustScoreResponseDto } from '../dto/customer-trust-score.dto';
+import type { SupplierProfileOverviewDto } from '../dto/profile-overview.dto';
+import { ProfileOverviewService } from '../services/profile-overview.service';
 import { SupplierProfilesAdminService } from '../services/supplier-profiles-admin.service';
 
 @Controller('admin/billing/supplier-profiles')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 @RequireScopes('supplier_profile:admin')
 export class AdminSupplierProfilesController {
-  constructor(private readonly supplierProfilesAdminService: SupplierProfilesAdminService) {}
+  constructor(
+    private readonly supplierProfilesAdminService: SupplierProfilesAdminService,
+    private readonly profileOverviewService: ProfileOverviewService,
+  ) {}
 
   @Get()
   async list(
@@ -40,6 +46,26 @@ export class AdminSupplierProfilesController {
   @Get(':id')
   async get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<AdminSupplierProfileDetailDto> {
     return await this.supplierProfilesAdminService.getById(id);
+  }
+
+  /** Context of the supplier for the admin detail page (trust snapshot, related counts). */
+  @Get(':id/overview')
+  async overview(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<SupplierProfileOverviewDto> {
+    return await this.profileOverviewService.supplierOverview(id);
+  }
+
+  @Get(':id/trust-score')
+  async getTrustScore(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ProfileTrustScoreResponseDto> {
+    return await this.profileOverviewService.supplierTrustScore(id);
+  }
+
+  @Post(':id/trust-score/recompute')
+  async recomputeTrustScore(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ProfileTrustScoreResponseDto> {
+    return await this.profileOverviewService.supplierTrustScore(id, true);
   }
 
   @Post()

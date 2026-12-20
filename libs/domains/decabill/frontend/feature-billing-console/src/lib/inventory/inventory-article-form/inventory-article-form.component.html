@@ -186,18 +186,20 @@
           />
         </fpc-form-field>
       </div>
-      <div class="col-sm-6">
-        <fpc-form-field
-          forId="inventoryArticleSupplier"
-          i18n-label="@@featureInventoryArticleForm-supplier"
-          label="Supplier"
-        >
-          <framework-billing-admin-supplier-select
-            inputId="inventoryArticleSupplier"
-            [(selectedSupplierId)]="form.supplierId"
-          />
-        </fpc-form-field>
-      </div>
+      @if (!supplierLocked()) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="inventoryArticleSupplier"
+            i18n-label="@@featureInventoryArticleForm-supplier"
+            label="Supplier"
+          >
+            <framework-billing-admin-supplier-select
+              inputId="inventoryArticleSupplier"
+              [(selectedSupplierId)]="form.supplierId"
+            />
+          </fpc-form-field>
+        </div>
+      }
       <div class="col-sm-6">
         <fpc-form-field
           forId="inventoryArticleSupplierNumber"

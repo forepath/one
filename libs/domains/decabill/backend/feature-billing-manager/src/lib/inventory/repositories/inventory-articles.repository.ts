@@ -48,7 +48,7 @@ export class InventoryArticlesRepository {
   async findAll(
     limit: number,
     offset: number,
-    filters: { search?: string; activeOnly?: boolean; lowStockOnly?: boolean },
+    filters: { search?: string; activeOnly?: boolean; lowStockOnly?: boolean; supplierId?: string },
   ): Promise<{ items: InventoryArticleEntity[]; total: number }> {
     const qb = this.repository
       .createQueryBuilder('article')
@@ -58,6 +58,10 @@ export class InventoryArticlesRepository {
 
     if (filters.activeOnly) {
       qb.andWhere('article.is_active = true');
+    }
+
+    if (filters.supplierId) {
+      qb.andWhere('article.supplier_id = :supplierId', { supplierId: filters.supplierId });
     }
 
     if (filters.lowStockOnly) {

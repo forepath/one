@@ -1,20 +1,23 @@
-<div class="admin-billing-container border-top d-flex flex-column h-100">
-  <fpc-page-header [title]="pageTitle">
-    <!-- Phone: the perspective is a select in the header, so only one tab level remains (DB-15). -->
-    <label fpcPageHeaderContext class="visually-hidden" for="adminBillingPerspective">{{ perspectiveLabel }}</label>
-    <fpc-form-control
-      fpcPageHeaderContext
-      class="d-md-none admin-billing__perspective-select"
-      controlType="select"
-      controlId="adminBillingPerspective"
-      name="adminBillingPerspective"
-      [ngModel]="billingPerspective()"
-      (ngModelChange)="onBillingPerspectiveTabChange($event)"
-    >
-      <option value="customer">{{ customerTabLabel }}</option>
-      <option value="supplier">{{ supplierTabLabel }}</option>
-    </fpc-form-control>
-  </fpc-page-header>
+<div class="admin-billing-container d-flex flex-column h-100" [class.border-top]="!embedded()">
+  <!-- Embedded (profile Invoices tab): no header, perspective switch, summary or statistics; the invoices lane only. -->
+  @if (!embedded()) {
+    <fpc-page-header [title]="pageTitle">
+      <!-- Phone: the perspective is a select in the header, so only one tab level remains (DB-15). -->
+      <label fpcPageHeaderContext class="visually-hidden" for="adminBillingPerspective">{{ perspectiveLabel }}</label>
+      <fpc-form-control
+        fpcPageHeaderContext
+        class="d-md-none admin-billing__perspective-select"
+        controlType="select"
+        controlId="adminBillingPerspective"
+        name="adminBillingPerspective"
+        [ngModel]="billingPerspective()"
+        (ngModelChange)="onBillingPerspectiveTabChange($event)"
+      >
+        <option value="customer">{{ customerTabLabel }}</option>
+        <option value="supplier">{{ supplierTabLabel }}</option>
+      </fpc-form-control>
+    </fpc-page-header>
+  }
   @if (downloadError(); as message) {
     <fpc-alert
       [flush]="true"
@@ -26,14 +29,16 @@
     />
   }
 
-  <fpc-tab-group
-    class="flex-shrink-0 d-none d-md-block"
-    [activeId]="billingPerspective()"
-    (activeIdChange)="onBillingPerspectiveTabChange($event)"
-  >
-    <fpc-tab id="customer" [label]="customerTabLabel" />
-    <fpc-tab id="supplier" [label]="supplierTabLabel" />
-  </fpc-tab-group>
+  @if (!embedded()) {
+    <fpc-tab-group
+      class="flex-shrink-0 d-none d-md-block"
+      [activeId]="billingPerspective()"
+      (activeIdChange)="onBillingPerspectiveTabChange($event)"
+    >
+      <fpc-tab id="customer" [label]="customerTabLabel" />
+      <fpc-tab id="supplier" [label]="supplierTabLabel" />
+    </fpc-tab-group>
+  }
 
   @if (bulkResult(); as result) {
     <fpc-alert
@@ -48,261 +53,267 @@
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 overflow-hidden">
     @if (billingPerspective() === 'customer') {
-      @if (summaryError$ | async; as err) {
-        <fpc-alert flush variant="danger" [message]="err" />
-      }
+      @if (!embedded()) {
+        @if (summaryError$ | async; as err) {
+          <fpc-alert flush variant="danger" [message]="err" />
+        }
 
-      <fpc-summary-bar [columns]="4">
-        <fpc-summary-card icon="stack" [label]="activeSubscriptionsLabel">
-          <span fpcSummaryCardValue>
-            @if (summaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (summary$ | async; as summary) {
-              {{ summary.activeSubscriptionsCount }}
-            }
-          </span>
-        </fpc-summary-card>
-        <fpc-summary-card icon="exclamation-circle" [label]="openOverdueCountLabel">
-          <span fpcSummaryCardValue>
-            @if (summaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (summary$ | async; as summary) {
-              {{ summary.openOverdueCount }}
-            }
-          </span>
-        </fpc-summary-card>
-        <fpc-summary-card icon="cash-coin" [label]="openOverdueTotalLabel">
-          <span fpcSummaryCardValue>
-            @if (summaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (summary$ | async; as summary) {
-              {{ summary.openOverdueTotal | fpcMoney: summary.currency }}
-            }
-          </span>
-        </fpc-summary-card>
-        <fpc-summary-card icon="hourglass-split" [label]="unbilledTotalLabel">
-          <span fpcSummaryCardValue>
-            @if (summaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (summary$ | async; as summary) {
-              {{ summary.unbilledTotal | fpcMoney: summary.currency }}
-            }
-          </span>
-        </fpc-summary-card>
-      </fpc-summary-bar>
-      @if (summary$ | async; as summary) {
-        <framework-fx-notice [unconverted]="summary.unconverted" />
-      }
+        <fpc-summary-bar [columns]="4">
+          <fpc-summary-card icon="stack" [label]="activeSubscriptionsLabel">
+            <span fpcSummaryCardValue>
+              @if (summaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (summary$ | async; as summary) {
+                {{ summary.activeSubscriptionsCount }}
+              }
+            </span>
+          </fpc-summary-card>
+          <fpc-summary-card icon="exclamation-circle" [label]="openOverdueCountLabel">
+            <span fpcSummaryCardValue>
+              @if (summaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (summary$ | async; as summary) {
+                {{ summary.openOverdueCount }}
+              }
+            </span>
+          </fpc-summary-card>
+          <fpc-summary-card icon="cash-coin" [label]="openOverdueTotalLabel">
+            <span fpcSummaryCardValue>
+              @if (summaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (summary$ | async; as summary) {
+                {{ summary.openOverdueTotal | fpcMoney: summary.currency }}
+              }
+            </span>
+          </fpc-summary-card>
+          <fpc-summary-card icon="hourglass-split" [label]="unbilledTotalLabel">
+            <span fpcSummaryCardValue>
+              @if (summaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (summary$ | async; as summary) {
+                {{ summary.unbilledTotal | fpcMoney: summary.currency }}
+              }
+            </span>
+          </fpc-summary-card>
+        </fpc-summary-bar>
+        @if (summary$ | async; as summary) {
+          <framework-fx-notice [unconverted]="summary.unconverted" />
+        }
 
-      <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
-      <fpc-tab-group
-        class="d-md-none flex-shrink-0"
-        [activeId]="mobilePanel()"
-        (activeIdChange)="onMobilePanelTabChange($event)"
-      >
-        <fpc-tab id="overview" [label]="mobilePanelLabel('overview')" />
-        <fpc-tab id="invoices" [label]="mobilePanelLabel('invoices')" />
-      </fpc-tab-group>
+        <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
+        <fpc-tab-group
+          class="d-md-none flex-shrink-0"
+          [activeId]="mobilePanel()"
+          (activeIdChange)="onMobilePanelTabChange($event)"
+        >
+          <fpc-tab id="overview" [label]="mobilePanelLabel('overview')" />
+          <fpc-tab id="invoices" [label]="mobilePanelLabel('invoices')" />
+        </fpc-tab-group>
+      }
 
       <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
-        <fpc-section-column class="d-flex" [class.d-none]="mobilePanel() !== 'overview'">
-          <fpc-board-lane class="h-100">
-            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-              <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-statisticsTitle">Statistics</span>
-            </fpc-lane-header>
-            <fpc-list-toolbar
-              fpcBoardLaneSearch
-              [open]="!filtersCollapsed()"
-              (openChange)="onFiltersOpenChange($event)"
-              [title]="filtersPanelTitle"
-              [activeCount]="activeFilterCount()"
-              (applied)="filterState.apply()"
-              (cleared)="onResetFilters()"
-            >
-              <!-- DB-17 e: the strip states the applied scope (period · grouping · customer) next to the Filters toggle. -->
-              <span
-                fpcListToolbarLead
-                class="admin-billing__statistics-scope small text-body-secondary text-truncate"
-                >{{ statisticsScopeLabel() }}</span
+        @if (!embedded()) {
+          <fpc-section-column class="d-flex" [class.d-none]="mobilePanel() !== 'overview'">
+            <fpc-board-lane class="h-100">
+              <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+                <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-statisticsTitle">Statistics</span>
+              </fpc-lane-header>
+              <fpc-list-toolbar
+                fpcBoardLaneSearch
+                [open]="!filtersCollapsed()"
+                (openChange)="onFiltersOpenChange($event)"
+                [title]="filtersPanelTitle"
+                [activeCount]="activeFilterCount()"
+                (applied)="filterState.apply()"
+                (cleared)="onResetFilters()"
               >
-              <fpc-form-field forId="adminBillingUser" i18n-label="@@featureAdminBilling-userFilter" label="Customer">
-                <framework-billing-admin-user-select
-                  inputId="adminBillingUser"
-                  [users]="users()"
-                  [selectedUserId]="filterState.draft().user ?? ''"
-                  (selectedUserIdChange)="filterState.patch({ user: $event || null })"
-                />
-              </fpc-form-field>
-              <fpc-form-field forId="adminBillingFrom" i18n-label="@@featureAdminBilling-fromDate" label="From">
-                <fpc-form-control
-                  controlId="adminBillingFrom"
-                  inputType="date"
-                  name="adminBillingFrom"
-                  [ngModel]="filterState.draft().from"
-                  (ngModelChange)="filterState.patch({ from: $event })"
-                />
-              </fpc-form-field>
-              <fpc-form-field forId="adminBillingTo" i18n-label="@@featureAdminBilling-toDate" label="To">
-                <fpc-form-control
-                  controlId="adminBillingTo"
-                  inputType="date"
-                  name="adminBillingTo"
-                  [ngModel]="filterState.draft().to"
-                  (ngModelChange)="filterState.patch({ to: $event })"
-                />
-              </fpc-form-field>
-              <fpc-form-field forId="adminBillingGroupBy" i18n-label="@@featureAdminBilling-groupBy" label="Group by">
-                <fpc-form-control
-                  controlType="select"
-                  controlId="adminBillingGroupBy"
-                  name="adminBillingGroupBy"
-                  [ngModel]="filterState.draft().groupBy"
-                  (ngModelChange)="filterState.patch({ groupBy: $event })"
+                <!-- DB-17 e: the strip states the applied scope (period · grouping · customer) next to the Filters toggle. -->
+                <span
+                  fpcListToolbarLead
+                  class="admin-billing__statistics-scope small text-body-secondary text-truncate"
+                  >{{ statisticsScopeLabel() }}</span
                 >
-                  <option value="day" i18n="@@featureAdminBilling-groupByDay">Day</option>
-                  <option value="month" i18n="@@featureAdminBilling-groupByMonth">Month</option>
-                </fpc-form-control>
-              </fpc-form-field>
-            </fpc-list-toolbar>
-            @if (statisticsError$ | async; as err) {
-              <fpc-alert flush variant="danger" [message]="err" />
-            }
-            <framework-fx-notice [unconverted]="statisticsUnconverted()" />
+                <fpc-form-field forId="adminBillingUser" i18n-label="@@featureAdminBilling-userFilter" label="Customer">
+                  <framework-billing-admin-user-select
+                    inputId="adminBillingUser"
+                    [users]="users()"
+                    [selectedUserId]="filterState.draft().user ?? ''"
+                    (selectedUserIdChange)="filterState.patch({ user: $event || null })"
+                  />
+                </fpc-form-field>
+                <fpc-form-field forId="adminBillingFrom" i18n-label="@@featureAdminBilling-fromDate" label="From">
+                  <fpc-form-control
+                    controlId="adminBillingFrom"
+                    inputType="date"
+                    name="adminBillingFrom"
+                    [ngModel]="filterState.draft().from"
+                    (ngModelChange)="filterState.patch({ from: $event })"
+                  />
+                </fpc-form-field>
+                <fpc-form-field forId="adminBillingTo" i18n-label="@@featureAdminBilling-toDate" label="To">
+                  <fpc-form-control
+                    controlId="adminBillingTo"
+                    inputType="date"
+                    name="adminBillingTo"
+                    [ngModel]="filterState.draft().to"
+                    (ngModelChange)="filterState.patch({ to: $event })"
+                  />
+                </fpc-form-field>
+                <fpc-form-field forId="adminBillingGroupBy" i18n-label="@@featureAdminBilling-groupBy" label="Group by">
+                  <fpc-form-control
+                    controlType="select"
+                    controlId="adminBillingGroupBy"
+                    name="adminBillingGroupBy"
+                    [ngModel]="filterState.draft().groupBy"
+                    (ngModelChange)="filterState.patch({ groupBy: $event })"
+                  >
+                    <option value="day" i18n="@@featureAdminBilling-groupByDay">Day</option>
+                    <option value="month" i18n="@@featureAdminBilling-groupByMonth">Month</option>
+                  </fpc-form-control>
+                </fpc-form-field>
+              </fpc-list-toolbar>
+              @if (statisticsError$ | async; as err) {
+                <fpc-alert flush variant="danger" [message]="err" />
+              }
+              <framework-fx-notice [unconverted]="statisticsUnconverted()" />
 
-            <fpc-panel-grid [columns]="1" [bordered]="false">
-              <fpc-panel [title]="turnoverChartTitle">
-                @if (seriesChartOptions(); as chart) {
-                  <apx-chart
-                    [series]="chart.series"
-                    [chart]="chart.chart"
-                    [colors]="chart.colors"
-                    [stroke]="chart.stroke"
-                    [fill]="chart.fill"
-                    [dataLabels]="chart.dataLabels"
-                    [xaxis]="chart.xaxis"
-                    [yaxis]="chart.yaxis"
-                    [grid]="chart.grid"
-                    [responsive]="chart.responsive"
-                  ></apx-chart>
-                } @else if (statisticsSummaryLoading$ | async) {
-                  <fpc-empty-state size="sm" loading />
-                } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    message="No turnover data for selected period."
-                    i18n-message="@@featureAdminBilling-noChartData"
-                  />
-                }
-              </fpc-panel>
-              <fpc-panel [title]="productChartTitle">
-                @if (donutChartOptions(); as chart) {
-                  <apx-chart
-                    [series]="chart.series"
-                    [chart]="chart.chart"
-                    [labels]="chart.labels"
-                    [colors]="chart.colors"
-                    [dataLabels]="chart.dataLabels"
-                    [legend]="chart.legend"
-                    [tooltip]="chart.tooltip"
-                    [responsive]="chart.responsive"
-                  ></apx-chart>
-                } @else if (statisticsByProductLoading$ | async) {
-                  <fpc-empty-state size="sm" loading />
-                } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    message="No product breakdown for selected period."
-                    i18n-message="@@featureAdminBilling-noProductData"
-                  />
-                }
-              </fpc-panel>
-              <fpc-panel [title]="countryChartTitle">
-                @if (countryDonutChartOptions(); as chart) {
-                  <apx-chart
-                    [series]="chart.series"
-                    [chart]="chart.chart"
-                    [labels]="chart.labels"
-                    [colors]="chart.colors"
-                    [dataLabels]="chart.dataLabels"
-                    [legend]="chart.legend"
-                    [tooltip]="chart.tooltip"
-                    [responsive]="chart.responsive"
-                  ></apx-chart>
-                } @else if (statisticsByCountryLoading$ | async) {
-                  <fpc-empty-state size="sm" loading />
-                } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    message="No country breakdown for selected period."
-                    i18n-message="@@featureAdminBilling-noCountryData"
-                  />
-                }
-              </fpc-panel>
-              <fpc-panel [title]="dunningChartTitle" data-testid="admin-billing-dunning-chart">
-                @if (dunningChartOptions(); as chart) {
-                  <apx-chart
-                    [series]="chart.series"
-                    [chart]="chart.chart"
-                    [colors]="chart.colors"
-                    [stroke]="chart.stroke"
-                    [fill]="chart.fill"
-                    [dataLabels]="chart.dataLabels"
-                    [xaxis]="chart.xaxis"
-                    [yaxis]="chart.yaxis"
-                    [grid]="chart.grid"
-                    [legend]="chart.legend"
-                    [tooltip]="chart.tooltip"
-                    [responsive]="chart.responsive"
-                  ></apx-chart>
-                } @else if (statisticsDunningLoading$ | async) {
-                  <fpc-empty-state size="sm" loading />
-                } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    message="No dunning activity in the selected period."
-                    i18n-message="@@featureAdminBilling-noDunningData"
-                  />
-                }
-              </fpc-panel>
-              <fpc-panel [title]="dunningLevelChartTitle" data-testid="admin-billing-dunning-level-chart">
-                @if (dunningLevelChartOptions(); as chart) {
-                  <p class="small text-body-secondary mb-2" i18n="@@featureAdminBilling-dunningLevelSnapshot">
-                    Today's open amounts; the period filter does not apply.
-                  </p>
-                  <apx-chart
-                    [series]="chart.series"
-                    [chart]="chart.chart"
-                    [labels]="chart.labels"
-                    [colors]="chart.colors"
-                    [dataLabels]="chart.dataLabels"
-                    [legend]="chart.legend"
-                    [tooltip]="chart.tooltip"
-                    [responsive]="chart.responsive"
-                  ></apx-chart>
-                } @else if (statisticsDunningLoading$ | async) {
-                  <fpc-empty-state size="sm" loading />
-                } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    message="No overdue invoices."
-                    i18n-message="@@featureAdminBilling-noDunningLevelData"
-                  />
-                }
-              </fpc-panel>
-            </fpc-panel-grid>
-          </fpc-board-lane>
-        </fpc-section-column>
+              <fpc-panel-grid [columns]="1" [bordered]="false">
+                <fpc-panel [title]="turnoverChartTitle">
+                  @if (seriesChartOptions(); as chart) {
+                    <apx-chart
+                      [series]="chart.series"
+                      [chart]="chart.chart"
+                      [colors]="chart.colors"
+                      [stroke]="chart.stroke"
+                      [fill]="chart.fill"
+                      [dataLabels]="chart.dataLabels"
+                      [xaxis]="chart.xaxis"
+                      [yaxis]="chart.yaxis"
+                      [grid]="chart.grid"
+                      [responsive]="chart.responsive"
+                    ></apx-chart>
+                  } @else if (statisticsSummaryLoading$ | async) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else {
+                    <fpc-empty-state
+                      size="sm"
+                      message="No turnover data for selected period."
+                      i18n-message="@@featureAdminBilling-noChartData"
+                    />
+                  }
+                </fpc-panel>
+                <fpc-panel [title]="productChartTitle">
+                  @if (donutChartOptions(); as chart) {
+                    <apx-chart
+                      [series]="chart.series"
+                      [chart]="chart.chart"
+                      [labels]="chart.labels"
+                      [colors]="chart.colors"
+                      [dataLabels]="chart.dataLabels"
+                      [legend]="chart.legend"
+                      [tooltip]="chart.tooltip"
+                      [responsive]="chart.responsive"
+                    ></apx-chart>
+                  } @else if (statisticsByProductLoading$ | async) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else {
+                    <fpc-empty-state
+                      size="sm"
+                      message="No product breakdown for selected period."
+                      i18n-message="@@featureAdminBilling-noProductData"
+                    />
+                  }
+                </fpc-panel>
+                <fpc-panel [title]="countryChartTitle">
+                  @if (countryDonutChartOptions(); as chart) {
+                    <apx-chart
+                      [series]="chart.series"
+                      [chart]="chart.chart"
+                      [labels]="chart.labels"
+                      [colors]="chart.colors"
+                      [dataLabels]="chart.dataLabels"
+                      [legend]="chart.legend"
+                      [tooltip]="chart.tooltip"
+                      [responsive]="chart.responsive"
+                    ></apx-chart>
+                  } @else if (statisticsByCountryLoading$ | async) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else {
+                    <fpc-empty-state
+                      size="sm"
+                      message="No country breakdown for selected period."
+                      i18n-message="@@featureAdminBilling-noCountryData"
+                    />
+                  }
+                </fpc-panel>
+                <fpc-panel [title]="dunningChartTitle" data-testid="admin-billing-dunning-chart">
+                  @if (dunningChartOptions(); as chart) {
+                    <apx-chart
+                      [series]="chart.series"
+                      [chart]="chart.chart"
+                      [colors]="chart.colors"
+                      [stroke]="chart.stroke"
+                      [fill]="chart.fill"
+                      [dataLabels]="chart.dataLabels"
+                      [xaxis]="chart.xaxis"
+                      [yaxis]="chart.yaxis"
+                      [grid]="chart.grid"
+                      [legend]="chart.legend"
+                      [tooltip]="chart.tooltip"
+                      [responsive]="chart.responsive"
+                    ></apx-chart>
+                  } @else if (statisticsDunningLoading$ | async) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else {
+                    <fpc-empty-state
+                      size="sm"
+                      message="No dunning activity in the selected period."
+                      i18n-message="@@featureAdminBilling-noDunningData"
+                    />
+                  }
+                </fpc-panel>
+                <fpc-panel [title]="dunningLevelChartTitle" data-testid="admin-billing-dunning-level-chart">
+                  @if (dunningLevelChartOptions(); as chart) {
+                    <p class="small text-body-secondary mb-2" i18n="@@featureAdminBilling-dunningLevelSnapshot">
+                      Today's open amounts; the period filter does not apply.
+                    </p>
+                    <apx-chart
+                      [series]="chart.series"
+                      [chart]="chart.chart"
+                      [labels]="chart.labels"
+                      [colors]="chart.colors"
+                      [dataLabels]="chart.dataLabels"
+                      [legend]="chart.legend"
+                      [tooltip]="chart.tooltip"
+                      [responsive]="chart.responsive"
+                    ></apx-chart>
+                  } @else if (statisticsDunningLoading$ | async) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else {
+                    <fpc-empty-state
+                      size="sm"
+                      message="No overdue invoices."
+                      i18n-message="@@featureAdminBilling-noDunningLevelData"
+                    />
+                  }
+                </fpc-panel>
+              </fpc-panel-grid>
+            </fpc-board-lane>
+          </fpc-section-column>
+        }
 
         <fpc-section-column class="d-md-flex" [class.d-none]="mobilePanel() !== 'invoices'">
           <fpc-board-lane #invoicesLane="fpcBoardLane" class="h-100">
-            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-              <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-invoicesTitle">Invoices</span>
-            </fpc-lane-header>
+            @if (!embedded()) {
+              <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+                <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-invoicesTitle">Invoices</span>
+              </fpc-lane-header>
+            }
             <!-- Invoices: State · Invoice · customer · amount · created; server paging; ⋮ actions; bulk Mark paid / Void / Delete drafts. -->
             <fpc-data-table
               class="flex-grow-1 min-h-0"
               [ariaLabel]="invoicesTitle"
-              [columns]="invoiceColumns"
+              [columns]="invoiceTableColumns()"
               [rows]="invoices()"
               paging="server"
               [total]="invoicesTotal()"
@@ -323,17 +334,19 @@
               data-testid="admin-invoices-list"
             >
               <span fpcDataTableToolbar class="d-inline-flex gap-2">
-                <fpc-button
-                  variant="dark"
-                  iconOnly
-                  [class.d-none]="billingPerspective() === 'supplier'"
-                  [disabled]="billingPerspective() === 'supplier'"
-                  [ariaLabel]="billNowAriaLabel"
-                  [title]="billNowAriaLabel"
-                  (clicked)="openBillNowModal()"
-                >
-                  <i class="bi bi-cash-coin" aria-hidden="true"></i>
-                </fpc-button>
+                @if (!embedded()) {
+                  <fpc-button
+                    variant="dark"
+                    iconOnly
+                    [class.d-none]="billingPerspective() === 'supplier'"
+                    [disabled]="billingPerspective() === 'supplier'"
+                    [ariaLabel]="billNowAriaLabel"
+                    [title]="billNowAriaLabel"
+                    (clicked)="openBillNowModal()"
+                  >
+                    <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                  </fpc-button>
+                }
                 <fpc-button
                   variant="primary"
                   iconOnly
@@ -404,151 +417,159 @@
         </fpc-section-column>
       </fpc-section-row>
     } @else {
-      @if (supplierSummaryError$ | async; as err) {
-        <fpc-alert flush variant="danger" [message]="err" />
+      @if (!embedded()) {
+        @if (supplierSummaryError$ | async; as err) {
+          <fpc-alert flush variant="danger" [message]="err" />
+        }
+
+        <fpc-summary-bar [columns]="4">
+          <fpc-summary-card icon="receipt" [label]="supplierInvoiceCountLabel">
+            <span fpcSummaryCardValue>
+              @if (supplierSummaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (supplierSummary(); as summary) {
+                {{ summary.invoiceCount }}
+              }
+            </span>
+          </fpc-summary-card>
+          <fpc-summary-card icon="exclamation-circle" [label]="supplierOpenCountLabel">
+            <span fpcSummaryCardValue>
+              @if (supplierSummaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (supplierSummary(); as summary) {
+                {{ summary.openCount }}
+              }
+            </span>
+          </fpc-summary-card>
+          <fpc-summary-card icon="cash-coin" [label]="supplierOpenTotalLabel">
+            <span fpcSummaryCardValue>
+              @if (supplierSummaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (supplierSummary(); as summary) {
+                {{ summary.openGross | fpcMoney: summary.currency }}
+              }
+            </span>
+          </fpc-summary-card>
+          <fpc-summary-card icon="wallet2" [label]="supplierExpenseTotalLabel">
+            <span fpcSummaryCardValue>
+              @if (supplierSummaryLoading$ | async) {
+                <fpc-spinner size="sm" />
+              } @else if (supplierSummary(); as summary) {
+                {{ summary.totalGross | fpcMoney: summary.currency }}
+              }
+            </span>
+          </fpc-summary-card>
+        </fpc-summary-bar>
+        <framework-fx-notice [unconverted]="supplierSummary()?.unconverted" />
+
+        <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
+        <fpc-tab-group
+          class="d-md-none flex-shrink-0"
+          [activeId]="mobilePanel()"
+          (activeIdChange)="onMobilePanelTabChange($event)"
+        >
+          <fpc-tab id="overview" [label]="mobilePanelLabel('overview')" />
+          <fpc-tab id="invoices" [label]="mobilePanelLabel('invoices')" />
+        </fpc-tab-group>
       }
 
-      <fpc-summary-bar [columns]="4">
-        <fpc-summary-card icon="receipt" [label]="supplierInvoiceCountLabel">
-          <span fpcSummaryCardValue>
-            @if (supplierSummaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (supplierSummary(); as summary) {
-              {{ summary.invoiceCount }}
-            }
-          </span>
-        </fpc-summary-card>
-        <fpc-summary-card icon="exclamation-circle" [label]="supplierOpenCountLabel">
-          <span fpcSummaryCardValue>
-            @if (supplierSummaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (supplierSummary(); as summary) {
-              {{ summary.openCount }}
-            }
-          </span>
-        </fpc-summary-card>
-        <fpc-summary-card icon="cash-coin" [label]="supplierOpenTotalLabel">
-          <span fpcSummaryCardValue>
-            @if (supplierSummaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (supplierSummary(); as summary) {
-              {{ summary.openGross | fpcMoney: summary.currency }}
-            }
-          </span>
-        </fpc-summary-card>
-        <fpc-summary-card icon="wallet2" [label]="supplierExpenseTotalLabel">
-          <span fpcSummaryCardValue>
-            @if (supplierSummaryLoading$ | async) {
-              <fpc-spinner size="sm" />
-            } @else if (supplierSummary(); as summary) {
-              {{ summary.totalGross | fpcMoney: summary.currency }}
-            }
-          </span>
-        </fpc-summary-card>
-      </fpc-summary-bar>
-      <framework-fx-notice [unconverted]="supplierSummary()?.unconverted" />
-
-      <!-- Summary first: it is the same for both tabs (user, 2026-10-29). -->
-      <fpc-tab-group
-        class="d-md-none flex-shrink-0"
-        [activeId]="mobilePanel()"
-        (activeIdChange)="onMobilePanelTabChange($event)"
-      >
-        <fpc-tab id="overview" [label]="mobilePanelLabel('overview')" />
-        <fpc-tab id="invoices" [label]="mobilePanelLabel('invoices')" />
-      </fpc-tab-group>
-
       <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
-        <fpc-section-column class="d-flex" [class.d-none]="mobilePanel() !== 'overview'">
-          <fpc-board-lane class="h-100">
-            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-              <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-statisticsTitle">Statistics</span>
-            </fpc-lane-header>
-            <fpc-list-toolbar
-              fpcBoardLaneSearch
-              [open]="!filtersCollapsed()"
-              (openChange)="onFiltersOpenChange($event)"
-              [title]="filtersPanelTitle"
-              [activeCount]="activeFilterCount()"
-              (applied)="filterState.apply()"
-              (cleared)="onResetFilters()"
-            >
-              <fpc-form-field
-                forId="adminSupplierBillingSupplier"
-                i18n-label="@@featureAdminBilling-supplierFilter"
-                label="Supplier"
+        @if (!embedded()) {
+          <fpc-section-column class="d-flex" [class.d-none]="mobilePanel() !== 'overview'">
+            <fpc-board-lane class="h-100">
+              <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+                <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-statisticsTitle">Statistics</span>
+              </fpc-lane-header>
+              <fpc-list-toolbar
+                fpcBoardLaneSearch
+                [open]="!filtersCollapsed()"
+                (openChange)="onFiltersOpenChange($event)"
+                [title]="filtersPanelTitle"
+                [activeCount]="activeFilterCount()"
+                (applied)="filterState.apply()"
+                (cleared)="onResetFilters()"
               >
-                <framework-billing-admin-supplier-select
-                  inputId="adminSupplierBillingSupplier"
-                  [suppliers]="supplierFilterOptions()"
-                  [selectedSupplierId]="filterState.draft().supplier ?? ''"
-                  (selectedSupplierIdChange)="filterState.patch({ supplier: $event || null })"
-                />
-              </fpc-form-field>
-              <fpc-form-field forId="adminSupplierBillingFrom" i18n-label="@@featureAdminBilling-fromDate" label="From">
-                <fpc-form-control
-                  controlId="adminSupplierBillingFrom"
-                  inputType="date"
-                  name="adminSupplierBillingFrom"
-                  [ngModel]="filterState.draft().from"
-                  (ngModelChange)="filterState.patch({ from: $event })"
-                />
-              </fpc-form-field>
-              <fpc-form-field forId="adminSupplierBillingTo" i18n-label="@@featureAdminBilling-toDate" label="To">
-                <fpc-form-control
-                  controlId="adminSupplierBillingTo"
-                  inputType="date"
-                  name="adminSupplierBillingTo"
-                  [ngModel]="filterState.draft().to"
-                  (ngModelChange)="filterState.patch({ to: $event })"
-                />
-              </fpc-form-field>
-              <fpc-form-field
-                forId="adminSupplierBillingGroupBy"
-                i18n-label="@@featureAdminBilling-groupBy"
-                label="Group by"
-              >
-                <fpc-form-control
-                  controlType="select"
-                  controlId="adminSupplierBillingGroupBy"
-                  name="adminSupplierBillingGroupBy"
-                  [ngModel]="filterState.draft().groupBy"
-                  (ngModelChange)="filterState.patch({ groupBy: $event })"
+                <fpc-form-field
+                  forId="adminSupplierBillingSupplier"
+                  i18n-label="@@featureAdminBilling-supplierFilter"
+                  label="Supplier"
                 >
-                  <option value="day" i18n="@@featureAdminBilling-groupByDay">Day</option>
-                  <option value="month" i18n="@@featureAdminBilling-groupByMonth">Month</option>
-                </fpc-form-control>
-              </fpc-form-field>
-            </fpc-list-toolbar>
-
-            <fpc-panel-grid [columns]="1" [bordered]="false">
-              <fpc-panel [title]="expensesChartTitle">
-                @if (expenseSeriesChartOptions(); as chart) {
-                  <apx-chart
-                    [series]="chart.series"
-                    [chart]="chart.chart"
-                    [colors]="chart.colors"
-                    [stroke]="chart.stroke"
-                    [fill]="chart.fill"
-                    [dataLabels]="chart.dataLabels"
-                    [xaxis]="chart.xaxis"
-                    [yaxis]="chart.yaxis"
-                    [grid]="chart.grid"
-                    [responsive]="chart.responsive"
-                  ></apx-chart>
-                } @else if (supplierSummaryLoading$ | async) {
-                  <fpc-empty-state size="sm" loading />
-                } @else {
-                  <fpc-empty-state
-                    size="sm"
-                    message="No expense data for selected period."
-                    i18n-message="@@featureAdminBilling-noExpenseSeries"
+                  <framework-billing-admin-supplier-select
+                    inputId="adminSupplierBillingSupplier"
+                    [suppliers]="supplierFilterOptions()"
+                    [selectedSupplierId]="filterState.draft().supplier ?? ''"
+                    (selectedSupplierIdChange)="filterState.patch({ supplier: $event || null })"
                   />
-                }
-              </fpc-panel>
-            </fpc-panel-grid>
-          </fpc-board-lane>
-        </fpc-section-column>
+                </fpc-form-field>
+                <fpc-form-field
+                  forId="adminSupplierBillingFrom"
+                  i18n-label="@@featureAdminBilling-fromDate"
+                  label="From"
+                >
+                  <fpc-form-control
+                    controlId="adminSupplierBillingFrom"
+                    inputType="date"
+                    name="adminSupplierBillingFrom"
+                    [ngModel]="filterState.draft().from"
+                    (ngModelChange)="filterState.patch({ from: $event })"
+                  />
+                </fpc-form-field>
+                <fpc-form-field forId="adminSupplierBillingTo" i18n-label="@@featureAdminBilling-toDate" label="To">
+                  <fpc-form-control
+                    controlId="adminSupplierBillingTo"
+                    inputType="date"
+                    name="adminSupplierBillingTo"
+                    [ngModel]="filterState.draft().to"
+                    (ngModelChange)="filterState.patch({ to: $event })"
+                  />
+                </fpc-form-field>
+                <fpc-form-field
+                  forId="adminSupplierBillingGroupBy"
+                  i18n-label="@@featureAdminBilling-groupBy"
+                  label="Group by"
+                >
+                  <fpc-form-control
+                    controlType="select"
+                    controlId="adminSupplierBillingGroupBy"
+                    name="adminSupplierBillingGroupBy"
+                    [ngModel]="filterState.draft().groupBy"
+                    (ngModelChange)="filterState.patch({ groupBy: $event })"
+                  >
+                    <option value="day" i18n="@@featureAdminBilling-groupByDay">Day</option>
+                    <option value="month" i18n="@@featureAdminBilling-groupByMonth">Month</option>
+                  </fpc-form-control>
+                </fpc-form-field>
+              </fpc-list-toolbar>
+
+              <fpc-panel-grid [columns]="1" [bordered]="false">
+                <fpc-panel [title]="expensesChartTitle">
+                  @if (expenseSeriesChartOptions(); as chart) {
+                    <apx-chart
+                      [series]="chart.series"
+                      [chart]="chart.chart"
+                      [colors]="chart.colors"
+                      [stroke]="chart.stroke"
+                      [fill]="chart.fill"
+                      [dataLabels]="chart.dataLabels"
+                      [xaxis]="chart.xaxis"
+                      [yaxis]="chart.yaxis"
+                      [grid]="chart.grid"
+                      [responsive]="chart.responsive"
+                    ></apx-chart>
+                  } @else if (supplierSummaryLoading$ | async) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else {
+                    <fpc-empty-state
+                      size="sm"
+                      message="No expense data for selected period."
+                      i18n-message="@@featureAdminBilling-noExpenseSeries"
+                    />
+                  }
+                </fpc-panel>
+              </fpc-panel-grid>
+            </fpc-board-lane>
+          </fpc-section-column>
+        }
 
         <fpc-section-column
           class="d-md-flex"
@@ -556,14 +577,16 @@
           [class.d-flex]="mobilePanel() === 'invoices'"
         >
           <fpc-board-lane #supplierInvoicesLane="fpcBoardLane" class="h-100">
-            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-              <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-invoicesTitle">Invoices</span>
-            </fpc-lane-header>
+            @if (!embedded()) {
+              <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+                <span fpcLaneHeaderTitle i18n="@@featureAdminBilling-invoicesTitle">Invoices</span>
+              </fpc-lane-header>
+            }
             <!-- Supplier invoices: State · Invoice · supplier · amount · issue / due date; server paging; bulk Mark paid / Delete drafts. -->
             <fpc-data-table
               class="flex-grow-1 min-h-0"
               [ariaLabel]="invoicesTitle"
-              [columns]="supplierInvoiceColumns"
+              [columns]="supplierInvoiceTableColumns()"
               [rows]="supplierInvoices()"
               paging="server"
               [total]="supplierInvoicesTotal()"
@@ -1148,42 +1171,45 @@
   i18n-title="@@featureAdminInvoices-createTitle"
   title="Create manual invoice"
 >
-  <fpc-item-card
-    class="d-block mb-3"
-    title="Invoice"
-    i18n-title="@@featureAdminInvoices-createTypeCardTitle"
-    data-testid="admin-invoice-create-type-card"
-  >
-    <fpc-form-check-group
-      inline
-      legendId="createInvoiceTypeLegend"
-      i18n-label="@@featureAdminInvoices-invoiceType"
-      label="Invoice type"
+  <!-- Embedded: the invoice type follows the profile (customer / supplier). -->
+  @if (!embedded()) {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Invoice"
+      i18n-title="@@featureAdminInvoices-createTypeCardTitle"
+      data-testid="admin-invoice-create-type-card"
     >
-      <fpc-form-check
-        type="radio"
+      <fpc-form-check-group
         inline
-        name="createInvoiceType"
-        checkId="createInvoiceTypeCustomer"
-        value="customer"
-        [checked]="createInvoiceType === 'customer'"
-        (valueSelect)="createInvoiceType = $any($event)"
-        i18n-label="@@featureAdminBilling-customerTab"
-        label="Customer"
-      />
-      <fpc-form-check
-        type="radio"
-        inline
-        name="createInvoiceType"
-        checkId="createInvoiceTypeSupplier"
-        value="supplier"
-        [checked]="createInvoiceType === 'supplier'"
-        (valueSelect)="createInvoiceType = $any($event)"
-        i18n-label="@@featureAdminBilling-supplierTab"
-        label="Supplier"
-      />
-    </fpc-form-check-group>
-  </fpc-item-card>
+        legendId="createInvoiceTypeLegend"
+        i18n-label="@@featureAdminInvoices-invoiceType"
+        label="Invoice type"
+      >
+        <fpc-form-check
+          type="radio"
+          inline
+          name="createInvoiceType"
+          checkId="createInvoiceTypeCustomer"
+          value="customer"
+          [checked]="createInvoiceType === 'customer'"
+          (valueSelect)="createInvoiceType = $any($event)"
+          i18n-label="@@featureAdminBilling-customerTab"
+          label="Customer"
+        />
+        <fpc-form-check
+          type="radio"
+          inline
+          name="createInvoiceType"
+          checkId="createInvoiceTypeSupplier"
+          value="supplier"
+          [checked]="createInvoiceType === 'supplier'"
+          (valueSelect)="createInvoiceType = $any($event)"
+          i18n-label="@@featureAdminBilling-supplierTab"
+          label="Supplier"
+        />
+      </fpc-form-check-group>
+    </fpc-item-card>
+  }
 
   @if (createInvoiceType === 'customer') {
     <fpc-item-card
@@ -1192,16 +1218,19 @@
       i18n-title="@@featureAdminInvoices-createCustomerCardTitle"
       data-testid="admin-invoice-create-customer-card"
     >
-      <fpc-form-field forId="createInvoiceUser" i18n-label="@@featureAdminInvoices-user" label="Customer">
-        <framework-billing-admin-user-select
-          #createInvoiceUserSelect
-          inputId="createInvoiceUser"
-          [users]="users()"
-          [(selectedUserId)]="createUserId"
-          (selectedUserIdChange)="onCreateInvoiceUserChanged($event)"
-          [required]="true"
-        />
-      </fpc-form-field>
+      <!-- Embedded in a customer profile: the customer is preset (createUserId), no picker. -->
+      @if (!embeddedUserId()) {
+        <fpc-form-field forId="createInvoiceUser" i18n-label="@@featureAdminInvoices-user" label="Customer">
+          <framework-billing-admin-user-select
+            #createInvoiceUserSelect
+            inputId="createInvoiceUser"
+            [users]="users()"
+            [(selectedUserId)]="createUserId"
+            (selectedUserIdChange)="onCreateInvoiceUserChanged($event)"
+            [required]="true"
+          />
+        </fpc-form-field>
+      }
       <fpc-form-field
         forId="createInvoiceSubscription"
         i18n-label="@@featureAdminInvoices-subscriptionOptional"
@@ -1262,14 +1291,17 @@
       i18n-title="@@featureAdminInvoices-createSupplierCardTitle"
       data-testid="admin-invoice-create-supplier-card"
     >
-      <fpc-form-field forId="createSupplier" i18n-label="@@featureAdminSupplierInvoices-supplier" label="Supplier">
-        <framework-billing-admin-supplier-select
-          #createInvoiceSupplierSelect
-          inputId="createSupplier"
-          [(selectedSupplierId)]="createSupplierId"
-          [required]="true"
-        />
-      </fpc-form-field>
+      <!-- Embedded in a supplier profile: the supplier is preset (createSupplierId), no picker. -->
+      @if (!embeddedSupplierId()) {
+        <fpc-form-field forId="createSupplier" i18n-label="@@featureAdminSupplierInvoices-supplier" label="Supplier">
+          <framework-billing-admin-supplier-select
+            #createInvoiceSupplierSelect
+            inputId="createSupplier"
+            [(selectedSupplierId)]="createSupplierId"
+            [required]="true"
+          />
+        </fpc-form-field>
+      }
       <fpc-form-field
         forId="createContract"
         i18n-label="@@featureAdminSupplierInvoices-contractOptional"

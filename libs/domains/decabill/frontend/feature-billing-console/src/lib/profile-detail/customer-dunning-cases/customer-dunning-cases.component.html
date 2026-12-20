@@ -1,0 +1,28 @@
+@if (notice(); as n) {
+  <fpc-alert [flush]="true" [variant]="n.tone" [message]="n.message" [dismissible]="true" (closed)="notice.set(null)" />
+}
+<framework-profile-related-list
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns"
+  [load]="load"
+  [rowId]="rowId"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.action)"
+  emptyIcon="megaphone"
+/>
+
+<framework-admin-invoice-dunning-modal
+  [(open)]="dunningOpen"
+  [invoiceId]="dunningInvoiceId()"
+  [invoiceLabel]="dunningLabel()"
+  [userId]="userId()"
+  [startWith]="dunningStart()"
+  (changed)="reload()"
+/>
+
+<framework-collection-case-modal
+  [(open)]="collectionOpen"
+  [caseId]="collectionCaseId()"
+  [startWith]="null"
+  (changed)="reload()"
+/>

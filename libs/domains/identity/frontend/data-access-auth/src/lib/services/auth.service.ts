@@ -293,6 +293,11 @@ export class AuthService {
     return this.http.post<UserResponseDto>(`${this.apiUrl}/users/${id}/unlock`, {});
   }
 
+  /** Admin: signs the account out everywhere (interactive and app sessions; PATs stay valid). */
+  revokeUserSessions(id: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/users/${id}/sessions/revoke`, {});
+  }
+
   confirmUserEmail(id: string): Observable<UserResponseDto> {
     return this.http.post<UserResponseDto>(`${this.apiUrl}/users/${id}/confirm-email`, {});
   }

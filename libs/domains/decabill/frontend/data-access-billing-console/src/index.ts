@@ -5,6 +5,7 @@ export * from './lib/interceptors/tenant.interceptor';
 export * from './lib/types/billing.types';
 export * from './lib/types/suppliers.types';
 export * from './lib/types/employees.types';
+export * from './lib/types/profile-detail.types';
 export * from './lib/types/promotions.types';
 export * from './lib/types/shipping.types';
 export * from './lib/types/projects.types';

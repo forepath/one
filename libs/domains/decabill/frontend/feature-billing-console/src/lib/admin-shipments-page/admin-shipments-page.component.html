@@ -1,22 +1,24 @@
-<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-shipments-page">
-  <fpc-page-header [title]="pageTitle" />
-  <framework-shipments-nav active="shipments" />
+<div class="d-flex flex-column flex-grow-1 min-h-0" [class.border-top]="!embedded()" data-testid="admin-shipments-page">
+  @if (!embedded()) {
+    <fpc-page-header [title]="pageTitle" />
+    <framework-shipments-nav active="shipments" />
 
-  <fpc-summary-bar [columns]="3" data-testid="admin-shipments-summary">
-    <fpc-summary-card
-      icon="box-seam"
-      [label]="summaryOpenLabel"
-      [value]="'' + (summary()?.open ?? 0)"
-      [tone]="(summary()?.open ?? 0) > 0 ? 'warning' : 'default'"
-    />
-    <fpc-summary-card icon="truck" [label]="summaryShippedLabel" [value]="'' + (summary()?.shipped ?? 0)" />
-    <fpc-summary-card icon="house-check" [label]="summaryDeliveredLabel" [value]="'' + (summary()?.delivered ?? 0)" />
-  </fpc-summary-bar>
+    <fpc-summary-bar [columns]="3" data-testid="admin-shipments-summary">
+      <fpc-summary-card
+        icon="box-seam"
+        [label]="summaryOpenLabel"
+        [value]="'' + (summary()?.open ?? 0)"
+        [tone]="(summary()?.open ?? 0) > 0 ? 'warning' : 'default'"
+      />
+      <fpc-summary-card icon="truck" [label]="summaryShippedLabel" [value]="'' + (summary()?.shipped ?? 0)" />
+      <fpc-summary-card icon="house-check" [label]="summaryDeliveredLabel" [value]="'' + (summary()?.delivered ?? 0)" />
+    </fpc-summary-bar>
+  }
 
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
-    [columns]="columns"
+    [columns]="tableColumns()"
     [rows]="shipments()"
     paging="server"
     [total]="total()"

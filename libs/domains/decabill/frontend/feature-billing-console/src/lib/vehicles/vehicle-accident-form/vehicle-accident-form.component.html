@@ -106,34 +106,36 @@
         />
       </fpc-form-field>
       <div class="row g-3 mb-3">
-        <div class="col-md-4">
-          <fpc-form-field
-            forId="vehicleAccidentDriverUser"
-            i18n-label="@@featureVehiclesTrip-driverUser"
-            label="Driver (user)"
-          >
-            <framework-billing-admin-user-select
-              inputId="vehicleAccidentDriverUser"
-              [disabled]="readOnly()"
-              [(selectedUserId)]="form.driverUserId"
-            />
-          </fpc-form-field>
-        </div>
-        <div class="col-md-4">
-          <fpc-form-field
-            forId="vehicleAccidentDriverName"
-            i18n-label="@@featureVehiclesTrip-driverName"
-            label="Driver name"
-          >
-            <fpc-form-control
-              controlId="vehicleAccidentDriverName"
-              name="vehicleAccidentDriverName"
-              [maxLength]="255"
-              [disabled]="readOnly()"
-              [(ngModel)]="form.driverName"
-            />
-          </fpc-form-field>
-        </div>
+        @if (!driverLocked()) {
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="vehicleAccidentDriverUser"
+              i18n-label="@@featureVehiclesTrip-driverUser"
+              label="Driver (user)"
+            >
+              <framework-billing-admin-user-select
+                inputId="vehicleAccidentDriverUser"
+                [disabled]="readOnly()"
+                [(selectedUserId)]="form.driverUserId"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-md-4">
+            <fpc-form-field
+              forId="vehicleAccidentDriverName"
+              i18n-label="@@featureVehiclesTrip-driverName"
+              label="Driver name"
+            >
+              <fpc-form-control
+                controlId="vehicleAccidentDriverName"
+                name="vehicleAccidentDriverName"
+                [maxLength]="255"
+                [disabled]="readOnly()"
+                [(ngModel)]="form.driverName"
+              />
+            </fpc-form-field>
+          </div>
+        }
         <div class="col-md-4">
           <fpc-form-field
             forId="vehicleAccidentOdometer"

@@ -57,7 +57,7 @@ export class InventoryArticlesService {
   async list(
     limit: number | undefined,
     offset: number | undefined,
-    filters: { search?: string; activeOnly?: boolean; lowStockOnly?: boolean },
+    filters: { search?: string; activeOnly?: boolean; lowStockOnly?: boolean; supplierId?: string },
   ): Promise<PaginatedInventoryResponseDto<InventoryArticleResponseDto>> {
     const page = inventoryPage(limit, offset);
     const { items, total } = await this.articlesRepository.findAll(page.limit, page.offset, filters);

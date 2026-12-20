@@ -431,6 +431,7 @@ import { PLAN_PRICE_MIGRATE_ENQUEUE } from './queue/plan-price-migrate-enqueue.t
 import { SpoolerEnqueueAdapter } from './queue/spooler-enqueue.adapter';
 import { VatIdValidationEnqueueAdapter } from './queue/vat-id-validation-enqueue.adapter';
 import { VAT_ID_VALIDATION_ENQUEUE } from './queue/vat-id-validation-enqueue.token';
+import { AccountSecurityRepository } from './repositories/account-security.repository';
 import { AddonMetersRepository } from './repositories/addon-meters.repository';
 import { AddonsRepository } from './repositories/addons.repository';
 import { AvailabilitySnapshotsRepository } from './repositories/availability-snapshots.repository';
@@ -444,6 +445,7 @@ import { CustomerProfilesRepository } from './repositories/customer-profiles.rep
 import { DatevCreditorAccountsRepository } from './repositories/datev-creditor-accounts.repository';
 import { DatevDebtorAccountsRepository } from './repositories/datev-debtor-accounts.repository';
 import { DatevExportRepository } from './repositories/datev-export.repository';
+import { EmployeeActivityRepository } from './repositories/employee-activity.repository';
 import { EmployeeNumberSequencesRepository } from './repositories/employee-number-sequences.repository';
 import { EmployeeProfilesRepository } from './repositories/employee-profiles.repository';
 import { InvoiceCreditDocumentsRepository } from './repositories/invoice-credit-documents.repository';
@@ -459,6 +461,7 @@ import { PaymentAttemptsRepository } from './repositories/payment-attempts.repos
 import { PaymentRefundsRepository } from './repositories/payment-refunds.repository';
 import { PaymentWebhookEventsRepository } from './repositories/payment-webhook-events.repository';
 import { PostalLettersRepository } from './repositories/postal-letters.repository';
+import { ProfileOverviewRepository } from './repositories/profile-overview.repository';
 import { PromotionRedemptionsRepository } from './repositories/promotion-redemptions.repository';
 import { PromotionsRepository } from './repositories/promotions.repository';
 import { ProviderPriceSnapshotsRepository } from './repositories/provider-price-snapshots.repository';
@@ -571,6 +574,7 @@ import { PlanOsImageValidationService } from './services/plan-os-image-validatio
 import { PlanPricingPreviewService } from './services/plan-pricing-preview.service';
 import { PriceRecalcJobHandler } from './services/price-recalc.job-handler';
 import { PricingService } from './services/pricing.service';
+import { ProfileOverviewService } from './services/profile-overview.service';
 import { PromotionAdminService } from './services/promotion-admin.service';
 import { PromotionApplicationService } from './services/promotion-application.service';
 import { PromotionRedemptionService } from './services/promotion-redemption.service';
@@ -685,8 +689,14 @@ import { SpoolPrintoutService } from './spooler/spool-printout.service';
 import { SPOOLER_ENQUEUE } from './spooler/spooler-enqueue.token';
 import { SPOOLER_INIT } from './spooler/spooler-init.token';
 import { SpoolerService } from './spooler/spooler.service';
+import { AccountSecurityTrustScoreProvider } from './trust-score/account-security-trust-score.provider';
 import { CustomerTrustScoreService } from './trust-score/customer-trust-score.service';
+import { EmployeeTrustScoreService } from './trust-score/employee-trust-score.service';
 import { InternalBillingTrustScoreProvider } from './trust-score/internal-billing-trust-score.provider';
+import { InternalEmployeeTrustScoreProvider } from './trust-score/internal-employee-trust-score.provider';
+import { InternalSupplierTrustScoreProvider } from './trust-score/internal-supplier-trust-score.provider';
+import { ProfileTrustRecomputeListener } from './trust-score/profile-trust-recompute.listener';
+import { SupplierTrustScoreService } from './trust-score/supplier-trust-score.service';
 import { TrustScoreProviderRegistry } from './trust-score/trust-score-provider.registry';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 import type { RegisteredContributorNestModule } from './utils/contributor-nest.types';
@@ -1201,8 +1211,18 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     PaymentOrchestrationService,
     AutoBillingService,
     CustomerTrustScoreService,
+    SupplierTrustScoreService,
+    EmployeeTrustScoreService,
     TrustScoreProviderRegistry,
     InternalBillingTrustScoreProvider,
+    InternalSupplierTrustScoreProvider,
+    InternalEmployeeTrustScoreProvider,
+    AccountSecurityTrustScoreProvider,
+    ProfileTrustRecomputeListener,
+    ProfileOverviewService,
+    ProfileOverviewRepository,
+    AccountSecurityRepository,
+    EmployeeActivityRepository,
     InvoiceAutoPaymentJobHandler,
     {
       provide: PAYMENT_PROCESSOR_INIT,
@@ -1629,6 +1649,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     CustomerProfilesService,
     EmployeeProfilesService,
     CustomerTrustScoreService,
+    SupplierTrustScoreService,
+    EmployeeTrustScoreService,
     SubscriptionBillingJobHandler,
     SubscriptionExpirationJobHandler,
     SubscriptionWithdrawalJobHandler,
@@ -1706,6 +1728,9 @@ export class BillingModule implements OnModuleInit {
     private readonly dynamicLoader: DynamicProviderLoaderService,
     private readonly trustScoreProviderRegistry: TrustScoreProviderRegistry,
     private readonly internalBillingTrustScoreProvider: InternalBillingTrustScoreProvider,
+    private readonly internalSupplierTrustScoreProvider: InternalSupplierTrustScoreProvider,
+    private readonly internalEmployeeTrustScoreProvider: InternalEmployeeTrustScoreProvider,
+    private readonly accountSecurityTrustScoreProvider: AccountSecurityTrustScoreProvider,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
     private readonly integratedStackRegistry: IntegratedStackRegistryService,
     private readonly scriptModuleRegistry: ScriptModuleRegistryService,
@@ -1756,5 +1781,8 @@ export class BillingModule implements OnModuleInit {
     this.contributorJobRegistry.rebuild();
 
     this.trustScoreProviderRegistry.register(this.internalBillingTrustScoreProvider);
+    this.trustScoreProviderRegistry.register(this.internalSupplierTrustScoreProvider);
+    this.trustScoreProviderRegistry.register(this.internalEmployeeTrustScoreProvider);
+    this.trustScoreProviderRegistry.register(this.accountSecurityTrustScoreProvider);
   }
 }

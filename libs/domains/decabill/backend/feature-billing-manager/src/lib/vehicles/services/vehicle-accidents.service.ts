@@ -99,6 +99,10 @@ export class VehicleAccidentsService {
       qb.andWhere('a.vehicle_id = :vehicleId', { vehicleId: query.vehicleId });
     }
 
+    if (query.driverUserId) {
+      qb.andWhere('a.driver_user_id = :driverUserId', { driverUserId: query.driverUserId });
+    }
+
     if (query.accidentStatus) {
       qb.andWhere('a.status = :status', { status: query.accidentStatus });
     }

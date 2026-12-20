@@ -54,6 +54,7 @@ describe('InventoryMoveDialogComponent', () => {
     mode: 'putaway' | 'transfer' | 'withdrawal' | 'lending',
     serialTracking = false,
     accountingEnabled = false,
+    presetBorrowerUserId: string | null = null,
   ) {
     TestBed.configureTestingModule({
       imports: [InventoryMoveDialogComponent],
@@ -88,6 +89,7 @@ describe('InventoryMoveDialogComponent', () => {
       warehouseCode: 'WH1',
       quantity: 5,
     });
+    fixture.componentRef.setInput('presetBorrowerUserId', presetBorrowerUserId);
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
     fixtureRef = fixture;
@@ -95,7 +97,10 @@ describe('InventoryMoveDialogComponent', () => {
     return fixture.componentInstance;
   }
 
-  let fixtureRef: { detectChanges: () => void } | null = null;
+  let fixtureRef: {
+    detectChanges: () => void;
+    nativeElement: HTMLElement;
+  } | null = null;
 
   beforeEach(() => facade.mutate.mockClear());
 
@@ -245,5 +250,38 @@ describe('InventoryMoveDialogComponent', () => {
 
     expect(dto).not.toHaveProperty('supplierInvoiceId');
     expect(dto).not.toHaveProperty('unitCost');
+  });
+
+  it('lending shows the borrower picker without a preset', () => {
+    const dialog = create('lending');
+
+    expect(dialog.borrowerLocked()).toBe(false);
+    expect(dialog.borrowerUserId()).toBe('');
+    expect(fixtureRef!.nativeElement.querySelector('[data-testid="inventory-lend-borrower-account"]')).not.toBeNull();
+  });
+
+  it('lending with a preset borrower: account fixed and the borrower picker hidden', () => {
+    const dialog = create('lending', false, false, 'u-preset');
+
+    expect(dialog.borrowerLocked()).toBe(true);
+    expect(dialog.borrowerMode()).toBe('account');
+    expect(dialog.borrowerUserId()).toBe('u-preset');
+    expect(fixtureRef!.nativeElement.querySelector('[data-testid="inventory-lend-borrower-account"]')).toBeNull();
+    expect(fixtureRef!.nativeElement.querySelector('[data-testid="inventory-lend-borrower-user"]')).toBeNull();
+    expect(fixtureRef!.nativeElement.querySelector('[data-testid="inventory-lend-due-date"]')).not.toBeNull();
+
+    dialog.quantity = 1;
+    dialog.submit();
+
+    expect(facade.mutate).toHaveBeenCalledWith({
+      kind: 'lend',
+      dto: expect.objectContaining({ borrowerUserId: 'u-preset', sourceCompartmentId: 'c1' }),
+    });
+  });
+
+  it('ignores the borrower preset outside lending', () => {
+    const dialog = create('withdrawal', false, false, 'u-preset');
+
+    expect(dialog.borrowerLocked()).toBe(false);
   });
 });

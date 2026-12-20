@@ -15,6 +15,7 @@ import type {
   AddCustomerProfileCustomDataDto,
   UpdateCustomerProfileCustomDataDto,
 } from '../types/billing.types';
+import type { CustomerProfileOverview } from '../types/profile-detail.types';
 
 @Injectable({
   providedIn: 'root',
@@ -94,5 +95,10 @@ export class AdminCustomerProfilesService {
     return this.http.delete<AdminCustomerProfileDetail>(
       `${this.apiUrl}/admin/billing/customer-profiles/${id}/data/${encodeURIComponent(key)}`,
     );
+  }
+
+  /** Context of the profile for the admin detail page (trust snapshot, account security, related counts). */
+  getOverview(id: string): Observable<CustomerProfileOverview> {
+    return this.http.get<CustomerProfileOverview>(`${this.apiUrl}/admin/billing/customer-profiles/${id}/overview`);
   }
 }

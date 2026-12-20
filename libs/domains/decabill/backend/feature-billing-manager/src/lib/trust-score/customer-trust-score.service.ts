@@ -4,65 +4,21 @@ import type { CustomerProfileEntity } from '../entities/customer-profile.entity'
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
 
+import { ProfileTrustScoreBase, type TrustScoreSnapshot } from './profile-trust-score.base';
 import { TrustScoreProviderRegistry } from './trust-score-provider.registry';
-import {
-  CUSTOMER_TRUST_SCORE_BASE,
-  CUSTOMER_TRUST_SCORE_MAX,
-  CUSTOMER_TRUST_SCORE_MIN,
-  CUSTOMER_TRUST_SCORE_SNAPSHOT_TTL_MS,
-  CUSTOMER_TRUST_SCORE_THRESHOLDS,
-} from './trust-score.constants';
-import { CustomerTrustLevel, type CustomerTrustScoreSummary } from './trust-score.types';
+import type { CustomerTrustScoreSummary, TrustScoreSubject } from './trust-score.types';
 
 @Injectable()
-export class CustomerTrustScoreService {
-  private readonly logger = new Logger(CustomerTrustScoreService.name);
+export class CustomerTrustScoreService extends ProfileTrustScoreBase<CustomerProfileEntity> {
+  protected readonly kind = 'customer' as const;
+  protected readonly logger = new Logger(CustomerTrustScoreService.name);
 
   constructor(
     private readonly customerProfilesRepository: CustomerProfilesRepository,
-    private readonly trustScoreProviderRegistry: TrustScoreProviderRegistry,
-    private readonly billingNotificationPublisher: BillingNotificationPublisher,
-  ) {}
-
-  isSnapshotFresh(profile: Pick<CustomerProfileEntity, 'trustScore' | 'trustLevel' | 'trustScoreUpdatedAt'>): boolean {
-    if (profile.trustScore == null || !profile.trustLevel || !profile.trustScoreUpdatedAt) {
-      return false;
-    }
-
-    return Date.now() - profile.trustScoreUpdatedAt.getTime() <= CUSTOMER_TRUST_SCORE_SNAPSHOT_TTL_MS;
-  }
-
-  async ensureFreshSnapshot(profile: CustomerProfileEntity): Promise<CustomerProfileEntity> {
-    if (this.isSnapshotFresh(profile)) {
-      return profile;
-    }
-
-    try {
-      const result = await this.recomputeProfile(profile);
-
-      return result.profile;
-    } catch (error) {
-      this.logger.error(`Failed to refresh trust score for profile ${profile.id}`, error);
-
-      return profile;
-    }
-  }
-
-  async recomputeForProfileId(profileId: string): Promise<CustomerTrustScoreSummary> {
-    const profile = await this.customerProfilesRepository.findByIdOrThrow(profileId);
-    const result = await this.recomputeProfile(profile);
-
-    return result.summary;
-  }
-
-  async getSummaryForProfileId(profileId: string): Promise<CustomerTrustScoreSummary> {
-    const profile = await this.customerProfilesRepository.findByIdOrThrow(profileId);
-
-    if (!this.isSnapshotFresh(profile)) {
-      return await this.recomputeForProfileId(profileId);
-    }
-
-    return await this.summarizeProfile(profile);
+    trustScoreProviderRegistry: TrustScoreProviderRegistry,
+    billingNotificationPublisher: BillingNotificationPublisher,
+  ) {
+    super(trustScoreProviderRegistry, billingNotificationPublisher);
   }
 
   async recomputeForUser(userId: string): Promise<CustomerTrustScoreSummary | null> {
@@ -72,9 +28,7 @@ export class CustomerTrustScoreService {
       return null;
     }
 
-    const result = await this.recomputeProfile(profile);
-
-    return result.summary;
+    return (await this.recomputeProfile(profile)).summary;
   }
 
   triggerRecomputeForUser(userId: string): void {
@@ -83,91 +37,23 @@ export class CustomerTrustScoreService {
     });
   }
 
-  private async recomputeProfile(
-    profile: CustomerProfileEntity,
-  ): Promise<{ profile: CustomerProfileEntity; summary: CustomerTrustScoreSummary }> {
-    const factors = await this.evaluateFactors(profile.userId);
-    const score = this.clampScore(
-      CUSTOMER_TRUST_SCORE_BASE + factors.reduce((total, factor) => total + factor.points, 0),
-    );
-    const level = this.resolveLevel(score);
-    const computedAt = new Date();
-    const snapshot = { trustScore: score, trustLevel: level, trustScoreUpdatedAt: computedAt };
-
-    await this.customerProfilesRepository.saveTrustScoreSnapshot(profile.id, snapshot);
-
-    const updatedProfile: CustomerProfileEntity = { ...profile, ...snapshot };
-
-    if (profile.trustLevel && profile.trustLevel !== level) {
-      this.billingNotificationPublisher.publish(
-        'customer_trust.level_changed',
-        {
-          userId: profile.userId,
-          profileId: profile.id,
-          previousLevel: profile.trustLevel,
-          level,
-          score,
-        },
-        profile.userId,
-      );
-    }
-
-    return {
-      profile: updatedProfile,
-      summary: this.buildSummary(score, level, computedAt, factors),
-    };
+  protected async findProfileByIdOrThrow(profileId: string): Promise<CustomerProfileEntity> {
+    return await this.customerProfilesRepository.findByIdOrThrow(profileId);
   }
 
-  private async summarizeProfile(profile: CustomerProfileEntity): Promise<CustomerTrustScoreSummary> {
-    const factors = await this.evaluateFactors(profile.userId);
-
-    return this.buildSummary(profile.trustScore!, profile.trustLevel!, profile.trustScoreUpdatedAt!, factors);
+  protected async saveSnapshot(profileId: string, snapshot: Required<TrustScoreSnapshot>): Promise<void> {
+    await this.customerProfilesRepository.saveTrustScoreSnapshot(profileId, snapshot);
   }
 
-  private async evaluateFactors(userId: string): Promise<CustomerTrustScoreSummary['factors']> {
-    return (
-      await Promise.all(this.trustScoreProviderRegistry.getProviders().map((provider) => provider.evaluate(userId)))
-    ).flat();
+  protected toSubject(profile: CustomerProfileEntity): TrustScoreSubject {
+    return { kind: 'customer', profileId: profile.id, userId: profile.userId };
   }
 
-  private buildSummary(
-    score: number,
-    level: CustomerTrustLevel,
-    computedAt: Date,
-    factors: CustomerTrustScoreSummary['factors'],
-  ): CustomerTrustScoreSummary {
-    return {
-      score,
-      level,
-      baseScore: CUSTOMER_TRUST_SCORE_BASE,
-      factors: [
-        {
-          id: 'base_score',
-          label: 'Base score',
-          description: 'New accounts start from a neutral trust baseline before billing history is applied.',
-          points: CUSTOMER_TRUST_SCORE_BASE,
-          source: 'system',
-        },
-        ...factors,
-      ],
-      computedAt,
-      sources: [...new Set(factors.map((factor) => factor.source))],
-    };
+  protected eventPayload(profile: CustomerProfileEntity): Record<string, unknown> {
+    return { userId: profile.userId };
   }
 
-  private clampScore(score: number): number {
-    return Math.max(CUSTOMER_TRUST_SCORE_MIN, Math.min(CUSTOMER_TRUST_SCORE_MAX, score));
-  }
-
-  private resolveLevel(score: number): CustomerTrustLevel {
-    if (score >= CUSTOMER_TRUST_SCORE_THRESHOLDS[CustomerTrustLevel.GREEN]) {
-      return CustomerTrustLevel.GREEN;
-    }
-
-    if (score >= CUSTOMER_TRUST_SCORE_THRESHOLDS[CustomerTrustLevel.YELLOW]) {
-      return CustomerTrustLevel.YELLOW;
-    }
-
-    return CustomerTrustLevel.RED;
+  protected eventOwner(profile: CustomerProfileEntity): string | null {
+    return profile.userId;
   }
 }

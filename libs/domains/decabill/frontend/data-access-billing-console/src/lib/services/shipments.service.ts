@@ -76,6 +76,7 @@ export class AdminShipmentsService {
         status: params?.status,
         // The API rejects longer searches (400).
         search: params?.search?.trim().slice(0, 200),
+        userId: params?.userId,
       }),
     });
   }

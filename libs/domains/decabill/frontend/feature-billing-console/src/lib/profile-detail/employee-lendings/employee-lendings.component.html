@@ -1,0 +1,51 @@
+<framework-profile-related-list
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns"
+  [load]="load"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.action)"
+  emptyIcon="box-arrow-up-right"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [title]="newLendingLabel"
+    [ariaLabel]="newLendingLabel"
+    (clicked)="openNewLending()"
+    data-testid="employee-lending-add"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+</framework-profile-related-list>
+
+<framework-inventory-lending-return-dialog [(open)]="returnOpen" [lending]="returnLending()" />
+
+<fpc-modal [(open)]="pickArticleOpen" size="lg" [title]="newLendingLabel" data-testid="employee-new-lending-modal">
+  <fpc-item-card class="d-block" title="Article" i18n-title="@@featureInventoryLendings-articleCardTitle">
+    <fpc-form-field forId="employeeLendArticle" i18n-label="@@featureInventory-colArticle" label="Article" required>
+      <framework-inventory-article-select
+        inputId="employeeLendArticle"
+        [(selectedArticleId)]="pickedArticleId"
+        (articlePicked)="pickedArticle.set($event)"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!pickedArticle()"
+      (clicked)="continueNewLending()"
+      data-testid="employee-new-lending-continue"
+      i18n="@@featureInventoryLendings-continue"
+      >Continue</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<framework-inventory-move-dialog
+  [(open)]="lendOpen"
+  mode="lending"
+  [article]="lendArticle()"
+  [presetBorrowerUserId]="borrowerUserId()"
+/>

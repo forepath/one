@@ -12,6 +12,7 @@ export type IdentityRefreshSessionRevokedReason =
   | 'password_reset'
   | 'second_factor_changed'
   | 'account_locked'
+  | 'admin_revoked'
   | 'account_invalid'
   | 'expired';
 

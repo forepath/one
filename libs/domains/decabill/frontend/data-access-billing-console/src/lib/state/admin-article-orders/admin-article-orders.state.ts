@@ -5,8 +5,8 @@ import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
 
 import { AdminArticleOrdersService } from '../../services/shop.service';
 import type {
+  AdminArticleOrdersListParams,
   ArticleOrder,
-  ArticleOrdersListParams,
   ArticleOrdersPage,
   ArticleOrdersSummary,
   ArticleOrderWithdrawResponse,
@@ -17,7 +17,7 @@ import { normalizeInventoryError } from '../inventory/inventory.effects';
 
 export const loadAdminArticleOrders = createAction(
   '[Admin Article Orders] Load',
-  props<{ params?: ArticleOrdersListParams }>(),
+  props<{ params?: AdminArticleOrdersListParams }>(),
 );
 export const loadAdminArticleOrdersSuccess = createAction(
   '[Admin Article Orders] Load Success',
@@ -212,7 +212,7 @@ export class AdminArticleOrdersFacade {
     map(({ response }) => response),
   );
 
-  load(params?: ArticleOrdersListParams): void {
+  load(params?: AdminArticleOrdersListParams): void {
     this.store.dispatch(loadAdminArticleOrders({ params }));
   }
 

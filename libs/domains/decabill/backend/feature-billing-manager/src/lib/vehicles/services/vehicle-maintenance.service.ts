@@ -516,7 +516,7 @@ export class VehicleMaintenanceService {
   /** Licence checks, newest first (paged; `driverKey` = history of one driver). */
   async listLicenceChecks(
     scope: VehicleViewScope,
-    filter: { driverKey?: string; search?: string; limit?: number; offset?: number },
+    filter: { driverKey?: string; driverUserId?: string; search?: string; limit?: number; offset?: number },
   ): Promise<PaginatedVehicleResponseDto<VehicleLicenceCheckResponseDto>> {
     const { limit, offset } = page(filter);
     const qb = this.dataSource.getRepository(VehicleLicenceCheckEntity).createQueryBuilder('c');
@@ -527,6 +527,10 @@ export class VehicleMaintenanceService {
 
     if (filter.driverKey) {
       qb.andWhere('c.driver_key = :driver', { driver: filter.driverKey });
+    }
+
+    if (filter.driverUserId) {
+      qb.andWhere('c.driver_user_id = :driverUserId', { driverUserId: filter.driverUserId });
     }
 
     if (filter.search?.trim()) {

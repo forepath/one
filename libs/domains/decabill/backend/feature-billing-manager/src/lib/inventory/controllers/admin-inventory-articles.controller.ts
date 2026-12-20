@@ -52,8 +52,9 @@ export class AdminInventoryArticlesController {
     @Query('search') search?: string,
     @Query('activeOnly', new ParseBoolPipe({ optional: true })) activeOnly?: boolean,
     @Query('lowStockOnly', new ParseBoolPipe({ optional: true })) lowStockOnly?: boolean,
+    @Query('supplierId', new ParseUUIDPipe({ version: '4', optional: true })) supplierId?: string,
   ): Promise<PaginatedInventoryResponseDto<InventoryArticleResponseDto>> {
-    return await this.articles.list(limit, offset, { search, activeOnly, lowStockOnly });
+    return await this.articles.list(limit, offset, { search, activeOnly, lowStockOnly, supplierId });
   }
 
   @RequireScopes('inventory:admin')

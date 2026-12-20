@@ -14,15 +14,18 @@ Profiles are managed through admin CRUD under `/admin/billing/supplier-profiles`
 
 ## Admin Management
 
-| Method | Path                                                          | Purpose                                     |
-| ------ | ------------------------------------------------------------- | ------------------------------------------- |
-| GET    | `/admin/billing/supplier-profiles`                            | Paginated list                              |
-| GET    | `/admin/billing/supplier-profiles/{id}`                       | Full profile detail                         |
-| POST   | `/admin/billing/supplier-profiles`                            | Create supplier                             |
-| POST   | `/admin/billing/supplier-profiles/{id}`                       | Update profile fields                       |
-| DELETE | `/admin/billing/supplier-profiles/{id}`                       | Delete (blocked when supplier has invoices) |
-| POST   | `/admin/billing/supplier-profiles/{id}/vat-id/revalidate`     | Queue VIES VAT ID revalidation              |
-| POST   | `/admin/billing/supplier-profiles/{id}/vat-id/mark-validated` | Admin override VAT validated status         |
+| Method | Path                                                          | Purpose                                      |
+| ------ | ------------------------------------------------------------- | -------------------------------------------- |
+| GET    | `/admin/billing/supplier-profiles`                            | Paginated list                               |
+| GET    | `/admin/billing/supplier-profiles/{id}`                       | Full profile detail                          |
+| POST   | `/admin/billing/supplier-profiles`                            | Create supplier                              |
+| POST   | `/admin/billing/supplier-profiles/{id}`                       | Update profile fields                        |
+| DELETE | `/admin/billing/supplier-profiles/{id}`                       | Delete (blocked when supplier has invoices)  |
+| POST   | `/admin/billing/supplier-profiles/{id}/vat-id/revalidate`     | Queue VIES VAT ID revalidation               |
+| POST   | `/admin/billing/supplier-profiles/{id}/vat-id/mark-validated` | Admin override VAT validated status          |
+| GET    | `/admin/billing/supplier-profiles/{id}/overview`              | Detail page context (trust snapshot, counts) |
+| GET    | `/admin/billing/supplier-profiles/{id}/trust-score`           | Trust score and factor breakdown             |
+| POST   | `/admin/billing/supplier-profiles/{id}/trust-score/recompute` | Force trust recompute                        |
 
 **PAT scope:** `supplier_profile:admin` (class-level on the controller).
 
@@ -32,6 +35,18 @@ Admin profile **detail** also returns:
 - `datevCreditorNumber` — nullable DATEV creditor account number when one already exists (lazy allocation on DATEV export; not writable from this UI)
 
 Neither field is writable.
+
+List and detail responses also return the trust snapshot `trustScore`, `trustLevel` and `trustScoreUpdatedAt`; the list shows it in the _Trust_ column. See [Profile Trust Score](./customer-trust-score.md).
+
+## Detail page
+
+Clicking a row in **Administration → Supplier profiles** opens the supplier's detail page at `/administration/supplier-profiles/{profileId}/{tab}` (the tab is part of the URL). **Edit** stays in the row menu of the list and is also a header action of the page.
+
+- **Header.** Back link to the list, supplier number badge and trust badge. Quick actions: **Copy ID**, **Custom data**, **Edit** and **Delete**, with the dialogs and confirmations of the list; deleting is still refused while the supplier has invoices.
+- **Overview tab.** Summary cards (open invoices, open payables, spend in the last 12 months, contracts, articles), the profile details (including our customer number and the DATEV creditor number), the trust score panel (score, traffic light, factor breakdown with localized labels, **Recompute**) and a chart of the spend with the supplier in the last 12 months. Suppliers have no account, so there is no account panel.
+- **Tabs.** Invoices embeds the supplier invoice list of Administration → Billing (without its page header and statistics) with all its actions (create, edit, issue, delete, void, mark paid or unpaid, downloads); the supplier is preset in the create dialog. Articles lists the inventory articles of this supplier (`GET /admin/billing/inventory/articles?supplierId=`) with new article (supplier preset), edit and delete. Contracts lists the supplier's contracts (read only: contracts are created with supplier invoices). Documents lists and creates linked documents.
+
+`GET /admin/billing/supplier-profiles/{id}/overview` (`supplier_profile:admin`, admins and managers) returns `profileId`, `trust` (`score`, `level`, `updatedAt`; a stale snapshot is refreshed first) and `counts`.
 
 ## Custom Data (Admin Only)
 
@@ -72,6 +87,7 @@ When the creditor range is exhausted, the export emits webhook `datev.creditor_r
 
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
 - `supplier_profile.custom_data_*` (key only; no values)
+- `supplier_trust.level_changed`: the trust level changed (`profileId`, `supplierNumber`, `previousLevel`, `level`, `score`)
 
 Payloads include `profileId` and `supplierNumber` where applicable; no address or VAT PII beyond identifiers.
 
@@ -81,3 +97,4 @@ Payloads include `profileId` and `supplierNumber` where applicable; no address o
 - [Billing Administration](./billing-administration.md)
 - [VAT and tax treatment](./vat-and-tax-treatment.md)
 - [Numbering](./numbering.md)
+- [Profile Trust Score](./customer-trust-score.md)

@@ -114,16 +114,17 @@ Customer billing data is stored in `billing_customer_profiles` (one profile per 
 | POST   | `/admin/billing/customer-profiles/{id}/data`                  | Add custom data key (409 if exists)                    |
 | POST   | `/admin/billing/customer-profiles/{id}/data/{key}`            | Update custom data value (404 if missing)              |
 | DELETE | `/admin/billing/customer-profiles/{id}/data/{key}`            | Delete custom data key (404 if missing)                |
-| GET    | `/admin/billing/customer-profiles/{id}/trust-score`           | Recomputed trust score detail                          |
+| GET    | `/admin/billing/customer-profiles/{id}/overview`              | Detail page context (trust, account, counts)           |
+| GET    | `/admin/billing/customer-profiles/{id}/trust-score`           | Trust score detail (recomputed when stale)             |
 | POST   | `/admin/billing/customer-profiles/{id}/trust-score/recompute` | Force trust recompute                                  |
 | POST   | `/admin/billing/customer-profiles`                            | Create for user                                        |
 | POST   | `/admin/billing/customer-profiles/{id}`                       | Update                                                 |
 | DELETE | `/admin/billing/customer-profiles/{id}`                       | Delete (blocked if user has invoices or subscriptions) |
 
 Self-service `GET/POST /customer-profile` remains for end users and **never** returns `customData`. See [Customer Profiles](./customer-profiles.md).
-Trust ranking remains admin-only. See [Customer Trust Score](./customer-trust-score.md).
+Trust ranking remains admin-only. See [Profile Trust Score](./customer-trust-score.md).
 
-**Frontend:** `/administration/customer-profiles` in the billing console.
+**Frontend:** `/administration/customer-profiles` in the billing console; a row opens the profile's detail page (see [Customer profiles](./customer-profiles.md#detail-page)).
 
 ## Supplier Billing Profiles (Admin)
 
@@ -221,7 +222,7 @@ See **[Webhooks](./webhooks.md)** for payload envelope, signing, and event types
 - **[Supplier profiles](./supplier-profiles.md)** Admin supplier profile CRUD (AP)
 - **[Employee profiles](./employee-profiles.md)** Admin-only staff records of admins and managers (`/administration/employee-profiles`)
 - **[Supplier invoices](./supplier-invoices.md)** Admin supplier expense invoices (AP)
-- **[Customer trust score](./customer-trust-score.md)** Admin-only traffic-light ranking inside customer profiles
+- **[Profile trust score](./customer-trust-score.md)** Admin-only traffic-light ranking of customer, supplier and employee profiles
 - **[Projects](./projects.md)** Admin project CRUD and bill-effort (`/administration/projects`)
 - **[Webhooks](./webhooks.md)** Tenant-scoped outbound notification endpoints (`/webhooks`)
 - **[Service types and plans](./service-types-and-plans.md)** Catalog administration in the billing console

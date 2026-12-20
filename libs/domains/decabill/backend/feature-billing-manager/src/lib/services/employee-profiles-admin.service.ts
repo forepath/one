@@ -23,6 +23,7 @@ import { EmployeeNumberSequencesRepository } from '../repositories/employee-numb
 import { EmployeeProfilesRepository } from '../repositories/employee-profiles.repository';
 import { mapEmployeeProfileToSearchDocument } from '../search/billing-search-document.mapper';
 import { BillingSearchIndexService } from '../search/billing-search-index.service';
+import { EmployeeTrustScoreService } from '../trust-score/employee-trust-score.service';
 
 import { CatalogPricesService } from './catalog-prices.service';
 import { EmployeeProfilesService } from './employee-profiles.service';
@@ -61,10 +62,16 @@ export class EmployeeProfilesAdminService {
     private readonly billingSearchIndexService: BillingSearchIndexService,
     @Optional() private readonly catalogPrices?: CatalogPricesService,
     @Optional() private readonly costValuation?: ProjectCostValuationService,
+    @Optional() private readonly employeeTrustScoreService?: EmployeeTrustScoreService,
   ) {}
 
+  private async freshTrust(profile: EmployeeProfileEntity): Promise<EmployeeProfileEntity> {
+    return this.employeeTrustScoreService ? await this.employeeTrustScoreService.ensureFreshSnapshot(profile) : profile;
+  }
+
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminEmployeeProfilesResponseDto> {
-    const { items, total } = await this.employeeProfilesRepository.findAll(limit, offset, search);
+    const { items: loaded, total } = await this.employeeProfilesRepository.findAll(limit, offset, search);
+    const items = await Promise.all(loaded.map((profile) => this.freshTrust(profile)));
     const users = await this.loadUsers(items.map((item) => item.userId));
 
     return {
@@ -76,7 +83,7 @@ export class EmployeeProfilesAdminService {
   }
 
   async getById(id: string): Promise<AdminEmployeeProfileDetailDto> {
-    const profile = await this.employeeProfilesRepository.findByIdOrThrow(id);
+    const profile = await this.freshTrust(await this.employeeProfilesRepository.findByIdOrThrow(id));
     const user = await this.usersRepository.findByIdForTenant(profile.userId);
 
     return await this.mapDetailWithPrices(profile, user);
@@ -454,6 +461,9 @@ export class EmployeeProfilesAdminService {
       isFormer: !user || !isAdministrativeRole(user.role),
       hourlyCostRateNet: profile.hourlyCostRateNet != null ? Number(profile.hourlyCostRateNet) : null,
       hourlyCostRateCurrency: profile.hourlyCostRateCurrency ?? null,
+      trustScore: profile.trustScore ?? null,
+      trustLevel: profile.trustLevel ?? null,
+      trustScoreUpdatedAt: profile.trustScoreUpdatedAt ?? null,
     };
   }
 

@@ -247,7 +247,13 @@ export class DunningViewService {
         : view === 'open'
           ? [CollectionCaseStatus.PENDING, CollectionCaseStatus.SUBMITTED, CollectionCaseStatus.FAILED]
           : [view as CollectionCaseStatus];
-    const { items, total } = await this.collectionCases.findPage({ statuses, limit, offset, search: query.search });
+    const { items, total } = await this.collectionCases.findPage({
+      statuses,
+      limit,
+      offset,
+      search: query.search,
+      userId: query.userId,
+    });
 
     return {
       items: await this.collectionResponses(items),

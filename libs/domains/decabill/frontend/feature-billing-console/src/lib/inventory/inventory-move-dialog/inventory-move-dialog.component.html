@@ -121,50 +121,52 @@
           i18n-title="@@featureInventoryLend-lendingCardTitle"
           data-testid="inventory-lend-lending-card"
         >
-          <fpc-form-field i18n-label="@@featureInventoryLend-borrower" label="Borrower" required>
-            <div class="d-flex gap-3 mb-2" role="radiogroup">
-              <label class="form-check-label d-flex align-items-center gap-1">
-                <input
-                  class="form-check-input"
-                  type="radio"
-                  name="inventoryBorrowerMode"
-                  [checked]="borrowerMode() === 'account'"
-                  (change)="borrowerMode.set('account')"
-                  data-testid="inventory-lend-borrower-account"
+          @if (!borrowerLocked()) {
+            <fpc-form-field i18n-label="@@featureInventoryLend-borrower" label="Borrower" required>
+              <div class="d-flex gap-3 mb-2" role="radiogroup">
+                <label class="form-check-label d-flex align-items-center gap-1">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="inventoryBorrowerMode"
+                    [checked]="borrowerMode() === 'account'"
+                    (change)="borrowerMode.set('account')"
+                    data-testid="inventory-lend-borrower-account"
+                  />
+                  <span i18n="@@featureInventoryLend-borrowerAccount">Customer or staff account</span>
+                </label>
+                <label class="form-check-label d-flex align-items-center gap-1">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="inventoryBorrowerMode"
+                    [checked]="borrowerMode() === 'name'"
+                    (change)="borrowerMode.set('name')"
+                    data-testid="inventory-lend-borrower-name-mode"
+                  />
+                  <span i18n="@@featureInventoryLend-borrowerEmployee">Employee without account</span>
+                </label>
+              </div>
+              @if (borrowerMode() === 'account') {
+                <framework-billing-admin-user-select
+                  inputId="inventoryLendBorrower"
+                  [selectedUserId]="borrowerUserId()"
+                  (selectedUserIdChange)="borrowerUserId.set($event)"
+                  data-testid="inventory-lend-borrower-user"
                 />
-                <span i18n="@@featureInventoryLend-borrowerAccount">Customer or staff account</span>
-              </label>
-              <label class="form-check-label d-flex align-items-center gap-1">
-                <input
-                  class="form-check-input"
-                  type="radio"
-                  name="inventoryBorrowerMode"
-                  [checked]="borrowerMode() === 'name'"
-                  (change)="borrowerMode.set('name')"
-                  data-testid="inventory-lend-borrower-name-mode"
+              } @else {
+                <fpc-form-control
+                  controlId="inventoryLendBorrowerName"
+                  [(ngModel)]="borrowerName"
+                  name="inventoryLendBorrowerName"
+                  [maxLength]="255"
+                  i18n-placeholder="@@featureInventoryLend-borrowerNamePlaceholder"
+                  placeholder="Name of the employee"
+                  data-testid="inventory-lend-borrower-name"
                 />
-                <span i18n="@@featureInventoryLend-borrowerEmployee">Employee without account</span>
-              </label>
-            </div>
-            @if (borrowerMode() === 'account') {
-              <framework-billing-admin-user-select
-                inputId="inventoryLendBorrower"
-                [selectedUserId]="borrowerUserId()"
-                (selectedUserIdChange)="borrowerUserId.set($event)"
-                data-testid="inventory-lend-borrower-user"
-              />
-            } @else {
-              <fpc-form-control
-                controlId="inventoryLendBorrowerName"
-                [(ngModel)]="borrowerName"
-                name="inventoryLendBorrowerName"
-                [maxLength]="255"
-                i18n-placeholder="@@featureInventoryLend-borrowerNamePlaceholder"
-                placeholder="Name of the employee"
-                data-testid="inventory-lend-borrower-name"
-              />
-            }
-          </fpc-form-field>
+              }
+            </fpc-form-field>
+          }
           <fpc-form-field
             forId="inventoryLendDueDate"
             i18n-label="@@featureInventoryLend-dueDate"

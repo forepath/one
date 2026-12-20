@@ -61,7 +61,45 @@ describe('AdminArticleOrdersPageComponent (withdrawal)', () => {
       withdraw: jest.fn(),
     };
     TestBed.configureTestingModule({ providers: [{ provide: AdminArticleOrdersFacade, useValue: facade }] });
+    // Embedded tests set the input through a component ref; the template is not under test here.
+    TestBed.overrideTemplate(AdminArticleOrdersPageComponent, '');
     component = TestBed.runInInjectionContext(() => new AdminArticleOrdersPageComponent());
+  });
+
+  function render(embeddedUserId: string | null): AdminArticleOrdersPageComponent {
+    const fixture = TestBed.createComponent(AdminArticleOrdersPageComponent);
+
+    fixture.componentRef.setInput('embeddedUserId', embeddedUserId);
+    fixture.detectChanges();
+
+    return fixture.componentInstance;
+  }
+
+  it('routed: loads all customers with the summary and the customer column', () => {
+    const page = render(null);
+
+    expect(page.embedded()).toBe(false);
+    expect(facade['load']).toHaveBeenLastCalledWith({ limit: 25, offset: 0, search: undefined });
+    expect(facade['loadSummary']).toHaveBeenCalledTimes(1);
+    expect(page.tableColumns()).toBe(page.columns);
+  });
+
+  it('embedded: loads one customer (also after a status filter and refresh), without summary or customer column', () => {
+    const page = render('user-1');
+
+    expect(page.embedded()).toBe(true);
+    expect(facade['load']).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 0, userId: 'user-1' }));
+    expect(facade['loadSummary']).not.toHaveBeenCalled();
+    expect(page.tableColumns().map((column) => column.id)).not.toContain('customer');
+
+    page.statusDraft = 'confirmed';
+    page.applyFilters();
+    TestBed.tick();
+    expect(facade['load']).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'confirmed', userId: 'user-1' }));
+
+    page.onRefresh();
+    expect(facade['load']).toHaveBeenLastCalledWith(expect.objectContaining({ userId: 'user-1' }));
+    expect(facade['loadSummary']).not.toHaveBeenCalled();
   });
 
   it('labels and filters the withdrawn status', () => {

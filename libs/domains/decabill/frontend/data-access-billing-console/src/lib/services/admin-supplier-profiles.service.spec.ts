@@ -80,4 +80,18 @@ describe('AdminSupplierProfilesService', () => {
       updatedAt: '',
     });
   });
+
+  it('loads overview and trust score of a supplier', () => {
+    service.getOverview('s1').subscribe();
+    httpMock.expectOne(`${apiUrl}/admin/billing/supplier-profiles/s1/overview`).flush({});
+
+    service.getTrustScore('s1').subscribe();
+    httpMock.expectOne(`${apiUrl}/admin/billing/supplier-profiles/s1/trust-score`).flush({});
+
+    service.recomputeTrustScore('s1').subscribe();
+    const req = httpMock.expectOne(`${apiUrl}/admin/billing/supplier-profiles/s1/trust-score/recompute`);
+
+    expect(req.request.method).toBe('POST');
+    req.flush({});
+  });
 });

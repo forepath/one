@@ -43,6 +43,24 @@ describe('shipments services', () => {
     req.flush({ items: [], total: 0 });
   });
 
+  it('narrows the admin shipments to one customer and omits the filter otherwise', () => {
+    const service = TestBed.inject(AdminShipmentsService);
+
+    service.list({ userId: '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b' }).subscribe();
+    httpMock
+      .expectOne(
+        (request) =>
+          request.url === `${apiUrl}/admin/billing/shipments` &&
+          request.params.get('userId') === '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b',
+      )
+      .flush({ items: [], total: 0 });
+
+    service.list({}).subscribe();
+    httpMock
+      .expectOne((request) => request.url === `${apiUrl}/admin/billing/shipments` && !request.params.has('userId'))
+      .flush({ items: [], total: 0 });
+  });
+
   it('caps the admin search at 200 characters', () => {
     TestBed.inject(AdminShipmentsService)
       .list({ search: ` ${'x'.repeat(250)} ` })

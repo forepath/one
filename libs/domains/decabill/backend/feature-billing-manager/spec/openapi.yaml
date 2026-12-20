@@ -3993,6 +3993,14 @@ paths:
       responses:
         '204':
           description: User deleted
+        '409':
+          description: >
+            Billing records still reference the account (invoices or subscriptions); the response carries
+            `blockers: { invoices, subscriptions }`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Unauthorized
           content:
@@ -4035,6 +4043,36 @@ paths:
           description: Self-lock is not allowed
         '403':
           description: Not an admin, or insufficient token scope
+        '404':
+          description: User not found
+  /users/{id}/sessions/revoke:
+    post:
+      summary: Sign a user out everywhere (admin or manager)
+      operationId: revokeUserSessions
+      security:
+        - bearerAuth: [users:admin]
+      description: >
+        Ends every interactive session and app session of the account and invalidates its access tokens. Personal
+        access tokens stay valid (locking the account revokes them too). Not allowed for the caller's own account;
+        managers can only act on regular user accounts. Publishes `user.updated` with `changed: [sessions_revoked]`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Sessions ended
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+        '400':
+          description: Not allowed for the own account
+        '403':
+          description: Not allowed for the caller's role, or insufficient token scope
         '404':
           description: User not found
   /users/{id}/unlock:
@@ -13214,6 +13252,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerCurrencyChangeBlocked'
+  /admin/billing/customer-profiles/{id}/overview:
+    get:
+      tags: [Admin Billing]
+      summary: Customer profile overview for the admin detail page
+      operationId: getAdminCustomerProfileOverview
+      security:
+        - bearerAuth: [customer_profile:admin]
+      description: >
+        Trust snapshot (refreshed when stale), security state of the linked account (no secrets) and counts of the
+        records that belong to the customer (subscriptions, invoices, dunning, offers, orders, shipments, documents).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfileOverview'
+        '404':
+          description: Profile not found in the current tenant
   /admin/billing/customer-profiles/{id}/trust-score:
     get:
       tags: [Admin Billing]
@@ -14778,6 +14840,11 @@ paths:
       security:
         - bearerAuth: [collection:admin]
       parameters:
+        - name: userId
+          in: query
+          required: false
+          description: Only collection cases of this customer account (status counts stay tenant-wide)
+          schema: { type: string, format: uuid }
         - name: view
           in: query
           required: false
@@ -16959,6 +17026,105 @@ paths:
       responses:
         '204':
           description: Employee profile deleted
+  /admin/billing/employee-profiles/{id}/overview:
+    get:
+      tags: [Admin Billing]
+      summary: Employee profile overview for the admin detail page (admin only)
+      operationId: getAdminEmployeeProfileOverview
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeProfileOverview'
+        '404':
+          description: Profile not found in the current tenant
+  /admin/billing/employee-profiles/{id}/time-entries:
+    get:
+      tags: [Admin Billing]
+      summary: Time entries of the employee across all projects (admin only)
+      operationId: listAdminEmployeeProfileTimeEntries
+      security:
+        - bearerAuth: [employee_profile:admin]
+      description: Newest first. Entries without an explicit employee belong to the account that recorded them.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 25 }
+        - name: offset
+          in: query
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: from
+          in: query
+          description: Only entries started at or after this time (ISO 8601)
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Only entries started before this time (ISO 8601)
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEmployeeTimeEntries'
+        '404':
+          description: Profile not found in the current tenant
+  /admin/billing/employee-profiles/{id}/trust-score:
+    get:
+      tags: [Admin Billing]
+      summary: Get employee trust score detail (admin only)
+      operationId: getAdminEmployeeProfileTrustScore
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileTrustScoreResponse'
+        '404':
+          description: Profile not found in the current tenant
+  /admin/billing/employee-profiles/{id}/trust-score/recompute:
+    post:
+      tags: [Admin Billing]
+      summary: Recompute employee trust score (admin only)
+      operationId: recomputeAdminEmployeeProfileTrustScore
+      security:
+        - bearerAuth: [employee_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileTrustScoreResponse'
+        '404':
+          description: Profile not found in the current tenant
   /admin/billing/employee-profiles/{id}/revalue:
     post:
       tags: [Admin Billing]
@@ -17184,6 +17350,69 @@ paths:
       responses:
         '204':
           description: Supplier profile deleted
+  /admin/billing/supplier-profiles/{id}/overview:
+    get:
+      tags: [Admin Billing]
+      summary: Supplier profile overview for the admin detail page
+      operationId: getAdminSupplierProfileOverview
+      security:
+        - bearerAuth: [supplier_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierProfileOverview'
+        '404':
+          description: Profile not found in the current tenant
+  /admin/billing/supplier-profiles/{id}/trust-score:
+    get:
+      tags: [Admin Billing]
+      summary: Get supplier trust score detail
+      operationId: getAdminSupplierProfileTrustScore
+      security:
+        - bearerAuth: [supplier_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileTrustScoreResponse'
+        '404':
+          description: Profile not found in the current tenant
+  /admin/billing/supplier-profiles/{id}/trust-score/recompute:
+    post:
+      tags: [Admin Billing]
+      summary: Recompute supplier trust score
+      operationId: recomputeAdminSupplierProfileTrustScore
+      security:
+        - bearerAuth: [supplier_profile:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileTrustScoreResponse'
+        '404':
+          description: Profile not found in the current tenant
   /admin/billing/supplier-profiles/{id}/vat-id/revalidate:
     post:
       tags: [Admin Billing]
@@ -17966,6 +18195,11 @@ paths:
       security:
         - bearerAuth: [inventory:admin]
       parameters:
+        - name: supplierId
+          in: query
+          required: false
+          description: Only articles of this supplier profile
+          schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
         - $ref: '#/components/parameters/Search'
@@ -21784,6 +22018,11 @@ paths:
       security:
         - bearerAuth: [vehicles:admin]
       parameters:
+        - name: driverUserId
+          in: query
+          required: false
+          description: Only fuel entries of this driver account
+          schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/VehicleViewTenantId'
         - name: limit
           in: query
@@ -22193,6 +22432,11 @@ paths:
       security:
         - bearerAuth: [vehicles:admin]
       parameters:
+        - name: driverUserId
+          in: query
+          required: false
+          description: Only licence checks of this driver account
+          schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/VehicleViewTenantId'
         - name: driverKey
           in: query
@@ -22271,6 +22515,11 @@ paths:
       security:
         - bearerAuth: [vehicles:admin]
       parameters:
+        - name: driverUserId
+          in: query
+          required: false
+          description: Only accidents with this driver account
+          schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/VehicleViewTenantId'
         - name: limit
           in: query
@@ -22733,6 +22982,11 @@ paths:
       security:
         - bearerAuth: [vehicle_trips:admin]
       parameters:
+        - name: driverUserId
+          in: query
+          required: false
+          description: Only trips driven by this account
+          schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/VehicleViewTenantId'
         - name: limit
           in: query
@@ -23984,6 +24238,11 @@ paths:
       security:
         - bearerAuth: [inventory:admin]
       parameters:
+        - name: userId
+          in: query
+          required: false
+          description: Only shipments of this customer account
+          schema: { type: string, format: uuid }
         - name: limit
           in: query
           required: false
@@ -24720,6 +24979,11 @@ paths:
       security:
         - bearerAuth: [orders:admin]
       parameters:
+        - name: userId
+          in: query
+          required: false
+          description: Only orders of this customer account
+          schema: { type: string, format: uuid }
         - name: limit
           in: query
           required: false
@@ -24886,6 +25150,11 @@ paths:
       security:
         - bearerAuth: [subscriptions:admin, orders:admin]
       parameters:
+        - name: userId
+          in: query
+          required: false
+          description: Only backorders of this customer account
+          schema: { type: string, format: uuid }
         - name: limit
           in: query
           required: false
@@ -33582,6 +33851,11 @@ components:
                 description: 'Internal hourly cost rate (net); null = none',
               }
             hourlyCostRateCurrency: { type: string, nullable: true }
+            trustScore: { type: integer, nullable: true }
+            trustLevel:
+              { type: string, enum: [green, yellow, red], nullable: true }
+            trustScoreUpdatedAt:
+              { type: string, format: date-time, nullable: true }
     PaginatedAdminEmployeeProfilesResponse:
       type: object
       properties:
@@ -33699,6 +33973,9 @@ components:
         email: { type: string, format: email, nullable: true }
         country: { type: string, nullable: true }
         isComplete: { type: boolean }
+        trustScore: { type: integer, nullable: true }
+        trustLevel: { type: string, enum: [green, yellow, red], nullable: true }
+        trustScoreUpdatedAt: { type: string, format: date-time, nullable: true }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     PaginatedAdminSupplierProfilesResponse:
@@ -33718,6 +33995,11 @@ components:
           properties:
             id: { type: string, format: uuid }
             supplierNumber: { type: string }
+            trustScore: { type: integer, nullable: true }
+            trustLevel:
+              { type: string, enum: [green, yellow, red], nullable: true }
+            trustScoreUpdatedAt:
+              { type: string, format: date-time, nullable: true }
             numberScope:
               {
                 type: string,
@@ -34077,6 +34359,10 @@ components:
           type: object
           nullable: true
           additionalProperties: true
+        capLevel:
+          type: string
+          enum: [green, yellow, red]
+          description: Highest level reachable while the factor applies (e.g. red for a locked account)
     CustomerTrustScoreResponse:
       type: object
       properties:
@@ -34093,6 +34379,199 @@ components:
         sources:
           type: array
           items: { type: string }
+    ProfileTrustScoreResponse:
+      type: object
+      description: Trust score detail of any profile kind (same scale as customers; suppliers have no userId)
+      properties:
+        profileId: { type: string, format: uuid }
+        userId: { type: string, format: uuid, nullable: true }
+        score: { type: integer }
+        level: { type: string, enum: [green, yellow, red] }
+        baseScore: { type: integer }
+        factors:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerTrustScoreFactor'
+        computedAt: { type: string, format: date-time }
+        sources:
+          type: array
+          items: { type: string }
+    ProfileTrustSnapshot:
+      type: object
+      properties:
+        score: { type: integer, nullable: true }
+        level: { type: string, enum: [green, yellow, red], nullable: true }
+        updatedAt: { type: string, format: date-time, nullable: true }
+    CurrencyAmount:
+      type: object
+      properties:
+        currency: { type: string }
+        amount: { type: number }
+    AccountSecuritySummary:
+      type: object
+      description: Security state of the linked account; never contains secrets, tokens or session identifiers
+      properties:
+        userId: { type: string, format: uuid }
+        email: { type: string }
+        role: { type: string, enum: [admin, manager, user] }
+        createdAt: { type: string, format: date-time }
+        emailConfirmedAt: { type: string, format: date-time, nullable: true }
+        lockedAt: { type: string, format: date-time, nullable: true }
+        externalProvider: { type: string, nullable: true }
+        totpEnabled: { type: boolean }
+        emailTwoFactorEnabled: { type: boolean }
+        webauthnCredentialCount: { type: integer }
+        twoFactorEnabled: { type: boolean }
+        activeSessionCount: { type: integer }
+        lastActivityAt: { type: string, format: date-time, nullable: true }
+        failedSignInCount:
+          {
+            type: integer,
+            description: Consecutive failed password or second-factor checks,
+          }
+        failedSignInThreshold: { type: integer }
+        signInBlockedUntil: { type: string, format: date-time, nullable: true }
+    CustomerProfileOverview:
+      type: object
+      properties:
+        profileId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        trust: { $ref: '#/components/schemas/ProfileTrustSnapshot' }
+        account:
+          description: >
+            Null when the account no longer exists in the tenant; omitted for personal access tokens without
+            `users:admin`.
+          allOf:
+            - $ref: '#/components/schemas/AccountSecuritySummary'
+          nullable: true
+        counts:
+          type: object
+          properties:
+            activeSubscriptions: { type: integer }
+            totalSubscriptions: { type: integer }
+            openInvoices: { type: integer }
+            overdueInvoices: { type: integer }
+            totalInvoices: { type: integer }
+            openBalance:
+              {
+                type: array,
+                items: { $ref: '#/components/schemas/CurrencyAmount' },
+              }
+            lastInvoiceAt: { type: string, format: date-time, nullable: true }
+            openDunningCases: { type: integer }
+            highestDunningLevel: { type: integer }
+            openCollectionCases: { type: integer }
+            pendingOffers: { type: integer }
+            projects: { type: integer }
+            openOrders: { type: integer }
+            totalOrders: { type: integer }
+            openShipments: { type: integer }
+            references: { type: integer }
+            documents: { type: integer }
+            openLendings: { type: integer }
+    SupplierProfileOverview:
+      type: object
+      properties:
+        profileId: { type: string, format: uuid }
+        trust: { $ref: '#/components/schemas/ProfileTrustSnapshot' }
+        counts:
+          type: object
+          properties:
+            bookedInvoices: { type: integer }
+            openInvoices: { type: integer }
+            draftInvoices: { type: integer }
+            openBalance:
+              {
+                type: array,
+                items: { $ref: '#/components/schemas/CurrencyAmount' },
+              }
+            spendLast12Months:
+              {
+                type: array,
+                items: { $ref: '#/components/schemas/CurrencyAmount' },
+              }
+            lastInvoiceAt: { type: string, format: date-time, nullable: true }
+            contracts: { type: integer }
+            articles: { type: integer }
+            documents: { type: integer }
+    EmployeeProfileOverview:
+      type: object
+      properties:
+        profileId: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        trust: { $ref: '#/components/schemas/ProfileTrustSnapshot' }
+        account:
+          description: >
+            Null when the account no longer exists in the tenant; omitted for personal access tokens without
+            `users:admin`.
+          allOf:
+            - $ref: '#/components/schemas/AccountSecuritySummary'
+          nullable: true
+        counts:
+          type: object
+          properties:
+            minutesLast3Months: { type: integer }
+            minutesLast12Months: { type: integer }
+            costLast12Months:
+              {
+                type: array,
+                items: { $ref: '#/components/schemas/CurrencyAmount' },
+              }
+            activeProjects: { type: integer }
+            ticketsCreated: { type: integer }
+            tripsLast12Months: { type: integer }
+            kmLast12Months: { type: integer }
+            fuelEntriesLast12Months: { type: integer }
+            accidentsLast12Months: { type: integer }
+            openLendings: { type: integer }
+            documents: { type: integer }
+            latestLicenceCheck:
+              type: object
+              nullable: true
+              properties:
+                result:
+                  { type: string, enum: [valid, invalid, expired, suspended] }
+                checkedOn: { type: string, format: date }
+                nextCheckDue: { type: string, format: date }
+            monthlyHours:
+              type: array
+              items:
+                type: object
+                properties:
+                  month: { type: string, format: date }
+                  minutes: { type: integer }
+                  cost:
+                    {
+                      type: array,
+                      items: { $ref: '#/components/schemas/CurrencyAmount' },
+                    }
+    EmployeeTimeEntry:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        projectId: { type: string, format: uuid }
+        projectName: { type: string }
+        ticketId: { type: string, format: uuid, nullable: true }
+        ticketTitle: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        durationMinutes: { type: integer }
+        costRateNet: { type: number, nullable: true }
+        costCurrency: { type: string, nullable: true }
+        invoiceId: { type: string, format: uuid, nullable: true }
+        billedAt: { type: string, format: date-time, nullable: true }
+    PaginatedEmployeeTimeEntries:
+      type: object
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/EmployeeTimeEntry' },
+          }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
     ScriptEnvVariableDefinition:
       type: object
       required: [key, label, showInOrderForm, hasDefault]
@@ -37917,12 +38396,14 @@ components:
         - supplier_profile.custom_data_added
         - supplier_profile.custom_data_updated
         - supplier_profile.custom_data_deleted
+        - supplier_trust.level_changed
         - employee_profile.created
         - employee_profile.updated
         - employee_profile.deleted
         - employee_profile.custom_data_added
         - employee_profile.custom_data_updated
         - employee_profile.custom_data_deleted
+        - employee_trust.level_changed
         - supplier_invoice.created
         - supplier_invoice.issued
         - supplier_invoice.voided

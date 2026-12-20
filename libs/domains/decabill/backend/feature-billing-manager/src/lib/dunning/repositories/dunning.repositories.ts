@@ -303,6 +303,7 @@ export class CollectionCasesRepository {
     limit: number;
     offset: number;
     search?: string;
+    userId?: string;
   }): Promise<{ items: CollectionCaseEntity[]; total: number }> {
     const qb = this.repository
       .createQueryBuilder('c')
@@ -311,6 +312,10 @@ export class CollectionCasesRepository {
 
     if (params.statuses?.length) {
       qb.andWhere('c.status IN (:...statuses)', { statuses: params.statuses });
+    }
+
+    if (params.userId) {
+      qb.andWhere('c.user_id = :userId', { userId: params.userId });
     }
 
     applyCaseSearch(qb, 'c', 'invoice.invoice_number', params.search, ['c.number', 'c.agency_name', 'c.external_id']);

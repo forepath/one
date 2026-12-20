@@ -270,6 +270,15 @@ describe('AuthService', () => {
     req.flush({ id: 'user-1', email: 'a@b.com', role: 'user' });
   });
 
+  it('revokeUserSessions POSTs to /users/:id/sessions/revoke', (done) => {
+    service.revokeUserSessions('user-1').subscribe(() => done());
+
+    const req = httpMock.expectOne(`${apiUrl}/users/user-1/sessions/revoke`);
+
+    expect(req.request.method).toBe('POST');
+    req.flush({ id: 'user-1', email: 'a@b.com', role: 'user' });
+  });
+
   it('confirmUserEmail POSTs to /users/:id/confirm-email', (done) => {
     service.confirmUserEmail('user-1').subscribe(() => done());
 

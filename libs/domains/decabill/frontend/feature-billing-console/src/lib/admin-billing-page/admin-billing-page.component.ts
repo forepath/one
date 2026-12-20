@@ -5,6 +5,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  input,
   LOCALE_ID,
   OnInit,
   signal,
@@ -350,6 +351,15 @@ type AdminBillingPerspective = 'customer' | 'supplier';
   styleUrl: './admin-billing-page.component.scss',
 })
 export class AdminBillingPageComponent implements OnInit {
+  /**
+   * Embedded mode (Invoices tab of a customer profile): only the customer invoices of this user, with all invoice
+   * actions; no page header, perspective switch, summary or statistics. `null` (routed page): the full billing page.
+   */
+  readonly embeddedUserId = input<string | null>(null);
+  /** Embedded mode (Invoices tab of a supplier profile): only the supplier invoices of this supplier profile. */
+  readonly embeddedSupplierId = input<string | null>(null);
+  /** Rendered inside a profile detail tab: the invoices lane of one customer / supplier only. */
+  readonly embedded = computed(() => !!this.embeddedUserId() || !!this.embeddedSupplierId());
   readonly billNowModalOpen = signal(false);
   readonly actionConfirmModalOpen = signal(false);
   readonly auditHistoryModalOpen = signal(false);
@@ -445,13 +455,29 @@ export class AdminBillingPageComponent implements OnInit {
    * Customer invoices: search + page + size → `GET /admin/billing/invoices?limit&offset&search` (replace-page).
    * Synced to `?inv-q=&inv-p=&inv-n=` (deep links, e.g. from the action center).
    */
-  readonly invoicePaging = dbServerPaging((query) => this.invoiceManagerFacade.loadInvoices(query), { url: 'inv-' });
+  readonly invoicePaging = dbServerPaging(
+    (query) => {
+      // Embedded in a supplier profile: no customer invoices at all.
+      if (this.embeddedSupplierId()) return;
+
+      const userId = this.embeddedUserId();
+
+      // Embedded in a customer profile: only this customer's invoices (`?userId=`).
+      this.invoiceManagerFacade.loadInvoices(userId ? { ...query, userId } : query);
+    },
+    { url: 'inv-', filters: () => [this.embeddedUserId(), this.embeddedSupplierId()] },
+  );
   /** Supplier invoices (loaded only in the supplier perspective; `?perspective=supplier&sinv-q=` deep links). */
   readonly supplierInvoicePaging = dbServerPaging(
     (query) => {
-      if (this.billingPerspective() === 'supplier') this.supplierInvoiceManagerFacade.loadInvoices(query);
+      if (this.billingPerspective() !== 'supplier') return;
+
+      const supplierId = this.embeddedSupplierId();
+
+      // Embedded in a supplier profile: only this supplier's invoices (`?supplierId=`).
+      this.supplierInvoiceManagerFacade.loadInvoices(supplierId ? { ...query, supplierId } : query);
     },
-    { url: 'sinv-', filters: () => this.billingPerspective() },
+    { url: 'sinv-', filters: () => [this.billingPerspective(), this.embeddedSupplierId()] },
   );
 
   readonly mobilePanel = signal<AdminBillingMobilePanel>('overview');
@@ -758,6 +784,16 @@ export class AdminBillingPageComponent implements OnInit {
   ];
 
   /** Supplier invoices: State · Invoice · supplier · amount · issue date · due date. */
+  /** Embedded on a profile page every row belongs to that customer / supplier: its column is left out. */
+  readonly invoiceTableColumns = computed(() =>
+    this.embedded() ? this.invoiceColumns.filter((column) => column.id !== 'customer') : this.invoiceColumns,
+  );
+  readonly supplierInvoiceTableColumns = computed(() =>
+    this.embedded()
+      ? this.supplierInvoiceColumns.filter((column) => column.id !== 'supplier')
+      : this.supplierInvoiceColumns,
+  );
+
   readonly supplierInvoiceColumns: FpcTableColumn<AdminSupplierInvoiceListItem>[] = [
     {
       id: 'status',
@@ -1082,17 +1118,25 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Deep link into the supplier perspective (e.g. payables from the action center).
-    if (this.route?.snapshot.queryParamMap.get('perspective') === 'supplier') {
-      this.onBillingPerspectiveChange('supplier');
-    }
+    if (this.embedded()) {
+      // Profile tab: the perspective follows the profile (no switch, `?perspective=` ignored), the invoices lane
+      // is the only panel (also on phones); no summary, statistics or customer list needed.
+      this.billingPerspective.set(this.embeddedSupplierId() ? 'supplier' : 'customer');
+      this.mobilePanel.set('invoices');
+      this.refreshTaxRates(this.embeddedUserId() ?? undefined);
+    } else {
+      // Deep link into the supplier perspective (e.g. payables from the action center).
+      if (this.route?.snapshot.queryParamMap.get('perspective') === 'supplier') {
+        this.onBillingPerspectiveChange('supplier');
+      }
 
-    this.restoreFilters();
-    this.setDefaultDates(false);
-    this.adminBillingFacade.loadSummary();
-    this.loadStatistics();
-    this.authFacade.loadUsers();
-    this.refreshTaxRates();
+      this.restoreFilters();
+      this.setDefaultDates(false);
+      this.adminBillingFacade.loadSummary();
+      this.loadStatistics();
+      this.authFacade.loadUsers();
+      this.refreshTaxRates();
+    }
 
     this.supplierParsePreview$
       .pipe(
@@ -1194,7 +1238,19 @@ export class AdminBillingPageComponent implements OnInit {
   openCreateModal(): void {
     this.resetCreateForm();
     this.createInvoiceType = this.billingPerspective();
-    this.refreshTaxRates();
+
+    const embeddedUserId = this.embeddedUserId();
+
+    if (embeddedUserId) {
+      // Embedded in a customer profile: the customer is fixed (no picker); same effects as picking it.
+      this.createUserId = embeddedUserId;
+      this.onCreateInvoiceUserChanged(embeddedUserId);
+    } else {
+      this.refreshTaxRates();
+    }
+
+    // Embedded in a supplier profile: the supplier is fixed (no picker); the contract select is scoped to it.
+    this.createSupplierId = this.embeddedSupplierId() ?? '';
     showBillingModal(this.createModalOpen);
     queueMicrotask(() => {
       this.createInvoiceUserSelect?.reset();
@@ -2093,13 +2149,18 @@ export class AdminBillingPageComponent implements OnInit {
       return;
     }
 
-    this.adminBillingFacade.loadSummary();
+    if (!this.embedded()) this.adminBillingFacade.loadSummary();
+
     this.invoicePaging.reload();
   }
 
   private loadSupplierDashboard(): void {
-    this.loadSupplierFilterOptions();
-    this.loadSupplierStatistics();
+    // Embedded: the invoices lane only (no supplier filter options or statistics).
+    if (!this.embedded()) {
+      this.loadSupplierFilterOptions();
+      this.loadSupplierStatistics();
+    }
+
     this.supplierInvoicePaging.reload();
   }
 

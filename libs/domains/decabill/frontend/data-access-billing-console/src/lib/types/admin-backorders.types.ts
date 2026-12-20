@@ -43,6 +43,8 @@ export interface AdminBackordersListParams {
   status?: AdminBackorderStatus;
   /** Customer e-mail / name, plan name, order number or article name (max 200 characters). */
   search?: string;
+  /** Only this customer's backorders (user id, UUID v4). */
+  userId?: string;
   /** At most 100. */
   limit?: number;
   offset?: number;

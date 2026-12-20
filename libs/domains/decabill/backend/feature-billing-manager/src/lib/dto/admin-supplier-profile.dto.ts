@@ -1,6 +1,7 @@
 import { IsEmail, IsEnum, IsOptional, IsString, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
 
 import { CustomerType } from '../constants/customer-type.constants';
+import type { CustomerTrustLevel } from '../trust-score/trust-score.types';
 
 export class SupplierProfileFieldsDto {
   @IsOptional()
@@ -103,6 +104,10 @@ export class AdminSupplierProfileListItemDto {
   email?: string;
   country?: string;
   isComplete!: boolean;
+  /** Stored trust snapshot (same scale and traffic light as customer profiles). */
+  trustScore?: number | null;
+  trustLevel?: CustomerTrustLevel | null;
+  trustScoreUpdatedAt?: Date | null;
   createdAt!: Date;
   updatedAt!: Date;
 }
@@ -117,6 +122,10 @@ export class AdminSupplierProfileDetailDto extends SupplierProfileFieldsDto {
   vatIdValidatedAt?: Date | null;
   vatIdValidationSource?: string | null;
   customData!: Record<string, string>;
+  /** Stored trust snapshot (same scale and traffic light as customer profiles). */
+  trustScore?: number | null;
+  trustLevel?: CustomerTrustLevel | null;
+  trustScoreUpdatedAt?: Date | null;
   createdAt!: Date;
   updatedAt!: Date;
 }

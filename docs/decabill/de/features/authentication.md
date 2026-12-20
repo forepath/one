@@ -457,7 +457,7 @@ Manager nutzen die Administrationskonsole und die API wie Admins, mit sechs Ausn
 - interne Kosten aus Kostensätzen der Mitarbeitenden: Statistikrouten, die Managern offenstehen (Projekte, Admin-Übersicht, Fuhrpark, Kostenstellen), liefern für Manager die Felder für Personalkosten, Marge und Fahrerzeitkosten als `null`
 - Verwaltung der Identity-Apps (`/apps`)
 - das Veröffentlichen von Dokumentvorlagen und Bausteinen sowie die Signaturschlüssel für Dokumente (`/api/admin/billing/signing-keys`: auflisten, Plattformschlüssel rotieren, Stammzertifikate herunterladen); Manager verwalten Entwürfe und senden Dokumente (siehe [Dokumente und E-Signaturen](./documents-and-signatures.md#rollen-und-berechtigungen))
-- die Konten von Managern und Admins: Manager sehen in der Benutzerverwaltung jedes Konto, können aber nur normale Benutzer anlegen und nur normale Benutzer bearbeiten, sperren, entsperren, bestätigen, deren 2FA zurücksetzen, löschen oder deren Token widerrufen. Sie können weder die Manager- noch die Admin-Rolle vergeben (die API antwortet mit `403`)
+- die Konten von Managern und Admins: Manager sehen in der Benutzerverwaltung jedes Konto, können aber nur normale Benutzer anlegen und nur normale Benutzer bearbeiten, sperren, entsperren, überall abmelden, bestätigen, deren 2FA zurücksetzen, löschen oder deren Token widerrufen. Sie können weder die Manager- noch die Admin-Rolle vergeben (die API antwortet mit `403`)
 
 Managern können `:admin`-PAT-Scopes gewährt werden; reine Admin-Routen bleiben ihnen unabhängig von den Scopes verschlossen. Nur Admins können die Manager-Rolle zuweisen.
 
@@ -522,6 +522,7 @@ Interaktive Anmeldungen (Passwortanmeldung, SAML-Code-Austausch) starten eine **
 | Abmeldung (`POST /auth/logout`)                                                                | nur aktuelle Sitzung              | bleiben                | bleiben                   |
 | Überall abmelden (`invalidateAllSessions: true`)                                               | alle                              | alle                   | alle widerrufen           |
 | Zurücksetzen des Passworts, Sperrung durch Admin                                               | alle                              | alle                   | alle widerrufen           |
+| Überall abmelden durch Admin (`POST /users/{id}/sessions/revoke`)                              | alle                              | alle                   | bleiben                   |
 | Passwortänderung (selbst oder durch einen Admin)                                               | alle (aktuelle neu ausgestellt)   | alle                   | bleiben                   |
 | Änderung von Authenticator / E-Mail-2FA, Zurücksetzen der Authenticator-App durch Admin        | alle (aktuelle neu ausgestellt)   | bleiben                | bleiben                   |
 | Sicherheitsschlüssel hinzugefügt / entfernt, Zurücksetzen der Sicherheitsschlüssel durch Admin | alle (aktuelle neu ausgestellt)   | bleiben                | bleiben                   |
@@ -662,9 +663,12 @@ Das Deaktivieren der Authenticator-App erfordert den aktuellen Code und das aktu
 - `DELETE /users/{id}` – Benutzer löschen
 - `POST /users/{id}/lock` – Benutzerkonto sperren
 - `POST /users/{id}/unlock` – Benutzerkonto entsperren
+- `POST /users/{id}/sessions/revoke` – Benutzer überall abmelden: beendet alle interaktiven Sitzungen und App-Sitzungen (persönliche Zugriffstoken bleiben gültig); nicht für das eigene Konto, Manager nur für normale Benutzer; veröffentlicht `user.updated` mit `changed: ["sessions_revoked"]`
 - `POST /users/{id}/confirm-email` – E-Mail-Adresse des Benutzers ohne Code bestätigen
 - `DELETE /users/{id}/2fa/totp` – Authenticator-App des Benutzers entfernen
 - `DELETE /users/{id}/2fa/webauthn` – Alle Sicherheitsschlüssel und Passkeys des Benutzers entfernen
+
+Diese Routen erfordern den Scope `users:admin`. **Löschen eines Kontos, auf das die Abrechnung verweist.** `DELETE /users/{id}` antwortet mit `409`, solange Rechnungen oder Abonnements des Kontos existieren; die Antwort enthält `blockers` (`{ "invoices": n, "subscriptions": n }`); weder das Konto noch seine Profile werden gelöscht. Die Detailseiten der Kunden- und Mitarbeiterprofile in der Billing Console bieten diese Aktionen für das Konto des Profils an (siehe [Kundenprofile](./customer-profiles.md#kontoaktionen)).
 
 Request- und Response-Schemas finden Sie in der [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml).
 

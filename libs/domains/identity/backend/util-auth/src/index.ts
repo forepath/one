@@ -37,6 +37,7 @@ export * from './lib/user-role.utils';
 export * from './lib/password.service';
 export * from './lib/statistics.interface';
 export * from './lib/notification.interface';
+export * from './lib/user-deletion-guard.interface';
 export * from './lib/identity-notification.events';
 export * from './lib/identity-pat.scopes';
 export * from './lib/socket-scope.utils';

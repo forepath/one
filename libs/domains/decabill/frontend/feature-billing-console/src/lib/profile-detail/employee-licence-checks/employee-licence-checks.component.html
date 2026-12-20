@@ -1,0 +1,33 @@
+<framework-profile-related-list
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns"
+  [load]="load"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.action)"
+  emptyIcon="person-vcard"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [title]="recordLabel"
+    [ariaLabel]="recordLabel"
+    (clicked)="openForm()"
+    data-testid="employee-licence-record"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+</framework-profile-related-list>
+
+<framework-vehicle-licence-check-form [(open)]="formOpen" [driver]="driver()" />
+
+<fpc-confirm-dialog
+  [(open)]="confirmDeleteOpen"
+  i18n-title="@@featureVehiclesDrivers-deleteTitle"
+  title="Delete licence check?"
+  [message]="mutationError()"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>

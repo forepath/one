@@ -117,7 +117,7 @@ Events are published from the **billing** service after successful mutations. Ch
 - `payment.auto_initiated`, `payment.auto_retry_scheduled`, `payment.auto_exhausted`
 - `auto_billing.enabled`, `auto_billing.disabled`
 - `payment_method.attached`
-- `customer_trust.level_changed`
+- `customer_trust.level_changed`, `supplier_trust.level_changed`, `employee_trust.level_changed`: the trust traffic light of a profile changed (see [Profile Trust Score](./customer-trust-score.md))
 - `customer_profile.created`, `customer_profile.updated`, `customer_profile.deleted`: identifiers only (`profileId`, `userId`, `customerNumber`, `language`)
 - `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
@@ -165,7 +165,7 @@ Subscription payloads include `billInAdvance` and `billingIntervalType`. **Break
 Admin instant cancel (like statutory withdrawal accept) emits `subscription.updated` when queued, then `subscription.canceled` on teardown. Prepaid unused-period refunds reuse withdrawal refund accounting; the final event stays canceled (not a separate withdrawn type). See [Subscriptions — Admin instant cancel](./subscriptions.md#admin-instant-cancel).
 
 Payment success/failure payloads may include `mode` (`checkout` | `auto`). Auto-billing events are documented in [Auto-Billing](./auto-billing.md).
-`customer_trust.level_changed` only includes identifiers plus level and score metadata; it never includes billing-profile address fields or other PII.
+`customer_trust.level_changed` (`userId`, `profileId`), `supplier_trust.level_changed` (`profileId`, `supplierNumber`) and `employee_trust.level_changed` (`userId`, `profileId`) only include these identifiers plus `previousLevel`, `level` and `score`; they never include address fields or other PII. They fire only when a stored level changes, not on the first computation of a profile.
 `customer_profile.created` / `updated` / `deleted` never include address, contact or tax fields. Fetch the profile through the API (`customer_profile:read`) when you need them. `customer_profile.updated` fires for customer self-service and admin edits, for billing currency changes (admin or customer; payload adds `changed: ["currency"]`) and when an admin marks the VAT ID as validated (`changed: ["vat_id_validated"]`). `customer_profile.custom_data_*` events include `profileId`, `userId`, and `key` only — custom data values are never included in webhook payloads.
 
 Dunning and collection payloads carry identifiers and amounts only, never addresses or the case file: `dunning_notice.issued` has `noticeId`, `noticeNumber`, `invoiceId`, `invoiceNumber`, `level`, `levelName`, `noticeDate`, `deadline`, `currency`, `principalDue`, `chargesOpen`, `totalDue`; `dunning_case.*` have `caseId`, `invoiceId`, `invoiceNumber`, `status`, `level`, `nextActionOn`, `pausedUntil`, `closeReason`, `collectionCaseId` (`charges_waived` adds `waived`); `collection_case.*` have `caseId`, `caseNumber`, `invoiceId`, `invoiceNumber`, `provider`, `status`, `outcome`, `currency`, `principalAmount`, `chargesAmount`, `recoveredAmount`, `commissionAmount`, `handedOverAt`, `closedAt` (`failed` adds `reason`, `payout_recorded` adds `amount` and `commission`). Excluding a customer from dunning emits `customer_profile.updated` with `userId` and `dunningBlocked`.
@@ -774,7 +774,7 @@ Fleet and inventory events used to carry the full API representation. They now c
 Endpoints that use `GET` receive the event as query parameters. They cannot subscribe to events that carry personal, customer, supplier or financial data, or user content:
 
 - Identity and projects: `user.*`, `project.*`, `milestone.*`, `time_entry.*`, `ticket.created|updated|deleted`, `ticket.comment.created`, `attachment.*`
-- Customers and suppliers: `customer_profile.*`, `customer_trust.level_changed`, `vat_id.*`, `supplier_profile.*`, `supplier_invoice.*`
+- Customers and suppliers: `customer_profile.*`, `customer_trust.level_changed`, `supplier_trust.level_changed`, `vat_id.*`, `supplier_profile.*`, `supplier_invoice.*`, `employee_trust.level_changed`
 - Billing: `invoice.*`, `credit_note.created`, `dunning_notice.*`, `dunning_case.*`, `collection_case.*`, `payment.*`, `payment_method.attached`, `auto_billing.*`, `offer.*`, `promotion.redemption.created`, `backorder.*`
 - Subscriptions: `subscription.created|updated|canceled|cancel_scheduled|resumed|period_charged|price_changed|confirmation_pending|confirmed|declined`
 - Shop: `article_order.*`

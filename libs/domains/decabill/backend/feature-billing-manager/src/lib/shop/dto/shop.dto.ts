@@ -235,6 +235,13 @@ export class ListArticleOrdersQueryDto {
   search?: string;
 }
 
+/** Administration listing: additionally narrowed to one customer (the customer listing is always the caller's own). */
+export class ListAdminArticleOrdersQueryDto extends ListArticleOrdersQueryDto {
+  @IsOptional()
+  @IsUUID('4')
+  userId?: string;
+}
+
 export interface ArticleOrderLineResponseDto {
   id: string;
   position: number;

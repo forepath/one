@@ -12,6 +12,7 @@ import {
   Post,
   Put,
   Query,
+  Req,
 } from '@nestjs/common';
 
 import {
@@ -24,13 +25,19 @@ import { UpdateCustomerBillingCurrencyDto } from '../dto/customer-billing-curren
 import type { CustomerProfileResponseDto } from '../dto/customer-profile-response.dto';
 import { CustomerProfileDto } from '../dto/customer-profile.dto';
 import type { CustomerTrustScoreResponseDto } from '../dto/customer-trust-score.dto';
+import type { CustomerProfileOverviewDto } from '../dto/profile-overview.dto';
 import { CustomerProfilesAdminService } from '../services/customer-profiles-admin.service';
+import { ProfileOverviewService } from '../services/profile-overview.service';
+import { canSeeAccountSecurity, getUserFromRequest, type RequestWithUser } from '../utils/billing-access.utils';
 
 @Controller('admin/billing/customer-profiles')
 @UsersRoles(UserRole.ADMIN, UserRole.MANAGER)
 @RequireScopes('customer_profile:admin')
 export class AdminCustomerProfilesController {
-  constructor(private readonly customerProfilesAdminService: CustomerProfilesAdminService) {}
+  constructor(
+    private readonly customerProfilesAdminService: CustomerProfilesAdminService,
+    private readonly profileOverviewService: ProfileOverviewService,
+  ) {}
 
   @Get()
   async list(
@@ -44,6 +51,18 @@ export class AdminCustomerProfilesController {
   @Get(':id')
   async get(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string): Promise<AdminCustomerProfileDetailDto> {
     return await this.customerProfilesAdminService.getById(id);
+  }
+
+  /** Context of the profile for the admin detail page (trust snapshot, account security state, related counts). */
+  @Get(':id/overview')
+  async overview(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<CustomerProfileOverviewDto> {
+    return await this.profileOverviewService.customerOverview(
+      id,
+      canSeeAccountSecurity(getUserFromRequest(req ?? ({} as RequestWithUser))),
+    );
   }
 
   @Get(':id/trust-score')

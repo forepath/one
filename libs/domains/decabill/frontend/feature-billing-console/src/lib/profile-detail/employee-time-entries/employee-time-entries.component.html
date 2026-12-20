@@ -1,0 +1,120 @@
+<framework-profile-related-list
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns"
+  [load]="load"
+  [rowLink]="link"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.action)"
+  [searchable]="false"
+  emptyIcon="clock-history"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [title]="addLabel"
+    [ariaLabel]="addLabel"
+    (clicked)="openCreate()"
+    data-testid="employee-time-add"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+</framework-profile-related-list>
+
+<fpc-modal [(open)]="modalOpen" size="lg" [title]="editing ? editTitle : createTitle" data-testid="employee-time-modal">
+  @if (error(); as message) {
+    <fpc-alert class="d-block mb-3" variant="danger" [message]="message" />
+  }
+  <fpc-item-card class="d-block mb-3" title="Time" i18n-title="@@featureProjectDetail-createTimeTimeCardTitle">
+    <div class="row g-3">
+      <div class="col-12">
+        <fpc-form-field
+          forId="employeeTimeProject"
+          i18n-label="@@featureProfileDetail-colProject"
+          label="Project"
+          required
+        >
+          @if (editing; as entry) {
+            <fpc-form-control
+              controlId="employeeTimeProject"
+              [ngModel]="entry.projectName"
+              name="employeeTimeProjectName"
+              [readOnly]="true"
+            />
+          } @else {
+            <framework-vehicle-record-select
+              kind="project"
+              inputId="employeeTimeProject"
+              [(recordId)]="form.projectId"
+            />
+          }
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="employeeTimeStart" i18n-label="@@featureProjectDetail-startLabel" label="Start" required>
+          <fpc-form-control
+            controlId="employeeTimeStart"
+            inputType="datetime-local"
+            [(ngModel)]="form.startedAt"
+            name="employeeTimeStart"
+            required
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field forId="employeeTimeEnd" i18n-label="@@featureProjectDetail-endLabel" label="End" required>
+          <fpc-form-control
+            controlId="employeeTimeEnd"
+            inputType="datetime-local"
+            [(ngModel)]="form.endedAt"
+            name="employeeTimeEnd"
+            required
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card class="d-block" title="Details" i18n-title="@@featureProjectDetail-createTimeDetailsCardTitle">
+    <fpc-form-field
+      forId="employeeTimeDescription"
+      i18n-label="@@featureProjectDetail-descriptionLabel"
+      label="Description"
+    >
+      <fpc-form-control
+        controlId="employeeTimeDescription"
+        [(ngModel)]="form.description"
+        name="employeeTimeDescription"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      (clicked)="submit()"
+      [disabled]="saving() || !formValid()"
+      data-testid="employee-time-submit"
+    >
+      {{ editing ? saveLabel : createLabel }}
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  i18n-title="@@featureProjectDetail-deleteTimeTitle"
+  title="Delete time entry"
+  i18n-confirmLabel="@@featureProjectDetail-delete"
+  confirmLabel="Delete"
+  [danger]="true"
+  [busy]="saving()"
+  (confirmed)="confirmDelete()"
+>
+  @if (toDelete; as entry) {
+    <p class="mb-0" i18n="@@featureProjectDetail-deleteTimeConfirm">
+      Delete this time entry ({{ formatMinutes(entry.durationMinutes) }})? This cannot be undone.
+    </p>
+  }
+  @if (error(); as message) {
+    <fpc-alert class="d-block mt-2" variant="danger" [message]="message" />
+  }
+</fpc-confirm-dialog>

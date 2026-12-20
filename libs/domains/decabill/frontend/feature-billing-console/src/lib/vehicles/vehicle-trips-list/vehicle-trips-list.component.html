@@ -46,7 +46,7 @@
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
     </fpc-button>
   }
-  @if (!readOnly()) {
+  @if (!readOnly() && !driverUserId()) {
     <fpc-button
       fpcDataTableToolbar
       variant="secondary"
@@ -172,7 +172,13 @@
   </span>
 </fpc-data-table>
 
-<framework-vehicle-trip-form [(open)]="formOpen" [trip]="formTrip()" [vehicleId]="vehicleId()" />
+<framework-vehicle-trip-form
+  [(open)]="formOpen"
+  [trip]="formTrip()"
+  [vehicleId]="vehicleId()"
+  [presetDriverUserId]="driverUserId()"
+  [presetDriverName]="driverName()"
+/>
 <framework-vehicle-trip-detail
   [(open)]="detailOpen"
   [tripId]="detailId()"

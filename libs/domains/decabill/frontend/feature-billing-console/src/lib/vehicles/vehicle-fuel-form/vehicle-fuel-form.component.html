@@ -314,41 +314,43 @@
         <framework-vehicle-location-field inputId="vehicleFuelAddress" [(location)]="form.location" />
       </fpc-form-field>
     </fpc-item-card>
-    <fpc-item-card
-      class="d-block mb-3"
-      title="Driver"
-      i18n-title="@@featureVehiclesFuel-driverCardTitle"
-      data-testid="vehicle-fuel-driver-card"
-    >
-      <div class="row g-3 mb-3">
-        <div class="col-sm-6">
-          <fpc-form-field
-            forId="vehicleFuelDriverUser"
-            i18n-label="@@featureVehiclesTrip-driverUser"
-            label="Driver (user)"
-          >
-            <framework-billing-admin-user-select
-              inputId="vehicleFuelDriverUser"
-              [(selectedUserId)]="form.driverUserId"
-            />
-          </fpc-form-field>
+    @if (!driverLocked()) {
+      <fpc-item-card
+        class="d-block mb-3"
+        title="Driver"
+        i18n-title="@@featureVehiclesFuel-driverCardTitle"
+        data-testid="vehicle-fuel-driver-card"
+      >
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <fpc-form-field
+              forId="vehicleFuelDriverUser"
+              i18n-label="@@featureVehiclesTrip-driverUser"
+              label="Driver (user)"
+            >
+              <framework-billing-admin-user-select
+                inputId="vehicleFuelDriverUser"
+                [(selectedUserId)]="form.driverUserId"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-sm-6">
+            <fpc-form-field
+              forId="vehicleFuelDriverName"
+              i18n-label="@@featureVehiclesTrip-driverName"
+              label="Driver name"
+            >
+              <fpc-form-control
+                controlId="vehicleFuelDriverName"
+                name="vehicleFuelDriverName"
+                [maxLength]="255"
+                [(ngModel)]="form.driverName"
+              />
+            </fpc-form-field>
+          </div>
         </div>
-        <div class="col-sm-6">
-          <fpc-form-field
-            forId="vehicleFuelDriverName"
-            i18n-label="@@featureVehiclesTrip-driverName"
-            label="Driver name"
-          >
-            <fpc-form-control
-              controlId="vehicleFuelDriverName"
-              name="vehicleFuelDriverName"
-              [maxLength]="255"
-              [(ngModel)]="form.driverName"
-            />
-          </fpc-form-field>
-        </div>
-      </div>
-    </fpc-item-card>
+      </fpc-item-card>
+    }
     <fpc-item-card
       class="d-block"
       title="Notes"

@@ -116,6 +116,8 @@ export class InventoryMoveDialogComponent {
   readonly article = input<InventoryMoveArticle | null>(null);
   readonly presetSource = input<InventoryMoveLocation | null>(null);
   readonly presetTarget = input<InventoryMoveLocation | null>(null);
+  /** Lending: fixed borrower account (e.g. employee profile); the borrower picker is hidden. */
+  readonly presetBorrowerUserId = input<string | null>(null);
 
   private readonly facade = inject(InventoryFacade);
   private readonly service = inject(AdminInventoryService);
@@ -166,6 +168,8 @@ export class InventoryMoveDialogComponent {
   readonly needsSource = computed(() => this.mode() !== 'putaway');
   readonly needsTarget = computed(() => this.mode() === 'putaway' || this.mode() === 'transfer');
   readonly lending = computed(() => this.mode() === 'lending');
+  /** Lending to the preset borrower account: mode and account are fixed. */
+  readonly borrowerLocked = computed(() => this.lending() && Boolean(this.presetBorrowerUserId()));
   /** Pick the source first; the target list follows once a source is set. */
   readonly pickingSource = computed(() => this.needsSource() && !this.source());
   readonly title = computed(() => INVENTORY_MOVEMENT_TYPE_LABELS[this.mode()]);
@@ -254,7 +258,7 @@ export class InventoryMoveDialogComponent {
         this.serialText.set('');
         this.availableSerials.set(null);
         this.borrowerMode.set('account');
-        this.borrowerUserId.set('');
+        this.borrowerUserId.set(this.borrowerLocked() ? (this.presetBorrowerUserId() ?? '') : '');
         this.borrowerName = '';
         this.dueDate = '';
         this.suggestionPage.set(1);

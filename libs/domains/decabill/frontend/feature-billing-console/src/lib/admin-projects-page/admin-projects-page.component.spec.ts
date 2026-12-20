@@ -51,11 +51,70 @@ describe('AdminProjectsPageComponent (data list)', () => {
         { provide: ActivatedRoute, useValue: {} },
         {
           provide: Router,
-          useValue: { serializeUrl: () => '/x', createUrlTree: () => ({}), navigateByUrl: jest.fn() },
+          useValue: { serializeUrl: () => '/x', createUrlTree: jest.fn(() => ({})), navigateByUrl: jest.fn() },
         },
       ],
     });
+    // Embedded tests set the input through a component ref; the template is not under test here.
+    TestBed.overrideTemplate(AdminProjectsPageComponent, '');
     component = TestBed.runInInjectionContext(() => new AdminProjectsPageComponent());
+  });
+
+  function render(embeddedUserId: string | null): AdminProjectsPageComponent {
+    const fixture = TestBed.createComponent(AdminProjectsPageComponent);
+
+    fixture.componentRef.setInput('embeddedUserId', embeddedUserId);
+    fixture.detectChanges();
+
+    return fixture.componentInstance;
+  }
+
+  it('routed: loads all customers, the customer picker list, and links the board relative to the page', () => {
+    const auth = TestBed.inject(AuthenticationFacade) as unknown as { loadUsers: jest.Mock };
+    const router = TestBed.inject(Router) as unknown as { createUrlTree: jest.Mock };
+    const page = render(null);
+
+    expect(page.embedded()).toBe(false);
+    expect(facade['loadAdminProjects']).toHaveBeenLastCalledWith({ search: undefined, page: 1, pageSize: 25 });
+    expect(auth.loadUsers).toHaveBeenCalled();
+    expect(page.tableColumns()).toBe(page.columns);
+
+    page.openCreateModal();
+    expect(page.createForm.userId).toBe('');
+
+    page.projectLink(project('p1'));
+    expect(router.createUrlTree).toHaveBeenLastCalledWith(['p1', 'board'], expect.objectContaining({ relativeTo: {} }));
+  });
+
+  it('embedded: loads one customer, creates for that customer, links the admin board, no customer column', () => {
+    const auth = TestBed.inject(AuthenticationFacade) as unknown as { loadUsers: jest.Mock };
+    const router = TestBed.inject(Router) as unknown as { createUrlTree: jest.Mock };
+    const page = render('user-1');
+
+    expect(page.embedded()).toBe(true);
+    expect(facade['loadAdminProjects']).toHaveBeenLastCalledWith({
+      search: undefined,
+      page: 1,
+      pageSize: 25,
+      userId: 'user-1',
+    });
+    expect(auth.loadUsers).not.toHaveBeenCalled();
+    expect(page.tableColumns().map((column) => column.id)).not.toContain('customer');
+
+    page.openCreateModal();
+    expect(page.createModalOpen()).toBe(true);
+    page.createForm.name = 'Website';
+    page.submitCreate();
+    expect(facade['createAdminProject']).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'user-1', name: 'Website' }),
+    );
+
+    page.projectLink(project('p1'));
+    expect(router.createUrlTree).toHaveBeenLastCalledWith(['/administration', 'projects', 'p1', 'board']);
+
+    (facade['loadAdminProjects'] as jest.Mock).mockClear();
+    page.paging.reload();
+    expect(facade['loadAdminProjects']).toHaveBeenLastCalledWith(expect.objectContaining({ userId: 'user-1' }));
   });
 
   it('has a State column first, the project name as required name column, and no raw id column', () => {

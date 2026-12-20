@@ -150,4 +150,9 @@ describe('AdminCustomerProfilesService', () => {
     expect(req.request.method).toBe('DELETE');
     req.flush({ id: 'profile-1', userId: 'user-1', isComplete: true, customData: {} });
   });
+
+  it('loads the customer overview', () => {
+    service.getOverview('p1').subscribe();
+    httpMock.expectOne(`${apiUrl}/admin/billing/customer-profiles/p1/overview`).flush({});
+  });
 });

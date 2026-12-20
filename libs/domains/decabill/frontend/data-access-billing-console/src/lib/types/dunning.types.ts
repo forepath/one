@@ -305,6 +305,8 @@ export interface CollectionCaseListParams {
   view?: CollectionCaseView;
   /** Case or invoice number, customer, agency name or the provider's case id; max 200 characters. */
   search?: string;
+  /** Only this customer's cases (user id, UUID v4). */
+  userId?: string;
   limit?: number;
   offset?: number;
 }

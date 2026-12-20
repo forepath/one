@@ -79,6 +79,8 @@ export interface ShipmentsListParams {
   status?: ShipmentStatus;
   /** Admin only. */
   search?: string;
+  /** Admin only: one customer's shipments (user id, UUID v4). */
+  userId?: string;
 }
 
 export interface ShipmentCarrierDataDto {

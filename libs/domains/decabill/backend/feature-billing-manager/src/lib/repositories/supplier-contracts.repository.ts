@@ -54,6 +54,18 @@ export class SupplierContractsRepository {
     return await qb.getMany();
   }
 
+  /** Number of contracts of a supplier (current tenant). */
+  async countBySupplierId(supplierId: string): Promise<number> {
+    const qb = this.repository
+      .createQueryBuilder('contract')
+      .innerJoin('contract.supplier', 'supplier')
+      .where('contract.supplier_id = :supplierId', { supplierId });
+
+    applySupplierTenantFilter(qb, 'supplier');
+
+    return await qb.getCount();
+  }
+
   async create(supplierId: string, contractNumber: string): Promise<SupplierContractEntity> {
     const entity = this.repository.create({ supplierId, contractNumber });
 

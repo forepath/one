@@ -97,11 +97,11 @@ Fulfillment follows the same hostname reservation, provisioning, and DNS A recor
 
 ## Admin API
 
-| Method | Path                                       | Scope                                 | Purpose                                                                                        |
-| ------ | ------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| GET    | `/admin/billing/backorders`                | `subscriptions:admin`, `orders:admin` | Open backorders of all customers, oldest first (`kind`, `status`, `search`, `limit`, `offset`) |
-| GET    | `/admin/billing/backorders/summary`        | `subscriptions:admin`, `orders:admin` | Counts: plan backorders waiting / retrying / failed, backordered article orders                |
-| POST   | `/admin/billing/article-orders/{id}/retry` | `orders:admin`                        | Check the stock of a backordered article order now (instead of waiting for the job)            |
+| Method | Path                                       | Scope                                 | Purpose                                                                                                  |
+| ------ | ------------------------------------------ | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| GET    | `/admin/billing/backorders`                | `subscriptions:admin`, `orders:admin` | Open backorders of all customers, oldest first (`kind`, `status`, `userId`, `search`, `limit`, `offset`) |
+| GET    | `/admin/billing/backorders/summary`        | `subscriptions:admin`, `orders:admin` | Counts: plan backorders waiting / retrying / failed, backordered article orders                          |
+| POST   | `/admin/billing/article-orders/{id}/retry` | `orders:admin`                        | Check the stock of a backordered article order now (instead of waiting for the job)                      |
 
 The list combines plan backorders (`pending`, `retrying`, `fulfilling`, `failed`) and backordered article orders (`backordered`). Plan backorders are retried and cancelled with `POST /backorders/{id}/retry|cancel` (any backorder for administrators; failed backorders can be cancelled, not retried), article backorders are declined with `POST /admin/billing/article-orders/{id}/decline`.
 

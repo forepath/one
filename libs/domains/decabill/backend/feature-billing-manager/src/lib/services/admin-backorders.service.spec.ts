@@ -59,6 +59,16 @@ describe('AdminBackordersService', () => {
     expect(query.mock.calls[0]?.[0]).not.toContain('WHERE kind');
   });
 
+  it('narrows the list to one customer as a bind parameter, combined with the other filters', async () => {
+    query.mockResolvedValueOnce([]);
+
+    await service.list({ status: 'failed', userId: '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b' });
+    const [sql, params] = query.mock.calls[0] as [string, unknown[]];
+
+    expect(params).toEqual(['tenant-1', 'failed', '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b', 25, 0]);
+    expect(sql).toContain('status = $2 AND user_id = $3');
+  });
+
   it('still reports the total past the last page', async () => {
     query.mockResolvedValueOnce([]).mockResolvedValueOnce([{ total: '3' }]);
 

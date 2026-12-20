@@ -1,0 +1,262 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="customer-profile-detail-page">
+  <fpc-page-header [title]="title()">
+    <a
+      fpcPageHeaderTitle
+      [routerLink]="listRoot"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="profile-detail-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (profile(); as p) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm"
+        ><span class="font-monospace">{{ p.customerNumber }}</span></fpc-badge
+      >
+    }
+    @if (profile()) {
+      <fpc-badge fpcPageHeaderContext [color]="trustBadgeColor()" size="sm" data-testid="profile-detail-trust-badge">
+        <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ trustLevelLabel() }}
+      </fpc-badge>
+    }
+    @if (profile() && overview()?.account?.lockedAt) {
+      <fpc-badge fpcPageHeaderContext color="danger" size="sm" i18n="@@featureProfileDetail-accountLocked"
+        >Account locked</fpc-badge
+      >
+    }
+    @if (profile() && overview()?.account === null) {
+      <fpc-badge fpcPageHeaderContext color="secondary" size="sm" i18n="@@featureProfileDetail-accountMissing"
+        >No account</fpc-badge
+      >
+    }
+    <div fpcPageHeaderActions class="d-flex gap-2">
+      <fpc-button variant="secondary" iconOnly [title]="copyIdLabel" [ariaLabel]="copyIdLabel" (clicked)="copyId()">
+        <i class="bi bi-copy" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="customDataLabel"
+        [ariaLabel]="customDataLabel"
+        (clicked)="run('custom-data')"
+        data-testid="profile-detail-custom-data"
+      >
+        <i class="bi bi-braces" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="dark"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="editLabel"
+        [ariaLabel]="editLabel"
+        (clicked)="run('edit')"
+        data-testid="profile-detail-edit"
+      >
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="danger"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="deleteLabel"
+        [ariaLabel]="deleteLabel"
+        (clicked)="run('delete')"
+        data-testid="profile-detail-delete"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+    </div>
+  </fpc-page-header>
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+
+  @if (overview(); as o) {
+    <fpc-summary-bar [columns]="6" data-testid="profile-detail-kpis">
+      <fpc-summary-card
+        icon="arrow-repeat"
+        i18n-label="@@featureProfileDetail-kpiSubscriptions"
+        label="Active subscriptions"
+        [value]="'' + o.counts.activeSubscriptions"
+      />
+      <fpc-summary-card
+        icon="receipt"
+        i18n-label="@@featureProfileDetail-kpiOpenInvoices"
+        label="Open invoices"
+        [value]="'' + o.counts.openInvoices"
+      />
+      <fpc-summary-card
+        icon="exclamation-triangle"
+        i18n-label="@@featureProfileDetail-kpiOverdue"
+        label="Overdue"
+        [tone]="o.counts.overdueInvoices > 0 ? 'danger' : 'default'"
+        [value]="'' + o.counts.overdueInvoices"
+      />
+      <fpc-summary-card
+        icon="cash-stack"
+        i18n-label="@@featureProfileDetail-kpiOpenBalance"
+        label="Open balance"
+        [value]="money(o.counts.openBalance)"
+      />
+      <fpc-summary-card
+        icon="megaphone"
+        i18n-label="@@featureProfileDetail-kpiDunning"
+        label="Dunning level"
+        [tone]="o.counts.highestDunningLevel > 0 ? 'warning' : 'default'"
+        [value]="'' + o.counts.highestDunningLevel"
+      />
+      <fpc-summary-card
+        icon="file-earmark-text"
+        i18n-label="@@featureProfileDetail-kpiPendingOffers"
+        label="Pending offers"
+        [value]="'' + o.counts.pendingOffers"
+      />
+    </fpc-summary-bar>
+  }
+
+  <fpc-tab-group
+    class="flex-grow-1 min-h-0 overflow-hidden"
+    [activeId]="activeTab()"
+    (activeIdChange)="onTabChange($event)"
+  >
+    @for (tab of tabs; track tab) {
+      <fpc-tab [id]="tab" [label]="tabLabel(tab)">
+        @if (activeTab() === tab) {
+          @switch (tab) {
+            @case ('overview') {
+              <div class="overflow-auto h-100">
+                @if (loading() && !profile()) {
+                  <fpc-empty-state size="sm" loading />
+                } @else if (profile()) {
+                  <fpc-panel-grid [columns]="3">
+                    <fpc-panel [title]="detailsTitle">
+                      <fpc-key-value-list [items]="items()" [columns]="1" />
+                    </fpc-panel>
+                    <fpc-panel [title]="trustTitle" data-testid="profile-detail-trust-panel">
+                      <fpc-button
+                        fpcPanelActions
+                        variant="secondary"
+                        size="sm"
+                        iconOnly
+                        [title]="recomputeLabel"
+                        [ariaLabel]="recomputeLabel"
+                        [disabled]="trustRefreshing()"
+                        (clicked)="recomputeTrust()"
+                        data-testid="profile-trust-recompute"
+                      >
+                        <i class="bi bi-calculator" aria-hidden="true"></i>
+                      </fpc-button>
+                      <framework-profile-trust-panel [detail]="trust()" [loading]="trustLoading()" />
+                    </fpc-panel>
+                    <fpc-panel [title]="accountTitle" data-testid="profile-detail-account-panel">
+                      @if (overview(); as o) {
+                        <framework-profile-account-actions
+                          fpcPanelActions
+                          kind="customer"
+                          [account]="o.account ?? null"
+                          (changed)="onAccountChanged()"
+                          (accountDeleted)="onAccountChanged()"
+                          (notified)="accountNotice.set($event); accountError.set(null)"
+                          (failed)="accountError.set($event); accountNotice.set(null)"
+                        />
+                      }
+                      @if (overview(); as o) {
+                        <framework-profile-account-panel
+                          [account]="o.account ?? null"
+                          [(notice)]="accountNotice"
+                          [(error)]="accountError"
+                        />
+                      } @else {
+                        <fpc-empty-state size="sm" loading />
+                      }
+                    </fpc-panel>
+                    <fpc-panel [title]="revenueTitle" [span]="3">
+                      <framework-cost-center-chart [loading]="revenueLoading()" [chart]="revenueChart()" />
+                    </fpc-panel>
+                  </fpc-panel-grid>
+                }
+              </div>
+            }
+            @case ('subscriptions') {
+              @if (userId()) {
+                <framework-admin-subscriptions-page
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [embeddedUserId]="userId()"
+                />
+              }
+            }
+            @case ('invoices') {
+              @if (userId()) {
+                <framework-admin-billing-page
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [embeddedUserId]="userId()"
+                />
+              }
+            }
+            @case ('offers') {
+              @if (userId()) {
+                <framework-admin-offers-page
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [embeddedUserId]="userId()"
+                />
+              }
+            }
+            @case ('orders') {
+              @if (userId()) {
+                <framework-admin-article-orders-page
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [embeddedUserId]="userId()"
+                />
+              }
+            }
+            @case ('shipments') {
+              @if (userId()) {
+                <framework-admin-shipments-page
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [embeddedUserId]="userId()"
+                />
+              }
+            }
+            @case ('dunning') {
+              <framework-customer-dunning-cases [userId]="userId()" [ariaLabel]="tabLabel(tab)" />
+            }
+            @case ('projects') {
+              @if (userId()) {
+                <framework-admin-projects-page
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [embeddedUserId]="userId()"
+                />
+              }
+            }
+            @case ('documents') {
+              <framework-linked-documents linkType="customer_profile" [targetId]="profileId()" [nested]="false" />
+            }
+            @case ('references') {
+              @if (userId()) {
+                <framework-customer-references-registry
+                  [nested]="false"
+                  prefix="profileDetailRegistry"
+                  [scope]="{ kind: 'admin', userId: userId() }"
+                  [reloadToken]="referencesReload()"
+                  (createRequested)="referenceCreateOpen.set(true)"
+                  (detailsRequested)="referenceDetailsItem.set($event); referenceDetailsOpen.set(true)"
+                />
+                <framework-customer-reference-dialogs
+                  prefix="profileDetailReferenceDialog"
+                  [scope]="{ kind: 'admin', userId: userId() }"
+                  [(createOpen)]="referenceCreateOpen"
+                  [(detailsOpen)]="referenceDetailsOpen"
+                  [(detailsItem)]="referenceDetailsItem"
+                  (changed)="referencesReload.set(referencesReload() + 1)"
+                />
+              }
+            }
+          }
+        }
+      </fpc-tab>
+    }
+  </fpc-tab-group>
+</div>

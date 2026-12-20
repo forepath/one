@@ -41,6 +41,12 @@ export function customerReferenceRouteLabel(item: Pick<CustomerReferenceItem, 'n
   imports: [FpcButtonComponent, FpcConfirmDialogComponent, FpcDataTableComponent, FpcEmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-references-registry.component.html',
+  host: {
+    '[class.d-flex]': '!nested()',
+    '[class.flex-column]': '!nested()',
+    '[class.flex-grow-1]': '!nested()',
+    '[class.min-h-0]': '!nested()',
+  },
 })
 export class CustomerReferencesRegistryComponent {
   readonly scope = input.required<CustomerReferenceScope>();
@@ -49,6 +55,8 @@ export class CustomerReferencesRegistryComponent {
   readonly prefix = input('registry');
   /** Bump to reload the list (e.g. after a dialog changed an entry). */
   readonly reloadToken = input(0);
+  /** Nested table of a dialog section (default); `false` fills a page tab as a full-height table. */
+  readonly nested = input(true);
 
   /** The plus was clicked: open the create dialog. */
   readonly createRequested = output<void>();

@@ -219,6 +219,12 @@ export interface ArticleOrdersListParams {
   search?: string;
 }
 
+/** Administration listing: optionally narrowed to one customer. */
+export interface AdminArticleOrdersListParams extends ArticleOrdersListParams {
+  /** Customer user id (UUID v4). */
+  userId?: string;
+}
+
 export interface CreateArticleOrderDto {
   lines: Array<{ articleId: string; quantity: number }>;
   deliveryAddressId?: string | null;

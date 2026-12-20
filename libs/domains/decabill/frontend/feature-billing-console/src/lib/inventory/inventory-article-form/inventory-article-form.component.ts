@@ -6,6 +6,7 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -152,6 +153,10 @@ export class InventoryArticleFormComponent {
   readonly open = model(false);
   /** Null creates a new article. */
   readonly article = input<InventoryArticle | null>(null);
+  /** Fixed supplier (e.g. supplier profile): new articles get it and the supplier picker is hidden. */
+  readonly presetSupplierId = input<string | null>(null);
+  /** Emitted after a save from this form succeeded (the moment the form closes). */
+  readonly saved = output<void>();
 
   private readonly facade = inject(InventoryFacade);
   private readonly destroyRef = inject(DestroyRef);
@@ -163,6 +168,8 @@ export class InventoryArticleFormComponent {
   readonly placements = signal<PlacementRow[]>([]);
 
   form: ArticleForm = this.empty();
+  /** A save from this form is in flight (other forms share the facade). */
+  private submitted = false;
 
   readonly createTitle = $localize`:@@featureInventoryArticleForm-createTitle:New article`;
   readonly editTitle = $localize`:@@featureInventoryArticleForm-editTitle:Edit article`;
@@ -207,6 +214,12 @@ export class InventoryArticleFormComponent {
       error$: this.facade.mutationError$,
       open: this.open,
       destroyRef: this.destroyRef,
+      onSuccess: () => {
+        if (!this.submitted) return;
+
+        this.submitted = false;
+        this.saved.emit();
+      },
     });
     this.facade.mutating$.pipe(takeUntilDestroyed()).subscribe((value) => this.mutating.set(value));
     this.facade.mutationError$.pipe(takeUntilDestroyed()).subscribe((value) => this.error.set(value));
@@ -218,10 +231,24 @@ export class InventoryArticleFormComponent {
 
       untracked(() => {
         this.facade.clearError();
+        this.submitted = false;
         this.form = article ? this.fromArticle(article) : this.empty();
+
+        const presetSupplierId = this.presetSupplierId();
+
+        if (!article && presetSupplierId) this.form.supplierId = presetSupplierId;
+
         this.placements.set([]);
       });
     });
+  }
+
+  /** The supplier picker is hidden while the supplier is fixed by {@link presetSupplierId}. */
+  supplierLocked(): boolean {
+    const presetSupplierId = this.presetSupplierId();
+    const article = this.article();
+
+    return Boolean(presetSupplierId) && (!article || article.supplierId === presetSupplierId);
   }
 
   minimumStockValid(): boolean {
@@ -394,6 +421,8 @@ export class InventoryArticleFormComponent {
       orderHandling: this.form.orderHandling,
     };
     const article = this.article();
+
+    this.submitted = true;
 
     if (article) {
       this.facade.mutate({ kind: 'saveArticle', id: article.id, dto });

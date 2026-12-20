@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 /** Kinds of backorders the admin list combines. */
 export const ADMIN_BACKORDER_KINDS = ['plan', 'article'] as const;
@@ -31,6 +31,11 @@ export class ListAdminBackordersQueryDto {
   @IsOptional()
   @IsIn(ADMIN_BACKORDER_STATUSES)
   status?: AdminBackorderStatus;
+
+  /** Only the backorders of this customer (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  userId?: string;
 
   /** Customer e-mail or name, plan name, article order number or article name. */
   @IsOptional()

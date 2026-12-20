@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import type { TrustScoreProvider } from './trust-score-provider.interface';
+import type { TrustSubjectKind } from './trust-score.types';
 
 @Injectable()
 export class TrustScoreProviderRegistry {
@@ -10,7 +11,8 @@ export class TrustScoreProviderRegistry {
     this.providers.set(provider.id, provider);
   }
 
-  getProviders(): TrustScoreProvider[] {
-    return Array.from(this.providers.values());
+  /** Providers evaluating the given profile kind (default: customers, the original scope of the registry). */
+  getProviders(kind: TrustSubjectKind = 'customer'): TrustScoreProvider[] {
+    return Array.from(this.providers.values()).filter((provider) => (provider.kinds ?? ['customer']).includes(kind));
   }
 }

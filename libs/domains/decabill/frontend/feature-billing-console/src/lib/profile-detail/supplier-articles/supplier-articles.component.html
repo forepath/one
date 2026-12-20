@@ -1,0 +1,39 @@
+<framework-profile-related-list
+  [ariaLabel]="ariaLabel()"
+  [columns]="columns"
+  [load]="load"
+  [rowLink]="link"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.action)"
+  emptyIcon="box-seam"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [title]="addLabel"
+    [ariaLabel]="addLabel"
+    (clicked)="openCreate()"
+    data-testid="supplier-article-add"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+</framework-profile-related-list>
+
+<framework-inventory-article-form
+  [(open)]="formOpen"
+  [article]="editArticle()"
+  [presetSupplierId]="supplierId()"
+  (saved)="reload()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  i18n-title="@@featureInventory-deleteTitle"
+  title="Delete?"
+  [message]="mutationError() ?? deleteMessage"
+  [confirmLabel]="deleteLabel"
+  danger
+  [busy]="mutating()"
+  (confirmed)="runDelete()"
+/>

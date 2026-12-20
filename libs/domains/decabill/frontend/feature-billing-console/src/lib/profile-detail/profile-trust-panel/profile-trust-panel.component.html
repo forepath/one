@@ -1,0 +1,54 @@
+@if (loading() && !detail()) {
+  <fpc-empty-state size="sm" loading />
+} @else if (detail(); as trust) {
+  <div
+    class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3"
+    data-testid="profile-trust-summary"
+  >
+    <div>
+      <div class="display-6 lh-1 mb-1" data-testid="profile-trust-score">{{ trust.score }}</div>
+      <div class="d-inline-flex align-items-center gap-2" [ngClass]="levelTextClass(trust.level)">
+        <span class="trust-traffic-light" aria-hidden="true">
+          @for (light of lights; track light) {
+            <span
+              class="trust-traffic-light__light trust-traffic-light__light--{{ light }}"
+              [class.is-active]="trust.level === light"
+            ></span>
+          }
+        </span>
+        <span
+          ><i class="bi me-1" [ngClass]="levelIconClass(trust.level)" aria-hidden="true"></i
+          >{{ levelLabel(trust.level) }}</span
+        >
+      </div>
+    </div>
+    <div class="small text-body-secondary text-end">
+      <div><span i18n="@@featureProfileTrust-base">Base score</span>: {{ trust.baseScore }}</div>
+      <div><span i18n="@@featureProfileTrust-computed">Computed</span>: {{ trust.computedAt | date: 'short' }}</div>
+    </div>
+  </div>
+  <fpc-data-table
+    class="d-block border-top"
+    nested
+    [ariaLabel]="factorsLabel"
+    [columns]="columns"
+    [rows]="factors()"
+    [rowId]="factorId"
+    paging="none"
+    [searchable]="false"
+    [showColumnChooser]="false"
+    emptyIcon="shield"
+    data-testid="profile-trust-factors"
+  >
+    <ng-template fpcTableCell="points" let-row>
+      <span class="fw-semibold text-nowrap" [ngClass]="pointsClass(row.points)">{{ formatPoints(row.points) }}</span>
+    </ng-template>
+  </fpc-data-table>
+} @else {
+  <fpc-empty-state
+    size="sm"
+    icon="shield"
+    i18n-message="@@featureProfileTrust-unavailable"
+    message="Trust details are currently unavailable."
+  />
+}

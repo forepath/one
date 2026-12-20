@@ -1,5 +1,11 @@
-<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-article-orders-page">
-  <fpc-page-header [title]="pageTitle" />
+<div
+  class="d-flex flex-column flex-grow-1 min-h-0"
+  [class.border-top]="!embedded()"
+  data-testid="admin-article-orders-page"
+>
+  @if (!embedded()) {
+    <fpc-page-header [title]="pageTitle" />
+  }
 
   @if (withdrawalNotice(); as notice) {
     <fpc-alert
@@ -12,26 +18,28 @@
     />
   }
 
-  <fpc-summary-bar [columns]="4" data-testid="admin-article-orders-summary">
-    <fpc-summary-card icon="bag" [label]="summaryTotalLabel" [value]="'' + (summary()?.total ?? 0)" />
-    <fpc-summary-card icon="inbox" [label]="summaryOpenLabel" [value]="'' + (summary()?.open ?? 0)" />
-    <fpc-summary-card
-      icon="hourglass-split"
-      [label]="summaryPendingLabel"
-      [value]="'' + (summary()?.pendingConfirmation ?? 0)"
-      [tone]="(summary()?.pendingConfirmation ?? 0) > 0 ? 'warning' : 'default'"
-    />
-    <fpc-summary-card
-      icon="clock-history"
-      [label]="summaryBackorderedLabel"
-      [value]="'' + (summary()?.backordered ?? 0)"
-    />
-  </fpc-summary-bar>
+  @if (!embedded()) {
+    <fpc-summary-bar [columns]="4" data-testid="admin-article-orders-summary">
+      <fpc-summary-card icon="bag" [label]="summaryTotalLabel" [value]="'' + (summary()?.total ?? 0)" />
+      <fpc-summary-card icon="inbox" [label]="summaryOpenLabel" [value]="'' + (summary()?.open ?? 0)" />
+      <fpc-summary-card
+        icon="hourglass-split"
+        [label]="summaryPendingLabel"
+        [value]="'' + (summary()?.pendingConfirmation ?? 0)"
+        [tone]="(summary()?.pendingConfirmation ?? 0) > 0 ? 'warning' : 'default'"
+      />
+      <fpc-summary-card
+        icon="clock-history"
+        [label]="summaryBackorderedLabel"
+        [value]="'' + (summary()?.backordered ?? 0)"
+      />
+    </fpc-summary-bar>
+  }
 
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
-    [columns]="columns"
+    [columns]="tableColumns()"
     [rows]="orders()"
     paging="server"
     [total]="total()"

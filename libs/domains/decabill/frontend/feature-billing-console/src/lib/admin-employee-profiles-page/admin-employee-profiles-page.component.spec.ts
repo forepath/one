@@ -80,7 +80,14 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
   });
 
   it('offers the same row actions as customers without the customer-only ones', () => {
-    expect(component.rowMenu().map((item) => item.id)).toEqual(['custom-data', 'edit', 'revalue', 'delete', 'copy-id']);
+    expect(component.rowMenu().map((item) => item.id)).toEqual([
+      'open',
+      'custom-data',
+      'edit',
+      'revalue',
+      'delete',
+      'copy-id',
+    ]);
   });
 
   it('only creates for a chosen account, without the number in the payload', () => {

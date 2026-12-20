@@ -56,6 +56,7 @@ import type {
   ArticleOrdersPageDto,
   ArticleOrdersSummaryDto,
   CreateArticleOrderDto,
+  ListAdminArticleOrdersQueryDto,
   ListArticleOrdersQueryDto,
   PreviewArticleOrderDto,
 } from '../dto/shop.dto';
@@ -347,8 +348,19 @@ export class ArticleOrdersService implements OnModuleInit {
     return { currency, articles, lines };
   }
 
-  async list(userId: string | undefined, query: ListArticleOrdersQueryDto): Promise<ArticleOrdersPageDto> {
-    const filters: ArticleOrderFilters = { userId, status: query.status, search: query.search };
+  /**
+   * `userId` set: the customer's own orders (customer view). Unset: the tenant's orders (administration view),
+   * optionally narrowed to one customer by the query's `userId`.
+   */
+  async list(
+    userId: string | undefined,
+    query: ListArticleOrdersQueryDto | ListAdminArticleOrdersQueryDto,
+  ): Promise<ArticleOrdersPageDto> {
+    const filters: ArticleOrderFilters = {
+      userId: userId ?? ('userId' in query ? query.userId : undefined),
+      status: query.status,
+      search: query.search,
+    };
     const { items, total } = await this.ordersRepository.findAll(
       Math.min(Math.max(query.limit ?? 25, 1), 100),
       Math.max(query.offset ?? 0, 0),

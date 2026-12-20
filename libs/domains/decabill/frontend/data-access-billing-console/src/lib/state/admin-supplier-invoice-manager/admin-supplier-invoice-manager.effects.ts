@@ -66,10 +66,10 @@ export const loadAdminSupplierInvoiceManager$ = createEffect(
   (actions$ = inject(Actions), service = inject(AdminSupplierInvoicesService)) =>
     actions$.pipe(
       ofType(loadAdminSupplierInvoiceManager),
-      switchMap(({ search, status, page, pageSize }) => {
+      switchMap(({ search, status, supplierId, page, pageSize }) => {
         const { limit, offset } = billingPageWindow(page, pageSize);
 
-        return service.list({ limit, offset, search, status }).pipe(
+        return service.list({ limit, offset, search, status, supplierId }).pipe(
           map((response) =>
             loadAdminSupplierInvoiceManagerSuccess({ invoices: response.items, total: response.total }),
           ),

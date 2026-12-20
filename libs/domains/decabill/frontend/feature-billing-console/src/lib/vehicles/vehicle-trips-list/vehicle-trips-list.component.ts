@@ -93,6 +93,10 @@ export class VehicleTripsListComponent {
   readonly initialVehicleId = input<string | null>(null);
   readonly initialStatus = input<string | null>(null);
   readonly projectId = input<string | null>(null);
+  /** Only this driver's entries (employee profile); new entries get the driver preset. */
+  readonly driverUserId = input<string | null>(null);
+  /** Display name stored with the driver of new entries. */
+  readonly driverName = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
 
@@ -149,6 +153,7 @@ export class VehicleTripsListComponent {
         params: {
           vehicleId: untracked(this.vehicleId) ?? f.vehicleId ?? undefined,
           projectId: untracked(this.projectId) ?? undefined,
+          driverUserId: untracked(this.driverUserId) ?? undefined,
           tripType: f.tripType || undefined,
           tripStatus: f.tripStatus || undefined,
           from: f.from || undefined,
@@ -160,7 +165,7 @@ export class VehicleTripsListComponent {
         },
       });
     },
-    { filters: () => [this.vehicleId(), this.projectId(), this.filters()] },
+    { filters: () => [this.vehicleId(), this.projectId(), this.driverUserId(), this.filters()] },
   );
 
   readonly columns = computed<FpcTableColumn<VehicleTrip>[]>(() => [

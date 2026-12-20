@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
@@ -76,6 +76,9 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
  * Shop orders of articles (all customers): summary, status filter, server-paged list with the lines, delivery address
  * and notes in the row detail; orders that wait for confirmation are confirmed or declined from the row menu, and a
  * statutory withdrawal received outside the console is recorded for the customer until fulfilment started.
+ *
+ * Embedded (`embeddedUserId` set, e.g. a tab of the customer profile): one customer's orders with the same actions;
+ * no page header, summary or customer column.
  */
 @Component({
   selector: 'framework-admin-article-orders-page',
@@ -103,6 +106,10 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
 export class AdminArticleOrdersPageComponent implements OnInit {
   private readonly facade = inject(AdminArticleOrdersFacade);
   private readonly destroyRef = inject(DestroyRef);
+
+  /** Customer whose orders the page shows inside another page (profile tab); null = the routed page (all customers). */
+  readonly embeddedUserId = input<string | null>(null);
+  readonly embedded = computed(() => !!this.embeddedUserId());
 
   readonly pageTitle = $localize`:@@featureShopAdmin-articleOrdersTitle:Goods`;
   readonly searchPlaceholder = $localize`:@@featureShopAdmin-articleOrdersSearch:Search order number, customer`;
@@ -133,15 +140,17 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   readonly paging = dbServerPaging(
     (query) => {
       const status = this.status();
+      const userId = this.embeddedUserId();
 
       this.facade.load({
         limit: query.pageSize,
         offset: (query.page - 1) * query.pageSize,
         search: query.search,
         ...(status === 'all' ? {} : { status }),
+        ...(userId ? { userId } : {}),
       });
     },
-    { url: 'ord-', filters: () => this.status() },
+    { url: 'ord-', filters: () => [this.status(), this.embeddedUserId()] },
   );
 
   readonly expandedId = signal<string | null>(null);
@@ -185,6 +194,11 @@ export class AdminArticleOrdersPageComponent implements OnInit {
       align: 'end',
     },
   ];
+
+  /** Embedded: one customer's orders, so no customer column. */
+  readonly tableColumns = computed(() =>
+    this.embedded() ? this.columns.filter((column) => column.id !== 'customer') : this.columns,
+  );
 
   // Store rows are immutable: cache per order so change detection gets the same arrays (no table re-render).
   private readonly lineColumnsCache = new WeakMap<ArticleOrder, FpcTableColumn<ArticleOrderLine>[]>();
@@ -357,12 +371,14 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.facade.loadSummary();
+    // The summary counts all customers: not shown embedded.
+    if (!this.embedded()) this.facade.loadSummary();
   }
 
   onRefresh(): void {
     this.paging.reload();
-    this.facade.loadSummary();
+
+    if (!this.embedded()) this.facade.loadSummary();
   }
 
   applyFilters(): void {

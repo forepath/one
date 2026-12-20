@@ -1,3 +1,4 @@
+import type { CustomerTrustLevel } from './billing.types';
 import type { CatalogPrice } from './catalog-prices.types';
 
 /** Editable fields of an employee profile ('' clears a field). */
@@ -60,6 +61,10 @@ export interface AdminEmployeeProfileListItem extends EmployeeProfileResponse {
   /** Internal hourly cost rate (net); null = none. */
   hourlyCostRateNet?: number | null;
   hourlyCostRateCurrency?: string | null;
+  /** Stored trust snapshot (same scale and traffic light as customer profiles). */
+  trustScore?: number | null;
+  trustLevel?: CustomerTrustLevel | null;
+  trustScoreUpdatedAt?: string | null;
 }
 
 export interface AdminEmployeeProfileDetail extends AdminEmployeeProfileListItem {

@@ -117,7 +117,7 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `payment.auto_initiated`, `payment.auto_retry_scheduled`, `payment.auto_exhausted`
 - `auto_billing.enabled`, `auto_billing.disabled`
 - `payment_method.attached`
-- `customer_trust.level_changed`
+- `customer_trust.level_changed`, `supplier_trust.level_changed`, `employee_trust.level_changed`: Die Vertrauensampel eines Profils hat sich geändert (siehe [Profil-Vertrauensscore](./customer-trust-score.md))
 - `customer_profile.created`, `customer_profile.updated`, `customer_profile.deleted`: nur Kennungen (`profileId`, `userId`, `customerNumber`, `language`)
 - `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
@@ -165,7 +165,7 @@ Abonnement-Payloads enthalten `billInAdvance` und `billingIntervalType`. **Inkom
 Die Sofortkündigung durch Admins sendet (wie die Annahme eines gesetzlichen Widerrufs) beim Einreihen `subscription.updated` und beim Rückbau `subscription.canceled`. Erstattungen ungenutzter Perioden bei Vorauszahlung verwenden die Erstattungsbuchhaltung des Widerrufs; das abschließende Event bleibt `canceled` (kein eigener Typ für Widerruf). Siehe [Abonnements – Sofortkündigung durch Admins](./subscriptions.md#sofortkündigung-durch-admins).
 
 Payloads zu erfolgreichen/fehlgeschlagenen Zahlungen können `mode` (`checkout` | `auto`) enthalten. Die Events der automatischen Abrechnung sind unter [Automatische Abrechnung](./auto-billing.md) dokumentiert.
-`customer_trust.level_changed` enthält nur Kennungen sowie Metadaten zu Stufe und Score; nie Adressfelder des Rechnungsprofils oder andere personenbezogene Daten.
+`customer_trust.level_changed` (`userId`, `profileId`), `supplier_trust.level_changed` (`profileId`, `supplierNumber`) und `employee_trust.level_changed` (`userId`, `profileId`) enthalten nur diese Kennungen sowie `previousLevel`, `level` und `score`; nie Adressfelder oder andere personenbezogene Daten. Sie werden nur gesendet, wenn sich eine gespeicherte Stufe ändert, nicht bei der ersten Berechnung eines Profils.
 `customer_profile.created` / `updated` / `deleted` enthalten nie Adress-, Kontakt- oder Steuerfelder. Rufen Sie das Profil über die API ab (`customer_profile:read`), wenn Sie diese benötigen. `customer_profile.updated` wird bei Änderungen durch den Kunden selbst und durch Admins ausgelöst, bei Änderungen der Rechnungswährung (durch Admin oder Kunde; die Payload ergänzt `changed: ["currency"]`) und wenn ein Admin die USt-IdNr. als geprüft markiert (`changed: ["vat_id_validated"]`). `customer_profile.custom_data_*`-Events enthalten nur `profileId`, `userId` und `key` – Werte benutzerdefinierter Daten sind nie in Webhook-Payloads enthalten.
 
 Payloads zu Mahnwesen und Inkasso enthalten nur Kennungen und Beträge, nie Adressen oder die Fallakte: `dunning_notice.issued` enthält `noticeId`, `noticeNumber`, `invoiceId`, `invoiceNumber`, `level`, `levelName`, `noticeDate`, `deadline`, `currency`, `principalDue`, `chargesOpen`, `totalDue`; `dunning_case.*` enthalten `caseId`, `invoiceId`, `invoiceNumber`, `status`, `level`, `nextActionOn`, `pausedUntil`, `closeReason`, `collectionCaseId` (`charges_waived` ergänzt `waived`); `collection_case.*` enthalten `caseId`, `caseNumber`, `invoiceId`, `invoiceNumber`, `provider`, `status`, `outcome`, `currency`, `principalAmount`, `chargesAmount`, `recoveredAmount`, `commissionAmount`, `handedOverAt`, `closedAt` (`failed` ergänzt `reason`, `payout_recorded` ergänzt `amount` und `commission`). Wird ein Kunde vom Mahnwesen ausgenommen, wird `customer_profile.updated` mit `userId` und `dunningBlocked` gesendet.
@@ -774,7 +774,7 @@ Fuhrpark- und Lager-Events enthielten bisher die vollständige API-Darstellung. 
 Endpunkte mit `GET` erhalten das Event als Query-Parameter. Sie können keine Events abonnieren, die personenbezogene Daten, Kunden-, Lieferanten- oder Finanzdaten oder Benutzerinhalte enthalten:
 
 - Identität und Projekte: `user.*`, `project.*`, `milestone.*`, `time_entry.*`, `ticket.created|updated|deleted`, `ticket.comment.created`, `attachment.*`
-- Kunden und Lieferanten: `customer_profile.*`, `customer_trust.level_changed`, `vat_id.*`, `supplier_profile.*`, `supplier_invoice.*`
+- Kunden und Lieferanten: `customer_profile.*`, `customer_trust.level_changed`, `supplier_trust.level_changed`, `vat_id.*`, `supplier_profile.*`, `supplier_invoice.*`, `employee_trust.level_changed`
 - Abrechnung: `invoice.*`, `credit_note.created`, `dunning_notice.*`, `dunning_case.*`, `collection_case.*`, `payment.*`, `payment_method.attached`, `auto_billing.*`, `offer.*`, `promotion.redemption.created`, `backorder.*`
 - Abonnements: `subscription.created|updated|canceled|cancel_scheduled|resumed|period_charged|price_changed|confirmation_pending|confirmed|declined`
 - Shop: `article_order.*`
