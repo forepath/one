@@ -1,16 +1,23 @@
+import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
 import { Injectable, Optional } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
 
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
+import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import {
   type BillingDocumentBranding,
   BillingDocumentBrandingConfigService,
   DEFAULT_DOCUMENT_BRANDING,
 } from '../../services/billing-document-branding-config.service';
 import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
-import { formatAmount, formatDate, toAmount } from '../../services/invoice-pdf-amount.util';
+import {
+  documentEnumLabel,
+  documentLanguageOf,
+  formatDocumentAmount,
+  formatDocumentDate,
+} from '../../services/invoice-pdf-amount.util';
+import { localizeTaxNote } from '../../services/tax-treatment.service';
 import { resolveCountryDisplayName } from '../../utils/country-display-name.util';
 import { normalizeDocumentNote } from '../../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../../utils/document-terms.utils';
@@ -22,9 +29,12 @@ import type { OfferPdfPresentationOptions } from './offer-pdf-presentation.util'
 import { buildOfferPdfPresentation } from './offer-pdf-presentation.util';
 
 export interface OfferPdfViewModel {
+  /** Output language of the document: read by the template's `{{t}}` labels (also `<html lang>`). */
+  lang: OutputLanguage;
   documentTitle: string;
   documentNumberLabel: string;
   invoiceNumber: string;
+  issueDateLabel: string;
   issueDate: string;
   expiresAt?: string;
   showExpiresAt: boolean;
@@ -76,7 +86,7 @@ export interface OfferPdfViewModel {
 
 @Injectable()
 export class OfferPdfTemplateService {
-  private readonly compiledTemplate = Handlebars.compile(loadOfferPdfTemplate());
+  private readonly compiledTemplate = billingPdfHandlebars.compile(loadOfferPdfTemplate());
 
   constructor(@Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService) {}
 
@@ -101,41 +111,46 @@ export class OfferPdfTemplateService {
     presentation: OfferPdfPresentationOptions = buildOfferPdfPresentation(offer),
     authenticityShortSha?: string,
   ): OfferPdfViewModel {
-    const paymentTerms = formatPaymentTerms(offer.paymentDueDays);
-    const deliveryTerms = formatDeliveryTerms(deliveryTermsFromColumns(offer));
+    const lang = presentation.language ?? documentLanguageOf(offer);
+    const t = BILLING_MESSAGES.forLanguage(lang);
+    const amount = (value: number | string | null | undefined) => formatDocumentAmount(value, lang);
+    const paymentTerms = formatPaymentTerms(offer.paymentDueDays, lang);
+    const deliveryTerms = formatDeliveryTerms(deliveryTermsFromColumns(offer), lang);
     const note = normalizeDocumentNote(offer.note);
 
     return {
+      lang,
       documentTitle: presentation.documentTitle,
       documentNumberLabel: presentation.documentNumberLabel,
       invoiceNumber: presentation.documentNumber,
-      issueDate: formatDate(presentation.issueDate) ?? '',
-      expiresAt: presentation.showExpiresAt ? formatDate(presentation.expiresAt) : undefined,
+      issueDateLabel: presentation.issueDateLabel ?? t('offer.pdf.issueDate'),
+      issueDate: formatDocumentDate(presentation.issueDate, lang) ?? '',
+      expiresAt: presentation.showExpiresAt ? formatDocumentDate(presentation.expiresAt, lang) : undefined,
       showExpiresAt: presentation.showExpiresAt,
       metaCards: presentation.metaCards ?? [],
       sections: presentation.sections ?? [],
       showDueDate: false,
       showBalanceDue: false,
-      statusLabel: offer.status,
+      statusLabel: documentEnumLabel(lang, 'offer.status', offer.status),
       currency: offer.currency,
-      issuer: this.buildIssuerAddress(issuer),
-      buyer: this.buildBuyerAddress(buyer, offer),
+      issuer: this.buildIssuerAddress(issuer, lang),
+      buyer: this.buildBuyerAddress(buyer, offer, lang),
       lineItems: lineItems.map((line) => ({
         position: line.position + 1,
         description: line.description,
-        quantity: formatAmount(line.quantity),
-        unitPriceNet: formatAmount(line.unitPriceNet),
-        taxRate: toAmount(line.taxRate).toFixed(2),
-        lineNet: formatAmount(line.lineNet),
-        lineTax: formatAmount(line.lineTax),
-        lineGross: formatAmount(line.lineGross),
+        quantity: amount(line.quantity),
+        unitPriceNet: amount(line.unitPriceNet),
+        taxRate: amount(line.taxRate),
+        lineNet: amount(line.lineNet),
+        lineTax: amount(line.lineTax),
+        lineGross: amount(line.lineGross),
       })),
-      subtotalNet: formatAmount(offer.subtotalNet),
-      taxTotal: formatAmount(offer.taxTotal),
-      totalGross: formatAmount(offer.totalGross),
-      balanceDue: '0.00',
-      taxNote: offer.taxNote?.trim() || undefined,
-      taxModeLabel: offer.taxMode?.replace(/_/g, ' ') || undefined,
+      subtotalNet: amount(offer.subtotalNet),
+      taxTotal: amount(offer.taxTotal),
+      totalGross: amount(offer.totalGross),
+      balanceDue: amount(0),
+      taxNote: localizeTaxNote(offer.taxNote, lang)?.trim() || undefined,
+      taxModeLabel: documentEnumLabel(lang, 'terms.taxMode', offer.taxMode) || undefined,
       ...(paymentTerms ? { paymentTerms } : {}),
       ...(deliveryTerms ? { deliveryTerms } : {}),
       showDocumentTerms: Boolean(paymentTerms || deliveryTerms),
@@ -145,8 +160,8 @@ export class OfferPdfTemplateService {
     };
   }
 
-  private buildIssuerAddress(issuer: BillingIssuerConfig): OfferPdfViewModel['issuer'] {
-    const countryLine = resolveCountryDisplayName(issuer.country);
+  private buildIssuerAddress(issuer: BillingIssuerConfig, language: OutputLanguage): OfferPdfViewModel['issuer'] {
+    const countryLine = resolveCountryDisplayName(issuer.country, language);
     const lines = [
       `${issuer.addressLine1}`,
       issuer.addressLine2 ?? '',
@@ -162,10 +177,16 @@ export class OfferPdfTemplateService {
     };
   }
 
-  private buildBuyerAddress(buyer: CustomerProfileEntity, offer: OfferEntity): OfferPdfViewModel['buyer'] {
+  private buildBuyerAddress(
+    buyer: CustomerProfileEntity,
+    offer: OfferEntity,
+    language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+  ): OfferPdfViewModel['buyer'] {
     const name =
-      buyer.company?.trim() || [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() || 'Customer';
-    const countryLine = resolveCountryDisplayName(buyer.country);
+      buyer.company?.trim() ||
+      [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() ||
+      BILLING_MESSAGES.translate(language, 'common.customerFallbackName');
+    const countryLine = resolveCountryDisplayName(buyer.country, language);
     const lines = [
       `${buyer.addressLine1}`,
       buyer.addressLine2 ?? '',
@@ -217,6 +238,7 @@ export function mapOfferToInvoiceDocument(offer: OfferEntity): InvoiceEntity {
     taxMode: offer.taxMode,
     taxCountryCode: offer.taxCountryCode,
     taxNote: offer.taxNote,
+    language: offer.language ?? null,
     einvoiceTaxCategoryCode: offer.einvoiceTaxCategoryCode,
     resolvedTaxRate: offer.resolvedTaxRate,
     buyerVatId: offer.buyerVatId,

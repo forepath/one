@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -327,27 +327,27 @@
       </header>
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Vehicle</span>
+          <span class="meta-label">{{t "vehicle.logbook.vehicle"}}</span>
           <span class="meta-value">{{vehicle.licensePlate}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Make / model</span>
+          <span class="meta-label">{{t "vehicle.logbook.makeModel"}}</span>
           <span class="meta-value">{{vehicle.description}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">VIN</span>
+          <span class="meta-label">{{t "vehicle.logbook.vin"}}</span>
           <span class="meta-value">{{vehicle.vin}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Year</span>
+          <span class="meta-label">{{t "vehicle.logbook.year"}}</span>
           <span class="meta-value">{{year}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Odometer</span>
+          <span class="meta-label">{{t "vehicle.logbook.odometer"}}</span>
           <span class="meta-value">{{odometerRange}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Vehicle number</span>
+          <span class="meta-label">{{t "vehicle.logbook.vehicleNumber"}}</span>
           <span class="meta-value">{{vehicle.vehicleNumber}}</span>
         </div>
       </div>
@@ -356,13 +356,13 @@
         <thead>
           <tr>
             <th>#</th>
-            <th>Date / time</th>
-            <th class="num">Odometer</th>
-            <th class="num">km</th>
-            <th>Type</th>
-            <th>Destination / route</th>
-            <th>Purpose / partner</th>
-            <th>Driver</th>
+            <th>{{t "vehicle.logbook.dateTime"}}</th>
+            <th class="num">{{t "vehicle.logbook.odometer"}}</th>
+            <th class="num">{{t "vehicle.logbook.km"}}</th>
+            <th>{{t "vehicle.logbook.type"}}</th>
+            <th>{{t "vehicle.logbook.route"}}</th>
+            <th>{{t "vehicle.logbook.purpose"}}</th>
+            <th>{{t "vehicle.logbook.driver"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -380,29 +380,28 @@
           {{#if voided}}
           <tr class="voided">
             <td></td>
-            <td class="reason" colspan="7">Voided: {{voidReason}}</td>
+            <td class="reason" colspan="7">{{t "vehicle.logbook.voided" reason=voidReason}}</td>
           </tr>
           {{/if}} {{/each}}
         </tbody>
       </table>
       <div class="totals-wrap">
         <div class="totals box">
-          <div class="totals-row"><span>Business</span><span>{{totals.business}}</span></div>
-          <div class="totals-row"><span>Commute</span><span>{{totals.commute}}</span></div>
-          <div class="totals-row"><span>Private</span><span>{{totals.private}}</span></div>
-          <div class="totals-row"><span>Private share</span><span>{{totals.privateShare}}</span></div>
-          <div class="totals-row total"><span>Total</span><span>{{totals.total}}</span></div>
+          <div class="totals-row"><span>{{t "vehicle.tripType.business"}}</span><span>{{totals.business}}</span></div>
+          <div class="totals-row"><span>{{t "vehicle.tripType.commute"}}</span><span>{{totals.commute}}</span></div>
+          <div class="totals-row"><span>{{t "vehicle.tripType.private"}}</span><span>{{totals.private}}</span></div>
+          <div class="totals-row">
+            <span>{{t "vehicle.logbook.privateShare"}}</span><span>{{totals.privateShare}}</span>
+          </div>
+          <div class="totals-row total"><span>{{t "vehicle.logbook.total"}}</span><span>{{totals.total}}</span></div>
         </div>
       </div>
       {{else}}
-      <p class="empty box">No logbook entries in this year.</p>
+      <p class="empty box">{{t "vehicle.logbook.empty"}}</p>
       {{/if}}
-      <p class="muted">
-        * Corrected after recording; every change is kept with its previous state, author, time and reason. Private
-        trips record only the distance. Generated {{generatedAt}}.
-      </p>
+      <p class="muted">{{t "vehicle.logbook.footnote" generatedAt=generatedAt}}</p>
       {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

@@ -1,0 +1,110 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="tableTitle"
+  [columns]="columns"
+  [rows]="filteredLinks()"
+  paging="client"
+  [(query)]="query"
+  [searchPlaceholder]="searchPlaceholder"
+  persistKey="decabill-document-links"
+  [loading]="loading()"
+  refreshable
+  (refresh)="refresh.emit()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  emptyIcon="link-45deg"
+  data-testid="doc-links-table"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [disabled]="disabled()"
+    [title]="addLabel"
+    [ariaLabel]="addLabel"
+    (clicked)="openForm()"
+    data-testid="doc-link-add"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+  <ng-template fpcTableCell="created" let-row>{{ time(row.createdAt) }}</ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="link-45deg"
+      i18n-message="@@featureDocumentsAdmin-noLinks"
+      message="No links yet."
+    />
+  </span>
+</fpc-data-table>
+
+<fpc-modal [(open)]="formOpen" size="lg" [title]="addLabel" data-testid="doc-link-modal">
+  @if (formOpen()) {
+    <fpc-item-card
+      class="d-block"
+      title="Link"
+      i18n-title="@@featureDocumentsAdmin-linkCard"
+      data-testid="doc-link-card"
+    >
+      <div class="row g-3">
+        <div class="col-sm-5">
+          <fpc-form-field forId="docLinkType" i18n-label="@@featureDocumentsAdmin-linkType" label="Type">
+            <fpc-form-control
+              controlType="select"
+              controlId="docLinkType"
+              name="docLinkType"
+              [ngModel]="linkType()"
+              (ngModelChange)="setType($event)"
+              data-testid="doc-link-type"
+            >
+              @for (option of types; track option.id) {
+                <option [value]="option.id">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (parentType(); as parent) {
+          <div class="col-sm-7">
+            <fpc-form-field forId="docLinkParent" [label]="typeLabel(parent)" required>
+              <framework-document-link-target-select
+                inputId="docLinkParent"
+                [linkType]="parent"
+                (optionChange)="parentOption.set($event)"
+              />
+            </fpc-form-field>
+          </div>
+        }
+        <div [class]="parentType() ? 'col-12' : 'col-sm-7'">
+          <fpc-form-field forId="docLinkTarget" [label]="typeLabel(linkType())" required>
+            <framework-document-link-target-select
+              inputId="docLinkTarget"
+              [linkType]="linkType()"
+              [requiresParent]="!!parentType()"
+              [parentId]="parentId()"
+              [placeholder]="parentType() && !parentId() ? pickParentFirstLabel : searchLabel"
+              [(selectedId)]="targetId"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!targetValid() || disabled()"
+      (clicked)="submit()"
+      data-testid="doc-link-submit"
+      >{{ addLabel }}</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-confirm-dialog
+  [(open)]="removeOpen"
+  [title]="removeTitle"
+  [message]="removeMessage"
+  [confirmLabel]="removeLabel"
+  danger
+  (confirmed)="confirmRemove()"
+/>

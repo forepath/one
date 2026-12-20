@@ -1,3 +1,4 @@
+import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { BadRequestException, Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -22,6 +23,7 @@ import {
   hasCustomerReferences,
   pickCustomerReferences,
 } from '../utils/customer-reference.utils';
+import { customerLineLanguage, DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
 import { groupOpenPositionsBySubscription } from '../utils/open-position-grouping.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 import {
@@ -30,6 +32,7 @@ import {
 } from '../utils/server-type-billing.utils';
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
+import { BillingOutputLanguageService } from './billing-output-language.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { EurLimitService } from './eur-limit.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -83,6 +86,7 @@ export class InvoiceCreationService {
     private readonly inventoryWithdrawalRequests: InventoryWithdrawalRequestsService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   async createInvoice(subscriptionId: string, userId: string, description?: string, options?: InvoiceCreationOptions) {
@@ -93,6 +97,8 @@ export class InvoiceCreationService {
     }
 
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
+    // Generated line texts are in the language the invoice is issued in (frozen on issue).
+    const language = await this.documentLanguage(userId);
     // Every amount of the invoice is in the subscription currency (EUR unless ordered in another currency).
     const currency = normalizeCurrency(subscription.currency);
     const minBillable = minBillableAmount(currency);
@@ -129,6 +135,7 @@ export class InvoiceCreationService {
           plan,
           periodStart: chargePeriod.meterPeriodStart,
           periodEnd: chargePeriod.periodEnd,
+          language,
         })
       : [];
     const meterTotal = meterLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
@@ -145,13 +152,20 @@ export class InvoiceCreationService {
     const roundedTotal = roundCurrencyAmount(chargePeriod.baseAmount + usageCost, currency);
     const taxCategory = resolvePlanTaxCategory(plan);
     const chargeLine = {
-      description: description || 'Subscription charge',
+      description: description || lineText(language, 'subscriptionCharge'),
       quantity: 1,
       unitPriceNet: roundedTotal,
       taxCategory,
     };
     const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(subscriptionId);
-    const addonChargeLines = this.buildAddonChargeLines(billableAddons, plan, chargePeriod, taxCategory, currency);
+    const addonChargeLines = this.buildAddonChargeLines(
+      billableAddons,
+      plan,
+      chargePeriod,
+      taxCategory,
+      currency,
+      language,
+    );
     const meterChargeLines = this.mapMeterLinesToInputs(meterLines, taxCategory);
     const promoResult = await this.promotionApplicationService.calculatePromotions({
       userId,
@@ -161,6 +175,7 @@ export class InvoiceCreationService {
       chargePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
       subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount, currency),
       ...promotionCurrency(currency),
+      language,
     });
     const lineInputs = withServicePlan(
       [...promoResult.discountLines, chargeLine, ...addonChargeLines, ...meterChargeLines],
@@ -194,6 +209,7 @@ export class InvoiceCreationService {
       lineInputs,
       promotionApplications: promoResult.applications,
       redemptionUpdates: promoResult.redemptionUpdates,
+      language,
     });
 
     // Per-period plan articles: requested once the period invoice is issued (accepted separately in the inventory).
@@ -314,6 +330,7 @@ export class InvoiceCreationService {
     customerReferences?: Required<CustomerReferenceSnapshot>,
   ): Promise<{ invoiceRefId: string } | undefined> {
     const minBillable = minBillableAmount(currency);
+    const language = await this.documentLanguage(userId);
     const adjustmentPositions = positions.filter((position) => this.parseAdjustmentNet(position) != null);
     const groups = groupOpenPositionsBySubscription(
       positions.filter((position) => this.parseAdjustmentNet(position) == null),
@@ -330,7 +347,7 @@ export class InvoiceCreationService {
         throw new BadRequestException('Position does not belong to user');
       }
 
-      const charge = await this.getBillableChargeForPosition(group.representative, currency);
+      const charge = await this.getBillableChargeForPosition(group.representative, currency, language);
 
       if (charge && charge.amount >= minBillable) {
         billableGroups.push({
@@ -342,7 +359,7 @@ export class InvoiceCreationService {
       }
     }
 
-    const adjustmentLines = await this.buildAdjustmentLines(adjustmentPositions, userId, currency);
+    const adjustmentLines = await this.buildAdjustmentLines(adjustmentPositions, userId, currency, language);
     const recurringTotal = billableGroups.reduce((sum, entry) => sum + entry.amount, 0);
     const adjustmentTotal = adjustmentLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
 
@@ -366,13 +383,20 @@ export class InvoiceCreationService {
       billedSubscriptions.push({ subscription, plan });
       const taxCategory = resolvePlanTaxCategory(plan);
       const billableAddons = await this.subscriptionAddonsRepository.findBillableBySubscriptionId(group.subscriptionId);
-      const addonChargeLines = this.buildAddonChargeLines(billableAddons, plan, chargePeriod, taxCategory, currency);
+      const addonChargeLines = this.buildAddonChargeLines(
+        billableAddons,
+        plan,
+        chargePeriod,
+        taxCategory,
+        currency,
+        language,
+      );
       const meterChargeLines = this.mapMeterLinesToInputs(meterLines, taxCategory);
       const addonTotal = addonChargeLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
       const meterTotal = meterChargeLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
       const planAmount = Math.max(0, roundCurrencyAmount(amount - addonTotal - meterTotal, currency));
       const chargeLine = {
-        description: group.representative.description ?? 'Subscription',
+        description: group.representative.description ?? lineText(language, 'subscription'),
         quantity: 1,
         unitPriceNet: planAmount,
         taxCategory,
@@ -385,6 +409,7 @@ export class InvoiceCreationService {
         chargePeriod: { start: chargePeriod.periodStart, end: chargePeriod.periodEnd },
         subscriptionChargeNet: roundCurrencyAmount(chargePeriod.baseAmount, currency),
         ...promotionCurrency(currency),
+        language,
       });
 
       lineInputs.push(
@@ -433,6 +458,7 @@ export class InvoiceCreationService {
       lineInputs,
       promotionApplications,
       redemptionUpdates,
+      language,
       // The group's references (never the primary subscription's alone, which may differ for other groups).
       customerReferences: customerReferences ?? null,
     });
@@ -522,6 +548,7 @@ export class InvoiceCreationService {
     positions: OpenPositionEntity[],
     userId: string,
     currency: string = DEFAULT_CURRENCY,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): Promise<LineItemInput[]> {
     const lines: LineItemInput[] = [];
     const minBillable = minBillableAmount(currency);
@@ -543,7 +570,7 @@ export class InvoiceCreationService {
       const shipping = position.adjustmentKind === SHIPPING_ADJUSTMENT_KIND;
 
       lines.push({
-        description: position.description ?? 'Adjustment',
+        description: position.description ?? lineText(language, 'adjustment'),
         quantity: 1,
         unitPriceNet: roundCurrencyAmount(amount, currency),
         taxCategory: resolvePlanTaxCategory(plan),
@@ -579,7 +606,7 @@ export class InvoiceCreationService {
     const plan = await this.servicePlansRepository.findByIdOrThrow(subscription.planId);
     const taxCategory = resolvePlanTaxCategory(plan);
     const chargeLine = {
-      description: position.description ?? 'Subscription',
+      description: position.description ?? lineText(DEFAULT_LINE_LANGUAGE, 'subscription'),
       quantity: 1,
       unitPriceNet: roundCurrencyAmount(charge.amount, currency),
       taxCategory,
@@ -604,6 +631,7 @@ export class InvoiceCreationService {
   private async getBillableChargeForPosition(
     position: OpenPositionEntity,
     currency: string = DEFAULT_CURRENCY,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): Promise<{ amount: number; chargePeriod: ChargePeriodResult; meterLines: MeterChargeLine[] } | null> {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(position.subscriptionId);
 
@@ -662,6 +690,7 @@ export class InvoiceCreationService {
           plan,
           periodStart: chargePeriod.meterPeriodStart,
           periodEnd: chargePeriod.periodEnd,
+          language,
         })
       : [];
     const meterTotal = meterLines.reduce((sum, line) => sum + line.unitPriceNet, 0);
@@ -685,6 +714,7 @@ export class InvoiceCreationService {
     chargePeriod: ChargePeriodResult,
     taxCategory: ReturnType<typeof resolvePlanTaxCategory>,
     currency: string,
+    language: OutputLanguage = DEFAULT_LINE_LANGUAGE,
   ): Array<LineItemInput & { addonId: string }> {
     const minBillable = minBillableAmount(currency);
 
@@ -709,7 +739,7 @@ export class InvoiceCreationService {
         }
 
         return {
-          description: `Addon: ${row.addonNameSnapshot}`,
+          description: lineText(language, 'addon', { name: row.addonNameSnapshot }),
           quantity: 1,
           unitPriceNet: roundCurrencyAmount(prorated, currency),
           taxCategory,
@@ -717,6 +747,11 @@ export class InvoiceCreationService {
         };
       })
       .filter((line): line is NonNullable<typeof line> => line != null);
+  }
+
+  /** Language of the customer's next invoice (generated line texts are made in it); English without the service. */
+  private async documentLanguage(userId: string): Promise<OutputLanguage> {
+    return await customerLineLanguage(this.languages, userId);
   }
 
   /** Legacy usage cost (provider usage payload, EUR) in the subscription currency at today's rate. */
@@ -852,6 +887,8 @@ export class InvoiceCreationService {
     redemptionUpdates: PromotionRedemptionUpdate[];
     /** Omitted: the subscription's references (single subscription invoices). */
     customerReferences?: CustomerReferenceSnapshot | null;
+    /** Language the generated line texts were made in: frozen on the issued invoice. */
+    language?: OutputLanguage;
   }): Promise<{ invoiceRefId: string; invoiceNumber?: string }> {
     const rollback = await this.promotionApplicationService.commitRedemptionUpdatesWithRollback(
       params.redemptionUpdates,
@@ -865,6 +902,7 @@ export class InvoiceCreationService {
         lineInputs: params.lineInputs,
         promotionApplications: params.promotionApplications,
         ...(params.customerReferences !== undefined ? { customerReferences: params.customerReferences } : {}),
+        ...(params.language ? { language: params.language } : {}),
       });
     } catch (error) {
       await this.promotionApplicationService.rollbackRedemptionUpdates(rollback);

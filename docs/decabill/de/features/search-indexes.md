@@ -23,6 +23,8 @@ Die Listen aktiver und vergangener Aktionen für Kunden verwenden `search` mit S
 
 Die Angebotslisten für Admins und Kunden indizieren `offers`-Dokumente (`offerNumber`, `status`, `userEmail`, `userId`, `id`) nach demselben Muster aus OpenSearch mit `ILIKE`-Fallback. Siehe [Angebote](./offers.md).
 
+Zu unterzeichnende Dokumente verwenden drei Entitätstypen nach demselben Muster: `documents` (`number`, `title`, `status`, `language`, `customerUserId`, `id`), `document-templates` (`number`, `name`, `id`) und `document-building-blocks` (`number`, `name`, `category`, `id`). Feldwerte, Namen von Parteien und E-Mail-Adressen werden nicht indiziert. Siehe [Dokumente und E-Signaturen](./documents-and-signatures.md#suche).
+
 ## Konfiguration
 
 Informationen zu `OPENSEARCH_*` und zur Dimensionierung finden Sie unter [Umgebungskonfiguration](../deployment/environment-configuration.md) und [Systemanforderungen](../deployment/system-requirements.md).

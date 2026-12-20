@@ -1,9 +1,13 @@
+import type { OutputLanguage } from '@forepath/shared/backend';
 import { createSettingsScopedCache } from '@forepath/shared/backend/util-settings-overrides';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
+import { localizedSettingKey } from '../constants/billing-settings.catalog';
 import { PAYMENT_DUE_DAYS_FALLBACK, PAYMENT_DUE_DAYS_MAX } from '../constants/document-terms.constants';
 import type { DocumentTermsLayer, ResolvedDocumentTerms } from '../utils/document-terms.utils';
 import { normalizeDeliveryTermsInput, resolveDocumentTerms } from '../utils/document-terms.utils';
+
+const DEFAULT_DELIVERY_TERMS_TEXT_KEY = 'BILLING_DEFAULT_DELIVERY_TERMS_TEXT';
 
 /**
  * Global default payment / delivery terms (`BILLING_DEFAULT_PAYMENT_DUE_DAYS`, `BILLING_DEFAULT_DELIVERY_TERMS_*`).
@@ -15,12 +19,17 @@ export class BillingDocumentTermsConfigService implements OnModuleInit {
   private readonly logger = new Logger(BillingDocumentTermsConfigService.name);
   private readonly defaults = createSettingsScopedCache<ResolvedDocumentTerms>(() => ({
     paymentDueDays: this.readPaymentDueDays(),
-    deliveryTerms: this.readDeliveryTerms(),
+    deliveryTerms: this.readDeliveryTerms(process.env[DEFAULT_DELIVERY_TERMS_TEXT_KEY]),
   }));
+  /** Default terms per document language (the custom delivery terms text has per-language variants). */
+  private readonly localizedDefaults = createSettingsScopedCache<Map<OutputLanguage, ResolvedDocumentTerms>>(
+    () => new Map(),
+  );
 
   /** Re-reads the configuration (also used by tests after changing the environment). */
   onModuleInit(): void {
     this.defaults.clear();
+    this.localizedDefaults.clear();
     this.defaults.get();
   }
 
@@ -31,6 +40,32 @@ export class BillingDocumentTermsConfigService implements OnModuleInit {
   /** First layer that sets a value wins (per facet); the global default fills the rest. */
   resolve(...layers: Array<DocumentTermsLayer | null | undefined>): ResolvedDocumentTerms {
     return resolveDocumentTerms(layers, this.defaults.get());
+  }
+
+  /**
+   * Default terms of a document in `language`: the custom delivery terms text is its `_<LANG>` variant
+   * (`BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE`), else the plain text.
+   */
+  getDefaultsFor(language: OutputLanguage): ResolvedDocumentTerms {
+    const cache = this.localizedDefaults.get();
+    let defaults = cache.get(language);
+
+    if (!defaults) {
+      const localizedText = process.env[localizedSettingKey(DEFAULT_DELIVERY_TERMS_TEXT_KEY, language)]?.trim();
+
+      defaults = {
+        paymentDueDays: this.defaults.get().paymentDueDays,
+        deliveryTerms: this.readDeliveryTerms(localizedText || process.env[DEFAULT_DELIVERY_TERMS_TEXT_KEY]),
+      };
+      cache.set(language, defaults);
+    }
+
+    return defaults;
+  }
+
+  /** Like {@link resolve}, with the global default in the document's language (frozen on issue / archive). */
+  resolveFor(language: OutputLanguage, ...layers: Array<DocumentTermsLayer | null | undefined>): ResolvedDocumentTerms {
+    return resolveDocumentTerms(layers, this.getDefaultsFor(language));
   }
 
   private readPaymentDueDays(): number {
@@ -53,7 +88,7 @@ export class BillingDocumentTermsConfigService implements OnModuleInit {
     return parsed;
   }
 
-  private readDeliveryTerms(): ResolvedDocumentTerms['deliveryTerms'] {
+  private readDeliveryTerms(text: string | undefined): ResolvedDocumentTerms['deliveryTerms'] {
     const code = process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE?.trim().toUpperCase();
 
     if (!code) {
@@ -64,7 +99,7 @@ export class BillingDocumentTermsConfigService implements OnModuleInit {
       return normalizeDeliveryTermsInput({
         deliveryTermsCode: code,
         deliveryTermsPlace: process.env.BILLING_DEFAULT_DELIVERY_TERMS_PLACE,
-        deliveryTermsText: process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT,
+        deliveryTermsText: text,
       });
     } catch (error) {
       this.logger.warn(

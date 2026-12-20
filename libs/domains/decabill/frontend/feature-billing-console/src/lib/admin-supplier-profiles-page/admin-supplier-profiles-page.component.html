@@ -137,6 +137,22 @@
       </div>
     </div>
   </ng-template>
+  @if (editForm.id) {
+    <fpc-collapsible-card
+      class="d-block mt-3"
+      title="Documents"
+      i18n-title="@@featureDocuments-sectionTitle"
+      collapseId="adminSupplierProfileDocuments"
+      [flush]="true"
+      data-testid="admin-supplier-profile-documents"
+    >
+      <framework-linked-documents
+        linkType="supplier_profile"
+        [targetId]="editForm.id"
+        [hostModalOpen]="editModalOpen"
+      />
+    </fpc-collapsible-card>
+  }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="primary"

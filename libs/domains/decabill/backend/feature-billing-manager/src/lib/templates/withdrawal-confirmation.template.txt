@@ -1,7 +1,7 @@
-Confirm your statutory withdrawal
+{{{t "email.withdrawalConfirmation.title"}}}
 
-Please confirm your statutory withdrawal using the following code:
+{{{t "email.withdrawalConfirmation.intro"}}}
 
 {{code}}
 
-Enter this code on the withdrawal page. The code expires in {{expiryText}}.
+{{{t "email.withdrawalConfirmation.hint" expiry=expiryText}}}

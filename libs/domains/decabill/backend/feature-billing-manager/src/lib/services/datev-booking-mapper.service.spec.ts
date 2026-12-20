@@ -8,7 +8,8 @@ import { DatevBookingMapperService } from './datev-booking-mapper.service';
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 
 describe('DatevBookingMapperService', () => {
-  const service = new DatevBookingMapperService();
+  const outputLanguage = { defaultLanguage: jest.fn(() => 'en') };
+  const service = new DatevBookingMapperService(outputLanguage as never);
   const config: DatevTenantExportConfig = {
     consultantNumber: '1234567',
     clientNumber: '56789',
@@ -162,6 +163,31 @@ describe('DatevBookingMapperService', () => {
     expect(row[7]).toBe('8300');
     expect(row[10]).toBe('PCN-2026-00001');
     expect(row[13]).toContain('Unused subscription period');
+  });
+
+  it('generates booking texts in the tenant default language and keeps document numbers', () => {
+    const params = {
+      credit: {
+        documentNumber: 'PCN-2026-00002',
+        creditGross: 50,
+        taxCategory: TaxCategory.STANDARD,
+        description: null,
+        withdrawnAt: new Date('2026-02-01T12:00:00Z'),
+      } as never,
+      invoice: invoice({ buyerVatId: 'DE123456789' }),
+      debtorAccount: 10_001,
+      config,
+      scope: DatevExportScope.TENANT,
+    };
+
+    expect(service.mapPartialCreditDocument(params)[13]).toBe('Withdrawal credit PCN-2026-00002 VAT DE123456789');
+
+    outputLanguage.defaultLanguage.mockReturnValue('de');
+
+    expect(service.mapPartialCreditDocument(params)[13]).toBe(
+      'Widerrufsgutschrift PCN-2026-00002 USt-IdNr. DE123456789',
+    );
+    outputLanguage.defaultLanguage.mockReturnValue('en');
   });
 
   it('neutralizes a spreadsheet formula in the booking text', () => {

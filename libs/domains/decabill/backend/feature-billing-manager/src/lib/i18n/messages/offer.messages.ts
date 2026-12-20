@@ -1,0 +1,68 @@
+import type { LanguageMessageCatalogs } from '@forepath/shared/backend/util-i18n';
+
+/** Offer and order confirmation PDFs (shared header, address, line and totals labels: `invoice.pdf.*`). */
+export const OFFER_MESSAGES: LanguageMessageCatalogs = {
+  en: {
+    'offer.pdf.title.offer': 'Offer / Quotation',
+    'offer.pdf.numberLabel.offer': 'Offer number',
+    'offer.pdf.title.confirmation': 'Order confirmation',
+    'offer.pdf.numberLabel.confirmation': 'Confirmation number',
+    'offer.pdf.issueDate': 'Issue date',
+    'offer.pdf.validUntil': 'Valid until',
+    'offer.confirmation.offer': 'Offer',
+    'offer.confirmation.offerOf': '{offerNumber} of {offerDate}',
+    'offer.confirmation.acceptedOn': 'Accepted on',
+    'offer.confirmation.orderHeading': 'Order',
+    'offer.confirmation.acceptedByCustomer': 'You accepted offer {offerNumber} on {acceptedOn}.',
+    'offer.confirmation.acceptedByAdmin': 'Your acceptance of offer {offerNumber} was recorded on {acceptedOn}.',
+    'offer.confirmation.confirmOrder': 'We confirm your order with the positions and terms listed in this document.',
+    'offer.confirmation.invoicedDelayed': {
+      one: 'Invoiced {count} day after the services are provided.',
+      other: 'Invoiced {count} days after the services are provided.',
+    },
+    'offer.confirmation.invoicedManual': 'Invoiced separately once the services have been provided.',
+    'offer.confirmation.invoicedOnAcceptance': 'Invoiced on acceptance.',
+    'offer.confirmation.billedToOpenPositions':
+      'One-off positions are billed with the next invoice of your subscription.',
+    'offer.confirmation.subscriptions': 'Subscriptions are billed per their billing period.',
+    'offer.confirmation.projects': 'Projects are billed according to their agreed pricing.',
+    'offer.status.draft': 'Draft',
+    'offer.status.archived': 'Sent',
+    'offer.status.accepted': 'Accepted',
+    'offer.status.declined': 'Declined',
+    'offer.status.expired': 'Expired',
+    'offer.status.revoked': 'Revoked',
+  },
+  de: {
+    'offer.pdf.title.offer': 'Angebot',
+    'offer.pdf.numberLabel.offer': 'Angebotsnummer',
+    'offer.pdf.title.confirmation': 'Auftragsbestätigung',
+    'offer.pdf.numberLabel.confirmation': 'Bestätigungsnummer',
+    'offer.pdf.issueDate': 'Datum',
+    'offer.pdf.validUntil': 'Gültig bis',
+    'offer.confirmation.offer': 'Angebot',
+    'offer.confirmation.offerOf': '{offerNumber} vom {offerDate}',
+    'offer.confirmation.acceptedOn': 'Angenommen am',
+    'offer.confirmation.orderHeading': 'Auftrag',
+    'offer.confirmation.acceptedByCustomer': 'Sie haben das Angebot {offerNumber} am {acceptedOn} angenommen.',
+    'offer.confirmation.acceptedByAdmin': 'Ihre Annahme des Angebots {offerNumber} wurde am {acceptedOn} erfasst.',
+    'offer.confirmation.confirmOrder':
+      'Wir bestätigen Ihren Auftrag mit den in diesem Dokument aufgeführten Positionen und Bedingungen.',
+    'offer.confirmation.invoicedDelayed': {
+      one: 'Die Rechnungsstellung erfolgt {count} Tag nach Erbringung der Leistungen.',
+      other: 'Die Rechnungsstellung erfolgt {count} Tage nach Erbringung der Leistungen.',
+    },
+    'offer.confirmation.invoicedManual': 'Die Rechnungsstellung erfolgt gesondert nach Erbringung der Leistungen.',
+    'offer.confirmation.invoicedOnAcceptance': 'Die Rechnungsstellung erfolgt mit der Annahme.',
+    'offer.confirmation.billedToOpenPositions':
+      'Einmalige Positionen werden mit der nächsten Rechnung Ihres Abonnements abgerechnet.',
+    'offer.confirmation.subscriptions': 'Abonnements werden je Abrechnungszeitraum abgerechnet.',
+    'offer.confirmation.projects': 'Projekte werden nach der vereinbarten Preisgestaltung abgerechnet.',
+    'offer.status.draft': 'Entwurf',
+    'offer.status.archived': 'Versendet',
+    'offer.status.accepted': 'Angenommen',
+    'offer.status.declined': 'Abgelehnt',
+    'offer.status.expired': 'Abgelaufen',
+    'offer.status.revoked': 'Zurückgezogen',
+  },
+};

@@ -29,6 +29,11 @@ describe('StoredFileRegistryService', () => {
       readFile: overrides?.readFile ?? jest.fn(),
     };
     const signingConfig = {
+      currentKey: () => null,
+      keyById: () => null,
+      legacySecret(this: { getSecret: () => string | null }) {
+        return this.getSecret();
+      },
       getSecret: overrides?.getSecret ?? jest.fn().mockReturnValue(secret),
     };
 
@@ -56,7 +61,12 @@ describe('StoredFileRegistryService', () => {
     const service = new StoredFileRegistryService(
       storedFiles as never,
       { readFile: jest.fn() } as never,
-      { getSecret: jest.fn().mockReturnValue(secret) } as never,
+      {
+        currentKey: () => null,
+        keyById: () => null,
+        legacySecret: () => secret,
+        getSecret: jest.fn().mockReturnValue(secret),
+      } as never,
       { publishFileCreated } as never,
     );
     const input = {
@@ -316,5 +326,51 @@ describe('StoredFileRegistryService', () => {
       expect(update).toHaveBeenCalledTimes(1);
       expect(update).toHaveBeenCalledWith({ id: 'c', scope: 'customerTimesheets' }, { scope: 'customerEffortReports' });
     });
+  });
+
+  it('signs v2 with the current key-ring key and verifies by key id after rotation', async () => {
+    const ring = [
+      { kid: 'k2', secret: 'second-secret-0123456789' },
+      { kid: 'k1', secret: 'first-secret-0123456789' },
+    ];
+    let current = ring[1];
+    const signingConfig = {
+      getSecret: () => current.secret,
+      currentKey: () => current,
+      keyById: (kid: string) => ring.find((key) => key.kid === kid) ?? null,
+      legacySecret: () => null,
+    };
+    const content = Buffer.from('pdf-v2');
+    const saved: StoredFileEntity[] = [];
+    const storedFiles = {
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((row: StoredFileEntity) => Object.assign(new StoredFileEntity(), row)),
+      save: jest.fn(async (row: StoredFileEntity) => {
+        row.id ||= '22222222-2222-2222-2222-222222222222';
+        saved.push(row);
+
+        return row;
+      }),
+    };
+    const service = new StoredFileRegistryService(
+      storedFiles as never,
+      { readFile: jest.fn().mockResolvedValue(content) } as never,
+      signingConfig as never,
+    );
+    const row = await service.registerFromBuffer({
+      tenantId: 't1',
+      scope: 'customerInvoices',
+      storageKey: 'a.pdf',
+      content,
+    });
+
+    expect(row.signatureVersion).toBe('v2');
+    expect(row.signatureKid).toBe('k1');
+
+    current = ring[0];
+
+    expect(service.verifyFromBuffer(row, content)).toBe(true);
+    expect(service.verifyFromBuffer(row, Buffer.from('other'))).toBe(false);
+    expect(service.verifyFromBuffer({ ...row, signatureKid: 'gone' } as StoredFileEntity, content)).toBe(false);
   });
 });

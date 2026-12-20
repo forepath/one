@@ -1,4 +1,5 @@
 import { EmailService, EmailTemplateRendererService, resolveEmailSubject } from '@forepath/shared/backend/util-email';
+import { resolveOutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { recordSharedCounter, recordSharedHistogram } from '@forepath/shared/backend/util-otel';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -50,8 +51,18 @@ export class EmailDeliveryService {
     const startedAt = Date.now();
 
     try {
-      const subject = resolveEmailSubject(emailOptions.subjectRegistry, payload.templateKey, renderContext);
-      const bodies = this.templateRenderer.render(emailOptions.templateRoots, payload.templateKey, renderContext);
+      const language = resolveOutputLanguage(payload.language, emailOptions.resolveDefaultLanguage?.());
+      const messages = emailOptions.messages;
+      const subject = resolveEmailSubject(
+        emailOptions.subjectRegistry,
+        payload.templateKey,
+        renderContext,
+        messages ? messages.forLanguage(language) : undefined,
+      );
+      const bodies = this.templateRenderer.render(emailOptions.templateRoots, payload.templateKey, renderContext, {
+        messages,
+        language,
+      });
       const attachments = await this.resolveAttachments(payload);
 
       await this.emailService.sendOrThrow({

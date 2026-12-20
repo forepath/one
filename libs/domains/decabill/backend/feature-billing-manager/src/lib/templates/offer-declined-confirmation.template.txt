@@ -1,9 +1,9 @@
-Offer declined
+{{{t "email.offerDeclinedConfirmation.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We have recorded that you declined offer {{offerNumber}}.
+{{{t "email.offerDeclinedConfirmation.intro" offerNumber=offerNumber}}}
 
-Total amount: {{amountLabel}}
+{{{t "email.common.totalAmount"}}} {{amountLabel}}
 
-If you have any questions or would like a new offer, please get in touch with us.
+{{{t "email.offerDeclinedConfirmation.contact"}}}

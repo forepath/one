@@ -1,0 +1,175 @@
+<fpc-section-row data-hero-mascot-track data-mark-stack-area class="fpc-density-comfortable" [nowrap]="true">
+  <!-- Same frame as login and the public withdrawal: mark stack, form column, legal links, mascot. -->
+  <identity-auth-mark-stack />
+  <fpc-section-column class="d-flex align-items-center" variant="form" [scroll]="true">
+    <div class="verify-page__form p-4 my-auto">
+      <div class="fpc-auth-card__header">
+        <h1 class="fs-5 fw-semibold" i18n="@@featureDocumentVerify-title">Verify a document</h1>
+        <i class="bi bi-patch-check text-primary" aria-hidden="true"></i>
+      </div>
+      <p class="form-text fpc-form-text--wrap mt-0 mb-3" i18n="@@featureDocumentVerify-intro">
+        Check whether a document was issued by us and has not been changed. Upload the PDF or enter the Document ID
+        printed in its footer.
+      </p>
+
+      <fpc-tab-group
+        class="verify-page__tabs"
+        [activeId]="mode()"
+        (activeIdChange)="setMode($event)"
+        i18n-ariaLabel="@@featureDocumentVerify-modes"
+        ariaLabel="Verification method"
+      >
+        <fpc-tab id="file" [label]="fileTabLabel">
+          <form class="verify-page__form-body" (submit)="$event.preventDefault(); verifyFile()">
+            <fpc-form-field
+              forId="verifyFile"
+              i18n-label="@@featureDocumentVerify-fileLabel"
+              label="Document (PDF)"
+              [error]="fileError()"
+            >
+              <input
+                class="form-control"
+                type="file"
+                id="verifyFile"
+                accept="application/pdf"
+                (change)="onFileSelected($event)"
+                data-testid="verify-file-input"
+              />
+              <div fpcFormFieldHint i18n="@@featureDocumentVerify-privacy">
+                The file is only checked, it is not stored.
+              </div>
+            </fpc-form-field>
+            <ng-container [ngTemplateOutlet]="results" />
+            <div class="d-flex justify-content-end">
+              <fpc-button
+                type="submit"
+                variant="primary"
+                [disabled]="!file() || verifying()"
+                [loading]="verifying()"
+                data-testid="verify-file-submit"
+                i18n="@@featureDocumentVerify-verifyFile"
+                >Verify</fpc-button
+              >
+            </div>
+          </form>
+        </fpc-tab>
+        <fpc-tab id="id" [label]="idTabLabel">
+          <form class="verify-page__form-body" (submit)="$event.preventDefault(); lookup()">
+            <fpc-form-field forId="verifyDocumentId" i18n-label="@@featureDocumentVerify-idLabel" label="Document ID">
+              <fpc-form-control
+                controlId="verifyDocumentId"
+                name="verifyDocumentId"
+                maxLength="7"
+                autocomplete="off"
+                controlClass="font-monospace text-uppercase"
+                [ngModel]="documentId()"
+                (ngModelChange)="documentId.set($event)"
+              />
+              <div fpcFormFieldHint i18n="@@featureDocumentVerify-idHint">
+                7 characters, printed in the footer of every page and on the protocol pages.
+              </div>
+            </fpc-form-field>
+            <ng-container [ngTemplateOutlet]="results" />
+            <div class="d-flex justify-content-end">
+              <fpc-button
+                type="submit"
+                variant="primary"
+                [disabled]="!isDocumentIdValid() || verifying()"
+                [loading]="verifying()"
+                data-testid="verify-id-submit"
+                i18n="@@featureDocumentVerify-lookup"
+                >Check</fpc-button
+              >
+            </div>
+          </form>
+        </fpc-tab>
+      </fpc-tab-group>
+    </div>
+    <!-- The legal links (as configured) right below the card. -->
+    <identity-auth-legal-links />
+  </fpc-section-column>
+  <!-- The brand character peeking up from the bottom of the form column. -->
+  <identity-auth-mascot />
+</fpc-section-row>
+
+<!-- The outcome of the active tab: inside its form, above the actions (the card's footer). -->
+<ng-template #results>
+  <div class="verify-page__results mt-3" aria-live="polite">
+    @if (error(); as errorText) {
+      <fpc-alert variant="danger" [message]="errorText" data-testid="verify-error" />
+    }
+
+    @if (fileResult(); as result) {
+      <section data-testid="verify-file-result">
+        <fpc-alert [variant]="verdictVariant(result.verdict)" [message]="verdictMessage(result.verdict)" />
+        <dl class="row small mb-3">
+          @if (fileName()) {
+            <dt class="col-sm-4" i18n="@@featureDocumentVerify-file">File</dt>
+            <dd class="col-sm-8 text-break">{{ fileName() }}</dd>
+          }
+          @if (result.documentId) {
+            <dt class="col-sm-4" i18n="@@featureDocumentVerify-documentId">Document ID</dt>
+            <dd class="col-sm-8 font-monospace">{{ result.documentId }}</dd>
+          }
+          @if (result.registeredAt) {
+            <dt class="col-sm-4" i18n="@@featureDocumentVerify-registeredAt">Registered</dt>
+            <dd class="col-sm-8">{{ formatDateTime(result.registeredAt) }}</dd>
+          }
+          @if (result.contentSha256) {
+            <dt class="col-sm-4" i18n="@@featureDocumentVerify-sha256">SHA-256</dt>
+            <dd class="col-sm-8 font-monospace verify-page__hash">{{ result.contentSha256 }}</dd>
+          }
+        </dl>
+        <h2 class="h6" i18n="@@featureDocumentVerify-signatures">Signatures</h2>
+        @if (result.signatures.length === 0) {
+          <p class="small text-body-secondary" i18n="@@featureDocumentVerify-noSignatures">
+            The file contains no signatures.
+          </p>
+        } @else {
+          <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+            @for (signature of result.signatures; track $index) {
+              <li class="d-flex flex-wrap align-items-center gap-2" data-testid="verify-signature">
+                <fpc-badge
+                  size="sm"
+                  [tone]="signature.valid ? 'success' : 'danger'"
+                  [icon]="signature.valid ? 'check-circle' : 'x-circle'"
+                  >{{ signature.valid ? validLabel : invalidLabel }}</fpc-badge
+                >
+                <fpc-badge size="sm" tone="neutral">{{ kindLabel(signature) }}</fpc-badge>
+                @if (signature.signerName) {
+                  <span class="fw-semibold">{{ signature.signerName }}</span>
+                }
+                @if (signature.signingTime) {
+                  <span class="text-body-secondary">{{ formatDateTime(signature.signingTime) }}</span>
+                }
+                @if (signature.reason) {
+                  <span class="text-body-secondary">({{ signature.reason }})</span>
+                }
+                @if (signature.location) {
+                  <span class="text-body-secondary">{{ signature.location }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (lookupResult(); as lookup) {
+      <section data-testid="verify-lookup-result">
+        @if (lookup.found) {
+          <fpc-alert variant="success" [message]="lookupFoundMessage(lookup)" />
+          <p class="small text-body-secondary mb-0" i18n="@@featureDocumentVerify-lookupUploadHint">
+            To check that your copy is unchanged, upload the file.
+          </p>
+        } @else {
+          <fpc-alert
+            variant="warning"
+            i18n-message="@@featureDocumentVerify-lookupNotFound"
+            message="No document with this ID is registered here."
+          />
+        }
+      </section>
+    }
+  </div>
+</ng-template>

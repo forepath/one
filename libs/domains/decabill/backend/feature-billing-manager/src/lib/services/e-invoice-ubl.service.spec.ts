@@ -72,6 +72,28 @@ describe('EInvoiceUblService', () => {
     expect(xml).not.toContain('<!DOCTYPE');
   });
 
+  it('writes payment terms and the tax exemption reason in the invoice language', () => {
+    const xml = service.build(
+      EINVOICE_FORMATS[EInvoiceFormat.PEPPOL_BIS_3],
+      {
+        ...invoice,
+        language: 'de',
+        taxNote:
+          'Reverse charge: VAT to be accounted for by the recipient pursuant to Article 196 of Directive 2006/112/EC.',
+      } as never,
+      lines as never,
+      issuer as never,
+      buyer as never,
+      'PO-1',
+      period,
+      { ...options, includeDocumentTerms: true },
+    );
+
+    expect(xml).toContain('<cbc:Note>Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum ohne Abzug.</cbc:Note>');
+    expect(xml).toContain('<cbc:TaxExemptionReason>Steuerschuldnerschaft des Leistungsempfängers');
+    expect(xml).toContain('<cbc:ID>AE</cbc:ID>');
+  });
+
   it('writes contract, supporting document and project references after the order reference', () => {
     const xml = service.build(
       EINVOICE_FORMATS[EInvoiceFormat.PEPPOL_BIS_3],

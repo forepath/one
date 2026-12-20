@@ -45,6 +45,7 @@ describe('InvoiceCreationService', () => {
       subscriptionAddonsRepository?: any;
       billingScheduleService?: any;
       meterBillingService?: any;
+      languages?: any;
     } = {},
   ) {
     const invoicesRepository =
@@ -105,6 +106,9 @@ describe('InvoiceCreationService', () => {
           buildMeterChargeLines: jest.fn().mockResolvedValue([]),
         } as any),
       inventoryWithdrawalRequests as any,
+      undefined,
+      undefined,
+      deps.languages,
     );
   }
 
@@ -156,6 +160,70 @@ describe('InvoiceCreationService', () => {
     });
   });
 
+  it('generates the line texts in the customer language and freezes it on the invoice', async () => {
+    const languages = { forCustomer: jest.fn().mockResolvedValue('de') };
+    const subscriptionsRepository = {
+      findByIdOrThrow: jest.fn().mockResolvedValue({
+        id: 'sub-1',
+        userId: 'user-1',
+        planId: 'plan-1',
+        createdAt: new Date('2024-01-01T00:00:00Z'),
+      }),
+    } as any;
+    const plansRepository = {
+      findByIdOrThrow: jest.fn().mockResolvedValue({
+        id: 'plan-1',
+        basePrice: '10',
+        marginPercent: '0',
+        marginFixed: '0',
+        billingIntervalType: 'day',
+        billInAdvance: false,
+        autoRecalculatePriceDaily: false,
+        billingIntervalValue: 1,
+        billingDayOfMonth: undefined,
+      }),
+    } as any;
+    const invoiceService = {
+      createAndIssue: jest.fn().mockResolvedValue({ invoiceRefId: 'ref-1', invoiceNumber: 'INV-2026-00001' }),
+    } as any;
+    const meterBillingService = {
+      hasAnyMeterAttachments: jest.fn().mockResolvedValue(true),
+      buildMeterChargeLines: jest.fn().mockResolvedValue([]),
+    };
+    const service = createService({
+      subscriptionsRepository,
+      plansRepository,
+      pricingService: { calculate: jest.fn().mockReturnValue({ totalPrice: 10 }) },
+      invoiceService,
+      usageRecordsRepository: { findLatestForSubscription: jest.fn().mockResolvedValue(null) },
+      openPositionsRepository: { markBilled: jest.fn().mockResolvedValue({}) },
+      subscriptionAddonsRepository: {
+        findBillableBySubscriptionId: jest
+          .fn()
+          .mockResolvedValue([{ addonId: 'addon-1', addonNameSnapshot: 'Backup', unitPriceSnapshot: '1000' }]),
+      },
+      billingScheduleService: new BillingScheduleService(),
+      meterBillingService,
+      languages,
+    });
+
+    await service.createInvoice('sub-1', 'user-1');
+
+    expect(languages.forCustomer).toHaveBeenCalledWith('user-1');
+    expect(meterBillingService.buildMeterChargeLines).toHaveBeenCalledWith(expect.objectContaining({ language: 'de' }));
+    expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
+      expect.objectContaining({ language: 'de' }),
+    );
+
+    const params = invoiceService.createAndIssue.mock.calls[0][0];
+
+    expect(params.language).toBe('de');
+    expect(params.lineInputs[0].description).toBe('Abonnemententgelt');
+    expect(params.lineInputs.map((line: { description: string }) => line.description)).toEqual(
+      expect.arrayContaining(['Zusatzleistung: Backup']),
+    );
+  });
+
   it('calculates partial base amount since last invoice for manual billing', async () => {
     const lastInvoiceAt = new Date('2024-01-01T00:00:00Z');
     const billUntil = new Date('2024-01-02T12:00:00Z'); // 1.5 days
@@ -204,6 +272,7 @@ describe('InvoiceCreationService', () => {
       userId: 'user-1',
       lineInputs: [expect.objectContaining({ description: 'Manual', unitPriceNet: 30 })],
       promotionApplications: [],
+      language: 'en',
     });
   });
 
@@ -257,6 +326,7 @@ describe('InvoiceCreationService', () => {
       userId: 'user-1',
       lineInputs: [expect.objectContaining({ description: 'Final', unitPriceNet: 90 })],
       promotionApplications: [],
+      language: 'en',
     });
   });
 
@@ -542,6 +612,7 @@ describe('InvoiceCreationService', () => {
         ]),
         promotionApplications: [],
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
+        language: 'en',
       });
       expect(openPositionsRepository.markManyBilled).toHaveBeenCalledWith(['pos-1', 'pos-2'], 'ref-1');
     });
@@ -674,14 +745,15 @@ describe('InvoiceCreationService', () => {
       const result = await service.createAccumulatedInvoice('user-1', positions);
 
       expect(result).toEqual({ invoiceRefId: 'ref-eur', invoiceRefIds: ['ref-eur', 'ref-usd'] });
-      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-eur' }), 'EUR');
-      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-usd' }), 'USD');
+      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-eur' }), 'EUR', 'en');
+      expect(charge).toHaveBeenCalledWith(expect.objectContaining({ id: 'pos-usd' }), 'USD', 'en');
       expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(1, {
         subscriptionId: 'sub-eur',
         userId: 'user-1',
         lineInputs: [expect.objectContaining({ description: 'Subscription EUR', unitPriceNet: 10 })],
         promotionApplications: [],
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
+        language: 'en',
       });
       expect(invoiceService.createAndIssue).toHaveBeenNthCalledWith(2, {
         subscriptionId: 'sub-usd',
@@ -693,6 +765,7 @@ describe('InvoiceCreationService', () => {
         ],
         promotionApplications: [],
         customerReferences: EMPTY_CUSTOMER_REFERENCES,
+        language: 'en',
       });
       expect(defaultPromotionApplicationService.calculatePromotions).toHaveBeenCalledWith(
         expect.objectContaining({ subscriptionId: 'sub-usd', currency: 'USD' }),

@@ -20,6 +20,7 @@ import { BillingNotificationPublisher } from '../../notifications/billing-notifi
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { EurLimitService } from '../../services/eur-limit.service';
 import { ServiceSuspensionService } from '../../services/service-suspension.service';
@@ -53,7 +54,7 @@ import { DunningChargesService, type DunningChargesBreakdown } from './dunning-c
 import { closeReasonFor } from './dunning-close-reason.util';
 import { DunningConfigService } from './dunning-config.service';
 import { DunningDocumentsService } from './dunning-documents.service';
-import { DunningLevelsService } from './dunning-levels.service';
+import { DunningLevelsService, localizeDunningLevel } from './dunning-levels.service';
 import { caseReachesThreshold } from './dunning-order-gate.service';
 import { todayIso } from './dunning-today.util';
 
@@ -117,6 +118,7 @@ export class DunningService {
     @Optional() @Inject(DUNNING_ENQUEUE) private readonly enqueuer?: DunningEnqueuePort,
     @Optional() private readonly trustScore?: CustomerTrustScoreService,
     @Optional() private readonly eurLimits?: EurLimitService,
+    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
   ) {}
 
   /**
@@ -337,6 +339,8 @@ export class DunningService {
     const collection = this.config.getCollectionConfig();
     const today = todayIso();
     const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceId);
+    // The notice is written in the customer's language, frozen on the notice (regenerations reuse it).
+    const language = (await this.outputLanguage?.forCustomer(invoice.userId)) ?? 'en';
     const { notice, dunningCase } = await this.dataSource.transaction(async (manager) => {
       const locked = await this.store.lockInvoiceAndCase(manager, invoiceId);
 
@@ -370,6 +374,7 @@ export class DunningService {
       }
 
       const definition = levels[next - 1];
+      const texts = localizeDunningLevel(definition, language);
       const deadline = addDaysIso(today, definition.paymentDeadlineDays);
 
       if (next === 1 && !locked.defaultSince) {
@@ -415,7 +420,7 @@ export class DunningService {
           invoiceId,
           userId: fresh.userId,
           level: next,
-          levelName: definition.name,
+          levelName: texts.name,
           number,
           numberScope,
           noticeDate: today,
@@ -432,8 +437,9 @@ export class DunningService {
             defaultSince: locked.defaultSince,
             segments: breakdown.calculation.segments,
           },
-          introText: definition.introText,
-          closingText: definition.closingText,
+          introText: texts.introText,
+          closingText: texts.closingText,
+          language,
           createdByUserId: options.actorUserId ?? null,
         }),
         manager,

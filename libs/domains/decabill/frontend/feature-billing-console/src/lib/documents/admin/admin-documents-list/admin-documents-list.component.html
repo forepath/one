@@ -1,0 +1,103 @@
+@if (error(); as message) {
+  <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-documents-error" />
+}
+@if (downloadError(); as message) {
+  <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="listLabel"
+  [columns]="columns"
+  [rows]="items()"
+  paging="server"
+  [total]="total()"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  persistKey="decabill-admin-documents"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  [loading]="loading()"
+  refreshable
+  (refresh)="paging.reload()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="open($event)"
+  emptyIcon="file-earmark-text"
+  data-testid="doc-documents-list"
+>
+  <fpc-form-control
+    fpcDataTableToolbar
+    controlType="select"
+    controlId="docDocumentsStatus"
+    name="docDocumentsStatus"
+    [ariaLabel]="statusFilterLabel"
+    [ngModel]="status()"
+    (ngModelChange)="setStatus($event)"
+    data-testid="doc-documents-status"
+  >
+    <option value="">{{ allStatusesLabel }}</option>
+    @for (option of statuses; track option.id) {
+      <option [value]="option.id">{{ option.label }}</option>
+    }
+  </fpc-form-control>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [ariaLabel]="createLabel"
+    [title]="createLabel"
+    (clicked)="create()"
+    data-testid="doc-documents-create"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state icon="file-earmark-text" size="sm" [message]="emptyText" data-testid="doc-documents-empty" />
+  </span>
+</fpc-data-table>
+
+<fpc-confirm-dialog
+  [(open)]="voidOpen"
+  [title]="voidTitle"
+  [message]="voidMessage"
+  [confirmLabel]="voidLabel"
+  danger
+  [busy]="acting()"
+  (confirmed)="confirmVoid()"
+>
+  <fpc-item-card
+    class="d-block mt-3"
+    title="Reason"
+    i18n-title="@@featureDocumentsAdmin-voidReason"
+    data-testid="doc-documents-void-reason-card"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="docListVoidReason"
+      name="docListVoidReason"
+      [ariaLabel]="voidReasonLabel"
+      [required]="true"
+      [maxLength]="voidReasonMax"
+      [ngModel]="voidReason()"
+      (ngModelChange)="voidReason.set($event)"
+      data-testid="doc-documents-void-reason"
+    />
+  </fpc-item-card>
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="deleteTitle"
+  [message]="deleteMessage"
+  [confirmLabel]="deleteLabel"
+  danger
+  (confirmed)="confirmDelete()"
+/>
+
+<framework-document-create-modal
+  [(open)]="createOpen"
+  [linkType]="createLinkType()"
+  [targetId]="createTargetId()"
+  [templateId]="createTemplateId()"
+  (closed)="onCreateClosed()"
+/>

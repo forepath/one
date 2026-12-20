@@ -45,6 +45,10 @@ export class StoredFileEntity {
   @Column({ type: 'varchar', length: 8, nullable: true, name: 'signature_version' })
   signatureVersion?: string | null;
 
+  /** Key id of a v2 signature (`BILLING_FILE_SIGNING_KEYS`); null for v1 signatures. */
+  @Column({ type: 'varchar', length: 32, nullable: true, name: 'signature_kid' })
+  signatureKid?: string | null;
+
   @Column({ type: 'timestamptz', nullable: true, name: 'signed_at' })
   signedAt?: Date | null;
 

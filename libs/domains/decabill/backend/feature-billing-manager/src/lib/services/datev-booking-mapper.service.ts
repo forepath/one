@@ -8,6 +8,7 @@ import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity
 import type { InvoiceEntity } from '../entities/invoice.entity';
 import type { SupplierInvoiceLineItemEntity } from '../entities/supplier-invoice-line-item.entity';
 import type { SupplierInvoiceEntity } from '../entities/supplier-invoice.entity';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import { SHIPPING_LINE_KIND } from '../shipping/constants/shipping.constants';
 import {
   applyDatevDocumentInfo,
@@ -19,6 +20,7 @@ import {
   truncateDatevText,
 } from '../utils/datev-format.util';
 
+import { BillingOutputLanguageService } from './billing-output-language.service';
 import type { DatevTenantExportConfig } from './datev-export-config.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
 
@@ -70,6 +72,8 @@ export interface DatevSupplierBookingRowInput extends DatevRowCurrency {
 
 @Injectable()
 export class DatevBookingMapperService {
+  constructor(private readonly outputLanguage: BillingOutputLanguageService) {}
+
   mapIssuedLineItem(
     params: {
       line: InvoiceLineItemEntity;
@@ -168,7 +172,9 @@ export class DatevBookingMapperService {
       params.credit.taxCategory as TaxCategory,
       params.config,
     );
-    const bookingText = params.credit.description?.trim() || `Withdrawal credit ${params.credit.documentNumber}`;
+    const bookingText =
+      params.credit.description?.trim() ||
+      this.text('booking.withdrawalCredit', { number: params.credit.documentNumber });
 
     return this.toRow({
       amountGross: Number(params.credit.creditGross),
@@ -409,6 +415,11 @@ export class DatevBookingMapperService {
     return { revenueAccount: config.revenueAccountStandard, buKey: config.buKeyStandard };
   }
 
+  /** Generated booking text in the tenant default language (DATEV headers stay German by spec). */
+  private text(key: string, params: Record<string, unknown>): string {
+    return BILLING_MESSAGES.translate(this.outputLanguage.defaultLanguage(), key, params);
+  }
+
   private buildBookingText(
     description: string,
     scope: DatevExportScope,
@@ -424,7 +435,7 @@ export class DatevBookingMapperService {
     parts.push(description.trim());
 
     if (buyerVatId?.trim()) {
-      parts.push(`VAT ${buyerVatId.trim()}`);
+      parts.push(this.text('booking.vatId', { vatId: buyerVatId.trim() }));
     }
 
     return truncateDatevText(parts.filter(Boolean).join(' '), 60);

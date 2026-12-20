@@ -13035,6 +13035,96 @@
       <trans-unit id="featureTicketsBoard-automationVerifierItem" datatype="html">
         <source>Command</source>
       </trans-unit>
+      <trans-unit id="webhookEvent-document-created-label" datatype="html">
+        <source>Document created</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-created-description" datatype="html">
+        <source>Sent when a signable document (draft) is created.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-updated-label" datatype="html">
+        <source>Document updated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-updated-description" datatype="html">
+        <source>Sent when a draft document is changed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-deleted-label" datatype="html">
+        <source>Document deleted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-deleted-description" datatype="html">
+        <source>Sent when a draft document is deleted.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-sent-label" datatype="html">
+        <source>Document sent for signature</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-sent-description" datatype="html">
+        <source>Sent when a document is frozen, archived and the first signers are invited.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-completed-label" datatype="html">
+        <source>Document completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-completed-description" datatype="html">
+        <source>Sent when every signer signed and the final signed PDF with its protocol pages was archived.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-declined-label" datatype="html">
+        <source>Document declined</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-declined-description" datatype="html">
+        <source>Sent when a signer declines a document; it will not be completed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-voided-label" datatype="html">
+        <source>Document voided</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-voided-description" datatype="html">
+        <source>Sent when the sender withdraws a document; its signing links become invalid.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-expired-label" datatype="html">
+        <source>Document expired</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-expired-description" datatype="html">
+        <source>Sent when a document was not signed by everyone before its deadline.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-delivered-label" datatype="html">
+        <source>Signed document delivered</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-delivered-description" datatype="html">
+        <source>Sent when the final signed document was sent to the customer by email or letter.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-invited-label" datatype="html">
+        <source>Signer invited</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-invited-description" datatype="html">
+        <source>Sent when a party is invited to sign a document.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-viewed-label" datatype="html">
+        <source>Document opened by a signer</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-viewed-description" datatype="html">
+        <source>Sent when an invited signer opens a document for the first time.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-signed-label" datatype="html">
+        <source>Document signed by a party</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-signed-description" datatype="html">
+        <source>Sent when a party signs a document (electronically or on paper).</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-declined-label" datatype="html">
+        <source>Signature declined by a party</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-declined-description" datatype="html">
+        <source>Sent when a party declines to sign a document.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_template-version_published-label" datatype="html">
+        <source>Document template version published</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_template-version_published-description" datatype="html">
+        <source>Sent when a new version of a document template is published and archived.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_building_block-version_published-label" datatype="html">
+        <source>Building block version published</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_building_block-version_published-description" datatype="html">
+        <source>Sent when a new version of a text building block is published.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

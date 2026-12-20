@@ -15,9 +15,13 @@ import {
 } from '../utils/stored-file-hash.util';
 import {
   signStoredFileV1,
+  signStoredFileV2,
+  STORED_FILE_SIGNATURE_VERSION_V2,
+  type StoredFileSignatureEnvelopeParts,
   STORED_FILE_SIGNATURE_ALG,
   STORED_FILE_SIGNATURE_VERSION,
   verifyStoredFileV1,
+  verifyStoredFileV2,
 } from '../utils/stored-file-signature.util';
 
 import { StoredFileSigningConfigService } from './stored-file-signing-config.service';
@@ -195,8 +199,8 @@ export class StoredFileRegistryService {
       return false;
     }
 
-    return verifyStoredFileV1(
-      secret,
+    return this.verifySignatureParts(
+      row,
       {
         tenantId: row.tenantId,
         scope: row.scope,
@@ -265,8 +269,8 @@ export class StoredFileRegistryService {
       return false;
     }
 
-    return verifyStoredFileV1(
-      secret,
+    return this.verifySignatureParts(
+      row,
       {
         tenantId: row.tenantId,
         scope: row.scope,
@@ -366,6 +370,7 @@ export class StoredFileRegistryService {
           signature: renamed.signature,
           signatureAlg: renamed.signatureAlg,
           signatureVersion: renamed.signatureVersion,
+          signatureKid: renamed.signatureKid ?? null,
           signedAt: renamed.signedAt,
         });
       }
@@ -396,8 +401,8 @@ export class StoredFileRegistryService {
       return false;
     }
 
-    return verifyStoredFileV1(
-      secret,
+    return this.verifySignatureParts(
+      row,
       {
         tenantId: row.tenantId,
         scope: row.scope,
@@ -414,10 +419,8 @@ export class StoredFileRegistryService {
   }
 
   private applySignature(row: StoredFileEntity): void {
-    const secret = this.signingConfig.getSecret();
-
     if (
-      !secret ||
+      !this.signingConfig.getSecret() ||
       !row.contentMd5 ||
       !row.contentSha1 ||
       !row.contentSha256 ||
@@ -427,7 +430,7 @@ export class StoredFileRegistryService {
       return;
     }
 
-    row.signature = signStoredFileV1(secret, {
+    const parts: StoredFileSignatureEnvelopeParts = {
       tenantId: row.tenantId,
       scope: row.scope,
       storageKey: row.storageKey,
@@ -437,9 +440,37 @@ export class StoredFileRegistryService {
       contentSha512: row.contentSha512,
       byteSize: row.byteSize,
       registryFileId: row.id,
-    });
+    };
+    const ringKey = this.signingConfig.currentKey();
+
+    if (ringKey) {
+      row.signature = signStoredFileV2(ringKey.secret, ringKey.kid, parts);
+      row.signatureVersion = STORED_FILE_SIGNATURE_VERSION_V2;
+      row.signatureKid = ringKey.kid;
+    } else {
+      row.signature = signStoredFileV1(this.signingConfig.getSecret() as string, parts);
+      row.signatureVersion = STORED_FILE_SIGNATURE_VERSION;
+      row.signatureKid = null;
+    }
+
     row.signatureAlg = STORED_FILE_SIGNATURE_ALG;
-    row.signatureVersion = STORED_FILE_SIGNATURE_VERSION;
     row.signedAt = new Date();
+  }
+
+  /** Verifies a row's signature for the given envelope parts with the key its version / key id names. */
+  private verifySignatureParts(
+    row: StoredFileEntity,
+    parts: StoredFileSignatureEnvelopeParts,
+    signature: string,
+  ): boolean {
+    if (row.signatureVersion === STORED_FILE_SIGNATURE_VERSION_V2) {
+      const key = row.signatureKid ? this.signingConfig.keyById(row.signatureKid) : null;
+
+      return key ? verifyStoredFileV2(key.secret, key.kid, parts, signature) : false;
+    }
+
+    const legacy = this.signingConfig.legacySecret();
+
+    return legacy ? verifyStoredFileV1(legacy, parts, signature) : false;
   }
 }

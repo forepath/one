@@ -1,4 +1,5 @@
 import { UsersRepository } from '@forepath/identity/backend';
+import type { OutputLanguage } from '@forepath/shared/backend';
 import { parseSerialNumberInput } from '@forepath/shared/shared/util-barcode';
 import {
   BadRequestException,
@@ -14,6 +15,7 @@ import { DataSource, EntityManager } from 'typeorm';
 import { toInventoryMovementWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import {
   INVENTORY_MOVEMENT_DOCUMENT,
   INVENTORY_MOVEMENTS_WITH_SOURCE,
@@ -86,6 +88,11 @@ export interface BookMovementParams {
   supplierInvoiceId?: string | null;
   /** Receipts: explicit unit cost for valuation. */
   unitCost?: number | null;
+  /**
+   * Output language of the movement document, frozen on the movement (lendings / returns: the borrower's language).
+   * Defaults to the tenant default language (putaways, transfers, withdrawals are internal documents).
+   */
+  language?: OutputLanguage | null;
 }
 
 /** Accounting valuation hook (moving average + bookings), registered by the accounting module. */
@@ -130,6 +137,7 @@ export class InventoryMovementsService {
     private readonly realtime: InventoryRealtimeNotifier,
     private readonly auditLog: BillingAuditLogService,
     private readonly notifications: BillingNotificationPublisher,
+    private readonly outputLanguage: BillingOutputLanguageService,
     @Optional() @Inject(INVENTORY_VALUATION_HOOK) private readonly valuation?: InventoryValuationHook,
   ) {}
 
@@ -334,6 +342,8 @@ export class InventoryMovementsService {
       lendingId: params.lendingId ?? null,
       performedByUserId: params.performedByUserId ?? null,
       createdAt,
+      // Frozen: regenerated documents keep the language they were issued in.
+      language: params.language ?? this.outputLanguage.defaultLanguage(),
       snapshot: {
         article: {
           articleNumber: article.articleNumber,

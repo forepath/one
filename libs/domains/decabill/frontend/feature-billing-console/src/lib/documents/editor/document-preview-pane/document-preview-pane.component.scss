@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.doc-preview {
+  height: 100%;
+}
+
+.doc-preview__pages {
+  padding: 0.75rem 0;
+  transition: opacity 0.15s;
+}
+
+.doc-preview__pages--stale {
+  opacity: 0.55;
+}

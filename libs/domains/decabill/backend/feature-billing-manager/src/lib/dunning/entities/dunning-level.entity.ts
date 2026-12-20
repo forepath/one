@@ -3,6 +3,11 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 import { decimalTransformer } from '../utils/decimal.transformer';
 
 /** Tenant dunning level (built-in defaults apply while a tenant has no rows). */
+/** Per-language overrides of a dunning level's texts. */
+export type DunningLevelTranslations = Partial<
+  Record<string, { name?: string | null; introText?: string | null; closingText?: string | null }>
+>;
+
 @Entity('billing_dunning_levels')
 export class DunningLevelEntity {
   @PrimaryGeneratedColumn('uuid', { name: 'id' })
@@ -45,4 +50,11 @@ export class DunningLevelEntity {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  /**
+   * Texts in further languages (`{ de: { name, introText, closingText } }`); the plain columns hold the
+   * default-language texts and are used when a language has no (or an empty) translation.
+   */
+  @Column({ type: 'jsonb', nullable: true, name: 'translations' })
+  translations?: DunningLevelTranslations | null;
 }

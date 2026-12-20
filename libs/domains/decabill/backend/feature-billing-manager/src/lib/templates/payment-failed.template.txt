@@ -1,10 +1,10 @@
-Payment failed
+{{{t "email.paymentFailed.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We were unable to process payment for invoice {{invoiceNumber}}.
+{{{t "email.paymentFailed.intro" invoiceNumber=invoiceNumber}}}
 {{#if amountLabel}}
-Amount due: {{amountLabel}}
+{{{t "email.common.amountDue"}}} {{amountLabel}}
 {{/if}}
 
-Please update your payment method or try again from your billing account.
+{{{t "email.paymentFailed.action"}}}

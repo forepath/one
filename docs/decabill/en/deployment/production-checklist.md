@@ -151,7 +151,8 @@ Comprehensive checklist for deploying Decabill to production.
 ### Billing File Backups
 
 - Backup `FILE_STORAGE_ROOT` volume (`customer/*`, `supplier/*`, `export/datev/`) when using `local`, or the S3-compatible bucket when using `s3`
-- Set `BILLING_FILE_SIGNING_SECRET` for stored-file HMAC signatures
+- Set `BILLING_FILE_SIGNING_KEYS` (key ring `kid:secret,...`, first key signs) or the legacy `BILLING_FILE_SIGNING_SECRET` for stored-file HMAC signatures; keep old keys in the ring while files signed with them must verify
+- Back up the database including `billing_signing_keys` (document signing keys, encrypted with `ENCRYPTION_KEY`): the verification page checks embedded signatures against the root certificates stored there, and the keys can only be used with the same `ENCRYPTION_KEY`
 - Align PDF and DATEV retention with legal and tax requirements
 - Document whether per-tenant or unified DATEV exports are used in production
 

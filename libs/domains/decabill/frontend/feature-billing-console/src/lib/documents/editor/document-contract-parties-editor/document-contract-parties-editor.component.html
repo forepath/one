@@ -1,0 +1,146 @@
+<fpc-form-field [forId]="idPrefix + 'Title'" i18n-label="@@featureDocumentsEditor-partiesTitle" label="Heading">
+  <fpc-form-control
+    [controlId]="idPrefix + 'Title'"
+    [name]="idPrefix + 'Title'"
+    [disabled]="disabled()"
+    [ngModel]="block().title?.[language()] ?? ''"
+    (ngModelChange)="setTitle($event)"
+    data-testid="doc-parties-title"
+  />
+</fpc-form-field>
+<fpc-list-editor
+  class="d-block mt-2"
+  layout="rows"
+  [label]="entriesLabel"
+  [addLabel]="addEntryLabel"
+  [emptyText]="emptyText"
+  emptyIcon="people"
+  [items]="entries()"
+  [itemLabel]="entryLabel"
+  [disabled]="disabled()"
+  (add)="addEntry()"
+  (remove)="removeEntry($event)"
+  data-testid="doc-parties-entries"
+>
+  <ng-template fpcListEditorItem [fpcListEditorItemOf]="entries()" let-entry let-index="index">
+    <div class="row g-2" data-testid="doc-parties-entry">
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="idPrefix + 'Label' + index"
+          i18n-label="@@featureDocumentsEditor-partyLabel"
+          label="Designation"
+        >
+          <fpc-form-control
+            [controlId]="idPrefix + 'Label' + index"
+            [name]="idPrefix + 'Label' + index"
+            [disabled]="disabled()"
+            [ngModel]="entry.label[language()] ?? ''"
+            (ngModelChange)="setLabel(index, $event)"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-md-6">
+        <fpc-form-field
+          [forId]="idPrefix + 'Source' + index"
+          i18n-label="@@featureDocumentsEditor-partySource"
+          label="Details from"
+        >
+          <fpc-form-control
+            controlType="select"
+            [controlId]="idPrefix + 'Source' + index"
+            [name]="idPrefix + 'Source' + index"
+            [disabled]="disabled()"
+            [ngModel]="sourceValue(entry)"
+            (ngModelChange)="setSource(index, $event)"
+            data-testid="doc-parties-source"
+          >
+            @for (role of roles(); track role.key) {
+              <option [value]="'role:' + role.key">{{ role.label }}</option>
+            }
+            <option value="issuer">{{ issuerLabel }}</option>
+            <option value="custom">{{ customLabel }}</option>
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      @if (custom(entry); as source) {
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="idPrefix + 'Name' + index"
+            i18n-label="@@featureDocumentsEditor-partyName"
+            label="Name"
+          >
+            <fpc-form-control
+              [controlId]="idPrefix + 'Name' + index"
+              [name]="idPrefix + 'Name' + index"
+              [disabled]="disabled()"
+              [ngModel]="source.name"
+              (ngModelChange)="setCustom(index, 'name', $event)"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="idPrefix + 'Company' + index"
+            i18n-label="@@featureDocumentsEditor-partyCompany"
+            label="Company"
+          >
+            <fpc-form-control
+              [controlId]="idPrefix + 'Company' + index"
+              [name]="idPrefix + 'Company' + index"
+              [disabled]="disabled()"
+              [ngModel]="source.company ?? ''"
+              (ngModelChange)="setCustom(index, 'company', $event)"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="idPrefix + 'Address' + index"
+            i18n-label="@@featureDocumentsEditor-partyAddress"
+            label="Address"
+          >
+            <fpc-form-control
+              controlType="textarea"
+              [rows]="3"
+              [controlId]="idPrefix + 'Address' + index"
+              [name]="idPrefix + 'Address' + index"
+              [disabled]="disabled()"
+              [ngModel]="addressText(source)"
+              (ngModelChange)="setAddress(index, $event)"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-md-6">
+          <fpc-form-field
+            [forId]="idPrefix + 'Email' + index"
+            i18n-label="@@featureDocumentsEditor-partyEmail"
+            label="Email"
+          >
+            <fpc-form-control
+              inputType="email"
+              [controlId]="idPrefix + 'Email' + index"
+              [name]="idPrefix + 'Email' + index"
+              [disabled]="disabled()"
+              [ngModel]="source.email ?? ''"
+              (ngModelChange)="setCustom(index, 'email', $event)"
+            />
+          </fpc-form-field>
+          <fpc-form-field
+            class="d-block mt-2"
+            [forId]="idPrefix + 'Note' + index"
+            i18n-label="@@featureDocumentsEditor-partyNote"
+            label="Additional line"
+          >
+            <fpc-form-control
+              [controlId]="idPrefix + 'Note' + index"
+              [name]="idPrefix + 'Note' + index"
+              [disabled]="disabled()"
+              [ngModel]="source.note ?? ''"
+              (ngModelChange)="setCustom(index, 'note', $event)"
+            />
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </ng-template>
+</fpc-list-editor>

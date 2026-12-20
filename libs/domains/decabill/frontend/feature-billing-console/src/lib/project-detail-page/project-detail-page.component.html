@@ -436,6 +436,13 @@
       }
     </fpc-tab>
     @if (isAdminView()) {
+      <fpc-tab id="documents" [label]="tabLabel('documents')">
+        @if (projectId) {
+          <div class="section__content-wrapper d-flex flex-column h-100" data-testid="project-documents">
+            <framework-linked-documents linkType="project" [targetId]="projectId" [nested]="false" />
+          </div>
+        }
+      </fpc-tab>
       <fpc-tab id="statistics" [label]="tabLabel('statistics')">
         @if (projectId) {
           <framework-project-statistics [projectId]="projectId" />

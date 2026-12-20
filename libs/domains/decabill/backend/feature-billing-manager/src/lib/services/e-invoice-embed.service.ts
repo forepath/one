@@ -1,8 +1,10 @@
 import { createHash } from 'crypto';
 
+import { FALLBACK_OUTPUT_LANGUAGE, OUTPUT_LANGUAGE_LOCALES, type OutputLanguage } from '@forepath/shared/backend';
 import { Injectable } from '@nestjs/common';
 import { AFRelationship, PDFDocument, PDFHexString, PDFName, PDFString } from 'pdf-lib';
 
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import { buildSrgbIccProfile, SRGB_ICC_PROFILE_DESCRIPTION } from '../utils/srgb-icc-profile.util';
 
 /** Factur-X 1.0 / ZUGFeRD 2.x: fixed attachment name and XMP extension namespace. */
@@ -23,6 +25,8 @@ export interface FacturXDocumentMetadata {
   author: string;
   /** Factur-X conformance level of the embedded XML (default EN 16931). */
   conformanceLevel?: 'BASIC' | 'EN 16931' | 'EXTENDED' | 'XRECHNUNG';
+  /** Document language: PDF `/Lang` and the attachment description (default English). */
+  language?: OutputLanguage;
 }
 
 @Injectable()
@@ -40,10 +44,13 @@ export class EInvoiceEmbedService {
     const now = new Date(Math.floor(Date.now() / 1000) * 1000);
     const title = sanitizeMetadataText(metadata.title) || 'Invoice';
     const author = sanitizeMetadataText(metadata.author) || PRODUCER;
+    const language = metadata.language ?? FALLBACK_OUTPUT_LANGUAGE;
 
     await pdfDoc.attach(new TextEncoder().encode(xmlContent), FACTUR_X_FILENAME, {
       mimeType: 'text/xml',
-      description: `Factur-X / ZUGFeRD ${metadata.conformanceLevel ?? FACTUR_X_CONFORMANCE_LEVEL} invoice data`,
+      description: BILLING_MESSAGES.translate(language, 'invoice.facturx.attachmentDescription', {
+        conformanceLevel: metadata.conformanceLevel ?? FACTUR_X_CONFORMANCE_LEVEL,
+      }),
       creationDate: now,
       modificationDate: now,
       afRelationship: AFRelationship.Alternative,
@@ -51,6 +58,7 @@ export class EInvoiceEmbedService {
 
     // Document information dictionary; every entry is mirrored in the XMP packet (PDF/A metadata consistency).
     pdfDoc.setTitle(title);
+    pdfDoc.setLanguage(OUTPUT_LANGUAGE_LOCALES[language]);
     pdfDoc.setAuthor(author);
     pdfDoc.setCreator(PRODUCER);
     pdfDoc.setProducer(PRODUCER);

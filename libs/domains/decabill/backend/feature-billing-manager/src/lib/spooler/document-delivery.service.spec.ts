@@ -53,6 +53,72 @@ describe('DocumentDeliveryService', () => {
     spooler.create.mockResolvedValue({ id: 'job-1' });
   });
 
+  describe('signed documents', () => {
+    const signedDocuments = { findById: jest.fn(), claim: jest.fn(), release: jest.fn() };
+    const withDocuments = new DocumentDeliveryService(
+      spooler as never,
+      invoicesRepository as never,
+      offersRepository as never,
+      invoiceService as never,
+      offerArchiveService as never,
+      billingEmailPublisher as never,
+      postalLetterService as never,
+      dunningNoticesRepository as never,
+      offerConfirmationService as never,
+      signedDocuments as never,
+    );
+    const completed = {
+      id: 'doc-1',
+      number: 'DOC-2026-00001',
+      status: 'completed',
+      finalStorageKey: 'final.pdf',
+      customerUserId: 'cust-1',
+      deliveredAt: null,
+    };
+
+    it('claims a completed document for its customer and spools the send', async () => {
+      signedDocuments.findById.mockResolvedValue(completed);
+      signedDocuments.claim.mockResolvedValue(true);
+
+      const { job } = await withDocuments.spoolSignedDocument('doc-1', DocumentDeliveryChannel.LETTER, 'admin-1');
+
+      expect(postalLetterService.prepare).toHaveBeenCalledWith('cust-1');
+      expect(signedDocuments.claim).toHaveBeenCalledWith('doc-1', expect.any(Date), 'letter');
+      expect(spooler.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: SpoolJobKind.DOCUMENT_SEND,
+          documentType: DeliverableDocumentType.SIGNED_DOCUMENT,
+          documentId: 'doc-1',
+          title: 'Signed document DOC-2026-00001 by letter',
+        }),
+      );
+      expect(job).toEqual({ id: 'job-1' });
+    });
+
+    it.each([
+      [{ status: 'in_progress' }, 'Only completed documents can be sent'],
+      [{ deliveredAt: new Date() }, 'Signed document has already been sent'],
+      [{ customerUserId: null }, 'The document has no customer to send it to'],
+    ])('refuses documents that cannot be sent (%o)', async (patch, message) => {
+      signedDocuments.findById.mockResolvedValue({ ...completed, ...patch });
+
+      await expect(withDocuments.spoolSignedDocument('doc-1', DocumentDeliveryChannel.EMAIL)).rejects.toThrow(message);
+      expect(signedDocuments.claim).not.toHaveBeenCalled();
+    });
+
+    it('claims and releases signed documents through the document claims', async () => {
+      signedDocuments.claim.mockResolvedValue(true);
+      signedDocuments.release.mockResolvedValue(true);
+      const at = new Date();
+
+      await expect(
+        withDocuments.claim(DeliverableDocumentType.SIGNED_DOCUMENT, 'doc-1', at, DocumentDeliveryChannel.EMAIL),
+      ).resolves.toBe(true);
+      await expect(withDocuments.release(DeliverableDocumentType.SIGNED_DOCUMENT, 'doc-1', at)).resolves.toBe(true);
+      expect(signedDocuments.release).toHaveBeenCalledWith('doc-1', at);
+    });
+  });
+
   it('claims the invoice for email and spools the send', async () => {
     const { job } = await service.spoolInvoice('inv-1', DocumentDeliveryChannel.EMAIL, 'admin-1');
 

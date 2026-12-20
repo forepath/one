@@ -8,6 +8,8 @@ export const SENSITIVE_EMAIL_CONTEXT_KEYS = [
   'resetCode',
   'otp',
   'token',
+  // External document signing links carry the link token.
+  'signingUrl',
 ] as const;
 
 export type SensitiveEmailContextKey = (typeof SENSITIVE_EMAIL_CONTEXT_KEYS)[number];

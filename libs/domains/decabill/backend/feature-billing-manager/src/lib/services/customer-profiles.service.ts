@@ -1,3 +1,4 @@
+import { normalizeOutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { CustomerType } from '../constants/customer-type.constants';
@@ -227,6 +228,10 @@ export class CustomerProfilesService {
 
     if ('standingOrderReference' in dto) {
       patch.standingOrderReference = normalizeCustomerReference(dto.standingOrderReference);
+    }
+
+    if ('language' in dto) {
+      patch.language = normalizeOutputLanguage((dto as CustomerProfileDto).language);
     }
 
     if ('buyerReference' in dto) {

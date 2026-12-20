@@ -20,6 +20,7 @@ import { InvoiceEntity } from '../../entities/invoice.entity';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { DocumentSettlementService } from '../../services/document-settlement.service';
 import { CustomerTrustScoreService } from '../../trust-score/customer-trust-score.service';
 import { roundMoney } from '../../utils/settlement-state.util';
@@ -100,6 +101,7 @@ export class CollectionService implements OnModuleInit {
     private readonly auditLog: BillingAuditLogService,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly trustScore?: CustomerTrustScoreService,
+    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
   ) {}
 
   onModuleInit(): void {
@@ -175,6 +177,8 @@ export class CollectionService implements OnModuleInit {
           agencyEmail,
           handedOverAt: new Date(),
           handedOverByUserId: actorUserId,
+          // The case file goes to the collection agency: tenant default language, frozen on the case.
+          language: this.outputLanguage?.defaultLanguage() ?? 'en',
         }),
         manager,
       );

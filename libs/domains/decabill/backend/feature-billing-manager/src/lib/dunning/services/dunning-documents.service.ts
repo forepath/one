@@ -1,21 +1,22 @@
-import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
+import { Injectable, Optional, Logger, NotFoundException } from '@nestjs/common';
 import { PDFDocument } from 'pdf-lib';
 
 import { CustomerType } from '../../constants/customer-type.constants';
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { DocumentSettlementEntity } from '../../entities/document-settlement.entity';
 import type { InvoiceEntity } from '../../entities/invoice.entity';
+import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import { CustomerProfilesRepository } from '../../repositories/customer-profiles.repository';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
-import { formatAmount, formatDate } from '../../services/invoice-pdf-amount.util';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { InvoicePdfTemplateService } from '../../services/invoice-pdf-template.service';
 import { InvoicePdfService } from '../../services/invoice-pdf.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import { customerReferenceDisplayRows } from '../../utils/customer-reference.utils';
 import { buildEpcQrDataUri } from '../../utils/epc-qr.util';
 import { formatPaymentReference } from '../../utils/payment-reference.util';
@@ -27,26 +28,19 @@ import { DunningNoticesRepository } from '../repositories/dunning.repositories';
 import { buildCollectionCaseStorageKey, buildDunningNoticeStorageKey } from '../utils/dunning-storage.util';
 import { loadDunningTemplate } from '../utils/dunning-template.loader';
 
-const INTEREST_BASIS: Record<DunningInterestRule, string | null> = {
-  [DunningInterestRule.OFF]: null,
-  [DunningInterestRule.DE_BGB_288]:
-    'Default interest under § 288 BGB: base rate (§ 247 BGB) plus 5 percentage points (consumers) or 9 percentage points (businesses), actual days / 365.',
-  [DunningInterestRule.EU_LATE_PAYMENT]:
-    'Statutory interest for late payment (Directive 2011/7/EU): ECB reference rate plus 8 percentage points, actual days / 365.',
-  [DunningInterestRule.FIXED]: 'Agreed default interest rate, actual days / 365.',
-};
-const SETTLEMENT_LABELS: Record<string, string> = {
-  payment: 'Payment',
-  payment_reversal: 'Payment reversal',
-  credit: 'Credit',
-  refund: 'Refund',
-  write_off: 'Write-off',
-  discount: 'Cash discount',
-  credit_transfer_in: 'Customer credit applied',
-  credit_transfer_out: 'Credit moved to another invoice',
-  default_interest: 'Default interest collected',
-  dunning_charge: 'Dunning charges collected',
-};
+/** Settlement type label in a language (unknown types are printed as stored). */
+function settlementLabel(language: OutputLanguage, type: string): string {
+  const key = `dunning.settlement.${type}`;
+
+  return BILLING_MESSAGES.has(key) ? BILLING_MESSAGES.translate(language, key) : type;
+}
+
+/** Legal basis of the default interest printed below the interest table (none when interest is off). */
+function interestBasis(language: OutputLanguage, rule: DunningInterestRule): string | null {
+  return rule === DunningInterestRule.OFF
+    ? null
+    : BILLING_MESSAGES.translate(language, `dunning.interestBasis.${rule}`);
+}
 
 /** Data handed to collection providers (also stored as the case's JSON export). */
 export interface CollectionCaseData {
@@ -96,8 +90,12 @@ export interface CollectionCaseData {
 @Injectable()
 export class DunningDocumentsService {
   private readonly logger = new Logger(DunningDocumentsService.name);
-  private readonly noticeTemplate = Handlebars.compile(loadDunningTemplate('dunning-notice-pdf.template.html'));
-  private readonly caseFileTemplate = Handlebars.compile(loadDunningTemplate('collection-case-file-pdf.template.html'));
+  private readonly noticeTemplate = billingPdfHandlebars.compile(
+    loadDunningTemplate('dunning-notice-pdf.template.html'),
+  );
+  private readonly caseFileTemplate = billingPdfHandlebars.compile(
+    loadDunningTemplate('collection-case-file-pdf.template.html'),
+  );
 
   constructor(
     private readonly invoiceTemplate: InvoicePdfTemplateService,
@@ -109,7 +107,14 @@ export class DunningDocumentsService {
     private readonly noticesRepository: DunningNoticesRepository,
     private readonly invoiceService: InvoiceService,
     private readonly invoicePdfService: InvoicePdfService,
+    private readonly outputLanguage: BillingOutputLanguageService,
+    @Optional() private readonly platformSeal?: PlatformPdfSealService,
   ) {}
+
+  /** Embedded platform seal (best effort) before archiving. */
+  private async seal(content: Buffer, tenantId: string): Promise<Buffer> {
+    return this.platformSeal ? await this.platformSeal.seal(content, { tenantId }) : content;
+  }
 
   /** Stored PDF of a notice; generated on first use (also after a failed generation at issue time). */
   async ensureNoticePdf(
@@ -131,7 +136,7 @@ export class DunningDocumentsService {
     }
 
     const html = this.noticeTemplate(await this.buildNoticeViewModel(notice, context, authenticityShortSha));
-    const content = Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html));
+    const content = await this.seal(Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html)), tenantId);
 
     await this.fileStorage.writeFile(FileStorageScope.customerDunning, storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({
@@ -166,12 +171,17 @@ export class DunningDocumentsService {
     settlements: DocumentSettlementEntity[];
   }): Promise<{ pdfKey: string; jsonKey: string; data: CollectionCaseData; pdf: Buffer }> {
     const { collectionCase, invoice, dunningCase, notices, settlements } = params;
+    // Frozen on the case at handover (tenant default: the file goes to the collection agency).
+    const language = this.outputLanguage.ofRecord(collectionCase);
+    const t = BILLING_MESSAGES.forLanguage(language);
+    const format = outputFormatter(language);
+    const formatAmount = (value: number | string | null | undefined) => format.number(value, 2);
     const issuer = this.issuerConfig.getConfig();
     const profile = await this.customerProfilesRepository.findByUserId(invoice.userId);
     const debtorView = profile
-      ? this.invoiceTemplate.buildBuyerAddress(profile, invoice)
-      : { name: 'Customer', lines: [] };
-    const issuerView = this.invoiceTemplate.buildIssuerAddress(issuer);
+      ? this.invoiceTemplate.buildBuyerAddress(profile, invoice, language)
+      : { name: t('common.customerFallbackName'), lines: [] };
+    const issuerView = this.invoiceTemplate.buildIssuerAddress(issuer, language);
     const data = this.buildCaseData({
       collectionCase,
       invoice,
@@ -193,21 +203,22 @@ export class DunningDocumentsService {
     }
 
     const summaryHtml = this.caseFileTemplate({
+      lang: language,
       branding: this.invoiceTemplate.resolveBranding(true),
       issuer: issuerView,
       debtor: debtorView,
       debtorType:
         data.debtor.customerType === CustomerType.BUSINESS
-          ? 'Business customer'
+          ? t('dunning.caseFile.debtorBusiness')
           : data.debtor.customerType === CustomerType.CONSUMER
-            ? 'Consumer'
+            ? t('dunning.caseFile.debtorConsumer')
             : null,
       caseNumber: collectionCase.number,
-      handedOverAt: formatDate(collectionCase.handedOverAt),
+      handedOverAt: format.date(collectionCase.handedOverAt),
       invoiceNumber: invoice.invoiceNumber ?? invoice.id,
-      invoiceDate: formatDate(invoice.issuedAt),
-      invoiceDueDate: formatDate(invoice.dueDate),
-      defaultSince: dunningCase?.defaultSince ? formatDate(dunningCase.defaultSince) : null,
+      invoiceDate: format.date(invoice.issuedAt),
+      invoiceDueDate: format.date(invoice.dueDate),
+      defaultSince: dunningCase?.defaultSince ? format.date(dunningCase.defaultSince) : null,
       currency: invoice.currency,
       invoiceTotal: formatAmount(invoice.totalGross),
       principalAmount: formatAmount(collectionCase.principalAmount),
@@ -216,20 +227,28 @@ export class DunningDocumentsService {
       notices: notices.map((notice) => ({
         number: notice.number,
         levelName: notice.levelName,
-        noticeDate: formatDate(notice.noticeDate),
-        deadline: formatDate(notice.deadline),
-        sent: notice.sentAt ? `${formatDate(notice.sentAt)} (${notice.sentVia ?? 'email'})` : 'not sent',
+        noticeDate: format.date(notice.noticeDate),
+        deadline: format.date(notice.deadline),
+        sent: notice.sentAt
+          ? t('dunning.caseFile.sentOn', {
+              date: format.date(notice.sentAt),
+              channel: t(`dunning.channel.${notice.sentVia ?? 'email'}`),
+            })
+          : t('dunning.caseFile.notSent'),
         totalDue: formatAmount(notice.totalDue),
       })),
       settlements: data.settlements.map((s) => ({
-        date: formatDate(s.date),
-        type: SETTLEMENT_LABELS[s.type] ?? s.type,
+        date: format.date(s.date),
+        type: settlementLabel(language, s.type),
         amount: formatAmount(s.amount),
       })),
       flatFeeNote: data.charges.flatFeeApplied
         ? data.currency.toUpperCase() === 'EUR'
-          ? `The flat fee of ${formatAmount(data.charges.flatFeeAmount)} EUR (§ 288 (5) BGB) is to be offset against the costs of legal pursuit.`
-          : `The flat fee of ${formatAmount(data.charges.flatFeeAmount)} ${data.currency} (equivalent of ${formatAmount(DUNNING_FLAT_FEE_AMOUNT)} EUR, § 288 (5) BGB) is to be offset against the costs of legal pursuit.`
+          ? t('dunning.caseFile.flatFeeNote', { amount: format.amount(data.charges.flatFeeAmount, 'EUR') })
+          : t('dunning.caseFile.flatFeeNoteConverted', {
+              amount: format.amount(data.charges.flatFeeAmount, data.currency),
+              eurAmount: format.amount(DUNNING_FLAT_FEE_AMOUNT, 'EUR'),
+            })
         : null,
       authenticityShortSha,
     });
@@ -252,7 +271,7 @@ export class DunningDocumentsService {
       }
     }
 
-    const pdf = await this.mergePdfs([Buffer.from(summary), ...attachments]);
+    const pdf = await this.seal(await this.mergePdfs([Buffer.from(summary), ...attachments]), tenantId);
     const json = Buffer.from(JSON.stringify(data, null, 2), 'utf-8');
 
     await this.fileStorage.writeFile(FileStorageScope.customerCollections, pdfKey, pdf);
@@ -353,6 +372,11 @@ export class DunningDocumentsService {
     authenticityShortSha?: string,
   ): Promise<Record<string, unknown>> {
     const { invoice } = context;
+    // Frozen at issue (the customer's language); notices issued before multi-language outputs are English.
+    const language = this.outputLanguage.ofRecord(notice);
+    const t = BILLING_MESSAGES.forLanguage(language);
+    const format = outputFormatter(language);
+    const formatAmount = (value: number | string | null | undefined) => format.number(value, 2);
     const issuer = this.issuerConfig.getConfig();
     const profile = await this.customerProfilesRepository.findByUserId(invoice.userId);
     const notices = await this.noticesRepository.findByCaseId(notice.caseId);
@@ -364,40 +388,40 @@ export class DunningDocumentsService {
     const chargesSettled = Math.round((interest + costReimbursements + flatFee - chargesOpen) * 100) / 100;
     const rows: Array<{ label: string; details: string; amount: string }> = [
       {
-        label: `Invoice ${invoice.invoiceNumber ?? ''}`.trim(),
-        details: `Invoice total ${formatAmount(invoice.totalGross)} ${invoice.currency}, outstanding`,
+        label: t('dunning.row.invoice', { number: invoice.invoiceNumber ?? '' }).trim(),
+        details: t('dunning.row.invoiceDetails', { total: format.amount(invoice.totalGross, invoice.currency) }),
         amount: formatAmount(notice.principalDue),
       },
     ];
 
     if (interest > 0) {
       rows.push({
-        label: 'Default interest',
+        label: t('dunning.row.defaultInterest'),
         details: notice.interestDetails?.defaultSince
-          ? `Since ${formatDate(notice.interestDetails.defaultSince)}`
-          : 'Accrued',
+          ? t('dunning.row.interestSince', { date: format.date(notice.interestDetails.defaultSince) })
+          : t('dunning.row.interestAccrued'),
         amount: formatAmount(interest),
       });
     }
 
     if (flatFee > 0) {
       rows.push({
-        label: 'Flat fee (§ 288 (5) BGB)',
-        details: 'Business debtors in default',
+        label: t('dunning.row.flatFee'),
+        details: t('dunning.row.flatFeeDetails'),
         amount: formatAmount(flatFee),
       });
     }
 
     if (costReimbursements > 0) {
       rows.push({
-        label: 'Dunning costs',
-        details: 'Documented material and postage costs',
+        label: t('dunning.row.costs'),
+        details: t('dunning.row.costsDetails'),
         amount: formatAmount(costReimbursements),
       });
     }
 
     if (chargesSettled > 0.004) {
-      rows.push({ label: 'Charges paid or waived', details: '', amount: `-${formatAmount(chargesSettled)}` });
+      rows.push({ label: t('dunning.row.chargesSettled'), details: '', amount: formatAmount(-chargesSettled) });
     }
 
     const basePayment = this.invoiceTemplate.buildPaymentDetails(issuer);
@@ -417,20 +441,24 @@ export class DunningDocumentsService {
       : undefined;
 
     return {
+      lang: language,
       branding: this.invoiceTemplate.resolveBranding(true),
       documentTitle: notice.levelName,
-      issuer: this.invoiceTemplate.buildIssuerAddress(issuer),
-      buyer: profile ? this.invoiceTemplate.buildBuyerAddress(profile, invoice) : { name: 'Customer', lines: [] },
+      issuer: this.invoiceTemplate.buildIssuerAddress(issuer, language),
+      buyer: profile
+        ? this.invoiceTemplate.buildBuyerAddress(profile, invoice, language)
+        : { name: t('common.customerFallbackName'), lines: [] },
       noticeNumber: notice.number,
-      noticeDate: formatDate(notice.noticeDate),
-      deadline: formatDate(notice.deadline),
+      noticeDate: format.date(notice.noticeDate),
+      deadline: format.date(notice.deadline),
       invoiceNumber: invoice.invoiceNumber ?? invoice.id,
-      invoiceDate: formatDate(invoice.issuedAt),
-      invoiceDueDate: formatDate(invoice.dueDate),
+      invoiceDate: format.date(invoice.issuedAt),
+      invoiceDueDate: format.date(invoice.dueDate),
       // The customer's references of the invoice, so their payables department can assign the notice.
       referenceCards: customerReferenceDisplayRows(invoice, {
         profileBuyerReference: profile?.buyerReference,
-        formatDate: (isoDate) => formatDate(isoDate) ?? isoDate,
+        formatDate: (isoDate) => format.date(isoDate) || isoDate,
+        translate: t,
       }),
       introText: notice.introText,
       closingText: notice.closingText,
@@ -441,14 +469,14 @@ export class DunningDocumentsService {
       showCharges: chargesOpen > 0,
       totalDue: formatAmount(notice.totalDue),
       interestSegments: (notice.interestDetails?.segments ?? []).map((segment) => ({
-        from: formatDate(segment.from),
-        to: formatDate(segment.to),
+        from: format.date(segment.from),
+        to: format.date(segment.to),
         days: segment.days,
         principal: formatAmount(segment.principal),
-        rate: segment.ratePercent.toFixed(2),
+        rate: format.number(segment.ratePercent, 2),
         amount: formatAmount(segment.amount),
       })),
-      interestBasis: notice.interestDetails ? INTEREST_BASIS[notice.interestDetails.rule] : null,
+      interestBasis: notice.interestDetails ? interestBasis(language, notice.interestDetails.rule) : null,
       paymentDetails,
       epcQrDataUri,
       authenticityShortSha,

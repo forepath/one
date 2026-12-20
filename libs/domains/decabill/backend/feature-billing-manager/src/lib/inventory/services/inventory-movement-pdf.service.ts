@@ -1,4 +1,4 @@
-import { getTenantIdOrDefault } from '@forepath/shared/backend';
+import { getTenantIdOrDefault, outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import {
   code128Geometry,
@@ -9,16 +9,18 @@ import {
   renderBarcodeSvg,
 } from '@forepath/shared/shared/util-barcode';
 import { Injectable, Optional } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
 
+import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import {
   type BillingDocumentBranding,
   BillingDocumentBrandingConfigService,
   DEFAULT_DOCUMENT_BRANDING,
 } from '../../services/billing-document-branding-config.service';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import { loadInventoryMovementPdfTemplate } from '../../templates/inventory-movement-pdf-template.loader';
 import {
   INVENTORY_MOVEMENT_DOCUMENT,
@@ -27,38 +29,43 @@ import {
 } from '../constants/inventory.constants';
 import type { InventoryMovementEntity } from '../entities/inventory-movement.entity';
 
-const TITLES: Record<InventoryMovementType, string> = {
-  [InventoryMovementType.PUTAWAY]: 'Putaway',
-  [InventoryMovementType.TRANSFER]: 'Stock transfer',
-  [InventoryMovementType.WITHDRAWAL]: 'Withdrawal',
-  [InventoryMovementType.LENDING]: 'Lending',
-  [InventoryMovementType.LENDING_RETURN]: 'Lending return',
+const TITLE_KEYS: Record<InventoryMovementType, string> = {
+  [InventoryMovementType.PUTAWAY]: 'inventory.type.putaway',
+  [InventoryMovementType.TRANSFER]: 'inventory.type.transfer',
+  [InventoryMovementType.WITHDRAWAL]: 'inventory.type.withdrawal',
+  [InventoryMovementType.LENDING]: 'inventory.type.lending',
+  [InventoryMovementType.LENDING_RETURN]: 'inventory.type.lendingReturn',
 };
-const REASON_LABELS: Record<InventoryMovementReason, string> = {
-  [InventoryMovementReason.RECEIPT]: 'Goods receipt',
-  [InventoryMovementReason.RETURN]: 'Return',
-  [InventoryMovementReason.FULFILLMENT]: 'Fulfilment',
-  [InventoryMovementReason.CONSUMPTION]: 'Consumption',
-  [InventoryMovementReason.DAMAGE]: 'Damage',
-  [InventoryMovementReason.LOSS]: 'Loss',
-  [InventoryMovementReason.CORRECTION]: 'Stock correction',
-  [InventoryMovementReason.OTHER]: 'Other',
+const REASON_KEYS: Record<InventoryMovementReason, string> = {
+  [InventoryMovementReason.RECEIPT]: 'inventory.reason.receipt',
+  [InventoryMovementReason.RETURN]: 'inventory.reason.return',
+  [InventoryMovementReason.FULFILLMENT]: 'inventory.reason.fulfillment',
+  [InventoryMovementReason.CONSUMPTION]: 'inventory.reason.consumption',
+  [InventoryMovementReason.DAMAGE]: 'inventory.reason.damage',
+  [InventoryMovementReason.LOSS]: 'inventory.reason.loss',
+  [InventoryMovementReason.CORRECTION]: 'inventory.reason.correction',
+  [InventoryMovementReason.OTHER]: 'inventory.reason.other',
 };
-const SIGNATURES: Record<InventoryMovementType, [string, string]> = {
-  [InventoryMovementType.PUTAWAY]: ['Delivered by', 'Stored by'],
-  [InventoryMovementType.TRANSFER]: ['Picked by', 'Stored by'],
-  [InventoryMovementType.WITHDRAWAL]: ['Picked by', 'Received by'],
-  [InventoryMovementType.LENDING]: ['Handed over by', 'Received by (borrower)'],
-  [InventoryMovementType.LENDING_RETURN]: ['Returned by (borrower)', 'Received by'],
+const SIGNATURE_KEYS: Record<InventoryMovementType, [string, string]> = {
+  [InventoryMovementType.PUTAWAY]: ['inventory.signature.deliveredBy', 'inventory.signature.storedBy'],
+  [InventoryMovementType.TRANSFER]: ['inventory.signature.pickedBy', 'inventory.signature.storedBy'],
+  [InventoryMovementType.WITHDRAWAL]: ['inventory.signature.pickedBy', 'inventory.signature.receivedBy'],
+  [InventoryMovementType.LENDING]: ['inventory.signature.handedOverBy', 'inventory.signature.receivedByBorrower'],
+  [InventoryMovementType.LENDING_RETURN]: ['inventory.signature.returnedByBorrower', 'inventory.signature.receivedBy'],
 };
-const BORROWER_KIND_LABELS: Record<'customer' | 'staff', string> = { customer: 'Customer', staff: 'Staff' };
-const SOURCE_LABELS: Record<string, string> = {
-  offer: 'Offer',
-  invoice: 'Invoice',
-  subscription: 'Subscription',
+const BORROWER_KIND_KEYS: Record<'customer' | 'staff', string> = {
+  customer: 'inventory.borrowerKind.customer',
+  staff: 'inventory.borrowerKind.staff',
+};
+const SOURCE_KEYS: Record<string, string> = {
+  offer: 'inventory.source.offer',
+  invoice: 'inventory.source.invoice',
+  subscription: 'inventory.source.subscription',
 };
 
 export interface InventoryMovementPdfViewModel {
+  /** Output language (frozen on the movement). */
+  lang: OutputLanguage;
   title: string;
   companyName: string;
   documentNumber: string;
@@ -117,10 +124,10 @@ export function buildInventoryMovementStorageKey(
   return `${folder}/${movement.createdAt.getUTCFullYear()}/${fileName}.pdf`;
 }
 
-function formatQuantity(value: number | string | null | undefined, unit: string): string {
+function formatQuantity(language: OutputLanguage, value: number | string | null | undefined, unit: string): string {
   const numeric = Number(value ?? 0);
 
-  return `${numeric.toLocaleString('en-US', { maximumFractionDigits: 3 })} ${unit}`;
+  return `${numeric.toLocaleString(outputFormatter(language).locale, { maximumFractionDigits: 3 })} ${unit}`;
 }
 
 /**
@@ -130,67 +137,83 @@ function formatQuantity(value: number | string | null | undefined, unit: string)
  */
 @Injectable()
 export class InventoryMovementPdfService {
-  private readonly template = Handlebars.compile(loadInventoryMovementPdfTemplate());
+  private readonly template = billingPdfHandlebars.compile(loadInventoryMovementPdfTemplate());
 
   constructor(
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     private readonly storedFileRegistry: StoredFileRegistryService,
     private readonly billingIssuerConfig: BillingIssuerConfigService,
+    private readonly outputLanguage: BillingOutputLanguageService,
     @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
+    @Optional() private readonly platformSeal?: PlatformPdfSealService,
   ) {}
 
+  /** View model in the movement's frozen language (legacy movements without one are English). */
   buildViewModel(movement: InventoryMovementEntity, authenticityShortSha?: string): InventoryMovementPdfViewModel {
+    const lang = this.outputLanguage.ofRecord(movement);
+    const t = BILLING_MESSAGES.forLanguage(lang);
+    const format = outputFormatter(lang);
     const { snapshot } = movement;
     const unit = snapshot.article.unit;
     const stockLines: Array<{ label: string; value: string }> = [];
 
     if (movement.sourceQuantityAfter !== null && movement.sourceQuantityAfter !== undefined && snapshot.source) {
       stockLines.push({
-        label: `Remaining in ${snapshot.source.compartmentCode}`,
-        value: formatQuantity(movement.sourceQuantityAfter, unit),
+        label: t('inventory.stock.remainingIn', { compartment: snapshot.source.compartmentCode }),
+        value: formatQuantity(lang, movement.sourceQuantityAfter, unit),
       });
     }
 
     if (movement.targetQuantityAfter !== null && movement.targetQuantityAfter !== undefined && snapshot.target) {
       stockLines.push({
-        label: `Now in ${snapshot.target.compartmentCode}`,
-        value: formatQuantity(movement.targetQuantityAfter, unit),
+        label: t('inventory.stock.nowIn', { compartment: snapshot.target.compartmentCode }),
+        value: formatQuantity(lang, movement.targetQuantityAfter, unit),
       });
     }
 
     const ean = snapshot.article.ean;
     const request = snapshot.request;
     const lending = snapshot.lending ?? null;
-    const onLoan = lending ? `On loan: ${lending.borrowerName}` : 'On loan';
+    const onLoan = lending
+      ? t('inventory.location.onLoanTo', { borrower: lending.borrowerName })
+      : t('inventory.location.onLoan');
     const serials = movement.serialNumbers ?? [];
+    const sourceKey = request ? SOURCE_KEYS[request.sourceType] : undefined;
 
     return {
-      title: TITLES[movement.type],
+      lang,
+      title: t(TITLE_KEYS[movement.type]),
       companyName: this.billingIssuerConfig.getConfig().name,
       documentNumber: movement.documentNumber,
-      dateLabel: movement.createdAt.toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
-      reasonLabel: movement.reason ? REASON_LABELS[movement.reason] : '–',
-      performedBy: snapshot.performedByEmail ?? 'System',
+      dateLabel: `${format.dateTime(movement.createdAt, 'UTC')} UTC`,
+      reasonLabel: movement.reason ? t(REASON_KEYS[movement.reason]) : '–',
+      performedBy: snapshot.performedByEmail ?? t('inventory.performedBySystem'),
       reference: movement.reference ?? null,
-      requestLabel: request ? `${SOURCE_LABELS[request.sourceType] ?? request.sourceType}: ${request.reference}` : null,
+      requestLabel: request ? `${sourceKey ? t(sourceKey) : request.sourceType}: ${request.reference}` : null,
       customerLabel: request?.customerName ?? request?.customerNumber ?? null,
       customerNumber: request?.customerName ? (request.customerNumber ?? null) : null,
       source: snapshot.source,
       target: snapshot.target,
-      sourcePlaceholder: movement.type === InventoryMovementType.LENDING_RETURN ? onLoan : 'Goods receipt',
+      sourcePlaceholder:
+        movement.type === InventoryMovementType.LENDING_RETURN ? onLoan : t('inventory.location.goodsReceipt'),
       sourcePlaceholderSub:
         movement.type === InventoryMovementType.LENDING_RETURN ? (lending?.documentNumber ?? null) : null,
-      targetPlaceholder: movement.type === InventoryMovementType.LENDING ? onLoan : 'Goods issue',
+      targetPlaceholder: movement.type === InventoryMovementType.LENDING ? onLoan : t('inventory.location.goodsIssue'),
       targetPlaceholderSub:
-        movement.type === InventoryMovementType.LENDING && lending?.dueDate ? `Due back ${lending.dueDate}` : null,
+        movement.type === InventoryMovementType.LENDING && lending?.dueDate
+          ? t('inventory.location.dueBack', { date: format.date(lending.dueDate) })
+          : null,
       borrower: lending
         ? {
             name: lending.borrowerName,
-            kindLabel: BORROWER_KIND_LABELS[lending.borrowerKind] ?? lending.borrowerKind,
+            kindLabel: BORROWER_KIND_KEYS[lending.borrowerKind]
+              ? t(BORROWER_KIND_KEYS[lending.borrowerKind])
+              : lending.borrowerKind,
             email: lending.borrowerEmail,
             customerNumber: lending.borrowerCustomerNumber,
-            dueDate: movement.type === InventoryMovementType.LENDING ? lending.dueDate : null,
+            dueDate:
+              movement.type === InventoryMovementType.LENDING && lending.dueDate ? format.date(lending.dueDate) : null,
           }
         : null,
       lendingNumber: movement.type === InventoryMovementType.LENDING_RETURN ? (lending?.documentNumber ?? null) : null,
@@ -199,7 +222,7 @@ export class InventoryMovementPdfService {
       articleNumber: snapshot.article.articleNumber,
       articleName: snapshot.article.name,
       ean: ean ?? '–',
-      quantityLabel: formatQuantity(movement.quantity, unit),
+      quantityLabel: formatQuantity(lang, movement.quantity, unit),
       stockLines,
       articleBarcodeSvg: isCode128Encodable(snapshot.article.articleNumber)
         ? renderBarcodeSvg(code128Geometry(snapshot.article.articleNumber), { moduleWidth: 1.5, height: 48 })
@@ -207,11 +230,16 @@ export class InventoryMovementPdfService {
       eanBarcodeSvg:
         ean && isValidGtin(ean) ? renderBarcodeSvg(gtinBarcodeGeometry(ean), { moduleWidth: 1.5, height: 48 }) : null,
       note: movement.note ?? null,
-      signatureLeft: SIGNATURES[movement.type][0],
-      signatureRight: SIGNATURES[movement.type][1],
+      signatureLeft: t(SIGNATURE_KEYS[movement.type][0]),
+      signatureRight: t(SIGNATURE_KEYS[movement.type][1]),
       authenticityShortSha,
       branding: this.brandingConfig?.getBranding() ?? DEFAULT_DOCUMENT_BRANDING,
     };
+  }
+
+  /** Rendered HTML of the movement document. */
+  renderHtml(movement: InventoryMovementEntity, authenticityShortSha?: string): string {
+    return this.template(this.buildViewModel(movement, authenticityShortSha));
   }
 
   async generateAndStore(movement: InventoryMovementEntity): Promise<string> {
@@ -228,8 +256,11 @@ export class InventoryMovementPdfService {
       authenticityShortSha = reserved.shas.short;
     }
 
-    const html = this.template(this.buildViewModel(movement, authenticityShortSha));
-    const content = Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html));
+    const html = this.renderHtml(movement, authenticityShortSha);
+    const unsealed = Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html));
+    const content = this.platformSeal
+      ? await this.platformSeal.seal(unsealed, { tenantId: getTenantIdOrDefault() })
+      : unsealed;
 
     await this.fileStorage.writeInventoryDocumentFile(storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({

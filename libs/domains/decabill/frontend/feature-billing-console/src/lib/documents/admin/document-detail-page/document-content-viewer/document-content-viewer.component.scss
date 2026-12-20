@@ -1,0 +1,18 @@
+:host {
+  display: block;
+}
+
+.doc-content-field {
+  --doc-field-color: var(--bs-primary);
+
+  position: absolute;
+  border: 2px dashed var(--doc-field-color);
+  background: color-mix(in srgb, var(--doc-field-color) 10%, transparent);
+  border-radius: 2px;
+  pointer-events: auto;
+}
+
+.doc-content-field--filled {
+  border-style: solid;
+  background: color-mix(in srgb, var(--doc-field-color) 25%, transparent);
+}

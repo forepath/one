@@ -1,3 +1,7 @@
+import { FALLBACK_OUTPUT_LANGUAGE, type OutputLanguage } from '@forepath/shared/backend';
+
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
+
 /**
  * UNTDID 1001 codes from the EN 16931 BT-3 code list (BR-CL-01): 380 commercial invoice, 381 credit note,
  * 325 proforma invoice (offers / quotations, which have no code of their own).
@@ -93,9 +97,14 @@ export function buildCreditNoteDocumentOptions(
   };
 }
 
-/** How a partial credit is settled (withdrawal refunds and configuration-change credits). */
-export function buildCreditNoteSettlementTerms(originalInvoiceNumber: string): string {
-  return `Offset against the open balance of invoice ${originalInvoiceNumber}; any amount already paid is refunded or credited to future invoices.`;
+/** How a partial credit is settled (withdrawal refunds and configuration-change credits), in the document language. */
+export function buildCreditNoteSettlementTerms(
+  originalInvoiceNumber: string,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
+): string {
+  return BILLING_MESSAGES.translate(language, 'terms.payment.creditNoteSettlement', {
+    invoiceNumber: originalInvoiceNumber,
+  });
 }
 
 export function buildCreditNoteNumber(invoiceNumber: string): string {
@@ -111,6 +120,7 @@ export function buildPartialCreditNoteDocumentOptions(
   issuedAt: Date,
   originalInvoiceNumber: string,
   creditGross: number,
+  language: OutputLanguage = FALLBACK_OUTPUT_LANGUAGE,
 ): EInvoiceDocumentOptions {
   return {
     typeCode: '381',
@@ -120,7 +130,7 @@ export function buildPartialCreditNoteDocumentOptions(
     includePaymentMeans: false,
     referencedInvoiceNumber: originalInvoiceNumber,
     // BR-CO-25: a positive amount due needs a due date (BT-9) or payment terms (BT-20).
-    paymentTermsDescription: buildCreditNoteSettlementTerms(originalInvoiceNumber),
+    paymentTermsDescription: buildCreditNoteSettlementTerms(originalInvoiceNumber, language),
   };
 }
 

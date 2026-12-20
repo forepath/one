@@ -4,7 +4,7 @@ import type { SpoolJobEntity } from './entities/spool-job.entity';
 import { SPOOL_JOB_KINDS, SpoolJobKind } from './spooler.constants';
 
 /** Document types of sends with their own domain scope; every other document type is an invoice document. */
-export const SPOOL_SEND_NON_INVOICE_DOCUMENT_TYPES = ['offer', 'dunning_notice'] as const;
+export const SPOOL_SEND_NON_INVOICE_DOCUMENT_TYPES = ['offer', 'dunning_notice', 'signed_document'] as const;
 
 /**
  * Jobs a token may see on the Spooler page: the kinds it holds the domain scopes for, and the document sends of the
@@ -32,7 +32,9 @@ export function requiredScopesForSpoolJob(job: Pick<SpoolJobEntity, 'kind' | 'do
           ? 'offers:admin'
           : job.documentType === 'dunning_notice'
             ? 'dunning:admin'
-            : 'invoices:admin';
+            : job.documentType === 'signed_document'
+              ? 'documents:admin'
+              : 'invoices:admin';
 
       return job.payload?.['channel'] === 'letter' ? [domain, 'letters:admin'] : [domain];
     }
@@ -66,6 +68,8 @@ export function requiredScopesForSpoolJob(job: Pick<SpoolJobEntity, 'kind' | 'do
     case SpoolJobKind.VEHICLE_ACCIDENT_REPORT:
     case SpoolJobKind.VEHICLE_ATTACHMENT:
       return ['vehicles:admin'];
+    case SpoolJobKind.SIGNED_DOCUMENT:
+      return ['documents:admin'];
     default:
       // Unknown kinds are never actionable by tokens (fail closed).
       return ['billing:admin', 'spooler:admin', '__unknown_spool_kind__:admin'];

@@ -8,6 +8,7 @@ describe('BillingDocumentTermsConfigService', () => {
     'BILLING_DEFAULT_DELIVERY_TERMS_CODE',
     'BILLING_DEFAULT_DELIVERY_TERMS_PLACE',
     'BILLING_DEFAULT_DELIVERY_TERMS_TEXT',
+    'BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE',
   ] as const;
   const createService = (): BillingDocumentTermsConfigService => {
     const service = new BillingDocumentTermsConfigService();
@@ -69,5 +70,34 @@ describe('BillingDocumentTermsConfigService', () => {
 
     expect(service.resolve({ paymentDueDays: 7 }, { paymentDueDays: 10 }).paymentDueDays).toBe(7);
     expect(service.resolve(undefined, { paymentDueDays: null }).paymentDueDays).toBe(30);
+  });
+
+  it('uses the per-language default delivery terms text for documents in that language', () => {
+    process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE = 'CUSTOM';
+    process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT = 'Online access';
+    process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE = 'Online-Zugang';
+
+    const service = createService();
+
+    expect(service.resolveFor('de').deliveryTerms).toEqual({
+      code: DeliveryTermsCode.CUSTOM,
+      place: null,
+      text: 'Online-Zugang',
+    });
+    expect(service.resolveFor('en').deliveryTerms?.text).toBe('Online access');
+    expect(service.resolve().deliveryTerms?.text).toBe('Online access');
+    expect(
+      service.resolveFor('de', {
+        paymentDueDays: null,
+        deliveryTerms: { code: DeliveryTermsCode.EXW, place: null, text: null },
+      }).deliveryTerms?.code,
+    ).toBe(DeliveryTermsCode.EXW);
+  });
+
+  it('accepts a German-only default text', () => {
+    process.env.BILLING_DEFAULT_DELIVERY_TERMS_CODE = 'CUSTOM';
+    process.env.BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE = 'Online-Zugang';
+
+    expect(createService().resolveFor('de').deliveryTerms?.text).toBe('Online-Zugang');
   });
 });

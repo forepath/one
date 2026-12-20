@@ -6,7 +6,7 @@ import {
   FileStorageScope,
   type FileStorageScope as FileStorageScopeType,
 } from '@forepath/shared/backend/util-file-storage';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { isUUID, validate } from 'class-validator';
 
@@ -19,6 +19,7 @@ import { assertGlobalAccounting, resolveAccountingScope } from '../../accounting
 import { CostCenterBookingsQueryDto } from '../../cost-centers/dto/cost-center.dto';
 import { CostCentersAdminService } from '../../cost-centers/services/cost-centers-admin.service';
 import { resolveCostCenterReadScope } from '../../cost-centers/utils/cost-center-scope.util';
+import { DocumentDeliveryClaimsService } from '../../documents/services/document-delivery-claims.service';
 import { CollectionService } from '../../dunning/services/collection.service';
 import { DunningService } from '../../dunning/services/dunning.service';
 import { OffersAdminService } from '../../offers/services/offers-admin.service';
@@ -28,6 +29,7 @@ import { InvoiceService } from '../../services/invoice.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
 import { SupplierInvoicesAdminService } from '../../services/supplier-invoices-admin.service';
 import { TenantsGlobalViewsConfigService } from '../../services/tenants-global-views-config.service';
+import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import type { SpoolJobEntity } from '../entities/spool-job.entity';
 import {
   ACCOUNTING_EXPORT_KINDS,
@@ -93,6 +95,7 @@ export class SpoolExportArchiveService {
   constructor(
     private readonly fileStorage: FileStorageService,
     private readonly registry: StoredFileRegistryService,
+    @Optional() private readonly platformSeal?: PlatformPdfSealService,
   ) {}
 
   async archive(
@@ -101,6 +104,13 @@ export class SpoolExportArchiveService {
     output: SpoolOutputFile,
     now = new Date(),
   ): Promise<{ storedFileId: string; storageKey: string }> {
+    // Generated PDFs (logbooks, accident reports, ...) get the platform seal; the job's download is the sealed file.
+    if (this.platformSeal) {
+      output.content = await runWithTenantId(ownerTenantId, () =>
+        this.platformSeal!.seal(output.content, { tenantId: ownerTenantId }),
+      );
+    }
+
     const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-');
     const hash = createHash('sha256').update(output.content).digest('hex').slice(0, 8);
     const storageKey = `${safeFileName(ownerTenantId, 'tenant')}/${now.toISOString().slice(0, 4)}/${stamp}-${hash}-${safeFileName(output.fileName, 'export')}`;
@@ -226,6 +236,33 @@ export class OfferDocumentSpoolHandler implements SpoolKindHandler {
     );
 
     return { output: { content: buffer, fileName: safeFileName(filename), contentType: PDF } };
+  }
+}
+
+/** `print.signed_document`: final signed PDF (default) or content PDF of a signable document. */
+@Injectable()
+export class SignedDocumentSpoolHandler implements SpoolKindHandler {
+  readonly kind = SpoolJobKind.SIGNED_DOCUMENT;
+
+  constructor(
+    private readonly fileStorage: FileStorageService,
+    @Optional() private readonly documents?: DocumentDeliveryClaimsService,
+  ) {}
+
+  async run(job: SpoolJobEntity): Promise<SpoolRunResult> {
+    const documentId = uuidOf(job, 'documentId');
+    const which = stringOf(job, 'document', ['final', 'content']) === 'content' ? 'content' : 'final';
+    const document = await this.documents?.findById(documentId);
+    const storageKey = which === 'final' ? document?.finalStorageKey : document?.contentStorageKey;
+
+    if (!document || !storageKey) {
+      throw new SpoolPermanentError('The document has no such PDF');
+    }
+
+    const content = await permanentOnMissing(this.fileStorage.readFile(FileStorageScope.documentsSigned, storageKey));
+    const fileName = which === 'final' ? `${document.number}-signed.pdf` : `${document.number}.pdf`;
+
+    return { output: { content, fileName: safeFileName(fileName), contentType: PDF } };
   }
 }
 
@@ -457,6 +494,7 @@ export const DOWNLOAD_SPOOL_HANDLERS = [
   DunningNoticeSpoolHandler,
   CollectionCaseFileSpoolHandler,
   OfferDocumentSpoolHandler,
+  SignedDocumentSpoolHandler,
   SupplierInvoiceDocumentSpoolHandler,
   DatevExportDownloadSpoolHandler,
   AccountingExportSpoolHandler,

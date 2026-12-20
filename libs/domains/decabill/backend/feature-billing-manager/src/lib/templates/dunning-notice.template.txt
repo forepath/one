@@ -1,13 +1,13 @@
 {{levelName}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We have not yet received full payment for invoice {{invoiceNumber}}.
+{{{t "email.dunningNotice.intro" invoiceNumber=invoiceNumber}}}
 
-Amount due: {{amountLabel}}{{#if chargesLabel}} (including {{chargesLabel}} of charges){{/if}}{{#if customerReference}}
-Your reference: {{customerReference}}{{/if}}
-Please pay by {{deadlineLabel}}.
+{{{t "email.common.amountDue"}}} {{amountLabel}}{{#if chargesLabel}} {{{t "email.dunningNotice.chargesIncluded" charges=chargesLabel}}}{{/if}}{{#if customerReference}}
+{{{t "email.common.yourReference"}}} {{customerReference}}{{/if}}
+{{{t "email.dunningNotice.payBy" deadline=deadlineLabel}}}
 
-The notice {{noticeNumber}} is attached to this email. You can also view it and pay from your billing account.
+{{{t "email.dunningNotice.attached" noticeNumber=noticeNumber}}}
 
-If you have already paid in the meantime, please disregard this message.
+{{{t "email.dunningNotice.disregard"}}}

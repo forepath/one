@@ -14,6 +14,8 @@ export interface IdentityEmailPublishInput {
   to: string;
   templateKey: 'email-confirmation' | 'password-reset' | 'login-2fa' | 'backup-code-used' | 'backup-codes-rotated';
   templateContext: Record<string, unknown>;
+  /** Account the email is about; lets the consuming app pick the account's preferred output language. */
+  userId?: string;
 }
 
 /**

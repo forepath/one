@@ -1,3 +1,4 @@
+import { outputFormatter, type OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 
@@ -13,6 +14,7 @@ import { SubscriptionAddonsRepository } from '../repositories/subscription-addon
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { lineText } from '../utils/line-text.util';
 import {
   PLAN_PRICE_MIGRATE_ADJUSTMENT_KINDS,
   PLAN_PRICE_MIGRATE_CREDIT_REASON,
@@ -44,7 +46,10 @@ import {
 } from '../utils/subscription-currency-pricing.util';
 
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
-import type { PeriodPriceChangeBillingOutcome } from './period-price-change-billing.types';
+import type {
+  PeriodPriceChangeBillingOutcome,
+  PeriodPriceChangeSettlementParams,
+} from './period-price-change-billing.types';
 import { PricingService } from './pricing.service';
 import { ProviderServerTypesService } from './provider-server-types.service';
 import { SubscriptionConfigChangeBillingService } from './subscription-config-change-billing.service';
@@ -278,8 +283,7 @@ export class ServicePlanPriceRecalcService {
       carrySourceRef: currencyPriceRecalcCarrySourceRef(runDate, subscription.id),
       adjustmentKinds: PRICE_RECALC_ADJUSTMENT_KINDS,
       creditReason: PRICE_RECALC_CREDIT_REASON,
-      description: `Daily price recalculation ${runDate} (${subscription.number})`,
-      creditLineDescription: `Daily price recalculation ${runDate} credit (${subscription.number})`,
+      ...priceChangeLineTexts('priceRecalc', runDate, subscription.number),
       auditProcess: 'subscription.price_recalc.billing',
       auditIdKey: 'priceRecalcRef',
       auditIdValue: primarySourceRef,
@@ -637,8 +641,7 @@ export class ServicePlanPriceRecalcService {
       carrySourceRef: priceRecalcCarrySourceRef(runDate, subscription.id),
       adjustmentKinds: PRICE_RECALC_ADJUSTMENT_KINDS,
       creditReason: PRICE_RECALC_CREDIT_REASON,
-      description: `Daily price recalculation ${runDate} (${subscription.number})`,
-      creditLineDescription: `Daily price recalculation ${runDate} credit (${subscription.number})`,
+      ...priceChangeLineTexts('priceRecalc', runDate, subscription.number),
       auditProcess: 'subscription.price_recalc.billing',
       auditIdKey: 'priceRecalcRef',
       auditIdValue: priceRecalcPrimarySourceRef(runDate, subscription.id),
@@ -752,8 +755,7 @@ export class ServicePlanPriceRecalcService {
         carrySourceRef: planPriceMigrateCarrySourceRef(changeId, subscription.id),
         adjustmentKinds: PLAN_PRICE_MIGRATE_ADJUSTMENT_KINDS,
         creditReason: PLAN_PRICE_MIGRATE_CREDIT_REASON,
-        description: `Service plan price update ${runDate} (${subscription.number})`,
-        creditLineDescription: `Service plan price update ${runDate} credit (${subscription.number})`,
+        ...priceChangeLineTexts('planPriceUpdate', runDate, subscription.number),
         auditProcess: 'subscription.plan_price_migrate.billing',
         auditIdKey: 'planPriceMigrateRef',
         auditIdValue: planPriceMigratePrimarySourceRef(changeId, subscription.id),
@@ -942,4 +944,24 @@ export class ServicePlanPriceRecalcService {
   getWithdrawalPeriodDays(): number {
     return getStatutoryWithdrawalPeriodDays();
   }
+}
+
+/**
+ * Open position and credit note texts of a price change (`lines.priceRecalc` / `lines.planPriceUpdate` and their
+ * `…Credit` variants), each made in the language of the document it ends up on.
+ */
+function priceChangeLineTexts(
+  key: 'priceRecalc' | 'planPriceUpdate',
+  runDate: string,
+  subscriptionNumber: string,
+): Pick<PeriodPriceChangeSettlementParams, 'description' | 'creditLineDescription'> {
+  const params = (language: OutputLanguage) => ({
+    date: outputFormatter(language).date(runDate),
+    number: subscriptionNumber,
+  });
+
+  return {
+    description: (language) => lineText(language, key, params(language)),
+    creditLineDescription: (language) => lineText(language, `${key}Credit`, params(language)),
+  };
 }

@@ -1,0 +1,508 @@
+<div class="doc-detail border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="doc-detail-page">
+  <fpc-page-header [title]="document()?.title ?? ''">
+    <a
+      fpcPageHeaderTitle
+      routerLink="/administration/documents"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="doc-detail-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (document(); as d) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm"
+        ><span class="font-monospace">{{ d.number }}</span></fpc-badge
+      >
+    }
+    @if (document()) {
+      <fpc-badge fpcPageHeaderContext [color]="statusColor()" size="sm" data-testid="doc-detail-status">{{
+        statusLabel()
+      }}</fpc-badge>
+    }
+    @if (dirty()) {
+      <fpc-badge fpcPageHeaderContext color="warning" size="sm" data-testid="doc-detail-unsaved">{{
+        unsavedLabel
+      }}</fpc-badge>
+    }
+    @if (document()?.hasContent) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [title]="contentPdfLabel"
+        [ariaLabel]="contentPdfLabel"
+        (clicked)="downloadContent()"
+        data-testid="doc-detail-download-content"
+      >
+        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (document()?.hasFinal) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [title]="signedPdfLabel"
+        [ariaLabel]="signedPdfLabel"
+        (clicked)="downloadFinal()"
+        data-testid="doc-detail-download-final"
+      >
+        <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (document()?.status === 'completed') {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [disabled]="acting()"
+        [title]="emailCopyLabel"
+        [ariaLabel]="emailCopyLabel"
+        (clicked)="deliver('email')"
+        data-testid="doc-detail-deliver-email"
+      >
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (document()?.status === 'completed') {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [disabled]="acting()"
+        [title]="letterCopyLabel"
+        [ariaLabel]="letterCopyLabel"
+        (clicked)="deliver('letter')"
+        data-testid="doc-detail-deliver-letter"
+      >
+        <i class="bi bi-mailbox" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (document()?.status === 'completed') {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [title]="printLabel"
+        [ariaLabel]="printLabel"
+        (clicked)="print()"
+        data-testid="doc-detail-print"
+      >
+        <i class="bi bi-printer" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (document()?.status === 'in_progress') {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="danger"
+        [disabled]="acting()"
+        (clicked)="openVoid()"
+        data-testid="doc-detail-void"
+        >{{ voidLabel }}</fpc-button
+      >
+    }
+    @if (isDraft()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="dark"
+        iconOnly
+        [disabled]="acting()"
+        [title]="deleteLabel"
+        [ariaLabel]="deleteLabel"
+        (clicked)="deleteOpen.set(true)"
+        data-testid="doc-detail-delete"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+    }
+    @if (isDraft()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="secondary"
+        [disabled]="!canSend()"
+        [loading]="acting()"
+        (clicked)="sendOpen.set(true)"
+        data-testid="doc-detail-send"
+        >{{ sendLabel }}</fpc-button
+      >
+    }
+    @if (isDraft()) {
+      <fpc-button
+        fpcPageHeaderActions
+        variant="primary"
+        [disabled]="!canSave()"
+        [loading]="saving()"
+        (clicked)="save()"
+        data-testid="doc-detail-save"
+        >{{ saveLabel }}</fpc-button
+      >
+    }
+  </fpc-page-header>
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-detail-error" />
+  }
+  @if (downloadError(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
+  }
+  @if (feedback(); as message) {
+    <fpc-alert [flush]="true" variant="success" [message]="message" data-testid="doc-detail-feedback" />
+  }
+  @if (printQueued()) {
+    <fpc-alert
+      [flush]="true"
+      variant="success"
+      [message]="printQueuedText"
+      dismissible
+      (closed)="printQueued.set(false)"
+    />
+  }
+  @if (mySigningParty()) {
+    <fpc-alert [flush]="true" variant="info" [message]="signHint" data-testid="doc-detail-sign-hint">
+      <fpc-button fpcAlertActions variant="primary" (clicked)="openSigning()" data-testid="doc-detail-sign">{{
+        signLabel
+      }}</fpc-button>
+    </fpc-alert>
+  }
+  @if (suggestedCustomer()) {
+    <fpc-alert [flush]="true" variant="info" [message]="suggestCustomerText" data-testid="doc-detail-suggest-customer">
+      <fpc-button fpcAlertActions variant="secondary" (clicked)="addSuggestedCustomer()">{{
+        addCustomerLabel
+      }}</fpc-button>
+    </fpc-alert>
+  }
+  @if (sendProblems().length > 0) {
+    <fpc-alert [flush]="true" variant="warning" [heading]="problemsTitle" data-testid="doc-detail-problems">
+      <ul class="mb-0 ps-3">
+        @for (problem of sendProblems(); track $index) {
+          <li>{{ problem }}</li>
+        }
+      </ul>
+    </fpc-alert>
+  }
+
+  @if (document(); as d) {
+    @if (draft(); as dr) {
+      <fpc-tab-group
+        class="flex-shrink-0"
+        [ariaLabel]="tabsLabel"
+        [activeId]="tab()"
+        (activeIdChange)="selectTab($event)"
+      >
+        <fpc-tab id="content" [label]="contentTab" />
+        <fpc-tab id="parties" [label]="partiesTab" />
+        <fpc-tab id="links" [label]="linksTab" />
+        <fpc-tab id="settings" [label]="settingsTab" />
+        <fpc-tab id="activity" [label]="activityTab" />
+      </fpc-tab-group>
+
+      @switch (tab()) {
+        @case ('content') {
+          @if (isDraft()) {
+            <fpc-split-pane
+              class="flex-grow-1 min-h-0"
+              fixed="end"
+              [defaultSize]="560"
+              [min]="320"
+              [max]="900"
+              storageKey="decabill-document-preview"
+              [separatorLabel]="splitLabel"
+            >
+              <div fpcSplitPaneStart class="doc-detail__main">
+                <div class="row g-2">
+                  <div class="col-md-8">
+                    <fpc-form-field forId="docDetailTitle" i18n-label="@@featureDocumentsAdmin-colTitle" label="Title">
+                      <fpc-form-control
+                        controlId="docDetailTitle"
+                        name="docDetailTitle"
+                        maxLength="200"
+                        [ngModel]="dr.title"
+                        (ngModelChange)="patch({ title: $event })"
+                        data-testid="doc-detail-title"
+                      />
+                    </fpc-form-field>
+                  </div>
+                  <div class="col-md-4">
+                    <fpc-form-field
+                      forId="docDetailLanguage"
+                      i18n-label="@@featureDocumentsAdmin-colLanguage"
+                      label="Language"
+                    >
+                      <fpc-form-control
+                        controlType="select"
+                        controlId="docDetailLanguage"
+                        name="docDetailLanguage"
+                        [ngModel]="dr.language"
+                        (ngModelChange)="setLanguage($event)"
+                        data-testid="doc-detail-language"
+                      >
+                        @for (option of languages; track option.id) {
+                          <option [value]="option.id">{{ option.label }}</option>
+                        }
+                      </fpc-form-control>
+                    </fpc-form-field>
+                  </div>
+                </div>
+                <framework-document-definition-editor
+                  class="mt-3"
+                  [definition]="dr.definition"
+                  [language]="dr.language"
+                  (definitionChange)="patch({ definition: $event })"
+                />
+              </div>
+              <framework-document-preview-pane
+                fpcSplitPaneEnd
+                [pdf]="preview()"
+                [loading]="previewLoading()"
+                [error]="previewError()"
+                [stale]="previewStale()"
+                (refresh)="refreshPreview()"
+              />
+            </fpc-split-pane>
+          } @else {
+            <div class="doc-detail__main">
+              @if (content()) {
+                <framework-document-content-viewer
+                  [pdf]="content()"
+                  [fields]="d.hasFinal ? [] : d.fields"
+                  [roles]="sentRoles()"
+                  [parties]="d.parties"
+                />
+              } @else {
+                <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>
+              }
+            </div>
+          }
+        }
+        @case ('parties') {
+          <framework-document-parties-table
+            [editable]="isDraft()"
+            [drafts]="dr.parties"
+            [parties]="d.parties"
+            [documentStatus]="d.status"
+            [roles]="roleOptions()"
+            [busy]="acting()"
+            [loading]="loadingDetail()"
+            (partiesChange)="patch({ parties: $event })"
+            (resend)="resend($event)"
+            (replace)="openReplace($event)"
+            (paper)="openPaper($event)"
+            (refresh)="reload()"
+          />
+        }
+        @case ('links') {
+          <framework-document-links-table
+            [links]="d.links"
+            [disabled]="acting()"
+            [loading]="loadingDetail()"
+            (add)="addLink($event)"
+            (remove)="removeLink($event)"
+            (refresh)="reload()"
+          />
+        }
+        @case ('settings') {
+          <div class="doc-detail__scroll">
+            <framework-document-settings-form
+              [settings]="dr.settings"
+              [disabled]="!isDraft()"
+              (settingsChange)="patch({ settings: $event })"
+            />
+          </div>
+        }
+        @case ('activity') {
+          <framework-document-activity-table
+            [events]="d.events"
+            [signatures]="d.signatures"
+            [parties]="d.parties"
+            [loading]="loadingDetail()"
+            (refresh)="reload()"
+          />
+        }
+      }
+    }
+  } @else if (loadingDetail()) {
+    <div class="d-flex justify-content-center py-5"><fpc-spinner /></div>
+  }
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="sendOpen"
+  [title]="sendTitle"
+  [message]="sendMessage"
+  [confirmLabel]="sendLabel"
+  (confirmed)="confirmSend()"
+/>
+
+<fpc-confirm-dialog
+  [(open)]="voidOpen"
+  [title]="voidTitle"
+  [message]="voidMessage"
+  [confirmLabel]="voidLabel"
+  danger
+  (confirmed)="confirmVoid()"
+>
+  <fpc-item-card
+    class="d-block mt-3"
+    title="Reason"
+    i18n-title="@@featureDocumentsAdmin-voidReason"
+    data-testid="doc-detail-void-reason-card"
+  >
+    <fpc-form-control
+      controlType="textarea"
+      controlId="docDetailVoidReason"
+      name="docDetailVoidReason"
+      [ariaLabel]="voidReasonLabel"
+      [required]="true"
+      [maxLength]="voidReasonMax"
+      [ngModel]="voidReason()"
+      (ngModelChange)="voidReason.set($event)"
+      data-testid="doc-detail-void-reason"
+    />
+  </fpc-item-card>
+</fpc-confirm-dialog>
+
+<fpc-confirm-dialog
+  [(open)]="deleteOpen"
+  [title]="deleteTitle"
+  [message]="deleteMessage"
+  [confirmLabel]="deleteLabel"
+  danger
+  (confirmed)="confirmDelete()"
+/>
+
+<fpc-modal [(open)]="replaceOpen" [title]="replaceTitle">
+  @if (replaceOpen()) {
+    @let form = replaceForm();
+    <div class="d-flex flex-column gap-3" data-testid="doc-replace-form">
+      <fpc-item-card
+        class="d-block"
+        title="New party"
+        i18n-title="@@featureDocumentsAdmin-replacePartyCard"
+        data-testid="doc-replace-party-card"
+      >
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <fpc-form-field forId="docReplaceKind" i18n-label="@@featureDocumentsAdmin-partyKind" label="Kind">
+              <fpc-form-control
+                controlType="select"
+                controlId="docReplaceKind"
+                name="docReplaceKind"
+                [ngModel]="form.kind"
+                (ngModelChange)="patchReplace({ kind: $event, userId: '' })"
+              >
+                @for (option of replaceKinds; track option.id) {
+                  <option [value]="option.id">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (form.kind === 'external') {
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docReplaceName"
+                i18n-label="@@featureDocumentsEditor-partyName"
+                label="Name"
+                required
+              >
+                <fpc-form-control
+                  controlId="docReplaceName"
+                  name="docReplaceName"
+                  [ngModel]="form.name"
+                  (ngModelChange)="patchReplace({ name: $event })"
+                  data-testid="doc-replace-name"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-field
+                forId="docReplaceEmail"
+                i18n-label="@@featureDocumentsEditor-partyEmail"
+                label="Email"
+                required
+              >
+                <fpc-form-control
+                  inputType="email"
+                  controlId="docReplaceEmail"
+                  name="docReplaceEmail"
+                  [ngModel]="form.email"
+                  (ngModelChange)="patchReplace({ email: $event })"
+                  data-testid="doc-replace-email"
+                />
+              </fpc-form-field>
+            </div>
+          } @else {
+            <div class="col-sm-6">
+              <fpc-form-field
+                forId="docReplaceUser"
+                i18n-label="@@featureDocumentsAdmin-partyAccount"
+                label="Account"
+                required
+              >
+                <framework-billing-admin-user-select
+                  inputId="docReplaceUser"
+                  [roles]="replaceRoles(form.kind)"
+                  [selectedUserId]="form.userId"
+                  (selectedUserIdChange)="patchReplace({ userId: $event })"
+                />
+              </fpc-form-field>
+            </div>
+          }
+        </div>
+      </fpc-item-card>
+      <fpc-item-card
+        class="d-block"
+        title="Reason"
+        i18n-title="@@featureDocumentsAdmin-voidReason"
+        data-testid="doc-replace-reason-card"
+      >
+        <fpc-form-control
+          controlId="docReplaceReason"
+          name="docReplaceReason"
+          [ariaLabel]="voidReasonLabel"
+          [maxLength]="voidReasonMax"
+          [ngModel]="form.reason"
+          (ngModelChange)="patchReplace({ reason: $event })"
+          data-testid="doc-replace-reason"
+        />
+      </fpc-item-card>
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!replaceValid() || acting()"
+      (clicked)="submitReplace()"
+      data-testid="doc-replace-submit"
+      >{{ replaceTitle }}</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<fpc-modal [(open)]="paperOpen" size="xl" [title]="paperTitle">
+  @if (paperOpen()) {
+    <div class="d-flex flex-column gap-3">
+      @if (paperError(); as message) {
+        <fpc-alert variant="danger" [message]="message" />
+      }
+      <framework-paper-signature-capture
+        idPrefix="docAdminPaper"
+        [fields]="paperFields()"
+        [disabled]="paperSubmitting()"
+        (captureChange)="paperCapture.set($event)"
+      />
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button
+      variant="primary"
+      [disabled]="!paperCapture()"
+      [loading]="paperSubmitting()"
+      (clicked)="submitPaper()"
+      data-testid="doc-paper-submit"
+      >{{ paperTitle }}</fpc-button
+    >
+  </div>
+</fpc-modal>
+
+<framework-unsaved-changes-dialog [prompt]="leavePrompt" />

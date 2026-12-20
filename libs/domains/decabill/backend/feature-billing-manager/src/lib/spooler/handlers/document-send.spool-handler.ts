@@ -1,7 +1,13 @@
+import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import { DeliverableDocumentType, DocumentDeliveryChannel } from '../../constants/document-delivery.constants';
 import { InvoiceStatus, OPEN_OVERDUE_INVOICE_STATUSES } from '../../constants/invoice-status.constants';
+import { DocumentEventType, DocumentStatus } from '../../documents/constants/document.constants';
+import type { DocumentEntity } from '../../documents/entities/document.entity';
+import { DocumentEventsRepository } from '../../documents/repositories/document-events.repository';
+import { DocumentDeliveryClaimsService } from '../../documents/services/document-delivery-claims.service';
+import { DocumentNotificationsService } from '../../documents/services/document-notifications.service';
 import type { DunningNoticeEntity } from '../../dunning/entities/dunning-notice.entity';
 import { DunningCasesRepository, DunningNoticesRepository } from '../../dunning/repositories/dunning.repositories';
 import { DunningDocumentsService } from '../../dunning/services/dunning-documents.service';
@@ -36,7 +42,8 @@ type DeliverableDocument =
   | { type: DeliverableDocumentType.INVOICE | DeliverableDocumentType.CREDIT_NOTE; invoice: InvoiceEntity }
   | { type: DeliverableDocumentType.OFFER; offer: OfferEntity }
   | { type: DeliverableDocumentType.ORDER_CONFIRMATION; offer: OfferEntity }
-  | { type: DeliverableDocumentType.DUNNING_NOTICE; notice: DunningNoticeEntity; invoice: InvoiceEntity };
+  | { type: DeliverableDocumentType.DUNNING_NOTICE; notice: DunningNoticeEntity; invoice: InvoiceEntity }
+  | { type: DeliverableDocumentType.SIGNED_DOCUMENT; document: DocumentEntity };
 
 function documentUserId(document: DeliverableDocument): string {
   if (document.type === DeliverableDocumentType.OFFER || document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
@@ -44,6 +51,8 @@ function documentUserId(document: DeliverableDocument): string {
   }
 
   if (document.type === DeliverableDocumentType.DUNNING_NOTICE) return document.notice.userId;
+
+  if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) return document.document.customerUserId as string;
 
   return document.invoice.userId;
 }
@@ -76,6 +85,10 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     private readonly offerConfirmationService: OfferConfirmationService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly signedDocuments?: DocumentDeliveryClaimsService,
+    @Optional() private readonly documentNotifications?: DocumentNotificationsService,
+    @Optional() private readonly documentEvents?: DocumentEventsRepository,
+    @Optional() private readonly fileStorage?: FileStorageService,
   ) {}
 
   async run(job: SpoolJobEntity): Promise<SpoolRunResult> {
@@ -148,7 +161,9 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
   private async sendEmail(document: DeliverableDocument): Promise<void> {
     let queued: boolean;
 
-    if (document.type === DeliverableDocumentType.OFFER) {
+    if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
+      queued = (await this.documentNotifications?.deliverToCustomer(document.document)) ?? false;
+    } else if (document.type === DeliverableDocumentType.OFFER) {
       const storageKey = await this.offerArchiveService.getStoredPdfKey(document.offer);
 
       queued = await this.billingEmailPublisher.publishOfferArchived(document.offer, storageKey);
@@ -239,6 +254,21 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     documentDate: Date | null;
     pdfs: Buffer[];
   }> {
+    if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
+      const signed = document.document;
+
+      if (!this.fileStorage || !signed.finalStorageKey) {
+        throw new SpoolPermanentError('The signed document has no final PDF');
+      }
+
+      return {
+        userId: signed.customerUserId as string,
+        documentNumber: signed.number,
+        documentDate: signed.completedAt ?? null,
+        pdfs: [await this.fileStorage.readFile(FileStorageScope.documentsSigned, signed.finalStorageKey)],
+      };
+    }
+
     if (document.type === DeliverableDocumentType.OFFER) {
       const offer = document.offer;
       const pdf = await this.offerPdfService.readPdf(await this.offerArchiveService.getStoredPdfKey(offer));
@@ -314,6 +344,22 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     documentId: string,
     claimedAt: Date | null,
   ): Promise<DeliverableDocument> {
+    if (type === DeliverableDocumentType.SIGNED_DOCUMENT) {
+      const signed = await this.signedDocuments?.findById(documentId);
+
+      if (!signed) {
+        throw new SpoolPermanentError('The document no longer exists');
+      }
+
+      if (claimedAt) assertClaim(signed.deliveredAt, claimedAt);
+
+      if (signed.status !== DocumentStatus.COMPLETED || !signed.finalStorageKey || !signed.customerUserId) {
+        throw new SpoolPermanentError('Only completed documents of a customer are sent');
+      }
+
+      return { type, document: signed };
+    }
+
     if (type === DeliverableDocumentType.OFFER) {
       const offer = await this.offersRepository.findByIdOrThrow(documentId);
 
@@ -381,6 +427,16 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
   }
 
   private async loadUnsentDocumentUserId(type: DeliverableDocumentType, documentId: string): Promise<string> {
+    if (type === DeliverableDocumentType.SIGNED_DOCUMENT) {
+      const signed = await this.signedDocuments?.findById(documentId);
+
+      if (!signed) {
+        throw new BadRequestException('The document no longer exists');
+      }
+
+      return this.documentDelivery.assertSignedDocumentSendable(signed);
+    }
+
     if (type === DeliverableDocumentType.DUNNING_NOTICE) {
       const notice = await this.dunningNotices.findById(documentId);
 
@@ -455,6 +511,27 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
       return;
     }
 
+    if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
+      const signed = document.document;
+
+      await this.documentEvents?.append({
+        documentId: signed.id,
+        type: DocumentEventType.DELIVERED,
+        actorUserId: payload.adminUserId,
+        details: { channel, spoolJobId: job.id, supplementary: payload.supplementary === true },
+      });
+      await this.auditLog.log({
+        process: `document.send${suffix}`,
+        level: 'info',
+        message: `Sent signed document ${signed.number} to the customer${how}`,
+        userId: signed.customerUserId ?? undefined,
+        correlationId: signed.id,
+        context: { ...context, documentId: signed.id, number: signed.number },
+      });
+
+      return;
+    }
+
     if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
       const offer = document.offer;
       const confirmationNumber = offer.confirmationNumber ?? buildOrderConfirmationNumber(offer);
@@ -510,7 +587,9 @@ export class DocumentSendSpoolHandler implements SpoolKindHandler {
     }
 
     try {
-      if (document.type === DeliverableDocumentType.OFFER) {
+      if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) {
+        publisher.publishDocument('document.delivered', document.document, { channel: context.channel });
+      } else if (document.type === DeliverableDocumentType.OFFER) {
         publisher.publishOfferSent(document.offer, context);
       } else if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {
         publisher.publishOfferConfirmationSent(document.offer, context);
@@ -552,6 +631,8 @@ function assertClaim(current: Date | null | undefined, claimedAt: Date): void {
 }
 
 function documentNumberOf(document: DeliverableDocument): string {
+  if (document.type === DeliverableDocumentType.SIGNED_DOCUMENT) return document.document.number;
+
   if (document.type === DeliverableDocumentType.OFFER) return document.offer.offerNumber ?? document.offer.id;
 
   if (document.type === DeliverableDocumentType.ORDER_CONFIRMATION) {

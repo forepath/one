@@ -214,6 +214,9 @@
       "@forepath/shared/backend/util-otel/bullmq": [
         "libs/domains/shared/backend/util-otel/src/bullmq.ts"
       ],
+      "@forepath/shared/backend/util-i18n": [
+        "libs/domains/shared/backend/util-i18n/src/index.ts"
+      ],
       "@forepath/shared/backend/util-email": [
         "libs/domains/shared/backend/util-email/src/index.ts"
       ],

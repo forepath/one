@@ -1,0 +1,18 @@
+{{{t "documents.email.signatureRequested.title"}}}
+
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{{t "documents.email.signatureRequested.intro" senderName=senderName documentTitle=documentTitle documentNumber=documentNumber}}}
+{{#if message}}
+
+{{{t "documents.email.common.message"}}}
+{{{message}}}
+{{/if}}
+{{#if expiresAtLabel}}
+
+{{{t "documents.email.common.signBy" date=expiresAtLabel}}}
+{{/if}}
+
+{{{t "documents.email.common.action"}}}: {{{signingUrl}}}
+
+{{#if personalLink}}{{{t "documents.email.common.linkHint"}}}{{else}}{{{t "documents.email.common.accountHint"}}}{{/if}}

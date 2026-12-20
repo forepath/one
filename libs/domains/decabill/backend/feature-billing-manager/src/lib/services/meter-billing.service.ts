@@ -1,3 +1,4 @@
+import type { OutputLanguage } from '@forepath/shared/backend';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { Injectable, Optional } from '@nestjs/common';
 
@@ -15,6 +16,7 @@ import { ServiceTypeMetersRepository } from '../repositories/service-type-meters
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { UsageRecordsRepository } from '../repositories/usage-records.repository';
 import { minBillableAmount, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { DEFAULT_LINE_LANGUAGE, lineText } from '../utils/line-text.util';
 import {
   aggregateMeterValues,
   computeBillableMeterValue,
@@ -189,7 +191,11 @@ export class MeterBillingService {
     plan: ServicePlanEntity;
     periodStart: Date;
     periodEnd: Date;
+    /** Language of the invoice the lines go on (default: English). */
+    language?: OutputLanguage;
   }): Promise<MeterChargeLine[]> {
+    const language = params.language ?? DEFAULT_LINE_LANGUAGE;
+
     if (params.plan.billInAdvance === true) {
       return [];
     }
@@ -239,10 +245,8 @@ export class MeterBillingService {
         continue;
       }
 
-      const unitSuffix = meter.unitLabel ? ` (${meter.unitLabel})` : '';
-
       lines.push({
-        description: `Usage: ${meter.name}${unitSuffix}`,
+        description: lineText(language, 'usage', { meter: meterLineLabel(meter) }),
         quantity: 1,
         unitPriceNet,
         meterId: meter.id,
@@ -301,11 +305,10 @@ export class MeterBillingService {
           continue;
         }
 
-        const unitSuffix = meter.unitLabel ? ` (${meter.unitLabel})` : '';
-        const addonLabel = subscriptionAddon.addonNameSnapshot || 'Addon';
+        const addonLabel = subscriptionAddon.addonNameSnapshot || lineText(language, 'addonFallback');
 
         lines.push({
-          description: `Usage: ${meter.name}${unitSuffix} — ${addonLabel}`,
+          description: lineText(language, 'usageAddon', { meter: meterLineLabel(meter), addon: addonLabel }),
           quantity: 1,
           unitPriceNet,
           meterId: meter.id,
@@ -640,4 +643,9 @@ export class MeterBillingService {
       return true;
     });
   }
+}
+
+/** Meter name with its unit as entered by the administrators (`Traffic (GB)`). */
+function meterLineLabel(meter: { name: string; unitLabel?: string | null }): string {
+  return meter.unitLabel ? `${meter.name} (${meter.unitLabel})` : meter.name;
 }

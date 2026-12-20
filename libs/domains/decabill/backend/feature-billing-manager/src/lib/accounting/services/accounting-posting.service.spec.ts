@@ -213,6 +213,32 @@ describe('AccountingPostingService', () => {
     expect(line(entry, 'acc-vat-out-7')[0]).toEqual(expect.objectContaining({ credit: 0.7 }));
   });
 
+  it('writes journal texts in the tenant default language and keeps the invoice number', async () => {
+    rows.set(InvoiceLineItemEntity, [{ invoiceId: 'inv-1', lineNet: 100, lineTax: 19, taxRate: 19 }]);
+    rows.set(InvoiceEntity, [invoice({ totalGross: 119, subtotalNet: 100, taxTotal: 19 })]);
+
+    await service.onInvoiceIssued(manager as never, 'inv-1');
+
+    expect(posted[0].description).toBe('Invoice INV-2026-00001');
+
+    const german = new AccountingPostingService(
+      {} as never,
+      config as never,
+      charts as never,
+      fiscalYears as never,
+      journal as never,
+      fx as never,
+      assets as never,
+      undefined,
+      undefined,
+      { defaultLanguage: () => 'de' } as never,
+    );
+
+    await german.onInvoiceIssued(manager as never, 'inv-1');
+
+    expect(posted[1].description).toBe('Rechnung INV-2026-00001');
+  });
+
   it('splits revenue of one tax rate per cost center (journal line cost center, DATEV KOST1)', async () => {
     rows.set(InvoiceLineItemEntity, [
       { id: 'l1', invoiceId: 'inv-1', lineNet: 60, lineTax: 11.4, taxRate: 19 },

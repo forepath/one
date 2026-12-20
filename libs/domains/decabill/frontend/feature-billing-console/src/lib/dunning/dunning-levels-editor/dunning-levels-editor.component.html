@@ -140,6 +140,75 @@
               />
             </fpc-form-field>
           </div>
+          <div class="col-12" [attr.data-testid]="'dunning-level-translations-' + (index + 1)">
+            <div class="fw-semibold small">{{ translationsLabel }}</div>
+            <div class="small text-body-secondary mb-2">{{ translationsHint }}</div>
+            <fpc-tab-group
+              [ariaLabel]="translationsLabel"
+              [activeId]="level.translationLanguage"
+              (activeIdChange)="selectTranslation(level, $event)"
+            >
+              @for (language of languages; track language) {
+                <fpc-tab [id]="language" [label]="languageLabel(language)" />
+              }
+            </fpc-tab-group>
+            @let lang = level.translationLanguage;
+            <div class="row g-2 mt-1">
+              <div class="col-md-6">
+                <fpc-form-field
+                  [forId]="'dunningLevelName' + lang + index"
+                  i18n-label="@@featureDunningLevels-name"
+                  label="Name"
+                  i18n-hint="@@featureDunningLevels-translationNameHint"
+                  hint="Empty: the default name."
+                >
+                  <fpc-form-control
+                    [controlId]="'dunningLevelName' + lang + index"
+                    [maxLength]="nameMaxLength"
+                    [(ngModel)]="level.translations[lang].name"
+                    [name]="'dunningLevelName' + lang + index"
+                  />
+                </fpc-form-field>
+              </div>
+              <div class="w-100"></div>
+              <div class="col-md-6">
+                <fpc-form-field
+                  [forId]="'dunningLevelIntro' + lang + index"
+                  i18n-label="@@featureDunningLevels-introLabel"
+                  label="Introduction"
+                  i18n-hint="@@featureDunningLevels-translationIntroHint"
+                  hint="Empty: the default introduction."
+                >
+                  <fpc-form-control
+                    [controlId]="'dunningLevelIntro' + lang + index"
+                    controlType="textarea"
+                    [rows]="3"
+                    [maxLength]="textMaxLength"
+                    [(ngModel)]="level.translations[lang].introText"
+                    [name]="'dunningLevelIntro' + lang + index"
+                  />
+                </fpc-form-field>
+              </div>
+              <div class="col-md-6">
+                <fpc-form-field
+                  [forId]="'dunningLevelClosing' + lang + index"
+                  i18n-label="@@featureDunningLevels-closing"
+                  label="Closing text"
+                  i18n-hint="@@featureDunningLevels-translationClosingHint"
+                  hint="Empty: the default closing text."
+                >
+                  <fpc-form-control
+                    [controlId]="'dunningLevelClosing' + lang + index"
+                    controlType="textarea"
+                    [rows]="3"
+                    [maxLength]="textMaxLength"
+                    [(ngModel)]="level.translations[lang].closingText"
+                    [name]="'dunningLevelClosing' + lang + index"
+                  />
+                </fpc-form-field>
+              </div>
+            </div>
+          </div>
         </div>
       </ng-template>
     </fpc-list-editor>

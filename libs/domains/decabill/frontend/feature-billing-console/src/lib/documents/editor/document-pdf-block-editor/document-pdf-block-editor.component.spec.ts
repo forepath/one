@@ -1,0 +1,88 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  AdminDocumentSourcesService,
+  type TemplateBlock,
+} from '@forepath/decabill/frontend/data-access-billing-console';
+import { of } from 'rxjs';
+
+import { PdfJsLoader } from '../../shared/pdfjs-loader';
+
+import { DocumentPdfBlockEditorComponent } from './document-pdf-block-editor.component';
+
+type PdfBlock = Extract<TemplateBlock, { type: 'pdf' }>;
+
+describe('DocumentPdfBlockEditorComponent', () => {
+  let sources: { upload: jest.Mock; download: jest.Mock };
+
+  function create(block: PdfBlock) {
+    sources = {
+      upload: jest.fn(() =>
+        of({
+          storedFileId: 's-de',
+          pageCount: 2,
+          fileName: 'a.pdf',
+          suggestedFields: [{ type: 'signature', page: 2, x: 0.1, y: 0.8, w: 0.3, h: 0.05, name: 'Sig1' }],
+        }),
+      ),
+      download: jest.fn(() => of(new ArrayBuffer(8))),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AdminDocumentSourcesService, useValue: sources },
+        { provide: PdfJsLoader, useValue: { open: jest.fn(() => new Promise(() => undefined)) } },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(DocumentPdfBlockEditorComponent);
+    const emitted: TemplateBlock[] = [];
+
+    fixture.componentRef.setInput('block', block);
+    fixture.componentRef.setInput('language', 'de');
+    fixture.componentRef.setInput('roles', [{ key: 'client', label: 'Client' }]);
+    fixture.componentInstance.blockChange.subscribe((value) => emitted.push(value));
+    fixture.detectChanges();
+
+    return { fixture, emitted, element: fixture.nativeElement as HTMLElement };
+  }
+
+  it('uploads the PDF of the active language and turns existing signature fields into fields', () => {
+    const { fixture, emitted, element } = create({ id: 'b1', type: 'pdf', files: {}, fields: [] });
+
+    expect(element.querySelector('[data-testid="doc-pdf-missing"]')?.textContent).toContain('German');
+
+    fixture.componentInstance.upload(new File(['%PDF'], 'a.pdf', { type: 'application/pdf' }));
+
+    expect(sources.upload).toHaveBeenCalled();
+    expect(emitted[0]).toEqual(
+      expect.objectContaining({
+        files: { de: { storedFileId: 's-de', pageCount: 2 } },
+        fields: [expect.objectContaining({ type: 'signature', role: 'client', page: 2, required: true })],
+      }),
+    );
+  });
+
+  it('rejects files that are not PDFs or too large', () => {
+    const { fixture } = create({ id: 'b1', type: 'pdf', files: {}, fields: [] });
+
+    fixture.componentInstance.upload(new File(['x'], 'a.png', { type: 'image/png' }));
+    expect(fixture.componentInstance.error()).toBeTruthy();
+
+    const big = new File(['x'], 'big.pdf', { type: 'application/pdf' });
+
+    Object.defineProperty(big, 'size', { value: 16 * 1024 * 1024 });
+    fixture.componentInstance.upload(big);
+    expect(sources.upload).not.toHaveBeenCalled();
+  });
+
+  it('loads the file of the active language and warns about different page counts', () => {
+    const { element } = create({
+      id: 'b1',
+      type: 'pdf',
+      files: { en: { storedFileId: 's-en', pageCount: 3 }, de: { storedFileId: 's-de', pageCount: 2 } },
+      fields: [],
+    });
+
+    expect(sources.download).toHaveBeenCalledWith('s-de');
+    expect(element.querySelector('[data-testid="doc-pdf-page-mismatch"]')).not.toBeNull();
+  });
+});

@@ -154,6 +154,7 @@ export class UsersService {
         to: user.email,
         templateKey: 'email-confirmation',
         templateContext: { code },
+        userId: user.id,
       });
     }
 
@@ -237,6 +238,7 @@ export class UsersService {
         to: dto.email,
         templateKey: 'email-confirmation',
         templateContext: { code: confirmationCode },
+        userId: updated.id,
       });
     }
 

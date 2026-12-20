@@ -1,8 +1,11 @@
 import type { CustomerProfileEntity } from '../../entities/customer-profile.entity';
 import type { BillingIssuerConfig } from '../../services/billing-issuer-config.service';
+import { OfferInvoicingMode } from '../constants/offer-invoicing.constants';
+import { OfferStatus } from '../constants/offer-status.constants';
 import type { OfferLineItemEntity } from '../entities/offer-line-item.entity';
 import type { OfferEntity } from '../entities/offer.entity';
 
+import { buildOrderConfirmationPresentation } from './offer-pdf-presentation.util';
 import { OfferPdfTemplateService } from './offer-pdf-template.service';
 
 describe('OfferPdfTemplateService', () => {
@@ -113,5 +116,57 @@ describe('OfferPdfTemplateService', () => {
 
     expect(viewModel.metaCards).toEqual([]);
     expect(viewModel.sections).toEqual([]);
+  });
+  describe('German documents', () => {
+    const germanOffer = {
+      ...offer,
+      status: OfferStatus.ACCEPTED,
+      language: 'de',
+      subtotalNet: 1234.5,
+      taxTotal: 234.56,
+      totalGross: 1469.06,
+      paymentDueDays: 0,
+      archivedAt: new Date('2026-12-01T10:00:00Z'),
+      acceptedAt: new Date('2026-12-03T10:00:00Z'),
+      expiresAt: new Date('2026-12-31T10:00:00Z'),
+      taxNote: 'Supply of services to a non-EU business customer; outside EU VAT scope (no domestic VAT).',
+    } as unknown as OfferEntity;
+
+    it('renders the offer in its frozen language', () => {
+      const html = service.buildHtml(germanOffer, lineItems, issuer, buyer);
+
+      expect(html).toContain('<html lang="de">');
+      expect(html).toContain('Angebot');
+      expect(html).toContain('Angebotsnummer');
+      expect(html).toContain('01.12.2026');
+      expect(html).toContain('Gültig bis');
+      expect(html).toContain('31.12.2026');
+      expect(html).toContain('1.234,50 EUR');
+      expect(html).toContain('Zahlbar sofort ohne Abzug.');
+      expect(html).toContain('Dienstleistung an einen Unternehmer außerhalb der EU');
+      expect(html).not.toContain('Valid until');
+    });
+
+    it('renders the order confirmation in the offer language', () => {
+      const presentation = buildOrderConfirmationPresentation(germanOffer, {
+        recordedByAdmin: false,
+        invoicing: { mode: OfferInvoicingMode.DELAYED, delayDays: 1 },
+        billedToOpenPositions: false,
+        hasSubscriptions: true,
+        hasProjects: false,
+      });
+      const html = service.buildHtml(germanOffer, lineItems, issuer, buyer, presentation);
+
+      expect(html).toContain('Auftragsbestätigung');
+      expect(html).toContain('Bestätigungsnummer');
+      expect(html).toContain('OFF-2026-00001 vom 01.12.2026');
+      expect(html).toContain('Angenommen am');
+      expect(html).toContain('Sie haben das Angebot OFF-2026-00001 am 03.12.2026 angenommen.');
+      expect(html).toContain('Die Rechnungsstellung erfolgt 1 Tag nach Erbringung der Leistungen.');
+      expect(html).toContain('Abonnements werden je Abrechnungszeitraum abgerechnet.');
+      expect(service.buildViewModel(germanOffer, lineItems, issuer, buyer, presentation).statusLabel).toBe(
+        'Angenommen',
+      );
+    });
   });
 });

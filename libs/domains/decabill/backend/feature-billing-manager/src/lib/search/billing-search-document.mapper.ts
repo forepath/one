@@ -1,5 +1,8 @@
 import type { UserEntity } from '@forepath/identity/backend';
 
+import type { DocumentBuildingBlockEntity } from '../documents/entities/document-building-block.entity';
+import type { DocumentTemplateEntity } from '../documents/entities/document-template.entity';
+import type { DocumentEntity } from '../documents/entities/document.entity';
 import type { AddonEntity } from '../entities/addon.entity';
 import type { BackorderEntity } from '../entities/backorder.entity';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
@@ -259,5 +262,37 @@ export function mapBackorderToSearchDocument(backorder: BackorderEntity, tenantI
     planId: text(backorder.planId),
     serviceTypeId: text(backorder.serviceTypeId),
     // Intentionally omit requestedConfigSnapshot
+  });
+}
+
+/** Signable documents: number, title, status, language and the owning customer (no party names or emails). */
+export function mapDocumentToSearchDocument(
+  document: Pick<DocumentEntity, 'id' | 'tenantId' | 'number' | 'title' | 'status' | 'language' | 'customerUserId'>,
+): BillingSearchDocument {
+  return baseDoc('documents', document.id, document.tenantId, {
+    number: text(document.number),
+    title: text(document.title),
+    status: text(document.status),
+    language: text(document.language),
+    customerUserId: text(document.customerUserId),
+  });
+}
+
+export function mapDocumentTemplateToSearchDocument(
+  template: Pick<DocumentTemplateEntity, 'id' | 'tenantId' | 'number' | 'name'>,
+): BillingSearchDocument {
+  return baseDoc('document-templates', template.id, template.tenantId, {
+    number: text(template.number),
+    name: text(template.name),
+  });
+}
+
+export function mapDocumentBuildingBlockToSearchDocument(
+  block: Pick<DocumentBuildingBlockEntity, 'id' | 'tenantId' | 'number' | 'name' | 'category'>,
+): BillingSearchDocument {
+  return baseDoc('document-building-blocks', block.id, block.tenantId, {
+    number: text(block.number),
+    name: text(block.name),
+    category: text(block.category),
   });
 }

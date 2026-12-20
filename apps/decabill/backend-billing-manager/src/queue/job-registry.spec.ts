@@ -27,6 +27,21 @@ describe('billing job-registry', () => {
     delete process.env.BILLING_DATEV_EXPORT_ENABLED;
   });
 
+  it('schedules document signing reminders and expiry (intervals via env)', () => {
+    const jobs = getBillingRepeatableJobs();
+
+    expect(BillingJobName.DOCUMENT_REMINDERS_UNIT).toBe('document-reminders.unit');
+    expect(BillingJobName.DOCUMENT_EXPIRATION_UNIT).toBe('document-expiration.unit');
+    expect(jobs.find((job) => job.name === BillingJobName.DOCUMENT_REMINDERS_COORDINATOR)?.everyMs).toBe(3_600_000);
+    expect(jobs.find((job) => job.name === BillingJobName.DOCUMENT_EXPIRATION_COORDINATOR)?.everyMs).toBe(900_000);
+
+    process.env.DOCUMENT_REMINDERS_SCHEDULER_INTERVAL = '30m';
+    expect(
+      getBillingRepeatableJobs().find((job) => job.name === BillingJobName.DOCUMENT_REMINDERS_COORDINATOR)?.everyMs,
+    ).toBe(1_800_000);
+    delete process.env.DOCUMENT_REMINDERS_SCHEDULER_INTERVAL;
+  });
+
   it('getBillingRepeatableJobs includes optional price recalc coordinator', () => {
     delete process.env.BILLING_PRICE_RECALC_ENABLED;
     const withPriceRecalc = getBillingRepeatableJobs();

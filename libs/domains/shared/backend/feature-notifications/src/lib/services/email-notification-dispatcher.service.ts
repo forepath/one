@@ -56,6 +56,7 @@ export class EmailNotificationDispatcherService {
       templateContext: sealed.templateContext,
       ...(sealed.encryptedTemplateSecrets ? { encryptedTemplateSecrets: sealed.encryptedTemplateSecrets } : {}),
       attachments: context.attachments,
+      ...(context.language ? { language: context.language } : {}),
       attempt: 1,
     };
 

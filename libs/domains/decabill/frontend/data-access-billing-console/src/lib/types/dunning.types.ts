@@ -42,6 +42,19 @@ export const DUNNING_LEVEL_NAME_MAX_LENGTH = 100;
 export const DUNNING_NOTE_MAX_LENGTH = 500;
 export const COLLECTION_NOTE_MAX_LENGTH = 500;
 
+/** Texts of a level in one output language; empty fields fall back to the level's default texts. */
+export interface DunningLevelTranslation {
+  name?: string | null;
+  introText?: string | null;
+  closingText?: string | null;
+}
+
+/** Per-language texts of a level, keyed by output language (`en`, `de`). */
+export interface DunningLevelTranslations {
+  en?: DunningLevelTranslation | null;
+  de?: DunningLevelTranslation | null;
+}
+
 /** Level definition (tenant level or built-in default). */
 export interface DunningLevelDefinition {
   level: number;
@@ -54,6 +67,8 @@ export interface DunningLevelDefinition {
   costReimbursement: number;
   introText: string | null;
   closingText: string | null;
+  /** Texts in the output languages (null: only the default texts). */
+  translations?: DunningLevelTranslations | null;
 }
 
 /** `GET / PUT / DELETE admin/billing/dunning/levels`. */
@@ -70,6 +85,8 @@ export interface DunningLevelInput {
   costReimbursement?: number;
   introText?: string | null;
   closingText?: string | null;
+  /** Texts in the output languages; omitted or null: only the default texts. */
+  translations?: DunningLevelTranslations | null;
 }
 
 export interface UpdateDunningLevelsDto {

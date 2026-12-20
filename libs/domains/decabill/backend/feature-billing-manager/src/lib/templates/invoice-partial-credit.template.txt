@@ -1,7 +1,7 @@
-Partial credit note issued
+{{{t "email.invoicePartialCredit.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Following your statutory withdrawal, we issued credit note {{creditNoteNumber}} for {{creditAmountLabel}} regarding invoice {{invoiceNumber}}.
+{{{t "email.invoicePartialCredit.intro" creditNoteNumber=creditNoteNumber amount=creditAmountLabel invoiceNumber=invoiceNumber}}}
 
-The credit note is attached for your records.
+{{{t "email.invoicePartialCredit.attached"}}}

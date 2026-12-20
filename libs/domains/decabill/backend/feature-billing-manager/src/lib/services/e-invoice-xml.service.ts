@@ -5,13 +5,16 @@ import type { XMLBuilder } from 'xmlbuilder2/lib/interfaces';
 import type { CustomerProfileEntity } from '../entities/customer-profile.entity';
 import type { InvoiceLineItemEntity } from '../entities/invoice-line-item.entity';
 import type { InvoiceEntity } from '../entities/invoice.entity';
+import { BILLING_MESSAGES } from '../i18n/billing-messages';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
 import { deliveryTermsFromColumns, formatDeliveryTerms, formatPaymentTerms } from '../utils/document-terms.utils';
 
 import type { BillingIssuerConfig } from './billing-issuer-config.service';
 import { assertCustomerPostalAddress, resolveCustomerPostalAddress } from './customer-postal-address.util';
 import type { EInvoiceDocumentOptions } from './e-invoice-document-options';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import type { InvoicingPeriod } from './invoicing-period.util';
+import { localizeTaxNote } from './tax-treatment.service';
 
 @Injectable()
 export class EInvoiceXmlService {
@@ -25,9 +28,15 @@ export class EInvoiceXmlService {
     documentOptions: EInvoiceDocumentOptions,
     profile?: { guidelineId?: string; buyerReference?: string | null },
   ): string {
+    // Generated free texts (terms, tax note, labels) are in the document's language; codes stay codes.
+    const language = documentLanguageOf(invoice);
+    const t = BILLING_MESSAGES.forLanguage(language);
+    const taxNote = localizeTaxNote(invoice.taxNote, language)?.trim();
     const issueDate = documentOptions.issueDate.toISOString().slice(0, 10);
     const buyerName =
-      buyer.company?.trim() || [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() || 'Customer';
+      buyer.company?.trim() ||
+      [buyer.firstName, buyer.lastName].filter(Boolean).join(' ').trim() ||
+      t('common.customerFallbackName');
 
     assertCustomerPostalAddress(buyer);
     const buyerAddress = resolveCustomerPostalAddress(buyer)!;
@@ -64,7 +73,7 @@ export class EInvoiceXmlService {
     }
 
     const deliveryTermsNote = documentOptions.includeDocumentTerms
-      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice))
+      ? formatDeliveryTerms(deliveryTermsFromColumns(invoice), language)
       : undefined;
 
     if (deliveryTermsNote) {
@@ -258,7 +267,7 @@ export class EInvoiceXmlService {
         .txt(projectReference)
         .up()
         .ele('ram:Name')
-        .txt('Project reference')
+        .txt(t('terms.einvoice.projectReference'))
         .up()
         .up();
     }
@@ -308,8 +317,8 @@ export class EInvoiceXmlService {
         .txt('VAT')
         .up();
 
-      if (invoice.taxNote?.trim()) {
-        taxBlock = taxBlock.ele('ram:ExemptionReason').txt(invoice.taxNote.trim()).up();
+      if (taxNote) {
+        taxBlock = taxBlock.ele('ram:ExemptionReason').txt(taxNote).up();
       }
 
       chain = taxBlock
@@ -405,7 +414,9 @@ export class EInvoiceXmlService {
   ): XMLBuilder {
     const description =
       documentOptions.paymentTermsDescription ??
-      (documentOptions.includeDocumentTerms ? formatPaymentTerms(invoice.paymentDueDays) : undefined);
+      (documentOptions.includeDocumentTerms
+        ? formatPaymentTerms(invoice.paymentDueDays, documentLanguageOf(invoice))
+        : undefined);
     const dueDate = documentOptions.includeDueDate ? this.toDate(invoice.dueDate) : undefined;
 
     if (!description && !dueDate) {

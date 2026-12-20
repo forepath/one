@@ -1,0 +1,56 @@
+<fpc-data-table
+  [nested]="nested()"
+  [class.flex-grow-1]="!nested()"
+  [class.min-h-0]="!nested()"
+  [ariaLabel]="tableLabel"
+  [columns]="columns"
+  [rows]="items()"
+  [clientSort]="false"
+  paging="server"
+  [total]="total()"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  [loading]="loading()"
+  refreshable
+  (refresh)="paging.reload()"
+  [error]="error()"
+  [rowMenu]="rowMenu"
+  (rowAction)="open($event.row)"
+  (rowActivate)="open($event)"
+  emptyIcon="file-earmark-text"
+  data-testid="linked-documents-table"
+>
+  @if (!readOnly()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [title]="createLabel"
+      [ariaLabel]="createLabel"
+      (clicked)="create()"
+      data-testid="linked-documents-create"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  <span fpcDataTableEmpty>
+    <fpc-empty-state
+      size="sm"
+      icon="file-earmark-text"
+      i18n-message="@@featureDocuments-linkedEmpty"
+      message="No documents linked yet."
+    />
+  </span>
+</fpc-data-table>
+
+@if (!readOnly()) {
+  <framework-document-create-modal
+    [(open)]="createOpen"
+    [linkType]="linkType()"
+    [targetId]="targetId()"
+    (created)="onCreated()"
+    (closed)="onCreateClosed()"
+  />
+}

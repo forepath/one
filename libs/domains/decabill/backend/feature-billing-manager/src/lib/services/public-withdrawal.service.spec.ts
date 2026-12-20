@@ -363,6 +363,7 @@ describe('PublicWithdrawalService', () => {
         'billing@example.com',
         expect.any(String),
         expect.any(Date),
+        expect.objectContaining({ firstName: 'Jane' }),
       );
       expect(result).toEqual(expect.objectContaining({ requestId: 'req-o', resumeStep: 'code' }));
       expect(subscriptionsRepository.findByNumberWithBillingProfile).not.toHaveBeenCalled();

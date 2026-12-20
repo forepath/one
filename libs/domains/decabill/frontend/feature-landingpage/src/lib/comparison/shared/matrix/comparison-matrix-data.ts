@@ -62,9 +62,13 @@ export const COMPARISON_MATRIX_ROW_LABELS: readonly ComparisonMatrixRowLabel[] =
     dimension: $localize`:@@featureDecabillComparison-matrixDim14:Offers, projects, time and travel billing`,
     question: $localize`:@@featureDecabillComparison-matrixQ14:Can an accepted quote become the subscription, project, and invoice it describes, with time billed hourly, capped, or at a fixed price?`,
   },
+  {
+    dimension: $localize`:@@featureDecabillComparison-matrixDim15:Documents and e-signatures`,
+    question: $localize`:@@featureDecabillComparison-matrixQ15:Can we draft contracts from templates, collect signatures from customers, staff, and outside parties, and keep a verifiable signed copy next to the billing records?`,
+  },
 ];
 
-const DECABILL_SCORES: readonly MatrixStrength[] = Array(14).fill('strong') as MatrixStrength[];
+const DECABILL_SCORES: readonly MatrixStrength[] = Array(15).fill('strong') as MatrixStrength[];
 const DECABILL_TOOLTIPS: readonly string[] = [
   $localize`:@@featureDecabillComparison-decabillT1:Single catalog for SaaS subscriptions, agency-style services, and managed hosting in one billing core and console.`,
   $localize`:@@featureDecabillComparison-decabillT2:Multi-tenant deployment with X-Tenant scoping and per-tenant URLs so agencies can run multiple brands and clients from one stack.`,
@@ -80,6 +84,7 @@ const DECABILL_TOOLTIPS: readonly string[] = [
   $localize`:@@featureDecabillComparison-decabillT12:Supports any OIDC or SAML identity provider plus built-in users and API-key based automation for agency and enterprise setups.`,
   $localize`:@@featureDecabillComparison-decabillT13:OpenAPI-described REST API for customers, subscriptions, invoices, and admin workflows enables deep integration without scraping UIs.`,
   $localize`:@@featureDecabillComparison-decabillT14:Numbered offers customers accept online turn into subscriptions, projects, and invoices that carry the customer's purchase order reference into the PDF and the e-invoice. Projects track tickets and time with hourly, capped, or fixed pricing, and bill business trips from the tax-compliant vehicle logbook per kilometre and hour driven.`,
+  $localize`:@@featureDecabillComparison-decabillT15:Versioned templates and text blocks in English and German, signing in the browser or on paper by customers, employees, and external parties with email codes or account confirmation, and a final PDF with embedded signatures, the platform seal, and a protocol page that anyone can check on the public verification page.`,
 ];
 const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
   whmcs: [
@@ -97,6 +102,7 @@ const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
     'weak',
     'weak',
     'partial',
+    'weak',
   ],
   hostbill: [
     'partial',
@@ -113,6 +119,7 @@ const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
     'partial',
     'partial',
     'partial',
+    'weak',
   ],
   'stripe-billing': [
     'weak',
@@ -129,6 +136,7 @@ const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
     'partial',
     'partial',
     'partial',
+    'weak',
   ],
   chargebee: [
     'partial',
@@ -138,6 +146,7 @@ const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
     'partial',
     'weak',
     'weak',
+    'partial',
     'partial',
     'partial',
     'partial',
@@ -160,6 +169,7 @@ const COMPETITOR_SCORES: Record<ComparisonSlug, readonly MatrixStrength[]> = {
     'weak',
     'partial',
     'partial',
+    'weak',
     'weak',
   ],
 };
@@ -179,6 +189,7 @@ const COMPETITOR_TOOLTIPS: Record<ComparisonSlug, readonly string[]> = {
     $localize`:@@featureDecabillComparison-whmcsT12:Authentication focuses on local accounts. SSO for staff or clients is not a native core capability and usually depends on community modules or reverse proxies.`,
     $localize`:@@featureDecabillComparison-whmcsT13:WHMCS exposes a limited API focused on hosting operations. Many teams rely on custom hooks or unofficial API extensions to cover full billing scenarios.`,
     $localize`:@@featureDecabillComparison-whmcsT14:Quotes convert into invoices and a separate project management add-on tracks tasks and time, but a quote does not set up subscriptions or capped projects in one step.`,
+    $localize`:@@featureDecabillComparison-whmcsT15:WHMCS has no built-in contract drafting or e-signatures. Signed agreements need an external e-signature service and are filed outside the billing records.`,
   ],
   hostbill: [
     $localize`:@@featureDecabillComparison-hostbillT1:Strong hosting and domain focus. SaaS or project billing is possible via generic products but lacks the unified services, SaaS, and cloud positioning agencies need.`,
@@ -195,6 +206,7 @@ const COMPETITOR_TOOLTIPS: Record<ComparisonSlug, readonly string[]> = {
     $localize`:@@featureDecabillComparison-hostbillT12:OIDC admin-auth module and related add-ons exist, but enterprise SSO is an optional extension, not a pervasive, first-class identity model across all surfaces.`,
     $localize`:@@featureDecabillComparison-hostbillT13:API coverage exists for core entities, but many billing and admin use cases still rely on HostBill modules or GUI workflows, limiting fully headless integration.`,
     $localize`:@@featureDecabillComparison-hostbillT14:Estimates can be sent and converted into invoices. Project delivery with time tracking and price caps is not part of the documented core.`,
+    $localize`:@@featureDecabillComparison-hostbillT15:HostBill can require acceptance of terms at checkout, but drafting contracts and collecting legally evidenced signatures needs third-party e-signature tools.`,
   ],
   'stripe-billing': [
     $localize`:@@featureDecabillComparison-stripeT1:Optimized for SaaS subscriptions and usage-based pricing. Service projects and managed hosting require custom modeling and separate tooling.`,
@@ -211,6 +223,7 @@ const COMPETITOR_TOOLTIPS: Record<ComparisonSlug, readonly string[]> = {
     $localize`:@@featureDecabillComparison-stripeT12:Stripe Dashboard SSO and role management are SaaS features. Customer identity integration for consoles beyond payment pages must be built separately.`,
     $localize`:@@featureDecabillComparison-stripeT13:Excellent APIs for payments and subscriptions, but broader billing-ops surfaces such as manual invoices, hosting lifecycle, and multi-tenant admin live outside Stripe's scope and must be custom-built.`,
     $localize`:@@featureDecabillComparison-stripeT14:Stripe Quotes can start subscriptions and invoices, but project boards, time entries, and fixed or capped project prices are out of scope.`,
+    $localize`:@@featureDecabillComparison-stripeT15:Stripe Billing has no contract templates or signing workflow. Teams pair it with a separate e-signature product and link the results by hand.`,
   ],
   chargebee: [
     $localize`:@@featureDecabillComparison-chargebeeT1:Subscription-first platform focused on SaaS and recurring revenue. Project work and managed hosting require workarounds or adjacent systems.`,
@@ -227,6 +240,7 @@ const COMPETITOR_TOOLTIPS: Record<ComparisonSlug, readonly string[]> = {
     $localize`:@@featureDecabillComparison-chargebeeT12:SSO and role management exist in higher tiers, yet as a hosted app this is primarily for Chargebee's UI, not a self-hosted identity fabric for customer consoles.`,
     $localize`:@@featureDecabillComparison-chargebeeT13:Provides solid APIs around subscriptions and invoices, but deep integration with infra provisioning and multi-tenant admin still requires significant custom work.`,
     $localize`:@@featureDecabillComparison-chargebeeT14:Quotes for subscriptions and one-off charges are available, yet project delivery, time tracking, and capped project billing live in other tools.`,
+    $localize`:@@featureDecabillComparison-chargebeeT15:Chargebee quotes can be accepted online and connected to e-signature integrations, but general contracts with several signers rely on external signing tools.`,
   ],
   paddle: [
     $localize`:@@featureDecabillComparison-paddleT1:Merchant-of-record platform optimized for SaaS and digital products. Project work and managed hosting fall outside its core focus.`,
@@ -243,6 +257,7 @@ const COMPETITOR_TOOLTIPS: Record<ComparisonSlug, readonly string[]> = {
     $localize`:@@featureDecabillComparison-paddleT12:Identity and access management are tied to Paddle's SaaS dashboards. Deep integration with customer IdPs for a self-hosted console is not the model.`,
     $localize`:@@featureDecabillComparison-paddleT13:APIs focus on subscription and payment flows, with less emphasis on exposing MoR internals or integrating infra and tenant-level operations.`,
     $localize`:@@featureDecabillComparison-paddleT14:Built around checkout and subscriptions. Quotations, project boards, and time-based billing are not part of the model.`,
+    $localize`:@@featureDecabillComparison-paddleT15:Paddle covers checkout terms as merchant of record but offers no contract drafting or signature collection for your own agreements.`,
   ],
 };
 

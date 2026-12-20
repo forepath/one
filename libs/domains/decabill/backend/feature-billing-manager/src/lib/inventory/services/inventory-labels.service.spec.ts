@@ -23,11 +23,13 @@ describe('InventoryLabelsService', () => {
     email: 'it@acme.test',
   };
   const billingIssuerConfig = { getConfig: jest.fn(() => issuer) };
+  const outputLanguage = { defaultLanguage: jest.fn(() => 'en') };
   const service = new InventoryLabelsService(
     articlesRepository as never,
     serialUnits as never,
     htmlRenderer as never,
     billingIssuerConfig as never,
+    outputLanguage as never,
   );
 
   beforeEach(() => {
@@ -113,6 +115,26 @@ describe('InventoryLabelsService', () => {
     expect(htmlRenderer.renderHtmlToPdf).toHaveBeenCalledWith(expect.stringContaining('size: 70mm 37mm'), {
       cssPageSize: true,
     });
+  });
+
+  it('renders property stickers in the tenant default language', async () => {
+    outputLanguage.defaultLanguage.mockReturnValueOnce('de');
+    await service.render({ kinds: ['property'], articleIds: ['a1'], layout: 'single' });
+
+    const html = htmlRenderer.renderHtmlToPdf.mock.calls.at(-1)?.[0] as string;
+
+    expect(html).toContain('<html lang="de">');
+    expect(html).toContain('Eigentum von');
+    expect(html).toContain('Falls gefunden, bitte it@acme.test kontaktieren');
+  });
+
+  it('renders English stickers by default', async () => {
+    await service.render({ kinds: ['property'], articleIds: ['a1'], layout: 'single' });
+
+    const html = htmlRenderer.renderHtmlToPdf.mock.calls.at(-1)?.[0] as string;
+
+    expect(html).toContain('Property of');
+    expect(html).toContain('If found, please contact it@acme.test');
   });
 
   it('exposes the sticker owner for previews', () => {

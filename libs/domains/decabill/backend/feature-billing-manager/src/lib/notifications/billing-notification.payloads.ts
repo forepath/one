@@ -361,3 +361,83 @@ export function toShipmentWebhookPayload(shipment: ShipmentResponseDto): Record<
     createdAt: shipment.createdAt,
   };
 }
+
+/** Fields of a document the webhook payloads read (the document entity fits). */
+export interface DocumentWebhookSource {
+  id: string;
+  number: string;
+  status: string;
+  language?: string | null;
+  source?: string | null;
+  templateId?: string | null;
+  templateVersionId?: string | null;
+  customerUserId?: string | null;
+  sentAt?: Date | string | null;
+  expiresAt?: Date | string | null;
+  completedAt?: Date | string | null;
+  finalStoredFileId?: string | null;
+}
+
+/** Fields of a document party the webhook payloads read (the party entity fits). */
+export interface DocumentPartyWebhookSource {
+  id: string;
+  roleKey?: string | null;
+  kind: string;
+  action: string;
+  status: string;
+  signingOrder: number;
+  userId?: string | null;
+  method?: string | null;
+}
+
+/** Party counters of a document webhook. */
+export interface DocumentPartyCounts {
+  signers: number;
+  signed: number;
+  copyRecipients?: number;
+}
+
+/**
+ * Documents and signatures: ids, numbers, states, counts and the short Document ID of the final file only. Never the
+ * title, names, emails, field values, decline or void reasons, IPs or signature evidence.
+ */
+export function toDocumentWebhookPayload(
+  document: DocumentWebhookSource,
+  extra: { counts?: DocumentPartyCounts; documentIdShort?: string | null; channel?: string | null } = {},
+): Record<string, unknown> {
+  return {
+    documentId: document.id,
+    number: document.number,
+    status: document.status,
+    language: document.language ?? null,
+    source: document.source ?? null,
+    templateId: document.templateId ?? null,
+    templateVersionId: document.templateVersionId ?? null,
+    customerUserId: document.customerUserId ?? null,
+    sentAt: iso(document.sentAt),
+    expiresAt: iso(document.expiresAt),
+    completedAt: iso(document.completedAt),
+    ...(extra.counts ? { counts: { ...extra.counts } } : {}),
+    ...(extra.documentIdShort ? { documentIdShort: extra.documentIdShort } : {}),
+    ...(extra.channel ? { channel: extra.channel } : {}),
+  };
+}
+
+/** A party event: the document payload plus the party's id, role, kind, state and account id (no name or email). */
+export function toDocumentPartyWebhookPayload(
+  document: DocumentWebhookSource,
+  party: DocumentPartyWebhookSource,
+  counts?: DocumentPartyCounts,
+): Record<string, unknown> {
+  return {
+    ...toDocumentWebhookPayload(document, { counts }),
+    partyId: party.id,
+    roleKey: party.roleKey ?? null,
+    kind: party.kind,
+    action: party.action,
+    partyStatus: party.status,
+    signingOrder: party.signingOrder,
+    userId: party.userId ?? null,
+    method: party.method ?? null,
+  };
+}

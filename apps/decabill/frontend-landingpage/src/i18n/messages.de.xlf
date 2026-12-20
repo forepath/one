@@ -83,8 +83,8 @@
         <target state="translated">Funktionsvergleich</target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-matrixIntro" datatype="html">
-        <source> The same fourteen capabilities appear on every page. You can compare vendors without chasing different rubrics. </source>
-        <target state="translated"> Auf jeder Seite finden Sie dieselben vierzehn Funktionen. So vergleichen Sie Anbieter ohne unterschiedliche Bewertungsraster. </target>
+        <source> The same fifteen capabilities appear on every page. You can compare vendors without chasing different rubrics. </source>
+        <target state="translated"> Auf jeder Seite finden Sie dieselben fünfzehn Funktionen. So vergleichen Sie Anbieter ohne unterschiedliche Bewertungsraster. </target>
       </trans-unit>
       <trans-unit id="featureDecabillComparison-matrixLegend" datatype="html">
         <source> Hover an icon for a short rationale. Ratings follow a public research pass (Strong / Partial / Weak / N.A.) and are meant for orientation. They are not a substitute for your own procurement review. </source>
@@ -3125,6 +3125,46 @@
       <trans-unit id="sharedDataList-unlock" datatype="html">
         <source>Unlock</source>
         <target>Entsperren</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillHome-backOfficeTile7Title" datatype="html">
+        <source> Documents and e-signatures </source>
+        <target state="translated"> Dokumente und E-Signaturen </target>
+      </trans-unit>
+      <trans-unit id="featureDecabillHome-backOfficeTile7Desc" datatype="html">
+        <source> Contracts from versioned templates and text blocks, signed in the browser or on paper by customers, staff, and outside parties, then archived as a sealed PDF with a signature protocol anyone can verify </source>
+        <target state="translated"> Verträge aus versionierten Vorlagen und Textbausteinen, im Browser oder auf Papier unterschrieben von Kunden, Mitarbeitenden und externen Parteien, danach als versiegeltes PDF mit einem Signaturprotokoll archiviert, das jeder prüfen kann </target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-matrixDim15" datatype="html">
+        <source>Documents and e-signatures</source>
+        <target state="translated">Dokumente und E-Signaturen</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-matrixQ15" datatype="html">
+        <source>Can we draft contracts from templates, collect signatures from customers, staff, and outside parties, and keep a verifiable signed copy next to the billing records?</source>
+        <target state="translated">Können wir Verträge aus Vorlagen erstellen, Unterschriften von Kunden, Mitarbeitenden und externen Parteien einholen und eine prüfbare unterschriebene Fassung neben den Abrechnungsdaten aufbewahren?</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-decabillT15" datatype="html">
+        <source>Versioned templates and text blocks in English and German, signing in the browser or on paper by customers, employees, and external parties with email codes or account confirmation, and a final PDF with embedded signatures, the platform seal, and a protocol page that anyone can check on the public verification page.</source>
+        <target state="translated">Versionierte Vorlagen und Textbausteine auf Deutsch und Englisch, Unterschriften im Browser oder auf Papier von Kunden, Mitarbeitenden und externen Parteien mit E-Mail-Code oder Kontobestätigung und ein endgültiges PDF mit eingebetteten Signaturen, Plattformsiegel und Protokollseite, die jeder auf der öffentlichen Prüfseite kontrollieren kann.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-whmcsT15" datatype="html">
+        <source>WHMCS has no built-in contract drafting or e-signatures. Signed agreements need an external e-signature service and are filed outside the billing records.</source>
+        <target state="translated">WHMCS bietet keine eingebaute Vertragserstellung oder E-Signatur. Unterschriebene Vereinbarungen erfordern einen externen Signaturdienst und liegen außerhalb der Abrechnungsdaten.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-hostbillT15" datatype="html">
+        <source>HostBill can require acceptance of terms at checkout, but drafting contracts and collecting legally evidenced signatures needs third-party e-signature tools.</source>
+        <target state="translated">HostBill kann beim Checkout die Zustimmung zu Bedingungen verlangen, für Vertragserstellung und nachweisbare Unterschriften sind aber externe Signaturwerkzeuge nötig.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-stripeT15" datatype="html">
+        <source>Stripe Billing has no contract templates or signing workflow. Teams pair it with a separate e-signature product and link the results by hand.</source>
+        <target state="translated">Stripe Billing bietet weder Vertragsvorlagen noch einen Unterschriftsprozess. Teams kombinieren es mit einem separaten Signaturprodukt und verknüpfen die Ergebnisse von Hand.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-chargebeeT15" datatype="html">
+        <source>Chargebee quotes can be accepted online and connected to e-signature integrations, but general contracts with several signers rely on external signing tools.</source>
+        <target state="translated">Angebote in Chargebee lassen sich online annehmen und mit Signatur-Integrationen verbinden, allgemeine Verträge mit mehreren Unterzeichnern erfordern aber externe Signaturwerkzeuge.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillComparison-paddleT15" datatype="html">
+        <source>Paddle covers checkout terms as merchant of record but offers no contract drafting or signature collection for your own agreements.</source>
+        <target state="translated">Paddle deckt als Merchant of Record die Checkout-Bedingungen ab, bietet aber keine Vertragserstellung oder Unterschriftensammlung für eigene Vereinbarungen.</target>
       </trans-unit>
   </body>
   </file>

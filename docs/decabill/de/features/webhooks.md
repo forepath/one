@@ -118,7 +118,7 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `auto_billing.enabled`, `auto_billing.disabled`
 - `payment_method.attached`
 - `customer_trust.level_changed`
-- `customer_profile.created`, `customer_profile.updated`, `customer_profile.deleted`: nur Kennungen (`profileId`, `userId`, `customerNumber`)
+- `customer_profile.created`, `customer_profile.updated`, `customer_profile.deleted`: nur Kennungen (`profileId`, `userId`, `customerNumber`, `language`)
 - `customer_profile.custom_data_added`, `customer_profile.custom_data_updated`, `customer_profile.custom_data_deleted`
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
 - `supplier_profile.custom_data_added`, `supplier_profile.custom_data_updated`, `supplier_profile.custom_data_deleted`
@@ -174,7 +174,7 @@ Payloads zu Mahnwesen und Inkasso enthalten nur Kennungen und Beträge, nie Adre
 
 `supplier_profile.*`- und `supplier_invoice.*`-Events sind mandantenbezogene Admin-Vorgänge; `client_id` entfällt. Werte benutzerdefinierter Daten sind nie enthalten. Siehe [Lieferantenprofile](./supplier-profiles.md) und [Lieferantenrechnungen](./supplier-invoices.md).
 
-`employee_profile.*`-Events sind mandantenbezogene Admin-Vorgänge; `client_id` entfällt. `created` / `updated` / `deleted` enthalten `profileId`, `userId` und `employeeNumber` (`updated` ergänzt `changed`, die Namen der geänderten Felder; ein geänderter interner Stundenkostensatz erscheint als `hourlyCostRate`, nie mit seinem Wert); `employee_profile.custom_data_*` enthalten nur `profileId`, `userId` und `key`. Keine Adress-, Kontakt- oder benutzerdefinierten Datenwerte. Siehe [Mitarbeiterprofile](./employee-profiles.md).
+`employee_profile.*`-Events sind mandantenbezogene Admin-Vorgänge; `client_id` entfällt. `created` / `updated` / `deleted` enthalten `profileId`, `userId`, `employeeNumber` und `language` (`updated` ergänzt `changed`, die Namen der geänderten Felder; ein geänderter interner Stundenkostensatz erscheint als `hourlyCostRate`, nie mit seinem Wert); `employee_profile.custom_data_*` enthalten nur `profileId`, `userId` und `key`. Keine Adress-, Kontakt- oder benutzerdefinierten Datenwerte. Siehe [Mitarbeiterprofile](./employee-profiles.md).
 
 `supplier_creditor.allocated` wird ausgelöst, wenn der DATEV-Export einem Lieferanten ein neues Kreditorenkonto zuweist. Es enthält `tenantId`, `supplierId` und `creditorNumber` (keine Adressfelder).
 
@@ -186,6 +186,16 @@ Payloads zu Mahnwesen und Inkasso enthalten nur Kennungen und Beträge, nie Adre
 - `reference_document.uploaded`, `reference_document.deleted`: Dokumente zu einer Referenz oder Lieferantenrechnung (`referenceDocument`: `id`, `ownerType` `customer_reference` | `supplier_invoice`, `ownerId`, `userId`, `contentType`, `byteSize`, `uploadedByAdmin`; kein Dateiname)
 
 Die Payloads der Events `offer.*`, `invoice.*`, `subscription.*`, `project.*` und `article_order.*` enthalten `customerReferences` (`orderReference`, `orderDate`, `contractReference`, `projectReference`, `buyerReference` oder `null`). Anders als sonstiger Freitext sind Referenzwerte bewusst Teil der Payloads: Eine Bestellnummer ist das Geschäftsmerkmal, über das Integrationen (ERP, Einkauf) Dokumente zuordnen. Siehe [Kundenreferenzen](./customer-references.md).
+
+### Dokumente und E-Signaturen
+
+- `document.created`, `document.updated`, `document.deleted`: Entwürfe angelegt, geändert oder gelöscht
+- `document.sent` (zur Unterschrift gesendet), `document.completed` (endgültiges PDF archiviert; ergänzt `documentIdShort`), `document.declined`, `document.voided`, `document.expired`
+- `document.delivered`: endgültige Kopie über den Spooler an den Kunden gesendet (ergänzt `channel`: `email` | `letter`)
+- `document.party.invited`, `document.party.viewed`, `document.party.signed`, `document.party.declined`: Ereignisse einer Partei
+- `document_template.version_published`, `document_building_block.version_published`: eine Version wurde veröffentlicht (`templateId` bzw. `buildingBlockId`, `number`, `version`, `versionId`, `languages`)
+
+Dokument-Payloads: `documentId`, `number`, `status`, `language`, `source`, `templateId`, `templateVersionId`, `customerUserId`, `sentAt`, `expiresAt`, `completedAt` und, wo zutreffend, `counts` (`signers`, `signed`, `copyRecipients`). Partei-Events ergänzen `partyId`, `roleKey`, `kind`, `action`, `partyStatus`, `signingOrder`, `userId` und `method`. Titel, Namen, E-Mail-Adressen, Feldwerte, Ablehnungs- oder Rückzugsbegründungen, IP-Adressen und Signaturnachweise sind nie enthalten. Siehe [Dokumente und E-Signaturen](./documents-and-signatures.md).
 
 ### Identität
 

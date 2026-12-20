@@ -23,6 +23,8 @@ Customer promotions active/history lists use `search` with SQL `ILIKE` on joined
 
 Admin and customer offer lists index `offers` documents (`offerNumber`, `status`, `userEmail`, `userId`, `id`) with the same OpenSearch + `ILIKE` fallback pattern. See [Offers](./offers.md).
 
+Signable documents use three entity types with the same pattern: `documents` (`number`, `title`, `status`, `language`, `customerUserId`, `id`), `document-templates` (`number`, `name`, `id`) and `document-building-blocks` (`number`, `name`, `category`, `id`). Field values, party names and email addresses are not indexed. See [Documents and e-signatures](./documents-and-signatures.md#search).
+
 ## Configuration
 
 See [environment configuration](../deployment/environment-configuration.md) and [system requirements](../deployment/system-requirements.md) for `OPENSEARCH_*` and sizing.

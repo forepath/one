@@ -17,6 +17,8 @@ import { resolveWebsocketCorsOrigin } from '@forepath/shared/shared/util-network
 import { WebSocketGateway } from '@nestjs/websockets';
 import type { Socket } from 'socket.io';
 
+import { DOCUMENT_SIGNER_PARAM } from './billing-signatures.action-source';
+
 /**
  * Live action center of the billing console (`socket/action-center`). Interactive admin / manager sessions of the
  * handshake tenant only; PATs, app tokens and the static credential are rejected. Sessions are re-validated
@@ -61,7 +63,15 @@ export class BillingActionCenterGateway extends ActionCenterGatewayBase {
       const user = await this.usersRepository.findByIdForTenant(userInfo.userId, tenantId);
       const role = user && !user.lockedAt ? toActionCenterViewerRole(normalizeConsoleUserRole(user.role)) : null;
 
-      return role ? { userId: userInfo.userId, role, scopeKey: tenantId } : null;
+      return role
+        ? {
+            userId: userInfo.userId,
+            role,
+            scopeKey: tenantId,
+            // "Awaiting your signature" items are shown to their signer only.
+            restriction: { param: DOCUMENT_SIGNER_PARAM, values: [userInfo.userId] },
+          }
+        : null;
     };
     const viewer = await check();
 

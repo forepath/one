@@ -1,9 +1,12 @@
 import { UserEntity } from '@forepath/identity/backend';
 import { OpenSearchService } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 
+import { DocumentBuildingBlockEntity } from '../documents/entities/document-building-block.entity';
+import { DocumentTemplateEntity } from '../documents/entities/document-template.entity';
+import { DocumentEntity } from '../documents/entities/document.entity';
 import { AddonEntity } from '../entities/addon.entity';
 import { BackorderEntity } from '../entities/backorder.entity';
 import { CustomerProfileEntity } from '../entities/customer-profile.entity';
@@ -30,6 +33,9 @@ import {
   mapCustomerProfileToSearchDocument,
   mapEmployeeProfileToSearchDocument,
   mapDatevExportToSearchDocument,
+  mapDocumentBuildingBlockToSearchDocument,
+  mapDocumentTemplateToSearchDocument,
+  mapDocumentToSearchDocument,
   mapInvoiceToSearchDocument,
   mapOfferToSearchDocument,
   mapMeterToSearchDocument,
@@ -94,6 +100,7 @@ export class BillingSearchIndexService {
     private readonly usersRepository: Repository<UserEntity>,
     @InjectRepository(BackorderEntity)
     private readonly backordersRepository: Repository<BackorderEntity>,
+    @Optional() private readonly dataSource?: DataSource,
   ) {}
 
   isEnabled(): boolean {
@@ -361,6 +368,18 @@ export class BillingSearchIndexService {
         ).map((row) => mapUserToSearchDocument(row));
       case 'backorders':
         return await this.loadBackorders(tenantId, offset, limit);
+      case 'documents':
+        return (await this.loadTenantRows(DocumentEntity, tenantId, offset, limit)).map((row) =>
+          mapDocumentToSearchDocument(row),
+        );
+      case 'document-templates':
+        return (await this.loadTenantRows(DocumentTemplateEntity, tenantId, offset, limit)).map((row) =>
+          mapDocumentTemplateToSearchDocument(row),
+        );
+      case 'document-building-blocks':
+        return (await this.loadTenantRows(DocumentBuildingBlockEntity, tenantId, offset, limit)).map((row) =>
+          mapDocumentBuildingBlockToSearchDocument(row),
+        );
 
       default: {
         const _exhaustive: never = entityType;
@@ -411,6 +430,25 @@ export class BillingSearchIndexService {
         userEmail: raw?.userEmail,
         subscriptionNumber: invoice.subscription?.number,
       });
+    });
+  }
+
+  /** Rows of a tenant-scoped entity with `tenantId` and `createdAt` (documents, templates, building blocks). */
+  private async loadTenantRows<T extends { tenantId: string; createdAt: Date }>(
+    entity: new () => T,
+    tenantId: string,
+    offset: number,
+    limit: number,
+  ): Promise<T[]> {
+    if (!this.dataSource) {
+      return [];
+    }
+
+    return await this.dataSource.getRepository(entity).find({
+      where: { tenantId } as never,
+      order: { createdAt: 'ASC' } as never,
+      skip: offset,
+      take: limit,
     });
   }
 

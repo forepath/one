@@ -1,0 +1,58 @@
+<div class="billing-admin-user-select">
+  @if (selected(); as option) {
+    <fpc-badge
+      variant="info"
+      color="secondary"
+      class="billing-admin-user-select__chip"
+      [disabled]="disabled()"
+      data-testid="doc-link-target-chip"
+    >
+      <span class="text-truncate">{{ option.primary }}</span>
+      <button
+        type="button"
+        class="btn-close billing-admin-user-select__clear"
+        [disabled]="disabled()"
+        [attr.aria-label]="clearLabel"
+        (click)="clearSelection()"
+      ></button>
+    </fpc-badge>
+  } @else {
+    <fpc-typeahead-select
+      [inputId]="inputId()"
+      [listboxId]="inputId() + '-listbox'"
+      [placeholder]="placeholder()"
+      [disabled]="inactive()"
+      [required]="required()"
+      [loading]="loading()"
+      [openOnFocus]="false"
+      [query]="searchQuery()"
+      (queryChange)="onSearchChange($event)"
+      [open]="suggestionsOpen()"
+      (openChange)="suggestionsOpen.set($event)"
+      (cleared)="reset()"
+      [attr.data-testid]="'doc-link-search-' + inputId()"
+    >
+      <div fpcTypeaheadSuggestions>
+        @for (option of results(); track option.id) {
+          <button
+            type="button"
+            class="dropdown-item py-2 text-start"
+            (mousedown)="pick(option, $event)"
+            data-testid="doc-link-target-option"
+          >
+            <span class="d-block small fw-medium text-truncate">{{ option.primary }}</span>
+            @if (option.secondary) {
+              <span class="d-block text-body-secondary small text-truncate">{{ option.secondary }}</span>
+            }
+          </button>
+        } @empty {
+          @if (searchQuery().trim() && !loading()) {
+            <span class="dropdown-item-text text-body-secondary small" i18n="@@featureDocumentsAdmin-linkTargetNone"
+              >Nothing found.</span
+            >
+          }
+        }
+      </div>
+    </fpc-typeahead-select>
+  }
+</div>

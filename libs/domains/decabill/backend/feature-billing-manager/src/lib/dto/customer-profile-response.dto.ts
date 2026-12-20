@@ -27,6 +27,8 @@ export class CustomerProfileResponseDto {
   phone?: string;
   /** Custom notification routing by group (empty object = everything goes to `email`). */
   notificationRouting?: NotificationRouting;
+  /** Preferred output language (`en`, `de`); null = tenant default language. */
+  language?: string | null;
   /** `email` or `letter` (documents are also posted, in addition to the email). */
   preferredDeliveryChannel?: CustomerDeliveryPreference;
   /** Letters can be chosen: the tenant has a configured postal provider. */

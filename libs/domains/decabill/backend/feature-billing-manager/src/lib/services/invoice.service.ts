@@ -37,6 +37,7 @@ import {
   toCustomerReferencesPayload,
 } from '../utils/customer-reference.utils';
 import { normalizeDocumentNote } from '../utils/document-note.utils';
+import { renderLocalizedText, type LocalizedText } from '../utils/line-text.util';
 import { resolveManualSentAt } from '../utils/manual-delivery.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { roundMoney } from '../utils/settlement-state.util';
@@ -48,6 +49,7 @@ import { DocumentSettlementService } from './document-settlement.service';
 import { buildCreditNoteNumber } from './e-invoice-document-options';
 import { EurLimitService } from './eur-limit.service';
 import { InvoiceIssuanceService } from './invoice-issuance.service';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
@@ -72,6 +74,8 @@ export interface CreateInvoiceDraftParams {
    * Omitted: taken from the subscription. Missing order reference: the profile's standing order reference.
    */
   customerReferences?: CustomerReferenceSnapshot | null;
+  /** Output language to freeze on issue (e.g. the accepted offer's language); omitted: the customer's language. */
+  language?: string | null;
 }
 
 /** Without the injected service (unit tests) limits compare unconverted amounts. */
@@ -167,6 +171,7 @@ export class InvoiceService {
       issuerCountry: taxContext.issuerCountry,
       issuerIsInEu: taxContext.treatment.issuerIsInEu,
       note: normalizeDocumentNote(params.note),
+      ...(params.language ? { language: params.language } : {}),
       ...customerReferences,
     });
 
@@ -238,7 +243,8 @@ export class InvoiceService {
     subscriptionId: string | null | undefined,
     adminUserId?: string,
     auditContext?: Record<string, unknown>,
-    options?: { skipNotification?: boolean; note?: string | null },
+    /** `note` may be rendered per language: it is printed on the void document, in the invoice's language. */
+    options?: { skipNotification?: boolean; note?: string | null | LocalizedText },
   ): Promise<InvoiceEntity> {
     const invoice =
       subscriptionId != null && subscriptionId !== ''
@@ -266,7 +272,7 @@ export class InvoiceService {
     }
 
     const voidedAt = new Date();
-    const note = normalizeDocumentNote(options?.note);
+    const note = normalizeDocumentNote(renderLocalizedText(options?.note, documentLanguageOf(invoice)));
 
     await this.dataSource.transaction(async (manager) => {
       const creditDocuments = await manager.getRepository(InvoiceCreditDocumentEntity).count({ where: { invoiceId } });
@@ -831,6 +837,8 @@ export class InvoiceService {
         documentNumber: generated.documentNumber,
         pdfStorageKey: generated.storageKey,
         note: note ?? null,
+        // The credit note is in the language of the invoice it voids.
+        language: documentLanguageOf(invoice),
       });
     }
 

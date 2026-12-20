@@ -1,0 +1,510 @@
+import type { LanguageMessageCatalogs } from '@forepath/shared/backend/util-i18n';
+
+/**
+ * Billing emails: subjects, bodies, labels and fallbacks (keys `email.<templateKey>.*`, shared texts `email.common.*`).
+ * The layout's VAT label (`email.layout.vatIdLabel`) belongs to the identity email messages.
+ */
+export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
+  en: {
+    // Shared texts
+    'email.common.greeting': 'Dear {name},',
+    'email.common.greetingFallback': 'Dear Customer,',
+    'email.common.totalAmount': 'Total amount:',
+    'email.common.amountDue': 'Amount due:',
+    'email.common.yourReference': 'Your reference:',
+    'email.common.validUntil': 'Valid until:',
+    'email.common.subscriptionName': '"{planName}"',
+    'email.common.subscriptionNameWithNumber': '"{planName}" ({subscriptionNumber})',
+    'email.common.reviewSubscription': 'You can review your subscription from your billing account.',
+    'email.common.contactSupportIfContinues': 'Please contact support if this issue continues.',
+    'email.common.priceDifferenceNextInvoice':
+      'Any price difference for the current billing period is settled with your next invoice.',
+    'email.common.timeUtc': '{dateTime} UTC',
+
+    // Add-ons
+    'email.addonActivated.subject': 'Addon activated: {addonName}',
+    'email.addonActivated.title': 'Addon activated',
+    'email.addonActivated.body': 'The addon "{addonName}" has been activated on your subscription {subscription}.',
+    'email.addonDeactivated.subject': 'Addon deactivated: {addonName}',
+    'email.addonDeactivated.title': 'Addon deactivated',
+    'email.addonDeactivated.body': 'The addon "{addonName}" has been deactivated on your subscription {subscription}.',
+    'email.addonProvisionFailed.subject': 'Addon provisioning failed: {addonName}',
+    'email.addonProvisionFailed.title': 'Addon provisioning failed',
+    'email.addonProvisionFailed.body':
+      'We could not activate the addon "{addonName}" on your subscription {subscription}.',
+    'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
+    'email.addonTeardownFailed.title': 'Addon teardown failed',
+    'email.addonTeardownFailed.body':
+      'We could not fully deactivate the addon "{addonName}" on your subscription {subscription}.',
+
+    // Collection case (to the collection agency)
+    'email.collectionCaseFile.subject': 'Collection case {caseNumber}',
+    'email.collectionCaseFile.title': 'New collection case',
+    'email.collectionCaseFile.greetingTeam': 'Dear {name} team,',
+    'email.collectionCaseFile.greetingGeneric': 'Hello,',
+    'email.collectionCaseFile.intro':
+      'We hand over the claim from invoice {invoiceNumber} as collection case {caseNumber}.',
+    'email.collectionCaseFile.claim': 'Claim:',
+    'email.collectionCaseFile.attachments':
+      'The case file (summary, invoice and all dunning notices) and its machine-readable data are attached. Please refer to the case number in all correspondence.',
+
+    // Dunning notice
+    'email.dunningNotice.subject': '{levelName} for invoice {invoiceNumber}',
+    'email.dunningNotice.intro': 'We have not yet received full payment for invoice {invoiceNumber}.',
+    'email.dunningNotice.chargesIncluded': '(including {charges} of charges)',
+    'email.dunningNotice.payBy': 'Please pay by {deadline}.',
+    'email.dunningNotice.attached':
+      'The notice {noticeNumber} is attached to this email. You can also view it and pay from your billing account.',
+    'email.dunningNotice.disregard': 'If you have already paid in the meantime, please disregard this message.',
+
+    // Invoices and credit notes
+    'email.invoiceIssued.subject': 'Your invoice {invoiceNumber} is ready',
+    'email.invoiceIssued.title': 'Your invoice is ready',
+    'email.invoiceIssued.intro': 'Your invoice {invoiceNumber} is now available.',
+    'email.invoiceIssued.dueDate': 'Due date:',
+    'email.invoiceIssued.attached':
+      'The invoice PDF is attached to this email. You can also view and download it from your billing account.',
+    'email.invoicePartialCredit.subject': 'Credit note {creditNoteNumber} for invoice {invoiceNumber}',
+    'email.invoicePartialCredit.title': 'Partial credit note issued',
+    'email.invoicePartialCredit.intro':
+      'Following your statutory withdrawal, we issued credit note {creditNoteNumber} for {amount} regarding invoice {invoiceNumber}.',
+    'email.invoicePartialCredit.attached': 'The credit note is attached for your records.',
+    'email.invoiceVoided.subject': 'Credit note {creditNoteNumber} for invoice {invoiceNumber}',
+    'email.invoiceVoided.title': 'Credit note issued',
+    'email.invoiceVoided.intro':
+      'We have voided invoice {invoiceNumber}. The attached credit note {creditNoteNumber} confirms the cancellation.',
+    'email.invoiceVoided.originalAvailable':
+      'The original invoice PDF remains available in your billing account for your records.',
+
+    // Notification routing
+    'email.notificationRoutingChanged.subject': 'Your notification routing was changed',
+    'email.notificationRoutingChanged.title': 'Notification routing changed',
+    'email.notificationRoutingChanged.intro':
+      'The recipients of the following notifications of your customer account were changed:',
+    'email.notificationRoutingChanged.introReference':
+      'The recipients of the following notifications of your customer account were changed for documents with the reference "{reference}":',
+    'email.notificationRoutingChanged.destinationReference':
+      'From now on these emails go to the addresses set on this reference.',
+    'email.notificationRoutingChanged.destinationProfile':
+      'From now on these emails go to the addresses set under "Custom notification routing" in your customer profile.',
+    'email.notificationRoutingChanged.notYou':
+      'If you did not make or request this change, please contact support immediately.',
+    'email.notificationRoutingChanged.group.invoicing': 'Invoices and credit notes',
+    'email.notificationRoutingChanged.group.payments': 'Payments and dunning notices',
+    'email.notificationRoutingChanged.group.sales': 'Offers and orders',
+    'email.notificationRoutingChanged.group.contracts': 'Contracts',
+    'email.notificationRoutingChanged.group.service': 'Service and technical notices',
+    'email.notificationRoutingChanged.group.documents': 'Documents and signatures',
+
+    // Offers
+    'email.offerAcceptedConfirmation.subject': 'Offer {offerNumber} accepted',
+    'email.offerAcceptedConfirmation.title': 'Offer accepted',
+    'email.offerAcceptedConfirmation.intro': 'Thank you for accepting offer {offerNumber}.',
+    'email.offerAcceptedConfirmation.confirmationAttached': 'Your order confirmation {confirmationNumber} is attached.',
+    'email.offerAcceptedConfirmation.processing': 'We will process the included services according to the offer terms.',
+    'email.offerArchived.subject': 'Your offer {offerNumber} is ready',
+    'email.offerArchived.title': 'Your offer is ready',
+    'email.offerArchived.intro': 'Your offer {offerNumber} is now available.',
+    'email.offerArchived.attached':
+      'The offer PDF is attached to this email. You can also view and respond to it from your billing account.',
+    'email.offerDeclinedConfirmation.subject': 'Offer {offerNumber} declined',
+    'email.offerDeclinedConfirmation.title': 'Offer declined',
+    'email.offerDeclinedConfirmation.intro': 'We have recorded that you declined offer {offerNumber}.',
+    'email.offerDeclinedConfirmation.contact':
+      'If you have any questions or would like a new offer, please get in touch with us.',
+    'email.offerExpired.subject': 'Offer {offerNumber} expired',
+    'email.offerExpired.title': 'Offer expired',
+    'email.offerExpired.intro': 'Offer {offerNumber} has expired without being accepted.',
+    'email.offerExpired.closing':
+      'The offer can no longer be accepted. If you are still interested, please get in touch with us and we will be happy to send you a new offer.',
+    'email.offerRevoked.subject': 'Offer {offerNumber} withdrawn',
+    'email.offerRevoked.title': 'Offer withdrawn',
+    'email.offerRevoked.intro': 'We have withdrawn offer {offerNumber}.',
+    'email.offerRevoked.closing':
+      'The offer can no longer be accepted. If you have any questions or would like a new offer, please get in touch with us.',
+
+    // Payments
+    'email.paymentFailed.subject': 'Payment failed for invoice {invoiceNumber}',
+    'email.paymentFailed.title': 'Payment failed',
+    'email.paymentFailed.intro': 'We were unable to process payment for invoice {invoiceNumber}.',
+    'email.paymentFailed.action': 'Please update your payment method or try again from your billing account.',
+    'email.paymentSucceeded.subject': 'Payment received for invoice {invoiceNumber}',
+    'email.paymentSucceeded.title': 'Payment received',
+    'email.paymentSucceeded.intro': 'We received your payment for invoice {invoiceNumber}.',
+    'email.paymentSucceeded.amountPaid': 'Amount paid:',
+    'email.paymentSucceeded.thanks': 'Thank you for your payment.',
+
+    // Price change
+    'email.priceChange.subject': 'Your subscription prices have been updated',
+    'email.priceChange.title': 'Subscription price adjustments',
+    'email.priceChange.intro':
+      'Automatic price adjustment is enabled for your subscriptions. The prices below have been updated based on current provider costs.',
+    'email.priceChange.columnSubscription': 'Subscription',
+    'email.priceChange.columnProduct': 'Product',
+    'email.priceChange.columnPreviousTotal': 'Previous total',
+    'email.priceChange.columnNewTotal': 'New total',
+    'email.priceChange.line':
+      '{productName}: previous total {oldTotal}, new total {newTotal} (net {oldNet} -> {newNet}, tax {oldTax} -> {newTax})',
+    'email.priceChange.lineWithNumber':
+      '{productName} ({subscriptionNumber}): previous total {oldTotal}, new total {newTotal} (net {oldNet} -> {newNet}, tax {oldTax} -> {newTax})',
+    'email.priceChange.withdrawal':
+      'Statutory withdrawal: You may withdraw from this contract change within {days} days under applicable consumer protection rules.',
+
+    // Shipments
+    'email.shipmentShipped.subject': 'Your shipment {shipmentNumber} is on its way',
+    'email.shipmentShipped.title': 'Your shipment is on its way',
+    'email.shipmentShipped.intro': 'Your shipment {shipmentNumber} has been handed to the delivery service.',
+    'email.shipmentShipped.carrier': 'Delivery service:',
+    'email.shipmentShipped.trackingNumber': 'Tracking number:',
+    'email.shipmentShipped.trackLink': 'Track your shipment',
+    'email.shipmentShipped.contains': 'The shipment contains:',
+    'email.shipmentShipped.follow': 'You can follow your shipments in your billing account under Orders, Shipments.',
+
+    // SSH access
+    'email.sshAccessGranted.subject': 'SSH access key revealed: {planName}',
+    'email.sshAccessGranted.title': 'SSH access key revealed',
+    'email.sshAccessGranted.details': '{planName}',
+    'email.sshAccessGranted.detailsWithHost': '{planName}, host {hostname}',
+    'email.sshAccessGranted.subscription': '({details})',
+    'email.sshAccessGranted.subscriptionWithNumber': '"{subscriptionNumber}" ({details})',
+    'email.sshAccessGranted.intro':
+      'The SSH access key for your subscription {subscription} has been shown in the billing console.',
+    'email.sshAccessGranted.time': 'Time:',
+    'email.sshAccessGranted.supportNote':
+      'Viewing this key may limit technical support for this specific service. The key can only be retrieved once.',
+    'email.sshAccessGranted.notYou': 'If you did not perform this action yourself, please contact support immediately.',
+
+    // Subscriptions
+    'email.subscriptionCancelScheduled.subject': 'Cancellation scheduled: {planName}',
+    'email.subscriptionCancelScheduled.title': 'Cancellation scheduled',
+    'email.subscriptionCancelScheduled.intro': 'Your cancellation of subscription "{planName}" has been scheduled.',
+    'email.subscriptionCancelScheduled.availableUntil':
+      'Your service remains available until {date}. You can resume the subscription before that date.',
+    'email.subscriptionCancelScheduled.endsShortly': 'Your service will end shortly.',
+    'email.subscriptionCancelScheduled.unexpected':
+      'If this was unexpected, please log in to your billing account and resume the subscription.',
+    'email.subscriptionCanceled.subject': 'Subscription ended: {planName}',
+    'email.subscriptionCanceled.title': 'Subscription ended',
+    'email.subscriptionCanceled.intro': 'Your subscription "{planName}" has ended and access has been removed.',
+    'email.subscriptionCanceled.effectiveDate': 'Effective date:',
+    'email.subscriptionCanceled.unexpected':
+      'If this was unexpected, please contact support or order a new subscription from your billing account.',
+    'email.subscriptionConfigChangeApplied.subject': 'Configuration change applied: {planName}',
+    'email.subscriptionConfigChangeApplied.title': 'Configuration change applied',
+    'email.subscriptionConfigChangeApplied.intro':
+      'The configuration change for your subscription {subscription} has been applied.',
+    'email.subscriptionConfigChangeFailed.subject': 'Configuration change failed: {planName}',
+    'email.subscriptionConfigChangeFailed.title': 'Configuration change failed',
+    'email.subscriptionConfigChangeFailed.intro':
+      'The configuration change for your subscription {subscription} could not be completed.',
+    'email.subscriptionConfigChangeFailed.details':
+      'Your subscription is active again and you were not charged for this change. Please try again from your billing account, or contact support if the problem persists.',
+    'email.subscriptionConfigChangeRequested.subject': 'Configuration change received: {planName}',
+    'email.subscriptionConfigChangeRequested.title': 'Configuration change received',
+    'email.subscriptionConfigChangeRequested.intro':
+      'We received your configuration change for the subscription {subscription}.',
+    'email.subscriptionConfigChangeRequested.details':
+      'The change is being applied now. We will send another email as soon as it is finished. Your service may restart briefly while the change is applied.',
+    'email.subscriptionCreated.subject': 'Order confirmation: {planName}',
+    'email.subscriptionCreated.title': 'Order confirmation',
+    'email.subscriptionCreated.intro': 'Thank you for your order. Your subscription {subscription} is confirmed.',
+    'email.subscriptionCreated.periodEnds': 'Current period ends on {date}.',
+    'email.subscriptionCreated.addons': 'Selected addons:',
+    'email.subscriptionCreated.addonPrice': '{price} per billing period',
+    'email.subscriptionCreated.billedInAdvance':
+      'This plan is billed in advance. The charge for the current period has been recorded and will appear on your next invoice.',
+    'email.subscriptionCreated.billedInArrears':
+      'This plan is billed in arrears. Usage for the current period will appear on your invoice after the period ends.',
+    'email.subscriptionCreated.manage': 'You can manage your subscription from your billing account.',
+    'email.subscriptionRenewalReminder.subjectCharge': 'Upcoming subscription charge: {planName}',
+    'email.subscriptionRenewalReminder.subjectRenewal': 'Upcoming subscription renewal: {planName}',
+    'email.subscriptionRenewalReminder.titleCharge': 'Upcoming subscription charge',
+    'email.subscriptionRenewalReminder.titleRenewal': 'Upcoming subscription renewal',
+    'email.subscriptionRenewalReminder.introCharge':
+      'Your subscription "{planName}" is scheduled for its next charge on {date}.',
+    'email.subscriptionRenewalReminder.introRenewal':
+      'Your subscription "{planName}" is scheduled for renewal on {date}.',
+    'email.subscriptionRenewalReminder.introChargeSoon':
+      'Your subscription "{planName}" is scheduled for its next charge soon.',
+    'email.subscriptionRenewalReminder.introRenewalSoon':
+      'Your subscription "{planName}" is scheduled for renewal soon.',
+    'email.subscriptionRenewalReminder.coversPeriod': 'This charge covers the period through {date}.',
+    'email.subscriptionRenewalReminder.cancelHint':
+      'If you wish to cancel, please log in to your account before that date.',
+    'email.subscriptionResumed.subject': 'Subscription resumed: {planName}',
+    'email.subscriptionResumed.title': 'Subscription resumed',
+    'email.subscriptionResumed.intro':
+      'Your subscription "{planName}" has been resumed. The scheduled cancellation was cleared and billing continues as configured.',
+    'email.subscriptionWithdrawn.subject': 'Withdrawal completed: {planName}',
+    'email.subscriptionWithdrawn.title': 'Statutory withdrawal completed',
+    'email.subscriptionWithdrawn.intro':
+      'Your statutory withdrawal for subscription {subscription} is complete. Access has been removed.',
+    'email.subscriptionWithdrawn.withdrawalDate': 'Withdrawal date:',
+    'email.subscriptionWithdrawn.refund':
+      'If a refund or credit note applies for unused prepaid time, it is processed separately and you will receive a dedicated credit note email when available.',
+    'email.subscriptionWithdrawn.unexpected': 'If this was unexpected, please contact support.',
+
+    // Withdrawal confirmation code
+    'email.withdrawalConfirmation.subject': 'Confirm your statutory withdrawal',
+    'email.withdrawalConfirmation.title': 'Confirm your statutory withdrawal',
+    'email.withdrawalConfirmation.intro': 'Please confirm your statutory withdrawal using the following code:',
+    'email.withdrawalConfirmation.hint': 'Enter this code on the withdrawal page. The code expires in {expiry}.',
+    'email.withdrawalConfirmation.expiryHours': { one: '1 hour', other: '{count} hours' },
+  },
+  de: {
+    // Shared texts
+    'email.common.greeting': 'Guten Tag {name},',
+    'email.common.greetingFallback': 'Sehr geehrte Damen und Herren,',
+    'email.common.totalAmount': 'Gesamtbetrag:',
+    'email.common.amountDue': 'Offener Betrag:',
+    'email.common.yourReference': 'Ihre Referenz:',
+    'email.common.validUntil': 'Gültig bis:',
+    'email.common.subscriptionName': '„{planName}“',
+    'email.common.subscriptionNameWithNumber': '„{planName}“ ({subscriptionNumber})',
+    'email.common.reviewSubscription': 'Sie können Ihr Abonnement in Ihrem Kundenkonto einsehen.',
+    'email.common.contactSupportIfContinues':
+      'Bitte wenden Sie sich an unseren Support, falls das Problem weiterhin besteht.',
+    'email.common.priceDifferenceNextInvoice':
+      'Eine etwaige Preisdifferenz für den laufenden Abrechnungszeitraum wird mit Ihrer nächsten Rechnung verrechnet.',
+    'email.common.timeUtc': '{dateTime} UTC',
+
+    // Add-ons
+    'email.addonActivated.subject': 'Add-on aktiviert: {addonName}',
+    'email.addonActivated.title': 'Add-on aktiviert',
+    'email.addonActivated.body': 'das Add-on „{addonName}“ wurde für Ihr Abonnement {subscription} aktiviert.',
+    'email.addonDeactivated.subject': 'Add-on deaktiviert: {addonName}',
+    'email.addonDeactivated.title': 'Add-on deaktiviert',
+    'email.addonDeactivated.body': 'das Add-on „{addonName}“ wurde für Ihr Abonnement {subscription} deaktiviert.',
+    'email.addonProvisionFailed.subject': 'Bereitstellung des Add-ons fehlgeschlagen: {addonName}',
+    'email.addonProvisionFailed.title': 'Bereitstellung des Add-ons fehlgeschlagen',
+    'email.addonProvisionFailed.body':
+      'wir konnten das Add-on „{addonName}“ für Ihr Abonnement {subscription} nicht aktivieren.',
+    'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
+    'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
+    'email.addonTeardownFailed.body':
+      'wir konnten das Add-on „{addonName}“ für Ihr Abonnement {subscription} nicht vollständig deaktivieren.',
+
+    // Collection case (to the collection agency)
+    'email.collectionCaseFile.subject': 'Inkassofall {caseNumber}',
+    'email.collectionCaseFile.title': 'Neuer Inkassofall',
+    'email.collectionCaseFile.greetingTeam': 'Sehr geehrtes Team von {name},',
+    'email.collectionCaseFile.greetingGeneric': 'Sehr geehrte Damen und Herren,',
+    'email.collectionCaseFile.intro':
+      'wir übergeben Ihnen die Forderung aus der Rechnung {invoiceNumber} als Inkassofall {caseNumber}.',
+    'email.collectionCaseFile.claim': 'Forderung:',
+    'email.collectionCaseFile.attachments':
+      'Die Fallakte (Zusammenfassung, Rechnung und alle Mahnungen) sowie die zugehörigen maschinenlesbaren Daten finden Sie im Anhang. Bitte geben Sie in jeder Korrespondenz die Fallnummer an.',
+
+    // Dunning notice
+    'email.dunningNotice.subject': '{levelName} zur Rechnung {invoiceNumber}',
+    'email.dunningNotice.intro':
+      'für die Rechnung {invoiceNumber} ist bei uns noch keine vollständige Zahlung eingegangen.',
+    'email.dunningNotice.chargesIncluded': '(einschließlich {charges} Gebühren)',
+    'email.dunningNotice.payBy': 'Bitte zahlen Sie bis zum {deadline}.',
+    'email.dunningNotice.attached':
+      'Die Mahnung {noticeNumber} ist dieser E-Mail beigefügt. Sie können sie auch in Ihrem Kundenkonto einsehen und dort bezahlen.',
+    'email.dunningNotice.disregard':
+      'Sollten Sie die Zahlung inzwischen geleistet haben, betrachten Sie diese Nachricht bitte als gegenstandslos.',
+
+    // Invoices and credit notes
+    'email.invoiceIssued.subject': 'Ihre Rechnung {invoiceNumber} ist verfügbar',
+    'email.invoiceIssued.title': 'Ihre Rechnung ist verfügbar',
+    'email.invoiceIssued.intro': 'Ihre Rechnung {invoiceNumber} steht ab sofort für Sie bereit.',
+    'email.invoiceIssued.dueDate': 'Fällig am:',
+    'email.invoiceIssued.attached':
+      'Die Rechnung finden Sie als PDF im Anhang dieser E-Mail. Sie können sie außerdem in Ihrem Kundenkonto ansehen und herunterladen.',
+    'email.invoicePartialCredit.subject': 'Rechnungskorrektur {creditNoteNumber} zur Rechnung {invoiceNumber}',
+    'email.invoicePartialCredit.title': 'Teilgutschrift erstellt',
+    'email.invoicePartialCredit.intro':
+      'aufgrund Ihres gesetzlichen Widerrufs haben wir die Rechnungskorrektur {creditNoteNumber} über {amount} zur Rechnung {invoiceNumber} erstellt.',
+    'email.invoicePartialCredit.attached': 'Die Rechnungskorrektur ist dieser E-Mail für Ihre Unterlagen beigefügt.',
+    'email.invoiceVoided.subject': 'Stornorechnung {creditNoteNumber} zur Rechnung {invoiceNumber}',
+    'email.invoiceVoided.title': 'Stornorechnung erstellt',
+    'email.invoiceVoided.intro':
+      'wir haben die Rechnung {invoiceNumber} storniert. Die beigefügte Stornorechnung {creditNoteNumber} bestätigt die Stornierung.',
+    'email.invoiceVoided.originalAvailable':
+      'Die ursprüngliche Rechnung bleibt für Ihre Unterlagen als PDF in Ihrem Kundenkonto verfügbar.',
+
+    // Notification routing
+    'email.notificationRoutingChanged.subject': 'Ihre Benachrichtigungsweiterleitung wurde geändert',
+    'email.notificationRoutingChanged.title': 'Benachrichtigungsweiterleitung geändert',
+    'email.notificationRoutingChanged.intro':
+      'die Empfänger der folgenden Benachrichtigungen Ihres Kundenkontos wurden geändert:',
+    'email.notificationRoutingChanged.introReference':
+      'die Empfänger der folgenden Benachrichtigungen Ihres Kundenkontos wurden für Dokumente mit der Referenz „{reference}“ geändert:',
+    'email.notificationRoutingChanged.destinationReference':
+      'Ab sofort gehen diese E-Mails an die Adressen, die bei dieser Referenz hinterlegt sind.',
+    'email.notificationRoutingChanged.destinationProfile':
+      'Ab sofort gehen diese E-Mails an die Adressen, die in Ihrem Kundenprofil unter „Individuelle Benachrichtigungsweiterleitung“ hinterlegt sind.',
+    'email.notificationRoutingChanged.notYou':
+      'Falls Sie diese Änderung weder vorgenommen noch veranlasst haben, wenden Sie sich bitte umgehend an unseren Support.',
+    'email.notificationRoutingChanged.group.invoicing': 'Rechnungen und Rechnungskorrekturen',
+    'email.notificationRoutingChanged.group.payments': 'Zahlungen und Mahnungen',
+    'email.notificationRoutingChanged.group.sales': 'Angebote und Bestellungen',
+    'email.notificationRoutingChanged.group.contracts': 'Verträge',
+    'email.notificationRoutingChanged.group.service': 'Service- und technische Hinweise',
+    'email.notificationRoutingChanged.group.documents': 'Dokumente und Signaturen',
+
+    // Offers
+    'email.offerAcceptedConfirmation.subject': 'Angebot {offerNumber} angenommen',
+    'email.offerAcceptedConfirmation.title': 'Angebot angenommen',
+    'email.offerAcceptedConfirmation.intro': 'vielen Dank, dass Sie das Angebot {offerNumber} angenommen haben.',
+    'email.offerAcceptedConfirmation.confirmationAttached':
+      'Ihre Auftragsbestätigung {confirmationNumber} ist dieser E-Mail beigefügt.',
+    'email.offerAcceptedConfirmation.processing':
+      'Wir erbringen die enthaltenen Leistungen gemäß den Bedingungen des Angebots.',
+    'email.offerArchived.subject': 'Ihr Angebot {offerNumber} ist verfügbar',
+    'email.offerArchived.title': 'Ihr Angebot ist verfügbar',
+    'email.offerArchived.intro': 'Ihr Angebot {offerNumber} steht ab sofort für Sie bereit.',
+    'email.offerArchived.attached':
+      'Das Angebot finden Sie als PDF im Anhang dieser E-Mail. Sie können es außerdem in Ihrem Kundenkonto ansehen und beantworten.',
+    'email.offerDeclinedConfirmation.subject': 'Angebot {offerNumber} abgelehnt',
+    'email.offerDeclinedConfirmation.title': 'Angebot abgelehnt',
+    'email.offerDeclinedConfirmation.intro': 'wir haben vermerkt, dass Sie das Angebot {offerNumber} abgelehnt haben.',
+    'email.offerDeclinedConfirmation.contact':
+      'Wenn Sie Fragen haben oder ein neues Angebot wünschen, setzen Sie sich bitte mit uns in Verbindung.',
+    'email.offerExpired.subject': 'Angebot {offerNumber} abgelaufen',
+    'email.offerExpired.title': 'Angebot abgelaufen',
+    'email.offerExpired.intro': 'das Angebot {offerNumber} ist abgelaufen, ohne angenommen worden zu sein.',
+    'email.offerExpired.closing':
+      'Das Angebot kann nicht mehr angenommen werden. Wenn Sie weiterhin interessiert sind, setzen Sie sich bitte mit uns in Verbindung. Gerne senden wir Ihnen ein neues Angebot.',
+    'email.offerRevoked.subject': 'Angebot {offerNumber} zurückgezogen',
+    'email.offerRevoked.title': 'Angebot zurückgezogen',
+    'email.offerRevoked.intro': 'wir haben das Angebot {offerNumber} zurückgezogen.',
+    'email.offerRevoked.closing':
+      'Das Angebot kann nicht mehr angenommen werden. Wenn Sie Fragen haben oder ein neues Angebot wünschen, setzen Sie sich bitte mit uns in Verbindung.',
+
+    // Payments
+    'email.paymentFailed.subject': 'Zahlung für Rechnung {invoiceNumber} fehlgeschlagen',
+    'email.paymentFailed.title': 'Zahlung fehlgeschlagen',
+    'email.paymentFailed.intro': 'wir konnten die Zahlung für die Rechnung {invoiceNumber} leider nicht verarbeiten.',
+    'email.paymentFailed.action':
+      'Bitte aktualisieren Sie Ihre Zahlungsmethode oder versuchen Sie es in Ihrem Kundenkonto erneut.',
+    'email.paymentSucceeded.subject': 'Zahlung für Rechnung {invoiceNumber} erhalten',
+    'email.paymentSucceeded.title': 'Zahlung erhalten',
+    'email.paymentSucceeded.intro': 'wir haben Ihre Zahlung für die Rechnung {invoiceNumber} erhalten.',
+    'email.paymentSucceeded.amountPaid': 'Gezahlter Betrag:',
+    'email.paymentSucceeded.thanks': 'Vielen Dank für Ihre Zahlung.',
+
+    // Price change
+    'email.priceChange.subject': 'Die Preise Ihrer Abonnements wurden angepasst',
+    'email.priceChange.title': 'Preisanpassungen Ihrer Abonnements',
+    'email.priceChange.intro':
+      'für Ihre Abonnements ist die automatische Preisanpassung aktiviert. Die folgenden Preise wurden auf Grundlage der aktuellen Anbieterkosten angepasst.',
+    'email.priceChange.columnSubscription': 'Abonnement',
+    'email.priceChange.columnProduct': 'Produkt',
+    'email.priceChange.columnPreviousTotal': 'Bisheriger Gesamtbetrag',
+    'email.priceChange.columnNewTotal': 'Neuer Gesamtbetrag',
+    'email.priceChange.line':
+      '{productName}: bisheriger Gesamtbetrag {oldTotal}, neuer Gesamtbetrag {newTotal} (netto {oldNet} -> {newNet}, Steuer {oldTax} -> {newTax})',
+    'email.priceChange.lineWithNumber':
+      '{productName} ({subscriptionNumber}): bisheriger Gesamtbetrag {oldTotal}, neuer Gesamtbetrag {newTotal} (netto {oldNet} -> {newNet}, Steuer {oldTax} -> {newTax})',
+    'email.priceChange.withdrawal':
+      'Gesetzliches Widerrufsrecht: Sie können diese Vertragsänderung nach den geltenden Verbraucherschutzvorschriften innerhalb von {days} Tagen widerrufen.',
+
+    // Shipments
+    'email.shipmentShipped.subject': 'Ihre Sendung {shipmentNumber} ist unterwegs',
+    'email.shipmentShipped.title': 'Ihre Sendung ist unterwegs',
+    'email.shipmentShipped.intro': 'Ihre Sendung {shipmentNumber} wurde an den Zustelldienst übergeben.',
+    'email.shipmentShipped.carrier': 'Zustelldienst:',
+    'email.shipmentShipped.trackingNumber': 'Sendungsnummer:',
+    'email.shipmentShipped.trackLink': 'Sendung verfolgen',
+    'email.shipmentShipped.contains': 'Die Sendung enthält:',
+    'email.shipmentShipped.follow':
+      'Sie können Ihre Sendungen in Ihrem Kundenkonto unter Bestellungen, Sendungen verfolgen.',
+
+    // SSH access
+    'email.sshAccessGranted.subject': 'SSH-Zugangsschlüssel angezeigt: {planName}',
+    'email.sshAccessGranted.title': 'SSH-Zugangsschlüssel angezeigt',
+    'email.sshAccessGranted.details': '{planName}',
+    'email.sshAccessGranted.detailsWithHost': '{planName}, Host {hostname}',
+    'email.sshAccessGranted.subscription': '({details})',
+    'email.sshAccessGranted.subscriptionWithNumber': '„{subscriptionNumber}“ ({details})',
+    'email.sshAccessGranted.intro':
+      'der SSH-Zugangsschlüssel für Ihr Abonnement {subscription} wurde in der Abrechnungskonsole angezeigt.',
+    'email.sshAccessGranted.time': 'Zeitpunkt:',
+    'email.sshAccessGranted.supportNote':
+      'Das Anzeigen dieses Schlüssels kann den technischen Support für diesen Dienst einschränken. Der Schlüssel kann nur einmal abgerufen werden.',
+    'email.sshAccessGranted.notYou':
+      'Falls Sie diese Aktion nicht selbst durchgeführt haben, wenden Sie sich bitte umgehend an unseren Support.',
+
+    // Subscriptions
+    'email.subscriptionCancelScheduled.subject': 'Kündigung vorgemerkt: {planName}',
+    'email.subscriptionCancelScheduled.title': 'Kündigung vorgemerkt',
+    'email.subscriptionCancelScheduled.intro': 'die Kündigung Ihres Abonnements „{planName}“ wurde vorgemerkt.',
+    'email.subscriptionCancelScheduled.availableUntil':
+      'Ihr Dienst bleibt bis zum {date} verfügbar. Bis zu diesem Datum können Sie das Abonnement fortsetzen.',
+    'email.subscriptionCancelScheduled.endsShortly': 'Ihr Dienst endet in Kürze.',
+    'email.subscriptionCancelScheduled.unexpected':
+      'Falls dies nicht beabsichtigt war, melden Sie sich bitte in Ihrem Kundenkonto an und setzen Sie das Abonnement fort.',
+    'email.subscriptionCanceled.subject': 'Abonnement beendet: {planName}',
+    'email.subscriptionCanceled.title': 'Abonnement beendet',
+    'email.subscriptionCanceled.intro': 'Ihr Abonnement „{planName}“ wurde beendet und der Zugang entfernt.',
+    'email.subscriptionCanceled.effectiveDate': 'Wirksam zum:',
+    'email.subscriptionCanceled.unexpected':
+      'Falls dies nicht beabsichtigt war, wenden Sie sich bitte an unseren Support oder bestellen Sie in Ihrem Kundenkonto ein neues Abonnement.',
+    'email.subscriptionConfigChangeApplied.subject': 'Konfigurationsänderung übernommen: {planName}',
+    'email.subscriptionConfigChangeApplied.title': 'Konfigurationsänderung übernommen',
+    'email.subscriptionConfigChangeApplied.intro':
+      'die Konfigurationsänderung für Ihr Abonnement {subscription} wurde übernommen.',
+    'email.subscriptionConfigChangeFailed.subject': 'Konfigurationsänderung fehlgeschlagen: {planName}',
+    'email.subscriptionConfigChangeFailed.title': 'Konfigurationsänderung fehlgeschlagen',
+    'email.subscriptionConfigChangeFailed.intro':
+      'die Konfigurationsänderung für Ihr Abonnement {subscription} konnte nicht abgeschlossen werden.',
+    'email.subscriptionConfigChangeFailed.details':
+      'Ihr Abonnement ist wieder aktiv, und diese Änderung wurde Ihnen nicht berechnet. Bitte versuchen Sie es in Ihrem Kundenkonto erneut oder wenden Sie sich an unseren Support, falls das Problem weiterhin besteht.',
+    'email.subscriptionConfigChangeRequested.subject': 'Konfigurationsänderung eingegangen: {planName}',
+    'email.subscriptionConfigChangeRequested.title': 'Konfigurationsänderung eingegangen',
+    'email.subscriptionConfigChangeRequested.intro':
+      'wir haben Ihre Konfigurationsänderung für das Abonnement {subscription} erhalten.',
+    'email.subscriptionConfigChangeRequested.details':
+      'Die Änderung wird jetzt übernommen. Sobald sie abgeschlossen ist, erhalten Sie eine weitere E-Mail. Während der Übernahme kann Ihr Dienst kurz neu starten.',
+    'email.subscriptionCreated.subject': 'Bestellbestätigung: {planName}',
+    'email.subscriptionCreated.title': 'Bestellbestätigung',
+    'email.subscriptionCreated.intro': 'vielen Dank für Ihre Bestellung. Ihr Abonnement {subscription} ist bestätigt.',
+    'email.subscriptionCreated.periodEnds': 'Der aktuelle Abrechnungszeitraum endet am {date}.',
+    'email.subscriptionCreated.addons': 'Ausgewählte Add-ons:',
+    'email.subscriptionCreated.addonPrice': '{price} pro Abrechnungszeitraum',
+    'email.subscriptionCreated.billedInAdvance':
+      'Dieser Tarif wird im Voraus abgerechnet. Die Gebühr für den aktuellen Zeitraum wurde erfasst und erscheint auf Ihrer nächsten Rechnung.',
+    'email.subscriptionCreated.billedInArrears':
+      'Dieser Tarif wird nachträglich abgerechnet. Die Nutzung im aktuellen Zeitraum erscheint nach dessen Ende auf Ihrer Rechnung.',
+    'email.subscriptionCreated.manage': 'Sie können Ihr Abonnement in Ihrem Kundenkonto verwalten.',
+    'email.subscriptionRenewalReminder.subjectCharge': 'Bevorstehende Abrechnung Ihres Abonnements: {planName}',
+    'email.subscriptionRenewalReminder.subjectRenewal': 'Bevorstehende Verlängerung Ihres Abonnements: {planName}',
+    'email.subscriptionRenewalReminder.titleCharge': 'Bevorstehende Abrechnung Ihres Abonnements',
+    'email.subscriptionRenewalReminder.titleRenewal': 'Bevorstehende Verlängerung Ihres Abonnements',
+    'email.subscriptionRenewalReminder.introCharge':
+      'die nächste Abrechnung Ihres Abonnements „{planName}“ ist für den {date} geplant.',
+    'email.subscriptionRenewalReminder.introRenewal':
+      'die Verlängerung Ihres Abonnements „{planName}“ ist für den {date} geplant.',
+    'email.subscriptionRenewalReminder.introChargeSoon':
+      'die nächste Abrechnung Ihres Abonnements „{planName}“ steht in Kürze an.',
+    'email.subscriptionRenewalReminder.introRenewalSoon':
+      'die Verlängerung Ihres Abonnements „{planName}“ steht in Kürze an.',
+    'email.subscriptionRenewalReminder.coversPeriod': 'Diese Abrechnung deckt den Zeitraum bis zum {date} ab.',
+    'email.subscriptionRenewalReminder.cancelHint':
+      'Wenn Sie kündigen möchten, melden Sie sich bitte vor diesem Datum in Ihrem Konto an.',
+    'email.subscriptionResumed.subject': 'Abonnement fortgesetzt: {planName}',
+    'email.subscriptionResumed.title': 'Abonnement fortgesetzt',
+    'email.subscriptionResumed.intro':
+      'Ihr Abonnement „{planName}“ wird fortgesetzt. Die vorgemerkte Kündigung wurde aufgehoben, und die Abrechnung läuft wie eingerichtet weiter.',
+    'email.subscriptionWithdrawn.subject': 'Widerruf abgeschlossen: {planName}',
+    'email.subscriptionWithdrawn.title': 'Gesetzlicher Widerruf abgeschlossen',
+    'email.subscriptionWithdrawn.intro':
+      'Ihr gesetzlicher Widerruf für das Abonnement {subscription} ist abgeschlossen. Der Zugang wurde entfernt.',
+    'email.subscriptionWithdrawn.withdrawalDate': 'Datum des Widerrufs:',
+    'email.subscriptionWithdrawn.refund':
+      'Falls für nicht genutzte, im Voraus bezahlte Zeit eine Erstattung oder Gutschrift anfällt, wird diese separat bearbeitet. Sie erhalten dann eine eigene E-Mail mit der Rechnungskorrektur.',
+    'email.subscriptionWithdrawn.unexpected':
+      'Falls dies nicht beabsichtigt war, wenden Sie sich bitte an unseren Support.',
+
+    // Withdrawal confirmation code
+    'email.withdrawalConfirmation.subject': 'Bestätigen Sie Ihren gesetzlichen Widerruf',
+    'email.withdrawalConfirmation.title': 'Bestätigen Sie Ihren gesetzlichen Widerruf',
+    'email.withdrawalConfirmation.intro': 'Bitte bestätigen Sie Ihren gesetzlichen Widerruf mit folgendem Code:',
+    'email.withdrawalConfirmation.hint':
+      'Geben Sie diesen Code auf der Widerrufsseite ein. Der Code ist {expiry} gültig.',
+    'email.withdrawalConfirmation.expiryHours': { one: '1 Stunde', other: '{count} Stunden' },
+  },
+};

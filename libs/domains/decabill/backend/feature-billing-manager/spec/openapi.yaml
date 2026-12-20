@@ -260,6 +260,363 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}:
+    get:
+      summary: Signing session of an external signer (unauthenticated)
+      description: |
+        Addressed by the link token from the invitation email (43 characters, base64url). Every unknown, expired or
+        no longer usable link answers the same 404. Marks the party as viewed. External signers confirm with an
+        emailed code (`confirmation: email_code`). Responses are never cached and send `Referrer-Policy: no-referrer`.
+      operationId: getPublicDocumentSigningSession
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      responses:
+        '200':
+          description: Signing session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningSessionDto'
+        '404':
+          description: Invalid or expired signing link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}/content:
+    get:
+      summary: Content PDF for an external signer (unauthenticated)
+      operationId: getPublicDocumentSigningContent
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      responses:
+        '200':
+          description: Content PDF (inline, never cached)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Invalid or expired signing link, or no content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}/request-code:
+    post:
+      summary: Email a signing code to an external signer (unauthenticated)
+      description: |
+        Sends a one-time code to the signer's own email address (never routed). The answer is uniform (no
+        `expiresAt`). Codes expire after `DOCUMENT_SIGNING_CODE_TTL_MINUTES` (default 15).
+      operationId: requestPublicDocumentSigningCode
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningCodeResponseDto'
+        '400':
+          description: Too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invalid or expired signing link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The party cannot sign now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}/verify-code:
+    post:
+      summary: Verify an external signer's code (unauthenticated)
+      description: |
+        Checks the emailed code and returns a short-lived `confirmationToken` for sign / decline / paper. At most 5
+        wrong codes per code: further attempts are refused until a new code is requested.
+      operationId: verifyPublicDocumentSigningCode
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyDocumentSigningCodeDto'
+      responses:
+        '200':
+          description: Code verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningConfirmationResponseDto'
+        '400':
+          description: Invalid or expired code, or too many attempts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invalid or expired signing link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The party cannot sign now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}/sign:
+    post:
+      summary: Sign electronically as an external signer (unauthenticated)
+      description: Requires the `confirmationToken` from `POST .../verify-code`. The document completes when the last required signature is there.
+      operationId: signPublicDocument
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignDocumentDto'
+      responses:
+        '200':
+          description: Signed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Validation failed, invalid confirmation token, missing consent, invalid fields or images
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invalid or expired signing link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The party cannot sign now, or the document content changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}/decline:
+    post:
+      summary: Decline to sign as an external signer (unauthenticated)
+      description: |
+        A forwarded link is not enough to decline: the `confirmationToken` from `POST .../verify-code` is required.
+        Declining is terminal for the whole document (status `declined`).
+      operationId: declinePublicDocument
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclineDocumentDto'
+      responses:
+        '200':
+          description: Declined
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Validation failed, or missing / invalid confirmation token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invalid or expired signing link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The party cannot sign now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/sign/{token}/paper:
+    post:
+      summary: Upload a paper signature as an external signer (unauthenticated)
+      description: 'Multipart (see `PaperSignatureUpload`); `confirmationToken` and `consent: true` are required. 403 when the document does not allow paper signatures.'
+      operationId: uploadPublicDocumentPaperSignature
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DocumentSigningToken'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaperSignatureUpload'
+      responses:
+        '200':
+          description: Signature recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Missing confirmation token, consent, scan or signature image, or invalid fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Paper signatures are not allowed for this document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Invalid or expired signing link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The party cannot sign now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Scan larger than 15 MiB
+        '415':
+          description: Scan is not a PDF, JPEG or PNG file
+        '429':
+          description: Rate limit of the public signing routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/verify:
+    post:
+      summary: Verify an issued document (unauthenticated)
+      description: |
+        Multipart upload (field `document`, at most 15 MiB): the file is hashed and its embedded signatures are
+        checked (PDF files) and looked up in the tenant's file registry. Verdicts: `invalid` (an embedded signature
+        is invalid), `modified` (the file was changed after signing), `authentic` (registered by the tenant, or all
+        embedded signatures are valid), `unknown` (neither registered nor signed). Answers
+        contain no personal data beyond the file's own signatures; uploads are not stored. Never cached.
+      operationId: verifyPublicDocument
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentVerificationUpload'
+      responses:
+        '201':
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentVerificationResponseDto'
+        '400':
+          description: No file in field `document`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File larger than 15 MiB
+        '429':
+          description: Rate limit of the public verification routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /public/documents/verify/document-id:
+    get:
+      summary: Look up a printed Document ID (unauthenticated)
+      description: |
+        Existence check of the Document ID printed on issued documents (no file, no names). Ambiguous short IDs are
+        reported as not found. Never cached.
+      operationId: lookupPublicDocumentId
+      security: []
+      parameters:
+        - name: documentId
+          in: query
+          required: false
+          schema: { type: string }
+          description: Printed Document ID (7 characters)
+      responses:
+        '200':
+          description: Lookup result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentIdLookupResponseDto'
+        '429':
+          description: Rate limit of the public verification routes exceeded (10 requests per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /public/node-agent/enroll:
     post:
       tags: [Node Agents]
@@ -6248,6 +6605,364 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomerOfferDetailResponseDto'
+  /documents:
+    get:
+      tags: [Documents]
+      summary: List the caller's signable documents
+      description: |
+        Documents the signed-in customer takes part in (as signer or copy recipient) or that were shared with the
+        customer, newest first. Drafts are never listed. `search` matches number and title.
+      operationId: listCustomerDocuments
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+          description: Page size (clamped to 1..100)
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/DocumentStatus' }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCustomerDocumentsResponseDto'
+        '400':
+          description: Unknown status or invalid query parameter
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+  /documents/{id}:
+    get:
+      tags: [Documents]
+      summary: Get one of the caller's signable documents
+      operationId: getCustomerDocument
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerDocumentDetailResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found or not visible to the caller
+  /documents/{id}/content:
+    get:
+      tags: [Documents]
+      summary: Download the content PDF of one of the caller's documents
+      operationId: downloadCustomerDocumentContent
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Content PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found, not visible to the caller, or no content yet
+  /documents/{id}/final:
+    get:
+      tags: [Documents]
+      summary: Download the final signed PDF of one of the caller's documents
+      operationId: downloadCustomerDocumentFinal
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Final signed PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found, not visible to the caller, or not completed
+  /documents/{id}/signing:
+    get:
+      tags: [Documents]
+      summary: Signing session of the caller's own customer party
+      description: |
+        The session of the caller's party of kind `customer` (fields, other parties, consent text, confirmation
+        mode). Marks the party as viewed. Never cached.
+      operationId: getCustomerDocumentSigningSession
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Signing session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningSessionDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+  /documents/{id}/signing/content:
+    get:
+      tags: [Documents]
+      summary: Content PDF for the caller's own customer party
+      operationId: getCustomerDocumentSigningContent
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Content PDF (inline, never cached)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found, the caller is not a party, or no content yet
+  /documents/{id}/signing/request-code:
+    post:
+      tags: [Documents]
+      summary: Email a signing code to the caller (customer party)
+      description: |
+        For accounts that confirm with an emailed code (session `confirmation: email_code`); 400 for accounts that
+        confirm with their password (`step_up`). Codes are never routed: they go to the account's own address.
+      operationId: requestCustomerDocumentSigningCode
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningCodeResponseDto'
+        '400':
+          description: The account confirms with its password, or too many attempts
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+  /documents/{id}/signing/confirm:
+    post:
+      tags: [Documents]
+      summary: Confirm the caller's identity before signing (customer party)
+      description: |
+        Mode `step_up`: `currentPassword` plus the second factor when the account has one (`code` + optional
+        `method`, or `webauthn`); answers 401 `STEP_UP_2FA_REQUIRED` like the identity step-up when the factor is
+        missing. Mode `email_code`: `code` from `POST .../signing/request-code`. Returns a short-lived
+        `confirmationToken` for sign / decline / paper. Never cached.
+      operationId: confirmCustomerDocumentSigning
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmDocumentSigningDto'
+      responses:
+        '200':
+          description: Confirmation token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningConfirmationResponseDto'
+        '400':
+          description: Invalid or expired code, or too many attempts
+        '401':
+          description: Unauthorized, wrong password, or second factor required (`STEP_UP_2FA_REQUIRED`)
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+  /documents/{id}/signing/sign:
+    post:
+      tags: [Documents]
+      summary: Sign electronically (customer party)
+      description: |
+        Signs the caller's own party with their personal key: fills the party's fields, stamps the signature /
+        initials images and records the signature. The document completes when the last required signature is there.
+      operationId: signCustomerDocument
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignDocumentDto'
+      responses:
+        '200':
+          description: Signed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Validation failed, invalid confirmation token, missing consent, invalid fields or images
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now, or the document content changed
+  /documents/{id}/signing/decline:
+    post:
+      tags: [Documents]
+      summary: Decline to sign (customer party)
+      description: Declining is terminal for the whole document (status `declined`).
+      operationId: declineCustomerDocument
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclineDocumentDto'
+      responses:
+        '200':
+          description: Declined
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Validation failed, or invalid confirmation token
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+  /documents/{id}/signing/paper:
+    post:
+      tags: [Documents]
+      summary: Upload the caller's own paper signature (customer party)
+      description: 'Multipart (see `PaperSignatureUpload`); `confirmationToken` and `consent: true` are required. 403 when the document does not allow paper signatures.'
+      operationId: uploadCustomerDocumentPaperSignature
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaperSignatureUpload'
+      responses:
+        '200':
+          description: Signature recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Missing confirmation token, consent, scan or signature image, or invalid fields
+        '401':
+          description: Unauthorized
+        '403':
+          description: A PAT without the required scope, or paper signatures not allowed
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+        '413':
+          description: Scan larger than 15 MiB
+        '415':
+          description: Scan is not a PDF, JPEG or PNG file
   /webhooks/payments/stripe:
     post:
       summary: Stripe payment webhook
@@ -10669,6 +11384,1597 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedBillingAuditLogsResponse'
+  /admin/billing/document-building-blocks:
+    get:
+      tags: [Admin Billing]
+      summary: List document building blocks (admin)
+      description: |
+        Reusable text building blocks of signable documents (numbered `BLK-...`), newest first. Archived blocks are
+        hidden unless `includeArchived` is `true`. `search` matches number, name and category.
+      operationId: listAdminDocumentBuildingBlocks
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+          description: Page size (clamped to 1..100)
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+        - name: includeArchived
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Building blocks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocumentBuildingBlocksResponseDto'
+        '400':
+          description: Invalid query parameter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+    post:
+      tags: [Admin Billing]
+      summary: Create a document building block (admin)
+      description: |
+        Creates a draft building block. Without `content` the draft is an empty block in the tenant's default output
+        language. The draft is used by documents only once it is published.
+      operationId: createAdminDocumentBuildingBlock
+      security:
+        - bearerAuth: [documents:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentBuildingBlockDto'
+      responses:
+        '201':
+          description: Created building block
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockResponseDto'
+        '400':
+          description: Validation failed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/document-building-blocks/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a document building block (admin)
+      description: The draft content with its publishing problems and the content of the latest published version.
+      operationId: getAdminDocumentBuildingBlock
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Building block
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Building block not found
+    put:
+      tags: [Admin Billing]
+      summary: Update the draft of a document building block (admin)
+      description: 'Omitted fields stay unchanged; `category: null` clears the category. 400 for archived blocks.'
+      operationId: updateAdminDocumentBuildingBlock
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDocumentBuildingBlockDto'
+      responses:
+        '200':
+          description: Updated building block
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockResponseDto'
+        '400':
+          description: Validation failed, or the building block is archived
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Building block not found
+  /admin/billing/document-building-blocks/{id}/publish:
+    post:
+      tags: [Admin Billing]
+      summary: Publish a document building block (admins only)
+      description: |
+        Publishes the draft as the next immutable version (every language variant of the draft). Admins only:
+        managers can edit drafts but not publish them (the static API credential may publish). 400 when the draft has
+        no unpublished changes or cannot be published (`errors` lists the problems). Emits the
+        `document_building_block.version_published` webhook event.
+      operationId: publishAdminDocumentBuildingBlock
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Published version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockVersionResponseDto'
+        '400':
+          description: No unpublished changes, or the draft cannot be published
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+        '404':
+          description: Building block not found
+  /admin/billing/document-building-blocks/{id}/archive:
+    post:
+      tags: [Admin Billing]
+      summary: Archive a document building block (admin)
+      description: Archived blocks are hidden from the list by default and cannot be changed; published versions stay usable by existing documents.
+      operationId: archiveAdminDocumentBuildingBlock
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Archived building block
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Building block not found
+  /admin/billing/document-building-blocks/{id}/unarchive:
+    post:
+      tags: [Admin Billing]
+      summary: Restore an archived document building block (admin)
+      operationId: unarchiveAdminDocumentBuildingBlock
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Restored building block
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Building block not found
+  /admin/billing/document-building-blocks/{id}/versions:
+    get:
+      tags: [Admin Billing]
+      summary: List the published versions of a document building block (admin)
+      operationId: listAdminDocumentBuildingBlockVersions
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Published versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  {
+                    $ref: '#/components/schemas/DocumentBuildingBlockVersionResponseDto',
+                  }
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Building block not found
+  /admin/billing/document-building-blocks/{id}/versions/{versionId}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a published version of a document building block (admin)
+      operationId: getAdminDocumentBuildingBlockVersion
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentBuildingBlockVersionResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Building block or version not found
+  /admin/billing/document-templates:
+    get:
+      tags: [Admin Billing]
+      summary: List document templates (admin)
+      description: |
+        Templates of signable documents (numbered `TPL-...`), newest first. Archived templates are hidden unless
+        `includeArchived` is `true`. `search` matches number, name and description.
+      operationId: listAdminDocumentTemplates
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+          description: Page size (clamped to 1..100)
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+        - name: includeArchived
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Templates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDocumentTemplatesResponseDto'
+        '400':
+          description: Invalid query parameter
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+    post:
+      tags: [Admin Billing]
+      summary: Create a document template (admin)
+      description: Creates a draft template; without `definition` it is an empty template in the tenant's default output language.
+      operationId: createAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentTemplateDto'
+      responses:
+        '201':
+          description: Created template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateResponseDto'
+        '400':
+          description: Validation failed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+  /admin/billing/document-templates/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a document template (admin)
+      description: The draft definition with the problems that block publishing.
+      operationId: getAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template not found
+    put:
+      tags: [Admin Billing]
+      summary: Update the draft of a document template (admin)
+      description: 'Omitted fields stay unchanged; `description: null` clears the description. 400 for archived templates.'
+      operationId: updateAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDocumentTemplateDto'
+      responses:
+        '200':
+          description: Updated template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateResponseDto'
+        '400':
+          description: Validation failed, or the template is archived
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template not found
+  /admin/billing/document-templates/{id}/publish:
+    post:
+      tags: [Admin Billing]
+      summary: Publish a document template (admins only)
+      description: |
+        Publishes the draft as the next immutable version: the used building block versions are pinned, and per
+        language a specimen PDF and the definition JSON are archived (sealed, with printed Document IDs, see
+        `artifacts`). Documents can then be created from the version in each of its languages. Admins only: managers
+        can edit drafts but not publish them (the static API credential may publish). 400 when the draft has no
+        unpublished changes or cannot be published (`errors` lists the problems). Emits the
+        `document_template.version_published` webhook event.
+      operationId: publishAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Published version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateVersionResponseDto'
+        '400':
+          description: No unpublished changes, or the draft cannot be published
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+        '404':
+          description: Template not found
+  /admin/billing/document-templates/{id}/archive:
+    post:
+      tags: [Admin Billing]
+      summary: Archive a document template (admin)
+      description: Archived templates are hidden from the list by default, cannot be changed and cannot be used for new documents.
+      operationId: archiveAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Archived template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template not found
+  /admin/billing/document-templates/{id}/unarchive:
+    post:
+      tags: [Admin Billing]
+      summary: Restore an archived document template (admin)
+      operationId: unarchiveAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Restored template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template not found
+  /admin/billing/document-templates/{id}/preview:
+    post:
+      tags: [Admin Billing]
+      summary: Preview the draft of a document template as PDF (admin)
+      description: Renders a specimen PDF of the saved draft in one language (sample values; not archived).
+      operationId: previewAdminDocumentTemplate
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewDocumentTemplateDto'
+      responses:
+        '200':
+          description: Specimen PDF (inline, `template-preview.pdf`)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Unknown language, or the draft has no variant in that language
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template not found
+  /admin/billing/document-templates/{id}/versions:
+    get:
+      tags: [Admin Billing]
+      summary: List the published versions of a document template (admin)
+      operationId: listAdminDocumentTemplateVersions
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Published versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  {
+                    $ref: '#/components/schemas/DocumentTemplateVersionResponseDto',
+                  }
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template not found
+  /admin/billing/document-templates/{id}/versions/{versionId}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a published version of a document template (admin)
+      operationId: getAdminDocumentTemplateVersion
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentTemplateVersionResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template or version not found
+  /admin/billing/document-templates/{id}/versions/{versionId}/specimen:
+    get:
+      tags: [Admin Billing]
+      summary: Download the archived specimen PDF of a template version (admin)
+      description: The sealed specimen PDF archived when the version was published, in the requested language.
+      operationId: downloadAdminDocumentTemplateSpecimen
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: versionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: language
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/OutputLanguage' }
+      responses:
+        '200':
+          description: Specimen PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Missing or unknown language
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template or version not found, or the version has no specimen in that language
+  /admin/billing/document-sources:
+    post:
+      tags: [Admin Billing]
+      summary: Upload a source PDF for documents and templates (admin)
+      description: |
+        Multipart upload (field `document`): PDF only (detected from the content), at most 15 MiB. The file is
+        normalized (rewritten once) and archived; reference the returned `storedFileId` as `sourceStoredFileId` of a
+        new document or in a PDF block of a definition. Existing signature form fields of the PDF are returned as
+        `suggestedFields` (normalized coordinates, origin top left).
+      operationId: uploadAdminDocumentSource
+      security:
+        - bearerAuth: [documents:admin]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentSourceUpload'
+      responses:
+        '201':
+          description: Uploaded source PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSourceUploadResult'
+        '400':
+          description: No file in field `document`, not a PDF, or the PDF cannot be read
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '413':
+          description: File larger than 15 MiB
+  /admin/billing/document-sources/{storedFileId}:
+    get:
+      tags: [Admin Billing]
+      summary: Get an uploaded source PDF (admin)
+      description: The normalized source PDF for the editor's page viewer (inline, `Cache-Control private, no-store`).
+      operationId: getAdminDocumentSource
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: storedFileId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Source PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Source PDF not found
+  /admin/billing/documents:
+    get:
+      tags: [Admin Billing]
+      summary: List signable documents (admin)
+      description: |
+        Signable documents (numbered `DOC-...`), newest first. `linkType` together with `targetId` lists the
+        documents linked to one business object (the Documents sections of customer profiles, offers, projects, ...).
+        `search` matches number and title.
+      operationId: listAdminDocuments
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+          description: Page size (clamped to 1..100)
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/DocumentStatus' }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+        - name: linkType
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/DocumentLinkType' }
+          description: Only together with `targetId`
+        - name: targetId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+          description: Only together with `linkType`
+      responses:
+        '200':
+          description: Documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminDocumentsResponseDto'
+        '400':
+          description: Unknown status or link type, invalid `targetId`, or only one of `linkType` / `targetId`
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+    post:
+      tags: [Admin Billing]
+      summary: Create a signable document draft (admin)
+      description: |
+        The content comes from exactly one of `templateVersionId` (a published template version, instantiated in the
+        document language), `sourceStoredFileId` (a PDF uploaded via `POST /admin/billing/document-sources`, becomes
+        one PDF block) or `definition`; without any of them the draft is blank. Passing both a template version and a
+        definition is refused (400). The language defaults to the language of the first customer / employee party,
+        else the tenant default (en). Emits `document.created`.
+      operationId: createAdminDocument
+      security:
+        - bearerAuth: [documents:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAdminDocumentDto'
+      responses:
+        '201':
+          description: Created draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Validation failed, archived template, or the template version has no variant in the language
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Template version, source PDF, party account or link target not found
+  /admin/billing/documents/{id}:
+    get:
+      tags: [Admin Billing]
+      summary: Get a signable document (admin)
+      description: Full detail including parties, fields, links, event log, signatures and (drafts) `sendProblems`.
+      operationId: getAdminDocument
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found
+    put:
+      tags: [Admin Billing]
+      summary: Update a signable document draft (admin)
+      description: Omitted fields stay unchanged; `parties` replaces the whole party list. 400 unless the document is a draft.
+      operationId: updateAdminDocument
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAdminDocumentDto'
+      responses:
+        '200':
+          description: Updated draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Validation failed, invalid expiry date, or not a draft
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found
+    delete:
+      tags: [Admin Billing]
+      summary: Delete a signable document draft (admin)
+      description: Only drafts can be deleted (400 otherwise). Emits `document.deleted`.
+      operationId: deleteAdminDocument
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Draft deleted (empty body)
+        '400':
+          description: Not a draft
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found
+  /admin/billing/documents/{id}/preview:
+    post:
+      tags: [Admin Billing]
+      summary: Preview a signable document as PDF (admin)
+      description: |
+        Drafts: renders the saved draft, or the unsaved editor state passed in the body (validated like a save, not
+        stored). Sent documents return their frozen content PDF (the body is ignored).
+      operationId: previewAdminDocument
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewAdminDocumentDto'
+      responses:
+        '200':
+          description: PDF (inline, `document-preview.pdf`)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Validation failed
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found
+  /admin/billing/documents/{id}/send:
+    post:
+      tags: [Admin Billing]
+      summary: Send a draft for signing (admin)
+      description: |
+        Freezes the draft (definition, building block versions, content PDF) and invites the signers of the first
+        signing tier; copy recipients get the final document only. 400 while `sendProblems` is not empty or the
+        document is not a draft. Emits `document.sent` and `document.party.invited`.
+      operationId: sendAdminDocumentForSigning
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Sent document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Not a draft, or the draft has problems (`errors`)
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found
+  /admin/billing/documents/{id}/deliver:
+    post:
+      tags: [Admin Billing]
+      summary: Send a completed document to its customer (admin)
+      description: |
+        Spools a `document.send` job (document type `signed_document`) that delivers the final signed PDF to the
+        document's customer: by email (default; routed via the customer's `documents` notification group) or as a
+        physical letter through the tenant's postal provider. The document counts as delivered right away
+        (`deliveredAt`, `deliveredVia`; a second send is refused) and is released again when the job fails for good
+        or is cancelled. Letters cost money, so tokens need `letters:admin` in addition to `documents:admin` for
+        `channel: letter` (403 otherwise). 400 when the document is not completed, was already sent, has no customer,
+        or the customer has no billing email address / complete postal address. Emits `document.delivered` once
+        delivered.
+      operationId: sendAdminSignedDocument
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendSignedDocumentDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Not completed, already sent, no customer, or no email / postal address
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope (`letters:admin` for letters)
+        '404':
+          description: Document not found
+  /admin/billing/documents/{id}/pdf/spool:
+    post:
+      tags: [Admin Billing]
+      summary: 'Spool the final or content PDF of a document (background download, admin)'
+      description: |
+        Creates a `print.signed_document` spool job and returns it right away: the final signed PDF (`document:
+        final`, default; completed documents) or the frozen content PDF (`document: content`; sent documents).
+        Download the file from `GET /admin/billing/spooler/jobs/{id}/file` once the job is `completed`.
+      operationId: spoolAdminSignedDocumentPdf
+      security:
+        - bearerAuth: [documents:admin, spooler:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpoolSignedDocumentPdfDto'
+      responses:
+        '202':
+          description: Spool job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoolJob'
+        '400':
+          description: Invalid request, or the spooler is not available
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without `documents:admin` and `spooler:admin`
+        '404':
+          description: Document not found, or the requested PDF does not exist yet
+  /admin/billing/documents/{id}/void:
+    post:
+      tags: [Admin Billing]
+      summary: Void a document in progress (admin)
+      description: |
+        Stops the signing process for good (terminal status `voided`); open signing links stop working and the
+        parties are notified. 400 unless the document is in progress. Emits `document.voided`.
+      operationId: voidAdminDocument
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidAdminDocumentDto'
+      responses:
+        '200':
+          description: Voided document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Validation failed, or not in progress
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found
+  /admin/billing/documents/{id}/parties/{partyId}/replace:
+    post:
+      tags: [Admin Billing]
+      summary: Replace an unsigned signer (admin)
+      description: |
+        Replaces a signer who has not signed or declined with another person (same role and signing order); the old
+        party becomes `replaced` and the new one is invited when its tier is active. 400 unless the document is in
+        progress and the party can still be replaced.
+      operationId: replaceAdminDocumentParty
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: partyId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceDocumentPartyDto'
+      responses:
+        '200':
+          description: Document with the replaced party
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Validation failed, not in progress, or the party cannot be replaced
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document, party or account not found
+  /admin/billing/documents/{id}/resend/{partyId}:
+    post:
+      tags: [Admin Billing]
+      summary: Send a signer's invitation again (admin)
+      description: |
+        Emails the invitation to an invited signer who has not signed yet once more (external signers get a fresh
+        signing link). 400 unless the document is in progress and the party is invited and has not signed.
+      operationId: resendAdminDocumentInvitation
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: partyId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Not in progress, or the party cannot be invited again
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document or party not found
+  /admin/billing/documents/{id}/content:
+    get:
+      tags: [Admin Billing]
+      summary: Download the content PDF of a sent document (admin)
+      description: The frozen content PDF every signer signs (exists once the document was sent; 404 before).
+      operationId: downloadAdminDocumentContent
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Content PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found or not sent yet
+  /admin/billing/documents/{id}/final:
+    get:
+      tags: [Admin Billing]
+      summary: Download the final signed PDF (admin)
+      description: The final PDF of a completed document (signatures, protocol pages, platform seal); 404 before completion.
+      operationId: downloadAdminDocumentFinal
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Final signed PDF (attachment)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document not found or not completed
+  /admin/billing/documents/{id}/links:
+    post:
+      tags: [Admin Billing]
+      summary: Link a document to a business object (admin)
+      description: Links work in every status (at most 50 per document).
+      operationId: addAdminDocumentLink
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentLinkInputDto'
+      responses:
+        '201':
+          description: Document with the new link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '400':
+          description: Validation failed, or too many links
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document or link target not found
+  /admin/billing/documents/{id}/links/{linkId}:
+    delete:
+      tags: [Admin Billing]
+      summary: Remove a document link (admin)
+      operationId: removeAdminDocumentLink
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: linkId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Document without the link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDocumentDetailResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, or a PAT without the required scope
+        '404':
+          description: Document or link not found
+  /admin/billing/documents/{id}/parties/{partyId}/paper:
+    post:
+      tags: [Admin Billing]
+      summary: Upload a paper signature on a signer's behalf (admin)
+      description: |
+        Records the paper signature of any signer of a document in progress from a scan (multipart, see
+        `PaperSignatureUpload`); recorded as an employee upload with the uploader (auth method `employee_upload`, no
+        signer confirmation: `confirmationToken` and `consent` are ignored). 403 when the document does not allow paper
+        signatures.
+      operationId: uploadAdminDocumentPartyPaperSignature
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: partyId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaperSignatureUpload'
+      responses:
+        '200':
+          description: Signature recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Missing scan or signature image, invalid fields, or invalid time zone
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin / manager, a PAT without the required scope, or paper signatures not allowed
+        '404':
+          description: Document or party not found
+        '409':
+          description: The party cannot sign now (not invited, already signed or declined, document not in progress)
+        '413':
+          description: Scan larger than 15 MiB
+        '415':
+          description: Scan is not a PDF, JPEG or PNG file
+  /admin/billing/documents/{id}/signing:
+    get:
+      tags: [Admin Billing]
+      summary: Signing session of the caller's own employee party
+      description: |
+        `My signatures` of an employee (admin / manager; other roles 403): the session of the caller's own party
+        of kind `employee` (fields, other parties, consent text, confirmation mode). Marks the party as viewed.
+        Never cached.
+      operationId: getAdminDocumentSigningSession
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Signing session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningSessionDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an employee, or a PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+  /admin/billing/documents/{id}/signing/content:
+    get:
+      tags: [Admin Billing]
+      summary: Content PDF for the caller's own employee party
+      operationId: getAdminDocumentSigningContent
+      security:
+        - bearerAuth: [documents:read]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Content PDF (inline, never cached)
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an employee, or a PAT without the required scope
+        '404':
+          description: Document not found, the caller is not a party, or no content yet
+  /admin/billing/documents/{id}/signing/request-code:
+    post:
+      tags: [Admin Billing]
+      summary: Email a signing code to the caller (employee party)
+      description: |
+        For accounts that confirm with an emailed code (session `confirmation: email_code`); 400 for accounts that
+        confirm with their password (`step_up`). Codes are never routed: they go to the account's own address.
+      operationId: requestAdminDocumentSigningCode
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningCodeResponseDto'
+        '400':
+          description: The account confirms with its password, or too many attempts
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an employee, or a PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+  /admin/billing/documents/{id}/signing/confirm:
+    post:
+      tags: [Admin Billing]
+      summary: Confirm the caller's identity before signing (employee party)
+      description: |
+        Mode `step_up`: `currentPassword` plus the second factor when the account has one (`code` + optional
+        `method`, or `webauthn`); answers 401 `STEP_UP_2FA_REQUIRED` like the identity step-up when the factor is
+        missing. Mode `email_code`: `code` from `POST .../signing/request-code`. Returns a short-lived
+        `confirmationToken` for sign / decline / paper. Never cached.
+      operationId: confirmAdminDocumentSigning
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmDocumentSigningDto'
+      responses:
+        '200':
+          description: Confirmation token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningConfirmationResponseDto'
+        '400':
+          description: Invalid or expired code, or too many attempts
+        '401':
+          description: Unauthorized, wrong password, or second factor required (`STEP_UP_2FA_REQUIRED`)
+        '403':
+          description: Not an employee, or a PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+  /admin/billing/documents/{id}/signing/sign:
+    post:
+      tags: [Admin Billing]
+      summary: Sign electronically (employee party)
+      description: |
+        Signs the caller's own party with their personal key: fills the party's fields, stamps the signature /
+        initials images and records the signature. The document completes when the last required signature is there.
+      operationId: signAdminDocument
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignDocumentDto'
+      responses:
+        '200':
+          description: Signed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Validation failed, invalid confirmation token, missing consent, invalid fields or images
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an employee, or a PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now, or the document content changed
+  /admin/billing/documents/{id}/signing/decline:
+    post:
+      tags: [Admin Billing]
+      summary: Decline to sign (employee party)
+      description: Declining is terminal for the whole document (status `declined`).
+      operationId: declineAdminDocument
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeclineDocumentDto'
+      responses:
+        '200':
+          description: Declined
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Validation failed, or invalid confirmation token
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an employee, or a PAT without the required scope
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+  /admin/billing/documents/{id}/signing/paper:
+    post:
+      tags: [Admin Billing]
+      summary: Upload the caller's own paper signature (employee party)
+      description: 'Multipart (see `PaperSignatureUpload`); `confirmationToken` and `consent: true` are required. 403 when the document does not allow paper signatures.'
+      operationId: uploadAdminDocumentPaperSignature
+      security:
+        - bearerAuth: [documents:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaperSignatureUpload'
+      responses:
+        '200':
+          description: Signature recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentSigningResultDto'
+        '400':
+          description: Missing confirmation token, consent, scan or signature image, or invalid fields
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an employee, a PAT without the required scope, or paper signatures not allowed
+        '404':
+          description: Document not found or the caller is not a party
+        '409':
+          description: The party cannot sign now
+        '413':
+          description: Scan larger than 15 MiB
+        '415':
+          description: Scan is not a PDF, JPEG or PNG file
+  /admin/billing/signing-keys:
+    get:
+      tags: [Admin Billing]
+      summary: List document signing keys (admins only)
+      description: |
+        Keys of the tenant's document signing PKI (public data only; private keys are never returned), newest first.
+        Admins only (managers 403).
+      operationId: listAdminSigningKeys
+      security:
+        - bearerAuth: [documents:admin]
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/SigningKeyKind' }
+        - name: ownerType
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/SigningKeyOwnerType' }
+        - name: ownerId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 200 }
+          description: Matches subject name, fingerprint or certificate serial (case-insensitive)
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+          description: Page size (clamped to 1..200)
+        - name: offset
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        '200':
+          description: Signing keys
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSigningKeysResponseDto'
+        '400':
+          description: Unknown kind or owner type, or `ownerId` is not a UUID
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+  /admin/billing/signing-keys/platform/rotate:
+    post:
+      tags: [Admin Billing]
+      summary: Rotate the platform seal key (admins only)
+      description: Retires the tenant's platform seal key and issues a new one; documents sealed before keep verifying.
+      operationId: rotateAdminPlatformSigningKey
+      security:
+        - bearerAuth: [documents:admin]
+      responses:
+        '201':
+          description: The new platform seal key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningKeyResponseDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
+  /admin/billing/signing-keys/root-certificates:
+    get:
+      tags: [Admin Billing]
+      summary: Download the root certificates of the document signing CA (admins only)
+      description: |
+        PEM bundle of the tenant's root certificates (active first, then retired), to trust them in PDF readers.
+        Creates the tenant CA on first use.
+      operationId: downloadAdminSigningRootCertificates
+      security:
+        - bearerAuth: [documents:admin]
+      responses:
+        '200':
+          description: PEM bundle (attachment, `document-signing-root-certificates.pem`)
+          content:
+            application/x-pem-file:
+              schema:
+                type: string
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not an admin, or a PAT without the required scope
   /admin/billing/customer-profiles:
     get:
       tags: [Admin Billing]
@@ -12782,6 +15088,7 @@ paths:
                   offer,
                   dunning_notice,
                   order_confirmation,
+                  signed_document,
                 ],
             }
           description: Jobs of one customer document type (document sends)
@@ -12789,7 +15096,7 @@ paths:
           in: query
           required: false
           schema: { type: string, format: uuid }
-          description: Invoice id (invoices and credit notes), offer id or dunning notice id
+          description: Invoice id (invoices and credit notes), offer id (offers and order confirmations), dunning notice id or signable document id (signed documents)
         - name: limit
           in: query
           required: false
@@ -24010,6 +26317,14 @@ components:
         type: string
         format: uuid
       description: ID of the vehicle, accident, fuel entry or maintenance record
+    DocumentSigningToken:
+      in: path
+      name: token
+      required: true
+      schema:
+        type: string
+        pattern: '^[A-Za-z0-9_-]{43}$'
+      description: Signing link token from the invitation email (only its hash is stored)
   schemas:
     ActionCenterView:
       type: object
@@ -29399,9 +31714,11 @@ components:
           print.vehicle_logbook,
           print.vehicle_accident_report,
           print.vehicle_attachment,
+          print.signed_document,
         ]
       description: |
-        `document.send`: send an invoice, credit note, offer or dunning notice to the customer (email or letter);
+        `document.send`: send an invoice, credit note, offer, order confirmation, dunning notice or signed document to
+        the customer (email or letter);
         `print.inventory_labels`: label / property sticker PDF; `print.inventory_movement`: inventory movement
         document PDF; `print.project_effort_report`: project effort report PDF; `print.invoice_document`: admin copy of
         an invoice PDF, credit note, effort report or e-invoice XML; `print.dunning_notice`: dunning notice PDF;
@@ -29412,7 +31729,7 @@ components:
         `print.accounting_import_file`: original bank / processor statement file of an import;
         `export.cost_center_journal`: cost center journal CSV; `print.vehicle_logbook`: yearly vehicle logbook PDF;
         `print.vehicle_accident_report`: vehicle accident report PDF; `print.vehicle_attachment`: stored fleet photo /
-        document. The `export.accounting`, `export.accounting_vat_return` and `export.cost_center_journal` files are
+        document; `print.signed_document`: final signed or content PDF of a signable document. The `export.accounting`, `export.accounting_vat_return` and `export.cost_center_journal` files are
         also archived in the file explorer (`export/accounting`, `export/cost-centers`), the logbook and accident
         report PDFs under `vehicles/reports` (fleet files already live under `vehicles/documents`). Acting on a job
         needs `spooler:admin` plus the domain scope of the route that created it.
@@ -29471,14 +31788,21 @@ components:
         documentType:
           type: string
           enum:
-            [invoice, credit_note, offer, dunning_notice, order_confirmation]
+            [
+              invoice,
+              credit_note,
+              offer,
+              dunning_notice,
+              order_confirmation,
+              signed_document,
+            ]
           nullable: true
           description: Document of a `document.send` job; null for printouts
         documentId:
           type: string
           format: uuid
           nullable: true
-          description: Invoice id (invoices and credit notes), offer id or dunning notice id; null for printouts
+          description: Invoice id (invoices and credit notes), offer id (offers and order confirmations), dunning notice id or signable document id (signed documents); null for printouts
         attempts:
           {
             type: integer,
@@ -29561,6 +31885,28 @@ components:
           description: Documented material / postage costs charged with this notice (always 0 on level 1)
         introText: { type: string, nullable: true, maxLength: 2000 }
         closingText: { type: string, nullable: true, maxLength: 2000 }
+        translations:
+          $ref: '#/components/schemas/DunningLevelTranslations'
+    DunningLevelTranslation:
+      type: object
+      description: Texts of a level in one language; empty or missing fields fall back to the plain (default-language) texts
+      properties:
+        name: { type: string, nullable: true, maxLength: 100 }
+        introText: { type: string, nullable: true, maxLength: 2000 }
+        closingText: { type: string, nullable: true, maxLength: 2000 }
+    DunningLevelTranslations:
+      type: object
+      nullable: true
+      additionalProperties: false
+      description: >-
+        Texts in further output languages, keyed by language (en, de; other keys are refused). A notice is issued in
+        the customer's language and takes each text from its translation when set, else from the plain fields. The
+        built-in levels carry German translations.
+      properties:
+        en:
+          $ref: '#/components/schemas/DunningLevelTranslation'
+        de:
+          $ref: '#/components/schemas/DunningLevelTranslation'
     DunningLevels:
       type: object
       required: [defaults, levels]
@@ -29587,6 +31933,8 @@ components:
           description: At most 2 decimals; must be 0 on level 1
         introText: { type: string, nullable: true, maxLength: 2000 }
         closingText: { type: string, nullable: true, maxLength: 2000 }
+        translations:
+          $ref: '#/components/schemas/DunningLevelTranslations'
     UpdateDunningLevelsDto:
       type: object
       required: [levels]
@@ -33993,14 +36341,17 @@ components:
         the profile route of the email's group, the profile email, the account email. Groups: `invoicing` (invoices,
         credit notes), `payments` (payment emails, dunning notices, the email given to the payment checkout), `sales`
         (offers, order confirmations, shipments), `contracts` (renewal reminders, price changes, cancellations,
-        withdrawals), `service` (configuration changes, add-ons). Never routed: SSH access alerts, statutory
-        withdrawal codes, collection case files, account (login) emails and the routing change notice.
+        withdrawals), `service` (configuration changes, add-ons), `documents` (signature requests and reminders,
+        signed documents and document notices to customer signers and recipients). Never routed: SSH access alerts,
+        statutory withdrawal codes, document signing codes, collection case files, account (login) emails and the
+        routing change notice.
       properties:
         invoicing: { $ref: '#/components/schemas/NotificationRoute' }
         payments: { $ref: '#/components/schemas/NotificationRoute' }
         sales: { $ref: '#/components/schemas/NotificationRoute' }
         contracts: { $ref: '#/components/schemas/NotificationRoute' }
         service: { $ref: '#/components/schemas/NotificationRoute' }
+        documents: { $ref: '#/components/schemas/NotificationRoute' }
     NotificationRoutingInput:
       type: object
       additionalProperties: false
@@ -34036,6 +36387,12 @@ components:
               { $ref: '#/components/schemas/NotificationRouteInput' },
               { type: 'null' },
             ]
+        documents:
+          oneOf:
+            [
+              { $ref: '#/components/schemas/NotificationRouteInput' },
+              { type: 'null' },
+            ]
     ReferenceDocumentUpload:
       type: object
       required: [file]
@@ -34045,6 +36402,1377 @@ components:
           format: binary
           description: PDF, PNG, JPEG or XML (detected from the content); at most `BILLING_REFERENCE_DOCUMENT_MAX_BYTES` (default 15 MiB).
         caption: { type: string, maxLength: 255 }
+    OutputLanguage:
+      type: string
+      enum: [en, de]
+      description: Output language of documents and emails (tenant default `en` unless configured otherwise).
+    LocalizedString:
+      type: object
+      additionalProperties: false
+      description: One text per output language (templates and building blocks only; documents are single-language).
+      properties:
+        en: { type: string }
+        de: { type: string }
+    DocumentStatus:
+      type: string
+      enum:
+        [draft, in_progress, completing, completed, declined, voided, expired]
+      description: |
+        `draft`: being written (can be changed and deleted); `in_progress`: frozen and sent, signers of the current
+        tier are invited; `completing`: every required signature is there, the final PDF is being produced (retried
+        on failure); `completed`: final PDF with protocol pages archived and sealed; `declined`, `voided`, `expired`:
+        terminal.
+    DocumentSource:
+      type: string
+      enum: [editor, upload, mixed]
+    DocumentPartyKind:
+      type: string
+      enum: [employee, customer, external]
+      description: |
+        `employee`: admin or manager account (signs in the administration); `customer`: customer account (signs in
+        the customer console); `external`: anyone else (signs through an emailed link and code).
+    DocumentPartyAction:
+      type: string
+      enum: [sign, cc]
+      description: '`cc`: copy recipient, receives the final document only.'
+    DocumentPartyStatus:
+      type: string
+      enum: [pending, invited, viewed, signed, declined, replaced]
+      description: '`pending`: waiting for an earlier signing tier; `replaced`: replaced by another party before signing.'
+    DocumentSignatureMethod:
+      type: string
+      enum: [electronic, paper]
+    DocumentSignerAuthMethod:
+      type: string
+      enum: [step_up, email_code, employee_upload]
+      description: |
+        How a signer confirmed the use of their key: `step_up` (password plus second factor), `email_code` (one-time
+        code sent to the signer's email address), `employee_upload` (paper signature uploaded by an employee).
+    DocumentFieldType:
+      type: string
+      enum: [signature, initials, date, location, name, text, checkbox]
+    DocumentBlockType:
+      type: string
+      enum: [text, building_block, page_break, signature, pdf, contract_parties]
+    DocumentEventType:
+      type: string
+      enum:
+        [
+          created,
+          updated,
+          sent,
+          invited,
+          reminded,
+          viewed,
+          code_sent,
+          code_verified,
+          code_failed,
+          signed,
+          paper_uploaded,
+          declined,
+          party_replaced,
+          voided,
+          expired,
+          completed,
+          delivered,
+        ]
+    DocumentLinkType:
+      type: string
+      enum:
+        [
+          customer_profile,
+          supplier_profile,
+          employee_profile,
+          offer,
+          subscription,
+          article_order,
+          shipment,
+          invoice,
+          project,
+          project_ticket,
+          supplier_contract,
+          customer_reference,
+          vehicle,
+          inventory_lending,
+        ]
+    DocumentRoleDefinition:
+      type: object
+      required: [key, label]
+      properties:
+        key:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{0,31}$'
+          description: Stable role key (`client`, `contractor`, ...), used by fields and signature blocks
+        label: { type: string }
+    LocalizedDocumentRoleDefinition:
+      type: object
+      required: [key, label]
+      properties:
+        key:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{0,31}$'
+        label: { $ref: '#/components/schemas/LocalizedString' }
+    PdfFieldDefinition:
+      type: object
+      required: [id, type, role, required, page, x, y, w, h]
+      description: Field placed on an uploaded PDF page (coordinates normalized to 0..1 of the page, origin top left).
+      properties:
+        id: { type: string, pattern: '^[A-Za-z0-9_-]{1,40}$' }
+        type: { $ref: '#/components/schemas/DocumentFieldType' }
+        role: { type: string }
+        required: { type: boolean }
+        page: { type: integer, minimum: 1 }
+        x: { type: number }
+        y: { type: number }
+        w: { type: number }
+        h: { type: number }
+    ContractPartySource:
+      type: object
+      required: [type]
+      description: |
+        Source of a contract party entry: `role` (the party filling `role`; name, company and address from its
+        profile or the signer's details), `issuer` (the instance's billing issuer) or `custom` (typed details).
+      properties:
+        type: { type: string, enum: [role, issuer, custom] }
+        role: { type: string, description: 'type `role` only' }
+        name:
+          { type: string, description: 'type `custom` only (required there)' }
+        company: { type: string }
+        addressLines:
+          type: array
+          items: { type: string }
+        email: { type: string }
+        note:
+          {
+            type: string,
+            description: 'Free extra line (register number, VAT ID, ...)',
+          }
+    DocumentBlock:
+      type: object
+      required: [id, type]
+      description: |
+        Block of a single-language document. By `type`: `text` (`markdown`; inline fields are tokens
+        `[[<type>:<role>:<fieldId>]]`, optional ones end with `?`; variables like `{{customer.company}}`),
+        `building_block` (`buildingBlockId`, `roleMap`; frozen documents also carry `versionId`, `version` and the
+        resolved `markdown`), `page_break`, `signature` (`roles`: one signature field per listed role),
+        `contract_parties` (`title`, `entries`), `pdf` (`storedFileId` of an uploaded source PDF, `pageCount`,
+        `fields`).
+      properties:
+        id: { type: string }
+        type: { $ref: '#/components/schemas/DocumentBlockType' }
+        markdown: { type: string, maxLength: 50000 }
+        buildingBlockId: { type: string, format: uuid }
+        roleMap:
+          type: object
+          additionalProperties: { type: string }
+          description: Block role placeholder -> document role
+        versionId: { type: string, format: uuid }
+        version: { type: integer }
+        roles:
+          type: array
+          items: { type: string }
+        title: { type: string }
+        entries:
+          type: array
+          items:
+            type: object
+            required: [id, label, source]
+            properties:
+              id: { type: string }
+              label:
+                {
+                  type: string,
+                  description: Designation printed above the details,
+                }
+              source: { $ref: '#/components/schemas/ContractPartySource' }
+        storedFileId: { type: string, format: uuid }
+        pageCount: { type: integer }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/PdfFieldDefinition' }
+    DocumentDefinition:
+      type: object
+      required: [roles, blocks]
+      description: Content of a single-language document (at most 200 blocks).
+      properties:
+        roles:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentRoleDefinition' }
+        blocks:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/DocumentBlock' }
+    TemplateBlock:
+      type: object
+      required: [id, type]
+      description: |
+        Block of a multi-language template: like `DocumentBlock`, but `text` blocks hold `markdown` per language,
+        `contract_parties` blocks a `title` and entry `label`s per language, and `pdf` blocks one uploaded PDF per
+        language in `files` (same page count and field layout). Fields and roles must be identical in every language
+        variant (checked on publish).
+      properties:
+        id: { type: string }
+        type: { $ref: '#/components/schemas/DocumentBlockType' }
+        markdown: { $ref: '#/components/schemas/LocalizedString' }
+        buildingBlockId: { type: string, format: uuid }
+        roleMap:
+          type: object
+          additionalProperties: { type: string }
+        roles:
+          type: array
+          items: { type: string }
+        title: { $ref: '#/components/schemas/LocalizedString' }
+        entries:
+          type: array
+          items:
+            type: object
+            required: [id, label, source]
+            properties:
+              id: { type: string }
+              label: { $ref: '#/components/schemas/LocalizedString' }
+              source: { $ref: '#/components/schemas/ContractPartySource' }
+        files:
+          type: object
+          description: Uploaded PDF per language
+          additionalProperties:
+            type: object
+            required: [storedFileId, pageCount]
+            properties:
+              storedFileId: { type: string, format: uuid }
+              pageCount: { type: integer }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/PdfFieldDefinition' }
+    TemplateDefinition:
+      type: object
+      required: [languages, title, roles, blocks]
+      description: Multi-language template definition (one variant per language).
+      properties:
+        languages:
+          type: array
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        title: { $ref: '#/components/schemas/LocalizedString' }
+        roles:
+          type: array
+          items:
+            { $ref: '#/components/schemas/LocalizedDocumentRoleDefinition' }
+        blocks:
+          type: array
+          items: { $ref: '#/components/schemas/TemplateBlock' }
+    BuildingBlockContent:
+      type: object
+      required: [languages, title, markdown, roles]
+      description: Content of a building block per language (title and markdown with role placeholder fields).
+      properties:
+        languages:
+          type: array
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        title: { $ref: '#/components/schemas/LocalizedString' }
+        markdown: { $ref: '#/components/schemas/LocalizedString' }
+        roles:
+          type: array
+          description: Role placeholders the block's fields use (`a`, `b`, ...), mapped to document roles where the block is used
+          items:
+            { $ref: '#/components/schemas/LocalizedDocumentRoleDefinition' }
+    CreateDocumentBuildingBlockDto:
+      type: object
+      required: [name]
+      properties:
+        name:
+          { type: string, minLength: 1, maxLength: 200, description: Trimmed }
+        category: { type: string, maxLength: 100, description: Trimmed }
+        locked:
+          type: boolean
+          default: true
+          description: Locked blocks cannot be edited inside documents
+        content: { $ref: '#/components/schemas/BuildingBlockContent' }
+    UpdateDocumentBuildingBlockDto:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        category:
+          {
+            type: string,
+            maxLength: 100,
+            nullable: true,
+            description: '`null` clears the category',
+          }
+        locked: { type: boolean }
+        content: { $ref: '#/components/schemas/BuildingBlockContent' }
+    DocumentBuildingBlockListItemDto:
+      type: object
+      required:
+        [
+          id,
+          number,
+          name,
+          category,
+          locked,
+          languages,
+          currentVersion,
+          currentVersionId,
+          hasUnpublishedChanges,
+          createdAt,
+          updatedAt,
+          archivedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: 'Number (`BLK-...`)' }
+        name: { type: string }
+        category: { type: string, nullable: true }
+        locked: { type: boolean }
+        languages:
+          type: array
+          description: Languages of the draft content
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        currentVersion:
+          {
+            type: integer,
+            description: Latest published version (0 before the first publish),
+          }
+        currentVersionId: { type: string, format: uuid, nullable: true }
+        hasUnpublishedChanges: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        archivedAt: { type: string, format: date-time, nullable: true }
+    DocumentBuildingBlockResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/DocumentBuildingBlockListItemDto'
+        - type: object
+          required: [content, validationErrors, publishedContent]
+          properties:
+            content: { $ref: '#/components/schemas/BuildingBlockContent' }
+            validationErrors:
+              type: array
+              description: Problems that block publishing (empty = publishable)
+              items: { type: string }
+            publishedContent:
+              description: Content of the latest published version (`null` before the first publish)
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/BuildingBlockContent'
+    PaginatedDocumentBuildingBlocksResponseDto:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            { $ref: '#/components/schemas/DocumentBuildingBlockListItemDto' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    DocumentBuildingBlockVersionResponseDto:
+      type: object
+      required:
+        [
+          id,
+          blockId,
+          number,
+          version,
+          languages,
+          content,
+          publishedByUserId,
+          publishedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        blockId: { type: string, format: uuid }
+        number: { type: string }
+        version: { type: integer }
+        languages:
+          type: array
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        content: { $ref: '#/components/schemas/BuildingBlockContent' }
+        publishedByUserId: { type: string, format: uuid, nullable: true }
+        publishedAt: { type: string, format: date-time }
+    CreateDocumentTemplateDto:
+      type: object
+      required: [name]
+      properties:
+        name:
+          { type: string, minLength: 1, maxLength: 200, description: Trimmed }
+        description: { type: string, maxLength: 1000, description: Trimmed }
+        definition: { $ref: '#/components/schemas/TemplateDefinition' }
+    UpdateDocumentTemplateDto:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        description:
+          {
+            type: string,
+            maxLength: 1000,
+            nullable: true,
+            description: '`null` clears the description',
+          }
+        definition: { $ref: '#/components/schemas/TemplateDefinition' }
+    PreviewDocumentTemplateDto:
+      type: object
+      required: [language]
+      properties:
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+    DocumentTemplateListItemDto:
+      type: object
+      required:
+        [
+          id,
+          number,
+          name,
+          description,
+          languages,
+          currentVersion,
+          currentVersionId,
+          publishedLanguages,
+          hasUnpublishedChanges,
+          createdAt,
+          updatedAt,
+          archivedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: 'Number (`TPL-...`)' }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        languages:
+          type: array
+          description: Languages of the draft definition
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        currentVersion:
+          {
+            type: integer,
+            description: Latest published version (0 before the first publish),
+          }
+        currentVersionId: { type: string, format: uuid, nullable: true }
+        publishedLanguages:
+          type: array
+          description: Languages of the current published version (documents can be created in these)
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        hasUnpublishedChanges: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        archivedAt: { type: string, format: date-time, nullable: true }
+    DocumentTemplateResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/DocumentTemplateListItemDto'
+        - type: object
+          required: [definition, validationErrors]
+          properties:
+            definition: { $ref: '#/components/schemas/TemplateDefinition' }
+            validationErrors:
+              type: array
+              description: Problems that block publishing, as far as they can be checked without the building blocks (empty = fine)
+              items: { type: string }
+    PaginatedDocumentTemplatesResponseDto:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentTemplateListItemDto' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    DocumentTemplateVersionArtifactDto:
+      type: object
+      required:
+        [
+          language,
+          specimenDocumentId,
+          specimenStoredFileId,
+          definitionDocumentId,
+          definitionStoredFileId,
+        ]
+      description: Archived artefacts of one language of a version (Document IDs as printed / shown in the file explorer).
+      properties:
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        specimenDocumentId: { type: string }
+        specimenStoredFileId: { type: string, format: uuid }
+        definitionDocumentId: { type: string }
+        definitionStoredFileId: { type: string, format: uuid }
+    DocumentTemplateVersionResponseDto:
+      type: object
+      required:
+        [
+          id,
+          templateId,
+          number,
+          version,
+          languages,
+          definition,
+          buildingBlockVersions,
+          artifacts,
+          publishedByUserId,
+          publishedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        templateId: { type: string, format: uuid }
+        number: { type: string }
+        version: { type: integer }
+        languages:
+          type: array
+          items: { $ref: '#/components/schemas/OutputLanguage' }
+        definition: { $ref: '#/components/schemas/TemplateDefinition' }
+        buildingBlockVersions:
+          type: object
+          description: Building block id -> version id used by this version
+          additionalProperties: { type: string, format: uuid }
+        artifacts:
+          type: array
+          items:
+            { $ref: '#/components/schemas/DocumentTemplateVersionArtifactDto' }
+        publishedByUserId: { type: string, format: uuid, nullable: true }
+        publishedAt: { type: string, format: date-time }
+    DocumentSourceUpload:
+      type: object
+      required: [document]
+      properties:
+        document:
+          type: string
+          format: binary
+          description: PDF (detected from the content), at most 15 MiB
+    DocumentSourceUploadResult:
+      type: object
+      required: [storedFileId, pageCount, fileName, suggestedFields]
+      properties:
+        storedFileId: { type: string, format: uuid }
+        pageCount: { type: integer }
+        fileName: { type: string }
+        suggestedFields:
+          type: array
+          description: Existing signature form fields of the PDF (normalized coordinates, origin top left)
+          items:
+            type: object
+            required: [type, page, x, y, w, h, name]
+            properties:
+              type: { $ref: '#/components/schemas/DocumentFieldType' }
+              page: { type: integer }
+              x: { type: number }
+              y: { type: number }
+              w: { type: number }
+              h: { type: number }
+              name: { type: string, nullable: true }
+    DocumentPartyInputDto:
+      type: object
+      required: [kind]
+      description: |
+        One party of a draft. Employees (admin / manager accounts) and customers (accounts with a customer profile)
+        are referenced by `userId`; name, email, company and address come from their profile (typed `name`,
+        `company` and `addressLines` override them only for display in the contract parties block). External parties
+        are typed (`name` + `email`). Signers have a `roleKey` of the definition; copy recipients (`action: cc`) have
+        none.
+      properties:
+        kind: { $ref: '#/components/schemas/DocumentPartyKind' }
+        action: { $ref: '#/components/schemas/DocumentPartyAction' }
+        roleKey:
+          { type: string, pattern: '^[a-z][a-z0-9_]{0,31}$', nullable: true }
+        userId: { type: string, format: uuid }
+        name: { type: string, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 255 }
+        company: { type: string, maxLength: 200 }
+        addressLines:
+          type: array
+          maxItems: 6
+          items: { type: string, maxLength: 200 }
+        signingOrder:
+          type: integer
+          minimum: 1
+          maximum: 20
+          default: 1
+          description: Same number = parallel; higher numbers are invited after the lower ones signed
+    ReplaceDocumentPartyDto:
+      type: object
+      required: [kind]
+      description: Replacement of an unsigned party (same role and signing order, another person).
+      properties:
+        kind: { $ref: '#/components/schemas/DocumentPartyKind' }
+        userId: { type: string, format: uuid }
+        name: { type: string, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 255 }
+        company: { type: string, maxLength: 200 }
+        addressLines:
+          type: array
+          maxItems: 6
+          items: { type: string, maxLength: 200 }
+        reason: { type: string, maxLength: 1000 }
+    DocumentLinkInputDto:
+      type: object
+      required: [linkType, targetId]
+      properties:
+        linkType: { $ref: '#/components/schemas/DocumentLinkType' }
+        targetId: { type: string, format: uuid }
+    CreateAdminDocumentDto:
+      type: object
+      description: Use at most one content source (`templateVersionId`, `sourceStoredFileId` or `definition`).
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        templateVersionId:
+          {
+            type: string,
+            format: uuid,
+            description: Published template version,
+          }
+        sourceStoredFileId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Uploaded source PDF (`POST /admin/billing/document-sources`)',
+          }
+        definition: { $ref: '#/components/schemas/DocumentDefinition' }
+        parties:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/DocumentPartyInputDto' }
+        links:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/DocumentLinkInputDto' }
+        message:
+          {
+            type: string,
+            maxLength: 2000,
+            nullable: true,
+            description: Message to the signers (invitation email),
+          }
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Expiry of the signing process (future, at most 365 days); default at send now + `DOCUMENT_DEFAULT_EXPIRY_DAYS` (30)
+        reminderFirstDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+          nullable: true
+          description: Days after the invitation of the first reminder; null = no reminders (default from settings, 3)
+        reminderIntervalDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+          nullable: true
+          description: Days between reminders (default from settings, 5)
+        allowPaper:
+          {
+            type: boolean,
+            description: Signers may sign on paper and upload a scan,
+          }
+        sharedWithCustomer:
+          {
+            type: boolean,
+            description: The document's customer sees it in the customer console,
+          }
+    UpdateAdminDocumentDto:
+      type: object
+      description: Changes of a draft (omitted fields stay; `parties` replaces the whole list).
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        definition: { $ref: '#/components/schemas/DocumentDefinition' }
+        parties:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/DocumentPartyInputDto' }
+        message: { type: string, maxLength: 2000, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        reminderFirstDays:
+          { type: integer, minimum: 1, maximum: 90, nullable: true }
+        reminderIntervalDays:
+          { type: integer, minimum: 1, maximum: 90, nullable: true }
+        allowPaper: { type: boolean }
+        sharedWithCustomer: { type: boolean }
+    PreviewAdminDocumentDto:
+      type: object
+      description: Unsaved editor state (all optional; validated like a save, not stored).
+      properties:
+        title: { type: string, maxLength: 200 }
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        definition: { $ref: '#/components/schemas/DocumentDefinition' }
+    VoidAdminDocumentDto:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+    SendSignedDocumentDto:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum: [email, letter]
+          default: email
+    SpoolSignedDocumentPdfDto:
+      type: object
+      properties:
+        document:
+          type: string
+          enum: [final, content]
+          default: final
+    DocumentFieldArea:
+      type: object
+      required: [page, x, y, w, h]
+      properties:
+        page: { type: integer }
+        x: { type: number }
+        y: { type: number }
+        w: { type: number }
+        h: { type: number }
+    DocumentPartyResponseDto:
+      type: object
+      required:
+        [
+          id,
+          roleKey,
+          roleLabel,
+          kind,
+          action,
+          userId,
+          name,
+          email,
+          company,
+          addressLines,
+          signingOrder,
+          status,
+          invitedAt,
+          lastRemindedAt,
+          viewedAt,
+          signedAt,
+          declinedAt,
+          declineReason,
+          method,
+          replacedByPartyId,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        roleKey: { type: string, nullable: true }
+        roleLabel: { type: string, nullable: true }
+        kind: { $ref: '#/components/schemas/DocumentPartyKind' }
+        action: { $ref: '#/components/schemas/DocumentPartyAction' }
+        userId: { type: string, format: uuid, nullable: true }
+        name: { type: string }
+        email: { type: string }
+        company: { type: string, nullable: true }
+        addressLines:
+          type: array
+          nullable: true
+          items: { type: string }
+        signingOrder: { type: integer }
+        status: { $ref: '#/components/schemas/DocumentPartyStatus' }
+        invitedAt: { type: string, format: date-time, nullable: true }
+        lastRemindedAt: { type: string, format: date-time, nullable: true }
+        viewedAt: { type: string, format: date-time, nullable: true }
+        signedAt: { type: string, format: date-time, nullable: true }
+        declinedAt: { type: string, format: date-time, nullable: true }
+        declineReason: { type: string, nullable: true }
+        method:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/DocumentSignatureMethod'
+        replacedByPartyId: { type: string, format: uuid, nullable: true }
+    DocumentFieldResponseDto:
+      type: object
+      required: [id, fieldKey, type, roleKey, required, blockId, areas, filled]
+      properties:
+        id: { type: string, format: uuid }
+        fieldKey: { type: string }
+        type: { $ref: '#/components/schemas/DocumentFieldType' }
+        roleKey: { type: string }
+        required: { type: boolean }
+        blockId: { type: string }
+        areas:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentFieldArea' }
+        filled: { type: boolean }
+    DocumentLinkResponseDto:
+      type: object
+      required: [id, linkType, targetId, label, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        linkType: { $ref: '#/components/schemas/DocumentLinkType' }
+        targetId: { type: string, format: uuid }
+        label:
+          {
+            type: string,
+            nullable: true,
+            description: Number / name of the target (null when it no longer exists),
+          }
+        createdAt: { type: string, format: date-time }
+    DocumentEventResponseDto:
+      type: object
+      required: [id, type, partyId, actorUserId, details, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/DocumentEventType' }
+        partyId: { type: string, format: uuid, nullable: true }
+        actorUserId: { type: string, format: uuid, nullable: true }
+        details: { type: object, nullable: true, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+    DocumentSignatureSummaryDto:
+      type: object
+      required:
+        [id, partyId, signerName, method, authMethod, keyFingerprint, signedAt]
+      properties:
+        id: { type: string, format: uuid }
+        partyId: { type: string, format: uuid }
+        signerName: { type: string }
+        method: { $ref: '#/components/schemas/DocumentSignatureMethod' }
+        authMethod: { $ref: '#/components/schemas/DocumentSignerAuthMethod' }
+        keyFingerprint: { type: string }
+        signedAt: { type: string, format: date-time }
+    AdminDocumentListItemDto:
+      type: object
+      required:
+        [
+          id,
+          number,
+          title,
+          language,
+          status,
+          source,
+          templateId,
+          templateVersionId,
+          customerUserId,
+          partyCounts,
+          sentAt,
+          expiresAt,
+          completedAt,
+          declinedAt,
+          voidedAt,
+          expiredAt,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string, description: 'Number (`DOC-...`)' }
+        title: { type: string }
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        source: { $ref: '#/components/schemas/DocumentSource' }
+        templateId: { type: string, format: uuid, nullable: true }
+        templateVersionId: { type: string, format: uuid, nullable: true }
+        customerUserId:
+          {
+            type: string,
+            format: uuid,
+            nullable: true,
+            description: "The document's customer (a customer party, else the customer of a linked object)",
+          }
+        partyCounts:
+          type: object
+          required: [signers, signed, cc]
+          properties:
+            signers: { type: integer }
+            signed: { type: integer }
+            cc: { type: integer }
+        sentAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        declinedAt: { type: string, format: date-time, nullable: true }
+        voidedAt: { type: string, format: date-time, nullable: true }
+        expiredAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AdminDocumentDetailResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/AdminDocumentListItemDto'
+        - type: object
+          required:
+            [
+              definition,
+              frozenDefinition,
+              message,
+              reminderFirstDays,
+              reminderIntervalDays,
+              nextReminderAt,
+              allowPaper,
+              sharedWithCustomer,
+              contentSha256,
+              contentPageCount,
+              hasContent,
+              hasFinal,
+              finalSha256,
+              voidReason,
+              deliveredAt,
+              deliveredVia,
+              createdByUserId,
+              parties,
+              fields,
+              links,
+              events,
+              signatures,
+              sendProblems,
+              buildingBlocks,
+            ]
+          properties:
+            definition: { $ref: '#/components/schemas/DocumentDefinition' }
+            frozenDefinition:
+              description: Definition frozen at send (null for drafts)
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/DocumentDefinition'
+            message: { type: string, nullable: true }
+            reminderFirstDays: { type: integer, nullable: true }
+            reminderIntervalDays: { type: integer, nullable: true }
+            nextReminderAt: { type: string, format: date-time, nullable: true }
+            allowPaper: { type: boolean }
+            sharedWithCustomer: { type: boolean }
+            contentSha256: { type: string, nullable: true }
+            contentPageCount: { type: integer, nullable: true }
+            hasContent: { type: boolean }
+            hasFinal: { type: boolean }
+            finalSha256: { type: string, nullable: true }
+            voidReason: { type: string, nullable: true }
+            deliveredAt:
+              {
+                type: string,
+                format: date-time,
+                nullable: true,
+                description: When the final PDF was sent to the customer,
+              }
+            deliveredVia:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/DocumentDeliveryChannel'
+            createdByUserId: { type: string, format: uuid, nullable: true }
+            parties:
+              type: array
+              items: { $ref: '#/components/schemas/DocumentPartyResponseDto' }
+            fields:
+              type: array
+              items: { $ref: '#/components/schemas/DocumentFieldResponseDto' }
+            links:
+              type: array
+              items: { $ref: '#/components/schemas/DocumentLinkResponseDto' }
+            events:
+              type: array
+              items: { $ref: '#/components/schemas/DocumentEventResponseDto' }
+            signatures:
+              type: array
+              items:
+                { $ref: '#/components/schemas/DocumentSignatureSummaryDto' }
+            sendProblems:
+              type: array
+              description: 'Draft checks (empty when sendable): definition, parties, building blocks, variables, sources'
+              items: { type: string }
+            buildingBlocks:
+              type: array
+              description: Building blocks whose latest published version differs from the one used (drafts follow the latest)
+              items:
+                type: object
+                required: [blockId, buildingBlockId, version]
+                properties:
+                  blockId: { type: string }
+                  buildingBlockId: { type: string, format: uuid }
+                  version: { type: integer, nullable: true }
+    PaginatedAdminDocumentsResponseDto:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AdminDocumentListItemDto' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    CustomerDocumentOwnPartyDto:
+      type: object
+      required: [id, roleKey, action, status, canSign]
+      description: The viewing customer's own party.
+      properties:
+        id: { type: string, format: uuid }
+        roleKey: { type: string, nullable: true }
+        action: { $ref: '#/components/schemas/DocumentPartyAction' }
+        status: { $ref: '#/components/schemas/DocumentPartyStatus' }
+        canSign:
+          {
+            type: boolean,
+            description: Invited (or viewed) and the document is in progress; the signing page is available,
+          }
+    CustomerDocumentListItemDto:
+      type: object
+      required:
+        [
+          id,
+          number,
+          title,
+          language,
+          status,
+          sentAt,
+          expiresAt,
+          completedAt,
+          hasFinal,
+          myParty,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        number: { type: string }
+        title: { type: string }
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        sentAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        hasFinal: { type: boolean }
+        myParty:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/CustomerDocumentOwnPartyDto'
+    CustomerDocumentPartyDto:
+      type: object
+      required:
+        [id, roleKey, roleLabel, kind, action, name, company, status, signedAt]
+      properties:
+        id: { type: string, format: uuid }
+        roleKey: { type: string, nullable: true }
+        roleLabel: { type: string, nullable: true }
+        kind: { $ref: '#/components/schemas/DocumentPartyKind' }
+        action: { $ref: '#/components/schemas/DocumentPartyAction' }
+        name: { type: string }
+        company: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/DocumentPartyStatus' }
+        signedAt: { type: string, format: date-time, nullable: true }
+    CustomerDocumentDetailResponseDto:
+      allOf:
+        - $ref: '#/components/schemas/CustomerDocumentListItemDto'
+        - type: object
+          required: [message, allowPaper, contentPageCount, hasContent, parties]
+          properties:
+            message: { type: string, nullable: true }
+            allowPaper: { type: boolean }
+            contentPageCount: { type: integer, nullable: true }
+            hasContent: { type: boolean }
+            parties:
+              type: array
+              items: { $ref: '#/components/schemas/CustomerDocumentPartyDto' }
+    PaginatedCustomerDocumentsResponseDto:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CustomerDocumentListItemDto' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    ConfirmDocumentSigningDto:
+      type: object
+      description: |
+        Mode `step_up`: `currentPassword` plus the second factor when the account has one (`code` + optional
+        `method`, or `webauthn`). Mode `email_code`: `code` = the code emailed by `POST .../signing/request-code`.
+      properties:
+        currentPassword: { type: string, maxLength: 512 }
+        code: { type: string, maxLength: 32 }
+        method: { type: string, enum: [email, totp, webauthn, backup_code] }
+        webauthn: { $ref: '#/components/schemas/WebAuthnAssertionDto' }
+    VerifyDocumentSigningCodeDto:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 16 }
+    SignDocumentDto:
+      type: object
+      required: [confirmationToken, timeZone, consent]
+      properties:
+        confirmationToken: { type: string, pattern: '^[A-Za-z0-9_-]{43}$' }
+        fields:
+          type: object
+          description: "Values of the party's own fields by field key (text, name, location: string; checkbox: boolean)"
+          additionalProperties:
+            oneOf:
+              - { type: string }
+              - { type: boolean }
+        signatureImage:
+          type: string
+          maxLength: 700000
+          description: 'PNG as data URL (`data:image/png;base64,...`) or base64 (at most 512 KiB, 2000 px); required when the party has signature fields'
+        initialsImage:
+          type: string
+          maxLength: 700000
+          description: PNG (same format); required when the party has initials fields
+        location: { type: string, maxLength: 200 }
+        timeZone:
+          {
+            type: string,
+            maxLength: 64,
+            description: 'IANA time zone of the signer (`Europe/Berlin`)',
+          }
+        consent: { type: boolean, enum: [true], description: Must be `true` }
+    DeclineDocumentDto:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 1000 }
+        confirmationToken:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{43}$'
+          description: Required for external signers (from `POST /public/documents/sign/{token}/verify-code`)
+    PaperSignatureUpload:
+      type: object
+      required: [scan, timeZone]
+      description: |
+        Paper signature (multipart): files `scan` (PDF, JPEG or PNG, at most 15 MiB), `signature` (PNG cropped from
+        the scan; required when the party has signature fields) and optionally `initials` (PNG); text parts below.
+      properties:
+        scan: { type: string, format: binary }
+        signature: { type: string, format: binary }
+        initials: { type: string, format: binary }
+        confirmationToken:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{43}$'
+          description: Required when the signer uploads (ignored for employee uploads)
+        fields:
+          type: string
+          description: JSON object of field values by field key
+        location: { type: string, maxLength: 200 }
+        timeZone: { type: string, maxLength: 64 }
+        consent:
+          type: string
+          enum: ['true', 'false']
+          description: Signer uploads must send `true`; ignored for employee uploads
+    DocumentSigningFieldDto:
+      type: object
+      required: [key, type, roleKey, required, areas, value, own]
+      properties:
+        key: { type: string }
+        type: { $ref: '#/components/schemas/DocumentFieldType' }
+        roleKey: { type: string }
+        required: { type: boolean }
+        areas:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentFieldArea' }
+        value:
+          {
+            type: string,
+            nullable: true,
+            description: "Filled value (own fields once signed, earlier signers' values read-only)",
+          }
+        own:
+          { type: boolean, description: The field belongs to the signing party }
+    DocumentSigningPartySummaryDto:
+      type: object
+      required: [id, roleKey, name, kind, status, signingOrder, signedAt]
+      properties:
+        id: { type: string, format: uuid }
+        roleKey: { type: string, nullable: true }
+        name: { type: string }
+        kind: { $ref: '#/components/schemas/DocumentPartyKind' }
+        status: { $ref: '#/components/schemas/DocumentPartyStatus' }
+        signingOrder: { type: integer }
+        signedAt: { type: string, format: date-time, nullable: true }
+    DocumentSigningSessionDto:
+      type: object
+      required:
+        [
+          documentId,
+          number,
+          title,
+          language,
+          status,
+          expiresAt,
+          allowPaper,
+          message,
+          contentPageCount,
+          contentSha256,
+          party,
+          canSign,
+          confirmation,
+          consent,
+          locationSuggestion,
+          fields,
+          parties,
+        ]
+      properties:
+        documentId: { type: string, format: uuid }
+        number: { type: string }
+        title: { type: string }
+        language: { $ref: '#/components/schemas/OutputLanguage' }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        allowPaper: { type: boolean }
+        message:
+          { type: string, nullable: true, description: Message of the sender }
+        contentPageCount: { type: integer, nullable: true }
+        contentSha256: { type: string, nullable: true }
+        party:
+          type: object
+          required: [id, roleKey, name, email, kind, status, signedAt, method]
+          properties:
+            id: { type: string, format: uuid }
+            roleKey: { type: string, nullable: true }
+            name: { type: string }
+            email: { type: string }
+            kind: { $ref: '#/components/schemas/DocumentPartyKind' }
+            status: { $ref: '#/components/schemas/DocumentPartyStatus' }
+            signedAt: { type: string, format: date-time, nullable: true }
+            method:
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/DocumentSignatureMethod'
+        canSign:
+          {
+            type: boolean,
+            description: 'The party can sign / decline now (document in progress, party invited and its tier active)',
+          }
+        confirmation:
+          type: string
+          enum: [step_up, email_code]
+          description: 'How the signer confirms: account step-up (password + second factor) or an emailed code'
+        consent:
+          type: object
+          required: [text, version]
+          description: Signing consent text (in the document language) and its version
+          properties:
+            text: { type: string }
+            version: { type: string }
+        locationSuggestion:
+          {
+            type: string,
+            nullable: true,
+            description: City of the signer's profile (prefill of the location),
+          }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentSigningFieldDto' }
+        parties:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentSigningPartySummaryDto' }
+    DocumentSigningCodeResponseDto:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        expiresAt:
+          type: string
+          format: date-time
+          description: Present when a code was (re)sent to an account (accounts only; public answers stay uniform)
+    DocumentSigningConfirmationResponseDto:
+      type: object
+      required: [confirmationToken, expiresAt, method]
+      properties:
+        confirmationToken:
+          {
+            type: string,
+            description: 'Short-lived token (30 minutes) for sign / decline / paper',
+          }
+        expiresAt: { type: string, format: date-time }
+        method: { $ref: '#/components/schemas/DocumentSignerAuthMethod' }
+    DocumentSigningResultDto:
+      type: object
+      required: [documentId, partyId, partyStatus, documentStatus]
+      properties:
+        documentId: { type: string, format: uuid }
+        partyId: { type: string, format: uuid }
+        partyStatus: { $ref: '#/components/schemas/DocumentPartyStatus' }
+        documentStatus: { $ref: '#/components/schemas/DocumentStatus' }
+        signatureId: { type: string, format: uuid }
+    SigningKeyKind:
+      type: string
+      enum: [tenant_ca, platform_seal, signer]
+      description: |
+        `tenant_ca`: root certificate of the tenant's signing CA; `platform_seal`: seals every generated document;
+        `signer`: personal key of a signing party (account or external signer).
+    SigningKeyOwnerType:
+      type: string
+      enum: [tenant, user, external_signer]
+    SigningKeyResponseDto:
+      type: object
+      required:
+        [
+          id,
+          kind,
+          ownerType,
+          ownerId,
+          algorithm,
+          subjectName,
+          fingerprint,
+          certificateSerial,
+          notBefore,
+          notAfter,
+          createdAt,
+          retiredAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { $ref: '#/components/schemas/SigningKeyKind' }
+        ownerType: { $ref: '#/components/schemas/SigningKeyOwnerType' }
+        ownerId: { type: string, format: uuid, nullable: true }
+        algorithm: { type: string }
+        subjectName: { type: string }
+        fingerprint: { type: string }
+        certificateSerial: { type: string }
+        notBefore: { type: string, format: date-time }
+        notAfter: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        retiredAt: { type: string, format: date-time, nullable: true }
+    PaginatedSigningKeysResponseDto:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SigningKeyResponseDto' }
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    DocumentVerificationUpload:
+      type: object
+      required: [document]
+      properties:
+        document:
+          type: string
+          format: binary
+          description: The file to verify (at most 15 MiB; not stored)
+    DocumentVerificationSignatureDto:
+      type: object
+      required: [valid]
+      description: One embedded signature of a verified document (no personal data beyond what the file itself shows).
+      properties:
+        valid: { type: boolean }
+        kind:
+          {
+            type: string,
+            description: '`platform_seal` or `signer` (tenant keys); absent for foreign signatures',
+          }
+        signerName: { type: string }
+        signingTime: { type: string, format: date-time }
+        reason: { type: string }
+        location: { type: string }
+    DocumentVerificationResponseDto:
+      type: object
+      required: [verdict, signatures]
+      properties:
+        verdict: { type: string, enum: [authentic, modified, invalid, unknown] }
+        documentId:
+          {
+            type: string,
+            description: 'Printed Document ID (7 characters) of the registered file, when registered',
+          }
+        registeredAt:
+          {
+            type: string,
+            format: date-time,
+            description: Registration time of the file,
+          }
+        contentSha256:
+          { type: string, description: SHA-256 of the uploaded file }
+        signatures:
+          type: array
+          items:
+            { $ref: '#/components/schemas/DocumentVerificationSignatureDto' }
+    DocumentIdLookupResponseDto:
+      type: object
+      required: [found]
+      description: Lookup by printed Document ID (existence only; no file, no names).
+      properties:
+        found: { type: boolean }
+        documentId: { type: string }
+        registeredAt: { type: string, format: date-time }
+        signed:
+          {
+            type: boolean,
+            description: The registry entry carries a valid signature for its stored digests,
+          }
     DecabillWebhookEventType:
       type: string
       description: >-
@@ -34360,6 +38088,21 @@ components:
         - customer_reference.deleted
         - reference_document.uploaded
         - reference_document.deleted
+        - document.created
+        - document.updated
+        - document.sent
+        - document.completed
+        - document.declined
+        - document.voided
+        - document.expired
+        - document.deleted
+        - document.delivered
+        - document.party.invited
+        - document.party.viewed
+        - document.party.signed
+        - document.party.declined
+        - document_template.version_published
+        - document_building_block.version_published
     WebhookEventTypeResponseDto:
       type: object
       properties:

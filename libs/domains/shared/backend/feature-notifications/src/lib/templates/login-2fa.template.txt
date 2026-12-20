@@ -1,9 +1,9 @@
-Login verification
+{{t "identity.login2fa.title"}}
 
-Use the following code to finish signing in:
+{{t "identity.login2fa.intro"}}
 
 {{code}}
 
-Enter this code on the login verification page. The code expires shortly.
+{{t "identity.login2fa.hint"}}
 
-If you did not try to sign in, you can ignore this email. Your password was not changed.
+{{t "identity.login2fa.notYou"}}

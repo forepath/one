@@ -1,3 +1,4 @@
+import { OUTPUT_LANGUAGES } from '@forepath/shared/backend/util-i18n';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -15,6 +16,7 @@ import {
   Min,
   ValidateIf,
   ValidateNested,
+  IsIn,
 } from 'class-validator';
 
 import { IsKnownCurrency } from '../utils/known-currency.validator';
@@ -76,6 +78,12 @@ export class EmployeeProfileFieldsDto {
   @IsString({ message: 'Phone must be a string' })
   @MaxLength(50, { message: 'Phone must be at most 50 characters' })
   phone?: string;
+
+  /** Preferred output language of documents and emails addressed to the employee (`en`, `de`); '' / null = default. */
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== '')
+  @IsIn(OUTPUT_LANGUAGES, { message: 'Language must be one of: en, de' })
+  language?: string | null;
 
   /** Internal hourly cost rate (net) in `hourlyCostRateCurrency`; `null` removes it. Admin-only HR data. */
   @IsOptional()
@@ -142,6 +150,8 @@ export class EmployeeProfileResponseDto {
   country?: string | null;
   email?: string | null;
   phone?: string | null;
+  /** Preferred output language; null = tenant default language. */
+  language?: string | null;
   isComplete!: boolean;
   createdAt!: Date;
   updatedAt!: Date;

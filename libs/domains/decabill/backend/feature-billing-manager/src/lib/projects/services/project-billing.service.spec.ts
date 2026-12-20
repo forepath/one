@@ -5,7 +5,7 @@ import { TaxCalculationService } from '../../services/tax-calculation.service';
 import { TaxRateConfigService } from '../../services/tax-rate-config.service';
 import { ProjectPricingModel } from '../entities/project.enums';
 
-import { ProjectBillingService } from './project-billing.service';
+import { buildProjectTravelLines, ProjectBillingService } from './project-billing.service';
 
 describe('ProjectBillingService', () => {
   const dataSource = {
@@ -678,6 +678,21 @@ describe('ProjectBillingService', () => {
         expect.objectContaining({ projectId: 'p1', travelAmountNet: 140 }),
         'u1',
       );
+    });
+
+    it('describes the travel lines in the invoice language', () => {
+      const travel = buildProjectTravelLines(
+        { ...travelProject, name: 'Rollout' } as never,
+        [trip('t1', 100, 90)] as never,
+        new Date('2026-06-01T00:00:00Z'),
+        new Date('2026-06-30T00:00:00Z'),
+        'de',
+      );
+
+      expect(travel.lines.map((line) => line.description)).toEqual([
+        expect.stringMatching(/^Fahrtstrecke Rollout \(01\.06\.2026, .*\): 1 Fahrt, km$/),
+        expect.stringMatching(/^Fahrtzeit Rollout \(01\.06\.2026, .*\): 1 Fahrt, gefahrene Stunden$/),
+      ]);
     });
 
     it('bills travel only (no time entries) without touching the fixed price', async () => {

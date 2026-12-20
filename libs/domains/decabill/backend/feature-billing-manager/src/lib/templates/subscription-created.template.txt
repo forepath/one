@@ -1,15 +1,15 @@
-Order confirmation
+{{{t "email.subscriptionCreated.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Thank you for your order. Your subscription "{{planName}}"{{#if subscriptionNumber}} ({{subscriptionNumber}}){{/if}} is confirmed.
+{{#if subscriptionNumber}}{{{t "email.subscriptionCreated.intro" subscription=(t "email.common.subscriptionNameWithNumber" planName=planName subscriptionNumber=subscriptionNumber)}}}{{else}}{{{t "email.subscriptionCreated.intro" subscription=(t "email.common.subscriptionName" planName=planName)}}}{{/if}}
 {{#if periodEndDate}}
-Current period ends on {{periodEndDate}}.
+{{{t "email.subscriptionCreated.periodEnds" date=periodEndDate}}}
 {{/if}}
 {{#if billInAdvance}}
-This plan is billed in advance. The charge for the current period has been recorded and will appear on your next invoice.
+{{{t "email.subscriptionCreated.billedInAdvance"}}}
 {{else}}
-This plan is billed in arrears. Usage for the current period will appear on your invoice after the period ends.
+{{{t "email.subscriptionCreated.billedInArrears"}}}
 {{/if}}
 
-You can manage your subscription from your billing account.
+{{{t "email.subscriptionCreated.manage"}}}

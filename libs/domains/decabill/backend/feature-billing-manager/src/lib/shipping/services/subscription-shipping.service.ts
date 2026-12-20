@@ -8,15 +8,16 @@ import { InventoryArticleEntity } from '../../inventory/entities/inventory-artic
 import { InvoicesRepository } from '../../repositories/invoices.repository';
 import { OpenPositionsRepository } from '../../repositories/open-positions.repository';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerCurrencyService } from '../../services/customer-currency.service';
 import { WithdrawalRefundService } from '../../services/withdrawal-refund.service';
 import { planShipsGoods, ShopCatalogService } from '../../shop/services/shop-catalog.service';
 import { openPositionCurrency } from '../../utils/currency-amount.util';
+import { customerLineLanguage, lineText } from '../../utils/line-text.util';
 import { resolvePlanTaxCategory } from '../../utils/plan-tax.utils';
 import { getRequiredTenantId } from '../../utils/tenant-query.utils';
 import {
   SHIPPING_ADJUSTMENT_KIND,
-  SHIPPING_LINE_DESCRIPTION,
   SHIPPING_LINE_KIND,
   subscriptionShippingSourceRef,
 } from '../constants/shipping.constants';
@@ -44,6 +45,7 @@ export class SubscriptionShippingService {
     private readonly customerCurrency: CustomerCurrencyService,
     private readonly invoices: InvoicesRepository,
     @Optional() private readonly withdrawalRefund?: WithdrawalRefundService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   /** Quote for one subscription of `plan` (not_configured for plans without goods). */
@@ -168,10 +170,12 @@ export class SubscriptionShippingService {
         return;
       }
 
+      // Printed on the customer's next invoice: in the customer's language.
+      const language = await customerLineLanguage(this.languages, subscription.userId);
       const { created } = await this.openPositions.createUniqueBySourceRef({
         subscriptionId: subscription.id,
         userId: subscription.userId,
-        description: `${SHIPPING_LINE_DESCRIPTION} (${plan.name})`.slice(0, 500),
+        description: lineText(language, 'shippingFor', { name: plan.name }).slice(0, 500),
         billUntil: new Date(),
         skipIfNoBillableAmount: false,
         adjustmentNet: quote.net.toFixed(4),

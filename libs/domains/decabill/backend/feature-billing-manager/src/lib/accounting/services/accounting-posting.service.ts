@@ -1,3 +1,4 @@
+import { FALLBACK_OUTPUT_LANGUAGE } from '@forepath/shared/backend';
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
@@ -11,8 +12,10 @@ import { InvoiceEntity } from '../../entities/invoice.entity';
 import { SupplierInvoiceLineItemEntity } from '../../entities/supplier-invoice-line-item.entity';
 import { SupplierInvoiceEntity } from '../../entities/supplier-invoice.entity';
 import { SupplierProfileEntity } from '../../entities/supplier-profile.entity';
+import { BILLING_MESSAGES } from '../../i18n/billing-messages';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { publishAfterCommit } from '../../notifications/publish-after-commit';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import {
   AccountingAccountRole as R,
@@ -120,6 +123,13 @@ const LATE_TEMPLATE_ROLES = new Set<R>([
   R.COLLECTION_COSTS,
   R.VEHICLE_COSTS,
 ]);
+/** Journal texts of the supplier settlement kinds that are booked (payments, reversals, refunds, cash discounts). */
+const SUPPLIER_SETTLEMENT_TEXT_KEYS: Partial<Record<SettlementType, string>> = {
+  [SettlementType.PAYMENT]: 'booking.supplierPayment',
+  [SettlementType.PAYMENT_REVERSAL]: 'booking.supplierPaymentReversal',
+  [SettlementType.REFUND]: 'booking.supplierRefund',
+  [SettlementType.DISCOUNT]: 'booking.supplierDiscount',
+};
 
 @Injectable()
 export class AccountingPostingService implements AccountingPostingPort {
@@ -135,7 +145,18 @@ export class AccountingPostingService implements AccountingPostingPort {
     private readonly assets: AccountingFixedAssetService,
     @Optional() private readonly costCenters?: CostCenterResolverService,
     @Optional() private readonly notifications?: BillingNotificationPublisher,
+    @Optional() private readonly outputLanguage?: BillingOutputLanguageService,
   ) {}
+
+  /**
+   * Generated journal text in the tenant default language at posting time (stored on the entry, so it never changes
+   * afterwards). Document numbers stay as given.
+   */
+  private text(key: string, params: Record<string, unknown> = {}): string {
+    const language = this.outputLanguage?.defaultLanguage() ?? FALLBACK_OUTPUT_LANGUAGE;
+
+    return BILLING_MESSAGES.translate(language, key, params).trim();
+  }
 
   async onInvoiceIssued(manager: EntityManager, invoiceId: string): Promise<void> {
     await this.safely(manager, JournalSourceType.INVOICE, invoiceId, 'issued', async () => {
@@ -157,7 +178,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           issuedEntry.id,
           {
             documentDate: voidDate,
-            reason: `Invoice ${invoice.invoiceNumber ?? invoice.id} voided`,
+            reason: this.text('booking.invoiceVoided', { number: invoice.invoiceNumber ?? invoice.id }),
             idempotencyKey: AccountingJournalService.automaticKey(JournalSourceType.INVOICE, invoiceId, 'voided'),
           },
           manager,
@@ -225,7 +246,10 @@ export class AccountingPostingService implements AccountingPostingPort {
         documentDate: date,
         documentNumber: credit.documentNumber,
         externalReference: invoice.customerOrderReference ?? null,
-        description: `Credit note ${credit.documentNumber} for ${invoice.invoiceNumber ?? invoice.id}`,
+        description: this.text('booking.creditNote', {
+          number: credit.documentNumber,
+          invoice: invoice.invoiceNumber ?? invoice.id,
+        }),
         sourceType: JournalSourceType.CREDIT_DOCUMENT,
         sourceId: credit.id,
         sourceEvent: 'created',
@@ -294,7 +318,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           issuedEntry.id,
           {
             documentDate: voidDate,
-            reason: `Supplier invoice ${invoice.invoiceNumber ?? invoice.id} voided`,
+            reason: this.text('booking.supplierInvoiceVoided', { number: invoice.invoiceNumber ?? invoice.id }),
             idempotencyKey: AccountingJournalService.automaticKey(
               JournalSourceType.SUPPLIER_INVOICE,
               supplierInvoiceId,
@@ -383,7 +407,7 @@ export class AccountingPostingService implements AccountingPostingPort {
       return this.entry({
         documentDate: date,
         documentNumber: row.number,
-        description: `Collection commission ${row.number}`,
+        description: this.text('booking.collectionCommission', { number: row.number }),
         sourceType: JournalSourceType.COLLECTION_EVENT,
         sourceId: eventId,
         sourceEvent: 'commission',
@@ -459,7 +483,7 @@ export class AccountingPostingService implements AccountingPostingPort {
         row.payment_method === 'cash' ? R.CASH : row.payment_method === 'owner' ? R.OWNER_CONTRIBUTIONS : R.BANK,
       );
       const builder = new EntryBuilder();
-      const description = `Fuel ${row.license_plate} ${row.entry_number}`;
+      const description = this.text('booking.fuel', { licensePlate: row.license_plate, number: row.entry_number });
 
       builder.addFx(expense, conv, net, {
         taxCodeId: taxCode.id,
@@ -520,7 +544,7 @@ export class AccountingPostingService implements AccountingPostingPort {
         booked.id,
         {
           documentDate: toBookingDate(rows[0].voided_at),
-          reason: `Fuel entry ${rows[0].entry_number} voided`,
+          reason: this.text('booking.fuelEntryVoided', { number: rows[0].entry_number }),
           idempotencyKey: AccountingJournalService.automaticKey(JournalSourceType.VEHICLE_FUEL, entryId, 'voided'),
         },
         manager,
@@ -642,7 +666,9 @@ export class AccountingPostingService implements AccountingPostingPort {
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
       externalReference: invoice.customerOrderReference ?? null,
-      description: `${sign === 1 ? 'Invoice' : 'Cancellation of invoice'} ${invoice.invoiceNumber ?? invoice.id}`,
+      description: this.text(sign === 1 ? 'booking.invoice' : 'booking.invoiceCancellation', {
+        number: invoice.invoiceNumber ?? invoice.id,
+      }),
       sourceType: JournalSourceType.INVOICE,
       sourceId: invoice.id,
       sourceEvent: event,
@@ -707,10 +733,10 @@ export class AccountingPostingService implements AccountingPostingPort {
         await this.addFxDifference(manager, chartId, builder, tenantId);
         description =
           settlement.type === SettlementType.PAYMENT
-            ? `Payment ${invoice.invoiceNumber ?? ''}`
+            ? this.text('booking.payment', { number: invoice.invoiceNumber })
             : settlement.type === SettlementType.REFUND
-              ? `Refund ${invoice.invoiceNumber ?? ''}`
-              : `Payment reversal ${invoice.invoiceNumber ?? ''}`;
+              ? this.text('booking.refund', { number: invoice.invoiceNumber })
+              : this.text('booking.paymentReversal', { number: invoice.invoiceNumber });
         break;
       }
 
@@ -750,7 +776,12 @@ export class AccountingPostingService implements AccountingPostingPort {
         }
 
         builder.add(receivables, -amountF, arExtra);
-        description = `${settlement.type === SettlementType.WRITE_OFF ? 'Write-off' : 'Cash discount'} ${invoice.invoiceNumber ?? ''}`;
+        description = this.text(
+          settlement.type === SettlementType.WRITE_OFF ? 'booking.writeOff' : 'booking.cashDiscount',
+          {
+            number: invoice.invoiceNumber,
+          },
+        );
         break;
       }
 
@@ -763,7 +794,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           arExtra,
           tenantId,
         });
-        description = `Default interest ${invoice.invoiceNumber ?? ''}`;
+        description = this.text('booking.defaultInterest', { number: invoice.invoiceNumber });
         break;
       }
 
@@ -776,7 +807,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           arExtra,
           tenantId,
         });
-        description = `Default interest reversed ${invoice.invoiceNumber ?? ''}`;
+        description = this.text('booking.defaultInterestReversed', { number: invoice.invoiceNumber });
         break;
       }
 
@@ -789,7 +820,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           arExtra,
           tenantId,
         });
-        description = `Dunning charges reversed ${invoice.invoiceNumber ?? ''}`;
+        description = this.text('booking.dunningChargesReversed', { number: invoice.invoiceNumber });
         break;
       }
 
@@ -802,7 +833,7 @@ export class AccountingPostingService implements AccountingPostingPort {
           arExtra,
           tenantId,
         });
-        description = `Dunning charges ${invoice.invoiceNumber ?? ''}`;
+        description = this.text('booking.dunningCharges', { number: invoice.invoiceNumber });
         break;
       }
 
@@ -815,7 +846,7 @@ export class AccountingPostingService implements AccountingPostingPort {
 
         builder.add(receivables, amountF, { ...party, openItemId: settlement.relatedDocumentId, tenantId });
         builder.add(receivables, -amountF, arExtra);
-        description = `Customer credit applied to ${invoice.invoiceNumber ?? ''}`;
+        description = this.text('booking.customerCreditApplied', { number: invoice.invoiceNumber });
         break;
       }
 
@@ -981,8 +1012,9 @@ export class AccountingPostingService implements AccountingPostingPort {
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
       externalReference: invoice.ourOrderReference ?? null,
-      description:
-        `${sign === 1 ? 'Supplier invoice' : 'Cancellation of supplier invoice'} ${invoice.invoiceNumber ?? ''}`.trim(),
+      description: this.text(sign === 1 ? 'booking.supplierInvoice' : 'booking.supplierInvoiceCancellation', {
+        number: invoice.invoiceNumber,
+      }),
       sourceType: JournalSourceType.SUPPLIER_INVOICE,
       sourceId: invoice.id,
       sourceEvent: event,
@@ -1100,7 +1132,9 @@ export class AccountingPostingService implements AccountingPostingPort {
       documentDate: date,
       documentNumber: invoice.invoiceNumber ?? null,
       externalReference: invoice.ourOrderReference ?? null,
-      description: `Supplier ${settlement.type.replace('_', ' ')} ${invoice.invoiceNumber ?? ''}`.trim(),
+      description: this.text(SUPPLIER_SETTLEMENT_TEXT_KEYS[settlement.type] ?? 'booking.supplierPayment', {
+        number: invoice.invoiceNumber,
+      }),
       sourceType: JournalSourceType.SETTLEMENT,
       sourceId: settlement.id,
       sourceEvent: settlement.type,
@@ -1523,7 +1557,7 @@ export class AccountingPostingService implements AccountingPostingPort {
         existing ??
         (await this.assets.create(
           {
-            name: line.description || `Asset from ${invoice.invoiceNumber ?? invoice.id}`,
+            name: line.description || this.text('booking.assetFrom', { number: invoice.invoiceNumber ?? invoice.id }),
             acquisitionDate: date,
             acquisitionCost: net,
             usefulLifeMonths: line.assetUsefulLifeMonths ?? undefined,

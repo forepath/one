@@ -36,6 +36,8 @@ export class InvoiceVoidDocumentsRepository {
     documentNumber: string;
     pdfStorageKey: string;
     note?: string | null;
+    /** Output language (the voided invoice's language). */
+    language?: string | null;
   }): Promise<InvoiceVoidDocumentEntity> {
     const entity = this.repository.create(dto);
 

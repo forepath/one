@@ -6,6 +6,11 @@ describe('resolveCountryDisplayName', () => {
     expect(resolveCountryDisplayName('GB')).toBe('United Kingdom');
   });
 
+  it('returns the official name in the output language', () => {
+    expect(resolveCountryDisplayName('de', 'de')).toBe('Deutschland');
+    expect(resolveCountryDisplayName('AT', 'de')).toBe('Österreich');
+  });
+
   it('returns undefined for empty input', () => {
     expect(resolveCountryDisplayName(undefined)).toBeUndefined();
     expect(resolveCountryDisplayName('  ')).toBeUndefined();

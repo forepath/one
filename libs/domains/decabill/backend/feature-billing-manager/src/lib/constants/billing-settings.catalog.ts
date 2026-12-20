@@ -1,3 +1,4 @@
+import { OUTPUT_LANGUAGES } from '@forepath/shared/backend/util-i18n';
 import { SettingDefinition } from '@forepath/shared/backend/util-settings-overrides';
 import { DEFAULT_CURRENCY, KNOWN_CURRENCY_CODES } from '@forepath/shared/shared/util-currency';
 
@@ -76,6 +77,22 @@ const g = (category: BillingSettingsCategory, key: string, type: SettingDefiniti
 const t = (category: BillingSettingsCategory, key: string, type: SettingDefinition['type'], extra: Extra = {}) =>
   ({ key, category, type, scope: 'tenant', ...extra }) as SettingDefinition;
 const restart = { restartRequired: true } as const;
+/**
+ * Per-language variants (`<KEY>_<LANG>`, e.g. `BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE`) of a tenant text printed on
+ * documents. A document in a language uses its variant, else the plain key (see `BillingOutputLanguageService`).
+ */
+const localizedVariants = (
+  category: BillingSettingsCategory,
+  key: string,
+  type: SettingDefinition['type'],
+  extra: Extra = {},
+) => OUTPUT_LANGUAGES.map((language) => t(category, localizedSettingKey(key, language), type, extra));
+
+/** Setting key of the `language` variant of a localized tenant text. */
+export function localizedSettingKey(key: string, language: string): string {
+  return `${key}_${language.toUpperCase()}`;
+}
+
 const COUNTRY = { maxLength: 2, pattern: '^[A-Za-z]{2}$' } as const;
 /** Known ISO 4217 codes only (case-insensitive input, stored upper-case); EUR when not set. */
 const CURRENCY = { options: KNOWN_CURRENCY_CODES, defaultValue: DEFAULT_CURRENCY } as const;
@@ -125,6 +142,8 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_CODE', 'enum', { options: DELIVERY_TERMS_CODES }),
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_PLACE', 'string'),
   t('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_TEXT', 'text', { maxLength: 2000 }),
+  ...localizedVariants('documents', 'BILLING_DEFAULT_DELIVERY_TERMS_TEXT', 'text', { maxLength: 2000 }),
+  t('documents', 'BILLING_DEFAULT_LANGUAGE', 'enum', { options: [...OUTPUT_LANGUAGES], defaultValue: 'en' }),
   t('documents', 'BILLING_OFFER_INVOICING_MODE', 'enum', {
     options: OFFER_INVOICING_MODES,
     defaultValue: OFFER_INVOICING_MODE_FALLBACK,
@@ -138,6 +157,16 @@ export const BILLING_SETTINGS: readonly SettingDefinition[] = [
   t('documents', 'BILLING_DEFAULT_CURRENCY', 'enum', CURRENCY),
   t('documents', 'BILLING_DOCUMENT_LOGO', 'image', { maxLength: 65536 }),
   t('documents', 'BILLING_DOCUMENT_BRAND_COLOR', 'color', { maxLength: 7, defaultValue: DEFAULT_DOCUMENT_BRAND_COLOR }),
+  // Signable documents and e-signatures
+  t('documents', 'DOCUMENT_DEFAULT_EXPIRY_DAYS', 'integer', { min: 1, max: 365, defaultValue: '30' }),
+  t('documents', 'DOCUMENT_REMINDER_FIRST_DAYS', 'integer', { min: 1, max: 90, defaultValue: '3' }),
+  t('documents', 'DOCUMENT_REMINDER_INTERVAL_DAYS', 'integer', { min: 1, max: 90, defaultValue: '5' }),
+  t('documents', 'DOCUMENT_ALLOW_PAPER_DEFAULT', 'boolean', { defaultValue: 'false' }),
+  t('documents', 'DOCUMENT_SIGNING_CONSENT_TEXT', 'text', { maxLength: 4000 }),
+  ...localizedVariants('documents', 'DOCUMENT_SIGNING_CONSENT_TEXT', 'text', { maxLength: 4000 }),
+  t('documents', 'DOCUMENT_SIGNING_CODE_TTL_MINUTES', 'integer', { min: 5, max: 60, defaultValue: '15' }),
+  t('documents', 'DOCUMENT_PLATFORM_KEY_ROTATION_DAYS', 'integer', { min: 30, max: 3650, defaultValue: '365' }),
+  t('documents', 'DOCUMENT_SIGNER_KEY_VALIDITY_DAYS', 'integer', { min: 30, max: 3650, defaultValue: '730' }),
 
   // Tax
   t('tax', 'BILLING_TAX_RATE_STANDARD', 'number', { min: 0, max: 100, defaultValue: '19' }),

@@ -84,6 +84,7 @@ describe('AdminFileManagerService', () => {
     expect(result.entries.map((entry) => entry.name)).toEqual([
       'accounting',
       'customer',
+      'documents',
       'export',
       'inventory',
       'project',

@@ -124,6 +124,7 @@ export class CustomerProfilesController {
       email: row.email,
       phone: row.phone,
       notificationRouting: normalizeNotificationRouting(row.notificationRouting),
+      language: row.language ?? null,
       preferredDeliveryChannel: row.preferredDeliveryChannel ?? DocumentDeliveryChannel.EMAIL,
       postalDeliveryAvailable: this.customerProfilesService.isPostalDeliveryAvailable(),
       einvoiceFormat: row.einvoiceFormat ?? null,

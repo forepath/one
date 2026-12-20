@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import { BillingIntervalType, type ServicePlanEntity } from '../entities/service-plan.entity';
 import type { SubscriptionEntity } from '../entities/subscription.entity';
@@ -6,7 +6,9 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { OpenPositionsRepository } from '../repositories/open-positions.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
 import { openPositionCurrency } from '../utils/currency-amount.util';
+import { customerLineLanguage, lineText } from '../utils/line-text.util';
 
+import { BillingOutputLanguageService } from './billing-output-language.service';
 import { BillingScheduleService } from './billing-schedule.service';
 import { MeterBillingService } from './meter-billing.service';
 
@@ -20,6 +22,7 @@ export class SubscriptionPeriodChargeService {
     private readonly billingScheduleService: BillingScheduleService,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly meterBillingService: MeterBillingService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   /**
@@ -36,7 +39,7 @@ export class SubscriptionPeriodChargeService {
     await this.openPositionsRepository.create({
       subscriptionId: subscription.id,
       userId: subscription.userId,
-      description: `Subscription ${subscription.number}`,
+      description: await this.positionDescription(subscription),
       billUntil,
       skipIfNoBillableAmount: true,
       ...openPositionCurrency(subscription.currency),
@@ -88,7 +91,7 @@ export class SubscriptionPeriodChargeService {
     await this.openPositionsRepository.create({
       subscriptionId: subscription.id,
       userId: subscription.userId,
-      description: `Subscription ${subscription.number}`,
+      description: await this.positionDescription(subscription),
       billUntil,
       skipIfNoBillableAmount: true,
       ...openPositionCurrency(subscription.currency),
@@ -117,6 +120,13 @@ export class SubscriptionPeriodChargeService {
     );
 
     return updated;
+  }
+
+  /** Open position text, printed on the customer's next invoice: in the customer's language. */
+  private async positionDescription(subscription: Pick<SubscriptionEntity, 'number' | 'userId'>): Promise<string> {
+    const language = await customerLineLanguage(this.languages, subscription.userId);
+
+    return lineText(language, 'subscriptionNumbered', { number: subscription.number });
   }
 
   private async resolveMeterCharges(

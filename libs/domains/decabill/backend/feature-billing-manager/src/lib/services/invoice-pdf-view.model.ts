@@ -1,3 +1,5 @@
+import type { OutputLanguage } from '@forepath/shared/backend';
+
 import type { BillingDocumentBranding } from './billing-document-branding-config.service';
 
 export interface InvoicePdfAddressView {
@@ -10,6 +12,7 @@ export interface InvoicePdfAddressView {
 export interface InvoicePdfLineItemView {
   position: number;
   description: string;
+  /** Numbers formatted in the document language (`1,234.50` / `1.234,50`), printed with the currency code. */
   quantity: string;
   unitPriceNet: string;
   taxRate: string;
@@ -27,9 +30,12 @@ export interface InvoicePdfPaymentDetailsView {
 }
 
 export interface InvoicePdfViewModel {
+  /** Output language of the document: read by the template's `{{t}}` labels (also `<html lang>`). */
+  lang: OutputLanguage;
   documentTitle: string;
   documentNumberLabel: string;
   invoiceNumber: string;
+  issueDateLabel: string;
   issueDate: string;
   dueDate?: string;
   referencedInvoiceNumber?: string;

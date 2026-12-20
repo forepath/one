@@ -30,3 +30,11 @@ export const SpoolerJobName = {
   COORDINATOR: 'spooler.coordinator',
   UNIT: 'spooler.unit',
 } as const;
+
+/** Signing reminders and expiry of documents (handled by the billing manager processor). */
+export const DocumentSigningJobName = {
+  REMINDERS_COORDINATOR: 'document-reminders.coordinator',
+  REMINDERS_UNIT: 'document-reminders.unit',
+  EXPIRATION_COORDINATOR: 'document-expiration.coordinator',
+  EXPIRATION_UNIT: 'document-expiration.unit',
+} as const;

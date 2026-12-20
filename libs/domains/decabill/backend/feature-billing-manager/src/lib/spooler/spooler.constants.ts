@@ -3,7 +3,7 @@
  * inside the console request. Each job has a kind (what to produce / send) and an output target (where it goes).
  */
 export enum SpoolJobKind {
-  /** Send an invoice, credit note or offer to the customer (email or letter). */
+  /** Send an invoice, credit note, offer, notice or signed document to the customer (email or letter). */
   DOCUMENT_SEND = 'document.send',
   /** Inventory labels / property stickers PDF. */
   INVENTORY_LABELS = 'print.inventory_labels',
@@ -39,6 +39,8 @@ export enum SpoolJobKind {
   VEHICLE_ACCIDENT_REPORT = 'print.vehicle_accident_report',
   /** Stored fleet photo / document (accident photos, receipts, workshop reports). */
   VEHICLE_ATTACHMENT = 'print.vehicle_attachment',
+  /** Final signed PDF (signatures, protocol pages) or content PDF of a signable document. */
+  SIGNED_DOCUMENT = 'print.signed_document',
 }
 
 export const SPOOL_JOB_KINDS = Object.values(SpoolJobKind);

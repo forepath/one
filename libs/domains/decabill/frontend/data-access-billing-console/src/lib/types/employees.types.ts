@@ -12,6 +12,8 @@ export interface EmployeeProfileDto {
   country?: string;
   email?: string;
   phone?: string;
+  /** Preferred output language (`en`, `de`); null / '' = tenant default language. */
+  language?: string | null;
   /** Internal hourly cost rate (net); `null` removes it. Admin-only HR data. */
   hourlyCostRateNet?: number | null;
   /** Currency of the rate (default: the tenant's functional currency). */
@@ -41,6 +43,8 @@ export interface EmployeeProfileResponse {
   country?: string | null;
   email?: string | null;
   phone?: string | null;
+  /** Preferred output language; null = tenant default language. */
+  language?: string | null;
   isComplete: boolean;
   createdAt: string;
   updatedAt: string;

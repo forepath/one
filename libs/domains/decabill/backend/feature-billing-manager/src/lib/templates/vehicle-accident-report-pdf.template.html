@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -327,71 +327,71 @@
       </header>
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Number</span>
+          <span class="meta-label">{{t "vehicle.accident.number"}}</span>
           <span class="meta-value">{{accident.accidentNumber}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Date / time</span>
+          <span class="meta-label">{{t "vehicle.accident.dateTime"}}</span>
           <span class="meta-value">{{accident.occurredAt}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Status</span>
+          <span class="meta-label">{{t "vehicle.accident.status"}}</span>
           <span class="meta-value">{{accident.status}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Vehicle</span>
+          <span class="meta-label">{{t "vehicle.accident.vehicle"}}</span>
           <span class="meta-value">{{vehicle.licensePlate}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Driver</span>
+          <span class="meta-label">{{t "vehicle.accident.driver"}}</span>
           <span class="meta-value">{{accident.driver}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Fault</span>
+          <span class="meta-label">{{t "vehicle.accident.fault"}}</span>
           <span class="meta-value">{{accident.fault}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Location</span>
+          <span class="meta-label">{{t "vehicle.accident.location"}}</span>
           <span class="meta-value">{{accident.location}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Odometer</span>
+          <span class="meta-label">{{t "vehicle.accident.odometer"}}</span>
           <span class="meta-value">{{accident.odometer}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Vehicle drivable</span>
+          <span class="meta-label">{{t "vehicle.accident.drivable"}}</span>
           <span class="meta-value">{{accident.drivable}}</span>
         </div>
       </div>
-      <h2 class="section-title">Description</h2>
+      <h2 class="section-title">{{t "vehicle.accident.description"}}</h2>
       <div class="text-block">{{accident.description}}</div>
       {{#if accident.circumstances}}
-      <h2 class="section-title">Circumstances</h2>
+      <h2 class="section-title">{{t "vehicle.accident.circumstances"}}</h2>
       <div class="text-block">{{accident.circumstances}}</div>
       {{/if}}
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Conditions</span>
+          <span class="meta-label">{{t "vehicle.accident.conditions"}}</span>
           <span class="meta-value">{{accident.conditions}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Injuries</span>
+          <span class="meta-label">{{t "vehicle.accident.injuries"}}</span>
           <span class="meta-value">{{accident.injuries}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Police</span>
+          <span class="meta-label">{{t "vehicle.accident.police"}}</span>
           <span class="meta-value">{{accident.police}}</span>
         </div>
       </div>
       {{#if parties.length}}
-      <h2 class="section-title">Other parties</h2>
+      <h2 class="section-title">{{t "vehicle.accident.otherParties"}}</h2>
       <table class="line-items compact">
         <thead>
           <tr>
-            <th>Name / contact</th>
-            <th>Vehicle</th>
-            <th>Insurance</th>
-            <th>Damage</th>
+            <th>{{t "vehicle.accident.nameContact"}}</th>
+            <th>{{t "vehicle.accident.partyVehicle"}}</th>
+            <th>{{t "vehicle.accident.insurance"}}</th>
+            <th>{{t "vehicle.accident.damage"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -406,7 +406,7 @@
         </tbody>
       </table>
       {{/if}} {{#if witnesses.length}}
-      <h2 class="section-title">Witnesses</h2>
+      <h2 class="section-title">{{t "vehicle.accident.witnesses"}}</h2>
       <table class="line-items compact">
         <tbody>
           {{#each witnesses}}
@@ -417,38 +417,38 @@
         </tbody>
       </table>
       {{/if}}
-      <h2 class="section-title">Damage and insurance</h2>
+      <h2 class="section-title">{{t "vehicle.accident.damageAndInsurance"}}</h2>
       {{#if accident.damageDescription}}
       <div class="text-block">{{accident.damageDescription}}</div>
       {{/if}}
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Insurer</span>
+          <span class="meta-label">{{t "vehicle.accident.insurer"}}</span>
           <span class="meta-value">{{accident.insurer}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Claim number</span>
+          <span class="meta-label">{{t "vehicle.accident.claimNumber"}}</span>
           <span class="meta-value">{{accident.claimNumber}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Estimated damage</span>
+          <span class="meta-label">{{t "vehicle.accident.estimatedDamage"}}</span>
           <span class="meta-value">{{accident.estimatedDamage}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Repair cost</span>
+          <span class="meta-label">{{t "vehicle.accident.repairCost"}}</span>
           <span class="meta-value">{{accident.repairCost}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Reimbursement</span>
+          <span class="meta-label">{{t "vehicle.accident.reimbursement"}}</span>
           <span class="meta-value">{{accident.reimbursement}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Deductible</span>
+          <span class="meta-label">{{t "vehicle.accident.deductible"}}</span>
           <span class="meta-value">{{accident.deductible}}</span>
         </div>
       </div>
       {{#if photos.length}}
-      <h2 class="section-title">Photos</h2>
+      <h2 class="section-title">{{t "vehicle.accident.photos"}}</h2>
       <div class="photos">
         {{#each photos}}
         <figure class="photo">
@@ -458,15 +458,15 @@
         {{/each}}
       </div>
       {{/if}} {{#if otherFiles.length}}
-      <p class="muted">Further files: {{#each otherFiles}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+      <p class="muted">{{t "vehicle.accident.furtherFiles" files=otherFilesLabel}}</p>
       {{/if}}
       <div class="signatures">
-        <div class="signature">Date, signature driver</div>
-        <div class="signature">Date, signature fleet manager</div>
+        <div class="signature">{{t "vehicle.accident.signatureDriver"}}</div>
+        <div class="signature">{{t "vehicle.accident.signatureFleetManager"}}</div>
       </div>
-      <p class="muted">Generated {{generatedAt}}.</p>
+      <p class="muted">{{t "vehicle.accident.generated" generatedAt=generatedAt}}</p>
       {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

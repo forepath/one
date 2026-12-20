@@ -19,6 +19,7 @@ export * from './lib/utils/assert-email-delivery-allowed';
 export * from './lib/utils/normalize-email-cc';
 export * from './lib/constants/sensitive-email-context-keys';
 export * from './lib/email/email-subject.constants';
+export * from './lib/email/identity-email-messages';
 export * from './lib/email/resolve-email-company-name';
 export * from './lib/email/resolve-identity-email-template-roots';
 export * from './lib/services/webhook-endpoint.service';

@@ -1,9 +1,9 @@
-New collection case
+{{{t "email.collectionCaseFile.title"}}}
 
-{{#if recipientName}}Dear {{recipientName}} team,{{else}}Hello,{{/if}}
+{{#if recipientName}}{{{t "email.collectionCaseFile.greetingTeam" name=recipientName}}}{{else}}{{{t "email.collectionCaseFile.greetingGeneric"}}}{{/if}}
 
-We hand over the claim from invoice {{invoiceNumber}} as collection case {{caseNumber}}.
+{{{t "email.collectionCaseFile.intro" invoiceNumber=invoiceNumber caseNumber=caseNumber}}}
 
-Claim: {{amountLabel}}
+{{{t "email.collectionCaseFile.claim"}}} {{amountLabel}}
 
-The case file (summary, invoice and all dunning notices) and its machine-readable data are attached. Please refer to the case number in all correspondence.
+{{{t "email.collectionCaseFile.attachments"}}}

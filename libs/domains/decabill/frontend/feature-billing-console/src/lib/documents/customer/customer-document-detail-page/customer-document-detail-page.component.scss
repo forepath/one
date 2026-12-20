@@ -1,0 +1,6 @@
+// Read-only view: flush panels in a scrolling column, as the admin detail pages.
+.customer-document__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}

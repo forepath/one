@@ -1,9 +1,9 @@
-export const PROJECT_DETAIL_TABS = ['board', 'milestones', 'time', 'travel', 'statistics'] as const;
+export const PROJECT_DETAIL_TABS = ['board', 'milestones', 'time', 'travel', 'documents', 'statistics'] as const;
 
 export type ProjectDetailTab = (typeof PROJECT_DETAIL_TABS)[number];
 
 /** Tabs only the admin view offers (customers land on the board instead). */
-export const PROJECT_DETAIL_ADMIN_TABS: readonly ProjectDetailTab[] = ['statistics'];
+export const PROJECT_DETAIL_ADMIN_TABS: readonly ProjectDetailTab[] = ['documents', 'statistics'];
 
 export function isProjectDetailTab(value: string | null | undefined): value is ProjectDetailTab {
   return PROJECT_DETAIL_TABS.includes(value as ProjectDetailTab);

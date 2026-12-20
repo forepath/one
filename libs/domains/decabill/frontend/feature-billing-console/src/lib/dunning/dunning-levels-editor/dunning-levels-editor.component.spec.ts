@@ -101,4 +101,70 @@ describe('DunningLevelsEditorComponent', () => {
     expect(service['resetLevels']).toHaveBeenCalled();
     expect(component.levels()).toHaveLength(2);
   });
+
+  it('edits the texts per language and sends only filled languages', () => {
+    service['getLevels'].mockReturnValue(
+      of({
+        ...defaults,
+        levels: [
+          {
+            ...defaults.levels[0],
+            translations: { de: { name: 'Zahlungserinnerung', introText: null, closingText: null } },
+          },
+          defaults.levels[1],
+        ],
+      }),
+    );
+    component.load();
+
+    const [first, second] = component.levels();
+
+    expect(first.translations.de.name).toBe('Zahlungserinnerung');
+    expect(first.translations.en.name).toBe('');
+    expect(first.translationLanguage).toBe('en');
+
+    component.selectTranslation(first, 'de');
+    expect(first.translationLanguage).toBe('de');
+    component.selectTranslation(first, 'fr');
+    expect(first.translationLanguage).toBe('de');
+
+    first.translations.de.closingText = '  Mit freundlichen Grüßen  ';
+    first.translations.en.introText = '   ';
+    second.translations.en.name = ' Second reminder ';
+    component.save();
+
+    const [sentFirst, sentSecond] = service['replaceLevels'].mock.calls[0][0].levels;
+
+    expect(sentFirst.translations).toEqual({
+      de: { name: 'Zahlungserinnerung', introText: null, closingText: 'Mit freundlichen Grüßen' },
+    });
+    expect(sentSecond.translations).toEqual({
+      en: { name: 'Second reminder', introText: null, closingText: null },
+    });
+  });
+
+  it('omits the translations of levels without language texts and labels the languages', () => {
+    component.addLevel();
+    component.levels()[2].name = 'Final notice';
+    component.save();
+
+    const sent = service['replaceLevels'].mock.calls[0][0].levels;
+
+    expect(sent.every((level: object) => !('translations' in level))).toBe(true);
+    expect(component.languageLabel('en')).toBe('English');
+    expect(component.languageLabel('de')).toBe('German');
+  });
+
+  it('renders a language switch with the texts of the selected language per level', () => {
+    const fixture = TestBed.createComponent(DunningLevelsEditorComponent);
+
+    fixture.detectChanges();
+
+    const section = fixture.nativeElement.querySelector('[data-testid="dunning-level-translations-1"]') as HTMLElement;
+
+    expect(section).toBeTruthy();
+    expect(section.textContent).toContain('English');
+    expect(section.textContent).toContain('German');
+    expect(section.querySelector('#dunningLevelNameen0')).toBeTruthy();
+  });
 });

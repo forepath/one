@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -365,7 +365,7 @@
           <img class="header-logo" src="{{branding.logoDataUri}}" alt="{{companyName}}" />
           {{/if}}
           <div class="header-number">
-            <span class="meta-label">Document</span>
+            <span class="meta-label">{{t "inventory.pdf.document"}}</span>
             <span class="doc-number">{{documentNumber}}</span>
           </div>
         </div>
@@ -373,30 +373,30 @@
 
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Date</span>
+          <span class="meta-label">{{t "inventory.pdf.date"}}</span>
           <span class="meta-value">{{dateLabel}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Reason</span>
+          <span class="meta-label">{{t "inventory.pdf.reason"}}</span>
           <span class="meta-value">{{reasonLabel}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Performed by</span>
+          <span class="meta-label">{{t "inventory.pdf.performedBy"}}</span>
           <span class="meta-value">{{performedBy}}</span>
         </div>
         {{#if reference}}
         <div class="meta-card">
-          <span class="meta-label">Reference</span>
+          <span class="meta-label">{{t "inventory.pdf.reference"}}</span>
           <span class="meta-value">{{reference}}</span>
         </div>
         {{/if}} {{#if requestLabel}}
         <div class="meta-card">
-          <span class="meta-label">Request</span>
+          <span class="meta-label">{{t "inventory.pdf.request"}}</span>
           <span class="meta-value">{{requestLabel}}</span>
         </div>
         {{/if}} {{#if borrower}}
         <div>
-          <span class="meta-label">Borrower</span>
+          <span class="meta-label">{{t "inventory.pdf.borrower"}}</span>
           <span class="meta-value">{{borrower.name}}</span>
           <span class="meta-sub"
             >{{borrower.kindLabel}}{{#if borrower.customerNumber}}, {{borrower.customerNumber}}{{/if}}</span
@@ -407,17 +407,17 @@
         </div>
         {{#if borrower.dueDate}}
         <div>
-          <span class="meta-label">Due back</span>
+          <span class="meta-label">{{t "inventory.pdf.dueBack"}}</span>
           <span class="meta-value">{{borrower.dueDate}}</span>
         </div>
         {{/if}} {{#if lendingNumber}}
         <div>
-          <span class="meta-label">Lending</span>
+          <span class="meta-label">{{t "inventory.pdf.lending"}}</span>
           <span class="meta-value">{{lendingNumber}}</span>
         </div>
         {{/if}} {{/if}} {{#if customerLabel}}
         <div class="meta-card">
-          <span class="meta-label">Customer</span>
+          <span class="meta-label">{{t "inventory.pdf.customer"}}</span>
           <span class="meta-value">{{customerLabel}}</span>
           {{#if customerNumber}}
           <span class="meta-sub">{{customerNumber}}</span>
@@ -429,7 +429,7 @@
       <div class="locations">
         {{#if source}}
         <div class="location box">
-          <span class="meta-label">From</span>
+          <span class="meta-label">{{t "inventory.pdf.from"}}</span>
           <div class="location-code">{{source.compartmentCode}}</div>
           <div class="location-sub">{{source.warehouseName}}</div>
           <div class="location-sub location-code-sub">{{source.warehouseCode}}</div>
@@ -439,7 +439,7 @@
         </div>
         {{else}}
         <div class="location box muted">
-          <span class="meta-label">From</span>
+          <span class="meta-label">{{t "inventory.pdf.from"}}</span>
           <div class="location-sub">{{sourcePlaceholder}}</div>
           {{#if sourcePlaceholderSub}}
           <div class="location-sub">{{sourcePlaceholderSub}}</div>
@@ -449,7 +449,7 @@
         <div class="arrow">&rarr;</div>
         {{#if target}}
         <div class="location box">
-          <span class="meta-label">To</span>
+          <span class="meta-label">{{t "inventory.pdf.to"}}</span>
           <div class="location-code">{{target.compartmentCode}}</div>
           <div class="location-sub">{{target.warehouseName}}</div>
           <div class="location-sub location-code-sub">{{target.warehouseCode}}</div>
@@ -459,7 +459,7 @@
         </div>
         {{else}}
         <div class="location box muted">
-          <span class="meta-label">To</span>
+          <span class="meta-label">{{t "inventory.pdf.to"}}</span>
           <div class="location-sub">{{targetPlaceholder}}</div>
           {{#if targetPlaceholderSub}}
           <div class="location-sub">{{targetPlaceholderSub}}</div>
@@ -471,10 +471,10 @@
       <table class="line-items">
         <thead>
           <tr>
-            <th>Article</th>
-            <th>Description</th>
-            <th>EAN</th>
-            <th class="num">Quantity</th>
+            <th>{{t "inventory.pdf.article"}}</th>
+            <th>{{t "inventory.pdf.description"}}</th>
+            <th>{{t "inventory.pdf.ean"}}</th>
+            <th class="num">{{t "inventory.pdf.quantity"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -489,7 +489,7 @@
 
       {{#if serialNumbers.length}}
       <div class="box">
-        <span class="meta-label">Serial numbers ({{serialCount}})</span>
+        <span class="meta-label">{{t "inventory.pdf.serialNumbers" count=serialCount}}</span>
         <p class="serial-numbers">{{#each serialNumbers}}<span class="serial">{{this}}</span>{{/each}}</p>
       </div>
       {{/if}} {{#if stockLines.length}}
@@ -507,12 +507,12 @@
 
       <div class="barcodes box">
         <div>
-          <span class="barcode-label">Article number</span>
+          <span class="barcode-label">{{t "inventory.pdf.articleNumber"}}</span>
           {{{articleBarcodeSvg}}}
         </div>
         {{#if eanBarcodeSvg}}
         <div>
-          <span class="barcode-label">EAN</span>
+          <span class="barcode-label">{{t "inventory.pdf.ean"}}</span>
           {{{eanBarcodeSvg}}}
         </div>
         {{/if}}
@@ -520,7 +520,7 @@
 
       {{#if note}}
       <div class="box">
-        <span class="meta-label">Note</span>
+        <span class="meta-label">{{t "inventory.pdf.note"}}</span>
         <p class="notes">{{note}}</p>
       </div>
       {{/if}}
@@ -530,7 +530,7 @@
         <div class="signature">{{signatureRight}}</div>
       </div>
       {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

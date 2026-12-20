@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -109,7 +109,7 @@
         {{#each companyFrom.lines}}
         <p>{{this}}</p>
         {{/each}} {{#if companyFrom.vatId}}
-        <p>VAT: {{companyFrom.vatId}}</p>
+        <p>{{t "email.layout.vatIdLabel"}} {{companyFrom.vatId}}</p>
         {{/if}} {{#if companyFrom.email}}
         <p>{{companyFrom.email}}</p>
         {{/if}}

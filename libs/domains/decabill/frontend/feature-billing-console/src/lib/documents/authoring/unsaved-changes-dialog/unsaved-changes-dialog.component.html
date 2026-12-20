@@ -1,0 +1,10 @@
+<fpc-confirm-dialog
+  [open]="prompt().open()"
+  (openChange)="!$event && prompt().answer(false)"
+  [title]="title"
+  [message]="message"
+  [confirmLabel]="leaveLabel"
+  warning
+  (confirmed)="prompt().answer(true)"
+  (cancelled)="prompt().answer(false)"
+/>

@@ -1,0 +1,11 @@
+{{{t "documents.email.completed.title"}}}
+
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{{t "documents.email.completed.intro" documentTitle=documentTitle documentNumber=documentNumber}}}
+
+{{{t "documents.email.completed.attached"}}}
+{{#if documentId}}
+
+{{{t "documents.email.completed.verify" verifyUrl=verifyUrl documentId=documentId}}}
+{{/if}}

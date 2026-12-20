@@ -1,0 +1,124 @@
+@if (error(); as message) {
+  <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-templates-error" />
+}
+@if (downloadError(); as message) {
+  <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="listLabel"
+  [columns]="columns"
+  [rows]="items()"
+  paging="server"
+  [total]="total()"
+  [(page)]="paging.page"
+  [(pageSize)]="paging.pageSize"
+  persistKey="decabill-admin-document-templates"
+  [(query)]="paging.search"
+  [searchPlaceholder]="searchPlaceholder"
+  [loading]="loading()"
+  refreshable
+  (refresh)="paging.reload()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  (rowActivate)="open($event)"
+  emptyIcon="file-earmark-ruled"
+  data-testid="doc-templates-list"
+>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="dark"
+    iconOnly
+    [ariaPressed]="includeArchived()"
+    [ariaLabel]="showArchivedLabel"
+    [title]="showArchivedLabel"
+    (clicked)="toggleArchived()"
+    data-testid="doc-templates-show-archived"
+  >
+    <i class="bi bi-archive" aria-hidden="true"></i>
+  </fpc-button>
+  <fpc-button
+    fpcDataTableToolbar
+    variant="primary"
+    iconOnly
+    [ariaLabel]="createLabel"
+    [title]="createLabel"
+    (clicked)="openCreate()"
+    data-testid="doc-templates-create"
+  >
+    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+  </fpc-button>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state icon="file-earmark-ruled" size="sm" [message]="emptyText" />
+  </span>
+</fpc-data-table>
+
+<fpc-modal [(open)]="createOpen" [title]="createLabel">
+  <form (ngSubmit)="submitCreate()">
+    <div class="d-flex flex-column gap-3">
+      <fpc-item-card
+        class="d-block"
+        title="Template"
+        i18n-title="@@featureDocumentsTemplates-createCard"
+        data-testid="doc-templates-create-card"
+      >
+        <div class="row g-3">
+          <div class="col-12">
+            <fpc-form-field
+              forId="docTemplateCreateName"
+              i18n-label="@@featureDocumentsAuthoring-name"
+              label="Name"
+              required
+            >
+              <fpc-form-control
+                controlId="docTemplateCreateName"
+                name="docTemplateCreateName"
+                [ngModel]="createName()"
+                (ngModelChange)="createName.set($event)"
+                maxLength="200"
+                required
+                data-testid="doc-templates-create-name"
+              />
+            </fpc-form-field>
+          </div>
+          <div class="col-12">
+            <fpc-form-field
+              forId="docTemplateCreateDescription"
+              i18n-label="@@featureDocumentsAuthoring-description"
+              label="Description"
+            >
+              <fpc-form-control
+                controlType="textarea"
+                controlId="docTemplateCreateDescription"
+                name="docTemplateCreateDescription"
+                [ngModel]="createDescription()"
+                (ngModelChange)="createDescription.set($event)"
+                maxLength="1000"
+              />
+            </fpc-form-field>
+          </div>
+        </div>
+      </fpc-item-card>
+    </div>
+    <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+      <fpc-button
+        variant="primary"
+        type="submit"
+        [disabled]="!canCreate()"
+        [loading]="creating()"
+        data-testid="doc-templates-create-submit"
+        i18n="@@featureDocumentsAuthoring-createSubmit"
+        >Create</fpc-button
+      >
+    </div>
+  </form>
+</fpc-modal>
+
+<framework-document-versions-dialog
+  [(open)]="versionsOpen"
+  [title]="versionsTitle()"
+  [versions]="versions()"
+  [loading]="versionsLoading()"
+  [specimens]="true"
+  (specimen)="downloadSpecimen($event)"
+/>

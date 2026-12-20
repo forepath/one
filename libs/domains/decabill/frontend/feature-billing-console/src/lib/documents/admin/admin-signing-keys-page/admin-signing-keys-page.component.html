@@ -1,0 +1,112 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="admin-signing-keys-page">
+  <fpc-page-header [title]="pageTitle">
+    <fpc-button
+      fpcPageHeaderActions
+      variant="outline-secondary"
+      iconOnly
+      [ariaLabel]="downloadRootsLabel"
+      [title]="downloadRootsLabel"
+      [loading]="downloadingRoots()"
+      (clicked)="downloadRootCertificates()"
+      data-testid="signing-keys-download-roots"
+    >
+      <i class="bi bi-download" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      fpcPageHeaderActions
+      variant="outline-secondary"
+      iconOnly
+      [ariaLabel]="rotateLabel"
+      [title]="rotateLabel"
+      [disabled]="rotating()"
+      (clicked)="rotateOpen.set(true)"
+      data-testid="signing-keys-rotate"
+    >
+      <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+
+  @if (notice(); as result) {
+    <fpc-alert
+      [flush]="true"
+      [variant]="result.tone"
+      [message]="result.message"
+      [dismissible]="true"
+      (closed)="notice.set(null)"
+      data-testid="signing-keys-notice"
+    />
+  }
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="pageTitle"
+    [columns]="columns"
+    [rows]="items()"
+    paging="server"
+    [total]="total()"
+    [(page)]="paging.page"
+    [(pageSize)]="paging.pageSize"
+    [(query)]="paging.search"
+    [searchPlaceholder]="searchPlaceholder"
+    persistKey="decabill-signing-keys"
+    [loading]="loading()"
+    refreshable
+    (refresh)="paging.reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    emptyIcon="key"
+    data-testid="signing-keys-list"
+  >
+    <fpc-form-control
+      fpcDataTableToolbar
+      controlType="select"
+      controlId="signingKeysKind"
+      name="signingKeysKind"
+      [ariaLabel]="kindFilterLabel"
+      [ngModel]="kind()"
+      (ngModelChange)="setKind($event)"
+      data-testid="signing-keys-kind"
+    >
+      <option value="">{{ allKindsLabel }}</option>
+      @for (option of kinds; track option.id) {
+        <option [value]="option.id">{{ option.label }}</option>
+      }
+    </fpc-form-control>
+    <span fpcDataTableEmpty>
+      <fpc-empty-state
+        icon="key"
+        size="sm"
+        i18n-message="@@featureDocumentsSigningKeys-empty"
+        message="No signing keys yet"
+      />
+    </span>
+    <ng-template fpcTableCell="fingerprint" let-row>
+      <span class="d-inline-flex align-items-center gap-1 min-w-0">
+        <span class="font-monospace small text-truncate" [title]="row.fingerprint">{{ row.fingerprint }}</span>
+        <fpc-button
+          variant="link"
+          size="sm"
+          iconOnly
+          [ariaLabel]="copyFingerprintLabel"
+          [title]="copyFingerprintLabel"
+          (clicked)="copyFingerprint(row); $event.stopPropagation()"
+          [attr.data-testid]="'signing-keys-copy-' + row.id"
+        >
+          <i class="bi bi-clipboard" aria-hidden="true"></i>
+        </fpc-button>
+      </span>
+    </ng-template>
+  </fpc-data-table>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="rotateOpen"
+  [title]="rotateTitle"
+  [message]="rotateMessage"
+  [confirmLabel]="rotateConfirmLabel"
+  warning
+  [busy]="rotating()"
+  (confirmed)="confirmRotate()"
+  data-testid="signing-keys-rotate-dialog"
+/>

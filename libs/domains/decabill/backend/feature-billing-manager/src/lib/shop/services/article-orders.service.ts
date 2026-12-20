@@ -1,4 +1,5 @@
 import { UsersRepository } from '@forepath/identity/backend';
+import type { OutputLanguage } from '@forepath/shared/backend';
 import {
   BadRequestException,
   ConflictException,
@@ -19,6 +20,7 @@ import type { BillingNotificationEventType } from '../../notifications/billing-n
 import { toArticleOrderWebhookPayload } from '../../notifications/billing-notification.payloads';
 import { BillingNotificationPublisher } from '../../notifications/billing-notification.publisher';
 import { BillingAuditLogService } from '../../services/billing-audit-log.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
 import { InvoiceIssuanceService } from '../../services/invoice-issuance.service';
 import { InvoiceTaxContextService } from '../../services/invoice-tax-context.service';
@@ -31,7 +33,7 @@ import { PromotionRedemptionService } from '../../services/promotion-redemption.
 import { TaxCalculationService, type LineItemInput } from '../../services/tax-calculation.service';
 import { DISPATCHED_SHIPMENT_STATUSES, ShipmentStatus } from '../../shipments/constants/shipment.constants';
 import { ShipmentsRepository } from '../../shipments/repositories/shipments.repository';
-import { SHIPPING_LINE_DESCRIPTION, SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
+import { SHIPPING_LINE_KIND } from '../../shipping/constants/shipping.constants';
 import { ShippingQuoteService } from '../../shipping/services/shipping-quote.service';
 import { goodsWeightKg, splitShippingByTaxCategory } from '../../shipping/utils/shipping-split.util';
 import {
@@ -39,6 +41,7 @@ import {
   pickCustomerReferences,
   toCustomerReferencesPayload,
 } from '../../utils/customer-reference.utils';
+import { customerLineLanguage, lineText } from '../../utils/line-text.util';
 import {
   ARTICLE_ORDER_AWAITING_DISPATCH_STATUSES,
   ARTICLE_ORDER_CANCELLABLE_STATUSES,
@@ -112,6 +115,7 @@ export class ArticleOrdersService implements OnModuleInit {
     @Optional() private readonly promotionRedemptions?: PromotionRedemptionService,
     @Optional() private readonly promotionApplications?: PromotionApplicationService,
     @Optional() private readonly shippingQuotes?: ShippingQuoteService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   onModuleInit(): void {
@@ -523,7 +527,8 @@ export class ArticleOrdersService implements OnModuleInit {
           adminUserId,
           { articleOrderId: id },
           {
-            note: `Order ${order.orderNumber} declined`,
+            // Printed on the void document: in the invoice's language.
+            note: (language) => lineText(language, 'orderDeclinedNote', { number: order.orderNumber }),
           },
         );
       } catch (error) {
@@ -785,6 +790,8 @@ export class ArticleOrdersService implements OnModuleInit {
 
     if (!invoiceId) {
       const orderLines = order.lines ?? [];
+      // Generated texts (shipping, promotions, note) in the language the invoice is issued in (frozen on issue).
+      const language = await customerLineLanguage(this.languages, order.userId);
       // Lines reference their article (cost center of the revenue: article default), but the order lines raise the
       // withdrawal requests themselves (with the delivery address): issuing must not raise a second one per line.
       const articleLines: LineItemInput[] = orderLines.map((line) => ({
@@ -800,6 +807,7 @@ export class ArticleOrdersService implements OnModuleInit {
         ? await this.promotionApplications.calculateArticleOrderPromotions({
             articleOrderId: order.id,
             currency: order.currency,
+            language,
             lines: orderLines.map((line) => ({
               articleId: line.articleId,
               lineNet: Math.round(Number(line.quantity) * Number(line.unitPriceNet) * 100) / 100,
@@ -817,9 +825,14 @@ export class ArticleOrdersService implements OnModuleInit {
         const draft = await this.invoiceService.createDraft({
           userId: order.userId,
           currency: order.currency,
-          lineInputs: [...articleLines, ...promotions.discountLines, ...this.shippingLines(order, orderLines)],
+          lineInputs: [
+            ...articleLines,
+            ...promotions.discountLines,
+            ...this.shippingLines(order, orderLines, language),
+          ],
           promotionApplications: promotions.applications,
-          note: `Order ${order.orderNumber}`,
+          note: lineText(language, 'orderNote', { number: order.orderNumber }),
+          language,
           customerReferences: pickCustomerReferences(order),
         });
 
@@ -886,6 +899,7 @@ export class ArticleOrdersService implements OnModuleInit {
   private shippingLines(
     order: Pick<ArticleOrderEntity, 'shippingNet'>,
     orderLines: Array<{ quantity: string; unitPriceNet: string; taxCategory: TaxCategory }>,
+    language: OutputLanguage,
   ): LineItemInput[] {
     const net = Number(order.shippingNet ?? 0);
 
@@ -897,7 +911,7 @@ export class ArticleOrdersService implements OnModuleInit {
       })),
       TaxCategory.STANDARD,
     ).map((share) => ({
-      description: SHIPPING_LINE_DESCRIPTION,
+      description: lineText(language, 'shipping'),
       quantity: 1,
       unitPriceNet: share.net,
       taxCategory: share.taxCategory,

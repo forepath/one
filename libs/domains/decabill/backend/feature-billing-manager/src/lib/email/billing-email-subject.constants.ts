@@ -1,44 +1,222 @@
-import type { EmailSubjectRegistry } from '@forepath/shared/backend/util-email';
+import type { EmailSubjectBuilder, EmailSubjectRegistry } from '@forepath/shared/backend/util-email';
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : String(value ?? '');
 }
 
+/**
+ * Subject from the billing catalog in the email's language (`email.<template>.subject`, parameters from the template
+ * context); `english` is used when the notifications module has no message catalog.
+ */
+function subject(
+  key: string,
+  english: (context: Record<string, unknown>) => string,
+  params: (context: Record<string, unknown>) => Record<string, string> = () => ({}),
+): EmailSubjectBuilder {
+  return (context, translate) => (translate ? translate(key, params(context)) : english(context));
+}
+
+const planParams = (ctx: Record<string, unknown>) => ({ planName: asString(ctx.planName) });
+const addonParams = (ctx: Record<string, unknown>) => ({ addonName: asString(ctx.addonName) });
+const offerParams = (ctx: Record<string, unknown>) => ({ offerNumber: asString(ctx.offerNumber) });
+const invoiceParams = (ctx: Record<string, unknown>) => ({ invoiceNumber: asString(ctx.invoiceNumber) });
+const documentParams = (ctx: Record<string, unknown>) => ({
+  documentNumber: asString(ctx.documentNumber),
+  documentTitle: asString(ctx.documentTitle),
+});
+const creditNoteParams = (ctx: Record<string, unknown>) => ({
+  creditNoteNumber: asString(ctx.creditNoteNumber),
+  invoiceNumber: asString(ctx.invoiceNumber),
+});
+
 export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
-  'invoice-issued': (ctx) => `Your invoice ${asString(ctx.invoiceNumber)} is ready`,
-  'offer-archived': (ctx) => `Your offer ${asString(ctx.offerNumber)} is ready`,
-  'offer-accepted-confirmation': (ctx) => `Offer ${asString(ctx.offerNumber)} accepted`,
-  'offer-declined-confirmation': (ctx) => `Offer ${asString(ctx.offerNumber)} declined`,
-  'offer-revoked': (ctx) => `Offer ${asString(ctx.offerNumber)} withdrawn`,
-  'offer-expired': (ctx) => `Offer ${asString(ctx.offerNumber)} expired`,
-  'invoice-voided': (ctx) => `Credit note ${asString(ctx.creditNoteNumber)} for invoice ${asString(ctx.invoiceNumber)}`,
-  'invoice-partial-credit': (ctx) =>
-    `Credit note ${asString(ctx.creditNoteNumber)} for invoice ${asString(ctx.invoiceNumber)}`,
-  'subscription-renewal-reminder': (ctx) =>
-    ctx.billInAdvance === true
+  'invoice-issued': subject(
+    'email.invoiceIssued.subject',
+    (ctx) => `Your invoice ${asString(ctx.invoiceNumber)} is ready`,
+    invoiceParams,
+  ),
+  'offer-archived': subject(
+    'email.offerArchived.subject',
+    (ctx) => `Your offer ${asString(ctx.offerNumber)} is ready`,
+    offerParams,
+  ),
+  'offer-accepted-confirmation': subject(
+    'email.offerAcceptedConfirmation.subject',
+    (ctx) => `Offer ${asString(ctx.offerNumber)} accepted`,
+    offerParams,
+  ),
+  'offer-declined-confirmation': subject(
+    'email.offerDeclinedConfirmation.subject',
+    (ctx) => `Offer ${asString(ctx.offerNumber)} declined`,
+    offerParams,
+  ),
+  'offer-revoked': subject(
+    'email.offerRevoked.subject',
+    (ctx) => `Offer ${asString(ctx.offerNumber)} withdrawn`,
+    offerParams,
+  ),
+  'offer-expired': subject(
+    'email.offerExpired.subject',
+    (ctx) => `Offer ${asString(ctx.offerNumber)} expired`,
+    offerParams,
+  ),
+  'invoice-voided': subject(
+    'email.invoiceVoided.subject',
+    (ctx) => `Credit note ${asString(ctx.creditNoteNumber)} for invoice ${asString(ctx.invoiceNumber)}`,
+    creditNoteParams,
+  ),
+  'invoice-partial-credit': subject(
+    'email.invoicePartialCredit.subject',
+    (ctx) => `Credit note ${asString(ctx.creditNoteNumber)} for invoice ${asString(ctx.invoiceNumber)}`,
+    creditNoteParams,
+  ),
+  'subscription-renewal-reminder': (ctx, translate) => {
+    const billInAdvance = ctx.billInAdvance === true;
+
+    if (translate) {
+      return translate(
+        billInAdvance
+          ? 'email.subscriptionRenewalReminder.subjectCharge'
+          : 'email.subscriptionRenewalReminder.subjectRenewal',
+        planParams(ctx),
+      );
+    }
+
+    return billInAdvance
       ? `Upcoming subscription charge: ${asString(ctx.planName)}`
-      : `Upcoming subscription renewal: ${asString(ctx.planName)}`,
-  'withdrawal-confirmation': 'Confirm your statutory withdrawal',
-  'payment-succeeded': (ctx) => `Payment received for invoice ${asString(ctx.invoiceNumber)}`,
-  'payment-failed': (ctx) => `Payment failed for invoice ${asString(ctx.invoiceNumber)}`,
-  'subscription-created': (ctx) => `Order confirmation: ${asString(ctx.planName)}`,
-  'subscription-cancel-scheduled': (ctx) => `Cancellation scheduled: ${asString(ctx.planName)}`,
-  'subscription-canceled': (ctx) => `Subscription ended: ${asString(ctx.planName)}`,
-  'shipment-shipped': (ctx) => `Your shipment ${asString(ctx.shipmentNumber)} is on its way`,
-  'subscription-resumed': (ctx) => `Subscription resumed: ${asString(ctx.planName)}`,
-  'subscription-withdrawn': (ctx) => `Withdrawal completed: ${asString(ctx.planName)}`,
-  'subscription-config-change-requested': (ctx) => `Configuration change received: ${asString(ctx.planName)}`,
-  'subscription-config-change-applied': (ctx) => `Configuration change applied: ${asString(ctx.planName)}`,
-  'subscription-config-change-failed': (ctx) => `Configuration change failed: ${asString(ctx.planName)}`,
-  'price-change': 'Your subscription prices have been updated',
-  'addon-activated': (ctx) => `Addon activated: ${asString(ctx.addonName)}`,
-  'addon-deactivated': (ctx) => `Addon deactivated: ${asString(ctx.addonName)}`,
-  'addon-provision-failed': (ctx) => `Addon provisioning failed: ${asString(ctx.addonName)}`,
-  'addon-teardown-failed': (ctx) => `Addon teardown failed: ${asString(ctx.addonName)}`,
-  'ssh-access-granted': (ctx) => `SSH access key revealed: ${asString(ctx.planName)}`,
-  'dunning-notice': (ctx) => `${asString(ctx.levelName)} for invoice ${asString(ctx.invoiceNumber)}`,
-  'collection-case-file': (ctx) => `Collection case ${asString(ctx.caseNumber)}`,
-  'notification-routing-changed': 'Your notification routing was changed',
+      : `Upcoming subscription renewal: ${asString(ctx.planName)}`;
+  },
+  'withdrawal-confirmation': subject('email.withdrawalConfirmation.subject', () => 'Confirm your statutory withdrawal'),
+  'payment-succeeded': subject(
+    'email.paymentSucceeded.subject',
+    (ctx) => `Payment received for invoice ${asString(ctx.invoiceNumber)}`,
+    invoiceParams,
+  ),
+  'payment-failed': subject(
+    'email.paymentFailed.subject',
+    (ctx) => `Payment failed for invoice ${asString(ctx.invoiceNumber)}`,
+    invoiceParams,
+  ),
+  'subscription-created': subject(
+    'email.subscriptionCreated.subject',
+    (ctx) => `Order confirmation: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'subscription-cancel-scheduled': subject(
+    'email.subscriptionCancelScheduled.subject',
+    (ctx) => `Cancellation scheduled: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'subscription-canceled': subject(
+    'email.subscriptionCanceled.subject',
+    (ctx) => `Subscription ended: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'shipment-shipped': subject(
+    'email.shipmentShipped.subject',
+    (ctx) => `Your shipment ${asString(ctx.shipmentNumber)} is on its way`,
+    (ctx) => ({ shipmentNumber: asString(ctx.shipmentNumber) }),
+  ),
+  'subscription-resumed': subject(
+    'email.subscriptionResumed.subject',
+    (ctx) => `Subscription resumed: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'subscription-withdrawn': subject(
+    'email.subscriptionWithdrawn.subject',
+    (ctx) => `Withdrawal completed: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'subscription-config-change-requested': subject(
+    'email.subscriptionConfigChangeRequested.subject',
+    (ctx) => `Configuration change received: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'subscription-config-change-applied': subject(
+    'email.subscriptionConfigChangeApplied.subject',
+    (ctx) => `Configuration change applied: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'subscription-config-change-failed': subject(
+    'email.subscriptionConfigChangeFailed.subject',
+    (ctx) => `Configuration change failed: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'price-change': subject('email.priceChange.subject', () => 'Your subscription prices have been updated'),
+  'addon-activated': subject(
+    'email.addonActivated.subject',
+    (ctx) => `Addon activated: ${asString(ctx.addonName)}`,
+    addonParams,
+  ),
+  'addon-deactivated': subject(
+    'email.addonDeactivated.subject',
+    (ctx) => `Addon deactivated: ${asString(ctx.addonName)}`,
+    addonParams,
+  ),
+  'addon-provision-failed': subject(
+    'email.addonProvisionFailed.subject',
+    (ctx) => `Addon provisioning failed: ${asString(ctx.addonName)}`,
+    addonParams,
+  ),
+  'addon-teardown-failed': subject(
+    'email.addonTeardownFailed.subject',
+    (ctx) => `Addon teardown failed: ${asString(ctx.addonName)}`,
+    addonParams,
+  ),
+  'ssh-access-granted': subject(
+    'email.sshAccessGranted.subject',
+    (ctx) => `SSH access key revealed: ${asString(ctx.planName)}`,
+    planParams,
+  ),
+  'dunning-notice': subject(
+    'email.dunningNotice.subject',
+    (ctx) => `${asString(ctx.levelName)} for invoice ${asString(ctx.invoiceNumber)}`,
+    (ctx) => ({ levelName: asString(ctx.levelName), invoiceNumber: asString(ctx.invoiceNumber) }),
+  ),
+  'collection-case-file': subject(
+    'email.collectionCaseFile.subject',
+    (ctx) => `Collection case ${asString(ctx.caseNumber)}`,
+    (ctx) => ({ caseNumber: asString(ctx.caseNumber) }),
+  ),
+  'document-signature-requested': subject(
+    'documents.email.signatureRequested.subject',
+    (ctx) => `Please sign: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
+    documentParams,
+  ),
+  'document-signature-reminder': subject(
+    'documents.email.signatureReminder.subject',
+    (ctx) => `Reminder: please sign ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
+    documentParams,
+  ),
+  'document-signing-code': subject(
+    'documents.email.signingCode.subject',
+    (ctx) => `Your signing code for ${asString(ctx.documentNumber)}`,
+    documentParams,
+  ),
+  'document-completed': subject(
+    'documents.email.completed.subject',
+    (ctx) => `Signed by all parties: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
+    documentParams,
+  ),
+  'document-declined': subject(
+    'documents.email.declined.subject',
+    (ctx) => `Signature declined: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
+    documentParams,
+  ),
+  'document-voided': subject(
+    'documents.email.voided.subject',
+    (ctx) => `Document withdrawn: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
+    documentParams,
+  ),
+  'document-expired': subject(
+    'documents.email.expired.subject',
+    (ctx) => `Document expired: ${asString(ctx.documentTitle)} (${asString(ctx.documentNumber)})`,
+    documentParams,
+  ),
+  'notification-routing-changed': subject(
+    'email.notificationRoutingChanged.subject',
+    () => 'Your notification routing was changed',
+  ),
 };
 
 export const BILLING_EMAIL_EVENTS = [
@@ -72,6 +250,13 @@ export const BILLING_EMAIL_EVENTS = [
   'dunning_notice.issued',
   'collection_case.submitted',
   'customer_profile.notification_routing_changed',
+  'document.signature_requested',
+  'document.signature_reminder',
+  'document.signing_code',
+  'document.completed',
+  'document.declined',
+  'document.voided',
+  'document.expired',
 ] as const;
 
 export type BillingEmailEventType = (typeof BILLING_EMAIL_EVENTS)[number];

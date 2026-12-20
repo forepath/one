@@ -19,22 +19,25 @@ Credit notes and void documents derive their document numbers from the invoice n
 
 ## Formats
 
-| Kind           | Format                | Notes                                                                               |
-| -------------- | --------------------- | ----------------------------------------------------------------------------------- |
-| Invoice        | `INV-{year}-{nnnnn}`  | Yearly counter; five-digit pad                                                      |
-| Subscription   | `SUB-{nnnnnn}`        | Six-digit pad; used in public withdrawal                                            |
-| Customer       | `CUS-{nnnnnn}`        | Six-digit pad; allocated once on billing profile create                             |
-| Supplier       | `SUP-{nnnnnn}`        | Six-digit pad; allocated once on supplier profile create                            |
-| Supplier inv   | `SINV-{year}-{nnnnn}` | Yearly counter; five-digit pad; allocated at issue                                  |
-| Offer          | `OFF-{year}-{nnnnn}`  | Yearly counter; five-digit pad; allocated at archive (see [Offers](./offers.md))    |
-| Article        | `ART-{nnnnnn}`        | Six-digit pad; allocated on article create (see [Inventory](./inventory.md))        |
-| Putaway        | `PUT-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                           |
-| Transfer       | `TRF-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                           |
-| Withdrawal     | `WDR-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                           |
-| Dunning notice | `DUN-{year}-{nnnnn}`  | Yearly counter; allocated when the notice is issued (see [Dunning](./dunning.md))   |
-| Collection     | `COL-{year}-{nnnnn}`  | Yearly counter; allocated at the collection handover (see [Dunning](./dunning.md))  |
-| DATEV debtor   | integer               | Allocated within tenant DATEV range (`debtorAccountStart`–`debtorAccountEnd`)       |
-| DATEV creditor | integer               | Allocated within (`creditorAccountStart`–`creditorAccountEnd`, default 70000–99999) |
+| Kind           | Format                | Notes                                                                                                                 |
+| -------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Invoice        | `INV-{year}-{nnnnn}`  | Yearly counter; five-digit pad                                                                                        |
+| Subscription   | `SUB-{nnnnnn}`        | Six-digit pad; used in public withdrawal                                                                              |
+| Customer       | `CUS-{nnnnnn}`        | Six-digit pad; allocated once on billing profile create                                                               |
+| Supplier       | `SUP-{nnnnnn}`        | Six-digit pad; allocated once on supplier profile create                                                              |
+| Supplier inv   | `SINV-{year}-{nnnnn}` | Yearly counter; five-digit pad; allocated at issue                                                                    |
+| Offer          | `OFF-{year}-{nnnnn}`  | Yearly counter; five-digit pad; allocated at archive (see [Offers](./offers.md))                                      |
+| Article        | `ART-{nnnnnn}`        | Six-digit pad; allocated on article create (see [Inventory](./inventory.md))                                          |
+| Putaway        | `PUT-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                                                             |
+| Transfer       | `TRF-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                                                             |
+| Withdrawal     | `WDR-{year}-{nnnnn}`  | Yearly counter; allocated inside the movement transaction                                                             |
+| Dunning notice | `DUN-{year}-{nnnnn}`  | Yearly counter; allocated when the notice is issued (see [Dunning](./dunning.md))                                     |
+| Collection     | `COL-{year}-{nnnnn}`  | Yearly counter; allocated at the collection handover (see [Dunning](./dunning.md))                                    |
+| Document       | `DOC-{year}-{nnnnn}`  | Yearly counter; allocated when the draft is created (see [Documents and e-signatures](./documents-and-signatures.md)) |
+| Doc. template  | `TPL-{nnnnnn}`        | Six-digit pad; allocated when the template is created; versions are counted per template (`TPL-000012 v3`)            |
+| Building block | `BLK-{nnnnnn}`        | Six-digit pad; allocated when the building block is created; versions per block                                       |
+| DATEV debtor   | integer               | Allocated within tenant DATEV range (`debtorAccountStart`–`debtorAccountEnd`)                                         |
+| DATEV creditor | integer               | Allocated within (`creditorAccountStart`–`creditorAccountEnd`, default 70000–99999)                                   |
 
 ## Storage
 
@@ -46,6 +49,7 @@ Credit notes and void documents derive their document numbers from the invoice n
 - Supplier invoice counters: `billing_supplier_invoice_number_sequences` keyed by `(scope, year)`; invoices store `number_scope` with issued `invoice_number`
 - Inventory counters: `billing_inventory_number_sequences` keyed by `(scope_key, kind, year)` (`ART` uses year 0); articles and movements store `number_scope` with unique numbers
 - Dunning and collection counters: `billing_dunning_number_sequences` keyed by `(scope_key, kind, year)` (`DUN`, `COL`); notices and collection cases store `number_scope` with a unique `(number_scope, number)`
+- Document counters: `billing_document_number_sequences` keyed by `(scope_key, kind, year)` (`DOC`; `TPL` and `BLK` use year 0); documents, templates and building blocks store `number_scope`
 - Debtors: `billing_datev_debtor_accounts.allocation_scope` with unique `(allocation_scope, debtor_number)`
 - Creditors: `billing_datev_creditor_accounts.allocation_scope` with unique `(allocation_scope, creditor_number)`
 

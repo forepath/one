@@ -29,6 +29,7 @@ import {
 
 import { formatBillingDateTime, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { formatInventoryQuantity, inventoryRequestState } from '../inventory/inventory-labels';
 import { dbCopyIdItem } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
@@ -80,6 +81,7 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
   selector: 'framework-admin-article-orders-page',
   standalone: true,
   imports: [
+    LinkedDocumentsComponent,
     DeliveryAddressLinesComponent,
     FormsModule,
     FpcAlertComponent,

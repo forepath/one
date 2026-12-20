@@ -33,6 +33,7 @@ import {
   FpcItemCardComponent,
   FpcListEditorComponent,
   FpcListEditorItemDirective,
+  FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
 import { finalize, firstValueFrom } from 'rxjs';
@@ -42,6 +43,8 @@ import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE } from '../billin
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import { getCountryDisplayName, getUnavailableLabel } from '../billing-status-labels';
+import { OutputLanguageFieldComponent } from '../document-delivery/output-language-field/output-language-field.component';
+import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -117,6 +120,9 @@ export function employeeRatePayload(
   selector: 'framework-admin-employee-profiles-page',
   standalone: true,
   imports: [
+    FpcCollapsibleCardComponent,
+    LinkedDocumentsComponent,
+    OutputLanguageFieldComponent,
     FpcListEditorComponent,
     FpcListEditorItemDirective,
     FpcItemCardComponent,
@@ -340,6 +346,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
           state: full.state ?? '',
           country: full.country ?? DEFAULT_BILLING_COUNTRY_CODE,
           phone: full.phone ?? '',
+          language: full.language ?? null,
         };
         this.editRate = this.rateFormOf(full);
         showBillingModal(this.editModalOpen);
@@ -515,6 +522,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       state: '',
       country: DEFAULT_BILLING_COUNTRY_CODE,
       phone: '',
+      language: null,
     };
   }
 

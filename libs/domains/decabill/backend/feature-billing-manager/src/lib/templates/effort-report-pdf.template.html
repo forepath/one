@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -259,16 +259,16 @@
 
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Project</span>
+          <span class="meta-label">{{t "effortReport.project"}}</span>
           <span class="meta-value">{{projectName}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Period</span>
+          <span class="meta-label">{{t "effortReport.period"}}</span>
           <span class="meta-value">{{rangeLabel}}</span>
         </div>
         {{#if invoiceNumber}}
         <div class="meta-card">
-          <span class="meta-label">Invoice</span>
+          <span class="meta-label">{{t "effortReport.invoice"}}</span>
           <span class="meta-value">{{invoiceNumber}}</span>
         </div>
         {{/if}}
@@ -278,11 +278,11 @@
       <table class="line-items">
         <thead>
           <tr>
-            <th>Work</th>
-            <th>Description</th>
-            <th>Ticket</th>
-            <th>Status</th>
-            <th class="num">Duration</th>
+            <th>{{t "effortReport.work"}}</th>
+            <th>{{t "effortReport.description"}}</th>
+            <th>{{t "effortReport.ticket"}}</th>
+            <th>{{t "effortReport.status"}}</th>
+            <th class="num">{{t "effortReport.duration"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -301,24 +301,24 @@
       <div class="totals-wrap">
         <div class="totals box">
           <div class="totals-row total">
-            <span>Total work</span>
+            <span>{{t "effortReport.totalWork"}}</span>
             <span>{{totalDuration}}</span>
           </div>
         </div>
       </div>
       {{else}} {{#unless trips.length}}
-      <p class="empty box">No work or travel in this range.</p>
+      <p class="empty box">{{t "effortReport.empty"}}</p>
       {{/unless}} {{/if}} {{#if trips.length}}
       <table class="line-items">
         <thead>
           <tr>
-            <th>Travel</th>
-            <th>Vehicle</th>
-            <th>Route</th>
-            <th>Purpose</th>
-            <th>Status</th>
-            <th class="num">Distance</th>
-            <th class="num">Driven</th>
+            <th>{{t "effortReport.travel"}}</th>
+            <th>{{t "effortReport.vehicle"}}</th>
+            <th>{{t "effortReport.route"}}</th>
+            <th>{{t "effortReport.purpose"}}</th>
+            <th>{{t "effortReport.status"}}</th>
+            <th class="num">{{t "effortReport.distance"}}</th>
+            <th class="num">{{t "effortReport.driven"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -337,12 +337,16 @@
       </table>
       <div class="totals-wrap">
         <div class="totals box">
-          <div class="totals-row"><span>Total distance</span><span>{{totalTravelDistance}}</span></div>
-          <div class="totals-row total"><span>Total driven</span><span>{{totalTravelDuration}}</span></div>
+          <div class="totals-row">
+            <span>{{t "effortReport.totalDistance"}}</span><span>{{totalTravelDistance}}</span>
+          </div>
+          <div class="totals-row total">
+            <span>{{t "effortReport.totalDriven"}}</span><span>{{totalTravelDuration}}</span>
+          </div>
         </div>
       </div>
       {{/if}} {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

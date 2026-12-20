@@ -1,0 +1,168 @@
+<framework-document-roles-editor
+  [roles]="definition().roles"
+  [language]="language()"
+  [languages]="definition().languages"
+  [disabled]="disabled()"
+  (rolesChange)="setRoles($event)"
+/>
+
+<fpc-list-editor
+  class="d-block mt-3"
+  layout="rows"
+  reorderable
+  [label]="blocksLabel"
+  [addLabel]="addBlockLabel"
+  [emptyText]="emptyBlocksText"
+  emptyIcon="file-earmark-text"
+  [items]="blocks()"
+  [itemLabel]="blockLabel"
+  [max]="maxBlocks"
+  [disabled]="disabled()"
+  (add)="openAdd()"
+  (remove)="removeBlock($event)"
+  (move)="moveBlock($event)"
+  data-testid="doc-blocks-editor"
+>
+  <ng-template fpcListEditorItem [fpcListEditorItemOf]="blocks()" let-block let-index="index">
+    <div class="doc-block" [attr.data-block-type]="block.type" data-testid="doc-block">
+      <div class="doc-block__type small text-body-secondary">
+        <i class="bi bi-{{ blockTypeIcon(block.type) }}" aria-hidden="true"></i>
+        {{ blockTypeLabel(block.type) }}
+      </div>
+      @switch (block.type) {
+        @case ('text') {
+          <framework-document-text-editor
+            [markdown]="textOf(block)"
+            [roles]="roleOptions()"
+            [disabled]="disabled()"
+            [ariaLabel]="textLabel"
+            (markdownChange)="setMarkdown(index, $event)"
+          />
+        }
+        @case ('building_block') {
+          @if (asBuildingBlock(block); as b) {
+            <framework-document-building-block-row
+              [block]="b"
+              [language]="language()"
+              [roles]="roleOptions()"
+              [disabled]="disabled()"
+              (blockChange)="replaceBlock(index, $event)"
+              (detach)="detachBlock(index)"
+            />
+          }
+        }
+        @case ('page_break') {
+          <hr class="doc-block__page-break" />
+        }
+        @case ('signature') {
+          <fpc-label [forId]="idPrefix + 'Sig' + index">{{ signatureRolesLabel }}</fpc-label>
+          <fpc-check-picker
+            [idPrefix]="idPrefix + 'Sig' + index"
+            [items]="rolePickerItems()"
+            [selected]="signatureRolesOf(block)"
+            [disabled]="disabled()"
+            [selectAll]="false"
+            (selectedChange)="setSignatureRoles(index, $event)"
+            data-testid="doc-signature-roles"
+          />
+        }
+        @case ('contract_parties') {
+          @if (asContractParties(block); as b) {
+            <framework-document-contract-parties-editor
+              [block]="b"
+              [language]="language()"
+              [languages]="definition().languages"
+              [roles]="roleOptions()"
+              [disabled]="disabled()"
+              (blockChange)="replaceBlock(index, $event)"
+            />
+          }
+        }
+        @case ('pdf') {
+          @if (asPdf(block); as b) {
+            <framework-document-pdf-block-editor
+              [block]="b"
+              [language]="language()"
+              [roles]="roleOptions()"
+              [disabled]="disabled()"
+              (blockChange)="replaceBlock(index, $event)"
+            />
+          }
+        }
+      }
+    </div>
+  </ng-template>
+</fpc-list-editor>
+
+<fpc-modal [(open)]="addOpen" size="lg" [title]="addBlockLabel" data-testid="doc-block-add-modal">
+  @if (addOpen()) {
+    <div class="d-flex flex-column gap-3">
+      <fpc-item-card
+        class="d-block"
+        title="Block type"
+        i18n-title="@@featureDocumentsEditor-blockTypeCard"
+        data-testid="doc-block-type-card"
+      >
+        <fpc-form-check-group>
+          @for (option of blockTypes; track option.type) {
+            <fpc-form-check
+              type="radio"
+              [name]="idPrefix + 'AddType'"
+              [checkId]="idPrefix + 'AddType-' + option.type"
+              [value]="option.type"
+              [label]="option.label"
+              [hint]="option.description"
+              [checked]="addType() === option.type"
+              (valueSelect)="selectAddType($event)"
+              [attr.data-testid]="'doc-add-block-' + option.type"
+            />
+          }
+        </fpc-form-check-group>
+      </fpc-item-card>
+      @if (addType() === 'building_block') {
+        <fpc-item-card
+          class="d-block"
+          title="Building block"
+          i18n-title="@@featureDocumentsEditor-blockBuildingBlock"
+          data-testid="doc-block-add-building-block-card"
+        >
+          <fpc-form-field
+            [forId]="idPrefix + 'AddBuildingBlock'"
+            i18n-label="@@featureDocumentsEditor-buildingBlock"
+            label="Building block"
+            required
+          >
+            <fpc-form-control
+              controlType="select"
+              [controlId]="idPrefix + 'AddBuildingBlock'"
+              [name]="idPrefix + 'AddBuildingBlock'"
+              [disabled]="catalogLoading()"
+              [ngModel]="addBuildingBlockId()"
+              (ngModelChange)="addBuildingBlockId.set($event)"
+              data-testid="doc-block-add-building-block"
+            >
+              <option value="" disabled i18n="@@featureDocumentsEditor-chooseBuildingBlock">
+                Choose a building block
+              </option>
+              @for (option of buildingBlocks(); track option.id) {
+                <option [value]="option.id">{{ option.name }} ({{ option.number }})</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </fpc-item-card>
+      }
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="secondary" (clicked)="addOpen.set(false)" data-testid="doc-block-add-cancel">{{
+      cancelLabel
+    }}</fpc-button>
+    <fpc-button
+      variant="primary"
+      [disabled]="!addValid()"
+      (clicked)="confirmAdd()"
+      data-testid="doc-block-add-submit"
+      >{{ addLabel }}</fpc-button
+    >
+  </div>
+</fpc-modal>

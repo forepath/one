@@ -10,7 +10,7 @@ A light bulb in the top bar (`bi-lightbulb`) shows the number of open to-dos as 
 
 - **Docked** next to the content from 1200 px width, **overlaid** on narrower screens. It never covers the top bar, and it is never wider than the content area (the navigation rail stays visible). The open state is remembered per browser.
 - **Suggested next steps** (highlighted) on top: onboarding and configuration suggestions such as missing company details.
-- **To-dos per area** below (Receivables, Offers, Payables, Customers, Subscriptions, Inventory, Accounting, Fleet, Employees, Platform). Each type is one row of the list, separated by a border; several records of the same type are summarized in that row with their number. **Show all** expands the stack into its records (up to 25, the rest on the linked page).
+- **To-dos per area** below (Receivables, Offers, Documents, Payables, Customers, Subscriptions, Inventory, Accounting, Fleet, Employees, Platform). Each type is one row of the list, separated by a border; several records of the same type are summarized in that row with their number. **Show all** expands the stack into its records (up to 25, the rest on the linked page).
 - **Open** / **Set up** leads to the page of the type; a record leads to the record (e.g. the billing page searched for the invoice number). Choosing a to-do switches the console into the mode of the target page, so admins and managers can use the action center in user mode too.
 - The list updates live without reloading. The bulb (or Escape) closes the panel again; on phones it also closes after choosing a to-do.
 
@@ -42,6 +42,9 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Offers          | `decabill.offers.unsent`                      | Finalized (`archived`), not sent, not expired                                                                     | all    |
 | Offers          | `decabill.offers.expiring`                    | Finalized and expiring within 7 days                                                                              | all    |
 | Offers          | `decabill.offers.fulfillment_failed`          | Positions of accepted offers whose automatic fulfillment failed                                                   | all    |
+| Documents       | `decabill.documents.awaiting_signature`       | Documents in progress where the viewing employee is invited to sign (each item is shown to its signer only)       | all    |
+| Documents       | `decabill.documents.expiring`                 | Documents in progress that expire within 3 days                                                                   | all    |
+| Documents       | `decabill.documents.declined`                 | Documents declined in the last 14 days                                                                            | all    |
 | Payables        | `decabill.payables.draft`                     | Draft supplier invoices                                                                                           | all    |
 | Payables        | `decabill.payables.due`                       | Open supplier invoices due within 3 days or overdue                                                               | all    |
 | Payables        | `decabill.payables.missing_document`          | Issued supplier invoices without an uploaded original receipt                                                     | all    |
@@ -83,6 +86,8 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 
 A failed spool job leaves the list when it is retried (or when `BILLING_SPOOLER_RETENTION_DAYS` removes it). A letter stays listed while it is `action_required` or `undeliverable`; `undeliverable` is final, so silence the record once the customer has been reached another way. Dunning proposals leave the list when they are released (or the case is paused, closed or the customer excluded), unsent notices when they are sent or marked as sent, suspended services when the suspension is lifted. See [Dunning and collection](./dunning.md).
 
+A signature to-do leaves the list when the employee signs or declines or the document leaves `in_progress`; declined documents drop out after 14 days. See [Documents and e-signatures](./documents-and-signatures.md#action-center).
+
 Feature-dependent to-dos only exist while the feature is on: accounting types need `BILLING_ACCOUNTING_ENABLED` with complete prerequisites, DATEV types need `BILLING_DATEV_EXPORT_ENABLED`. Everything is evaluated per tenant (`X-Tenant`) with the regular tenant scoping. Entity-wide accounting records (posting issues and bank lines without a tenant, VAT returns) are only shown to tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS`.
 
 ## Silencing
@@ -109,7 +114,7 @@ With `CACHE_ENABLED=false` changes from other processes arrive with the periodic
 
 - Console: admins and managers (`canAccessBillingAdministration`), users / OIDC / SAML authentication.
 - REST: `GET /api/admin/billing/action-center`, `POST /api/admin/billing/action-center/silences` (`{ itemType, itemId?, audience: "self" | "everyone", until? }`), `DELETE /api/admin/billing/action-center/silences/:id`. Admin or manager role, PAT scope `action_center:admin`. Each returns the caller's current view.
-- Personal access tokens see only the to-dos of domains they also have a scope for, so the action center never shows a token more than the domain routes would: setup `settings:admin` (first customer `customer_profile:admin`), receivables `invoices:admin`, offers `offers:admin`, payables `supplier_invoices:admin` (incomplete suppliers `supplier_profile:admin`), customers `customer_profile:admin`, subscriptions `subscriptions:admin`, inventory `inventory:admin`, accounting `accounting_audit:admin` (DATEV `datev:admin`), webhooks `webhooks:admin`, updates `updates:admin`, failed spool jobs `spooler:admin`, letters needing attention `letters:admin`, dunning proposals and unsent notices `dunning:admin`, invoices ready for collection and collection cases `collection:admin`, other platform items `billing:admin`. Silences of hidden to-dos are not listed either.
+- Personal access tokens see only the to-dos of domains they also have a scope for, so the action center never shows a token more than the domain routes would: setup `settings:admin` (first customer `customer_profile:admin`), receivables `invoices:admin`, offers `offers:admin`, documents `documents:admin`, payables `supplier_invoices:admin` (incomplete suppliers `supplier_profile:admin`), customers `customer_profile:admin`, subscriptions `subscriptions:admin`, inventory `inventory:admin`, accounting `accounting_audit:admin` (DATEV `datev:admin`), webhooks `webhooks:admin`, updates `updates:admin`, failed spool jobs `spooler:admin`, letters needing attention `letters:admin`, dunning proposals and unsent notices `dunning:admin`, invoices ready for collection and collection cases `collection:admin`, other platform items `billing:admin`. Silences of hidden to-dos are not listed either.
 - Socket: interactive console sessions only (no PATs, app tokens or the static credential).
 - The static credential (`api-key` / `mtls` mode) has no user and gets no action center.
 

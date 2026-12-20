@@ -33,6 +33,15 @@ const DUNNING_CASES = ['/administration/dunning', 'cases'];
 const DUNNING_COLLECTION = ['/administration/dunning', 'collection'];
 const VEHICLES = '/administration/vehicles';
 const ARTICLE_ORDERS = ['/administration/article-orders'];
+const DOCUMENTS = ['/administration/documents'];
+/** Detail page of a signable document. */
+const documentLink = (item: ActionCenterItem) =>
+  paramText(item.params, 'documentId') ? link([...DOCUMENTS, paramText(item.params, 'documentId')]) : link(DOCUMENTS);
+const documentItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta' | 'itemLink'> = {
+  itemTitle: (item) => paramText(item.params, 'number'),
+  itemMeta: (item) => paramText(item.params, 'title') || null,
+  itemLink: documentLink,
+};
 /** Search a customer invoice by number on the billing page. */
 const invoiceLink = (item: ActionCenterItem) =>
   paramText(item.params, 'number') ? link(INVOICES, { 'inv-q': paramText(item.params, 'number') }) : link(INVOICES);
@@ -145,6 +154,7 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
       accounting: $localize`:@@featureBillingActionCenter-categoryAccounting:Accounting`,
       fleet: $localize`:@@featureBillingActionCenter-categoryFleet:Fleet`,
       employees: $localize`:@@featureBillingActionCenter-categoryEmployees:Employees`,
+      documents: $localize`:@@featureBillingActionCenter-categoryDocuments:Documents`,
     },
     types: {
       // --- setup ---------------------------------------------------------------------------------------------------
@@ -266,6 +276,38 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
               ? $localize`:@@featureBillingActionCenter-expiresOn:expires ${format.date(paramText(item.params, 'dueDate'))}:date:`
               : null,
           ),
+      },
+      'decabill.documents.awaiting_signature': {
+        icon: 'pen',
+        title: $localize`:@@featureBillingActionCenter-documentsAwaitingSignatureTitle:Documents awaiting your signature`,
+        description: $localize`:@@featureBillingActionCenter-documentsAwaitingSignatureDescription:You were invited to sign these documents.`,
+        link: () => link(DOCUMENTS),
+        ...documentItem,
+        itemLink: (item) =>
+          paramText(item.params, 'documentId')
+            ? link([...DOCUMENTS, paramText(item.params, 'documentId'), 'sign'])
+            : link(DOCUMENTS),
+      },
+      'decabill.documents.expiring': {
+        icon: 'hourglass-split',
+        title: $localize`:@@featureBillingActionCenter-documentsExpiringTitle:Documents expiring soon`,
+        description: $localize`:@@featureBillingActionCenter-documentsExpiringDescription:Documents sent for signature expire within three days. Remind the signers or extend the deadline.`,
+        link: () => link(DOCUMENTS),
+        ...documentItem,
+        itemMeta: (item, format) =>
+          joinParts(
+            paramText(item.params, 'title'),
+            paramText(item.params, 'expiresAt')
+              ? $localize`:@@featureBillingActionCenter-expiresOn:expires ${format.date(paramText(item.params, 'expiresAt'))}:date:`
+              : null,
+          ),
+      },
+      'decabill.documents.declined': {
+        icon: 'x-octagon',
+        title: $localize`:@@featureBillingActionCenter-documentsDeclinedTitle:Documents declined`,
+        description: $localize`:@@featureBillingActionCenter-documentsDeclinedDescription:A signer declined these documents in the last two weeks. Review the reason and create a new document if needed.`,
+        link: () => link(DOCUMENTS),
+        ...documentItem,
       },
       'decabill.offers.fulfillment_failed': {
         icon: 'exclamation-octagon',

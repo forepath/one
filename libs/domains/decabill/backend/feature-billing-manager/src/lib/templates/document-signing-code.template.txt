@@ -1,0 +1,7 @@
+{{{t "documents.email.signingCode.title"}}}
+
+{{{t "documents.email.signingCode.intro" documentTitle=documentTitle documentNumber=documentNumber}}}
+
+{{code}}
+
+{{{t "documents.email.signingCode.hint" minutes=minutes}}}

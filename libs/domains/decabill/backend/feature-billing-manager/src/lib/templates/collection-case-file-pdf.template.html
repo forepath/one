@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -355,7 +355,7 @@
     <div class="page">
       <header class="header">
         <div class="header-text">
-          <h1 class="header-title">Collection case file</h1>
+          <h1 class="header-title">{{t "dunning.caseFile.title"}}</h1>
           <p class="header-subtitle">{{issuer.name}}</p>
         </div>
         {{#if branding.logoDataUri}}
@@ -365,30 +365,30 @@
 
       <div class="meta-grid box">
         <div class="meta-card">
-          <span class="meta-label">Case number</span>
+          <span class="meta-label">{{t "dunning.caseFile.caseNumber"}}</span>
           <span class="meta-value">{{caseNumber}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Handed over</span>
+          <span class="meta-label">{{t "dunning.caseFile.handedOver"}}</span>
           <span class="meta-value">{{handedOverAt}}</span>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Invoice</span>
+          <span class="meta-label">{{t "dunning.invoice"}}</span>
           <span class="meta-value">{{invoiceNumber}}</span>
         </div>
         {{#if invoiceDate}}
         <div class="meta-card">
-          <span class="meta-label">Invoice date</span>
+          <span class="meta-label">{{t "dunning.invoiceDate"}}</span>
           <span class="meta-value">{{invoiceDate}}</span>
         </div>
         {{/if}} {{#if invoiceDueDate}}
         <div class="meta-card">
-          <span class="meta-label">Due date</span>
+          <span class="meta-label">{{t "dunning.caseFile.dueDate"}}</span>
           <span class="meta-value">{{invoiceDueDate}}</span>
         </div>
         {{/if}} {{#if defaultSince}}
         <div class="meta-card">
-          <span class="meta-label">In default since</span>
+          <span class="meta-label">{{t "dunning.caseFile.defaultSince"}}</span>
           <span class="meta-value">{{defaultSince}}</span>
         </div>
         {{/if}}
@@ -396,23 +396,23 @@
 
       <div class="addresses">
         <section class="address-card box">
-          <h2 class="box-heading">Creditor</h2>
+          <h2 class="box-heading">{{t "dunning.caseFile.creditor"}}</h2>
           <p class="address-name">{{issuer.name}}</p>
           {{#each issuer.lines}}
           <p class="address-line">{{this}}</p>
           {{/each}} {{#if issuer.vatId}}
-          <p class="address-line">VAT: {{issuer.vatId}}</p>
+          <p class="address-line">{{t "dunning.vatId" vatId=issuer.vatId}}</p>
           {{/if}} {{#if issuer.email}}
           <p class="address-line">{{issuer.email}}</p>
           {{/if}}
         </section>
         <section class="address-card box">
-          <h2 class="box-heading">Debtor</h2>
+          <h2 class="box-heading">{{t "dunning.caseFile.debtor"}}</h2>
           <p class="address-name">{{debtor.name}}</p>
           {{#each debtor.lines}}
           <p class="address-line">{{this}}</p>
           {{/each}} {{#if debtor.vatId}}
-          <p class="address-line">VAT: {{debtor.vatId}}</p>
+          <p class="address-line">{{t "dunning.vatId" vatId=debtor.vatId}}</p>
           {{/if}} {{#if debtor.email}}
           <p class="address-line">{{debtor.email}}</p>
           {{/if}} {{#if debtorType}}
@@ -424,35 +424,35 @@
       <div class="totals-wrap">
         <div class="totals box">
           <div class="totals-row">
-            <span>Invoice total</span>
+            <span>{{t "dunning.caseFile.invoiceTotal"}}</span>
             <span>{{invoiceTotal}} {{currency}}</span>
           </div>
           <div class="totals-row">
-            <span>Outstanding principal</span>
+            <span>{{t "dunning.caseFile.outstandingPrincipal"}}</span>
             <span>{{principalAmount}} {{currency}}</span>
           </div>
           <div class="totals-row">
-            <span>Open dunning charges</span>
+            <span>{{t "dunning.caseFile.openCharges"}}</span>
             <span>{{chargesAmount}} {{currency}}</span>
           </div>
           <div class="totals-row total">
-            <span>Claim</span>
+            <span>{{t "dunning.caseFile.claim"}}</span>
             <span>{{claimTotal}} {{currency}}</span>
           </div>
         </div>
       </div>
 
       {{#if notices.length}}
-      <h2 class="box-heading">Dunning history</h2>
+      <h2 class="box-heading">{{t "dunning.caseFile.history"}}</h2>
       <table class="line-items">
         <thead>
           <tr>
-            <th>Notice</th>
-            <th>Level</th>
-            <th>Date</th>
-            <th>Pay by</th>
-            <th>Sent</th>
-            <th class="num">Amount due</th>
+            <th>{{t "dunning.caseFile.notice"}}</th>
+            <th>{{t "dunning.caseFile.level"}}</th>
+            <th>{{t "dunning.date"}}</th>
+            <th>{{t "dunning.payBy"}}</th>
+            <th>{{t "dunning.caseFile.sent"}}</th>
+            <th class="num">{{t "dunning.amountDue"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -469,13 +469,13 @@
         </tbody>
       </table>
       {{/if}} {{#if settlements.length}}
-      <h2 class="box-heading">Payments and credits</h2>
+      <h2 class="box-heading">{{t "dunning.caseFile.settlements"}}</h2>
       <table class="line-items">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th class="num">Amount</th>
+            <th>{{t "dunning.date"}}</th>
+            <th>{{t "dunning.caseFile.type"}}</th>
+            <th class="num">{{t "dunning.amount"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -494,10 +494,10 @@
       </section>
       {{/if}}
       <section class="box">
-        <p class="address-line">Enclosed: the invoice and every dunning notice listed above.</p>
+        <p class="address-line">{{t "dunning.caseFile.enclosed"}}</p>
       </section>
       {{#if authenticityShortSha}}
-      <p class="authenticity-mark">Document ID: {{authenticityShortSha}}</p>
+      <p class="authenticity-mark">{{t "common.documentId"}}: {{authenticityShortSha}}</p>
       {{/if}}
     </div>
   </body>

@@ -31,6 +31,9 @@ import {
   type SearchReindexUnitPayload,
   StoredFilesBackfillJobHandler,
   OfferExpirationJobHandler,
+  DocumentCompletionJobHandler,
+  DocumentExpirationJobHandler,
+  DocumentRemindersJobHandler,
   OfferFulfillmentJobHandler,
   OfferInvoiceReleaseJobHandler,
   SubscriptionBillingJobHandler,
@@ -107,6 +110,9 @@ export class BillingJobsProcessor extends WorkerHost {
     private readonly searchReindexJobHandler: SearchReindexJobHandler,
     private readonly storedFilesBackfillJobHandler: StoredFilesBackfillJobHandler,
     private readonly offerExpiration: OfferExpirationJobHandler,
+    private readonly documentCompletion: DocumentCompletionJobHandler,
+    private readonly documentReminders: DocumentRemindersJobHandler,
+    private readonly documentExpiration: DocumentExpirationJobHandler,
     private readonly offerFulfillment: OfferFulfillmentJobHandler,
     private readonly offerInvoiceRelease: OfferInvoiceReleaseJobHandler,
     private readonly articleOrders: ArticleOrdersService,
@@ -235,6 +241,15 @@ export class BillingJobsProcessor extends WorkerHost {
         break;
       case BillingJobName.OFFER_EXPIRATION_COORDINATOR:
         await this.runOfferExpirationCoordinator();
+        break;
+      case BillingJobName.DOCUMENT_COMPLETION_COORDINATOR:
+        await this.runDocumentCompletionCoordinator();
+        break;
+      case BillingJobName.DOCUMENT_REMINDERS_COORDINATOR:
+        await this.runDocumentRemindersCoordinator();
+        break;
+      case BillingJobName.DOCUMENT_EXPIRATION_COORDINATOR:
+        await this.runDocumentExpirationCoordinator();
         break;
       case BillingJobName.OFFER_FULFILLMENT_COORDINATOR:
         await this.runOfferFulfillmentCoordinator();
@@ -376,6 +391,15 @@ export class BillingJobsProcessor extends WorkerHost {
               break;
             case BillingJobName.OFFER_EXPIRATION_UNIT:
               await this.offerExpiration.expireOffer((job.data as { offerId: string }).offerId);
+              break;
+            case BillingJobName.DOCUMENT_COMPLETION_UNIT:
+              await this.documentCompletion.completeDocument((job.data as { documentId: string }).documentId);
+              break;
+            case BillingJobName.DOCUMENT_REMINDERS_UNIT:
+              await this.documentReminders.remindDocument((job.data as { documentId: string }).documentId);
+              break;
+            case BillingJobName.DOCUMENT_EXPIRATION_UNIT:
+              await this.documentExpiration.expireDocument((job.data as { documentId: string }).documentId);
               break;
             case BillingJobName.OFFER_FULFILLMENT_UNIT:
               await this.offerFulfillment.processLine(
@@ -1127,6 +1151,54 @@ export class BillingJobsProcessor extends WorkerHost {
           payload: { offerId, tenantId },
           jobIdNamespace: 'offer-expiration:offer',
           jobIdParts: [tenantId, offerId],
+        });
+      }
+    });
+  }
+
+  private async runDocumentRemindersCoordinator(): Promise<void> {
+    await this.forEachConfiguredTenant(async (tenantId) => {
+      const documentIds = await this.documentReminders.findDueDocumentIds();
+
+      for (const documentId of documentIds) {
+        await this.enqueueBillingUnitJob({
+          queue: this.billingQueue,
+          jobName: BillingJobName.DOCUMENT_REMINDERS_UNIT,
+          payload: { documentId, tenantId },
+          jobIdNamespace: 'document-reminders:document',
+          jobIdParts: [tenantId, documentId],
+        });
+      }
+    });
+  }
+
+  private async runDocumentExpirationCoordinator(): Promise<void> {
+    await this.forEachConfiguredTenant(async (tenantId) => {
+      const documentIds = await this.documentExpiration.findExpiredDocumentIds();
+
+      for (const documentId of documentIds) {
+        await this.enqueueBillingUnitJob({
+          queue: this.billingQueue,
+          jobName: BillingJobName.DOCUMENT_EXPIRATION_UNIT,
+          payload: { documentId, tenantId },
+          jobIdNamespace: 'document-expiration:document',
+          jobIdParts: [tenantId, documentId],
+        });
+      }
+    });
+  }
+
+  private async runDocumentCompletionCoordinator(): Promise<void> {
+    await this.forEachConfiguredTenant(async (tenantId) => {
+      const documentIds = await this.documentCompletion.findStuckDocumentIds();
+
+      for (const documentId of documentIds) {
+        await this.enqueueBillingUnitJob({
+          queue: this.billingQueue,
+          jobName: BillingJobName.DOCUMENT_COMPLETION_UNIT,
+          payload: { documentId, tenantId },
+          jobIdNamespace: 'document-completion:document',
+          jobIdParts: [tenantId, documentId],
         });
       }
     });

@@ -1,9 +1,9 @@
-Offer withdrawn
+{{{t "email.offerRevoked.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-We have withdrawn offer {{offerNumber}}.
+{{{t "email.offerRevoked.intro" offerNumber=offerNumber}}}
 
-Total amount: {{amountLabel}}
+{{{t "email.common.totalAmount"}}} {{amountLabel}}
 
-The offer can no longer be accepted. If you have any questions or would like a new offer, please get in touch with us.
+{{{t "email.offerRevoked.closing"}}}

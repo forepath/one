@@ -9,7 +9,7 @@ describe('notification routing form helpers', () => {
     const stored = { invoicing: { email: 'ap@example.com', cc: ['c@example.com'] } };
     const form = toNotificationRoutingForm(stored);
 
-    expect(Object.keys(form)).toEqual(['invoicing', 'payments', 'sales', 'contracts', 'service']);
+    expect(Object.keys(form)).toEqual(['invoicing', 'payments', 'sales', 'contracts', 'service', 'documents']);
     expect(form.invoicing).toEqual({ email: 'ap@example.com', cc: ['c@example.com'] });
     expect(form.invoicing.cc).not.toBe(stored.invoicing.cc);
     expect(form.payments).toEqual({ email: '', cc: [] });

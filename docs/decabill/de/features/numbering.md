@@ -19,22 +19,25 @@ Gutschriften und Stornobelege leiten ihre Belegnummern aus der Rechnungsnummer a
 
 ## Formate
 
-| Art                 | Format                | Hinweise                                                                                                 |
-| ------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
-| Rechnung            | `INV-{year}-{nnnnn}`  | Jährlicher Zähler; fünfstellig aufgefüllt                                                                |
-| Abonnement          | `SUB-{nnnnnn}`        | Sechsstellig aufgefüllt; wird beim öffentlichen Widerruf verwendet                                       |
-| Kunde               | `CUS-{nnnnnn}`        | Sechsstellig aufgefüllt; einmalig beim Anlegen des Abrechnungsprofils vergeben                           |
-| Lieferant           | `SUP-{nnnnnn}`        | Sechsstellig aufgefüllt; einmalig beim Anlegen des Lieferantenprofils vergeben                           |
-| Lieferantenrechnung | `SINV-{year}-{nnnnn}` | Jährlicher Zähler; fünfstellig aufgefüllt; bei der Ausstellung vergeben                                  |
-| Angebot             | `OFF-{year}-{nnnnn}`  | Jährlicher Zähler; fünfstellig aufgefüllt; bei der Archivierung vergeben (siehe [Angebote](./offers.md)) |
-| Artikel             | `ART-{nnnnnn}`        | Sechsstellig aufgefüllt; beim Anlegen des Artikels vergeben (siehe [Lager](./inventory.md))              |
-| Einlagerung         | `PUT-{year}-{nnnnn}`  | Jährlicher Zähler; innerhalb der Bewegungstransaktion vergeben                                           |
-| Umlagerung          | `TRF-{year}-{nnnnn}`  | Jährlicher Zähler; innerhalb der Bewegungstransaktion vergeben                                           |
-| Entnahme            | `WDR-{year}-{nnnnn}`  | Jährlicher Zähler; innerhalb der Bewegungstransaktion vergeben                                           |
-| Mahnung             | `DUN-{year}-{nnnnn}`  | Jährlicher Zähler; bei Ausstellung der Mahnung vergeben (siehe [Mahnwesen](./dunning.md))                |
-| Inkasso             | `COL-{year}-{nnnnn}`  | Jährlicher Zähler; bei der Übergabe an das Inkasso vergeben (siehe [Mahnwesen](./dunning.md))            |
-| DATEV-Debitor       | Ganzzahl              | Innerhalb des DATEV-Bereichs des Mandanten vergeben (`debtorAccountStart`–`debtorAccountEnd`)            |
-| DATEV-Kreditor      | Ganzzahl              | Innerhalb von (`creditorAccountStart`–`creditorAccountEnd`, Standard 70000–99999) vergeben               |
+| Art                 | Format                | Hinweise                                                                                                                  |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Rechnung            | `INV-{year}-{nnnnn}`  | Jährlicher Zähler; fünfstellig aufgefüllt                                                                                 |
+| Abonnement          | `SUB-{nnnnnn}`        | Sechsstellig aufgefüllt; wird beim öffentlichen Widerruf verwendet                                                        |
+| Kunde               | `CUS-{nnnnnn}`        | Sechsstellig aufgefüllt; einmalig beim Anlegen des Abrechnungsprofils vergeben                                            |
+| Lieferant           | `SUP-{nnnnnn}`        | Sechsstellig aufgefüllt; einmalig beim Anlegen des Lieferantenprofils vergeben                                            |
+| Lieferantenrechnung | `SINV-{year}-{nnnnn}` | Jährlicher Zähler; fünfstellig aufgefüllt; bei der Ausstellung vergeben                                                   |
+| Angebot             | `OFF-{year}-{nnnnn}`  | Jährlicher Zähler; fünfstellig aufgefüllt; bei der Archivierung vergeben (siehe [Angebote](./offers.md))                  |
+| Artikel             | `ART-{nnnnnn}`        | Sechsstellig aufgefüllt; beim Anlegen des Artikels vergeben (siehe [Lager](./inventory.md))                               |
+| Einlagerung         | `PUT-{year}-{nnnnn}`  | Jährlicher Zähler; innerhalb der Bewegungstransaktion vergeben                                                            |
+| Umlagerung          | `TRF-{year}-{nnnnn}`  | Jährlicher Zähler; innerhalb der Bewegungstransaktion vergeben                                                            |
+| Entnahme            | `WDR-{year}-{nnnnn}`  | Jährlicher Zähler; innerhalb der Bewegungstransaktion vergeben                                                            |
+| Mahnung             | `DUN-{year}-{nnnnn}`  | Jährlicher Zähler; bei Ausstellung der Mahnung vergeben (siehe [Mahnwesen](./dunning.md))                                 |
+| Inkasso             | `COL-{year}-{nnnnn}`  | Jährlicher Zähler; bei der Übergabe an das Inkasso vergeben (siehe [Mahnwesen](./dunning.md))                             |
+| Dokument            | `DOC-{year}-{nnnnn}`  | Jährlicher Zähler; beim Anlegen des Entwurfs vergeben (siehe [Dokumente und E-Signaturen](./documents-and-signatures.md)) |
+| Dokumentvorlage     | `TPL-{nnnnnn}`        | Sechsstellig aufgefüllt; beim Anlegen der Vorlage vergeben; Versionen werden je Vorlage gezählt (`TPL-000012 v3`)         |
+| Baustein            | `BLK-{nnnnnn}`        | Sechsstellig aufgefüllt; beim Anlegen des Bausteins vergeben; Versionen je Baustein                                       |
+| DATEV-Debitor       | Ganzzahl              | Innerhalb des DATEV-Bereichs des Mandanten vergeben (`debtorAccountStart`–`debtorAccountEnd`)                             |
+| DATEV-Kreditor      | Ganzzahl              | Innerhalb von (`creditorAccountStart`–`creditorAccountEnd`, Standard 70000–99999) vergeben                                |
 
 ## Speicherung
 
@@ -46,6 +49,7 @@ Gutschriften und Stornobelege leiten ihre Belegnummern aus der Rechnungsnummer a
 - Zähler für Lieferantenrechnungen: `billing_supplier_invoice_number_sequences` mit dem Schlüssel `(scope, year)`; Rechnungen speichern `number_scope` mit der ausgestellten `invoice_number`
 - Lagerzähler: `billing_inventory_number_sequences` mit dem Schlüssel `(scope_key, kind, year)` (`ART` verwendet das Jahr 0); Artikel und Bewegungen speichern `number_scope` mit eindeutigen Nummern
 - Zähler für Mahnungen und Inkasso: `billing_dunning_number_sequences` mit dem Schlüssel `(scope_key, kind, year)` (`DUN`, `COL`); Mahnungen und Inkassofälle speichern `number_scope` mit einem eindeutigen `(number_scope, number)`
+- Zähler für Dokumente: `billing_document_number_sequences` mit dem Schlüssel `(scope_key, kind, year)` (`DOC`; `TPL` und `BLK` verwenden Jahr 0); Dokumente, Vorlagen und Bausteine speichern `number_scope`
 - Debitoren: `billing_datev_debtor_accounts.allocation_scope` mit eindeutigem `(allocation_scope, debtor_number)`
 - Kreditoren: `billing_datev_creditor_accounts.allocation_scope` mit eindeutigem `(allocation_scope, creditor_number)`
 

@@ -1,6 +1,7 @@
 import {
   AdminBillNowJobName,
   DatevExportJobName,
+  DocumentSigningJobName,
   DunningJobName,
   SpoolerJobName,
   VatIdValidationJobName,
@@ -78,6 +79,12 @@ export const BillingJobName = {
   OFFER_FULFILLMENT_UNIT: 'offer-fulfillment.unit',
   OFFER_INVOICE_RELEASE_COORDINATOR: 'offer-invoice-release.coordinator',
   OFFER_INVOICE_RELEASE_UNIT: 'offer-invoice-release.unit',
+  DOCUMENT_COMPLETION_COORDINATOR: 'document-completion.coordinator',
+  DOCUMENT_COMPLETION_UNIT: 'document-completion.unit',
+  DOCUMENT_REMINDERS_COORDINATOR: DocumentSigningJobName.REMINDERS_COORDINATOR,
+  DOCUMENT_REMINDERS_UNIT: DocumentSigningJobName.REMINDERS_UNIT,
+  DOCUMENT_EXPIRATION_COORDINATOR: DocumentSigningJobName.EXPIRATION_COORDINATOR,
+  DOCUMENT_EXPIRATION_UNIT: DocumentSigningJobName.EXPIRATION_UNIT,
   SPOOLER_COORDINATOR: SpoolerJobName.COORDINATOR,
   SPOOLER_UNIT: SpoolerJobName.UNIT,
   DUNNING_COORDINATOR: DunningJobName.COORDINATOR,
@@ -383,6 +390,24 @@ export function getBillingRepeatableJobs(): BillingRepeatableJobDefinition[] {
     name: BillingJobName.OFFER_INVOICE_RELEASE_COORDINATOR,
     coordinatorJobId: buildCoordinatorJobId('offer-invoice-release'),
     everyMs: parseIntervalMs('OFFER_INVOICE_RELEASE_SCHEDULER_INTERVAL', 300_000),
+  });
+
+  jobs.push({
+    name: BillingJobName.DOCUMENT_COMPLETION_COORDINATOR,
+    coordinatorJobId: buildCoordinatorJobId('document-completion'),
+    everyMs: parseIntervalMs('DOCUMENT_COMPLETION_RETRY_INTERVAL', 300_000),
+  });
+
+  jobs.push({
+    name: BillingJobName.DOCUMENT_REMINDERS_COORDINATOR,
+    coordinatorJobId: buildCoordinatorJobId('document-reminders'),
+    everyMs: parseIntervalMs('DOCUMENT_REMINDERS_SCHEDULER_INTERVAL', 3_600_000),
+  });
+
+  jobs.push({
+    name: BillingJobName.DOCUMENT_EXPIRATION_COORDINATOR,
+    coordinatorJobId: buildCoordinatorJobId('document-expiration'),
+    everyMs: parseIntervalMs('DOCUMENT_EXPIRATION_SCHEDULER_INTERVAL', 900_000),
   });
 
   return jobs;

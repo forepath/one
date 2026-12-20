@@ -1,8 +1,10 @@
+import { FALLBACK_OUTPUT_LANGUAGE, outputFormatter, type OutputLanguage } from '@forepath/shared/backend/util-i18n';
 import { Injectable, Optional } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
 import { PDFDocument, PageSizes } from 'pdf-lib';
 
+import type { DeliverableDocumentType } from '../constants/document-delivery.constants';
 import type { PostalAddressPosition } from '../constants/postal-provider.constants';
+import { BILLING_MESSAGES, billingPdfHandlebars } from '../i18n/billing-messages';
 import {
   BillingDocumentBrandingConfigService,
   DEFAULT_DOCUMENT_BRANDING,
@@ -19,8 +21,10 @@ export interface BuildPostalLetterParams {
   documents: Buffer[];
   recipient: PostalLetterRecipient;
   issuer: BillingIssuerConfig;
-  /** Shown on the cover page ("Invoice", "Credit note", "Offer"). */
-  documentTitle: string;
+  /** Kind of the posted document: cover page title and sentence ("Invoice", "Credit note", "Offer" ...). */
+  documentType: DeliverableDocumentType;
+  /** Language of the posted document; the cover page is written in it (English when absent). */
+  language?: OutputLanguage;
   documentNumber: string;
   documentDate?: Date | null;
   /** The customer's order reference of the document ("Your reference" on the cover page). */
@@ -51,7 +55,7 @@ const ADDRESS_LINE_MAX_LENGTH = 60;
  */
 @Injectable()
 export class PostalLetterDocumentService {
-  private readonly coverTemplate = Handlebars.compile(loadPostalCoverPageTemplate());
+  private readonly coverTemplate = billingPdfHandlebars.compile(loadPostalCoverPageTemplate());
 
   constructor(
     private readonly renderer: InvoicePdfHtmlRendererService,
@@ -98,23 +102,26 @@ export class PostalLetterDocumentService {
   /** Cover page HTML (exposed for tests). Every value is HTML-escaped by Handlebars. */
   renderCoverHtml(params: BuildPostalLetterParams): string {
     const issuer = params.issuer;
+    const language = params.language ?? FALLBACK_OUTPUT_LANGUAGE;
+    const t = BILLING_MESSAGES.forLanguage(language);
     const returnAddress = [issuer.name, issuer.addressLine1, [issuer.postalCode, issuer.city].filter(Boolean).join(' ')]
       .map((part) => part?.trim())
       .filter(Boolean)
       .join(', ');
 
     return this.coverTemplate({
+      lang: language,
       branding: this.brandingConfig?.getBranding() ?? DEFAULT_DOCUMENT_BRANDING,
       addressPosition: params.addressPosition === 'right' ? 'right' : 'left',
       senderName: issuer.name,
       returnAddress: params.returnAddress === false ? null : returnAddress,
       recipientLines: formatRecipientLines(params.recipient, issuer.country),
-      documentTitle: params.documentTitle,
+      documentTitle: t(`postal.title.${params.documentType}`),
       documentNumber: params.documentNumber,
-      dateLabel: params.documentDate ? formatDate(params.documentDate) : null,
+      dateLabel: params.documentDate ? outputFormatter(language).date(params.documentDate) : null,
       customerReference: params.customerReference?.trim() || null,
-      coverNote: `Please find the ${params.documentTitle.toLowerCase()} ${params.documentNumber} enclosed.`,
-      footerLine: [issuer.name, issuer.vatId ? `VAT ID ${issuer.vatId}` : '', issuer.email ?? '']
+      coverNote: t(`postal.coverNote.${params.documentType}`, { number: params.documentNumber }),
+      footerLine: [issuer.name, issuer.vatId ? t('postal.vatId', { vatId: issuer.vatId }) : '', issuer.email ?? '']
         .map((part) => part.trim())
         .filter(Boolean)
         .join(' | '),
@@ -140,8 +147,4 @@ export function formatRecipientLines(recipient: PostalLetterRecipient, senderCou
   return lines
     .map((line) => line.replace(/\s+/g, ' ').trim().slice(0, ADDRESS_LINE_MAX_LENGTH))
     .filter((line) => line.length > 0);
-}
-
-function formatDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }

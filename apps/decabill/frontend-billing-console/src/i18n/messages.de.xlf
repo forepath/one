@@ -32088,6 +32088,2414 @@
         <source>+<x id="count" equiv-text="count"/> currencies</source>
         <target>+<x id="count" equiv-text="count"/> Währungen</target>
       </trans-unit>
+      <trans-unit id="featureOutputLanguage-hint" datatype="html">
+        <source>Invoices, offers, letters and emails are produced in this language. Documents already issued keep their language.</source>
+        <target>Rechnungen, Angebote, Briefe und E-Mails werden in dieser Sprache erstellt. Bereits ausgestellte Dokumente behalten ihre Sprache.</target>
+      </trans-unit>
+      <trans-unit id="featureOutputLanguage-label" datatype="html">
+        <source>Document language</source>
+        <target>Dokumentsprache</target>
+      </trans-unit>
+      <trans-unit id="featureOutputLanguage-default" datatype="html">
+        <source>Default language</source>
+        <target>Standardsprache</target>
+      </trans-unit>
+      <trans-unit id="featureOutputLanguage-en" datatype="html">
+        <source>English</source>
+        <target>Englisch</target>
+      </trans-unit>
+      <trans-unit id="featureOutputLanguage-de" datatype="html">
+        <source>German</source>
+        <target>Deutsch</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_EN" datatype="html">
+        <source>Delivery terms text (English)</source>
+        <target>Text der Lieferbedingungen (Englisch)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_EN" datatype="html">
+        <source>Used on English documents instead of the delivery terms text; empty uses the delivery terms text.</source>
+        <target>Wird auf englischen Dokumenten statt des Texts der Lieferbedingungen verwendet; leer verwendet den Text der Lieferbedingungen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE" datatype="html">
+        <source>Delivery terms text (German)</source>
+        <target>Text der Lieferbedingungen (Deutsch)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_DELIVERY_TERMS_TEXT_DE" datatype="html">
+        <source>Used on German documents instead of the delivery terms text; empty uses the delivery terms text.</source>
+        <target>Wird auf deutschen Dokumenten statt des Texts der Lieferbedingungen verwendet; leer verwendet den Text der Lieferbedingungen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_DEFAULT_LANGUAGE" datatype="html">
+        <source>Default document language</source>
+        <target>Standard-Dokumentsprache</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_DEFAULT_LANGUAGE" datatype="html">
+        <source>Language of documents and emails for customers and employees without a language of their own, and of internal documents.</source>
+        <target>Sprache der Dokumente und E-Mails für Kunden und Mitarbeiter ohne eigene Sprache sowie interner Dokumente.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-language-en" datatype="html">
+        <source>English</source>
+        <target>Englisch</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-language-de" datatype="html">
+        <source>German</source>
+        <target>Deutsch</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsPdfViewer-error" datatype="html">
+        <source>The PDF could not be displayed.</source>
+        <target>Das PDF konnte nicht angezeigt werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-modes" datatype="html">
+        <source>Signature input</source>
+        <target>Unterschrift erfassen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-draw" datatype="html">
+        <source>Draw</source>
+        <target>Zeichnen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-canvasLabel" datatype="html">
+        <source>Signature area: draw your signature</source>
+        <target>Unterschriftsfeld: Unterschrift zeichnen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-type" datatype="html">
+        <source>Type</source>
+        <target>Eintippen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-typedName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-upload" datatype="html">
+        <source>Upload</source>
+        <target>Hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-uploadLabel" datatype="html">
+        <source>Image of your signature (PNG, JPEG or WebP)</source>
+        <target>Bild Ihrer Unterschrift (PNG, JPEG oder WebP)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-uploadError" datatype="html">
+        <source> The image could not be used. Choose a PNG, JPEG or WebP file of up to 5 MB. </source>
+        <target> Das Bild konnte nicht verwendet werden. Wählen Sie eine PNG-, JPEG- oder WebP-Datei mit bis zu 5 MB. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSignaturePad-clear" datatype="html">
+        <source>Clear</source>
+        <target>Leeren</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-translations" datatype="html">
+        <source>Texts per language</source>
+        <target>Texte je Sprache</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-translationsHint" datatype="html">
+        <source>Optional. Notices in a language use its texts here; empty fields use the default texts above.</source>
+        <target>Optional. Mahnungen in einer Sprache verwenden die Texte hier; leere Felder übernehmen die Standardtexte oben.</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-languageEn" datatype="html">
+        <source>English</source>
+        <target>Englisch</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-languageDe" datatype="html">
+        <source>German</source>
+        <target>Deutsch</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-translationNameHint" datatype="html">
+        <source>Empty: the default name.</source>
+        <target>Leer: der Standardname.</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-translationIntroHint" datatype="html">
+        <source>Empty: the default introduction.</source>
+        <target>Leer: die Standardeinleitung.</target>
+      </trans-unit>
+      <trans-unit id="featureDunningLevels-translationClosingHint" datatype="html">
+        <source>Empty: the default closing text.</source>
+        <target>Leer: der Standard-Schlusstext.</target>
+      </trans-unit>
+      <trans-unit id="featureNotificationRouting-hintDocuments" datatype="html">
+        <source>Signature requests, reminders, signed documents and document notices.</source>
+        <target>Signaturanfragen, Erinnerungen, signierte Dokumente und Dokumenthinweise.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_DEFAULT_EXPIRY_DAYS" datatype="html">
+        <source>Signing deadline (days)</source>
+        <target>Gültigkeit zum Unterschreiben (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_DEFAULT_EXPIRY_DAYS" datatype="html">
+        <source>Default number of days signers have before a sent document expires.</source>
+        <target>Standardanzahl Tage, bis ein versendetes Dokument abläuft, wenn es nicht von allen unterschrieben wurde.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_REMINDER_FIRST_DAYS" datatype="html">
+        <source>First signing reminder (days)</source>
+        <target>Erste Erinnerung zum Unterschreiben (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_REMINDER_FIRST_DAYS" datatype="html">
+        <source>Days after the invitation until invited signers are reminded for the first time.</source>
+        <target>Tage nach der Einladung, bis eingeladene Unterzeichner zum ersten Mal erinnert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_REMINDER_INTERVAL_DAYS" datatype="html">
+        <source>Signing reminder interval (days)</source>
+        <target>Intervall der Erinnerungen (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_REMINDER_INTERVAL_DAYS" datatype="html">
+        <source>Days between further reminders while a signature is missing.</source>
+        <target>Tage zwischen weiteren Erinnerungen, solange eine Unterschrift fehlt.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_ALLOW_PAPER_DEFAULT" datatype="html">
+        <source>Allow paper signatures by default</source>
+        <target>Papierunterschriften standardmäßig erlauben</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_ALLOW_PAPER_DEFAULT" datatype="html">
+        <source>New documents let signers print, sign by hand and upload the scan.</source>
+        <target>Neue Dokumente erlauben Unterzeichnern, auszudrucken, von Hand zu unterschreiben und den Scan hochzuladen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_SIGNING_CONSENT_TEXT" datatype="html">
+        <source>Signing consent text</source>
+        <target>Einwilligungstext zur Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNING_CONSENT_TEXT" datatype="html">
+        <source>Text signers confirm before signing; every change gets a new consent version in the signature protocol.</source>
+        <target>Text, den Unterzeichner vor dem Unterschreiben bestätigen; jede Änderung erhält eine neue Version im Signaturprotokoll.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_SIGNING_CONSENT_TEXT_EN" datatype="html">
+        <source>Signing consent text (English)</source>
+        <target>Einwilligungstext zur Unterschrift (Englisch)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNING_CONSENT_TEXT_EN" datatype="html">
+        <source>Used for English documents instead of the signing consent text; empty uses the signing consent text.</source>
+        <target>Wird für englische Dokumente statt des Einwilligungstexts verwendet; leer verwendet den Einwilligungstext.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_SIGNING_CONSENT_TEXT_DE" datatype="html">
+        <source>Signing consent text (German)</source>
+        <target>Einwilligungstext zur Unterschrift (Deutsch)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNING_CONSENT_TEXT_DE" datatype="html">
+        <source>Used for German documents instead of the signing consent text; empty uses the signing consent text.</source>
+        <target>Wird für deutsche Dokumente statt des Einwilligungstexts verwendet; leer verwendet den Einwilligungstext.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_SIGNING_CODE_TTL_MINUTES" datatype="html">
+        <source>Signing code validity (minutes)</source>
+        <target>Gültigkeit des Bestätigungscodes (Minuten)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNING_CODE_TTL_MINUTES" datatype="html">
+        <source>How long an emailed confirmation code of a signer stays valid.</source>
+        <target>Wie lange ein per E-Mail gesendeter Bestätigungscode eines Unterzeichners gültig bleibt.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
+        <source>Platform seal key rotation (days)</source>
+        <target>Rotation des Plattformsiegels (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_PLATFORM_KEY_ROTATION_DAYS" datatype="html">
+        <source>The platform seal key is replaced after this many days; retired keys keep verifying older documents.</source>
+        <target>Der Schlüssel des Plattformsiegels wird nach so vielen Tagen ersetzt; ausgemusterte Schlüssel prüfen ältere Dokumente weiterhin.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
+        <source>Signer key validity (days)</source>
+        <target>Gültigkeit der Unterzeichnerschlüssel (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-DOCUMENT_SIGNER_KEY_VALIDITY_DAYS" datatype="html">
+        <source>A signer's personal key is renewed with the next signature after this many days.</source>
+        <target>Der persönliche Schlüssel eines Unterzeichners wird nach so vielen Tagen mit der nächsten Unterschrift erneuert.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-categoryDocuments" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-documentsAwaitingSignatureTitle" datatype="html">
+        <source>Documents awaiting your signature</source>
+        <target>Dokumente warten auf Ihre Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-documentsAwaitingSignatureDescription" datatype="html">
+        <source>You were invited to sign these documents.</source>
+        <target>Sie wurden eingeladen, diese Dokumente zu unterschreiben.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-documentsExpiringTitle" datatype="html">
+        <source>Documents expiring soon</source>
+        <target>Dokumente laufen bald ab</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-documentsExpiringDescription" datatype="html">
+        <source>Documents sent for signature expire within three days. Remind the signers or extend the deadline.</source>
+        <target>Zur Unterschrift versendete Dokumente laufen innerhalb von drei Tagen ab. Erinnern Sie die Unterzeichner oder verlängern Sie die Frist.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-documentsDeclinedTitle" datatype="html">
+        <source>Documents declined</source>
+        <target>Abgelehnte Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-documentsDeclinedDescription" datatype="html">
+        <source>A signer declined these documents in the last two weeks. Review the reason and create a new document if needed.</source>
+        <target>Ein Unterzeichner hat diese Dokumente in den letzten zwei Wochen abgelehnt. Prüfen Sie die Begründung und erstellen Sie bei Bedarf ein neues Dokument.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-created-label" datatype="html">
+        <source>Document created</source>
+        <target>Dokument erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-created-description" datatype="html">
+        <source>Sent when a signable document (draft) is created.</source>
+        <target>Wird gesendet, wenn ein unterschreibbares Dokument (Entwurf) erstellt wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-updated-label" datatype="html">
+        <source>Document updated</source>
+        <target>Dokument geändert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-updated-description" datatype="html">
+        <source>Sent when a draft document is changed.</source>
+        <target>Wird gesendet, wenn ein Dokumententwurf geändert wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-deleted-label" datatype="html">
+        <source>Document deleted</source>
+        <target>Dokument gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-deleted-description" datatype="html">
+        <source>Sent when a draft document is deleted.</source>
+        <target>Wird gesendet, wenn ein Dokumententwurf gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-sent-label" datatype="html">
+        <source>Document sent for signature</source>
+        <target>Dokument zur Unterschrift versendet</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-sent-description" datatype="html">
+        <source>Sent when a document is frozen, archived and the first signers are invited.</source>
+        <target>Wird gesendet, wenn ein Dokument festgeschrieben, archiviert und die ersten Unterzeichner eingeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-completed-label" datatype="html">
+        <source>Document completed</source>
+        <target>Dokument abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-completed-description" datatype="html">
+        <source>Sent when every signer signed and the final signed PDF with its protocol pages was archived.</source>
+        <target>Wird gesendet, wenn alle Unterzeichner unterschrieben haben und das endgültige signierte PDF mit Protokollseiten archiviert wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-declined-label" datatype="html">
+        <source>Document declined</source>
+        <target>Dokument abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-declined-description" datatype="html">
+        <source>Sent when a signer declines a document; it will not be completed.</source>
+        <target>Wird gesendet, wenn ein Unterzeichner ein Dokument ablehnt; es wird nicht abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-voided-label" datatype="html">
+        <source>Document voided</source>
+        <target>Dokument zurückgezogen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-voided-description" datatype="html">
+        <source>Sent when the sender withdraws a document; its signing links become invalid.</source>
+        <target>Wird gesendet, wenn der Absender ein Dokument zurückzieht; die Links zum Unterschreiben werden ungültig.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-expired-label" datatype="html">
+        <source>Document expired</source>
+        <target>Dokument abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-expired-description" datatype="html">
+        <source>Sent when a document was not signed by everyone before its deadline.</source>
+        <target>Wird gesendet, wenn ein Dokument nicht vor Ablauf der Frist von allen unterschrieben wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-delivered-label" datatype="html">
+        <source>Signed document delivered</source>
+        <target>Unterschriebenes Dokument zugestellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-delivered-description" datatype="html">
+        <source>Sent when the final signed document was sent to the customer by email or letter.</source>
+        <target>Wird gesendet, wenn das endgültige unterschriebene Dokument per E-Mail oder Brief an den Kunden gesendet wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-invited-label" datatype="html">
+        <source>Signer invited</source>
+        <target>Unterzeichner eingeladen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-invited-description" datatype="html">
+        <source>Sent when a party is invited to sign a document.</source>
+        <target>Wird gesendet, wenn eine Partei zum Unterschreiben eines Dokuments eingeladen wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-viewed-label" datatype="html">
+        <source>Document opened by a signer</source>
+        <target>Dokument von Unterzeichner geöffnet</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-viewed-description" datatype="html">
+        <source>Sent when an invited signer opens a document for the first time.</source>
+        <target>Wird gesendet, wenn ein eingeladener Unterzeichner ein Dokument zum ersten Mal öffnet.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-signed-label" datatype="html">
+        <source>Document signed by a party</source>
+        <target>Dokument von einer Partei unterschrieben</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-signed-description" datatype="html">
+        <source>Sent when a party signs a document (electronically or on paper).</source>
+        <target>Wird gesendet, wenn eine Partei ein Dokument unterschreibt (elektronisch oder auf Papier).</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-declined-label" datatype="html">
+        <source>Signature declined by a party</source>
+        <target>Unterschrift von einer Partei abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document-party-declined-description" datatype="html">
+        <source>Sent when a party declines to sign a document.</source>
+        <target>Wird gesendet, wenn eine Partei die Unterschrift eines Dokuments ablehnt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_template-version_published-label" datatype="html">
+        <source>Document template version published</source>
+        <target>Dokumentvorlagenversion veröffentlicht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_template-version_published-description" datatype="html">
+        <source>Sent when a new version of a document template is published and archived.</source>
+        <target>Wird gesendet, wenn eine neue Version einer Dokumentvorlage veröffentlicht und archiviert wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_building_block-version_published-label" datatype="html">
+        <source>Building block version published</source>
+        <target>Textbausteinversion veröffentlicht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-document_building_block-version_published-description" datatype="html">
+        <source>Sent when a new version of a text building block is published.</source>
+        <target>Wird gesendet, wenn eine neue Version eines Textbausteins veröffentlicht wird.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-colLanguages" datatype="html">
+        <source>Languages</source>
+        <target>Sprachen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-colName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-colNumber" datatype="html">
+        <source>Number</source>
+        <target>Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-colUpdated" datatype="html">
+        <source>Updated</source>
+        <target>Geändert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-colVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-createSubmit" datatype="html">
+        <source>Create</source>
+        <target>Erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-description" datatype="html">
+        <source>Description</source>
+        <target>Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-name" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-publish" datatype="html">
+        <source>Publish</source>
+        <target>Veröffentlichen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-showArchived" datatype="html">
+        <source>Show archived</source>
+        <target>Archivierte anzeigen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-specimenFailed" datatype="html">
+        <source>The specimen could not be downloaded.</source>
+        <target>Das Muster konnte nicht heruntergeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-statusArchived" datatype="html">
+        <source>Archived</source>
+        <target>Archiviert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-statusChanged" datatype="html">
+        <source>Unpublished changes</source>
+        <target>Unveröffentlichte Änderungen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-statusDraft" datatype="html">
+        <source>Not published yet</source>
+        <target>Noch nicht veröffentlicht</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-statusPublished" datatype="html">
+        <source>Published</source>
+        <target>Veröffentlicht</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-unarchive" datatype="html">
+        <source>Restore</source>
+        <target>Wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-unsaved" datatype="html">
+        <source>Unsaved changes</source>
+        <target>Ungespeicherte Änderungen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-validationTitle" datatype="html">
+        <source>Before publishing</source>
+        <target>Vor dem Veröffentlichen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-versions" datatype="html">
+        <source>Versions</source>
+        <target>Versionen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-category" datatype="html">
+        <source>Category</source>
+        <target>Kategorie</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-colCategory" datatype="html">
+        <source>Category</source>
+        <target>Kategorie</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-create" datatype="html">
+        <source>Create building block</source>
+        <target>Textbaustein erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-empty" datatype="html">
+        <source>No building blocks yet.</source>
+        <target>Noch keine Textbausteine.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-locked" datatype="html">
+        <source>Locked in documents</source>
+        <target>In Dokumenten gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-search" datatype="html">
+        <source>Search building blocks</source>
+        <target>Textbausteine durchsuchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-title" datatype="html">
+        <source>Building blocks</source>
+        <target>Textbausteine</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-addBlock" datatype="html">
+        <source>Add block</source>
+        <target>Block hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-addParty" datatype="html">
+        <source>Add party</source>
+        <target>Partei hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-addRole" datatype="html">
+        <source>Add role</source>
+        <target>Rolle hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-backToBlocks" datatype="html">
+        <source>Back to building blocks</source>
+        <target>Zurück zu den Textbausteinen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-backToTemplates" datatype="html">
+        <source>Back to templates</source>
+        <target>Zurück zu den Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockBuildingBlock" datatype="html">
+        <source>Building block</source>
+        <target>Textbaustein</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockContractParties" datatype="html">
+        <source>Contract parties</source>
+        <target>Vertragsparteien</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockDetails" datatype="html">
+        <source>Building block</source>
+        <target>Textbaustein</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockMissingLanguage" datatype="html">
+        <source>This building block has no text in this language yet.</source>
+        <target>Dieser Textbaustein hat noch keinen Text in dieser Sprache.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockPageBreak" datatype="html">
+        <source>Page break</source>
+        <target>Seitenumbruch</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockPdf" datatype="html">
+        <source>Uploaded PDF</source>
+        <target>Hochgeladenes PDF</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockSignature" datatype="html">
+        <source>Signature row</source>
+        <target>Unterschriftenzeile</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockText" datatype="html">
+        <source>Text</source>
+        <target>Text</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockTitle" datatype="html">
+        <source>Title</source>
+        <target>Titel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blocks" datatype="html">
+        <source>Content</source>
+        <target>Inhalt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-buildingBlock" datatype="html">
+        <source>Building block</source>
+        <target>Textbaustein</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-cancelAdd" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-chooseBuildingBlock" datatype="html">
+        <source>Choose a building block</source>
+        <target>Textbaustein wählen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-chooseRole" datatype="html">
+        <source>Choose a role</source>
+        <target>Rolle wählen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-detach" datatype="html">
+        <source>Detach into a text block</source>
+        <target>In einen Textblock umwandeln</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-documentTitle" datatype="html">
+        <source>Document title</source>
+        <target>Dokumenttitel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldCheckbox" datatype="html">
+        <source>Checkbox</source>
+        <target>Kontrollkästchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldInitials" datatype="html">
+        <source>Initials</source>
+        <target>Initialen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldLocation" datatype="html">
+        <source>Location</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldNeedsRole" datatype="html">
+        <source>Add a role first to place fields.</source>
+        <target>Lege zuerst eine Rolle an, um Felder zu platzieren.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldRequired" datatype="html">
+        <source>Required</source>
+        <target>Pflichtfeld</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldRole" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldSignature" datatype="html">
+        <source>Signature</source>
+        <target>Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldText" datatype="html">
+        <source>Text</source>
+        <target>Text</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-fieldType" datatype="html">
+        <source>Field</source>
+        <target>Feld</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-insert" datatype="html">
+        <source>Insert</source>
+        <target>Einfügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-insertField" datatype="html">
+        <source>Insert field</source>
+        <target>Feld einfügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-insertVariable" datatype="html">
+        <source>Insert variable</source>
+        <target>Variable einfügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-languageDe" datatype="html">
+        <source>German</source>
+        <target>Deutsch</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-languageEn" datatype="html">
+        <source>English</source>
+        <target>Englisch</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-languages" datatype="html">
+        <source>Languages</source>
+        <target>Sprachen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-locked" datatype="html">
+        <source>Locked</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-lockedHint" datatype="html">
+        <source>Used as published; change it in the building blocks.</source>
+        <target>Wird wie veröffentlicht verwendet; Änderungen in den Textbausteinen vornehmen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-noBlocks" datatype="html">
+        <source>No content yet.</source>
+        <target>Noch kein Inhalt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-noParties" datatype="html">
+        <source>No parties yet.</source>
+        <target>Noch keine Parteien.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-noPreview" datatype="html">
+        <source>No preview yet.</source>
+        <target>Noch keine Vorschau.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-noRoles" datatype="html">
+        <source>No roles yet.</source>
+        <target>Noch keine Rollen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-notPdf" datatype="html">
+        <source>Only PDF files can be used.</source>
+        <target>Es können nur PDF-Dateien verwendet werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-pageCountMismatch" datatype="html">
+        <source>The PDFs of the languages have different page counts; every language needs the same pages.</source>
+        <target>Die PDFs der Sprachen haben unterschiedliche Seitenzahlen; jede Sprache braucht dieselben Seiten.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-parties" datatype="html">
+        <source>Parties</source>
+        <target>Parteien</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partiesTitle" datatype="html">
+        <source>Heading</source>
+        <target>Überschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partyAddress" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partyCompany" datatype="html">
+        <source>Company</source>
+        <target>Firma</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partyEmail" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partyLabel" datatype="html">
+        <source>Designation</source>
+        <target>Bezeichnung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partyName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partyNote" datatype="html">
+        <source>Additional line</source>
+        <target>Zusatzzeile</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-partySource" datatype="html">
+        <source>Details from</source>
+        <target>Angaben aus</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-pdfMissingLanguage" datatype="html">
+        <source>No PDF for <x id="language" equiv-text="documentLanguageLabel(this.language())"/> yet.</source>
+        <target>Noch kein PDF für <x id="language" equiv-text="documentLanguageLabel(this.language())"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-pdfPages" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ f.pageCount }}"/> pages</source>
+        <target><x id="INTERPOLATION" equiv-text="{{ f.pageCount }}"/> Seiten</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-pdfTooLarge" datatype="html">
+        <source>The PDF is larger than 15 MiB.</source>
+        <target>Das PDF ist größer als 15 MiB.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-preview" datatype="html">
+        <source>Preview</source>
+        <target>Vorschau</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-previewFailed" datatype="html">
+        <source>The preview could not be created.</source>
+        <target>Die Vorschau konnte nicht erstellt werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-refreshPreview" datatype="html">
+        <source>Refresh preview</source>
+        <target>Vorschau aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-removeField" datatype="html">
+        <source>Remove field</source>
+        <target>Feld entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-replacePdf" datatype="html">
+        <source>Replace PDF</source>
+        <target>PDF ersetzen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-resizePreview" datatype="html">
+        <source>Resize preview</source>
+        <target>Vorschaugröße ändern</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-roleKey" datatype="html">
+        <source>Key</source>
+        <target>Schlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-roleLabel" datatype="html">
+        <source>Label</source>
+        <target>Bezeichnung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-rolePlaceholders" datatype="html">
+        <source>Role placeholders</source>
+        <target>Rollenplatzhalter</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-roles" datatype="html">
+        <source>Roles</source>
+        <target>Rollen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-signatureRoles" datatype="html">
+        <source>Signers</source>
+        <target>Unterzeichnende</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-sourceCustom" datatype="html">
+        <source>Custom details</source>
+        <target>Eigene Angaben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-sourceIssuer" datatype="html">
+        <source>Our company</source>
+        <target>Unser Unternehmen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-templateDetails" datatype="html">
+        <source>Template</source>
+        <target>Vorlage</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-textBlockLabel" datatype="html">
+        <source>Text</source>
+        <target>Text</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-uploadFailed" datatype="html">
+        <source>The PDF could not be uploaded.</source>
+        <target>Das PDF konnte nicht hochgeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-uploadPdf" datatype="html">
+        <source>Upload PDF</source>
+        <target>PDF hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-variable" datatype="html">
+        <source>Variable</source>
+        <target>Variable</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsList-empty" datatype="html">
+        <source>No documents yet.</source>
+        <target>Noch keine Dokumente.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsPage-tabBlocks" datatype="html">
+        <source>Building blocks</source>
+        <target>Textbausteine</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsPage-tabDocuments" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsPage-tabTemplates" datatype="html">
+        <source>Templates</source>
+        <target>Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsPage-title" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-create" datatype="html">
+        <source>Create template</source>
+        <target>Vorlage erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-empty" datatype="html">
+        <source>No templates yet.</source>
+        <target>Noch keine Vorlagen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-search" datatype="html">
+        <source>Search templates</source>
+        <target>Vorlagen durchsuchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-title" datatype="html">
+        <source>Templates</source>
+        <target>Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-colLanguages" datatype="html">
+        <source>Languages</source>
+        <target>Sprachen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-colPublished" datatype="html">
+        <source>Published</source>
+        <target>Veröffentlicht</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-colSpecimen" datatype="html">
+        <source>Specimen</source>
+        <target>Muster</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-colVersion" datatype="html">
+        <source>Version</source>
+        <target>Version</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-downloadSpecimen" datatype="html">
+        <source>Download specimen (<x id="language" equiv-text="documentLanguageLabel(language)"/>)</source>
+        <target>Muster herunterladen (<x id="language" equiv-text="documentLanguageLabel(language)"/>)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-empty" datatype="html">
+        <source>No published versions yet.</source>
+        <target>Noch keine veröffentlichten Versionen.</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentsPage" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentTemplatePage" datatype="html">
+        <source>Template</source>
+        <target>Vorlage</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentBlockPage" datatype="html">
+        <source>Building block</source>
+        <target>Textbaustein</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentsTitle" datatype="html">
+        <source>Documents, templates and building blocks</source>
+        <target>Dokumente, Vorlagen und Textbausteine</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocuments" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-required" datatype="html">
+        <source>required</source>
+        <target>erforderlich</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-optional" datatype="html">
+        <source>optional</source>
+        <target>optional</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-confirmTitle" datatype="html">
+        <source>Confirm your identity</source>
+        <target>Identität bestätigen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-declineTitle" datatype="html">
+        <source>Decline document</source>
+        <target>Dokument ablehnen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperTitle" datatype="html">
+        <source>Sign on paper</source>
+        <target>Auf Papier unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-codeLabel" datatype="html">
+        <source>Confirmation code</source>
+        <target>Bestätigungscode</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-otherFieldAria" datatype="html">
+        <source><x id="type" equiv-text="this.fieldTypeLabel(field.type)"/> of <x id="owner" equiv-text="owner"/></source>
+        <target><x id="type" equiv-text="this.fieldTypeLabel(field.type)"/> von <x id="owner" equiv-text="owner"/></target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldFilled" datatype="html">
+        <source>filled</source>
+        <target>ausgefüllt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-downloadFailed" datatype="html">
+        <source>The signed document could not be downloaded. Please try again.</source>
+        <target>Das unterschriebene Dokument konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-contentError" datatype="html">
+        <source>The document could not be loaded. Reload the page to try again.</source>
+        <target>Das Dokument konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-locationLabel" datatype="html">
+        <source>Place of signing</source>
+        <target>Ort der Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-consentLabel" datatype="html">
+        <source>I agree to sign this document electronically.</source>
+        <target>Ich stimme zu, dieses Dokument elektronisch zu unterschreiben.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-passwordLabel" datatype="html">
+        <source>Password</source>
+        <target>Passwort</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-declineReason" datatype="html">
+        <source>Reason</source>
+        <target>Grund</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperConsent" datatype="html">
+        <source>I confirm that the uploaded scan carries my handwritten signature.</source>
+        <target>Ich bestätige, dass der hochgeladene Scan meine handschriftliche Unterschrift trägt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-loading" datatype="html">
+        <source>Loading the document...</source>
+        <target>Dokument wird geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-expiresAt" datatype="html">
+        <source>Sign by <x id="INTERPOLATION" equiv-text="{{ formatDate(s.expiresAt) }}"/></source>
+        <target>Unterschreiben bis <x id="INTERPOLATION" equiv-text="{{ formatDate(s.expiresAt) }}"/></target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-downloadContent" datatype="html">
+        <source>Download PDF</source>
+        <target>PDF herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-downloadFinal" datatype="html">
+        <source>Download signed document</source>
+        <target>Unterschriebenes Dokument herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-messageTitle" datatype="html">
+        <source>Message from the sender</source>
+        <target>Nachricht des Absenders</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-outcomeDeclined" datatype="html">
+        <source>You declined the document. The sender has been notified.</source>
+        <target>Sie haben das Dokument abgelehnt. Der Absender wurde benachrichtigt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-outcomeSigned" datatype="html">
+        <source>Thank you, your signature has been recorded.</source>
+        <target>Vielen Dank, Ihre Unterschrift wurde erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-outcomeCompleted" datatype="html">
+        <source> All parties have signed. The signed document is sent to you by email.</source>
+        <target> Alle Parteien haben unterschrieben. Das unterschriebene Dokument wird Ihnen per E-Mail zugesendet.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-alreadySigned" datatype="html">
+        <source>You signed this document on <x id="INTERPOLATION" equiv-text="{{ formatDateTime(s.party.signedAt) }}"/>.</source>
+        <target>Sie haben dieses Dokument am <x id="INTERPOLATION" equiv-text="{{ formatDateTime(s.party.signedAt) }}"/> unterschrieben.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-alreadyDeclined" datatype="html">
+        <source>You declined this document.</source>
+        <target>Sie haben dieses Dokument abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-waitingForOthers" datatype="html">
+        <source>Other parties sign first. You will be invited by email when it is your turn.</source>
+        <target>Andere Parteien unterschreiben zuerst. Sie werden per E-Mail eingeladen, sobald Sie an der Reihe sind.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-notActionable" datatype="html">
+        <source>This document cannot be signed at the moment.</source>
+        <target>Dieses Dokument kann derzeit nicht unterschrieben werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-contentLoading" datatype="html">
+        <source>Loading the PDF...</source>
+        <target>PDF wird geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-yourFields" datatype="html">
+        <source>Your fields</source>
+        <target>Ihre Felder</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-allFilled" datatype="html">
+        <source>All required fields are filled.</source>
+        <target>Alle Pflichtfelder sind ausgefüllt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldsLeft" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ missingFields().length }}"/> of <x id="INTERPOLATION_1" equiv-text="{{ requiredCount() }}"/> required fields left.</source>
+        <target>Noch <x id="INTERPOLATION" equiv-text="{{ missingFields().length }}"/> von <x id="INTERPOLATION_1" equiv-text="{{ requiredCount() }}"/> Pflichtfeldern offen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-dateHint" datatype="html">
+        <source> Date and time are added automatically when you sign. </source>
+        <target> Datum und Uhrzeit werden beim Unterschreiben automatisch eingetragen. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-sign" datatype="html">
+        <source>Sign document</source>
+        <target>Dokument unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-signOnPaper" datatype="html">
+        <source>Sign on paper</source>
+        <target>Auf Papier unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-decline" datatype="html">
+        <source>Decline</source>
+        <target>Ablehnen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-parties" datatype="html">
+        <source>Signers</source>
+        <target>Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-you" datatype="html">
+        <source>(you)</source>
+        <target>(Sie)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-padHint" datatype="html">
+        <source> The same signature is used for all your signature fields of this document. </source>
+        <target> Dieselbe Unterschrift wird für alle Ihre Unterschriftsfelder dieses Dokuments verwendet. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-cancel" datatype="html">
+        <source>Cancel</source>
+        <target>Abbrechen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-apply" datatype="html">
+        <source>Apply</source>
+        <target>Übernehmen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-codeIntro" datatype="html">
+        <source> We sent a confirmation code to <x id="INTERPOLATION" equiv-text="{{ s.party.email }}"/>. Enter it to confirm that it is you. </source>
+        <target> Wir haben einen Bestätigungscode an <x id="INTERPOLATION" equiv-text="{{ s.party.email }}"/> gesendet. Geben Sie ihn ein, um zu bestätigen, dass Sie es sind. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-resendCode" datatype="html">
+        <source>Send a new code</source>
+        <target>Neuen Code senden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-stepUpIntro" datatype="html">
+        <source> Enter your account password to confirm that it is you. </source>
+        <target> Geben Sie Ihr Kontopasswort ein, um zu bestätigen, dass Sie es sind. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-confirm" datatype="html">
+        <source>Confirm</source>
+        <target>Bestätigen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-declineIntro" datatype="html">
+        <source> Declining ends the signing process for all parties. Tell the sender why. </source>
+        <target> Eine Ablehnung beendet den Unterschriftsprozess für alle Parteien. Teilen Sie dem Absender den Grund mit. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-declineSubmit" datatype="html">
+        <source>Decline document</source>
+        <target>Dokument ablehnen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperStepDownload" datatype="html">
+        <source>Download the document and print it.</source>
+        <target>Laden Sie das Dokument herunter und drucken Sie es aus.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperStepSign" datatype="html">
+        <source>Sign it by hand in the marked fields.</source>
+        <target>Unterschreiben Sie es in den markierten Feldern von Hand.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperStepUpload" datatype="html">
+        <source>Scan or photograph the signed pages and upload them here.</source>
+        <target>Scannen oder fotografieren Sie die unterschriebenen Seiten und laden Sie sie hier hoch.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperSubmit" datatype="html">
+        <source>Upload signature</source>
+        <target>Unterschrift hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusDraft" datatype="html">
+        <source>Draft</source>
+        <target>Entwurf</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusInProgress" datatype="html">
+        <source>Awaiting signatures</source>
+        <target>Wartet auf Unterschriften</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusCompleting" datatype="html">
+        <source>Completing</source>
+        <target>Wird abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusDeclined" datatype="html">
+        <source>Declined</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusVoided" datatype="html">
+        <source>Voided</source>
+        <target>Storniert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-statusExpired" datatype="html">
+        <source>Expired</source>
+        <target>Abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-partyPending" datatype="html">
+        <source>Waiting</source>
+        <target>Wartet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-partyInvited" datatype="html">
+        <source>Invited</source>
+        <target>Eingeladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-partyViewed" datatype="html">
+        <source>Viewed</source>
+        <target>Angesehen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-partySigned" datatype="html">
+        <source>Signed</source>
+        <target>Unterschrieben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-partyDeclined" datatype="html">
+        <source>Declined</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-partyReplaced" datatype="html">
+        <source>Replaced</source>
+        <target>Ersetzt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-kindEmployee" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-kindCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-kindExternal" datatype="html">
+        <source>External</source>
+        <target>Extern</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldSignature" datatype="html">
+        <source>Signature</source>
+        <target>Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldInitials" datatype="html">
+        <source>Initials</source>
+        <target>Kürzel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldLocation" datatype="html">
+        <source>Place</source>
+        <target>Ort</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldText" datatype="html">
+        <source>Text</source>
+        <target>Text</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-fieldCheckbox" datatype="html">
+        <source>Checkbox</source>
+        <target>Kontrollkästchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperScanLabel" datatype="html">
+        <source>Scan of the signed document (PDF, JPEG or PNG)</source>
+        <target>Scan des unterschriebenen Dokuments (PDF, JPEG oder PNG)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperBoxGroup" datatype="html">
+        <source>Crop box</source>
+        <target>Zuschnittrahmen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperRendering" datatype="html">
+        <source>Reading the scan...</source>
+        <target>Scan wird gelesen...</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperCropHint" datatype="html">
+        <source> Move and resize the box so it encloses your handwritten signature. The paper background is removed automatically. </source>
+        <target> Verschieben und vergrößern Sie den Rahmen so, dass er Ihre handschriftliche Unterschrift umschließt. Der Papierhintergrund wird automatisch entfernt. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperPageSelect" datatype="html">
+        <source>Page of the scan</source>
+        <target>Seite des Scans</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperNoInk" datatype="html">
+        <source>No signature found in the box.</source>
+        <target>Keine Unterschrift im Rahmen gefunden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperSignatureBox" datatype="html">
+        <source>Signature</source>
+        <target>Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperInitialsBox" datatype="html">
+        <source>Initials</source>
+        <target>Kürzel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperBoxAria" datatype="html">
+        <source>Crop box: drag to move, drag the corner to resize, or use the arrow keys (Shift + arrows resize)</source>
+        <target>Zuschnittrahmen: zum Verschieben ziehen, zum Vergrößern die Ecke ziehen oder die Pfeiltasten verwenden (Umschalt + Pfeiltasten ändern die Größe)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperPage" datatype="html">
+        <source>Page <x id="page" equiv-text="page"/> of <x id="total" equiv-text="total"/></source>
+        <target>Seite <x id="page" equiv-text="page"/> von <x id="total" equiv-text="total"/></target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperFileInvalid" datatype="html">
+        <source>Choose a PDF, JPEG or PNG file of up to 15 MB.</source>
+        <target>Wählen Sie eine PDF-, JPEG- oder PNG-Datei mit höchstens 15 MB.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperFileUnreadable" datatype="html">
+        <source>The scan could not be read. Try another file.</source>
+        <target>Der Scan konnte nicht gelesen werden. Versuchen Sie eine andere Datei.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-employeePageTitle" datatype="html">
+        <source>Sign document</source>
+        <target>Dokument unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-backToDocument" datatype="html">
+        <source>Back to the document</source>
+        <target>Zurück zum Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-publicTitle" datatype="html">
+        <source>Sign document</source>
+        <target>Dokument unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-modes" datatype="html">
+        <source>Verification method</source>
+        <target>Prüfmethode</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-fileLabel" datatype="html">
+        <source>Document (PDF)</source>
+        <target>Dokument (PDF)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-idLabel" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-lookupNotFound" datatype="html">
+        <source>No document with this ID is registered here.</source>
+        <target>Unter dieser ID ist hier kein Dokument registriert.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-title" datatype="html">
+        <source>Verify a document</source>
+        <target>Dokument prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-intro" datatype="html">
+        <source> Check whether a document was issued by us and has not been changed. Upload the PDF or enter the Document ID printed in its footer. </source>
+        <target> Prüfen Sie, ob ein Dokument von uns ausgestellt und seitdem nicht verändert wurde. Laden Sie das PDF hoch oder geben Sie die Dokument-ID aus der Fußzeile ein. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-privacy" datatype="html">
+        <source> The file is only checked, it is not stored. </source>
+        <target> Die Datei wird nur geprüft, nicht gespeichert. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-verifyFile" datatype="html">
+        <source>Verify</source>
+        <target>Prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-idHint" datatype="html">
+        <source> 7 characters, printed in the footer of every page and on the protocol pages. </source>
+        <target> 7 Zeichen, gedruckt in der Fußzeile jeder Seite und auf den Protokollseiten. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-lookup" datatype="html">
+        <source>Check</source>
+        <target>Prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-file" datatype="html">
+        <source>File</source>
+        <target>Datei</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-documentId" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-registeredAt" datatype="html">
+        <source>Registered</source>
+        <target>Registriert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-sha256" datatype="html">
+        <source>SHA-256</source>
+        <target>SHA-256</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-signatures" datatype="html">
+        <source>Signatures</source>
+        <target>Signaturen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-noSignatures" datatype="html">
+        <source> The file contains no signatures. </source>
+        <target> Die Datei enthält keine Signaturen. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-lookupUploadHint" datatype="html">
+        <source> To check that your copy is unchanged, upload the file. </source>
+        <target> Um zu prüfen, ob Ihre Kopie unverändert ist, laden Sie die Datei hoch. </target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-verdictAuthentic" datatype="html">
+        <source>The document is authentic: it was issued here and has not been changed since.</source>
+        <target>Das Dokument ist echt: Es wurde hier ausgestellt und seitdem nicht verändert.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-verdictModified" datatype="html">
+        <source>The document was changed after it was signed. Do not rely on its content.</source>
+        <target>Das Dokument wurde nach der Signatur verändert. Verlassen Sie sich nicht auf seinen Inhalt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-verdictInvalid" datatype="html">
+        <source>The signatures of the document are not valid.</source>
+        <target>Die Signaturen des Dokuments sind ungültig.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-verdictUnknown" datatype="html">
+        <source>The document is not known here. It was not issued by this service or it is not the original file.</source>
+        <target>Das Dokument ist hier nicht bekannt. Es wurde nicht von diesem Dienst ausgestellt oder ist nicht die Originaldatei.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-kindSeal" datatype="html">
+        <source>Seal</source>
+        <target>Siegel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-kindSigner" datatype="html">
+        <source>Signer</source>
+        <target>Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-kindOther" datatype="html">
+        <source>Other signature</source>
+        <target>Andere Signatur</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-tabFile" datatype="html">
+        <source>Upload file</source>
+        <target>Datei hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-tabId" datatype="html">
+        <source>Document ID</source>
+        <target>Dokument-ID</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-signatureValid" datatype="html">
+        <source>Valid</source>
+        <target>Gültig</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-signatureInvalid" datatype="html">
+        <source>Invalid</source>
+        <target>Ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-lookupFound" datatype="html">
+        <source>Document ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> is registered here (registered <x id="registeredAt" equiv-text="registered"/>).</source>
+        <target>Die Dokument-ID <x id="documentId" equiv-text="lookup.documentId ?? &apos;&apos;"/> ist hier registriert (registriert <x id="registeredAt" equiv-text="registered"/>).</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-lookupSigned" datatype="html">
+        <source>The registry entry is sealed.</source>
+        <target>Der Registereintrag ist versiegelt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-fileTooLarge" datatype="html">
+        <source>The file is too large to verify.</source>
+        <target>Die Datei ist zu groß für die Prüfung.</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-linkedEmpty" datatype="html">
+        <source>No documents linked yet.</source>
+        <target>Noch keine Dokumente verknüpft.</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-linkedTable" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-linkedSearch" datatype="html">
+        <source>Search documents</source>
+        <target>Dokumente suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-linkedCreate" datatype="html">
+        <source>Create document</source>
+        <target>Dokument erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colNumber" datatype="html">
+        <source>Number</source>
+        <target>Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colTitle" datatype="html">
+        <source>Title</source>
+        <target>Titel</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colSigned" datatype="html">
+        <source>Signed</source>
+        <target>Unterschrieben</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colUpdated" datatype="html">
+        <source>Updated</source>
+        <target>Geändert</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-backLink" datatype="html">
+        <source>Back to documents</source>
+        <target>Zurück zu den Dokumenten</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-loading" datatype="html">
+        <source>Loading the document...</source>
+        <target>Dokument wird geladen...</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-completedOn" datatype="html">
+        <source>Completed on <x id="INTERPOLATION" equiv-text="{{ formatDate(d.completedAt) }}"/></source>
+        <target>Abgeschlossen am <x id="INTERPOLATION" equiv-text="{{ formatDate(d.completedAt) }}"/></target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-downloadContent" datatype="html">
+        <source>Download PDF</source>
+        <target>PDF herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-downloadFinal" datatype="html">
+        <source>Download signed document</source>
+        <target>Unterschriebenes Dokument herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-parties" datatype="html">
+        <source>Parties</source>
+        <target>Parteien</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-copyRecipient" datatype="html">
+        <source>Copy</source>
+        <target>Kopie</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-detailTitle" datatype="html">
+        <source>Document</source>
+        <target>Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-back" datatype="html">
+        <source>Back to documents</source>
+        <target>Zurück zu den Dokumenten</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-downloadFailedGeneric" datatype="html">
+        <source>The document could not be downloaded. Please try again.</source>
+        <target>Das Dokument konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-emptyToSign" datatype="html">
+        <source>No documents are waiting for your signature.</source>
+        <target>Keine Dokumente warten auf Ihre Unterschrift.</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-emptyAll" datatype="html">
+        <source>No documents yet.</source>
+        <target>Noch keine Dokumente.</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-stateSignatureNeeded" datatype="html">
+        <source>Your signature is needed</source>
+        <target>Ihre Unterschrift wird benötigt</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-pageTitle" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-tabToSign" datatype="html">
+        <source>To sign</source>
+        <target>Zu unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-tabAll" datatype="html">
+        <source>All documents</source>
+        <target>Alle Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-search" datatype="html">
+        <source>Search number or title</source>
+        <target>Nummer oder Titel suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-downloadSigned" datatype="html">
+        <source>Download signed document</source>
+        <target>Unterschriebenes Dokument herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colSent" datatype="html">
+        <source>Sent</source>
+        <target>Gesendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colExpires" datatype="html">
+        <source>Sign by</source>
+        <target>Unterschreiben bis</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-downloadFailed" datatype="html">
+        <source>The signed document could not be downloaded. Please try again.</source>
+        <target>Das unterschriebene Dokument konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-publicPage" datatype="html">
+        <source>Sign document</source>
+        <target>Dokument unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentVerify-page" datatype="html">
+        <source>Verify document</source>
+        <target>Dokument prüfen</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-documentsPage" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-documentPage" datatype="html">
+        <source>Document</source>
+        <target>Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentSignPage" datatype="html">
+        <source>Sign document</source>
+        <target>Dokument unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-documentsTitle" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-documents" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-sectionTitle" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureProjectDetail-tabDocuments" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-actionCc" datatype="html">
+        <source>Receives a copy</source>
+        <target>Erhält eine Kopie</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-actionSign" datatype="html">
+        <source>Signs</source>
+        <target>Unterschreibt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-activity" datatype="html">
+        <source>Activity</source>
+        <target>Aktivität</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-addCustomer" datatype="html">
+        <source>Add as signer</source>
+        <target>Als Unterzeichner hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-addLink" datatype="html">
+        <source>Add link</source>
+        <target>Verknüpfung hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-addParty" datatype="html">
+        <source>Add party</source>
+        <target>Partei hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-allStatuses" datatype="html">
+        <source>All statuses</source>
+        <target>Alle Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-allowPaper" datatype="html">
+        <source>Signers may sign on paper</source>
+        <target>Unterzeichnende dürfen auf Papier unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-authEmailCode" datatype="html">
+        <source>Email code</source>
+        <target>E-Mail-Code</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-authEmployeeUpload" datatype="html">
+        <source>Uploaded by an employee</source>
+        <target>Von Mitarbeitenden hochgeladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-authStepUp" datatype="html">
+        <source>Password and second factor</source>
+        <target>Passwort und zweiter Faktor</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colLanguage" datatype="html">
+        <source>Language</source>
+        <target>Sprache</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colSent" datatype="html">
+        <source>Sent</source>
+        <target>Versendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colSigners" datatype="html">
+        <source>Signed</source>
+        <target>Unterschrieben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colTitle" datatype="html">
+        <source>Title</source>
+        <target>Titel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-create" datatype="html">
+        <source>Create document</source>
+        <target>Dokument erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-deleteMessage" datatype="html">
+        <source>The draft and its links are removed.</source>
+        <target>Der Entwurf und seine Verknüpfungen werden entfernt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-deleteTitle" datatype="html">
+        <source>Delete draft?</source>
+        <target>Entwurf löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-deliverEmail" datatype="html">
+        <source>Send the signed copy by email</source>
+        <target>Unterschriebene Kopie per E-Mail senden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-deliverLetter" datatype="html">
+        <source>Send the signed copy by letter</source>
+        <target>Unterschriebene Kopie per Brief senden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-downloadContent" datatype="html">
+        <source>Download content PDF</source>
+        <target>Inhalts-PDF herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-downloadFailed" datatype="html">
+        <source>The PDF could not be downloaded.</source>
+        <target>Das PDF konnte nicht heruntergeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-downloadSigned" datatype="html">
+        <source>Download signed PDF</source>
+        <target>Unterschriebenes PDF herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventCodeFailed" datatype="html">
+        <source>Wrong signing code</source>
+        <target>Falscher Signaturcode</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventCodeSent" datatype="html">
+        <source>Signing code sent</source>
+        <target>Signaturcode gesendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventCodeVerified" datatype="html">
+        <source>Signing code confirmed</source>
+        <target>Signaturcode bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventDeclined" datatype="html">
+        <source>Declined</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventDelivered" datatype="html">
+        <source>Copy sent</source>
+        <target>Kopie versendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventExpired" datatype="html">
+        <source>Expired</source>
+        <target>Abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventInvited" datatype="html">
+        <source>Invitation sent</source>
+        <target>Einladung gesendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventPaperUploaded" datatype="html">
+        <source>Paper signature uploaded</source>
+        <target>Papierunterschrift hochgeladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventPartyReplaced" datatype="html">
+        <source>Party replaced</source>
+        <target>Partei ersetzt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventReminded" datatype="html">
+        <source>Reminder sent</source>
+        <target>Erinnerung gesendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventSent" datatype="html">
+        <source>Sent for signature</source>
+        <target>Zur Unterschrift versendet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventSigned" datatype="html">
+        <source>Signed</source>
+        <target>Unterschrieben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventUpdated" datatype="html">
+        <source>Changed</source>
+        <target>Geändert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventViewed" datatype="html">
+        <source>Opened</source>
+        <target>Geöffnet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-eventVoided" datatype="html">
+        <source>Voided</source>
+        <target>Storniert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-expiresOn" datatype="html">
+        <source>Expires on</source>
+        <target>Läuft ab am</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-expiryHint" datatype="html">
+        <source>Empty: the default from the settings.</source>
+        <target>Leer: Standard aus den Einstellungen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-feedbackDelivered" datatype="html">
+        <source>The signed copy is queued in the spooler.</source>
+        <target>Die unterschriebene Kopie steht im Spooler bereit.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-feedbackReplaced" datatype="html">
+        <source>The party was replaced.</source>
+        <target>Die Partei wurde ersetzt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-feedbackResent" datatype="html">
+        <source>The invitation was sent again.</source>
+        <target>Die Einladung wurde erneut gesendet.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-feedbackSent" datatype="html">
+        <source>The document was sent for signature.</source>
+        <target>Das Dokument wurde zur Unterschrift versendet.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-feedbackVoided" datatype="html">
+        <source>The document was voided.</source>
+        <target>Das Dokument wurde storniert.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-keyFingerprint" datatype="html">
+        <source>Key fingerprint</source>
+        <target>Schlüssel-Fingerabdruck</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-kindCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-kindEmployee" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-kindExternal" datatype="html">
+        <source>External</source>
+        <target>Extern</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkArticleOrder" datatype="html">
+        <source>Order</source>
+        <target>Bestellung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkCustomerProfile" datatype="html">
+        <source>Customer</source>
+        <target>Kunde</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkCustomerReference" datatype="html">
+        <source>Customer reference</source>
+        <target>Kundenreferenz</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkEmployeeProfile" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkInventoryLending" datatype="html">
+        <source>Lending</source>
+        <target>Ausleihe</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkInvoice" datatype="html">
+        <source>Invoice</source>
+        <target>Rechnung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkOffer" datatype="html">
+        <source>Offer</source>
+        <target>Angebot</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkProject" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkProjectTicket" datatype="html">
+        <source>Project ticket</source>
+        <target>Projektticket</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkShipment" datatype="html">
+        <source>Shipment</source>
+        <target>Sendung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkSubmit" datatype="html">
+        <source>Link</source>
+        <target>Verknüpfen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkSubscription" datatype="html">
+        <source>Subscription</source>
+        <target>Abonnement</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkSupplierContract" datatype="html">
+        <source>Supplier contract</source>
+        <target>Lieferantenvertrag</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkSupplierProfile" datatype="html">
+        <source>Supplier</source>
+        <target>Lieferant</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkType" datatype="html">
+        <source>Type</source>
+        <target>Typ</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-links" datatype="html">
+        <source>Links</source>
+        <target>Verknüpfungen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-listTitle" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-message" datatype="html">
+        <source>Message to the signers</source>
+        <target>Nachricht an die Unterzeichnenden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-methodElectronic" datatype="html">
+        <source>Electronic</source>
+        <target>Elektronisch</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-methodPaper" datatype="html">
+        <source>On paper</source>
+        <target>Auf Papier</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-noEvents" datatype="html">
+        <source>No activity yet.</source>
+        <target>Noch keine Aktivität.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-noLinks" datatype="html">
+        <source>No links yet.</source>
+        <target>Noch keine Verknüpfungen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-noParties" datatype="html">
+        <source>No parties yet.</source>
+        <target>Noch keine Parteien.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-parties" datatype="html">
+        <source>Parties</source>
+        <target>Parteien</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyAccount" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyAction" datatype="html">
+        <source>Task</source>
+        <target>Aufgabe</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyDeclined" datatype="html">
+        <source>Declined</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyInvited" datatype="html">
+        <source>Invited</source>
+        <target>Eingeladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyKind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyOrder" datatype="html">
+        <source>Signing order</source>
+        <target>Reihenfolge</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyPending" datatype="html">
+        <source>Waiting</source>
+        <target>Wartet</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyReplaced" datatype="html">
+        <source>Replaced</source>
+        <target>Ersetzt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partySigned" datatype="html">
+        <source>Signed</source>
+        <target>Unterschrieben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyViewed" datatype="html">
+        <source>Viewed</source>
+        <target>Angesehen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-print" datatype="html">
+        <source>Print the signed PDF (spooler)</source>
+        <target>Unterschriebenes PDF drucken (Spooler)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-printQueued" datatype="html">
+        <source>The printout is queued in the spooler.</source>
+        <target>Der Ausdruck steht im Spooler bereit.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-problemsTitle" datatype="html">
+        <source>Before sending</source>
+        <target>Vor dem Versenden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-reminderFirst" datatype="html">
+        <source>First reminder after (days)</source>
+        <target>Erste Erinnerung nach (Tagen)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-reminderHint" datatype="html">
+        <source>Empty: no reminders.</source>
+        <target>Leer: keine Erinnerungen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-reminderInterval" datatype="html">
+        <source>Then every (days)</source>
+        <target>Danach alle (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-replace" datatype="html">
+        <source>Replace party</source>
+        <target>Partei ersetzen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-resend" datatype="html">
+        <source>Send invitation again</source>
+        <target>Einladung erneut senden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-search" datatype="html">
+        <source>Search documents</source>
+        <target>Dokumente durchsuchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-send" datatype="html">
+        <source>Send for signature</source>
+        <target>Zur Unterschrift senden</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-sendMessage" datatype="html">
+        <source>The content is frozen and the first signers are invited. The document cannot be changed afterwards.</source>
+        <target>Der Inhalt wird eingefroren und die ersten Unterzeichnenden werden eingeladen. Danach kann das Dokument nicht mehr geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-sendTitle" datatype="html">
+        <source>Send for signature?</source>
+        <target>Zur Unterschrift senden?</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-settings" datatype="html">
+        <source>Settings</source>
+        <target>Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-shared" datatype="html">
+        <source>Visible to the customer</source>
+        <target>Für den Kunden sichtbar</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-signHint" datatype="html">
+        <source>You are asked to sign this document.</source>
+        <target>Du sollst dieses Dokument unterschreiben.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-signNow" datatype="html">
+        <source>Sign now</source>
+        <target>Jetzt unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-signatures" datatype="html">
+        <source>Signatures</source>
+        <target>Unterschriften</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusCompleting" datatype="html">
+        <source>Completing</source>
+        <target>Wird abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusDeclined" datatype="html">
+        <source>Declined</source>
+        <target>Abgelehnt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusDraft" datatype="html">
+        <source>Draft</source>
+        <target>Entwurf</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusExpired" datatype="html">
+        <source>Expired</source>
+        <target>Abgelaufen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusFilter" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusInProgress" datatype="html">
+        <source>Out for signature</source>
+        <target>In Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-statusVoided" datatype="html">
+        <source>Voided</source>
+        <target>Storniert</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-suggestCustomer" datatype="html">
+        <source>The linked customer is not a party yet.</source>
+        <target>Der verknüpfte Kunde ist noch keine Partei.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-tabContent" datatype="html">
+        <source>Content</source>
+        <target>Inhalt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-tabs" datatype="html">
+        <source>Document sections</source>
+        <target>Dokumentbereiche</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-uploadPaper" datatype="html">
+        <source>Upload paper signature</source>
+        <target>Papierunterschrift hochladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-voidMessage" datatype="html">
+        <source>The signing links stop working and every party is told. This cannot be undone.</source>
+        <target>Die Signaturlinks funktionieren nicht mehr und alle Parteien werden informiert. Das kann nicht rückgängig gemacht werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-voidReason" datatype="html">
+        <source>Reason</source>
+        <target>Grund</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-voidTitle" datatype="html">
+        <source>Void document?</source>
+        <target>Dokument stornieren?</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-back" datatype="html">
+        <source>Back to documents</source>
+        <target>Zurück zu den Dokumenten</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-blank" datatype="html">
+        <source>Empty document</source>
+        <target>Leeres Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-chooseTemplate" datatype="html">
+        <source>Choose a template</source>
+        <target>Vorlage wählen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-languageAuto" datatype="html">
+        <source>Language of the first party</source>
+        <target>Sprache der ersten Partei</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-linked" datatype="html">
+        <source>The document will be linked to this object (<x id="type" equiv-text="type"/>).</source>
+        <target>Das Dokument wird mit diesem Objekt verknüpft (<x id="type" equiv-text="type"/>).</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-source" datatype="html">
+        <source>Start from</source>
+        <target>Beginnen mit</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-template" datatype="html">
+        <source>Template</source>
+        <target>Vorlage</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-title" datatype="html">
+        <source>New document</source>
+        <target>Neues Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-upload" datatype="html">
+        <source>Uploaded PDF</source>
+        <target>Hochgeladenes PDF</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsUnsaved-leave" datatype="html">
+        <source>Discard changes</source>
+        <target>Änderungen verwerfen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsUnsaved-message" datatype="html">
+        <source>Your changes have not been saved and will be lost.</source>
+        <target>Deine Änderungen sind nicht gespeichert und gehen verloren.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsUnsaved-title" datatype="html">
+        <source>Leave without saving?</source>
+        <target>Ohne Speichern verlassen?</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentNewPage" datatype="html">
+        <source>New document</source>
+        <target>Neues Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentPage" datatype="html">
+        <source>Document</source>
+        <target>Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentBlocks" datatype="html">
+        <source>Building blocks</source>
+        <target>Bausteine</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentBlocksPage" datatype="html">
+        <source>Building blocks</source>
+        <target>Bausteine</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentBlocksTitle" datatype="html">
+        <source>Reusable building blocks of documents</source>
+        <target>Wiederverwendbare Bausteine für Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentTemplates" datatype="html">
+        <source>Templates</source>
+        <target>Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentTemplatesPage" datatype="html">
+        <source>Templates</source>
+        <target>Vorlagen</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentTemplatesTitle" datatype="html">
+        <source>Document templates</source>
+        <target>Dokumentvorlagen</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminDocumentsListTitle" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminSigningKeys" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminSigningKeysPage" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-adminSigningKeysTitle" datatype="html">
+        <source>Document signing keys and root certificates</source>
+        <target>Signaturschlüssel und Stammzertifikate für Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-navGroupDocuments" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-navGroupDocumentsTitle" datatype="html">
+        <source>Documents: documents, templates, building blocks and signing keys</source>
+        <target>Dokumente: Dokumente, Vorlagen, Bausteine und Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-identityCard" datatype="html">
+        <source>Identity</source>
+        <target>Identität</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperConsentCard" datatype="html">
+        <source>Confirmation</source>
+        <target>Bestätigung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperCropCard" datatype="html">
+        <source>Signature</source>
+        <target>Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperScanCard" datatype="html">
+        <source>Scan</source>
+        <target>Scan</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-paperStepsCard" datatype="html">
+        <source>Print and sign</source>
+        <target>Drucken und unterschreiben</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-replacePartyCard" datatype="html">
+        <source>New party</source>
+        <target>Neue Partei</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-createCard" datatype="html">
+        <source>Building block</source>
+        <target>Baustein</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-documentCard" datatype="html">
+        <source>Document</source>
+        <target>Dokument</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-linkCard" datatype="html">
+        <source>Link</source>
+        <target>Verknüpfung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsCreate-pdfCard" datatype="html">
+        <source>PDF</source>
+        <target>PDF</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-createCard" datatype="html">
+        <source>Template</source>
+        <target>Vorlage</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-allKinds" datatype="html">
+        <source>All kinds</source>
+        <target>Alle Arten</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colAlgorithm" datatype="html">
+        <source>Algorithm</source>
+        <target>Algorithmus</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colFingerprint" datatype="html">
+        <source>Fingerprint</source>
+        <target>Fingerabdruck</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colKind" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colOwner" datatype="html">
+        <source>Owner</source>
+        <target>Inhaber</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colRetired" datatype="html">
+        <source>Retired</source>
+        <target>Außer Dienst</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colSubject" datatype="html">
+        <source>Subject</source>
+        <target>Antragsteller</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-colValidUntil" datatype="html">
+        <source>Valid until</source>
+        <target>Gültig bis</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-copyFingerprint" datatype="html">
+        <source>Copy fingerprint</source>
+        <target>Fingerabdruck kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-downloadFailed" datatype="html">
+        <source>The root certificates could not be downloaded.</source>
+        <target>Die Stammzertifikate konnten nicht heruntergeladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-downloadRoots" datatype="html">
+        <source>Download root certificates</source>
+        <target>Stammzertifikate herunterladen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-empty" datatype="html">
+        <source>No signing keys yet</source>
+        <target>Noch keine Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-kindFilter" datatype="html">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-kindPlatformSeal" datatype="html">
+        <source>Platform seal</source>
+        <target>Plattformsiegel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-kindSigner" datatype="html">
+        <source>Signer</source>
+        <target>Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-kindTenantCa" datatype="html">
+        <source>Tenant root</source>
+        <target>Mandanten-Stammzertifikat</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-loadFailed" datatype="html">
+        <source>The signing keys could not be loaded.</source>
+        <target>Die Signaturschlüssel konnten nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-ownerExternal" datatype="html">
+        <source>External signer</source>
+        <target>Externer Unterzeichner</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-ownerTenant" datatype="html">
+        <source>Tenant</source>
+        <target>Mandant</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-ownerUser" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-retired" datatype="html">
+        <source>Retired</source>
+        <target>Außer Dienst</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-rotate" datatype="html">
+        <source>Rotate platform key</source>
+        <target>Plattformschlüssel erneuern</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-rotateConfirm" datatype="html">
+        <source>Rotate</source>
+        <target>Erneuern</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-rotateFailed" datatype="html">
+        <source>The platform key could not be rotated.</source>
+        <target>Der Plattformschlüssel konnte nicht erneuert werden.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-rotateMessage" datatype="html">
+        <source>The current platform seal key is retired and a new one seals all documents from now on. Documents sealed before keep verifying with the retired key.</source>
+        <target>Der aktuelle Plattformsiegel-Schlüssel wird außer Dienst gestellt und ein neuer versiegelt ab jetzt alle Dokumente. Bereits versiegelte Dokumente lassen sich weiterhin mit dem alten Schlüssel prüfen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-rotateTitle" datatype="html">
+        <source>Rotate the platform key?</source>
+        <target>Plattformschlüssel erneuern?</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-rotated" datatype="html">
+        <source>The platform key was rotated.</source>
+        <target>Der Plattformschlüssel wurde erneuert.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-title" datatype="html">
+        <source>Signing keys</source>
+        <target>Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-searchParties" datatype="html">
+        <source>Search parties</source>
+        <target>Parteien suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-editParty" datatype="html">
+        <source>Edit party</source>
+        <target>Partei bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-applyParty" datatype="html">
+        <source>Apply</source>
+        <target>Übernehmen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-remove" datatype="html">
+        <source>Remove</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colParty" datatype="html">
+        <source>Party</source>
+        <target>Partei</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colMethod" datatype="html">
+        <source>Method</source>
+        <target>Verfahren</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-partyAddress" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-signingCard" datatype="html">
+        <source>Signing</source>
+        <target>Unterzeichnung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-searchLinks" datatype="html">
+        <source>Search links</source>
+        <target>Verknüpfungen suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-removeLinkTitle" datatype="html">
+        <source>Remove link?</source>
+        <target>Verknüpfung entfernen?</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-removeLinkMessage" datatype="html">
+        <source>The document is no longer shown with the linked object.</source>
+        <target>Das Dokument wird beim verknüpften Objekt nicht mehr angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colLinkedObject" datatype="html">
+        <source>Linked object</source>
+        <target>Verknüpftes Objekt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkCard" datatype="html">
+        <source>Link</source>
+        <target>Verknüpfung</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-searchActivity" datatype="html">
+        <source>Search activity</source>
+        <target>Aktivität durchsuchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-actorSystem" datatype="html">
+        <source>System</source>
+        <target>System</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-attempts" datatype="html">
+        <source>Attempts</source>
+        <target>Versuche</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colTime" datatype="html">
+        <source>Time</source>
+        <target>Zeitpunkt</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colEvent" datatype="html">
+        <source>Event</source>
+        <target>Ereignis</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colActor" datatype="html">
+        <source>By</source>
+        <target>Von</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-colDetails" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-navGroupOperationsTitle2" datatype="html">
+        <source>Operations: projects, suppliers, inventory, shipments and vehicles</source>
+        <target>Betrieb: Projekte, Lieferanten, Lager, Sendungen und Fahrzeuge</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-navGroupDocumentsTitle2" datatype="html">
+        <source>Documents: documents, templates, building blocks, files, spooler and signing keys</source>
+        <target>Dokumente: Dokumente, Vorlagen, Bausteine, Dateien, Spooler und Signaturschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsSigningKeys-search" datatype="html">
+        <source>Search name, fingerprint or serial</source>
+        <target>Name, Fingerabdruck oder Seriennummer suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockTypeCard" datatype="html">
+        <source>Block type</source>
+        <target>Blocktyp</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-addBlockSubmit" datatype="html">
+        <source>Add</source>
+        <target>Hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockTextHint" datatype="html">
+        <source>Free text with fields and placeholders for the parties.</source>
+        <target>Freier Text mit Feldern und Platzhaltern für die Parteien.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockBuildingBlockHint" datatype="html">
+        <source>A published, reusable text from the building blocks.</source>
+        <target>Ein veröffentlichter, wiederverwendbarer Text aus den Bausteinen.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockPageBreakHint" datatype="html">
+        <source>Starts a new page.</source>
+        <target>Beginnt eine neue Seite.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockSignatureHint" datatype="html">
+        <source>Signature fields for the chosen signers.</source>
+        <target>Unterschriftsfelder für die gewählten Unterzeichner.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockContractPartiesHint" datatype="html">
+        <source>Names and addresses of the contract parties.</source>
+        <target>Namen und Adressen der Vertragsparteien.</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsEditor-blockPdfHint" datatype="html">
+        <source>Pages of an uploaded PDF with fields placed on them.</source>
+        <target>Seiten eines hochgeladenen PDFs mit darauf platzierten Feldern.</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-message" datatype="html">
+        <source>Message</source>
+        <target>Nachricht</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colParty" datatype="html">
+        <source>Party</source>
+        <target>Partei</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-colRole" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="featureDocuments-detailsPanel" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsVersions-cardTitle" datatype="html">
+        <source>Published versions</source>
+        <target>Veröffentlichte Versionen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-detailsCard" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentSigning-signCard" datatype="html">
+        <source>Signature</source>
+        <target>Unterschrift</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkTargetPlaceholder" datatype="html">
+        <source>Search by number or name</source>
+        <target>Nach Nummer oder Name suchen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkTargetParentFirst" datatype="html">
+        <source>Choose the parent first</source>
+        <target>Zuerst das übergeordnete Objekt wählen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkTargetClear" datatype="html">
+        <source>Clear selection</source>
+        <target>Auswahl entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-linkTargetNone" datatype="html">
+        <source>Nothing found.</source>
+        <target>Nichts gefunden.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

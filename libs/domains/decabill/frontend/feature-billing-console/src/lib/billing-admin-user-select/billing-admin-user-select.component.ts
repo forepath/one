@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   input,
+  output,
   model,
   signal,
   ChangeDetectionStrategy,
@@ -35,6 +36,8 @@ export class BillingAdminUserSelectComponent {
   readonly suggestionLimit = input(20);
   /** Only offer accounts with one of these roles (e.g. admins and managers for employee profiles); null = all. */
   readonly roles = input<readonly string[] | null>(null);
+  /** The picked account (null when cleared), for callers that show its email without another lookup. */
+  readonly selectedUserChange = output<UserResponseDto | null>();
 
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
@@ -140,6 +143,7 @@ export class BillingAdminUserSelectComponent {
     event.preventDefault();
     this.pickedUser.set(user);
     this.selectedUserId.set(user.id);
+    this.selectedUserChange.emit(user);
     this.searchQuery.set('');
     this.searchResults.set([]);
     this.suggestionsOpen.set(false);
@@ -148,6 +152,7 @@ export class BillingAdminUserSelectComponent {
   clearSelection(): void {
     this.pickedUser.set(null);
     this.selectedUserId.set('');
+    this.selectedUserChange.emit(null);
     this.reset();
   }
 }

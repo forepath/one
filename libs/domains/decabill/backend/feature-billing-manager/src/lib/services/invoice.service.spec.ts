@@ -288,6 +288,7 @@ describe('InvoiceService', () => {
         invoiceNumber: 'INV-2026-00001',
         status: InvoiceStatus.ISSUED,
         balanceDue: 119,
+        language: 'de',
       } as InvoiceEntity;
 
       invoicesRepository.findByIdAndSubscriptionId.mockResolvedValue(invoice);
@@ -309,6 +310,8 @@ describe('InvoiceService', () => {
         documentNumber: 'INV-2026-00001-CN',
         pdfStorageKey: 'sub-1/inv-1-void.pdf',
         note: null,
+        // The credit note inherits the language of the voided invoice.
+        language: 'de',
       });
       expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'invoice.void' }));
       expect(billingEmailPublisher.publishVoidDocument).toHaveBeenCalledWith(

@@ -1,10 +1,11 @@
 import { getTenantIdOrDefault } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import type { InvoiceEntity } from '../../entities/invoice.entity';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { StoredFileRegistryService } from '../../services/stored-file-registry.service';
+import { PlatformPdfSealService } from '../../signing/services/platform-pdf-seal.service';
 import { buildProjectEffortReportStorageKey } from '../../utils/project-effort-report-storage.util';
 
 import { ProjectEffortReportPdfTemplateService } from './project-effort-report-pdf-template.service';
@@ -17,6 +18,7 @@ export class ProjectEffortReportPdfService {
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly fileStorage: FileStorageService,
     private readonly storedFileRegistry: StoredFileRegistryService,
+    @Optional() private readonly platformSeal?: PlatformPdfSealService,
   ) {}
 
   async renderPdf(viewModel: ProjectEffortReportViewModel): Promise<Uint8Array> {
@@ -40,7 +42,10 @@ export class ProjectEffortReportPdfService {
     }
 
     const pdfBytes = await this.renderPdf(stampedViewModel);
-    const content = Buffer.from(pdfBytes);
+    const unsealed = Buffer.from(pdfBytes);
+    const content = this.platformSeal
+      ? await this.platformSeal.seal(unsealed, { tenantId: getTenantIdOrDefault() })
+      : unsealed;
 
     await this.fileStorage.writeCustomerEffortReportFile(storageKey, content);
     await this.storedFileRegistry.registerFromBuffer({

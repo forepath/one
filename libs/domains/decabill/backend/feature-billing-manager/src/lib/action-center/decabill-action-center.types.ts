@@ -27,6 +27,10 @@ export const DECABILL_ACTION_TYPES = {
   offersUnsent: 'decabill.offers.unsent',
   offersExpiring: 'decabill.offers.expiring',
   offersFulfillmentFailed: 'decabill.offers.fulfillment_failed',
+  // documents and e-signatures
+  documentsAwaitingSignature: 'decabill.documents.awaiting_signature',
+  documentsExpiring: 'decabill.documents.expiring',
+  documentsDeclined: 'decabill.documents.declined',
   // payables
   supplierInvoicesDraft: 'decabill.payables.draft',
   supplierInvoicesDue: 'decabill.payables.due',

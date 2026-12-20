@@ -311,6 +311,24 @@ describe('PromotionApplicationService', () => {
       expect(result.adjustedSubtotalNet).toBe(84);
     });
 
+    it('describes the discount in the language of the invoice', async () => {
+      promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([
+        percentage({ percent: 12.5, billingPeriods: 2 }, { remainingBillingPeriods: 2 }),
+      ]);
+
+      const result = await service.calculatePromotions({
+        userId: 'user-1',
+        subscriptionId: 'sub-1',
+        chargeLines,
+        defaultTaxCategory: TaxCategory.STANDARD,
+        subscriptionChargeNet: 80,
+        language: 'de',
+      });
+
+      expect(result.applications[0].description).toBe('Aktion PROMO10 (12,5 % Rabatt)');
+      expect(result.discountLines[0].description).toBe('Aktion PROMO10 (12,5 % Rabatt)');
+    });
+
     it('lifetime discounts keep no period counter and respect the EUR cap', async () => {
       promotionRedemptionsRepository.findActiveBySubscription.mockResolvedValue([
         percentage({ percent: 50, maxDiscountNet: 30 }),

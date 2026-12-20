@@ -1,0 +1,9 @@
+{{{t "documents.email.voided.title"}}}
+
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{{t "documents.email.voided.intro" documentTitle=documentTitle documentNumber=documentNumber}}}
+{{#if reason}}
+
+{{{t "documents.email.common.reason"}}} {{{reason}}}
+{{/if}}

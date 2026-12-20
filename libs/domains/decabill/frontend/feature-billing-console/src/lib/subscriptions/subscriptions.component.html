@@ -2625,6 +2625,13 @@
           </fpc-form-field>
         </div>
       </div>
+      <framework-output-language-field
+        class="d-block"
+        controlId="profileLanguage"
+        [disabled]="(customerProfileUpdating$ | async) === true"
+        [value]="profileForm.language ?? null"
+        (valueChange)="profileForm.language = $event"
+      />
       @if (profilePostalAvailable || profileForm.preferredDeliveryChannel === 'letter') {
         <framework-delivery-preference-field
           class="d-block"

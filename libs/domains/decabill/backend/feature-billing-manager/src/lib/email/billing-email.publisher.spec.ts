@@ -500,7 +500,7 @@ describe('BillingEmailPublisher', () => {
     const changes = (emailDispatcher.publish as jest.Mock).mock.calls[0][0].templateContext.changes;
 
     expect(changes[0]).toMatchObject({ oldNet: '10.00 USD', newTotal: '11.00 USD' });
-    expect(changes[1]).toMatchObject({ oldNet: '1500 JPY', newTotal: '1600 JPY' });
+    expect(changes[1]).toMatchObject({ oldNet: '1,500 JPY', newTotal: '1,600 JPY' });
 
     (emailDispatcher.publish as jest.Mock).mockClear();
 
@@ -527,6 +527,166 @@ describe('BillingEmailPublisher', () => {
     });
 
     expect(emailDispatcher.publish).not.toHaveBeenCalled();
+  });
+
+  describe('documents and signatures', () => {
+    const document = {
+      id: 'doc-1',
+      number: 'DOC-2026-00001',
+      title: 'NDA',
+      language: 'de',
+      message: ' Bitte bis Freitag. ',
+      expiresAt: new Date('2027-01-15T00:00:00Z'),
+    };
+
+    it('routes customer signature requests via the documents group, in the document language', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({
+        ...profile,
+        notificationRouting: { documents: { email: 'legal@example.com', cc: ['ceo@example.com'] } },
+      });
+
+      await expect(
+        publisher.publishDocumentSignatureRequest({
+          document,
+          party: { id: 'p-1', kind: 'customer', userId: 'user-1', name: 'Ada Lovelace', email: 'ada@example.com' },
+          signingUrl: 'https://console/documents/doc-1/sign',
+          personalLink: false,
+          senderName: 'Acme GmbH',
+        }),
+      ).resolves.toBe(true);
+
+      expect(emailDispatcher.publish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: 'document.signature_requested',
+          to: 'legal@example.com',
+          cc: ['ceo@example.com'],
+          templateKey: 'document-signature-requested',
+          language: 'de',
+          correlationId: 'p-1',
+          templateContext: expect.objectContaining({
+            recipientName: 'Ada',
+            documentNumber: 'DOC-2026-00001',
+            documentTitle: 'NDA',
+            senderName: 'Acme GmbH',
+            message: 'Bitte bis Freitag.',
+            expiresAtLabel: expect.any(String),
+          }),
+        }),
+      );
+    });
+
+    it('sends customer emails to the party email without a documents route', async () => {
+      await publisher.publishDocumentSignatureRequest({
+        document,
+        party: { id: 'p-1', kind: 'customer', userId: 'user-1', name: 'Ada', email: 'ada@example.com' },
+        signingUrl: 'u',
+        personalLink: false,
+        reminder: true,
+        senderName: 'Acme',
+      });
+
+      expect(emailDispatcher.publish).toHaveBeenCalledWith(
+        expect.objectContaining({
+          eventType: 'document.signature_reminder',
+          to: 'ada@example.com',
+          templateKey: 'document-signature-reminder',
+        }),
+      );
+    });
+
+    it('never routes employees, external signers or signing codes', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({
+        ...profile,
+        notificationRouting: { documents: { email: 'legal@example.com', cc: [] } },
+      });
+
+      await publisher.publishDocumentSignatureRequest({
+        document,
+        party: { id: 'p-2', kind: 'external', name: 'Eve Extern', email: 'eve@example.org' },
+        signingUrl: 'https://console/sign/tok',
+        personalLink: true,
+        senderName: 'Acme',
+      });
+      await publisher.publishDocumentSigningCode({
+        document,
+        party: { id: 'p-3', kind: 'customer', userId: 'user-1', name: 'Ada', email: 'ada@example.com' },
+        code: '123456',
+        expiresAt: new Date(Date.now() + 15 * 60_000),
+      });
+
+      expect(emailDispatcher.publish).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          to: 'eve@example.org',
+          templateContext: expect.objectContaining({ recipientName: 'Eve Extern', personalLink: true }),
+        }),
+      );
+      expect(emailDispatcher.publish).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          eventType: 'document.signing_code',
+          to: 'ada@example.com',
+          templateKey: 'document-signing-code',
+          templateContext: expect.objectContaining({ code: '123456', minutes: 15 }),
+        }),
+      );
+      expect(emailDispatcher.publish.mock.calls[1][0].cc).toBeUndefined();
+    });
+
+    it('attaches the final PDF to the completion email and sends closing notices', async () => {
+      await publisher.publishDocumentCompleted({
+        document,
+        party: { id: 'p-2', kind: 'employee', userId: 'emp-1', name: 'Erik Employee', email: 'erik@acme.test' },
+        pdfStorageKey: 't/DOC-2026-00001/DOC-2026-00001-signed.pdf',
+        documentIdShort: 'a1b2c3d',
+        verifyUrl: 'https://console/verify?documentId=a1b2c3d',
+      });
+      await publisher.publishDocumentClosed('voided', {
+        document,
+        party: { id: 'p-2', kind: 'external', name: '', email: 'x@example.org' },
+        reason: 'Wrong version',
+      });
+
+      expect(emailDispatcher.publish).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          eventType: 'document.completed',
+          to: 'erik@acme.test',
+          attachments: [
+            { storageKey: 't/DOC-2026-00001/DOC-2026-00001-signed.pdf', filename: 'DOC-2026-00001-signed.pdf' },
+          ],
+          templateContext: expect.objectContaining({ documentId: 'a1b2c3d' }),
+        }),
+      );
+      expect(emailDispatcher.publish).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          eventType: 'document.voided',
+          templateKey: 'document-voided',
+          templateContext: expect.objectContaining({ reason: 'Wrong version', greetingFallback: true }),
+        }),
+      );
+    });
+
+    it('skips parties without an address', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue(null);
+
+      await expect(
+        publisher.publishDocumentClosed('expired', {
+          document,
+          party: { id: 'p', kind: 'customer', userId: 'user-1', name: 'A', email: '' },
+        }),
+      ).resolves.toBe(false);
+      await expect(
+        publisher.publishDocumentSigningCode({
+          document,
+          party: { id: 'p', kind: 'external', email: '' },
+          code: '1',
+          expiresAt: new Date(),
+        }),
+      ).resolves.toBe(false);
+      expect(emailDispatcher.publish).not.toHaveBeenCalled();
+    });
   });
 
   describe('custom notification routing', () => {
@@ -696,6 +856,169 @@ describe('BillingEmailPublisher', () => {
         }),
       );
       expect(lastPublish()).not.toHaveProperty('cc');
+    });
+  });
+
+  describe('output language', () => {
+    const languages = {
+      ofRecord: jest.fn((record: { language?: string | null } | null) => (record?.language === 'de' ? 'de' : 'en')),
+      forProfile: jest.fn((p: { language?: string | null } | null) => (p?.language === 'de' ? 'de' : 'en')),
+      defaultLanguage: jest.fn(() => 'de'),
+    };
+    let localized: BillingEmailPublisher;
+
+    beforeEach(() => {
+      localized = new BillingEmailPublisher(
+        emailDispatcher as never,
+        customerProfilesRepository as never,
+        usersRepository as never,
+        undefined,
+        languages as never,
+      );
+    });
+
+    function lastPublish(): Record<string, unknown> & { templateContext: Record<string, unknown> } {
+      return emailDispatcher.publish.mock.calls.at(-1)?.[0];
+    }
+
+    it('uses the frozen language of the issued record, not the current profile language', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({ ...profile, language: 'en' });
+
+      await localized.publishInvoiceIssued(
+        { ...invoice, totalGross: 1234.5, dueDate: new Date('2026-08-01T00:00:00Z'), language: 'de' } as never,
+        'pdf-key',
+      );
+
+      expect(languages.ofRecord).toHaveBeenCalledWith(expect.objectContaining({ invoiceNumber: 'INV-1' }));
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          templateContext: expect.objectContaining({ amountLabel: '1.234,50 EUR', dueDateLabel: '01.08.2026' }),
+        }),
+      );
+
+      await localized.publishOfferArchived(
+        { id: 'o1', userId: 'user-1', offerNumber: 'OFF-1', totalGross: 1, currency: 'EUR', language: 'de' } as never,
+        'k',
+      );
+      expect(lastPublish().language).toBe('de');
+
+      await localized.publishDunningNotice(
+        {
+          id: 'n1',
+          userId: 'user-1',
+          number: 'DUN-1',
+          levelName: 'Mahnung',
+          totalDue: 1,
+          chargesOpen: 0,
+          currency: 'EUR',
+          deadline: '2026-09-01',
+          language: 'de',
+        } as never,
+        invoice as never,
+        'k',
+      );
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          templateContext: expect.objectContaining({ deadlineLabel: '01.09.2026' }),
+        }),
+      );
+    });
+
+    it('uses the profile language for other customer emails and translates the fallback greeting', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({ email: 'billing@example.com', language: 'de' });
+
+      await localized.publishSubscriptionCanceled(
+        { id: 's1', userId: 'user-1', cancelEffectiveAt: new Date('2026-12-31T12:00:00Z') } as never,
+        'Pro',
+      );
+
+      expect(languages.forProfile).toHaveBeenCalledWith(expect.objectContaining({ language: 'de' }));
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          templateContext: {
+            recipientName: 'Kunde',
+            greetingFallback: true,
+            planName: 'Pro',
+            effectiveDate: '31.12.2026',
+          },
+        }),
+      );
+    });
+
+    it('translates the routing group names', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({ ...profile, language: 'de' });
+
+      await localized.publishNotificationRoutingChanged('user-1', ['payments', 'sales'] as never, 'old@example.com');
+
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          templateContext: { recipientName: 'Ada', groups: ['Zahlungen und Mahnungen', 'Angebote und Bestellungen'] },
+        }),
+      );
+    });
+
+    it('mails the collection agency in the tenant default language', async () => {
+      await localized.publishCollectionCaseFile({
+        to: 'agency@example.com',
+        agencyName: 'Inkasso AG',
+        caseNumber: 'CC-1',
+        invoiceNumber: 'INV-1',
+        claimTotal: 1500,
+        currency: 'EUR',
+        pdfStorageKey: 'p',
+        jsonStorageKey: 'j',
+        correlationId: 'c',
+      });
+
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          templateContext: expect.objectContaining({ amountLabel: '1.500,00 EUR' }),
+        }),
+      );
+    });
+
+    it("sends the withdrawal code in the owner's profile language", async () => {
+      await localized.publishWithdrawalConfirmation('a@example.com', 'ABC123', new Date(Date.now() + 3600_000), {
+        language: 'de',
+      });
+
+      expect(lastPublish()).toEqual(
+        expect.objectContaining({
+          language: 'de',
+          templateContext: expect.objectContaining({ expiryText: '1 Stunde' }),
+        }),
+      );
+    });
+
+    it('formats renewal dates in the profile language and leaves the date out when unknown', async () => {
+      customerProfilesRepository.findByUserId.mockResolvedValue({ ...profile, language: 'de' });
+
+      await localized.publishRenewalReminder(
+        { id: 's1', userId: 'user-1' } as never,
+        'Pro',
+        new Date('2026-09-01T08:00:00Z'),
+        {
+          billInAdvance: true,
+          periodEndDate: new Date('2026-09-30T08:00:00Z'),
+        },
+      );
+      expect(lastPublish().templateContext).toEqual(
+        expect.objectContaining({ renewalDate: '01.09.2026', periodEndDate: '30.09.2026' }),
+      );
+
+      await localized.publishRenewalReminder({ id: 's1', userId: 'user-1' } as never, 'Pro', null);
+      expect(lastPublish().templateContext).not.toHaveProperty('renewalDate');
+    });
+
+    it('falls back to English without the language service (legacy records)', async () => {
+      await publisher.publishInvoiceIssued({ ...invoice, language: null } as never, 'pdf-key');
+
+      expect(lastPublish().language).toBe('en');
     });
   });
 });

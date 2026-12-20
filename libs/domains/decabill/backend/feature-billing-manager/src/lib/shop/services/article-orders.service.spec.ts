@@ -303,8 +303,14 @@ describe('ArticleOrdersService', () => {
       null,
       'admin1',
       { articleOrderId: 'o1' },
-      expect.objectContaining({ note: expect.stringContaining('declined') }),
+      expect.objectContaining({ note: expect.any(Function) }),
     );
+
+    // The void note is rendered in the language of the voided invoice.
+    const { note } = invoiceService.voidInvoice.mock.calls[0][4] as { note: (language: string) => string };
+
+    expect(note('en')).toBe('Order ORD-2026-00001 declined');
+    expect(note('de')).toBe('Bestellung ORD-2026-00001 abgelehnt');
   });
 
   it('places a backordered order again once in stock', async () => {
@@ -596,6 +602,7 @@ describe('ArticleOrdersService', () => {
       expect(promotionApplications.calculateArticleOrderPromotions).toHaveBeenCalledWith({
         articleOrderId: 'o1',
         currency: 'EUR',
+        language: 'en',
         lines: [{ articleId: 'a1', lineNet: 199, taxCategory: 'standard' }],
       });
       expect(promotionApplications.commitRedemptionUpdatesWithRollback).toHaveBeenCalledWith(updates);

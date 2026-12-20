@@ -1,3 +1,4 @@
+import { resolveOutputLanguage, type OutputLanguage } from '@forepath/shared/backend';
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
@@ -33,6 +34,7 @@ import { AutoBillingService } from './auto-billing.service';
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingDocumentTermsConfigService } from './billing-document-terms-config.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
+import { BILLING_DEFAULT_LANGUAGE_KEY, BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
 import { EInvoiceFormatConfigService } from './e-invoice-format-config.service';
 import { InvoicePdfService } from './invoice-pdf.service';
@@ -40,6 +42,7 @@ import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
 import { OssThresholdService } from './oss-threshold.service';
 import { resolvePurchaseOrderReference } from './purchase-order-reference.util';
+import { localizeTaxNote } from './tax-treatment.service';
 
 export interface IssueDraftOptions {
   /** Issue without emailing the customer (`sentAt` stays null; the invoice can be sent later). */
@@ -83,7 +86,16 @@ export class InvoiceIssuanceService {
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly einvoiceFormats?: EInvoiceFormatConfigService,
     @Optional() private readonly preferredLetter?: PreferredLetterService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
+
+  /** Output language frozen on issue: the customer's language (profile → tenant default → en). */
+  private customerLanguage(profile: { language?: string | null }): OutputLanguage {
+    return (
+      this.languages?.forProfile(profile) ??
+      resolveOutputLanguage(profile.language, process.env[BILLING_DEFAULT_LANGUAGE_KEY])
+    );
+  }
 
   async issueDraft(invoiceId: string, options?: IssueDraftOptions): Promise<InvoiceEntity> {
     const invoice = await this.invoicesRepository.findByIdOrThrow(invoiceId);
@@ -105,7 +117,11 @@ export class InvoiceIssuanceService {
       ? await this.subscriptionsRepository.findByIdOrThrow(invoice.subscriptionId)
       : null;
     const plan = subscription ? await this.servicePlansRepository.findByIdOrThrow(subscription.planId) : null;
-    const terms = this.documentTermsConfig.resolve(
+    // The document language is frozen on issue (kept when already set): regenerated PDFs, credit notes and copies
+    // reuse it. Texts snapshotted onto the invoice (tax note, default delivery terms text) are written in it.
+    const language = invoice.language ? resolveOutputLanguage(invoice.language) : this.customerLanguage(profile);
+    const terms = this.documentTermsConfig.resolveFor(
+      language,
       options?.terms,
       documentTermsLayerFromFields(invoice),
       documentTermsLayerFromFields(plan),
@@ -138,6 +154,8 @@ export class InvoiceIssuanceService {
       await manager.getRepository(InvoiceEntity).update(invoiceId, {
         invoiceNumber: allocated,
         paymentReference,
+        language,
+        taxNote: localizeTaxNote(invoice.taxNote, language),
         einvoiceFormat: this.einvoiceFormats?.resolveForBuyer(profile) ?? null,
         status: isPromotionalZeroBalance ? InvoiceStatus.PAID : InvoiceStatus.ISSUED,
         issuedAt,

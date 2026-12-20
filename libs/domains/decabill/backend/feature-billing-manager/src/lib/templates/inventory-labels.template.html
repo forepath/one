@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <meta charset="utf-8" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -137,15 +137,17 @@
       {{#each this}}
       <div class="label {{kind}}">
         {{#if property}}
-        <span class="owner-kicker">Property of</span>
+        <span class="owner-kicker">{{t "inventory.label.propertyOf"}}</span>
         <span class="owner-name">{{ownerName}}</span>
         {{#if ownerAddress}}<span class="meta">{{ownerAddress}}</span>{{/if}}
         <div class="barcode">{{{barcodeSvg}}}</div>
         <span class="meta">{{title}}</span>
-        {{#if ownerContact}}<span class="meta">If found, please contact {{ownerContact}}</span>{{/if}} {{else}}
+        {{#if ownerContact}}<span class="meta">{{t "inventory.label.ifFound" contact=ownerContact}}</span>{{/if}}
+        {{else}}
         <span class="title">{{title}}</span>
         <div class="barcode">{{{barcodeSvg}}}</div>
-        {{#if serialNumber}}<span class="meta">S/N <span class="mono">{{serialNumber}}</span></span
+        {{#if serialNumber}}<span class="meta"
+          >{{t "inventory.label.serialNumber"}} <span class="mono">{{serialNumber}}</span></span
         >{{/if}} {{/if}}
       </div>
       {{/each}}

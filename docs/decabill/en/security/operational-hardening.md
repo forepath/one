@@ -98,6 +98,19 @@ Browser-originated **state-changing** requests can be restricted by origin allow
 
 When enabled, `/admin/queues` uses HTTP Basic auth and bypasses API HybridAuthGuard so operators can manage jobs. Restrict network access to this path in production. See **[Background jobs](../deployment/background-jobs.md)**.
 
+## Documents, e-signatures and public endpoints
+
+[Documents and e-signatures](../features/documents-and-signatures.md) add unauthenticated endpoints and key material. Implemented controls:
+
+- **Public endpoints** (`/public/documents/sign/{token}*` for external signers, `/public/documents/verify*` for the `/verify` page) are throttled to 10 requests per minute per client and answer with `Cache-Control: no-store`. Unknown, expired, replaced, voided, declined and expired-document links all answer the same `404`, so links cannot be probed.
+- **Tokens and codes**: signing link tokens have 256 bits and are stored as SHA-256 only; emailed signing codes are stored encrypted, expire after `DOCUMENT_SIGNING_CODE_TTL_MINUTES` and allow 5 attempts; confirmation tokens are single-use, stored as SHA-256 and valid for 30 minutes. Codes and tokens are never logged. Void, decline, expiry and party replacement invalidate links, codes and confirmations.
+- **Signer confirmation**: a signer key is only used after the signer confirmed (identity step-up with password and second factor, or an emailed code); paper signatures uploaded by an employee on a signer's behalf are recorded with the uploader.
+- **Keys**: a per-tenant CA, platform seal key and signer keys; private keys are encrypted at rest (AES-256-GCM, `ENCRYPTION_KEY`) and never returned by the API. Retired keys stay for verification. The platform key rotates automatically (`DOCUMENT_PLATFORM_KEY_ROTATION_DAYS`) or manually (admins only).
+- **Stored-file signatures**: HMAC key ring `BILLING_FILE_SIGNING_KEYS` with key ids (v2), legacy single secret verifiable (v1); production fails closed when neither is configured.
+- **Content and uploads**: document markdown is rendered without raw HTML (links only `http(s)` and `mailto`), variables come from an allowlist and are escaped; PDFs are rendered by Playwright with JavaScript off and network blocked. Uploaded PDFs and scans are checked by content (PDF, JPEG, PNG) and limited to 15 MiB; signature images are PNG only (512 KiB, 2,000 px). Verification uploads are hashed in memory and never stored.
+- **Integrity**: the frozen content PDF is checked against its SHA-256 before completion; the final PDF carries one embedded signature per signer and the platform seal; webhook payloads carry ids, numbers, states and counts only (no names, emails, field values, reasons or evidence).
+- **Trust**: the tenant root certificate is self-generated, so PDF readers show "validity unknown" until it is trusted; admins download the root certificates for that purpose.
+
 ## Provisioning SSH
 
 Script may configure root SSH for first-boot automation. See **DR-001** in **[Accepted risks](./accepted-risks.md)**.

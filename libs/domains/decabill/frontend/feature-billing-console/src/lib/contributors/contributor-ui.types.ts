@@ -12,6 +12,8 @@ export type ServiceDetailTabComponent = Type<{
 
 export interface ContributorNavItem {
   activePaths: string[];
+  /** Paths below an active path that belong to another item (e.g. Documents is not active on its Templates page). */
+  inactivePaths?: string[];
   icon: string;
   label: string;
   navKey?: string;

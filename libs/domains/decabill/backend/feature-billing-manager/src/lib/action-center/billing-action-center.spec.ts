@@ -20,6 +20,7 @@ import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
+import { BillingSignaturesActionSource } from './billing-signatures.action-source';
 import { BillingVehiclesActionSource } from './billing-vehicles.action-source';
 import { DECABILL_ACTION_TYPES } from './decabill-action-center.types';
 
@@ -85,6 +86,7 @@ describe('Decabill action center sources', () => {
       new BillingDunningActionSource(runner as never),
       new BillingCostCentersActionSource(runner as never),
       new BillingVehiclesActionSource(runner as never),
+      new BillingSignaturesActionSource(runner as never),
       setupSource(runner, { accounting: true, datev: true, global: true }),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
@@ -120,6 +122,7 @@ describe('Decabill action center sources', () => {
       new BillingDunningActionSource(runner as never),
       new BillingCostCentersActionSource(runner as never),
       new BillingVehiclesActionSource(runner as never),
+      new BillingSignaturesActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
 
@@ -208,6 +211,50 @@ describe('Decabill action center sources', () => {
           }),
         ],
       }),
+    ]);
+  });
+
+  it('lists employee signatures (restricted to the signer), expiring and declined documents', async () => {
+    const { captured, runner } = recordingRunner((sql) =>
+      sql.includes('billing_document_parties')
+        ? [
+            {
+              id: 'party-1',
+              document_id: 'doc-1',
+              number: 'DOC-2026-00001',
+              title: 'NDA',
+              signer_user_id: 'u-7',
+              at: new Date('2026-11-20T10:00:00Z'),
+              expires_at: new Date('2026-12-20T10:00:00Z'),
+              total: '3',
+            },
+          ]
+        : sql.includes("d.status = 'declined'")
+          ? [{ id: 'doc-2', document_id: 'doc-2', number: 'DOC-2026-00002', title: 'Lease', at: null, total: '1' }]
+          : [],
+    );
+    const groups = await new BillingSignaturesActionSource(runner as never).collect(context);
+
+    expect(groups.map((group) => [group.type, group.category, group.total])).toEqual([
+      ['decabill.documents.awaiting_signature', 'documents', 3],
+      ['decabill.documents.declined', 'documents', 1],
+    ]);
+    expect(groups[0].items[0]).toEqual({
+      id: 'party-1',
+      occurredAt: '2026-11-20T10:00:00.000Z',
+      params: {
+        documentId: 'doc-1',
+        number: 'DOC-2026-00001',
+        title: 'NDA',
+        expiresAt: '2026-12-20T10:00:00.000Z',
+        signerUserId: 'u-7',
+      },
+    });
+    expect(captured.find(({ sql }) => sql.includes('expires_at <= $4'))?.params).toEqual([
+      'tenant-a',
+      200,
+      context.now,
+      new Date('2026-11-27T10:00:00Z'),
     ]);
   });
 
@@ -388,7 +435,12 @@ describe('AdminActionCenterController (Decabill)', () => {
   it('resolves admins and managers of the request tenant', () => {
     expect(
       runWithTenantId('tenant-a', () => resolveBillingActionCenterViewer(request({ id: 'u-1', roles: ['manager'] }))),
-    ).toEqual({ userId: 'u-1', role: 'manager', scopeKey: 'tenant-a' });
+    ).toEqual({
+      userId: 'u-1',
+      role: 'manager',
+      scopeKey: 'tenant-a',
+      restriction: { param: 'signerUserId', values: ['u-1'] },
+    });
   });
 
   it('accepts personal access tokens of admins (scope enforced by the PAT guard)', () => {
@@ -398,7 +450,13 @@ describe('AdminActionCenterController (Decabill)', () => {
           request({ id: 'u-1', roles: ['admin'], amr: ['pat'], scopes: ['action_center:admin'] }),
         ),
       ),
-    ).toEqual({ userId: 'u-1', role: 'admin', scopeKey: 'tenant-a', groupFilter: expect.any(Function) });
+    ).toEqual({
+      userId: 'u-1',
+      role: 'admin',
+      scopeKey: 'tenant-a',
+      restriction: { param: 'signerUserId', values: ['u-1'] },
+      groupFilter: expect.any(Function),
+    });
   });
 
   it.each([
@@ -446,7 +504,12 @@ describe('AdminActionCenterController (Decabill)', () => {
       await controller.removeSilence(req, 's-1');
     });
 
-    const viewer = { userId: 'u-1', role: 'admin', scopeKey: 'tenant-a' };
+    const viewer = {
+      userId: 'u-1',
+      role: 'admin',
+      scopeKey: 'tenant-a',
+      restriction: { param: 'signerUserId', values: ['u-1'] },
+    };
 
     expect(actionCenter.getView).toHaveBeenCalledWith(viewer);
     expect(actionCenter.silence).toHaveBeenCalledWith(viewer, {
@@ -482,7 +545,12 @@ describe('BillingActionCenterGateway', () => {
     });
     const result = (await authenticate()) as { viewer: unknown; revalidate: () => Promise<unknown> };
 
-    expect(result.viewer).toEqual({ userId: 'u-1', role: 'manager', scopeKey: 'default' });
+    expect(result.viewer).toEqual({
+      userId: 'u-1',
+      role: 'manager',
+      scopeKey: 'default',
+      restriction: { param: 'signerUserId', values: ['u-1'] },
+    });
     // Machine tokens are rejected by the auth service itself: no `websocket` option.
     expect(socketAuthService.validateAndGetUser).toHaveBeenCalledWith('Bearer t', 'default', { transportSocket: {} });
     expect(usersRepository.findByIdForTenant).toHaveBeenCalledWith('u-1', 'default');

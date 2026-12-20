@@ -1,16 +1,19 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { outputFormatter, type OutputFormatter } from '@forepath/shared/backend';
 import { FileStorageScope, FileStorageService } from '@forepath/shared/backend/util-file-storage';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
-import * as Handlebars from 'handlebars';
+import type * as Handlebars from 'handlebars';
 import { DataSource } from 'typeorm';
 
+import { BILLING_MESSAGES, billingPdfHandlebars } from '../../i18n/billing-messages';
 import {
   BillingDocumentBrandingConfigService,
   DEFAULT_DOCUMENT_BRANDING,
 } from '../../services/billing-document-branding-config.service';
 import { BillingIssuerConfigService } from '../../services/billing-issuer-config.service';
+import { BillingOutputLanguageService } from '../../services/billing-output-language.service';
 import { InvoicePdfHtmlRendererService } from '../../services/invoice-pdf-html-renderer.service';
 import { VehicleAttachmentOwner, VehicleTripStatus, VehicleTripType } from '../constants/vehicle.constants';
 import { VehicleAccidentEntity } from '../entities/vehicle-accident.entity';
@@ -44,14 +47,17 @@ function template(fileName: string): Handlebars.TemplateDelegate {
     throw new Error(`PDF template not found (${fileName})`);
   }
 
-  const compiled = Handlebars.compile(fs.readFileSync(file, 'utf-8'));
+  const compiled = billingPdfHandlebars.compile(fs.readFileSync(file, 'utf-8'));
 
   templates.set(fileName, compiled);
 
   return compiled;
 }
 
-/** Logbook (per vehicle and year) and accident report PDFs, in the print style of the other documents. */
+/**
+ * Logbook (per vehicle and year) and accident report PDFs, in the print style of the other documents. Both are internal
+ * documents in the tenant default language (resolved per generation; they are not archived).
+ */
 @Injectable()
 export class VehicleDocumentsPdfService {
   constructor(
@@ -59,6 +65,7 @@ export class VehicleDocumentsPdfService {
     private readonly htmlRenderer: InvoicePdfHtmlRendererService,
     private readonly issuerConfig: BillingIssuerConfigService,
     private readonly fileStorage: FileStorageService,
+    private readonly outputLanguage: BillingOutputLanguageService,
     @Optional() private readonly brandingConfig?: BillingDocumentBrandingConfigService,
   ) {}
 
@@ -68,6 +75,10 @@ export class VehicleDocumentsPdfService {
     year: number,
   ): Promise<{ content: Buffer; fileName: string; tenantId: string }> {
     const vehicle = await this.vehicle(scope, vehicleId);
+    const lang = this.outputLanguage.defaultLanguage();
+    const translate = BILLING_MESSAGES.forLanguage(lang);
+    const format = outputFormatter(lang);
+    const km = (value: number) => formatKm(format, value);
     const tz = timeZone();
     // The logbook year follows the local calendar of the books (BILLING_ACCOUNTING_TIMEZONE).
     const trips = await this.dataSource
@@ -88,7 +99,8 @@ export class VehicleDocumentsPdfService {
     const total = sum();
     const privateKm = sum(VehicleTripType.PRIVATE);
     const html = template('vehicle-logbook-pdf.template.html')({
-      title: 'Vehicle logbook',
+      lang,
+      title: translate('vehicle.logbook.title'),
       companyName: this.issuerConfig.getConfig().name,
       branding: this.branding(),
       year,
@@ -107,10 +119,10 @@ export class VehicleDocumentsPdfService {
         corrected: t.revision > 1,
         voided: t.status === VehicleTripStatus.VOIDED,
         voidReason: t.voidReason ?? '',
-        period: period(t.startedAt, t.endedAt, tz),
+        period: period(format, t.startedAt, t.endedAt, tz),
         odometer: `${km(t.startOdometerKm)} – ${km(t.endOdometerKm)}`,
         distance: km(t.endOdometerKm - t.startOdometerKm),
-        type: TRIP_TYPE_LABELS[t.tripType] ?? t.tripType,
+        type: TRIP_TYPE_KEYS[t.tripType] ? translate(TRIP_TYPE_KEYS[t.tripType]) : t.tripType,
         route:
           t.tripType === VehicleTripType.PRIVATE
             ? '—'
@@ -121,18 +133,18 @@ export class VehicleDocumentsPdfService {
           t.tripType === VehicleTripType.BUSINESS
             ? [t.purpose, t.businessPartner].filter(Boolean).join(' / ') || '—'
             : t.tripType === VehicleTripType.COMMUTE
-              ? 'Home – first place of work'
-              : 'Private',
+              ? translate('vehicle.logbook.commutePurpose')
+              : translate('vehicle.tripType.private'),
         driver: t.driverName || (t.driverUserId ? users.get(t.driverUserId) : null) || '—',
       })),
       totals: {
         business: km(sum(VehicleTripType.BUSINESS)),
         commute: km(sum(VehicleTripType.COMMUTE)),
         private: km(privateKm),
-        privateShare: total > 0 ? `${((privateKm * 100) / total).toFixed(1)} %` : '—',
+        privateShare: total > 0 ? format.percent((privateKm * 100) / total, 1) : '—',
         total: km(total),
       },
-      generatedAt: `${formatLocal(new Date(), tz)} (${tz})`,
+      generatedAt: `${format.dateTime(new Date(), tz)} (${tz})`,
     });
     const content = Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html));
 
@@ -184,9 +196,14 @@ export class VehicleDocumentsPdfService {
       otherFiles.push(file.caption ? `${file.caption} (${file.fileName})` : file.fileName);
     }
 
-    const money = (value: string | null) => (value === null ? '—' : `${Number(value).toFixed(2)} ${accident.currency}`);
+    const lang = this.outputLanguage.defaultLanguage();
+    const t = BILLING_MESSAGES.forLanguage(lang);
+    const format = outputFormatter(lang);
+    const tz = timeZone();
+    const money = (value: string | null) => (value === null ? '—' : format.amount(value, accident.currency));
     const html = template('vehicle-accident-report-pdf.template.html')({
-      title: 'Accident report',
+      lang,
+      title: t('vehicle.accident.title'),
       companyName: this.issuerConfig.getConfig().name,
       branding: this.branding(),
       vehicle: {
@@ -194,22 +211,22 @@ export class VehicleDocumentsPdfService {
       },
       accident: {
         accidentNumber: accident.accidentNumber,
-        occurredAt: `${formatLocal(accident.occurredAt, timeZone())} (${timeZone()})`,
-        status: accident.status.replace(/_/g, ' '),
-        fault: accident.fault,
+        occurredAt: `${format.dateTime(accident.occurredAt, tz)} (${tz})`,
+        status: translateOr(t, `vehicle.accident.statusValue.${accident.status}`, accident.status.replace(/_/g, ' ')),
+        fault: translateOr(t, `vehicle.accident.faultValue.${accident.fault}`, accident.fault),
         driver: accident.driverName || (accident.driverUserId ? users.get(accident.driverUserId) : null) || '—',
         location:
           accident.address ||
           (accident.lat !== null && accident.lon !== null ? `${accident.lat}, ${accident.lon}` : '—'),
-        odometer: accident.odometerKm !== null ? km(accident.odometerKm) : '—',
-        drivable: accident.vehicleDrivable ? 'Yes' : 'No',
+        odometer: accident.odometerKm !== null ? formatKm(format, accident.odometerKm) : '—',
+        drivable: accident.vehicleDrivable ? t('common.yes') : t('common.no'),
         description: accident.description,
         circumstances: accident.circumstances,
         conditions: accident.conditions || '—',
-        injuries: accident.injuries ? accident.injuriesDescription || 'Yes' : 'None',
+        injuries: accident.injuries ? accident.injuriesDescription || t('common.yes') : t('common.none'),
         police: accident.policeInvolved
-          ? [accident.policeStation, accident.policeReportNumber].filter(Boolean).join(', ') || 'Yes'
-          : 'Not involved',
+          ? [accident.policeStation, accident.policeReportNumber].filter(Boolean).join(', ') || t('common.yes')
+          : t('vehicle.accident.policeNotInvolved'),
         damageDescription: accident.damageDescription,
         insurer: accident.insurer || '—',
         claimNumber: accident.insuranceClaimNumber || '—',
@@ -227,7 +244,8 @@ export class VehicleDocumentsPdfService {
       witnesses: (accident.witnesses ?? []).map((w) => [w.name, w.address, w.phone].filter(Boolean).join(', ')),
       photos,
       otherFiles,
-      generatedAt: `${formatLocal(new Date(), timeZone())} (${timeZone()})`,
+      otherFilesLabel: otherFiles.join(', '),
+      generatedAt: `${format.dateTime(new Date(), tz)} (${tz})`,
     });
     const content = Buffer.from(await this.htmlRenderer.renderHtmlToPdf(html));
 
@@ -268,14 +286,19 @@ export class VehicleDocumentsPdfService {
   }
 }
 
-const TRIP_TYPE_LABELS: Record<string, string> = {
-  business: 'Business',
-  private: 'Private',
-  commute: 'Commute',
+const TRIP_TYPE_KEYS: Record<string, string> = {
+  business: 'vehicle.tripType.business',
+  private: 'vehicle.tripType.private',
+  commute: 'vehicle.tripType.commute',
 };
 
-function km(value: number): string {
-  return `${value.toLocaleString('en-US')} km`;
+/** Translation of a key derived from stored data (enum values); unknown values print as given. */
+function translateOr(translate: (key: string) => string, key: string, fallback: string): string {
+  return BILLING_MESSAGES.has(key) ? translate(key) : fallback;
+}
+
+function formatKm(format: OutputFormatter, value: number): string {
+  return `${format.number(value)} km`;
 }
 
 /** Time zone of the books (logbook dates are local dates). */
@@ -291,17 +314,12 @@ function timeZone(): string {
   }
 }
 
-function formatLocal(date: Date, tz: string): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: tz, dateStyle: 'short', timeStyle: 'short' }).format(date);
-}
+function period(format: OutputFormatter, from: Date, to: Date, tz: string): string {
+  const fromDay = format.date(from, tz);
 
-function period(from: Date, to: Date, tz: string): string {
-  const day = new Intl.DateTimeFormat('en-GB', { timeZone: tz, dateStyle: 'short' });
-  const time = new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeStyle: 'short' });
-
-  return day.format(from) === day.format(to)
-    ? `${day.format(from)} ${time.format(from)}–${time.format(to)}`
-    : `${formatLocal(from, tz)} – ${formatLocal(to, tz)}`;
+  return fromDay === format.date(to, tz)
+    ? `${fromDay} ${format.time(from, tz)}–${format.time(to, tz)}`
+    : `${format.dateTime(from, tz)} – ${format.dateTime(to, tz)}`;
 }
 
 function safeName(value: string): string {

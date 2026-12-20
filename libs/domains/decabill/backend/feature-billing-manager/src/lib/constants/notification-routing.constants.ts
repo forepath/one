@@ -21,6 +21,8 @@ export enum NotificationRoutingGroup {
   CONTRACTS = 'contracts',
   /** Configuration changes, add-ons and access notices of running services. */
   SERVICE = 'service',
+  /** Signature requests, reminders, signed documents and notices of documents (customer signers and recipients). */
+  DOCUMENTS = 'documents',
 }
 
 export const NOTIFICATION_ROUTING_GROUPS: readonly NotificationRoutingGroup[] = Object.values(NotificationRoutingGroup);
@@ -50,6 +52,8 @@ export const NON_ROUTABLE_EMAIL_EVENTS = [
   'customer_profile.notification_routing_changed',
   // Security alert (the SSH key was revealed): must reach the account owner, never a rerouted address.
   'subscription.ssh_access_granted',
+  // Confirmation code of a signature: part of the signer's identity check, always to the party's own address.
+  'document.signing_code',
 ] as const satisfies readonly BillingEmailEventType[];
 
 export type NonRoutableEmailEventType = (typeof NON_ROUTABLE_EMAIL_EVENTS)[number];
@@ -84,6 +88,12 @@ export const NOTIFICATION_ROUTING_GROUP_BY_EVENT: Readonly<Record<RoutableEmailE
   'addon.deactivated': NotificationRoutingGroup.SERVICE,
   'addon.provision_failed': NotificationRoutingGroup.SERVICE,
   'addon.teardown_failed': NotificationRoutingGroup.SERVICE,
+  'document.signature_requested': NotificationRoutingGroup.DOCUMENTS,
+  'document.signature_reminder': NotificationRoutingGroup.DOCUMENTS,
+  'document.completed': NotificationRoutingGroup.DOCUMENTS,
+  'document.declined': NotificationRoutingGroup.DOCUMENTS,
+  'document.voided': NotificationRoutingGroup.DOCUMENTS,
+  'document.expired': NotificationRoutingGroup.DOCUMENTS,
 };
 
 /**

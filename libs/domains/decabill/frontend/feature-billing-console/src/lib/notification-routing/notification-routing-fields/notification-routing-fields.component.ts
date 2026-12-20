@@ -46,6 +46,7 @@ export class NotificationRoutingFieldsComponent {
     sales: $localize`:@@featureNotificationRouting-hintSales:Offers, order confirmations and shipment notices.`,
     contracts: $localize`:@@featureNotificationRouting-hintContracts:Renewal reminders, price changes, cancellations and withdrawals.`,
     service: $localize`:@@featureNotificationRouting-hintService:Configuration changes, add-ons and access notices.`,
+    documents: $localize`:@@featureNotificationRouting-hintDocuments:Signature requests, reminders, signed documents and document notices.`,
   };
 
   /** Fields are shown for groups with a route (or carbon copies) and for groups opened via "Set recipient". */

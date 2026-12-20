@@ -27,12 +27,15 @@ import {
 } from '../utils/config-change-billing-source-ref.util';
 import { creditFromInvoiceSnapshot } from '../utils/credit-snapshot.util';
 import { minBillableAmount, openPositionCurrency, roundCurrencyAmount } from '../utils/currency-amount.util';
+import { customerLineLanguage, lineText } from '../utils/line-text.util';
 import { invoiceCountsTowardOssLedger } from '../utils/oss-ledger.util';
 import { resolvePlanTaxCategory } from '../utils/plan-tax.utils';
 
 import { BillingAuditLogService } from './billing-audit-log.service';
 import { BillingIssuerConfigService } from './billing-issuer-config.service';
+import { BillingOutputLanguageService } from './billing-output-language.service';
 import { DocumentSettlementService } from './document-settlement.service';
+import { documentLanguageOf } from './invoice-pdf-amount.util';
 import { InvoicePdfService } from './invoice-pdf.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
 import { resolveInvoicingPeriod } from './invoicing-period.util';
@@ -106,6 +109,7 @@ export class SubscriptionConfigChangeBillingService {
     @Optional() private readonly billingNotificationPublisher?: BillingNotificationPublisher,
     @Optional() @Inject(ACCOUNTING_POSTING_PORT) private readonly postingPort?: AccountingPostingPort,
     @Optional() private readonly ossThresholdService?: OssThresholdService,
+    @Optional() private readonly languages?: BillingOutputLanguageService,
   ) {}
 
   async apply(params: ConfigChangeBillingParams): Promise<SubscriptionConfigChangeBillingOutcome> {
@@ -170,8 +174,10 @@ export class SubscriptionConfigChangeBillingService {
       carrySourceRef: configChangeCarrySourceRef(params.change.id),
       adjustmentKinds: CONFIG_CHANGE_ADJUSTMENT_KINDS,
       creditReason: CONFIG_CHANGE_CREDIT_REASON,
-      description: `Configuration change ${params.change.id} (${params.subscription.number})`,
-      creditLineDescription: `Configuration change ${params.change.id} credit (${params.subscription.number})`,
+      description: (language) =>
+        lineText(language, 'configChange', { id: params.change.id, number: params.subscription.number }),
+      creditLineDescription: (language) =>
+        lineText(language, 'configChangeCredit', { id: params.change.id, number: params.subscription.number }),
       auditProcess: 'subscription.config_change.billing',
       auditIdKey: 'configChangeId',
       auditIdValue: params.change.id,
@@ -301,6 +307,8 @@ export class SubscriptionConfigChangeBillingService {
     }
 
     const taxCategory = resolvePlanTaxCategory(plan);
+    // Credit notes are in the language of the invoice they correct (their line text too).
+    const creditLineDescription = params.creditLineDescription(documentLanguageOf(invoice));
     const { storageKey, documentNumber } = await this.invoicePdfService.generatePartialCreditDocumentAndStore(
       invoice,
       changedAt,
@@ -310,7 +318,7 @@ export class SubscriptionConfigChangeBillingService {
       resolveInvoicingPeriod(invoice, subscription, plan),
       creditNet,
       creditGross,
-      params.creditLineDescription,
+      creditLineDescription,
       changedAt.getTime().toString(36),
       taxCategory,
     );
@@ -322,10 +330,12 @@ export class SubscriptionConfigChangeBillingService {
       creditTax: snapshotCredit.tax,
       taxRate: snapshotCredit.taxRate,
       pdfStorageKey: storageKey,
+      // Credit notes are in the language of the invoice they correct.
+      language: documentLanguageOf(invoice),
       reason: params.creditReason,
       withdrawnAt: changedAt,
       taxCategory,
-      description: params.creditLineDescription,
+      description: creditLineDescription,
       sourceRef: params.primarySourceRef,
     });
 
@@ -481,7 +491,8 @@ export class SubscriptionConfigChangeBillingService {
     await this.openPositionsRepository.createUniqueBySourceRef({
       subscriptionId: params.subscription.id,
       userId: params.subscription.userId,
-      description: params.description,
+      // Printed on the customer's next invoice: in the customer's language.
+      description: params.description(await customerLineLanguage(this.languages, params.subscription.userId)),
       billUntil: params.changedAt,
       skipIfNoBillableAmount: true,
       adjustmentNet: adjustmentNet.toFixed(4),

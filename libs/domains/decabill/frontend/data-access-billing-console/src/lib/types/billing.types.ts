@@ -1330,6 +1330,8 @@ export interface CustomerProfileResponse {
   phone?: string | null;
   /** Custom notification routing by group (empty = everything goes to `email`). */
   notificationRouting?: NotificationRouting;
+  /** Preferred output language of documents and emails (`en`, `de`); null = tenant default language. */
+  language?: string | null;
   /** `email` (default) or `letter`: documents are also posted, in addition to the email. */
   preferredDeliveryChannel?: CustomerDeliveryPreference;
   /** Letters can be chosen (the tenant has a configured postal provider). */
@@ -1386,6 +1388,8 @@ export interface CustomerProfileDto {
   phone?: string;
   /** Custom notification routing; replaces the stored routing as a whole when given. */
   notificationRouting?: NotificationRouting | null;
+  /** Preferred output language (`en`, `de`); null / '' = tenant default language. */
+  language?: string | null;
   preferredDeliveryChannel?: CustomerDeliveryPreference;
   /** E-invoice format override; null / empty = issuer default. */
   einvoiceFormat?: string | null;

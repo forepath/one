@@ -40,6 +40,8 @@ export interface EmailDeliverJobPayload {
   /** AES-256-GCM sealed sensitive template fields (OTP/reset codes). */
   encryptedTemplateSecrets?: string;
   attachments?: EmailAttachmentRef[];
+  /** Output language of the email (resolved at publish time); the module default language applies when absent. */
+  language?: string;
   attempt: number;
   maxAttempts?: number;
 }
@@ -53,6 +55,8 @@ export interface EmailPublishContext {
   templateKey: string;
   templateContext: Record<string, unknown>;
   attachments?: EmailAttachmentRef[];
+  /** Output language (`en`, `de`, ...); the module default language applies when absent. */
+  language?: string;
   correlationId?: string;
 }
 

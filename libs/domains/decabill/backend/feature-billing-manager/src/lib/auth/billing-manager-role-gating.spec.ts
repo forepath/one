@@ -12,7 +12,11 @@ const libDir = join(__dirname, '..');
  * Admin-only on purpose: managers may not change tenant / global settings, nor manage employee profiles (the staff
  * records of admins and managers).
  */
-const ADMIN_ONLY_CONTROLLERS = ['AdminBillingSettingsController', 'AdminEmployeeProfilesController'];
+const ADMIN_ONLY_CONTROLLERS = [
+  'AdminBillingSettingsController',
+  'AdminEmployeeProfilesController',
+  'AdminSigningKeysController',
+];
 
 function findControllerFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

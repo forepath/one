@@ -1,12 +1,12 @@
-Statutory withdrawal completed
+{{{t "email.subscriptionWithdrawn.title"}}}
 
-Dear {{recipientName}},
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
 
-Your statutory withdrawal for subscription "{{planName}}"{{#if subscriptionNumber}} ({{subscriptionNumber}}){{/if}} is complete. Access has been removed.
+{{#if subscriptionNumber}}{{{t "email.subscriptionWithdrawn.intro" subscription=(t "email.common.subscriptionNameWithNumber" planName=planName subscriptionNumber=subscriptionNumber)}}}{{else}}{{{t "email.subscriptionWithdrawn.intro" subscription=(t "email.common.subscriptionName" planName=planName)}}}{{/if}}
 {{#if withdrawnAt}}
-Withdrawal date: {{withdrawnAt}}
+{{{t "email.subscriptionWithdrawn.withdrawalDate"}}} {{withdrawnAt}}
 {{/if}}
 
-If a refund or credit note applies for unused prepaid time, it is processed separately and you will receive a dedicated credit note email when available.
+{{{t "email.subscriptionWithdrawn.refund"}}}
 
-If this was unexpected, please contact support.
+{{{t "email.subscriptionWithdrawn.unexpected"}}}
