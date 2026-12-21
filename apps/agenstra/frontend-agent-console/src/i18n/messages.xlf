@@ -13125,6 +13125,84 @@
       <trans-unit id="webhookEvent-document_building_block-version_published-description" datatype="html">
         <source>Sent when a new version of a text building block is published.</source>
       </trans-unit>
+      <trans-unit id="webhookEvent-addon-action_performed-label" datatype="html">
+        <source>Add-on action performed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-addon-action_performed-description" datatype="html">
+        <source>An action of a module add-on was performed on a service (e.g. a container restart, a scan or a firewall change).</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-completed-label" datatype="html">
+        <source>Antivirus scan completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-completed-description" datatype="html">
+        <source>An antivirus scan of a service finished.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-failed-label" datatype="html">
+        <source>Antivirus scan failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-failed-description" datatype="html">
+        <source>An antivirus scan of a service could not be completed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_threat-detected-label" datatype="html">
+        <source>Threats detected</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_threat-detected-description" datatype="html">
+        <source>An antivirus scan found infected files on a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-created-label" datatype="html">
+        <source>Firewall rule created</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-created-description" datatype="html">
+        <source>A firewall rule was added through the Network Manager.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-deleted-label" datatype="html">
+        <source>Firewall rule deleted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-deleted-description" datatype="html">
+        <source>A firewall rule was removed through the Network Manager.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-applied-label" datatype="html">
+        <source>Network change applied</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-applied-description" datatype="html">
+        <source>A network or firewall change was applied and confirmed on a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-rolled_back-label" datatype="html">
+        <source>Network change rolled back</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-rolled_back-description" datatype="html">
+        <source>A network or firewall change was rolled back automatically because the service could not be reached afterwards.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-completed-label" datatype="html">
+        <source>System update completed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-completed-description" datatype="html">
+        <source>A package update, installation or removal finished on a service.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-failed-label" datatype="html">
+        <source>System update failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-failed-description" datatype="html">
+        <source>A package update, installation or removal failed on a service.</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-antivirus-label" datatype="html">
+        <source>Antivirus</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-antivirus-description" datatype="html">
+        <source>Antivirus status, signature updates, scans and quarantine of services (Antivirus add-on)</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-system_updates-label" datatype="html">
+        <source>System updates</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-system_updates-description" datatype="html">
+        <source>Pending updates, package upgrades, holds and automatic updates of services (Update Manager add-on)</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-network-label" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-network-description" datatype="html">
+        <source>Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

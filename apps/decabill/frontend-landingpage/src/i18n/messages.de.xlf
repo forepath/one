@@ -3166,6 +3166,10 @@
         <source>Paddle covers checkout terms as merchant of record but offers no contract drafting or signature collection for your own agreements.</source>
         <target state="translated">Paddle deckt als Merchant of Record die Checkout-Bedingungen ab, bietet aber keine Vertragserstellung oder Unterschriftensammlung für eigene Vereinbarungen.</target>
       </trans-unit>
+      <trans-unit id="featureDecabillHome-howPointServerTools" datatype="html">
+        <source>Servers come with containers, antivirus, system updates and firewall management built in</source>
+        <target>Server bringen Container-, Antivirus-, Update- und Firewall-Verwaltung direkt mit</target>
+      </trans-unit>
   </body>
   </file>
 </xliff>

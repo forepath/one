@@ -2,11 +2,14 @@ import { Module } from '@nestjs/common';
 
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AgenstraManagerContributorModule } from './contributors/agenstra-manager/agenstra-manager.contributor.module';
+import { AntivirusContributorModule } from './contributors/antivirus/antivirus.contributor.module';
 import { CONTAINER_MANAGER_NEST_REGISTRATION } from './contributors/container-manager/container-manager.contributor.module';
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
 import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
 import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
+import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
+import { UpdateManagerContributorModule } from './contributors/update-manager/update-manager.contributor.module';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
 
 @Module({})
@@ -21,6 +24,9 @@ describe('resolveContributorNestImports', () => {
         HetznerContributorModule,
         DigitalOceanContributorModule,
         ContainerManagerContributorModule,
+        AntivirusContributorModule,
+        UpdateManagerContributorModule,
+        NetworkManagerContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,

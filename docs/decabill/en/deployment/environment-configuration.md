@@ -18,7 +18,7 @@ Resetting removes the override, so the next layer applies again; the environment
 
 Access: billing admins manage the tenant settings of their own tenant. Admins of tenants listed in `TENANTS_ALLOW_GLOBAL_VIEWS` also manage the overrides for all tenants and the settings of every configured tenant (tenant switch in the page header). API: `GET/PUT/DELETE /api/admin/billing/settings[/:settingKey]?level=global|tenant&viewTenantId=…` (scope `settings:admin`).
 
-The sidebar section **Providers** holds the credentials and options of the providers, one category per provider kind: **Provisioning** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare settings, legacy hostname zone), **Payment** (`STRIPE_*`), **Postal** (`PINGEN_*`), **Collection** and **Add-ons** (settings declared by add-on modules, e.g. Container Manager's `BILLING_CONTAINER_MANAGER_*`). Within a category, settings are grouped per provider or module. Provider plugins and add-on modules can add their own settings there (see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#provider-settings)).
+The sidebar section **Providers** holds the credentials and options of the providers, one category per provider kind: **Provisioning** (`HETZNER_API_TOKEN`, `DIGITALOCEAN_API_TOKEN`), **DNS** (`BILLING_DEFAULT_DNS_PROVIDER`, Cloudflare settings, legacy hostname zone), **Payment** (`STRIPE_*`), **Postal** (`PINGEN_*`), **Collection** and **Add-ons** (settings declared by add-on modules, e.g. `BILLING_CONTAINER_MANAGER_*`, `BILLING_ANTIVIRUS_*`, `BILLING_UPDATE_MANAGER_*`, `BILLING_NETWORK_MANAGER_*`). Within a category, settings are grouped per provider or module. Provider plugins and add-on modules can add their own settings there (see [Dynamic provider plugins](../features/dynamic-provider-plugins.md#provider-settings)).
 
 Values are stored in `billing_settings_overrides`, encrypted with `ENCRYPTION_KEY` (AES-256-GCM). Secret settings are write-only: the API never returns their values, and tenant admins without global access do not see the values they inherit (only that one is configured and from which layer).
 
@@ -466,6 +466,16 @@ These variables control repeatable **coordinator** intervals in milliseconds:
 | `BILLING_ADDON_METRICS_COLLECT_INTERVAL`         | `300000`   | Add-on metrics scripts over SSH                                                   |
 | `BILLING_ADDON_METRICS_RETENTION_DAYS`           | `30`       | Add-on metric sample retention (days)                                             |
 | `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS` | `30`       | Container Manager usage sample retention (days)                                   |
+| `BILLING_ANTIVIRUS_COLLECT_INTERVAL`             | `300000`   | Antivirus status collection (ms)                                                  |
+| `BILLING_ANTIVIRUS_COLLECT_CONCURRENCY`          | `3`        | Parallel antivirus status requests                                                |
+| `BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS`          | `90`       | Antivirus scan history retention (days)                                           |
+| `BILLING_ANTIVIRUS_DATABASE_MIRROR`              | (empty)    | Optional private ClamAV database mirror (`https://` URL)                          |
+| `BILLING_UPDATE_MANAGER_CHECK_INTERVAL`          | `21600000` | Update Manager check for pending updates (ms)                                     |
+| `BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY`       | `3`        | Parallel update checks                                                            |
+| `BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS`      | `90`       | Update Manager task history retention (days)                                      |
+| `BILLING_NETWORK_MANAGER_COLLECT_INTERVAL`       | `900000`   | Network Manager status collection (ms)                                            |
+| `BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY`    | `3`        | Parallel network status requests                                                  |
+| `BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS`  | `90`       | Network Manager change history retention (days)                                   |
 | `REMINDER_SCHEDULER_INTERVAL`                    | `3600000`  | Renewal reminders                                                                 |
 | `REMINDER_SCHEDULER_BATCH_SIZE`                  | `100`      | Reminder batch size                                                               |
 | `REMINDER_DAYS`                                  | `3`        | Days before renewal to remind                                                     |

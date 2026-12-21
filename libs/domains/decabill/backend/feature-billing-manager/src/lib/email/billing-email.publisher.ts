@@ -682,6 +682,42 @@ export class BillingEmailPublisher {
     });
   }
 
+  /**
+   * Antivirus add-on: a scan found infected files (`antivirus_threat.detected`, SERVICE routing group). Counts and the
+   * service name only, never file paths or signature names.
+   */
+  async publishAntivirusThreatDetected(
+    subscription: SubscriptionEntity,
+    planName: string,
+    details: { serviceName: string; threatCount: number },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
+    const recipient = await this.resolveRecipient('antivirus_threat.detected', subscription.userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${subscription.userId}, skipping antivirus_threat.detected email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+
+    await this.emailDispatcher.publish({
+      eventType: 'antivirus_threat.detected',
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey: 'antivirus-threat-detected',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        planName,
+        serviceName: details.serviceName,
+        threatCount: String(details.threatCount),
+        ...(subscription.number ? { subscriptionNumber: subscription.number } : {}),
+      },
+    });
+  }
+
   async publishSubscriptionWithdrawn(subscription: SubscriptionEntity, planName: string): Promise<void> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
     const recipient = await this.resolveRecipient('subscription.withdrawn', subscription.userId, profile);

@@ -132,7 +132,7 @@ Events are published from the **billing** service after successful mutations. Ch
 - `subscription.provisioned`, `subscription.provision_failed` (itemId plus hostname/service/providerReference or errorMessage; never secrets). `subscription.provisioned` also carries `osImage`, the canonical OS image id the server was created from (`null` for providers without OS image support)
 - `subscription.ssh_access_granted` (metadata only: subscription/item ids, hostname, grantedAt — never the private key)
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
-- `addon.collection_failed` (webhook-only; no email — Container Manager SSH/Docker collection failed)
+- `addon.collection_failed` (webhook-only; no email — an add-on module could not collect information from the service, e.g. Container Manager Docker data, antivirus, update or network status)
 - `addon.action_performed` (webhook-only; no email — an add-on module ran an action on the service, e.g. Container Manager started a container or removed an image)
 - `meter.created`, `meter.updated`, `meter.deleted`
 - `service_plan.meter_attached`, `service_plan.meter_updated`, `service_plan.meter_detached`
@@ -240,6 +240,16 @@ Both are scoped to the tenant of the letter / job; `client_id` is the customer f
 - `dns_zone.created`, `dns_zone.updated` (also plan offers changed), `dns_zone.deleted`, `dns_zone.verified` (status and nameservers refreshed): zone administration (see [DNS Manager](./dns-manager.md)). Payload: `id`, `name`, `kind`, `providerType`, `status`, `isServiceHostnameZone`.
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: a zone or subdomain granted to a service, its access changed, or released. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (subdomains only), `access`, `origin`.
 - `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: record changes through the DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Record content is never included.
+
+### Host management add-ons
+
+Ids, counts and names only; never scan output, file paths, signature names, package logs or rule details beyond ids. Actions of these modules also send `addon.action_performed` (see above).
+
+- `antivirus_scan.completed`, `antivirus_scan.failed`: an antivirus scan finished or failed (not sent for canceled scans). Payload: `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`, `kind` (`manual` | `scheduled`), `status`, `infectedFiles`, `scannedFiles`.
+- `antivirus_threat.detected`: a scan found infected files. Payload: `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`, `kind`, `infectedFiles`. Also sends the `antivirus-threat-detected` email (routing group Service). See [Antivirus](./antivirus.md).
+- `system_update.completed`, `system_update.failed`: a package task finished (refresh, upgrade, install, remove, hold, unhold, automatic updates, tooling install or uninstall; reboots send none). Payload: `subscriptionId`, `itemId`, `runId`, `addonKey`, `moduleKey`, `action`, `manager`, `packageCount`, `exitCode`. See [Update Manager](./update-manager.md).
+- `firewall_rule.created`, `firewall_rule.deleted`: a firewall rule was added or removed through the Network Manager. Payload: `subscriptionId`, `itemId`, `ruleId`, `backend`.
+- `network_change.applied`, `network_change.rolled_back`: a network or firewall change was confirmed, or rolled back because the server was not reachable afterwards. Payload: `subscriptionId`, `itemId`, `changeId`, `kind`. See [Network Manager](./network-manager.md).
 
 ### Node agents
 

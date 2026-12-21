@@ -110,7 +110,7 @@ The first-party **Container Manager** module (`moduleKey`: `container-manager`) 
 
 ## Integrated add-ons
 
-First-party add-on modules (Container Manager, DNS Manager) are **integrated add-ons**. A module declares it through `integratedCatalogAddon` (`key`, `name`, `description`); on startup (in the process that runs migrations, after them) Decabill makes sure every tenant has exactly one catalog addon for it:
+First-party add-on modules (Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager) are **integrated add-ons**. A module declares it through `integratedCatalogAddon` (`key`, `name`, `description`); on startup (in the process that runs migrations, after them) Decabill makes sure every tenant has exactly one catalog addon for it:
 
 - missing: it is created (`implementationType: module`, the module key, price `0` monthly, config defaults from the module) and `addon.created` is sent;
 - present: the existing catalog addon of the module is adopted (the one with the declared key first, else the oldest) with its configuration, and re-activated if needed (`addon.updated`). Further catalog addons of the same module stay regular addons;
@@ -172,6 +172,20 @@ Builtin first-party contributor module (`ContainerManagerContributorModule` + co
 ## First-party module: DNS Manager
 
 Builtin first-party contributor module (`DnsManagerContributorModule` + compile-time UI module), registered like the Container Manager; module key `dns-manager`; an [integrated add-on](#integrated-add-ons) (catalog addon registered automatically, always active, not deletable). Declares the service-details tab `DNS` (`id: dns-manager`, order `110`) where customers manage records of subdomains and own domains. `provision` creates the generated subdomains of the plan's DNS zone offers; `teardown` releases subdomains (records deleted) and detaches customer zones. Its config fields (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) are admin defaults only and hidden from the order form; order-time values are never used for limits. Details: [DNS Manager](./dns-manager.md).
+
+## First-party modules: Antivirus, Update Manager, Network Manager
+
+Three host management modules, built and registered like the Container Manager (own contributor modules, [integrated add-ons](#integrated-add-ons), compatible with the built-in provisioning images `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`):
+
+| Module             | Module key        | Tab (order)               | Scopes                              | Details                                 |
+| ------------------ | ----------------- | ------------------------- | ----------------------------------- | --------------------------------------- |
+| Antivirus (ClamAV) | `antivirus`       | `antivirus` (`120`)       | `antivirus:read\|write\|admin`      | [Antivirus](./antivirus.md)             |
+| Update Manager     | `update-manager`  | `update-manager` (`130`)  | `system_updates:read\|write\|admin` | [Update Manager](./update-manager.md)   |
+| Network Manager    | `network-manager` | `network-manager` (`140`) | `network:read\|write\|admin`        | [Network Manager](./network-manager.md) |
+
+- **Install:** activation installs the module's tooling in the background, after cloud-init, through the node agent or SSH, holding the host package lock that all add-on installs share (`/run/decabill-pkg.lock`). The tab also offers the install when the tooling is missing.
+- **Removal:** like the Container Manager, deactivation leaves the tooling on the server and only the tab and API disappear; Decabill only stops its own timers. There is no uninstall action while the add-on is active; each module has a config field (`ANTIVIRUS_UNINSTALL_ON_DEACTIVATION`, `UPDATES_UNINSTALL_ON_DEACTIVATION`, `NETWORK_UNINSTALL_ON_DEACTIVATION`, default `false`) that runs the uninstall on a mid-life deactivation. It never runs when the whole subscription ends (the server is deleted). Firewall rules and routes in effect are never removed.
+- **Long runs** (scans, package upgrades) run as transient systemd units on the server, so they survive dropped connections; Decabill polls their state.
 
 ## Order and lifecycle
 

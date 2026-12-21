@@ -1,5 +1,6 @@
 import {
   buildHostDockerInstallScript,
+  buildHostPackageLockScript,
   buildHostPackageManagerScript,
 } from '../../../utils/scripts/host-bootstrap.utils';
 
@@ -7,8 +8,8 @@ import {
  * Makes sure Docker and the compose plugin run on a host (pure; exported for tests). Waits for cloud-init first, so it
  * never races the installs of integrated stacks (their cloud-init installs Docker itself), then installs Docker with the
  * same host toolkit the stacks use when it is missing (apt images: Docker's convenience script; Rocky, Alma and CentOS
- * Stream: the Docker CE repository). Install output goes to /tmp/decabill-docker-install.log. Prints `DOCKER_READY` on
- * success.
+ * Stream: the Docker CE repository), holding the host package lock shared by the add-ons. Install output goes to
+ * /tmp/decabill-docker-install.log. Prints `DOCKER_READY` on success.
  */
 export const DOCKER_ENSURE_SCRIPT = [
   'set -e',
@@ -16,6 +17,7 @@ export const DOCKER_ENSURE_SCRIPT = [
   'log() { echo "[$(date +\'%Y-%m-%d %H:%M:%S\')] $*"; }',
   'if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then',
   '{',
+  buildHostPackageLockScript(),
   buildHostPackageManagerScript(),
   buildHostDockerInstallScript(),
   '} >>/tmp/decabill-docker-install.log 2>&1',

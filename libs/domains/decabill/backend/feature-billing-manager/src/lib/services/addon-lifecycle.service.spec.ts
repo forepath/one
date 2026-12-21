@@ -597,7 +597,7 @@ describe('AddonLifecycleService', () => {
 
       await service.deprovisionMidLife(request as never);
 
-      expect(teardown).toHaveBeenCalled();
+      expect(teardown).toHaveBeenCalledWith(expect.objectContaining({ teardownReason: 'deactivation' }));
       expect(sshExecutor.exec).not.toHaveBeenCalled();
     });
 

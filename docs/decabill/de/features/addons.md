@@ -110,7 +110,7 @@ Das hauseigene Modul **Container Manager** (`moduleKey`: `container-manager`) is
 
 ## Integrierte Add-ons
 
-Hauseigene Add-on-Module (Container Manager, DNS Manager) sind **integrierte Add-ons**. Ein Modul deklariert das über `integratedCatalogAddon` (`key`, `name`, `description`); beim Start (in dem Prozess, der die Migrationen ausführt, danach) stellt Decabill sicher, dass jeder Mandant genau ein Katalog-Add-on dafür hat:
+Hauseigene Add-on-Module (Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager) sind **integrierte Add-ons**. Ein Modul deklariert das über `integratedCatalogAddon` (`key`, `name`, `description`); beim Start (in dem Prozess, der die Migrationen ausführt, danach) stellt Decabill sicher, dass jeder Mandant genau ein Katalog-Add-on dafür hat:
 
 - fehlt es, wird es angelegt (`implementationType: module`, der Modulschlüssel, Preis `0` monatlich, Standardwerte aus dem Modul) und `addon.created` gesendet;
 - ist eines vorhanden, wird das vorhandene Katalog-Add-on des Moduls samt Konfiguration übernommen (zuerst das mit dem deklarierten Schlüssel, sonst das älteste) und bei Bedarf wieder aktiviert (`addon.updated`). Weitere Katalog-Add-ons desselben Moduls bleiben normale Add-ons;
@@ -172,6 +172,20 @@ Integriertes hauseigenes Contributor-Modul (`ContainerManagerContributorModule` 
 ## Hauseigenes Modul: DNS Manager
 
 Hauseigenes Contributor-Modul (`DnsManagerContributorModule` + UI-Modul zur Compile-Zeit), registriert wie der Container Manager; Modulschlüssel `dns-manager`; ein [integriertes Add-on](#integrierte-add-ons) (Katalog-Add-on automatisch angelegt, immer aktiv, nicht löschbar). Das Modul deklariert den Tab `DNS` in den Servicedetails (`id: dns-manager`, Reihenfolge `110`), in dem Kunden Einträge von Subdomains und eigenen Domains verwalten. `provision` legt die generierten Subdomains der DNS-Zonen-Angebote des Tarifs an; `teardown` gibt Subdomains frei (Einträge werden gelöscht) und löst Kundenzonen vom Service. Die Konfigurationsfelder (`DNS_DEFAULT_ACCESS`, `DNS_RECORD_QUOTA`, `DNS_SUBDOMAIN_LIMIT`, `DNS_ALLOW_CUSTOMER_ZONES`) sind reine Admin-Standardwerte und erscheinen nicht im Bestellformular; Werte aus der Bestellung werden für Limits nie verwendet. Details: [DNS Manager](./dns-manager.md).
+
+## Hauseigene Module: Antivirus, Update Manager, Network Manager
+
+Drei Module für die Serververwaltung, gebaut und registriert wie der Container Manager (eigene Contributor-Module, [integrierte Add-ons](#integrierte-add-ons), kompatibel mit den Images der eingebauten Bereitstellung `ubuntu>=22.04`, `debian>=12`, `rocky>=9`, `alma>=9`, `centos-stream>=9`):
+
+| Modul              | Modulschlüssel    | Tab (Reihenfolge)         | Scopes                              | Details                                 |
+| ------------------ | ----------------- | ------------------------- | ----------------------------------- | --------------------------------------- |
+| Antivirus (ClamAV) | `antivirus`       | `antivirus` (`120`)       | `antivirus:read\|write\|admin`      | [Antivirus](./antivirus.md)             |
+| Update Manager     | `update-manager`  | `update-manager` (`130`)  | `system_updates:read\|write\|admin` | [Update Manager](./update-manager.md)   |
+| Network Manager    | `network-manager` | `network-manager` (`140`) | `network:read\|write\|admin`        | [Network Manager](./network-manager.md) |
+
+- **Installation:** Die Aktivierung installiert die Werkzeuge des Moduls im Hintergrund, nach cloud-init, über den Node-Agent oder SSH. Dabei hält sie die Paketsperre, die alle Add-on-Installationen teilen (`/run/decabill-pkg.lock`). Fehlen die Werkzeuge, bietet der Tab die Installation an.
+- **Entfernen:** Wie beim Container Manager bleiben die Werkzeuge bei der Deaktivierung auf dem Server, nur Tab und API verschwinden; Decabill stoppt lediglich seine eigenen Timer. Solange das Add-on aktiv ist, gibt es keine Deinstallationsaktion; jedes Modul hat ein Konfigurationsfeld (`ANTIVIRUS_UNINSTALL_ON_DEACTIVATION`, `UPDATES_UNINSTALL_ON_DEACTIVATION`, `NETWORK_UNINSTALL_ON_DEACTIVATION`, Standard `false`), das bei einer Deaktivierung im laufenden Betrieb deinstalliert. Am Ende des gesamten Abonnements läuft sie nie (der Server wird gelöscht). Wirksame Firewall-Regeln und Routen werden nie entfernt.
+- **Lange Vorgänge** (Scans, Paket-Upgrades) laufen als transiente systemd-Units auf dem Server und überstehen so Verbindungsabbrüche; Decabill fragt ihren Zustand ab.
 
 ## Bestellung und Lebenszyklus
 

@@ -1,0 +1,321 @@
+import { isIP } from 'node:net';
+
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+
+import type { SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
+import { NodeExecutionService, type NodeExecResult } from '../../../services/node-execution.service';
+import { NETWORK_MANAGER_PURPOSE, NETWORK_MANAGER_SETUP_PURPOSE } from '../constants/network-manager.constants';
+import { NETWORK_DETECT_SCRIPT } from '../utils/network-manager-detect.utils';
+import { parseNetworkHostState, type NetworkHostState } from '../utils/network-manager-overview.utils';
+import {
+  NETWORK_CHANGE_APPLIED_MARKER,
+  NETWORK_CHANGE_BUSY_MARKER,
+  NETWORK_CHANGE_CONFIRMED_MARKER,
+  NETWORK_CHANGE_FAILED_MARKER,
+  NETWORK_CHANGE_ROLLED_BACK_MARKER,
+  NETWORK_TOOLING_READY_MARKER,
+  NETWORK_RECOVER_NOW_SCRIPT,
+  NETWORK_TOOLING_REMOVED_MARKER,
+  buildNetworkChangeScript,
+  buildNetworkConfirmScript,
+  buildNetworkDirectChangeScript,
+  buildNetworkInstallScript,
+  buildNetworkMarkerCleanupScript,
+  buildNetworkUninstallScript,
+  isMarkerPresent,
+  parseRecoveredChangeIds,
+  type NetworkChangeFile,
+} from '../utils/network-manager-scripts.utils';
+
+const DETECT_TIMEOUT_MS = 60_000;
+const CHANGE_TIMEOUT_MS = 180_000;
+const CONFIRM_TIMEOUT_MS = 90_000;
+/** Settle time between applying a change and the confirmation through a new connection. */
+const CONFIRM_DELAY_MS = 2_000;
+const REACHABLE_TIMEOUT_MS = 10 * 60_000;
+const INSTALL_TIMEOUT_MS = 20 * 60_000;
+const SSH_WAIT_MS = 60_000;
+
+/** Outcome of one commit-confirm change on the host. */
+export type NetworkHostChangeOutcome =
+  /** Applied and confirmed through a new connection: the change stays. */
+  | 'applied'
+  /** Apply failed on the host; the previous state was restored at once. */
+  | 'failed'
+  /** Applied (or interrupted) but not confirmed: the host restores the previous state by itself. */
+  | 'rollback_pending'
+  /** The confirmation found the rollback already done. */
+  | 'rolled_back'
+  /** Another change holds the host lock (another API replica): nothing was touched. */
+  | 'busy';
+
+/**
+ * Host side of the Network Manager: one way to run its scripts (node agent first, SSH as fallback, through
+ * NodeExecutionService), the read-only detection, the commit-confirm change runner and the tooling install.
+ */
+@Injectable()
+export class NetworkManagerHostService {
+  private readonly logger = new Logger(NetworkManagerHostService.name);
+  /** Items with a tooling install / uninstall in progress (per process). */
+  private readonly toolingBusy = new Set<string>();
+  /** Items with a change in progress (per process): one change at a time per server. */
+  private readonly changeBusy = new Set<string>();
+
+  constructor(private readonly nodeExecution: NodeExecutionService) {}
+
+  isToolingBusy(itemId: string): boolean {
+    return this.toolingBusy.has(itemId);
+  }
+
+  /** Throws the client errors of an unreachable host (no agent; no SSH key or public IP). */
+  async assertReachable(item: SubscriptionItemEntity): Promise<void> {
+    if (await this.nodeExecution.usesAgent(item)) return;
+
+    resolvePublicIp(item);
+
+    if (!item.sshPrivateKey) {
+      throw new BadRequestException('SSH access is not available for this service');
+    }
+  }
+
+  async run(
+    item: SubscriptionItemEntity,
+    command: string,
+    options: { timeoutMs: number; purpose?: string; mode?: 'interactive' | 'durable'; waitForSshMs?: number },
+  ): Promise<NodeExecResult> {
+    const base = {
+      purpose: options.purpose ?? NETWORK_MANAGER_PURPOSE,
+      timeoutMs: options.timeoutMs,
+      ...(options.mode ? { mode: options.mode } : {}),
+    };
+
+    if (await this.nodeExecution.usesAgent(item)) {
+      return await this.nodeExecution.exec(item, command, base);
+    }
+
+    const host = resolvePublicIp(item);
+
+    if (!item.sshPrivateKey) {
+      throw new BadRequestException('SSH access is not available for this service');
+    }
+
+    return await this.nodeExecution.exec(item, command, {
+      ...base,
+      sshHost: host,
+      waitForSshMs: options.waitForSshMs ?? SSH_WAIT_MS,
+    });
+  }
+
+  /** Read-only detection of firewall, interfaces, routes and pending changes. */
+  async detect(item: SubscriptionItemEntity): Promise<NetworkHostState> {
+    const result = await this.run(item, NETWORK_DETECT_SCRIPT, { timeoutMs: DETECT_TIMEOUT_MS });
+
+    if (!(result.stdout ?? '').includes('@@end')) {
+      this.logger.warn(`Network detection failed on item ${item.id} (${result.transport}): exit ${result.code}`);
+      throw new Error('Network detection failed');
+    }
+
+    return parseNetworkHostState(result.stdout ?? '');
+  }
+
+  /** Marks the item busy for one change; false when another change runs. */
+  tryBeginChange(itemId: string): boolean {
+    if (this.changeBusy.has(itemId)) return false;
+
+    this.changeBusy.add(itemId);
+
+    return true;
+  }
+
+  endChange(itemId: string): void {
+    this.changeBusy.delete(itemId);
+  }
+
+  /**
+   * Applies one change with automatic rollback and confirms it through a new execution (a new SSH connection or agent
+   * request). Never throws for host outcomes; transport errors before the change started are rethrown.
+   */
+  async applyWithConfirmation(
+    item: SubscriptionItemEntity,
+    change: {
+      changeId: string;
+      rollbackSeconds: number;
+      files: readonly NetworkChangeFile[];
+      apply: string;
+      rollback: string;
+    },
+  ): Promise<{ outcome: NetworkHostChangeOutcome; error?: string }> {
+    const script = buildNetworkChangeScript(change);
+    let applied: NodeExecResult;
+
+    try {
+      // Interactive, not durable: a change must never be redelivered after a reconnect (it would run unconfirmed).
+      applied = await this.run(item, script, { timeoutMs: CHANGE_TIMEOUT_MS });
+    } catch (error: unknown) {
+      // The connection may have dropped mid-change: never confirm, the host rolls back by itself.
+      this.logger.warn(`Network change ${change.changeId} on item ${item.id} interrupted: ${errorMessage(error)}`);
+
+      return { outcome: 'rollback_pending', error: 'The server stopped answering during the change' };
+    }
+
+    if (isMarkerPresent(applied.stdout, NETWORK_CHANGE_BUSY_MARKER)) {
+      return { outcome: 'busy', error: 'Another network change is in progress for this service' };
+    }
+
+    if (
+      isMarkerPresent(applied.stdout, NETWORK_CHANGE_FAILED_MARKER) ||
+      !isMarkerPresent(applied.stdout, NETWORK_CHANGE_APPLIED_MARKER)
+    ) {
+      this.logger.warn(
+        `Network change ${change.changeId} failed on item ${item.id} (exit ${applied.code}): ${(applied.stderr ?? '').slice(-500)}`,
+      );
+      await this.cleanupMarkers(item, [change.changeId]);
+
+      return { outcome: 'failed', error: 'The change could not be applied on the server' };
+    }
+
+    await delay(CONFIRM_DELAY_MS);
+
+    try {
+      const confirmed = await this.run(item, buildNetworkConfirmScript(change.changeId), {
+        timeoutMs: CONFIRM_TIMEOUT_MS,
+        waitForSshMs: 15_000,
+      });
+
+      if (isMarkerPresent(confirmed.stdout, NETWORK_CHANGE_CONFIRMED_MARKER)) {
+        return { outcome: 'applied' };
+      }
+
+      if (isMarkerPresent(confirmed.stdout, NETWORK_CHANGE_ROLLED_BACK_MARKER)) {
+        await this.cleanupMarkers(item, [change.changeId]);
+
+        return { outcome: 'rolled_back', error: 'The change was rolled back on the server' };
+      }
+
+      return { outcome: 'rollback_pending', error: 'The change could not be confirmed' };
+    } catch (error: unknown) {
+      this.logger.warn(`Network change ${change.changeId} on item ${item.id} not confirmed: ${errorMessage(error)}`);
+
+      return { outcome: 'rollback_pending', error: 'The server could not be reached after the change' };
+    }
+  }
+
+  /**
+   * Rolls back unconfirmed changes whose rollback timer is gone (a reboot dropped it, or the timer never ran). Never
+   * waits for the change lock; changes with a running timer or rollback are left alone. Returns the rolled back ids.
+   */
+  async recoverStaleChanges(item: SubscriptionItemEntity): Promise<string[]> {
+    try {
+      const result = await this.run(item, NETWORK_RECOVER_NOW_SCRIPT, { timeoutMs: CHANGE_TIMEOUT_MS });
+
+      return parseRecoveredChangeIds(result.stdout);
+    } catch (error: unknown) {
+      this.logger.warn(`Network change recovery failed on item ${item.id}: ${errorMessage(error)}`);
+
+      return [];
+    }
+  }
+
+  /**
+   * A change without effect on connectivity (rules of a firewall that is off): applied once under the host lock, no
+   * rollback timer, no confirmation.
+   */
+  async applyDirect(
+    item: SubscriptionItemEntity,
+    change: { files: readonly NetworkChangeFile[]; apply: string },
+  ): Promise<{ outcome: 'applied' | 'failed' | 'busy'; error?: string }> {
+    let result: NodeExecResult;
+
+    try {
+      result = await this.run(item, buildNetworkDirectChangeScript(change), { timeoutMs: CHANGE_TIMEOUT_MS });
+    } catch (error: unknown) {
+      this.logger.warn(`Network change on item ${item.id} not run: ${errorMessage(error)}`);
+
+      return { outcome: 'failed', error: 'The server could not be reached' };
+    }
+
+    if (isMarkerPresent(result.stdout, NETWORK_CHANGE_BUSY_MARKER)) {
+      return { outcome: 'busy', error: 'Another network change is in progress for this service' };
+    }
+
+    if (!isMarkerPresent(result.stdout, NETWORK_CHANGE_APPLIED_MARKER)) {
+      this.logger.warn(
+        `Network change failed on item ${item.id} (exit ${result.code}): ${(result.stderr ?? '').slice(-500)}`,
+      );
+
+      return { outcome: 'failed', error: 'The change could not be applied on the server' };
+    }
+
+    return { outcome: 'applied' };
+  }
+
+  async cleanupMarkers(item: SubscriptionItemEntity, changeIds: readonly string[]): Promise<void> {
+    if (changeIds.length === 0) return;
+
+    try {
+      await this.run(item, buildNetworkMarkerCleanupScript(changeIds), { timeoutMs: DETECT_TIMEOUT_MS });
+    } catch (error: unknown) {
+      this.logger.warn(`Network change marker cleanup failed on item ${item.id}: ${errorMessage(error)}`);
+    }
+  }
+
+  /**
+   * Starts the tooling install (or uninstall) in the background; a second call while one runs is ignored. Failures
+   * are logged and reported through `onFailure`.
+   */
+  startTooling(
+    item: SubscriptionItemEntity,
+    kind: 'install' | 'uninstall',
+    onFailure?: (error: unknown) => Promise<void> | void,
+  ): boolean {
+    if (this.toolingBusy.has(item.id)) return false;
+
+    this.toolingBusy.add(item.id);
+    void this.runTooling(item, kind)
+      .catch(async (error: unknown) => {
+        this.logger.warn(`Network tooling ${kind} failed for item ${item.id}: ${errorMessage(error)}`);
+        await onFailure?.(error);
+      })
+      .finally(() => this.toolingBusy.delete(item.id));
+
+    return true;
+  }
+
+  /** Installs or removes the tooling and waits for it (also used by the teardown). */
+  async runTooling(item: SubscriptionItemEntity, kind: 'install' | 'uninstall'): Promise<void> {
+    const script = kind === 'install' ? buildNetworkInstallScript() : buildNetworkUninstallScript();
+    const marker = kind === 'install' ? NETWORK_TOOLING_READY_MARKER : NETWORK_TOOLING_REMOVED_MARKER;
+    const result = await this.run(item, script, {
+      timeoutMs: INSTALL_TIMEOUT_MS,
+      purpose: NETWORK_MANAGER_SETUP_PURPOSE,
+      mode: 'durable',
+      waitForSshMs: REACHABLE_TIMEOUT_MS,
+    });
+
+    if (result.code !== 0 || !isMarkerPresent(result.stdout, marker)) {
+      throw new Error(`Network tooling ${kind} failed on the host (exit ${result.code})`);
+    }
+
+    this.logger.log(`Network tooling ${kind} done on item ${item.id}`);
+  }
+}
+
+/** Literal IPv4 / IPv6 only (blocks hostnames and shell metacharacters of a poisoned snapshot). */
+export function resolvePublicIp(item: { serverInfoSnapshot?: Record<string, unknown> | null }): string {
+  const snapshot = item.serverInfoSnapshot;
+  const ip = snapshot && typeof snapshot['publicIp'] === 'string' ? snapshot['publicIp'].trim() : '';
+
+  if (!ip || isIP(ip) === 0) {
+    throw new BadRequestException('Service public IP is not available');
+  }
+
+  return ip;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}

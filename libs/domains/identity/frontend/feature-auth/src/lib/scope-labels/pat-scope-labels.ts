@@ -227,6 +227,18 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-nodes-label:Node agents`,
       description: $localize`:@@identityPatScope-nodes-description:Node agent status and operations of services (admin: install, update, revoke)`,
     },
+    antivirus: {
+      label: $localize`:@@identityPatScope-antivirus-label:Antivirus`,
+      description: $localize`:@@identityPatScope-antivirus-description:Antivirus status, signature updates, scans and quarantine of services (Antivirus add-on)`,
+    },
+    system_updates: {
+      label: $localize`:@@identityPatScope-system_updates-label:System updates`,
+      description: $localize`:@@identityPatScope-system_updates-description:Pending updates, package upgrades, holds and automatic updates of services (Update Manager add-on)`,
+    },
+    network: {
+      label: $localize`:@@identityPatScope-network-label:Network`,
+      description: $localize`:@@identityPatScope-network-description:Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)`,
+    },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,
       description: $localize`:@@identityPatScope-cost_centers-description:Cost centers, budgets, journal and allocations`,

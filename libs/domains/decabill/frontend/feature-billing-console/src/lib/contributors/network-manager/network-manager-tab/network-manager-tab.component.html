@@ -1,0 +1,879 @@
+<div class="network-manager-tab d-flex flex-column h-100 min-h-0" data-testid="network-manager-tab">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="network-manager-error" />
+  }
+
+  <div class="network-manager-tab__layout flex-grow-1 min-h-0">
+    @if (overview(); as ov) {
+      @if (selected(); as view) {
+        @if (!toolingMissing()) {
+          <div class="network-manager-tab__main min-h-0">
+            <div class="network-manager-tab__main-toolbar">
+              <fpc-button
+                variant="dark"
+                iconOnly
+                [title]="showListLabel"
+                [ariaLabel]="showListLabel"
+                (clicked)="toggleSidebar()"
+                [attr.aria-expanded]="sidebarOpen()"
+                aria-controls="networkManagerSidebar"
+                class="d-lg-none"
+              >
+                <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+              </fpc-button>
+            </div>
+
+            @if (ov.readOnly) {
+              <fpc-alert
+                [flush]="true"
+                variant="info"
+                i18n-message="@@featureNetworkManager-readOnly"
+                message="Network settings are read-only for this service."
+                data-testid="network-manager-read-only"
+              />
+            }
+            @if (actionError(); as err) {
+              <fpc-alert
+                [flush]="true"
+                variant="danger"
+                [message]="err"
+                [dismissible]="true"
+                (closed)="dismissNotice()"
+                data-testid="network-manager-action-error"
+              />
+            }
+            @if (lastChange(); as change) {
+              @if (change.status === 'rollback_pending') {
+                <fpc-alert
+                  [flush]="true"
+                  variant="warning"
+                  [dismissible]="true"
+                  (closed)="dismissNotice()"
+                  i18n-message="@@featureNetworkManager-noticeRollbackPending"
+                  message="The change could not be confirmed: the server restores the previous state on its own within a few minutes."
+                  data-testid="network-manager-rollback-pending"
+                />
+              } @else if (change.status === 'rolled_back') {
+                <fpc-alert
+                  [flush]="true"
+                  variant="danger"
+                  [dismissible]="true"
+                  (closed)="dismissNotice()"
+                  i18n-message="@@featureNetworkManager-noticeRolledBack"
+                  message="The server could not be reached after the change, so it restored the previous state."
+                  data-testid="network-manager-rolled-back"
+                />
+              }
+            }
+            @if (pendingChange()) {
+              <fpc-alert
+                [flush]="true"
+                variant="info"
+                i18n-message="@@featureNetworkManager-applying"
+                message="Applying the change and checking that the server stays reachable..."
+                data-testid="network-manager-applying"
+              />
+            }
+
+            <div class="network-manager-tab__main-body overflow-auto">
+              <fpc-panel-grid class="network-manager-tab__panels" [columns]="2" data-testid="network-manager-panels">
+                <!-- Firewall: status, protected ports, rules -->
+                @if (view.type === 'firewall') {
+                  <fpc-panel
+                    title="Firewall"
+                    i18n-title="@@featureNetworkManager-groupFirewall"
+                    [span]="2"
+                    data-testid="network-manager-firewall"
+                  >
+                    @if (writable()) {
+                      <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="actionsLabel">
+                        @if (ov.firewall.active) {
+                          <fpc-button
+                            variant="outline-danger"
+                            iconOnly
+                            [title]="disableFirewallLabel"
+                            [ariaLabel]="disableFirewallLabel"
+                            [disabled]="busy()"
+                            (clicked)="disableFirewall()"
+                            data-testid="network-manager-disable-firewall"
+                          >
+                            <i class="bi bi-shield-slash" aria-hidden="true"></i>
+                          </fpc-button>
+                        } @else {
+                          <fpc-button
+                            variant="primary"
+                            iconOnly
+                            [title]="enableFirewallLabel"
+                            [ariaLabel]="enableFirewallLabel"
+                            [disabled]="busy()"
+                            [loading]="pendingChange() === 'enableFirewall'"
+                            (clicked)="openEnableFirewall()"
+                            data-testid="network-manager-enable-firewall"
+                          >
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                          </fpc-button>
+                        }
+                      </fpc-button-group>
+                    }
+                    @if (ov.dockerDetected) {
+                      <fpc-alert
+                        class="d-block mb-3"
+                        variant="warning"
+                        i18n-message="@@featureNetworkManager-dockerCaveat"
+                        message="Docker is installed: ports published by containers bypass ufw and firewalld rules. Bind them to 127.0.0.1 or filter them in the DOCKER-USER chain."
+                        data-testid="network-manager-docker-caveat"
+                      />
+                    }
+                    @if (!ov.firewall.active) {
+                      <fpc-alert
+                        class="d-block mb-3"
+                        variant="warning"
+                        i18n-message="@@featureNetworkManager-firewallInactive"
+                        message="No firewall filters incoming traffic on this server."
+                        data-testid="network-manager-firewall-inactive"
+                      />
+                    }
+                    <fpc-key-value-list [items]="firewallFacts()" [columns]="2" />
+                  </fpc-panel>
+                  <fpc-panel title="Rules" i18n-title="@@featureNetworkManager-rulesTitle" [span]="2" flush>
+                    @if (!ov.firewall.active && ov.firewall.rulesBackend) {
+                      <fpc-alert
+                        [flush]="true"
+                        variant="info"
+                        i18n-message="@@featureNetworkManager-rulesStaged"
+                        message="The firewall is disabled. Rules take effect when it is enabled."
+                        data-testid="network-manager-rules-staged"
+                      />
+                    }
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.firewall"
+                      [columns]="ruleColumns"
+                      [rows]="ov.firewall.rules"
+                      [rowMenu]="ruleMenu"
+                      (rowAction)="onRuleAction($event.row, $event.item.id)"
+                      persistKey="decabill-network-rules"
+                      emptyIcon="shield"
+                      data-testid="network-manager-rules"
+                    >
+                      @if (writable() && ov.firewall.rulesBackend) {
+                        <fpc-button
+                          fpcDataTableToolbar
+                          variant="dark"
+                          iconOnly
+                          [disabled]="busy()"
+                          [title]="addRuleLabel"
+                          [ariaLabel]="addRuleLabel"
+                          (clicked)="openAddRule()"
+                          data-testid="network-manager-add-rule"
+                        >
+                          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="shield"
+                          i18n-message="@@featureNetworkManager-noRules"
+                          message="No firewall rules."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                }
+
+                <!-- Listening ports -->
+                @if (view.type === 'ports') {
+                  <fpc-panel [title]="listLabels.views.ports" [span]="2" flush data-testid="network-manager-ports">
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.ports"
+                      [columns]="portColumns"
+                      [rows]="ov.listeningPorts"
+                      [rowId]="portRowId"
+                      emptyIcon="ethernet"
+                    >
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="ethernet"
+                          i18n-message="@@featureNetworkManager-noPorts"
+                          message="No listening ports."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                }
+
+                <!-- Interface: facts, link state, addresses -->
+                @if (view.type === 'interface') {
+                  @if (selectedInterface(); as iface) {
+                    <fpc-panel [title]="iface.name" [span]="2" data-testid="network-manager-interface">
+                      @if (writable() && !iface.loopback) {
+                        <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="actionsLabel">
+                          @if (iface.state === 'DOWN') {
+                            <fpc-button
+                              variant="dark"
+                              iconOnly
+                              [title]="bringUpLabel"
+                              [ariaLabel]="bringUpLabel"
+                              [disabled]="busy()"
+                              (clicked)="setLinkState(iface, 'up')"
+                              data-testid="network-manager-link-up"
+                            >
+                              <i class="bi bi-play-fill" aria-hidden="true"></i>
+                            </fpc-button>
+                          } @else if (!iface.primary) {
+                            <fpc-button
+                              variant="outline-danger"
+                              iconOnly
+                              [title]="bringDownLabel"
+                              [ariaLabel]="bringDownLabel"
+                              [disabled]="busy()"
+                              (clicked)="setLinkState(iface, 'down')"
+                              data-testid="network-manager-link-down"
+                            >
+                              <i class="bi bi-stop-fill" aria-hidden="true"></i>
+                            </fpc-button>
+                          }
+                        </fpc-button-group>
+                      }
+                      <fpc-key-value-list [items]="interfaceFacts(iface)" [columns]="2" />
+                    </fpc-panel>
+                    <fpc-panel title="Addresses" i18n-title="@@featureNetworkManager-addressesTitle" [span]="2" flush>
+                      <fpc-data-table
+                        nested
+                        [ariaLabel]="iface.name"
+                        [columns]="addressColumns"
+                        [rows]="iface.addresses"
+                        [rowId]="addressRowId"
+                        [rowMenu]="addressMenu"
+                        (rowAction)="onAddressAction($event.row, $event.item.id)"
+                        emptyIcon="geo"
+                        data-testid="network-manager-addresses"
+                      >
+                        @if (writable() && !iface.loopback) {
+                          <fpc-button
+                            fpcDataTableToolbar
+                            variant="dark"
+                            iconOnly
+                            [disabled]="busy()"
+                            [title]="addAddressLabel"
+                            [ariaLabel]="addAddressLabel"
+                            (clicked)="openAddAddress(iface)"
+                            data-testid="network-manager-add-address"
+                          >
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                          </fpc-button>
+                        }
+                        <span fpcDataTableEmpty>
+                          <fpc-empty-state
+                            size="sm"
+                            icon="geo"
+                            i18n-message="@@featureNetworkManager-noAddresses"
+                            message="No addresses."
+                          />
+                        </span>
+                      </fpc-data-table>
+                    </fpc-panel>
+                  }
+                }
+
+                <!-- Routing table -->
+                @if (view.type === 'routes') {
+                  <fpc-panel [title]="listLabels.views.routes" [span]="2" flush data-testid="network-manager-routes">
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.routes"
+                      [columns]="routeColumns"
+                      [rows]="ov.routes"
+                      [rowId]="routeRowId"
+                      [rowMenu]="routeMenu"
+                      (rowAction)="onRouteAction($event.row, $event.item.id)"
+                      emptyIcon="signpost-split"
+                    >
+                      @if (writable()) {
+                        <fpc-button
+                          fpcDataTableToolbar
+                          variant="dark"
+                          iconOnly
+                          [disabled]="busy()"
+                          [title]="addRouteLabel"
+                          [ariaLabel]="addRouteLabel"
+                          (clicked)="openAddRoute()"
+                          data-testid="network-manager-add-route"
+                        >
+                          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="signpost-split"
+                          i18n-message="@@featureNetworkManager-noRoutes"
+                          message="No routes."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                }
+
+                <!-- Policy rules (read-only) -->
+                @if (view.type === 'policy') {
+                  <fpc-panel [title]="listLabels.views.policy" [span]="2" flush data-testid="network-manager-policy">
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.policy"
+                      [columns]="policyColumns"
+                      [rows]="ov.policyRules"
+                      [rowId]="policyRowId"
+                      emptyIcon="signpost-split"
+                    >
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="signpost-split"
+                          i18n-message="@@featureNetworkManager-noPolicyRules"
+                          message="No policy rules."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                }
+
+                <!-- Forwarding and NAT -->
+                @if (view.type === 'forwarding') {
+                  <fpc-panel
+                    title="Forwarding"
+                    i18n-title="@@featureNetworkManager-forwardingTitle"
+                    [span]="2"
+                    data-testid="network-manager-forwarding"
+                  >
+                    <div class="d-flex flex-column gap-2">
+                      <fpc-form-switch
+                        switchId="nmForwardIpv4"
+                        i18n-label="@@featureNetworkManager-forwardIpv4"
+                        label="Forward IPv4 packets between interfaces"
+                        [checked]="ov.forwarding.ipv4"
+                        [disabled]="!writable() || busy()"
+                        (checkedChange)="setForwarding('ipv4', $event)"
+                        data-testid="network-manager-forward-ipv4"
+                      />
+                      <fpc-form-switch
+                        switchId="nmForwardIpv6"
+                        i18n-label="@@featureNetworkManager-forwardIpv6"
+                        label="Forward IPv6 packets between interfaces"
+                        [checked]="ov.forwarding.ipv6"
+                        [disabled]="!writable() || busy()"
+                        (checkedChange)="setForwarding('ipv6', $event)"
+                        data-testid="network-manager-forward-ipv6"
+                      />
+                    </div>
+                  </fpc-panel>
+                  <fpc-panel title="NAT (masquerade)" i18n-title="@@featureNetworkManager-natTitle" [span]="2" flush>
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="addNatLabel"
+                      [columns]="natColumns"
+                      [rows]="ov.masquerades"
+                      [rowMenu]="natMenu"
+                      (rowAction)="onNatAction($event.row, $event.item.id)"
+                      emptyIcon="arrow-left-right"
+                      data-testid="network-manager-nat"
+                    >
+                      @if (writable()) {
+                        <fpc-button
+                          fpcDataTableToolbar
+                          variant="dark"
+                          iconOnly
+                          [disabled]="busy()"
+                          [title]="addNatLabel"
+                          [ariaLabel]="addNatLabel"
+                          (clicked)="openAddNat()"
+                          data-testid="network-manager-add-nat"
+                        >
+                          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="arrow-left-right"
+                          i18n-message="@@featureNetworkManager-noNat"
+                          message="No NAT rules."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                }
+
+                <!-- Change history -->
+                @if (view.type === 'history') {
+                  <fpc-panel [title]="listLabels.views.history" [span]="2" flush data-testid="network-manager-history">
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.history"
+                      [columns]="changeColumns"
+                      [rows]="ov.changes"
+                      emptyIcon="clock-history"
+                    >
+                      <ng-template fpcTableCell="createdAt" let-row>{{
+                        row.createdAt | fpcDate: 'datetime'
+                      }}</ng-template>
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="clock-history"
+                          i18n-message="@@featureNetworkManager-noChanges"
+                          message="No changes yet."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                }
+              </fpc-panel-grid>
+            </div>
+          </div>
+        }
+      }
+    }
+
+    @if (sidebarOpen() && overview() && !toolingMissing()) {
+      <button
+        type="button"
+        class="network-manager-tab__backdrop d-lg-none"
+        (click)="closeSidebar()"
+        i18n-aria-label="@@featureNetworkManager-closeList"
+        aria-label="Close network list"
+      ></button>
+    }
+
+    <aside
+      id="networkManagerSidebar"
+      class="network-manager-tab__sidebar"
+      [class.network-manager-tab__sidebar--open]="sidebarOpen()"
+      [class.network-manager-tab__sidebar--full]="!overview() || toolingMissing()"
+      [attr.aria-label]="listTitle"
+    >
+      <fpc-lane-header class="network-manager-tab__section-header" flush>
+        <span fpcLaneHeaderTitle i18n="@@featureNetworkManager-listTitle">Network</span>
+        <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="refreshLabel">
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [title]="refreshLabel"
+            [ariaLabel]="refreshLabel"
+            [loading]="loading()"
+            (clicked)="refresh()"
+            data-testid="network-manager-refresh"
+          >
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          </fpc-button>
+        </fpc-button-group>
+      </fpc-lane-header>
+      <fpc-list-search
+        class="network-manager-tab__sidebar-list"
+        [(query)]="searchQuery"
+        [placeholder]="searchPlaceholder"
+        [ariaLabel]="searchPlaceholder"
+        data-testid="network-manager-search"
+      >
+        @if (overview(); as ov) {
+          @if (toolingMissing()) {
+            <fpc-empty-state
+              icon="hdd-network"
+              [message]="ov.toolingBusy ? toolingBusyText : toolingMissingText"
+              data-testid="network-manager-tooling-missing"
+            >
+              @if (!ov.readOnly) {
+                <fpc-button
+                  fpcEmptyStateActions
+                  variant="primary"
+                  [disabled]="ov.toolingBusy || toolingRequested()"
+                  [loading]="ov.toolingBusy || toolingRequested()"
+                  (clicked)="installTooling()"
+                  data-testid="network-manager-install"
+                >
+                  <span i18n="@@featureNetworkManager-install">Install</span>
+                </fpc-button>
+              }
+            </fpc-empty-state>
+          } @else if (groups().length === 0) {
+            <fpc-empty-state
+              size="sm"
+              icon="search"
+              message="Nothing matches the search."
+              i18n-message="@@featureNetworkManager-noMatches"
+            />
+          } @else {
+            @for (group of groups(); track group.type) {
+              <fpc-list-header
+                [title]="group.title"
+                [count]="group.rows.length"
+                [total]="searchQuery().trim() ? group.total : null"
+                [attr.data-testid]="'network-manager-group-' + group.type"
+              />
+              <fpc-list [flush]="true">
+                @for (row of group.rows; track row.ref.type + ':' + (row.ref.id ?? '')) {
+                  <fpc-list-item
+                    [clickable]="true"
+                    [active]="isActive(row.ref)"
+                    (selected)="open(row.ref)"
+                    [attr.data-testid]="'network-manager-row-' + row.ref.type"
+                  >
+                    <span fpcListItemTitle class="network-manager-tab__row-title">{{ row.title }}</span>
+                    @if (row.meta) {
+                      <span fpcListItemMeta class="network-manager-tab__row-meta">{{ row.meta }}</span>
+                    }
+                    <!-- Chips at the end of the row: label and counter as bordered metadata chips, states with their tone. -->
+                    <span fpcListItemActions class="network-manager-tab__row-chips">
+                      @if (row.aside) {
+                        <fpc-badge variant="info" color="light" size="sm">{{ row.aside }}</fpc-badge>
+                      }
+                      @if (row.state; as state) {
+                        <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
+                      }
+                      @if (row.count !== null) {
+                        <fpc-badge
+                          variant="info"
+                          color="light"
+                          size="sm"
+                          [attr.data-testid]="'network-manager-count-' + row.ref.type"
+                          >{{ row.count }}</fpc-badge
+                        >
+                      }
+                    </span>
+                  </fpc-list-item>
+                }
+              </fpc-list>
+            }
+          }
+        } @else if (loading()) {
+          <fpc-empty-state size="sm" loading />
+        }
+      </fpc-list-search>
+    </aside>
+  </div>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="confirmation()?.title ?? ''"
+  [message]="confirmation()?.message ?? null"
+  [confirmLabel]="confirmation()?.confirmLabel ?? ''"
+  [danger]="confirmation()?.danger ?? false"
+  [warning]="!(confirmation()?.danger ?? false)"
+  (confirmed)="confirm()"
+  (cancelled)="cancelConfirmation()"
+  data-testid="network-manager-confirm"
+/>
+
+<!-- Add firewall rule -->
+<fpc-modal size="lg" [(open)]="ruleOpen" [title]="addRuleLabel" data-testid="network-manager-rule-modal">
+  <fpc-item-card class="d-block" title="Rule" i18n-title="@@featureNetworkManager-ruleCardTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRuleAction" i18n-label="@@featureNetworkManager-colAction" label="Action" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="nmRuleAction"
+            name="nmRuleAction"
+            [(ngModel)]="ruleAction"
+            data-testid="network-manager-rule-action"
+          >
+            @for (option of actionOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRuleProtocol"
+          i18n-label="@@featureNetworkManager-colProtocol"
+          label="Protocol"
+          required
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="nmRuleProtocol"
+            name="nmRuleProtocol"
+            [(ngModel)]="ruleProtocol"
+            data-testid="network-manager-rule-protocol"
+          >
+            @for (option of protocolOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      @if (ruleProtocol === 'tcp' || ruleProtocol === 'udp') {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="nmRulePort"
+            i18n-label="@@featureNetworkManager-colPort"
+            label="Port"
+            i18n-hint="@@featureNetworkManager-portHint"
+            hint="A port (443) or a range (8000-8100); empty for every port."
+          >
+            <fpc-form-control
+              controlId="nmRulePort"
+              name="nmRulePort"
+              [(ngModel)]="rulePort"
+              placeholder="443"
+              data-testid="network-manager-rule-port"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRuleSource"
+          i18n-label="@@featureNetworkManager-colSource"
+          label="Source"
+          i18n-hint="@@featureNetworkManager-sourceHint"
+          hint="An address or network (203.0.113.0/24); empty for any source."
+        >
+          <fpc-form-control
+            controlId="nmRuleSource"
+            name="nmRuleSource"
+            [(ngModel)]="ruleSource"
+            placeholder="203.0.113.0/24"
+            data-testid="network-manager-rule-source"
+          />
+        </fpc-form-field>
+      </div>
+      @if (!ruleSource.trim()) {
+        <div class="col-sm-6">
+          <fpc-form-field forId="nmRuleFamily" i18n-label="@@featureNetworkManager-colFamily" label="Family">
+            <fpc-form-control
+              controlType="select"
+              controlId="nmRuleFamily"
+              name="nmRuleFamily"
+              [(ngModel)]="ruleFamily"
+            >
+              @for (option of familyOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-12">
+        <fpc-form-field forId="nmRuleComment" i18n-label="@@featureNetworkManager-colComment" label="Comment">
+          <fpc-form-control
+            controlId="nmRuleComment"
+            name="nmRuleComment"
+            [(ngModel)]="ruleComment"
+            maxLength="64"
+            data-testid="network-manager-rule-comment"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@featureNetworkManager-protectedHint">
+    SSH and the node agent port stay reachable: rules that would block them are refused.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!ruleValid()"
+      (clicked)="submitRule()"
+      data-testid="network-manager-rule-submit"
+    >
+      <span i18n="@@featureNetworkManager-addRule">Add rule</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<!-- Enable firewall -->
+<fpc-modal size="lg" [(open)]="enableOpen" [title]="enableFirewallLabel" data-testid="network-manager-enable-modal">
+  <p i18n="@@featureNetworkManager-enableText">
+    Blocks every incoming connection except the ports selected below. The ports in use on the server are preselected.
+  </p>
+  <fpc-item-card class="d-block" title="Allowed ports" i18n-title="@@featureNetworkManager-allowedPorts">
+    <div class="d-flex flex-column gap-1">
+      @for (option of enableOptions(); track option.protocol + option.port) {
+        <fpc-form-check
+          [checkId]="'nmEnable-' + option.protocol + '-' + option.port"
+          [name]="'nmEnable-' + option.protocol + '-' + option.port"
+          [ngModel]="option.checked"
+          (ngModelChange)="toggleEnableOption(option, $event)"
+          [disabled]="option.locked"
+          [label]="option.port + '/' + option.protocol + (option.process ? ' (' + option.process + ')' : '')"
+          [attr.data-testid]="'network-manager-enable-port-' + option.protocol + '-' + option.port"
+        />
+      }
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@featureNetworkManager-enableRollbackHint">
+    If the server cannot be reached after enabling, the firewall is turned off again automatically.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="primary" (clicked)="submitEnableFirewall()" data-testid="network-manager-enable-submit">
+      <span i18n="@@featureNetworkManager-enableFirewall">Enable firewall</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<!-- Add address -->
+<fpc-modal size="lg" [(open)]="addressOpen" [title]="addAddressLabel" data-testid="network-manager-address-modal">
+  <fpc-item-card class="d-block" [title]="addressInterface">
+    <fpc-form-field
+      forId="nmAddress"
+      i18n-label="@@featureNetworkManager-colAddress"
+      label="Address"
+      i18n-hint="@@featureNetworkManager-addressHint"
+      hint="An address with prefix (203.0.113.10/32); kept after reboots."
+      required
+    >
+      <fpc-form-control
+        controlId="nmAddress"
+        name="nmAddress"
+        [(ngModel)]="addressValue"
+        placeholder="203.0.113.10/32"
+        data-testid="network-manager-address-value"
+      />
+    </fpc-form-field>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!addressValue.trim()"
+      (clicked)="submitAddress()"
+      data-testid="network-manager-address-submit"
+    >
+      <span i18n="@@featureNetworkManager-addAddress">Add address</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<!-- Add route -->
+<fpc-modal size="lg" [(open)]="routeOpen" [title]="addRouteLabel" data-testid="network-manager-route-modal">
+  <fpc-item-card class="d-block" title="Route" i18n-title="@@featureNetworkManager-routeCardTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRouteDestination"
+          i18n-label="@@featureNetworkManager-colDestination"
+          label="Destination"
+          required
+        >
+          <fpc-form-control
+            controlId="nmRouteDestination"
+            name="nmRouteDestination"
+            [(ngModel)]="routeDestination"
+            placeholder="10.20.0.0/16"
+            data-testid="network-manager-route-destination"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRouteGateway" i18n-label="@@featureNetworkManager-colGateway" label="Gateway">
+          <fpc-form-control
+            controlId="nmRouteGateway"
+            name="nmRouteGateway"
+            [(ngModel)]="routeGateway"
+            placeholder="10.0.0.1"
+            data-testid="network-manager-route-gateway"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRouteInterface" i18n-label="@@featureNetworkManager-colInterface" label="Interface">
+          <fpc-form-control
+            controlType="select"
+            controlId="nmRouteInterface"
+            name="nmRouteInterface"
+            [(ngModel)]="routeInterface"
+          >
+            <option value="" i18n="@@featureNetworkManager-interfaceAuto">Automatic</option>
+            @for (name of interfaceNames(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmRouteMetric" i18n-label="@@featureNetworkManager-colMetric" label="Metric">
+          <fpc-form-control
+            controlId="nmRouteMetric"
+            name="nmRouteMetric"
+            [(ngModel)]="routeMetric"
+            placeholder="100"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@featureNetworkManager-routeHint">
+    Needs a gateway or an interface. The default route cannot be changed; routes are kept after reboots.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!routeValid()"
+      (clicked)="submitRoute()"
+      data-testid="network-manager-route-submit"
+    >
+      <span i18n="@@featureNetworkManager-addRoute">Add route</span>
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<!-- Add NAT rule -->
+<fpc-modal size="lg" [(open)]="natOpen" [title]="addNatLabel" data-testid="network-manager-nat-modal">
+  <fpc-item-card class="d-block" title="NAT (masquerade)" i18n-title="@@featureNetworkManager-natTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmNatSource"
+          i18n-label="@@featureNetworkManager-colSourceNetwork"
+          label="Source network"
+          required
+        >
+          <fpc-form-control
+            controlId="nmNatSource"
+            name="nmNatSource"
+            [(ngModel)]="natSource"
+            placeholder="10.0.0.0/16"
+            data-testid="network-manager-nat-source"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmNatInterface"
+          i18n-label="@@featureNetworkManager-colEgress"
+          label="Outgoing interface"
+          required
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="nmNatInterface"
+            name="nmNatInterface"
+            [(ngModel)]="natInterface"
+          >
+            @for (name of interfaceNames(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@featureNetworkManager-natHint">
+    Hosts of the source network reach other networks with this server's address. Turn on forwarding as well.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!natSource.trim() || !natInterface"
+      (clicked)="submitNat()"
+      data-testid="network-manager-nat-submit"
+    >
+      <span i18n="@@featureNetworkManager-addNat">Add NAT rule</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

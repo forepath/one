@@ -88,6 +88,7 @@ export const NOTIFICATION_ROUTING_GROUP_BY_EVENT: Readonly<Record<RoutableEmailE
   'addon.deactivated': NotificationRoutingGroup.SERVICE,
   'addon.provision_failed': NotificationRoutingGroup.SERVICE,
   'addon.teardown_failed': NotificationRoutingGroup.SERVICE,
+  'antivirus_threat.detected': NotificationRoutingGroup.SERVICE,
   'document.signature_requested': NotificationRoutingGroup.DOCUMENTS,
   'document.signature_reminder': NotificationRoutingGroup.DOCUMENTS,
   'document.completed': NotificationRoutingGroup.DOCUMENTS,

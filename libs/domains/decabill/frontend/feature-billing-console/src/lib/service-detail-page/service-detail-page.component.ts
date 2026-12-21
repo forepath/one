@@ -436,7 +436,9 @@ export class ServiceDetailPageComponent implements OnInit {
           routeContext.subscriptionId &&
           routeContext.rawTab &&
           routeContext.rawTab !== routeContext.tabId &&
-          this.allTabs().length
+          // Only once the API tabs are known: before that `allTabs` holds the built-in Details tab alone, and a deep
+          // link to a contributor tab (e.g. `/network-manager`) would be rewritten to `/details`.
+          !!this.detail()?.tabs?.length
         ) {
           void this.router.navigate(
             this.serviceTabLink(

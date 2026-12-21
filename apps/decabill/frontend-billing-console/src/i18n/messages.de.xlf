@@ -35352,6 +35352,1782 @@
         <source>Save</source>
         <target>Speichern</target>
       </trans-unit>
+      <trans-unit id="webhookEvent-addon-action_performed-label" datatype="html">
+        <source>Add-on action performed</source>
+        <target>Add-on-Aktion ausgeführt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-addon-action_performed-description" datatype="html">
+        <source>An action of a module add-on was performed on a service (e.g. a container restart, a scan or a firewall change).</source>
+        <target>Eine Aktion eines Modul-Add-ons wurde auf einem Dienst ausgeführt (z. B. ein Container-Neustart, ein Scan oder eine Firewall-Änderung).</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-completed-label" datatype="html">
+        <source>Antivirus scan completed</source>
+        <target>Virenscan abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-completed-description" datatype="html">
+        <source>An antivirus scan of a service finished.</source>
+        <target>Ein Virenscan eines Dienstes wurde abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-failed-label" datatype="html">
+        <source>Antivirus scan failed</source>
+        <target>Virenscan fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_scan-failed-description" datatype="html">
+        <source>An antivirus scan of a service could not be completed.</source>
+        <target>Ein Virenscan eines Dienstes konnte nicht abgeschlossen werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_threat-detected-label" datatype="html">
+        <source>Threats detected</source>
+        <target>Bedrohungen gefunden</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-antivirus_threat-detected-description" datatype="html">
+        <source>An antivirus scan found infected files on a service.</source>
+        <target>Ein Virenscan hat infizierte Dateien auf einem Dienst gefunden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-created-label" datatype="html">
+        <source>Firewall rule created</source>
+        <target>Firewall-Regel erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-created-description" datatype="html">
+        <source>A firewall rule was added through the Network Manager.</source>
+        <target>Eine Firewall-Regel wurde über den Network Manager hinzugefügt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-deleted-label" datatype="html">
+        <source>Firewall rule deleted</source>
+        <target>Firewall-Regel gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-firewall_rule-deleted-description" datatype="html">
+        <source>A firewall rule was removed through the Network Manager.</source>
+        <target>Eine Firewall-Regel wurde über den Network Manager entfernt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-applied-label" datatype="html">
+        <source>Network change applied</source>
+        <target>Netzwerkänderung übernommen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-applied-description" datatype="html">
+        <source>A network or firewall change was applied and confirmed on a service.</source>
+        <target>Eine Netzwerk- oder Firewall-Änderung wurde auf einem Dienst übernommen und bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-rolled_back-label" datatype="html">
+        <source>Network change rolled back</source>
+        <target>Netzwerkänderung zurückgesetzt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-network_change-rolled_back-description" datatype="html">
+        <source>A network or firewall change was rolled back automatically because the service could not be reached afterwards.</source>
+        <target>Eine Netzwerk- oder Firewall-Änderung wurde automatisch zurückgesetzt, weil der Dienst danach nicht erreichbar war.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-completed-label" datatype="html">
+        <source>System update completed</source>
+        <target>Systemaktualisierung abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-completed-description" datatype="html">
+        <source>A package update, installation or removal finished on a service.</source>
+        <target>Eine Paketaktualisierung, -installation oder -entfernung wurde auf einem Dienst abgeschlossen.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-failed-label" datatype="html">
+        <source>System update failed</source>
+        <target>Systemaktualisierung fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-system_update-failed-description" datatype="html">
+        <source>A package update, installation or removal failed on a service.</source>
+        <target>Eine Paketaktualisierung, -installation oder -entfernung ist auf einem Dienst fehlgeschlagen.</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-antivirus-label" datatype="html">
+        <source>Antivirus</source>
+        <target>Antivirus</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-antivirus-description" datatype="html">
+        <source>Antivirus status, signature updates, scans and quarantine of services (Antivirus add-on)</source>
+        <target>Antivirus-Status, Signaturaktualisierungen, Scans und Quarantäne von Diensten (Antivirus-Add-on)</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-system_updates-label" datatype="html">
+        <source>System updates</source>
+        <target>Systemaktualisierungen</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-system_updates-description" datatype="html">
+        <source>Pending updates, package upgrades, holds and automatic updates of services (Update Manager add-on)</source>
+        <target>Ausstehende Aktualisierungen, Paket-Upgrades, Sperren und automatische Aktualisierungen von Diensten (Update-Manager-Add-on)</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-network-label" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-network-description" datatype="html">
+        <source>Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)</source>
+        <target>Firewall-Regeln, Schnittstellen, Adressen und Routen von Diensten (Network-Manager-Add-on)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-cancelScan" datatype="html">
+        <source>Stop scan</source>
+        <target>Scan stoppen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-cancelScanText" datatype="html">
+        <source>The scan stops right away; files scanned so far are not reported.</source>
+        <target>Der Scan endet sofort; bisher gescannte Dateien werden nicht gemeldet.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-checksError" datatype="html">
+        <source>Enter a whole number from 1 to 50.</source>
+        <target>Geben Sie eine ganze Zahl von 1 bis 50 ein.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-checksHint" datatype="html">
+        <source>1 to 50. The official mirror allows up to 24.</source>
+        <target>1 bis 50. Der offizielle Mirror erlaubt bis zu 24.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-checksLabel" datatype="html">
+        <source>Signature checks per day</source>
+        <target>Signaturprüfungen pro Tag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-closeSidebar" datatype="html">
+        <source>Close overview panel</source>
+        <target>Übersicht schließen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-databaseMeta" datatype="html">
+        <source>Version <x id="INTERPOLATION" equiv-text="{{ db.version ?? '-' }}"/>, built <x id="INTERPOLATION_1" equiv-text="{{ db.buildTime ?? '-' }}"/></source>
+        <target>Version <x id="INTERPOLATION" equiv-text="{{ db.version ?? '-' }}"/>, erstellt <x id="INTERPOLATION_1" equiv-text="{{ db.buildTime ?? '-' }}"/></target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-databasesTitle" datatype="html">
+        <source>Signature databases</source>
+        <target>Signaturdatenbanken</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-deleteFile" datatype="html">
+        <source>Delete file</source>
+        <target>Datei löschen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-deleteFileText" datatype="html">
+        <source><x id="path" equiv-text="${finding.path}"/> is deleted from the server. This cannot be undone.</source>
+        <target><x id="path" equiv-text="${finding.path}"/> wird vom Server gelöscht. Das lässt sich nicht rückgängig machen.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-deleteQuarantinedText" datatype="html">
+        <source><x id="path" equiv-text="${entry.path}"/> is deleted from the quarantine. This cannot be undone.</source>
+        <target><x id="path" equiv-text="${entry.path}"/> wird aus der Quarantäne gelöscht. Das lässt sich nicht rückgängig machen.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factEngine" datatype="html">
+        <source>ClamAV version</source>
+        <target>ClamAV-Version</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factFinishedAt" datatype="html">
+        <source>Finished</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factInfectedFiles" datatype="html">
+        <source>Infected files</source>
+        <target>Infizierte Dateien</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factKind" datatype="html">
+        <source>Trigger</source>
+        <target>Auslöser</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factMemory" datatype="html">
+        <source>Server memory</source>
+        <target>Arbeitsspeicher des Servers</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factScannedFiles" datatype="html">
+        <source>Scanned files</source>
+        <target>Gescannte Dateien</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factScanner" datatype="html">
+        <source>Scanner</source>
+        <target>Scanner</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factSignatures" datatype="html">
+        <source>Signatures</source>
+        <target>Signaturen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factStartedAt" datatype="html">
+        <source>Started</source>
+        <target>Gestartet</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factTarget" datatype="html">
+        <source>Target</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factUpdated" datatype="html">
+        <source>Last signature update</source>
+        <target>Letzte Signaturaktualisierung</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-factUpdater" datatype="html">
+        <source>Automatic updates</source>
+        <target>Automatische Aktualisierung</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingActionsAria" datatype="html">
+        <source>Finding actions</source>
+        <target>Aktionen für den Fund</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingDeleted" datatype="html">
+        <source>Deleted</source>
+        <target>Gelöscht</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingDetected" datatype="html">
+        <source>Detected</source>
+        <target>Gefunden</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingMissing" datatype="html">
+        <source>File gone</source>
+        <target>Datei weg</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingQuarantined" datatype="html">
+        <source>Quarantined</source>
+        <target>In Quarantäne</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingsPending" datatype="html">
+        <source>Findings appear once the scan is finished.</source>
+        <target>Funde erscheinen, sobald der Scan beendet ist.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingsTitle" datatype="html">
+        <source>Findings</source>
+        <target>Funde</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-findingsTruncated" datatype="html">
+        <source>Only the first 500 findings are listed.</source>
+        <target>Nur die ersten 500 Funde werden aufgelistet.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-frequencyDaily" datatype="html">
+        <source>Daily</source>
+        <target>Täglich</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-frequencyLabel" datatype="html">
+        <source>Frequency</source>
+        <target>Häufigkeit</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-frequencyWeekly" datatype="html">
+        <source>Weekly</source>
+        <target>Wöchentlich</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-fullScanHint" datatype="html">
+        <source>Scans every file except /proc, /sys, /dev and /run. Large servers can take hours; the scan runs on the server and continues when you leave this page.</source>
+        <target>Scannt alle Dateien außer /proc, /sys, /dev und /run. Große Server können Stunden brauchen; der Scan läuft auf dem Server und läuft weiter, wenn Sie diese Seite verlassen.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-groupQuarantine" datatype="html">
+        <source>Quarantine</source>
+        <target>Quarantäne</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-groupScans" datatype="html">
+        <source>Scans</source>
+        <target>Scans</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-groupSchedule" datatype="html">
+        <source>Schedule</source>
+        <target>Zeitplan</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-groupStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-headerActionsAria" datatype="html">
+        <source>Antivirus actions</source>
+        <target>Antivirus-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-install" datatype="html">
+        <source>Install ClamAV</source>
+        <target>ClamAV installieren</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-installing" datatype="html">
+        <source>Installing ClamAV. This can take a few minutes; the status refreshes on its own.</source>
+        <target>ClamAV wird installiert. Das kann einige Minuten dauern; der Status aktualisiert sich von selbst.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-kindManual" datatype="html">
+        <source>Manually</source>
+        <target>Manuell</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-kindScheduled" datatype="html">
+        <source>Scheduled</source>
+        <target>Geplant</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-memoryHint" datatype="html">
+        <source>The resident scanner keeps about 1.2 GB of signatures in memory: on servers with less than 3 GB, scan on demand.</source>
+        <target>Der residente Scanner hält etwa 1,2 GB Signaturen im Speicher: Auf Servern mit weniger als 3 GB scannen Sie besser auf Abruf.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-newScan" datatype="html">
+        <source>Start scan</source>
+        <target>Scan starten</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-noDatabases" datatype="html">
+        <source>No signatures were downloaded yet. Update the signatures to start scanning.</source>
+        <target>Es wurden noch keine Signaturen geladen. Aktualisieren Sie die Signaturen, um scannen zu können.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-noFindings" datatype="html">
+        <source>No infected files found.</source>
+        <target>Keine infizierten Dateien gefunden.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-noMatches" datatype="html">
+        <source>Nothing matches the search.</source>
+        <target>Nichts passt zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-noOutput" datatype="html">
+        <source>No output yet.</source>
+        <target>Noch keine Ausgabe.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-noScans" datatype="html">
+        <source>No scans yet.</source>
+        <target>Noch keine Scans.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-notInstalled" datatype="html">
+        <source>ClamAV is not installed on this server.</source>
+        <target>ClamAV ist auf diesem Server nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-outputTitle" datatype="html">
+        <source>Scanner output</source>
+        <target>Scanner-Ausgabe</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-pathsInvalid" datatype="html">
+        <source>Absolute paths only (starting with /), without spaces, . or .. segments.</source>
+        <target>Nur absolute Pfade (beginnend mit /), ohne Leerzeichen, .- oder ..-Segmente.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-pathsLabel" datatype="html">
+        <source>Folders (one per line)</source>
+        <target>Ordner (einer pro Zeile)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-pathsTooMany" datatype="html">
+        <source>At most 16 paths.</source>
+        <target>Höchstens 16 Pfade.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-quarantine" datatype="html">
+        <source>Move to quarantine</source>
+        <target>In Quarantäne verschieben</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-quarantineEmpty" datatype="html">
+        <source>The quarantine is empty.</source>
+        <target>Die Quarantäne ist leer.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-quarantineHint" datatype="html">
+        <source>Files here cannot run; restore only what you are sure is safe.</source>
+        <target>Dateien hier können nicht ausgeführt werden; stellen Sie nur wieder her, was sicher unbedenklich ist.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-quarantineRow" datatype="html">
+        <source>Quarantined files</source>
+        <target>Dateien in Quarantäne</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-quarantineText" datatype="html">
+        <source><x id="path" equiv-text="${finding.path}"/> is moved into the quarantine on the server, where nothing can run it. It can be restored later.</source>
+        <target><x id="path" equiv-text="${finding.path}"/> wird auf dem Server in die Quarantäne verschoben, wo nichts sie ausführen kann. Sie lässt sich später wiederherstellen.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-restore" datatype="html">
+        <source>Restore</source>
+        <target>Wiederherstellen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-restoreText" datatype="html">
+        <source><x id="path" equiv-text="${entry.path}"/> is put back in its original place. Only restore files you are sure are safe.</source>
+        <target><x id="path" equiv-text="${entry.path}"/> wird an den ursprünglichen Ort zurückgelegt. Stellen Sie nur Dateien wieder her, die sicher unbedenklich sind.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanCanceled" datatype="html">
+        <source>Stopped</source>
+        <target>Gestoppt</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanClean" datatype="html">
+        <source>Clean</source>
+        <target>Sauber</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanDialogTitle" datatype="html">
+        <source>Start scan</source>
+        <target>Scan starten</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanInProgress" datatype="html">
+        <source>Scan in progress</source>
+        <target>Scan läuft</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanInfected" datatype="html">
+        <source><x id="count" equiv-text="${scan.infectedFiles}"/> infected</source>
+        <target><x id="count" equiv-text="${scan.infectedFiles}"/> infiziert</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scanWarnings" datatype="html">
+        <source>Some files could not be read during the scan (permissions or files that changed). The result covers the rest.</source>
+        <target>Einige Dateien konnten beim Scan nicht gelesen werden (Berechtigungen oder geänderte Dateien). Das Ergebnis gilt für den Rest.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannerDaemonActive" datatype="html">
+        <source>Resident scanner (running)</source>
+        <target>Residenter Scanner (läuft)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannerDaemonStopped" datatype="html">
+        <source>Resident scanner (not running, scans load the signatures)</source>
+        <target>Residenter Scanner (läuft nicht, Scans laden die Signaturen)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannerModeDaemon" datatype="html">
+        <source>Resident scanner (faster scans)</source>
+        <target>Residenter Scanner (schnellere Scans)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannerModeLabel" datatype="html">
+        <source>Scanner</source>
+        <target>Scanner</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannerModeOnDemand" datatype="html">
+        <source>On demand (less memory)</source>
+        <target>Auf Abruf (weniger Speicher)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannerOnDemand" datatype="html">
+        <source>On demand (each scan loads the signatures)</source>
+        <target>Auf Abruf (jeder Scan lädt die Signaturen)</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scheduleDaily" datatype="html">
+        <source>Daily at <x id="time" equiv-text="${schedule.time}"/></source>
+        <target>Täglich um <x id="time" equiv-text="${schedule.time}"/></target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scheduleOff" datatype="html">
+        <source>Off</source>
+        <target>Aus</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scheduleRow" datatype="html">
+        <source>Scheduled scans</source>
+        <target>Geplante Scans</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scheduleSaved" datatype="html">
+        <source>Schedule saved.</source>
+        <target>Zeitplan gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scheduleText" datatype="html">
+        <source>The server runs scheduled scans on its own (server time). Results appear here, and infected files are reported by email.</source>
+        <target>Der Server führt geplante Scans selbst aus (Serverzeit). Die Ergebnisse erscheinen hier, infizierte Dateien werden per E-Mail gemeldet.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scheduleWeekly" datatype="html">
+        <source>Weekly on <x id="weekday" equiv-text="${weekday}"/> at <x id="time" equiv-text="${schedule.time}"/></source>
+        <target>Wöchentlich am <x id="weekday" equiv-text="${weekday}"/> um <x id="time" equiv-text="${schedule.time}"/></target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-settingsSaved" datatype="html">
+        <source>Settings saved.</source>
+        <target>Einstellungen gespeichert.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-settingsTitle" datatype="html">
+        <source>Settings</source>
+        <target>Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-showSections" datatype="html">
+        <source>Overview</source>
+        <target>Übersicht</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-signatureUpdateFailed" datatype="html">
+        <source>The signature update failed. Output: <x id="output" equiv-text="${response.output.trim().split('\n').slice(-3).join(' ')}"/></source>
+        <target>Die Signaturaktualisierung ist fehlgeschlagen. Ausgabe: <x id="output" equiv-text="${response.output.trim().split('\n').slice(-3).join(' ')}"/></target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-signaturesCurrent" datatype="html">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-signaturesMissing" datatype="html">
+        <source>No signatures</source>
+        <target>Keine Signaturen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-signaturesOutdated" datatype="html">
+        <source>Outdated</source>
+        <target>Veraltet</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-signaturesUnit" datatype="html">
+        <source>signatures</source>
+        <target>Signaturen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-signaturesUpdated" datatype="html">
+        <source>Signatures are up to date.</source>
+        <target>Die Signaturen sind aktuell.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-statusRowMeta" datatype="html">
+        <source>Signatures <x id="version" equiv-text="${daily.version}"/></source>
+        <target>Signaturen <x id="version" equiv-text="${daily.version}"/></target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-targetFull" datatype="html">
+        <source>Whole system</source>
+        <target>Ganzes System</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-targetLabel" datatype="html">
+        <source>Scan</source>
+        <target>Scannen</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-targetPaths" datatype="html">
+        <source>Selected folders</source>
+        <target>Ausgewählte Ordner</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-timeLabel" datatype="html">
+        <source>Time</source>
+        <target>Uhrzeit</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-title" datatype="html">
+        <source>Antivirus</source>
+        <target>Antivirus</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-unexpectedError" datatype="html">
+        <source>An unexpected error occurred</source>
+        <target>Ein unerwarteter Fehler ist aufgetreten</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-updateSignatures" datatype="html">
+        <source>Update signatures</source>
+        <target>Signaturen aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-updaterActive" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-updaterActiveChecks" datatype="html">
+        <source>Active, <x id="checks" equiv-text="${status.updater.checksPerDay}"/> checks per day</source>
+        <target>Aktiv, <x id="checks" equiv-text="${status.updater.checksPerDay}"/> Prüfungen pro Tag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-updaterInactive" datatype="html">
+        <source>Not running</source>
+        <target>Läuft nicht</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdayFri" datatype="html">
+        <source>Friday</source>
+        <target>Freitag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdayLabel" datatype="html">
+        <source>Day</source>
+        <target>Tag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdayMon" datatype="html">
+        <source>Monday</source>
+        <target>Montag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdaySat" datatype="html">
+        <source>Saturday</source>
+        <target>Samstag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdaySun" datatype="html">
+        <source>Sunday</source>
+        <target>Sonntag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdayThu" datatype="html">
+        <source>Thursday</source>
+        <target>Donnerstag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdayTue" datatype="html">
+        <source>Tuesday</source>
+        <target>Dienstag</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-weekdayWed" datatype="html">
+        <source>Wednesday</source>
+        <target>Mittwoch</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel status requests.</source>
+        <target>Parallele Statusabfragen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_COLLECT_INTERVAL" datatype="html">
+        <source>How often signature status and scan results are collected from the servers.</source>
+        <target>Wie oft Signaturstatus und Scan-Ergebnisse von den Servern erfasst werden.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_DATABASE_MIRROR" datatype="html">
+        <source>HTTPS URL of a private ClamAV database mirror. Empty: the official ClamAV mirror. Applies to new installs.</source>
+        <target>HTTPS-URL eines eigenen ClamAV-Datenbank-Mirrors. Leer: der offizielle ClamAV-Mirror. Gilt für neue Installationen.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS" datatype="html">
+        <source>Scans (with their findings) older than this are deleted, on the servers as well.</source>
+        <target>Ältere Scans (mit ihren Funden) werden gelöscht, auch auf den Servern.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_COLLECT_CONCURRENCY" datatype="html">
+        <source>Antivirus status concurrency</source>
+        <target>Antivirus-Status: Parallelität</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_COLLECT_INTERVAL" datatype="html">
+        <source>Antivirus status interval (ms)</source>
+        <target>Antivirus-Status: Intervall (ms)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_DATABASE_MIRROR" datatype="html">
+        <source>Signature mirror (optional)</source>
+        <target>Signatur-Mirror (optional)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS" datatype="html">
+        <source>Scan history: retention (days)</source>
+        <target>Scan-Verlauf: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAntivirus" datatype="html">
+        <source>Antivirus</source>
+        <target>Antivirus</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeAntivirusSetup" datatype="html">
+        <source>Antivirus setup</source>
+        <target>Antivirus-Einrichtung</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY" datatype="html">
+        <source>Servers checked in parallel.</source>
+        <target>Parallel geprüfte Server.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_UPDATE_MANAGER_CHECK_INTERVAL" datatype="html">
+        <source>How often pending updates, held packages and reboot needs are read from the servers.</source>
+        <target>Wie oft ausstehende Updates, zurückgehaltene Pakete und Neustartbedarf von den Servern gelesen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS" datatype="html">
+        <source>Finished update tasks (and their output on the servers) older than this are deleted.</source>
+        <target>Abgeschlossene Update-Aufgaben (und ihre Ausgabe auf den Servern), die älter sind, werden gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY" datatype="html">
+        <source>Update check concurrency</source>
+        <target>Update-Prüfung: Parallelität</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_UPDATE_MANAGER_CHECK_INTERVAL" datatype="html">
+        <source>Update check interval (ms)</source>
+        <target>Intervall der Update-Prüfung (ms)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS" datatype="html">
+        <source>Update task history: retention (days)</source>
+        <target>Verlauf der Update-Aufgaben: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionAutomatic" datatype="html">
+        <source>Automatic updates</source>
+        <target>Automatische Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionHold" datatype="html">
+        <source>Hold packages</source>
+        <target>Pakete zurückhalten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionInstall" datatype="html">
+        <source>Install packages</source>
+        <target>Pakete installieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionInstallTooling" datatype="html">
+        <source>Install tooling</source>
+        <target>Werkzeuge installieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionReboot" datatype="html">
+        <source>Reboot</source>
+        <target>Neustart</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionRefresh" datatype="html">
+        <source>Refresh package lists</source>
+        <target>Paketlisten aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionRemove" datatype="html">
+        <source>Remove packages</source>
+        <target>Pakete entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionUnhold" datatype="html">
+        <source>Release packages</source>
+        <target>Pakete freigeben</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionUninstallTooling" datatype="html">
+        <source>Remove tooling</source>
+        <target>Werkzeuge entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-actionUpgrade" datatype="html">
+        <source>Upgrade</source>
+        <target>Upgrade</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticAll" datatype="html">
+        <source>All updates</source>
+        <target>Alle Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticHint" datatype="html">
+        <source>Runs daily through unattended-upgrades (apt) or dnf-automatic (dnf).</source>
+        <target>Läuft täglich über unattended-upgrades (apt) oder dnf-automatic (dnf).</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticMode" datatype="html">
+        <source>Install automatically</source>
+        <target>Automatisch installieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticOff" datatype="html">
+        <source>Off</source>
+        <target>Aus</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticSecurity" datatype="html">
+        <source>Security updates</source>
+        <target>Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticTitle" datatype="html">
+        <source>Automatic updates</source>
+        <target>Automatische Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-automaticUnavailable" datatype="html">
+        <source>Install the Update Manager tooling to configure automatic updates.</source>
+        <target>Installieren Sie die Werkzeuge des Update Managers, um automatische Updates einzurichten.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-changesInstalled" datatype="html">
+        <source><x id="count" equiv-text="count"/> installed</source>
+        <target><x id="count" equiv-text="count"/> installiert</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-changesRemoved" datatype="html">
+        <source><x id="count" equiv-text="count"/> removed</source>
+        <target><x id="count" equiv-text="count"/> entfernt</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-changesUpgraded" datatype="html">
+        <source><x id="count" equiv-text="count"/> upgraded</source>
+        <target><x id="count" equiv-text="count"/> aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-checkUpdates" datatype="html">
+        <source>Check for updates</source>
+        <target>Nach Updates suchen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-closeSidebar" datatype="html">
+        <source>Close list</source>
+        <target>Liste schließen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colChanges" datatype="html">
+        <source>Changes</source>
+        <target>Änderungen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colCommand" datatype="html">
+        <source>Command</source>
+        <target>Befehl</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colCurrent" datatype="html">
+        <source>Installed</source>
+        <target>Installiert</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colFlags" datatype="html">
+        <source>Notes</source>
+        <target>Hinweise</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colNew" datatype="html">
+        <source>Available</source>
+        <target>Verfügbar</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colPackage" datatype="html">
+        <source>Package</source>
+        <target>Paket</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-colSource" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-confirmHold" datatype="html">
+        <source>Held packages get no updates (also no security updates) until they are released: <x id="packages" equiv-text="packages"/>.</source>
+        <target>Zurückgehaltene Pakete erhalten keine Updates (auch keine Sicherheitsupdates), bis sie freigegeben werden: <x id="packages" equiv-text="packages"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-confirmReboot" datatype="html">
+        <source>The server restarts in 15 seconds and is unavailable for a short time.</source>
+        <target>Der Server startet in 15 Sekunden neu und ist kurz nicht erreichbar.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-confirmUpgradeAll" datatype="html">
+        <source>Installs all <x id="count" equiv-text="count"/> pending <x id="manager" equiv-text="manager"/> updates. Services may restart during the upgrade.</source>
+        <target>Installiert alle <x id="count" equiv-text="count"/> ausstehenden Updates von <x id="manager" equiv-text="manager"/>. Dienste können während des Upgrades neu starten.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-confirmUpgradeSecurity" datatype="html">
+        <source>Installs the <x id="count" equiv-text="count"/> pending security updates. Services may restart during the upgrade.</source>
+        <target>Installiert die <x id="count" equiv-text="count"/> ausstehenden Sicherheitsupdates. Dienste können während des Upgrades neu starten.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-confirmUpgradeSelected" datatype="html">
+        <source>Upgrades <x id="count" equiv-text="count"/> selected packages: <x id="packages" equiv-text="packages"/>.</source>
+        <target>Aktualisiert <x id="count" equiv-text="count"/> ausgewählte Pakete: <x id="packages" equiv-text="packages"/>.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factChecked" datatype="html">
+        <source>Checked</source>
+        <target>Geprüft</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factExitCode" datatype="html">
+        <source>Exit code</source>
+        <target>Exit-Code</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factFinished" datatype="html">
+        <source>Finished</source>
+        <target>Beendet</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factHeld" datatype="html">
+        <source>Held packages</source>
+        <target>Zurückgehaltene Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factInitiator" datatype="html">
+        <source>Started by</source>
+        <target>Gestartet von</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factManager" datatype="html">
+        <source>Package manager</source>
+        <target>Paketmanager</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factOption" datatype="html">
+        <source>Option</source>
+        <target>Option</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factOs" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factOwner" datatype="html">
+        <source>Runs as</source>
+        <target>Läuft als</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factPackages" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factPending" datatype="html">
+        <source>Pending updates</source>
+        <target>Ausstehende Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factReboot" datatype="html">
+        <source>Reboot</source>
+        <target>Neustart</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factSecurity" datatype="html">
+        <source>Security updates</source>
+        <target>Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factStarted" datatype="html">
+        <source>Started</source>
+        <target>Gestartet</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-factTooling" datatype="html">
+        <source>Update Manager tooling</source>
+        <target>Werkzeuge des Update Managers</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-fieldManager" datatype="html">
+        <source>Package manager</source>
+        <target>Paketmanager</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-fieldPackages" datatype="html">
+        <source>Packages</source>
+        <target>Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-fieldPackagesHint" datatype="html">
+        <source>Package names separated by spaces, commas or line breaks (up to 200).</source>
+        <target>Paketnamen, getrennt durch Leerzeichen, Kommas oder Zeilenumbrüche (bis zu 200).</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-groupManagers" datatype="html">
+        <source>Package managers</source>
+        <target>Paketmanager</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-groupRuns" datatype="html">
+        <source>Update tasks</source>
+        <target>Update-Aufgaben</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-heldBadge" datatype="html">
+        <source>Held</source>
+        <target>Zurückgehalten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-heldTitle" datatype="html">
+        <source>Held packages</source>
+        <target>Zurückgehaltene Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-history" datatype="html">
+        <source>Recent package transactions</source>
+        <target>Letzte Paketvorgänge</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-holdSelected" datatype="html">
+        <source>Hold selected</source>
+        <target>Auswahl zurückhalten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-initiatorAdmin" datatype="html">
+        <source>Administrator</source>
+        <target>Administration</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-initiatorCustomer" datatype="html">
+        <source>Customer</source>
+        <target>Kundschaft</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-initiatorSystem" datatype="html">
+        <source>Decabill</source>
+        <target>Decabill</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-installPackages" datatype="html">
+        <source>Install packages</source>
+        <target>Pakete installieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-installTooling" datatype="html">
+        <source>Install tooling</source>
+        <target>Werkzeuge installieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-installToolingShort" datatype="html">
+        <source>Install</source>
+        <target>Installieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-listTitle" datatype="html">
+        <source>System updates</source>
+        <target>Systemupdates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-listingFailed" datatype="html">
+        <source>Not checked</source>
+        <target>Nicht geprüft</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-listingFailedText" datatype="html">
+        <source>The update list is not available yet. Check for updates to load it.</source>
+        <target>Die Update-Liste ist noch nicht verfügbar. Suchen Sie nach Updates, um sie zu laden.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerActionsAria" datatype="html">
+        <source>Package manager actions</source>
+        <target>Aktionen des Paketmanagers</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerApk" datatype="html">
+        <source>APK</source>
+        <target>APK</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerApt" datatype="html">
+        <source>APT (Debian packages)</source>
+        <target>APT (Debian-Pakete)</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerBrew" datatype="html">
+        <source>Homebrew</source>
+        <target>Homebrew</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerDnf" datatype="html">
+        <source>DNF (RPM packages)</source>
+        <target>DNF (RPM-Pakete)</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerFlatpak" datatype="html">
+        <source>Flatpak</source>
+        <target>Flatpak</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerPacman" datatype="html">
+        <source>Pacman</source>
+        <target>Pacman</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerSnap" datatype="html">
+        <source>Snap</source>
+        <target>Snap</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-managerZypper" datatype="html">
+        <source>Zypper</source>
+        <target>Zypper</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-noHeld" datatype="html">
+        <source>No packages are held.</source>
+        <target>Es werden keine Pakete zurückgehalten.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-noHistory" datatype="html">
+        <source>No package transactions recorded.</source>
+        <target>Keine Paketvorgänge aufgezeichnet.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-noManagers" datatype="html">
+        <source>No supported package manager was found.</source>
+        <target>Es wurde kein unterstützter Paketmanager gefunden.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-noMatches" datatype="html">
+        <source>Nothing matches the search.</source>
+        <target>Nichts passt zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-noOutput" datatype="html">
+        <source>No output yet.</source>
+        <target>Noch keine Ausgabe.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-noUpdates" datatype="html">
+        <source>No pending updates.</source>
+        <target>Keine ausstehenden Updates.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-outputTitle" datatype="html">
+        <source>Output</source>
+        <target>Ausgabe</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-pendingUpdates" datatype="html">
+        <source>Pending updates</source>
+        <target>Ausstehende Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-readOnly" datatype="html">
+        <source>Read only</source>
+        <target>Nur lesend</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-reboot" datatype="html">
+        <source>Reboot server</source>
+        <target>Server neu starten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rebootNotRequired" datatype="html">
+        <source>Not required</source>
+        <target>Nicht erforderlich</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rebootNow" datatype="html">
+        <source>Reboot now</source>
+        <target>Jetzt neu starten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rebootRequired" datatype="html">
+        <source>Required</source>
+        <target>Erforderlich</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rebootRequiredText" datatype="html">
+        <source>A reboot is required to finish installed updates.</source>
+        <target>Ein Neustart ist nötig, um installierte Updates abzuschließen.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rebootScheduled" datatype="html">
+        <source>The server restarts at <x id="INTERPOLATION" equiv-text="INTERPOLATION"/>. The list refreshes once it is back.</source>
+        <target>Der Server startet um <x id="INTERPOLATION" equiv-text="INTERPOLATION"/> neu. Die Liste wird aktualisiert, sobald er wieder erreichbar ist.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-release" datatype="html">
+        <source>Release</source>
+        <target>Freigeben</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-removeHint" datatype="html">
+        <source>Packages that other packages need are removed together with them. Removals that would touch protected system packages are refused.</source>
+        <target>Pakete, die andere Pakete benötigen, werden mit diesen entfernt. Entfernungen, die geschützte Systempakete betreffen würden, werden abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-removePackages" datatype="html">
+        <source>Remove packages</source>
+        <target>Pakete entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rowMetaSecurity" datatype="html">
+        <source><x id="count" equiv-text="count"/> updates, <x id="security" equiv-text="security"/> security</source>
+        <target><x id="count" equiv-text="count"/> Updates, davon <x id="security" equiv-text="security"/> Sicherheit</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rowMetaUnsupported" datatype="html">
+        <source>Detected, not managed</source>
+        <target>Gefunden, nicht verwaltet</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-rowMetaUpdates" datatype="html">
+        <source><x id="count" equiv-text="count"/> updates</source>
+        <target><x id="count" equiv-text="count"/> Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-scopeAll" datatype="html">
+        <source>all updates</source>
+        <target>alle Updates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-scopePackages" datatype="html">
+        <source>selected packages</source>
+        <target>ausgewählte Pakete</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-scopeSecurity" datatype="html">
+        <source>security updates</source>
+        <target>Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-securityBadge" datatype="html">
+        <source>Security</source>
+        <target>Sicherheit</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-showList" datatype="html">
+        <source>Packages and tasks</source>
+        <target>Pakete und Aufgaben</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-statusCompleted" datatype="html">
+        <source>Completed</source>
+        <target>Abgeschlossen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-statusFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-statusRunning" datatype="html">
+        <source>Running</source>
+        <target>Läuft</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-systemActionsAria" datatype="html">
+        <source>Server actions</source>
+        <target>Serveraktionen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-toolingInstalled" datatype="html">
+        <source>Installed</source>
+        <target>Installiert</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-toolingInstalling" datatype="html">
+        <source>Installing the Update Manager tooling. This can take a few minutes.</source>
+        <target>Die Werkzeuge des Update Managers werden installiert. Das kann einige Minuten dauern.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-toolingMissing" datatype="html">
+        <source>Not installed</source>
+        <target>Nicht installiert</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-toolingMissingText" datatype="html">
+        <source>The tooling for automatic updates is not installed on this server.</source>
+        <target>Die Werkzeuge für automatische Updates sind auf diesem Server nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-truncated" datatype="html">
+        <source>Only the first entries are listed.</source>
+        <target>Es werden nur die ersten Einträge angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-unexpectedError" datatype="html">
+        <source>An unexpected error occurred</source>
+        <target>Ein unerwarteter Fehler ist aufgetreten</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-unsupportedText" datatype="html">
+        <source>This package manager was found on the server. The Update Manager lists it but does not manage it.</source>
+        <target>Dieser Paketmanager wurde auf dem Server gefunden. Der Update Manager listet ihn, verwaltet ihn aber nicht.</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-upToDate" datatype="html">
+        <source>Up to date</source>
+        <target>Aktuell</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-updatesActionsAria" datatype="html">
+        <source>Update actions</source>
+        <target>Update-Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-upgradeAll" datatype="html">
+        <source>Upgrade all</source>
+        <target>Alle aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-upgradeSecurity" datatype="html">
+        <source>Security updates only</source>
+        <target>Nur Sicherheitsupdates</target>
+      </trans-unit>
+      <trans-unit id="featureUpdateManager-upgradeSelected" datatype="html">
+        <source>Upgrade selected</source>
+        <target>Auswahl aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NETWORK_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>Network state interval (ms)</source>
+        <target>Netzwerkzustand: Intervall (ms)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NETWORK_MANAGER_COLLECT_INTERVAL" datatype="html">
+        <source>How often firewall and network state is collected.</source>
+        <target>Wie oft der Zustand von Firewall und Netzwerk abgefragt wird.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Network state concurrency</source>
+        <target>Netzwerkzustand: Parallelität</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NETWORK_MANAGER_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel network state requests.</source>
+        <target>Parallele Abfragen des Netzwerkzustands.</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS" datatype="html">
+        <source>Network change history: retention (days)</source>
+        <target>Verlauf der Netzwerkänderungen: Aufbewahrung (Tage)</target>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_NETWORK_MANAGER_CHANGE_RETENTION_DAYS" datatype="html">
+        <source>Firewall and network changes older than this are deleted from the history.</source>
+        <target>Ältere Firewall- und Netzwerkänderungen werden aus dem Verlauf gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-groupFirewall" datatype="html">
+        <source>Firewall</source>
+        <target>Firewall</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-groupInterfaces" datatype="html">
+        <source>Interfaces</source>
+        <target>Schnittstellen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-groupRoutes" datatype="html">
+        <source>Routes</source>
+        <target>Routen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-groupForwarding" datatype="html">
+        <source>Forwarding / NAT</source>
+        <target>Weiterleitung / NAT</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-groupHistory" datatype="html">
+        <source>History</source>
+        <target>Verlauf</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewFirewall" datatype="html">
+        <source>Firewall rules</source>
+        <target>Firewall-Regeln</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewPorts" datatype="html">
+        <source>Listening ports</source>
+        <target>Offene Ports</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewRoutes" datatype="html">
+        <source>Routing table</source>
+        <target>Routing-Tabelle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewPolicy" datatype="html">
+        <source>Policy rules</source>
+        <target>Policy-Regeln</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewForwarding" datatype="html">
+        <source>Forwarding and NAT</source>
+        <target>Weiterleitung und NAT</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewHistory" datatype="html">
+        <source>Recent changes</source>
+        <target>Letzte Änderungen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-active" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-inactive" datatype="html">
+        <source>Inactive</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noFirewall" datatype="html">
+        <source>No firewall active</source>
+        <target>Keine Firewall aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-primary" datatype="html">
+        <source>Primary</source>
+        <target>Primär</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-up" datatype="html">
+        <source>Up</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-down" datatype="html">
+        <source>Down</source>
+        <target>Inaktiv</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-forwardingOn" datatype="html">
+        <source>Forwarding on</source>
+        <target>Weiterleitung an</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-forwardingOff" datatype="html">
+        <source>Forwarding off</source>
+        <target>Weiterleitung aus</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-pendingRollback" datatype="html">
+        <source>Rollback pending</source>
+        <target>Rücknahme ausstehend</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-search" datatype="html">
+        <source>Search</source>
+        <target>Suchen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-refresh" datatype="html">
+        <source>Refresh</source>
+        <target>Aktualisieren</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-listTitle" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-toolingMissing" datatype="html">
+        <source>The Network Manager tooling is not installed on this server.</source>
+        <target>Die Werkzeuge des Network Managers sind auf diesem Server nicht installiert.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-toolingBusy" datatype="html">
+        <source>Installing the tooling. This can take a few minutes; the view refreshes on its own.</source>
+        <target>Die Werkzeuge werden installiert. Das kann einige Minuten dauern; die Ansicht aktualisiert sich selbst.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addRule" datatype="html">
+        <source>Add rule</source>
+        <target>Regel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-enableFirewall" datatype="html">
+        <source>Enable firewall</source>
+        <target>Firewall einschalten</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-disableFirewall" datatype="html">
+        <source>Disable firewall</source>
+        <target>Firewall ausschalten</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addAddress" datatype="html">
+        <source>Add address</source>
+        <target>Adresse hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addRoute" datatype="html">
+        <source>Add route</source>
+        <target>Route hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addNat" datatype="html">
+        <source>Add NAT rule</source>
+        <target>NAT-Regel hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bringUp" datatype="html">
+        <source>Bring up</source>
+        <target>Aktivieren</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bringDown" datatype="html">
+        <source>Bring down</source>
+        <target>Deaktivieren</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-remove" datatype="html">
+        <source>Remove</source>
+        <target>Entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-actionsAria" datatype="html">
+        <source>Actions</source>
+        <target>Aktionen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-protectedTitle" datatype="html">
+        <source>Keeps SSH or the node agent reachable</source>
+        <target>Hält SSH oder den Node-Agenten erreichbar</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-missingTitle" datatype="html">
+        <source>Not found on the server any more</source>
+        <target>Nicht mehr auf dem Server vorhanden</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-nativeTitle" datatype="html">
+        <source>Configured on the server (read-only here)</source>
+        <target>Auf dem Server eingerichtet (hier nur lesend)</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-yes" datatype="html">
+        <source>Yes</source>
+        <target>Ja</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-no" datatype="html">
+        <source>No</source>
+        <target>Nein</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-any" datatype="html">
+        <source>Any</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-allPorts" datatype="html">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-actionAllow" datatype="html">
+        <source>Allow</source>
+        <target>Erlauben</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-actionDeny" datatype="html">
+        <source>Deny</source>
+        <target>Verwerfen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-actionReject" datatype="html">
+        <source>Reject</source>
+        <target>Ablehnen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-actionLimit" datatype="html">
+        <source>Limit</source>
+        <target>Begrenzen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-familyBoth" datatype="html">
+        <source>IPv4 and IPv6</source>
+        <target>IPv4 und IPv6</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-statusPending" datatype="html">
+        <source>Applying</source>
+        <target>Wird angewendet</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-statusApplied" datatype="html">
+        <source>Applied</source>
+        <target>Angewendet</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-statusRollbackPending" datatype="html">
+        <source>Not confirmed</source>
+        <target>Nicht bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-statusRolledBack" datatype="html">
+        <source>Rolled back</source>
+        <target>Zurückgenommen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-statusFailed" datatype="html">
+        <source>Failed</source>
+        <target>Fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindFirewallEnable" datatype="html">
+        <source>Firewall enabled</source>
+        <target>Firewall eingeschaltet</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindFirewallDisable" datatype="html">
+        <source>Firewall disabled</source>
+        <target>Firewall ausgeschaltet</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindRuleCreate" datatype="html">
+        <source>Rule added</source>
+        <target>Regel hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindRuleDelete" datatype="html">
+        <source>Rule removed</source>
+        <target>Regel entfernt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindAddressAdd" datatype="html">
+        <source>Address added</source>
+        <target>Adresse hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindAddressRemove" datatype="html">
+        <source>Address removed</source>
+        <target>Adresse entfernt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindRouteAdd" datatype="html">
+        <source>Route added</source>
+        <target>Route hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindRouteRemove" datatype="html">
+        <source>Route removed</source>
+        <target>Route entfernt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindForwarding" datatype="html">
+        <source>Forwarding changed</source>
+        <target>Weiterleitung geändert</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindNatAdd" datatype="html">
+        <source>NAT rule added</source>
+        <target>NAT-Regel hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindNatRemove" datatype="html">
+        <source>NAT rule removed</source>
+        <target>NAT-Regel entfernt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindLink" datatype="html">
+        <source>Interface state changed</source>
+        <target>Schnittstellenstatus geändert</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-managedTitle" datatype="html">
+        <source>Added through Decabill</source>
+        <target>Über Decabill hinzugefügt</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colAction" datatype="html">
+        <source>Action</source>
+        <target>Aktion</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colPort" datatype="html">
+        <source>Port</source>
+        <target>Port</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colSource" datatype="html">
+        <source>Source</source>
+        <target>Quelle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colFamily" datatype="html">
+        <source>Family</source>
+        <target>Familie</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colComment" datatype="html">
+        <source>Comment</source>
+        <target>Kommentar</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colRaw" datatype="html">
+        <source>Native rule</source>
+        <target>Native Regel</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colProtocol" datatype="html">
+        <source>Protocol</source>
+        <target>Protokoll</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colAddress" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colProcess" datatype="html">
+        <source>Process</source>
+        <target>Prozess</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colPublic" datatype="html">
+        <source>Reachable from outside</source>
+        <target>Von außen erreichbar</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colScope" datatype="html">
+        <source>Scope</source>
+        <target>Bereich</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colOrigin" datatype="html">
+        <source>Origin</source>
+        <target>Herkunft</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-originDecabill" datatype="html">
+        <source>Decabill</source>
+        <target>Decabill</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-originDhcp" datatype="html">
+        <source>DHCP / SLAAC</source>
+        <target>DHCP / SLAAC</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-originServer" datatype="html">
+        <source>Server</source>
+        <target>Server</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colDestination" datatype="html">
+        <source>Destination</source>
+        <target>Ziel</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colGateway" datatype="html">
+        <source>Gateway</source>
+        <target>Gateway</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colInterface" datatype="html">
+        <source>Interface</source>
+        <target>Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colMetric" datatype="html">
+        <source>Metric</source>
+        <target>Metrik</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colPriority" datatype="html">
+        <source>Priority</source>
+        <target>Priorität</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colSelector" datatype="html">
+        <source>Selector</source>
+        <target>Auswahl</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colTable" datatype="html">
+        <source>Table</source>
+        <target>Tabelle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colSourceNetwork" datatype="html">
+        <source>Source network</source>
+        <target>Quellnetz</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colEgress" datatype="html">
+        <source>Outgoing interface</source>
+        <target>Ausgehende Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colChange" datatype="html">
+        <source>Change</source>
+        <target>Änderung</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colError" datatype="html">
+        <source>Error</source>
+        <target>Fehler</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-protocolAny" datatype="html">
+        <source>Any protocol</source>
+        <target>Alle Protokolle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factActiveFirewall" datatype="html">
+        <source>Active firewall</source>
+        <target>Aktive Firewall</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factDefaultPolicy" datatype="html">
+        <source>Incoming default</source>
+        <target>Standard eingehend</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factInstalled" datatype="html">
+        <source>Installed firewalls</source>
+        <target>Installierte Firewalls</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factProtectedPorts" datatype="html">
+        <source>Protected ports</source>
+        <target>Geschützte Ports</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factNetworkStack" datatype="html">
+        <source>Network configuration</source>
+        <target>Netzwerkkonfiguration</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factOs" datatype="html">
+        <source>Operating system</source>
+        <target>Betriebssystem</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factState" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factMac" datatype="html">
+        <source>MAC address</source>
+        <target>MAC-Adresse</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factPrimary" datatype="html">
+        <source>Primary interface</source>
+        <target>Primäre Schnittstelle</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factReceived" datatype="html">
+        <source>Received</source>
+        <target>Empfangen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factSent" datatype="html">
+        <source>Sent</source>
+        <target>Gesendet</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeRuleTitle" datatype="html">
+        <source>Remove firewall rule</source>
+        <target>Firewall-Regel entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeRuleText" datatype="html">
+        <source>The rule is removed from the server. The change is rolled back automatically if the server cannot be reached afterwards.</source>
+        <target>Die Regel wird vom Server entfernt. Ist der Server danach nicht erreichbar, wird die Änderung automatisch zurückgenommen.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-disableFirewallText" datatype="html">
+        <source>Incoming traffic is no longer filtered. The rules stay and apply again when the firewall is enabled.</source>
+        <target>Eingehender Verkehr wird nicht mehr gefiltert. Die Regeln bleiben und gelten wieder, sobald die Firewall eingeschaltet wird.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeAddressTitle" datatype="html">
+        <source>Remove address</source>
+        <target>Adresse entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeAddressText" datatype="html">
+        <source>The address is removed from the interface and is not restored after a reboot.</source>
+        <target>Die Adresse wird von der Schnittstelle entfernt und nach einem Neustart nicht wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bringDownText" datatype="html">
+        <source>Traffic over this interface stops until it is brought up again or the server restarts.</source>
+        <target>Der Verkehr über diese Schnittstelle stoppt, bis sie wieder aktiviert wird oder der Server neu startet.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeRouteTitle" datatype="html">
+        <source>Remove route</source>
+        <target>Route entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeRouteText" datatype="html">
+        <source>The route is removed from the routing table and is not restored after a reboot.</source>
+        <target>Die Route wird aus der Routing-Tabelle entfernt und nach einem Neustart nicht wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeNatTitle" datatype="html">
+        <source>Remove NAT rule</source>
+        <target>NAT-Regel entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeNatText" datatype="html">
+        <source>Hosts of this network can no longer reach other networks through this server.</source>
+        <target>Rechner dieses Netzes erreichen über diesen Server keine anderen Netze mehr.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-readOnly" datatype="html">
+        <source>Network settings are read-only for this service.</source>
+        <target>Die Netzwerkeinstellungen sind für diesen Service nur lesbar.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noticeRollbackPending" datatype="html">
+        <source>The change could not be confirmed: the server restores the previous state on its own within a few minutes.</source>
+        <target>Die Änderung konnte nicht bestätigt werden: Der Server stellt den vorherigen Zustand innerhalb weniger Minuten selbst wieder her.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noticeRolledBack" datatype="html">
+        <source>The server could not be reached after the change, so it restored the previous state.</source>
+        <target>Der Server war nach der Änderung nicht erreichbar und hat deshalb den vorherigen Zustand wiederhergestellt.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-applying" datatype="html">
+        <source>Applying the change and checking that the server stays reachable...</source>
+        <target>Die Änderung wird angewendet und geprüft, ob der Server erreichbar bleibt...</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-dockerCaveat" datatype="html">
+        <source>Docker is installed: ports published by containers bypass ufw and firewalld rules. Bind them to 127.0.0.1 or filter them in the DOCKER-USER chain.</source>
+        <target>Docker ist installiert: Von Containern veröffentlichte Ports umgehen die Regeln von ufw und firewalld. Binden Sie sie an 127.0.0.1 oder filtern Sie sie in der Kette DOCKER-USER.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-firewallInactive" datatype="html">
+        <source>No firewall filters incoming traffic on this server.</source>
+        <target>Keine Firewall filtert den eingehenden Verkehr dieses Servers.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-rulesTitle" datatype="html">
+        <source>Rules</source>
+        <target>Regeln</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noRules" datatype="html">
+        <source>No firewall rules.</source>
+        <target>Keine Firewall-Regeln.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noPorts" datatype="html">
+        <source>No listening ports.</source>
+        <target>Keine offenen Ports.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addressesTitle" datatype="html">
+        <source>Addresses</source>
+        <target>Adressen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noAddresses" datatype="html">
+        <source>No addresses.</source>
+        <target>Keine Adressen.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noRoutes" datatype="html">
+        <source>No routes.</source>
+        <target>Keine Routen.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noPolicyRules" datatype="html">
+        <source>No policy rules.</source>
+        <target>Keine Policy-Regeln.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-forwardingTitle" datatype="html">
+        <source>Forwarding</source>
+        <target>Weiterleitung</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-forwardIpv4" datatype="html">
+        <source>Forward IPv4 packets between interfaces</source>
+        <target>IPv4-Pakete zwischen Schnittstellen weiterleiten</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-forwardIpv6" datatype="html">
+        <source>Forward IPv6 packets between interfaces</source>
+        <target>IPv6-Pakete zwischen Schnittstellen weiterleiten</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-natTitle" datatype="html">
+        <source>NAT (masquerade)</source>
+        <target>NAT (Masquerade)</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noNat" datatype="html">
+        <source>No NAT rules.</source>
+        <target>Keine NAT-Regeln.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noChanges" datatype="html">
+        <source>No changes yet.</source>
+        <target>Noch keine Änderungen.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-closeList" datatype="html">
+        <source>Close network list</source>
+        <target>Netzwerkliste schließen</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noMatches" datatype="html">
+        <source>Nothing matches the search.</source>
+        <target>Nichts passt zur Suche.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ruleCardTitle" datatype="html">
+        <source>Rule</source>
+        <target>Regel</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-portHint" datatype="html">
+        <source>A port (443) or a range (8000-8100); empty for every port.</source>
+        <target>Ein Port (443) oder ein Bereich (8000-8100); leer für alle Ports.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-sourceHint" datatype="html">
+        <source>An address or network (203.0.113.0/24); empty for any source.</source>
+        <target>Eine Adresse oder ein Netz (203.0.113.0/24); leer für jede Quelle.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-allowedPorts" datatype="html">
+        <source>Allowed ports</source>
+        <target>Erlaubte Ports</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-addressHint" datatype="html">
+        <source>An address with prefix (203.0.113.10/32); kept after reboots.</source>
+        <target>Eine Adresse mit Präfix (203.0.113.10/32); bleibt nach Neustarts erhalten.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-routeCardTitle" datatype="html">
+        <source>Route</source>
+        <target>Route</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-showList" datatype="html">
+        <source>Network</source>
+        <target>Netzwerk</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-install" datatype="html">
+        <source>Install</source>
+        <target>Installieren</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-protectedHint" datatype="html">
+        <source>SSH and the node agent port stay reachable: rules that would block them are refused.</source>
+        <target>SSH und der Port des Node-Agenten bleiben erreichbar: Regeln, die sie sperren würden, werden abgelehnt.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-enableText" datatype="html">
+        <source>Blocks every incoming connection except the ports selected below. The ports in use on the server are preselected.</source>
+        <target>Sperrt jede eingehende Verbindung außer den unten gewählten Ports. Die auf dem Server genutzten Ports sind vorausgewählt.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-enableRollbackHint" datatype="html">
+        <source>If the server cannot be reached after enabling, the firewall is turned off again automatically.</source>
+        <target>Ist der Server nach dem Einschalten nicht erreichbar, wird die Firewall automatisch wieder ausgeschaltet.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-interfaceAuto" datatype="html">
+        <source>Automatic</source>
+        <target>Automatisch</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-routeHint" datatype="html">
+        <source>Needs a gateway or an interface. The default route cannot be changed; routes are kept after reboots.</source>
+        <target>Braucht ein Gateway oder eine Schnittstelle. Die Standardroute lässt sich nicht ändern; Routen bleiben nach Neustarts erhalten.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-natHint" datatype="html">
+        <source>Hosts of the source network reach other networks with this server&apos;s address. Turn on forwarding as well.</source>
+        <target>Rechner des Quellnetzes erreichen andere Netze mit der Adresse dieses Servers. Schalten Sie auch die Weiterleitung ein.</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeUpdateManager" datatype="html">
+        <source>Update Manager</source>
+        <target>Update Manager</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeUpdateManagerSetup" datatype="html">
+        <source>Update Manager setup</source>
+        <target>Einrichtung Update Manager</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeNetworkManager" datatype="html">
+        <source>Network Manager</source>
+        <target>Network Manager</target>
+      </trans-unit>
+      <trans-unit id="featureNodeAgent-purposeNetworkManagerSetup" datatype="html">
+        <source>Network Manager setup</source>
+        <target>Einrichtung Network Manager</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-rejectedRecords" datatype="html">
+        <source><x id="count" equiv-text="${count}"/> scanner record(s) could not be read safely (for example a file name with a line break) and are not listed. Check those files on the server directly.</source>
+        <target><x id="count" equiv-text="${count}"/> Scanner-Einträge konnten nicht sicher gelesen werden (zum Beispiel ein Dateiname mit Zeilenumbruch) und werden nicht aufgelistet. Prüfen Sie diese Dateien direkt auf dem Server.</target>
+      </trans-unit>
+      <trans-unit id="featureAntivirus-scannedFilesUnknown" datatype="html">
+        <source>Not reported by the resident scanner</source>
+        <target>Vom residenten Scanner nicht gemeldet</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-rulesStaged" datatype="html">
+        <source>The firewall is disabled. Rules take effect when it is enabled.</source>
+        <target>Die Firewall ist ausgeschaltet. Regeln wirken, sobald sie eingeschaltet wird.</target>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-notInEffectTitle" datatype="html">
+        <source>Takes effect when the firewall is enabled</source>
+        <target>Wirkt, sobald die Firewall eingeschaltet ist</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

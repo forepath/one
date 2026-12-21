@@ -32,6 +32,12 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonProvisionFailed.title': 'Addon provisioning failed',
     'email.addonProvisionFailed.body':
       'We could not activate the addon "{addonName}" on your subscription {subscription}.',
+    'email.antivirusThreatDetected.subject': 'Threats detected on {serviceName}',
+    'email.antivirusThreatDetected.title': 'Threats detected',
+    'email.antivirusThreatDetected.body':
+      'The antivirus scan of {serviceName} ({subscription}) found {threatCount} infected file(s).',
+    'email.antivirusThreatDetected.action':
+      'Review the findings in the Antivirus tab of the service and quarantine or delete the files.',
     'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
     'email.addonTeardownFailed.title': 'Addon teardown failed',
     'email.addonTeardownFailed.body':
@@ -279,6 +285,12 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
     'email.addonProvisionFailed.title': 'Bereitstellung des Add-ons fehlgeschlagen',
     'email.addonProvisionFailed.body':
       'wir konnten das Add-on „{addonName}“ für Ihr Abonnement {subscription} nicht aktivieren.',
+    'email.antivirusThreatDetected.subject': 'Bedrohungen auf {serviceName} gefunden',
+    'email.antivirusThreatDetected.title': 'Bedrohungen gefunden',
+    'email.antivirusThreatDetected.body':
+      'der Virenscan von {serviceName} ({subscription}) hat {threatCount} infizierte Datei(en) gefunden.',
+    'email.antivirusThreatDetected.action':
+      'Prüfen Sie die Funde im Tab „Antivirus“ des Dienstes und verschieben Sie die Dateien in die Quarantäne oder löschen Sie sie.',
     'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
     'email.addonTeardownFailed.body':

@@ -84,6 +84,12 @@ export function nodeActionPurposeLabel(purpose: string): string {
     'config-change': $localize`:@@featureNodeAgent-purposeConfigChange:Configuration change`,
     'container-manager': $localize`:@@featureNodeAgent-purposeContainerManager:Container Manager`,
     'docker-setup': $localize`:@@featureNodeAgent-purposeDockerSetup:Docker setup`,
+    antivirus: $localize`:@@featureNodeAgent-purposeAntivirus:Antivirus`,
+    'antivirus-setup': $localize`:@@featureNodeAgent-purposeAntivirusSetup:Antivirus setup`,
+    'update-manager': $localize`:@@featureNodeAgent-purposeUpdateManager:Update Manager`,
+    'update-manager-setup': $localize`:@@featureNodeAgent-purposeUpdateManagerSetup:Update Manager setup`,
+    'network-manager': $localize`:@@featureNodeAgent-purposeNetworkManager:Network Manager`,
+    'network-manager-setup': $localize`:@@featureNodeAgent-purposeNetworkManagerSetup:Network Manager setup`,
     'addon-metrics': $localize`:@@featureNodeAgent-purposeMetrics:Metrics script`,
     'agent-update': $localize`:@@featureNodeAgent-purposeAgentUpdate:Agent update`,
   };
