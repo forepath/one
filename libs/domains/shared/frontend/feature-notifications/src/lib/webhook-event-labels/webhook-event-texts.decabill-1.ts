@@ -143,6 +143,22 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-addon-teardown_failed-label:Add-on teardown failed`,
       description: $localize`:@@webhookEvent-addon-teardown_failed-description:An add-on could not be removed from a subscription's service.`,
     },
+    'addon.action_performed': {
+      label: $localize`:@@webhookEvent-addon-action_performed-label:Add-on action performed`,
+      description: $localize`:@@webhookEvent-addon-action_performed-description:An action of a module add-on was performed on a service (e.g. a container restart, a scan or a firewall change).`,
+    },
+    'antivirus_scan.completed': {
+      label: $localize`:@@webhookEvent-antivirus_scan-completed-label:Antivirus scan completed`,
+      description: $localize`:@@webhookEvent-antivirus_scan-completed-description:An antivirus scan of a service finished.`,
+    },
+    'antivirus_scan.failed': {
+      label: $localize`:@@webhookEvent-antivirus_scan-failed-label:Antivirus scan failed`,
+      description: $localize`:@@webhookEvent-antivirus_scan-failed-description:An antivirus scan of a service could not be completed.`,
+    },
+    'antivirus_threat.detected': {
+      label: $localize`:@@webhookEvent-antivirus_threat-detected-label:Threats detected`,
+      description: $localize`:@@webhookEvent-antivirus_threat-detected-description:An antivirus scan found infected files on a service.`,
+    },
     'addon.updated': {
       label: $localize`:@@webhookEvent-addon-updated-label:Add-on updated`,
       description: $localize`:@@webhookEvent-addon-updated-description:An add-on in the catalog was changed.`,
@@ -406,6 +422,22 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
     'node_action.failed': {
       label: $localize`:@@webhookEvent-node_action-failed-label:Node operation failed`,
       description: $localize`:@@webhookEvent-node_action-failed-description:A script or update run by a node agent failed, timed out or expired.`,
+    },
+    'firewall_rule.created': {
+      label: $localize`:@@webhookEvent-firewall_rule-created-label:Firewall rule created`,
+      description: $localize`:@@webhookEvent-firewall_rule-created-description:A firewall rule was added through the Network Manager.`,
+    },
+    'firewall_rule.deleted': {
+      label: $localize`:@@webhookEvent-firewall_rule-deleted-label:Firewall rule deleted`,
+      description: $localize`:@@webhookEvent-firewall_rule-deleted-description:A firewall rule was removed through the Network Manager.`,
+    },
+    'network_change.applied': {
+      label: $localize`:@@webhookEvent-network_change-applied-label:Network change applied`,
+      description: $localize`:@@webhookEvent-network_change-applied-description:A network or firewall change was applied and confirmed on a service.`,
+    },
+    'network_change.rolled_back': {
+      label: $localize`:@@webhookEvent-network_change-rolled_back-label:Network change rolled back`,
+      description: $localize`:@@webhookEvent-network_change-rolled_back-description:A network or firewall change was rolled back automatically because the service could not be reached afterwards.`,
     },
     'dns_zone.updated': {
       label: $localize`:@@webhookEvent-dns_zone-updated-label:DNS zone updated`,

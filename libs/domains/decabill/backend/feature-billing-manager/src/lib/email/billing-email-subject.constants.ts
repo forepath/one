@@ -153,6 +153,11 @@ export const BILLING_EMAIL_SUBJECTS: EmailSubjectRegistry = {
     (ctx) => `Addon deactivated: ${asString(ctx.addonName)}`,
     addonParams,
   ),
+  'antivirus-threat-detected': subject(
+    'email.antivirusThreatDetected.subject',
+    (ctx) => `Threats detected on ${asString(ctx.serviceName)}`,
+    (ctx) => ({ serviceName: asString(ctx.serviceName) }),
+  ),
   'addon-provision-failed': subject(
     'email.addonProvisionFailed.subject',
     (ctx) => `Addon provisioning failed: ${asString(ctx.addonName)}`,
@@ -247,6 +252,7 @@ export const BILLING_EMAIL_EVENTS = [
   'addon.deactivated',
   'addon.provision_failed',
   'addon.teardown_failed',
+  'antivirus_threat.detected',
   'dunning_notice.issued',
   'collection_case.submitted',
   'customer_profile.notification_routing_changed',

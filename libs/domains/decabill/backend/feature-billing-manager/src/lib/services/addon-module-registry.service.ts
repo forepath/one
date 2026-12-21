@@ -19,6 +19,11 @@ export interface AddonLifecycleContext {
   providerReference?: string;
   configSnapshot?: Record<string, unknown>;
   hostname?: string;
+  /**
+   * Teardown only: `deactivation` when the add-on is removed from a running service (mid-life), `subscription-teardown`
+   * when the whole subscription ends (its server is deleted right after, so remote cleanup is pointless).
+   */
+  teardownReason?: 'deactivation' | 'subscription-teardown';
 }
 
 /** Context of a metrics request for one active module add-on of a service. */

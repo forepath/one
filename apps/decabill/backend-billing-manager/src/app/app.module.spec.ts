@@ -1,11 +1,14 @@
 import {
   AgenstraControllerContributorModule,
   AgenstraManagerContributorModule,
+  AntivirusContributorModule,
   BillingModule,
   ContainerManagerContributorModule,
   DecabillBillingContributorModule,
   DigitalOceanContributorModule,
   HetznerContributorModule,
+  NetworkManagerContributorModule,
+  UpdateManagerContributorModule,
 } from '@forepath/decabill/backend';
 
 import { BillingQueueModule } from '../queue/billing-queue.module';
@@ -54,6 +57,9 @@ describe('AppModule.register', () => {
         HetznerContributorModule,
         DigitalOceanContributorModule,
         ContainerManagerContributorModule,
+        AntivirusContributorModule,
+        UpdateManagerContributorModule,
+        NetworkManagerContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,
@@ -68,6 +74,9 @@ describe('AppModule.register', () => {
         HetznerContributorModule,
         DigitalOceanContributorModule,
         ContainerManagerContributorModule,
+        AntivirusContributorModule,
+        UpdateManagerContributorModule,
+        NetworkManagerContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,

@@ -1,0 +1,686 @@
+<div class="antivirus-tab d-flex flex-column h-100 min-h-0">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="antivirus-error" />
+  }
+
+  <div class="antivirus-tab__layout flex-grow-1 min-h-0">
+    @if (showMain()) {
+      <div class="antivirus-tab__main min-h-0">
+        <div class="antivirus-tab__main-toolbar">
+          <fpc-button
+            variant="dark"
+            (clicked)="toggleSidebar()"
+            [attr.aria-expanded]="sidebarOpen()"
+            aria-controls="antivirusSidebar"
+            class="d-lg-none"
+          >
+            <i class="bi bi-layout-sidebar me-1" aria-hidden="true"></i>
+            <span i18n="@@featureAntivirus-showSections">Overview</span>
+          </fpc-button>
+        </div>
+
+        @if (actionError(); as err) {
+          <fpc-alert
+            [flush]="true"
+            variant="danger"
+            [message]="err"
+            [dismissible]="true"
+            (closed)="dismissMessages()"
+            data-testid="antivirus-action-error"
+          />
+        }
+        @if (notice(); as text) {
+          <fpc-alert
+            [flush]="true"
+            variant="success"
+            [message]="text"
+            [dismissible]="true"
+            (closed)="dismissMessages()"
+            data-testid="antivirus-notice"
+          />
+        }
+
+        <div class="antivirus-tab__main-body overflow-auto">
+          <fpc-panel-grid class="antivirus-tab__panels" [columns]="2" data-testid="antivirus-panels">
+            @switch (selection()?.type) {
+              @case ('status') {
+                @if (status(); as st) {
+                  <fpc-panel title="ClamAV" [span]="2" data-testid="antivirus-status">
+                    <div fpcPanelActions class="d-flex align-items-center gap-2">
+                      <fpc-badge size="sm" [tone]="signatureBadge().tone">{{ signatureBadge().label }}</fpc-badge>
+                      <fpc-button
+                        variant="dark"
+                        size="sm"
+                        iconOnly
+                        [title]="updateSignaturesLabel"
+                        [ariaLabel]="updateSignaturesLabel"
+                        [loading]="isPending('signatures')"
+                        [disabled]="isPending('signatures')"
+                        (clicked)="updateSignatures()"
+                        data-testid="antivirus-update-signatures"
+                      >
+                        <i class="bi bi-cloud-download" aria-hidden="true"></i>
+                      </fpc-button>
+                    </div>
+                    <fpc-key-value-list [items]="statusFacts()" [columns]="2">
+                      <ng-template fpcKeyValue="signatures">
+                        <span
+                          >{{ st.signatureCount !== null ? (st.signatureCount | number) : '-' }}
+                          @if (st.signatureCount !== null) {
+                            <span class="text-body-secondary" i18n="@@featureAntivirus-signaturesUnit">signatures</span>
+                          }
+                        </span>
+                      </ng-template>
+                      <ng-template fpcKeyValue="updater">
+                        <span>{{ updaterLabel(st) }}</span>
+                      </ng-template>
+                      <ng-template fpcKeyValue="scanner">
+                        <span>{{ scannerLabel(st) }}</span>
+                      </ng-template>
+                    </fpc-key-value-list>
+                  </fpc-panel>
+
+                  <fpc-panel
+                    title="Signature databases"
+                    i18n-title="@@featureAntivirus-databasesTitle"
+                    [span]="2"
+                    flush
+                    data-testid="antivirus-databases"
+                  >
+                    @if (st.databases.length === 0) {
+                      <fpc-empty-state
+                        size="sm"
+                        icon="shield-exclamation"
+                        message="No signatures were downloaded yet. Update the signatures to start scanning."
+                        i18n-message="@@featureAntivirus-noDatabases"
+                      />
+                    } @else {
+                      <fpc-list [flush]="true">
+                        @for (db of st.databases; track db.name) {
+                          <fpc-list-item>
+                            <span fpcListItemTitle class="font-monospace">{{ db.name }}</span>
+                            <span fpcListItemMeta class="antivirus-tab__row-meta">
+                              <ng-container i18n="@@featureAntivirus-databaseMeta"
+                                >Version {{ db.version ?? '-' }}, built {{ db.buildTime ?? '-' }}</ng-container
+                              >
+                            </span>
+                            <span fpcListItemActions class="small text-body-secondary text-end">
+                              {{ db.signatures !== null ? (db.signatures | number) : '-' }}
+                              <span class="d-block">{{ formatDateTime(db.updatedAt) }}</span>
+                            </span>
+                          </fpc-list-item>
+                        }
+                      </fpc-list>
+                    }
+                  </fpc-panel>
+
+                  <fpc-panel
+                    class="antivirus-tab__form-panel"
+                    title="Settings"
+                    i18n-title="@@featureAntivirus-settingsTitle"
+                    [span]="2"
+                    data-testid="antivirus-settings"
+                  >
+                    <div class="antivirus-tab__form-grid">
+                      <fpc-form-field
+                        forId="avScannerMode"
+                        i18n-label="@@featureAntivirus-scannerModeLabel"
+                        label="Scanner"
+                        [hint]="st.daemonRecommended ? null : memoryHint"
+                      >
+                        <fpc-form-control
+                          controlType="select"
+                          controlId="avScannerMode"
+                          name="avScannerMode"
+                          [(ngModel)]="scannerModeValue"
+                          data-testid="antivirus-scanner-mode"
+                        >
+                          <option value="daemon" i18n="@@featureAntivirus-scannerModeDaemon">
+                            Resident scanner (faster scans)
+                          </option>
+                          <option value="on-demand" i18n="@@featureAntivirus-scannerModeOnDemand">
+                            On demand (less memory)
+                          </option>
+                        </fpc-form-control>
+                      </fpc-form-field>
+                      <fpc-form-field
+                        forId="avChecks"
+                        i18n-label="@@featureAntivirus-checksLabel"
+                        label="Signature checks per day"
+                        i18n-hint="@@featureAntivirus-checksHint"
+                        hint="1 to 50. The official mirror allows up to 24."
+                        [error]="checksPerDayValid() ? null : checksError"
+                      >
+                        <fpc-form-control
+                          controlId="avChecks"
+                          name="avChecks"
+                          inputType="number"
+                          min="1"
+                          max="50"
+                          [invalid]="!checksPerDayValid()"
+                          [(ngModel)]="checksPerDayValue"
+                          data-testid="antivirus-checks"
+                        />
+                      </fpc-form-field>
+                    </div>
+                    <div fpcPanelFooter class="antivirus-tab__form-actions">
+                      <fpc-button
+                        variant="primary"
+                        [disabled]="!checksPerDayValid() || isPending('settings')"
+                        [loading]="isPending('settings')"
+                        (clicked)="saveSettings()"
+                        data-testid="antivirus-settings-save"
+                      >
+                        <span i18n="@@featureAntivirus-save">Save</span>
+                      </fpc-button>
+                    </div>
+                  </fpc-panel>
+                }
+              }
+
+              @case ('scan') {
+                @if (scan(); as sc) {
+                  <fpc-panel [title]="formatDateTime(sc.startedAt)" [span]="2" data-testid="antivirus-scan">
+                    <div fpcPanelActions class="d-flex align-items-center gap-2">
+                      <fpc-badge size="sm" [tone]="scanState(sc).tone" data-testid="antivirus-scan-state">{{
+                        scanState(sc).label
+                      }}</fpc-badge>
+                      @if (sc.status === 'running') {
+                        <fpc-button
+                          size="sm"
+                          variant="outline-danger"
+                          iconOnly
+                          [title]="cancelScanLabel"
+                          [ariaLabel]="cancelScanLabel"
+                          [disabled]="isPending('cancel:' + sc.id)"
+                          (clicked)="cancelScan(sc)"
+                          data-testid="antivirus-cancel-scan"
+                        >
+                          <i class="bi bi-stop-fill" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                    </div>
+                    @if (sc.warnings) {
+                      <fpc-alert
+                        variant="warning"
+                        class="d-block mb-3"
+                        i18n-message="@@featureAntivirus-scanWarnings"
+                        message="Some files could not be read during the scan (permissions or files that changed). The result covers the rest."
+                      />
+                    }
+                    <fpc-key-value-list [items]="scanFacts()" [columns]="2" />
+                  </fpc-panel>
+
+                  @if (sc.status === 'running' || sc.status === 'failed') {
+                    <fpc-panel title="Scanner output" i18n-title="@@featureAntivirus-outputTitle" [span]="2" flush>
+                      @if (sc.status === 'running') {
+                        <span fpcPanelActions class="d-inline-flex align-items-center gap-2 small text-body-secondary">
+                          <fpc-spinner size="sm" />
+                          <span i18n="@@featureAntivirus-scanInProgress">Scan in progress</span>
+                        </span>
+                      }
+                      @if (sc.logTail) {
+                        <pre class="antivirus-tab__output mb-0" data-testid="antivirus-scan-output">{{
+                          sc.logTail
+                        }}</pre>
+                      } @else {
+                        <fpc-empty-state
+                          size="sm"
+                          icon="terminal"
+                          message="No output yet."
+                          i18n-message="@@featureAntivirus-noOutput"
+                        />
+                      }
+                    </fpc-panel>
+                  }
+
+                  <fpc-panel
+                    title="Findings"
+                    i18n-title="@@featureAntivirus-findingsTitle"
+                    [span]="2"
+                    flush
+                    data-testid="antivirus-findings"
+                  >
+                    @if (sc.findings.length === 0) {
+                      <fpc-empty-state
+                        size="sm"
+                        [icon]="sc.status === 'completed' ? 'shield-check' : 'hourglass-split'"
+                        [message]="sc.status === 'completed' ? noFindingsText : findingsPendingText"
+                        data-testid="antivirus-no-findings"
+                      />
+                      @if (sc.rejectedRecords > 0) {
+                        <p class="small text-body-secondary mb-0 px-3 py-2" data-testid="antivirus-rejected-records">
+                          {{ rejectedRecordsText(sc.rejectedRecords) }}
+                        </p>
+                      }
+                    } @else {
+                      <fpc-list [flush]="true">
+                        @for (finding of sc.findings; track finding.id) {
+                          <fpc-list-item data-testid="antivirus-finding">
+                            <span fpcListItemTitle class="antivirus-tab__path font-monospace">{{ finding.path }}</span>
+                            <span fpcListItemMeta class="antivirus-tab__row-meta">{{ finding.signature }}</span>
+                            <span fpcListItemActions class="d-flex align-items-center gap-2">
+                              <fpc-badge size="sm" [tone]="findingState(finding).tone">{{
+                                findingState(finding).label
+                              }}</fpc-badge>
+                              @if (finding.state === 'detected') {
+                                <span
+                                  class="fpc-row-actions d-inline-flex gap-1"
+                                  role="group"
+                                  [attr.aria-label]="findingActionsLabel"
+                                >
+                                  <fpc-button
+                                    variant="dark"
+                                    size="sm"
+                                    iconOnly
+                                    [title]="quarantineLabel"
+                                    [ariaLabel]="quarantineLabel"
+                                    [disabled]="isPending('finding:' + finding.id)"
+                                    (clicked)="findingAction(sc.id, finding, 'quarantine')"
+                                    data-testid="antivirus-finding-quarantine"
+                                  >
+                                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                  </fpc-button>
+                                  <fpc-button
+                                    variant="outline-danger"
+                                    size="sm"
+                                    iconOnly
+                                    [title]="deleteFileLabel"
+                                    [ariaLabel]="deleteFileLabel"
+                                    [disabled]="isPending('finding:' + finding.id)"
+                                    (clicked)="findingAction(sc.id, finding, 'delete')"
+                                    data-testid="antivirus-finding-delete"
+                                  >
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                  </fpc-button>
+                                </span>
+                              }
+                            </span>
+                          </fpc-list-item>
+                        }
+                      </fpc-list>
+                      @if (sc.rejectedRecords > 0) {
+                        <p class="small text-body-secondary mb-0 px-3 py-2" data-testid="antivirus-rejected-records">
+                          {{ rejectedRecordsText(sc.rejectedRecords) }}
+                        </p>
+                      }
+                      @if (sc.findingsTruncated) {
+                        <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@featureAntivirus-findingsTruncated">
+                          Only the first 500 findings are listed.
+                        </p>
+                      }
+                    }
+                  </fpc-panel>
+                } @else if (loadingScan()) {
+                  <fpc-panel [span]="2"><fpc-empty-state size="sm" loading /></fpc-panel>
+                }
+              }
+
+              @case ('quarantine') {
+                <fpc-panel
+                  title="Quarantine"
+                  i18n-title="@@featureAntivirus-groupQuarantine"
+                  [span]="2"
+                  flush
+                  data-testid="antivirus-quarantine"
+                >
+                  <span
+                    fpcPanelActions
+                    class="small text-body-secondary fw-normal"
+                    i18n="@@featureAntivirus-quarantineHint"
+                    >Files here cannot run; restore only what you are sure is safe.</span
+                  >
+                  @if (loadingQuarantine() && quarantine() === null) {
+                    <fpc-empty-state size="sm" loading />
+                  } @else if ((quarantine() ?? []).length === 0) {
+                    <fpc-empty-state
+                      size="sm"
+                      icon="shield-check"
+                      message="The quarantine is empty."
+                      i18n-message="@@featureAntivirus-quarantineEmpty"
+                      data-testid="antivirus-quarantine-empty"
+                    />
+                  } @else {
+                    <fpc-list [flush]="true">
+                      @for (entry of quarantine() ?? []; track entry.id) {
+                        <fpc-list-item data-testid="antivirus-quarantine-entry">
+                          <span fpcListItemTitle class="antivirus-tab__path font-monospace">{{
+                            entry.path || entry.id
+                          }}</span>
+                          <span fpcListItemMeta class="antivirus-tab__row-meta"
+                            >{{ entry.signature ?? '-' }}, {{ formatDateTime(entry.quarantinedAt) }},
+                            {{ formatBytes(entry.sizeBytes) }}</span
+                          >
+                          <span
+                            fpcListItemActions
+                            class="fpc-row-actions d-inline-flex gap-1"
+                            role="group"
+                            [attr.aria-label]="findingActionsLabel"
+                          >
+                            <fpc-button
+                              variant="dark"
+                              size="sm"
+                              iconOnly
+                              [title]="restoreLabel"
+                              [ariaLabel]="restoreLabel"
+                              [disabled]="!entry.path || isPending('quarantine:' + entry.id)"
+                              (clicked)="quarantineAction(entry, 'restore')"
+                              data-testid="antivirus-quarantine-restore"
+                            >
+                              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                            </fpc-button>
+                            <fpc-button
+                              variant="outline-danger"
+                              size="sm"
+                              iconOnly
+                              [title]="deleteFileLabel"
+                              [ariaLabel]="deleteFileLabel"
+                              [disabled]="isPending('quarantine:' + entry.id)"
+                              (clicked)="quarantineAction(entry, 'delete')"
+                              data-testid="antivirus-quarantine-delete"
+                            >
+                              <i class="bi bi-trash" aria-hidden="true"></i>
+                            </fpc-button>
+                          </span>
+                        </fpc-list-item>
+                      }
+                    </fpc-list>
+                  }
+                </fpc-panel>
+              }
+
+              @case ('schedule') {
+                <fpc-panel
+                  class="antivirus-tab__form-panel"
+                  title="Scheduled scans"
+                  i18n-title="@@featureAntivirus-scheduleRow"
+                  [span]="2"
+                  data-testid="antivirus-schedule"
+                >
+                  <p class="small text-body-secondary" i18n="@@featureAntivirus-scheduleText">
+                    The server runs scheduled scans on its own (server time). Results appear here, and infected files
+                    are reported by email.
+                  </p>
+                  <div class="antivirus-tab__form-grid">
+                    <fpc-form-field
+                      forId="avFrequency"
+                      i18n-label="@@featureAntivirus-frequencyLabel"
+                      label="Frequency"
+                    >
+                      <fpc-form-control
+                        controlType="select"
+                        controlId="avFrequency"
+                        name="avFrequency"
+                        [(ngModel)]="scheduleFrequency"
+                        data-testid="antivirus-schedule-frequency"
+                      >
+                        <option value="off" i18n="@@featureAntivirus-scheduleOff">Off</option>
+                        <option value="daily" i18n="@@featureAntivirus-frequencyDaily">Daily</option>
+                        <option value="weekly" i18n="@@featureAntivirus-frequencyWeekly">Weekly</option>
+                      </fpc-form-control>
+                    </fpc-form-field>
+                    @if (scheduleFrequency === 'weekly') {
+                      <fpc-form-field forId="avWeekday" i18n-label="@@featureAntivirus-weekdayLabel" label="Day">
+                        <fpc-form-control
+                          controlType="select"
+                          controlId="avWeekday"
+                          name="avWeekday"
+                          [(ngModel)]="scheduleWeekday"
+                          data-testid="antivirus-schedule-weekday"
+                        >
+                          @for (day of weekdays; track day.value) {
+                            <option [value]="day.value">{{ day.label }}</option>
+                          }
+                        </fpc-form-control>
+                      </fpc-form-field>
+                    }
+                    @if (scheduleFrequency !== 'off') {
+                      <fpc-form-field forId="avTime" i18n-label="@@featureAntivirus-timeLabel" label="Time">
+                        <fpc-form-control
+                          controlId="avTime"
+                          name="avTime"
+                          inputType="time"
+                          [(ngModel)]="scheduleTime"
+                          data-testid="antivirus-schedule-time"
+                        />
+                      </fpc-form-field>
+                      <fpc-form-field forId="avScheduleTarget" i18n-label="@@featureAntivirus-targetLabel" label="Scan">
+                        <fpc-form-control
+                          controlType="select"
+                          controlId="avScheduleTarget"
+                          name="avScheduleTarget"
+                          [(ngModel)]="scheduleTarget"
+                          data-testid="antivirus-schedule-target"
+                        >
+                          <option value="full" i18n="@@featureAntivirus-targetFull">Whole system</option>
+                          <option value="paths" i18n="@@featureAntivirus-targetPaths">Selected folders</option>
+                        </fpc-form-control>
+                      </fpc-form-field>
+                    }
+                  </div>
+                  @if (scheduleFrequency !== 'off' && scheduleTarget === 'paths') {
+                    <fpc-form-field
+                      forId="avSchedulePaths"
+                      i18n-label="@@featureAntivirus-pathsLabel"
+                      label="Folders (one per line)"
+                      [error]="schedulePathsError()"
+                    >
+                      <fpc-form-control
+                        controlType="textarea"
+                        controlId="avSchedulePaths"
+                        name="avSchedulePaths"
+                        [rows]="4"
+                        controlClass="font-monospace"
+                        placeholder="/var/www"
+                        [(ngModel)]="schedulePathsText"
+                        data-testid="antivirus-schedule-paths"
+                      />
+                    </fpc-form-field>
+                  }
+                  <div fpcPanelFooter class="antivirus-tab__form-actions">
+                    <fpc-button
+                      variant="primary"
+                      [disabled]="!scheduleValid() || isPending('schedule')"
+                      [loading]="isPending('schedule')"
+                      (clicked)="saveSchedule()"
+                      data-testid="antivirus-schedule-save"
+                    >
+                      <span i18n="@@featureAntivirus-save">Save</span>
+                    </fpc-button>
+                  </div>
+                </fpc-panel>
+              }
+            }
+          </fpc-panel-grid>
+        </div>
+      </div>
+    }
+
+    @if (sidebarOpen() && showMain()) {
+      <button
+        type="button"
+        class="antivirus-tab__backdrop d-lg-none"
+        (click)="closeSidebar()"
+        i18n-aria-label="@@featureAntivirus-closeSidebar"
+        aria-label="Close overview panel"
+      ></button>
+    }
+
+    <aside
+      id="antivirusSidebar"
+      class="antivirus-tab__sidebar"
+      [class.antivirus-tab__sidebar--open]="sidebarOpen()"
+      [class.antivirus-tab__sidebar--full]="!showMain()"
+      aria-label="Antivirus"
+      i18n-aria-label="@@featureAntivirus-title"
+    >
+      <fpc-lane-header class="antivirus-tab__section-header" flush>
+        <span fpcLaneHeaderTitle i18n="@@featureAntivirus-title">Antivirus</span>
+        <fpc-button-group fpcLaneHeaderActions size="sm" [ariaLabel]="headerActionsLabel">
+          @if (installed()) {
+            <fpc-button
+              variant="primary"
+              iconOnly
+              [title]="newScanLabel"
+              [ariaLabel]="newScanLabel"
+              [disabled]="scanRunning() || setupRunning() || isPending('scan')"
+              (clicked)="openScanDialog()"
+              data-testid="antivirus-new-scan"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          <fpc-button
+            variant="secondary"
+            iconOnly
+            [title]="refreshLabel"
+            [ariaLabel]="refreshLabel"
+            [loading]="loadingOverview()"
+            (clicked)="refresh()"
+            data-testid="antivirus-refresh"
+          >
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          </fpc-button>
+        </fpc-button-group>
+      </fpc-lane-header>
+      <fpc-list-search
+        class="antivirus-tab__sidebar-list"
+        [(query)]="searchQuery"
+        [placeholder]="searchPlaceholder"
+        [ariaLabel]="searchPlaceholder"
+        data-testid="antivirus-search"
+      >
+        @if (loadingOverview() && !overview()) {
+          <fpc-empty-state size="sm" loading />
+        } @else if (overview() && !installed()) {
+          <fpc-empty-state
+            icon="shield-x"
+            [message]="setupRunning() ? installingText : notInstalledText"
+            data-testid="antivirus-not-installed"
+          >
+            <fpc-button
+              fpcEmptyStateActions
+              variant="primary"
+              [disabled]="setupRunning() || isPending('install')"
+              [loading]="setupRunning() || isPending('install')"
+              (clicked)="install()"
+              data-testid="antivirus-install"
+            >
+              <span i18n="@@featureAntivirus-install">Install ClamAV</span>
+            </fpc-button>
+          </fpc-empty-state>
+        } @else if (overview() && groups().length === 0) {
+          <fpc-empty-state
+            size="sm"
+            icon="search"
+            message="Nothing matches the search."
+            i18n-message="@@featureAntivirus-noMatches"
+          />
+        } @else {
+          @if (setupRunning()) {
+            <fpc-alert [flush]="true" variant="info" [message]="installingText" data-testid="antivirus-setup-running" />
+          }
+          @for (group of groups(); track group.key) {
+            <fpc-list-header
+              [title]="group.title"
+              [count]="group.rows.length"
+              [total]="searchQuery().trim() && group.key === 'scans' ? group.total : null"
+              [attr.data-testid]="'antivirus-group-' + group.key"
+            />
+            @if (group.rows.length === 0) {
+              <p class="small text-body-secondary mb-0 px-3 py-2" i18n="@@featureAntivirus-noScans">No scans yet.</p>
+            } @else {
+              <fpc-list [flush]="true">
+                @for (row of group.rows; track row.testId + (row.selection.type === 'scan' ? row.selection.id : '')) {
+                  <fpc-list-item
+                    [clickable]="true"
+                    [active]="isActive(row.selection)"
+                    (selected)="open(row.selection)"
+                    [attr.data-testid]="row.testId"
+                  >
+                    <span fpcListItemTitle class="antivirus-tab__row-title">{{ row.title }}</span>
+                    @if (row.meta) {
+                      <span fpcListItemMeta class="antivirus-tab__row-meta">{{ row.meta }}</span>
+                    }
+                    <span fpcListItemActions class="d-flex align-items-center gap-2 small text-body-secondary">
+                      @if (row.aside) {
+                        <fpc-badge variant="info" color="light" size="sm" [attr.data-testid]="row.testId + '-count'">{{
+                          row.aside
+                        }}</fpc-badge>
+                      }
+                      @if (row.state; as state) {
+                        <fpc-badge size="sm" [tone]="state.tone">{{ state.label }}</fpc-badge>
+                      }
+                    </span>
+                  </fpc-list-item>
+                }
+              </fpc-list>
+            }
+          }
+        }
+      </fpc-list-search>
+    </aside>
+  </div>
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="confirmation()?.title ?? ''"
+  [message]="confirmation()?.message ?? null"
+  [confirmLabel]="confirmation()?.confirmLabel ?? ''"
+  [danger]="confirmation()?.danger ?? false"
+  [warning]="!(confirmation()?.danger ?? false)"
+  (confirmed)="confirm()"
+  (cancelled)="cancelConfirmation()"
+  data-testid="antivirus-confirm"
+/>
+
+<fpc-modal size="lg" [(open)]="scanDialogOpen" [title]="scanDialogTitle" data-testid="antivirus-scan-modal">
+  <fpc-form-field forId="avScanTarget" i18n-label="@@featureAntivirus-targetLabel" label="Scan">
+    <fpc-form-control
+      controlType="select"
+      controlId="avScanTarget"
+      name="avScanTarget"
+      [(ngModel)]="scanTarget"
+      data-testid="antivirus-scan-target"
+    >
+      <option value="full" i18n="@@featureAntivirus-targetFull">Whole system</option>
+      <option value="paths" i18n="@@featureAntivirus-targetPaths">Selected folders</option>
+    </fpc-form-control>
+  </fpc-form-field>
+  @if (scanTarget === 'paths') {
+    <fpc-form-field
+      forId="avScanPaths"
+      i18n-label="@@featureAntivirus-pathsLabel"
+      label="Folders (one per line)"
+      [error]="pathsErrorText(scanPathsCheck().error)"
+    >
+      <fpc-form-control
+        controlType="textarea"
+        controlId="avScanPaths"
+        name="avScanPaths"
+        [rows]="4"
+        controlClass="font-monospace"
+        placeholder="/var/www"
+        [ngModel]="scanPathsText"
+        (ngModelChange)="onScanPathsChange($event)"
+        data-testid="antivirus-scan-paths"
+      />
+    </fpc-form-field>
+  } @else {
+    <p class="small text-body-secondary mb-0" i18n="@@featureAntivirus-fullScanHint">
+      Scans every file except /proc, /sys, /dev and /run. Large servers can take hours; the scan runs on the server and
+      continues when you leave this page.
+    </p>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!scanDialogValid()"
+      (clicked)="startScan()"
+      data-testid="antivirus-scan-submit"
+    >
+      <span i18n="@@featureAntivirus-newScan">Start scan</span>
+    </fpc-button>
+  </div>
+</fpc-modal>

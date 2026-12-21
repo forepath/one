@@ -38,6 +38,10 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **Server Provisioning** Cloud-init deployment of bundled product stacks for eligible plans
 - **[Customer OS image selection](./customer-os-image-selection.md)** Operating system image per order: plan defaults, customer choice from allowed images, OS compatibility of scripts, addons and stacks
 - **[DNS Manager](./dns-manager.md)** DNS zones through pluggable DNS providers, the service hostname zone and the DNS Manager add-on for customer records
+- **[Container Manager](./container-manager.md)** Docker resources, compose projects, logs and actions of a service
+- **[Antivirus](./antivirus.md)** ClamAV on the server: signature database, on-demand and scheduled scans, quarantine
+- **[Update Manager](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
+- **[Network Manager](./network-manager.md)** Firewall rules, interfaces, addresses, routes and NAT of the server with automatic rollback
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
 - **Scripts** Admin-managed Docker templates for the custom service kind
@@ -419,6 +423,47 @@ DNS zones of the operator and of customers, managed through a DNS provider (buil
 - Plans offer subdomains of platform zones (generated or chosen by the customer)
 - DNS Manager add-on: service tab for records of subdomains and own domains, with per-grant read / write access
 - PAT scopes `dns:read`, `dns:write`, `dns:admin`; `dns_zone.*` webhooks without record content
+
+### [Container Manager](./container-manager.md)
+
+Docker host insights of a service.
+
+**Key Capabilities**:
+
+- Compose projects, containers, images, volumes and networks with usage history and logs
+- Start, stop and restart containers, remove unused images, volumes and networks; compose deploys
+- Installs Docker when missing; integrated add-on (`container-manager`)
+
+### [Antivirus](./antivirus.md)
+
+ClamAV on the service's server.
+
+**Key Capabilities**:
+
+- Signature database status and updates (optional private mirror), resident scanner or on-demand scans
+- On-demand and scheduled scans with findings; quarantine, restore and delete
+- `antivirus_scan.*` and `antivirus_threat.detected` webhooks plus a threat email; scopes `antivirus:*`
+
+### [Update Manager](./update-manager.md)
+
+Package management of the service's server.
+
+**Key Capabilities**:
+
+- Detects apt, dnf, snap, Flatpak and Homebrew; pending and security updates, held packages, reboot required
+- Upgrade all, security only or selected packages; install, remove (protected packages), hold; automatic updates
+- `system_update.*` webhooks; scopes `system_updates:*`
+
+### [Network Manager](./network-manager.md)
+
+Firewall and network administration of the service's server.
+
+**Key Capabilities**:
+
+- Detects ufw, firewalld, nftables and iptables plus the network stack; unified firewall rules
+- Interfaces, secondary addresses, static routes, IP forwarding and NAT
+- Every change rolls back automatically unless Decabill reaches the server again; SSH and agent ports are protected
+- `firewall_rule.*` and `network_change.*` webhooks; scopes `network:*`
 
 ### [Service metrics](./service-metrics.md)
 

@@ -38,6 +38,10 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **Server-Bereitstellung** Bereitstellung gebündelter Produkt-Stacks per Cloud-init für geeignete Tarife
 - **[Betriebssystemwahl durch Kunden](./customer-os-image-selection.md)** Betriebssystem-Image je Bestellung: Standard im Tarif, Kundenwahl aus erlaubten Images, Kompatibilität von Skripten, Add-ons und Stacks
 - **[DNS Manager](./dns-manager.md)** DNS-Zonen über austauschbare DNS-Provider, die Hostnamen-Zone der Services und das Add-on DNS Manager für Einträge der Kunden
+- **[Container Manager](./container-manager.md)** Docker-Ressourcen, Compose-Projekte, Logs und Aktionen eines Services
+- **[Antivirus](./antivirus.md)** ClamAV auf dem Server: Signaturdatenbank, Scans auf Abruf und nach Zeitplan, Quarantäne
+- **[Update Manager](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
+- **[Network Manager](./network-manager.md)** Firewall-Regeln, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
 - **Skripte** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
@@ -419,6 +423,47 @@ DNS-Zonen des Betreibers und von Kunden, verwaltet über einen DNS-Provider (ein
 - Tarife bieten Subdomains von Plattformzonen an (generiert oder vom Kunden gewählt)
 - Add-on DNS Manager: Service-Tab für Einträge von Subdomains und eigenen Domains, mit Lese- / Schreibzugriff pro Freigabe
 - PAT-Scopes `dns:read`, `dns:write`, `dns:admin`; `dns_zone.*`-Webhooks ohne Inhalt der Einträge
+
+### [Container Manager](./container-manager.md)
+
+Einblick in den Docker-Host eines Services.
+
+**Wichtigste Funktionen**:
+
+- Compose-Projekte, Container, Images, Volumes und Netzwerke mit Nutzungsverlauf und Logs
+- Container starten, stoppen und neu starten, ungenutzte Images, Volumes und Netzwerke entfernen; Compose-Deployments
+- Installiert Docker, wenn es fehlt; integriertes Add-on (`container-manager`)
+
+### [Antivirus](./antivirus.md)
+
+ClamAV auf dem Server des Services.
+
+**Wichtigste Funktionen**:
+
+- Status und Aktualisierung der Signaturdatenbank (optional eigener Mirror), residenter Scanner oder Scans auf Abruf
+- Scans auf Abruf und nach Zeitplan mit Funden; Quarantäne, Wiederherstellen und Löschen
+- Webhooks `antivirus_scan.*` und `antivirus_threat.detected` sowie eine E-Mail bei Funden; Scopes `antivirus:*`
+
+### [Update Manager](./update-manager.md)
+
+Paketverwaltung des Servers eines Services.
+
+**Wichtigste Funktionen**:
+
+- Erkennt apt, dnf, snap, Flatpak und Homebrew; ausstehende und Sicherheitsupdates, gesperrte Pakete, nötiger Neustart
+- Alles, nur Sicherheitsupdates oder ausgewählte Pakete aktualisieren; installieren, entfernen (geschützte Pakete), sperren; automatische Updates
+- Webhooks `system_update.*`; Scopes `system_updates:*`
+
+### [Network Manager](./network-manager.md)
+
+Firewall- und Netzwerkverwaltung des Servers eines Services.
+
+**Wichtigste Funktionen**:
+
+- Erkennt ufw, firewalld, nftables und iptables sowie den Netzwerk-Stack; einheitliche Firewall-Regeln
+- Schnittstellen, zusätzliche Adressen, statische Routen, IP-Weiterleitung und NAT
+- Jede Änderung wird automatisch zurückgesetzt, wenn Decabill den Server danach nicht erreicht; SSH- und Agent-Port sind geschützt
+- Webhooks `firewall_rule.*` und `network_change.*`; Scopes `network:*`
 
 ### [Service-Metriken](./service-metrics.md)
 

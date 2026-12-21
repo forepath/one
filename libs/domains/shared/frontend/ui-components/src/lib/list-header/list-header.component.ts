@@ -15,7 +15,8 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
  * "Capacity", "System") are separated by `fpc-list-header` rows — they own the dividing line; no
  * `h3.h6` + manual `border-top`.
  *
- * - `count` alone renders a count badge `[12]` (never "Title (12)").
+ * - `count` alone renders a count chip `[12]` at the end of the title row (never "Title (12)"), in the bordered
+ *   metadata badge look (`variant="info"`).
  * - `count` + `total` renders `[3 / 12]` when a search or filter hides items.
  *
  * Slots:

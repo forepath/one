@@ -36,6 +36,22 @@ pkg_install() { if [ $HOST_PKG = apt ]; then $APT_GET install "$@"; else dnf -y 
 pkg_remove() { if [ $HOST_PKG = apt ]; then $APT_GET remove "$@"; else dnf -y -q remove "$@"; fi || true; }`;
 }
 
+/** Host-wide lock file that serializes package operations of Decabill add-ons (installs, upgrades, removals). */
+export const HOST_PACKAGE_LOCK_PATH = '/run/decabill-pkg.lock';
+
+/** Longest wait for the package lock (another add-on's install or an upgrade may hold it). */
+export const HOST_PACKAGE_LOCK_WAIT_SECONDS = 1800;
+
+/**
+ * Takes the host-wide package lock for the rest of the script (file descriptor 9, released on exit). Add-on scripts run
+ * right after provisioning in parallel (Docker, ClamAV, update tooling); apt's own lock timeout alone does not cover
+ * dnf or the gaps between two package commands of one script. Needs `log`.
+ */
+export function buildHostPackageLockScript(): string {
+  return `exec 9>${HOST_PACKAGE_LOCK_PATH}
+flock -w ${HOST_PACKAGE_LOCK_WAIT_SECONDS} 9 || { log "ERROR: package lock busy"; exit 1; }`;
+}
+
 export interface HostSshAccessOptions {
   /** Public key written to /root/.ssh/authorized_keys (quoted, never interpolated). */
   publicKey: string;

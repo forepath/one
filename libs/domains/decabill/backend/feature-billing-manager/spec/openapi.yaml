@@ -26224,6 +26224,4211 @@ paths:
       responses:
         '204':
           description: Deleted
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus:
+    get:
+      summary: Antivirus status and scans
+      operationId: getAntivirusOverview
+      security:
+        - bearerAuth: [antivirus:read]
+      description: |
+        Reads the ClamAV status on the server (version, signature databases, update service, scanner, schedule, quarantine count) and returns it with the latest 50 scans. Finished scans are completed on the way (findings, `antivirus_scan.completed` / `antivirus_scan.failed`, `antivirus_threat.detected` and the threat email, once per scan). A server without ClamAV answers with `status.installed: false`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:read`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusOverview'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}:
+    get:
+      summary: Antivirus scan with findings
+      operationId: getAntivirusScan
+      security:
+        - bearerAuth: [antivirus:read]
+      description: |
+        One scan with its findings (paths and signatures; never part of webhooks). While running or after a failure, `logTail` carries the last scanner output.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:read`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScanDetail'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans:
+    post:
+      summary: Start an antivirus scan
+      operationId: startAntivirusScan
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Starts a scan of the whole system (without /proc, /sys, /dev, /run) or of up to 16 absolute paths as a detached systemd unit on the server. One scan per service at a time (409 otherwise). Audit `antivirus.scan.start`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusStartScanRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScan'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/cancel:
+    post:
+      summary: Stop a running antivirus scan
+      operationId: cancelAntivirusScan
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Stops the scan (status `canceled`, no result webhooks). Audit `antivirus.scan.cancel`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/findings/{findingId}/{action}:
+    post:
+      summary: Quarantine or delete a detected file
+      operationId: handleAntivirusFinding
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        `quarantine` moves the file into the root-only quarantine, `delete` deletes it (regular files only, never symlinks). A file that is gone answers 409 and marks the finding `missing`. Audit `antivirus.finding.<action>`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+        - name: findingId
+          in: path
+          required: true
+          description: Finding id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Finding action
+          schema:
+            type: string
+            enum: [quarantine, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine:
+    get:
+      summary: List quarantined files
+      operationId: listAntivirusQuarantine
+      security:
+        - bearerAuth: [antivirus:read]
+      description: |
+        Quarantined files of the server with original path, signature, date and size.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:read`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusQuarantineResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine/{entryId}/{action}:
+    post:
+      summary: Restore or delete a quarantined file
+      operationId: handleAntivirusQuarantineEntry
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        `restore` puts the file back (never over an existing file: 409; the original folder must exist: 409), `delete` deletes it for good. Audit `antivirus.quarantine.<action>`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: entryId
+          in: path
+          required: true
+          description: Quarantine entry id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Quarantine action
+          schema:
+            type: string
+            enum: [restore, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/signatures/update:
+    post:
+      summary: Update the signatures now
+      operationId: updateAntivirusSignatures
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Runs freshclam at once (its service is stopped for the run); a running clamd reloads. `ok: false` with the last output lines when the download failed (for example a rate limit). Audit `antivirus.signatures.update`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSignatureUpdateResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/schedule:
+    put:
+      summary: Set the scheduled scans
+      operationId: setAntivirusSchedule
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Writes the schedule (off, daily or weekly at `time`, server time) and the scan paths (empty: whole system) and (re)creates the systemd timer. Audit `antivirus.schedule.update`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusScheduleRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/settings:
+    put:
+      summary: Change scanner mode or update checks
+      operationId: updateAntivirusSettings
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        `scannerMode` switches the resident scanner (clamd) on or off; `checksPerDay` sets freshclam `Checks`. Audit `antivirus.scanner.<mode>` / `antivirus.updater.update`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusSettingsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/antivirus/install:
+    post:
+      summary: Install ClamAV
+      operationId: installAntivirus
+      security:
+        - bearerAuth: [antivirus:write]
+      description: |
+        Starts the install in the background (the status reports `installing`). `started: false` when an install or removal already runs. Failures publish `addon.collection_failed`. Audit `antivirus.clamav.install`, webhook `addon.action_performed`.
+        User must own the subscription; the Antivirus add-on must be active. Requires `antivirus:write`. Limited to 30 writes per minute.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSetupResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus:
+    get:
+      tags: [Admin Billing]
+      summary: Antivirus status and scans (admin)
+      operationId: adminGetAntivirusOverview
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Reads the ClamAV status on the server (version, signature databases, update service, scanner, schedule, quarantine count) and returns it with the latest 50 scans. Finished scans are completed on the way (findings, `antivirus_scan.completed` / `antivirus_scan.failed`, `antivirus_threat.detected` and the threat email, once per scan). A server without ClamAV answers with `status.installed: false`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusOverview'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}:
+    get:
+      tags: [Admin Billing]
+      summary: Antivirus scan with findings (admin)
+      operationId: adminGetAntivirusScan
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        One scan with its findings (paths and signatures; never part of webhooks). While running or after a failure, `logTail` carries the last scanner output.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScanDetail'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans:
+    post:
+      tags: [Admin Billing]
+      summary: Start an antivirus scan (admin)
+      operationId: adminStartAntivirusScan
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Starts a scan of the whole system (without /proc, /sys, /dev, /run) or of up to 16 absolute paths as a detached systemd unit on the server. One scan per service at a time (409 otherwise). Audit `antivirus.scan.start`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusStartScanRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusScan'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/cancel:
+    post:
+      tags: [Admin Billing]
+      summary: Stop a running antivirus scan (admin)
+      operationId: adminCancelAntivirusScan
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Stops the scan (status `canceled`, no result webhooks). Audit `antivirus.scan.cancel`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/scans/{scanId}/findings/{findingId}/{action}:
+    post:
+      tags: [Admin Billing]
+      summary: Quarantine or delete a detected file (admin)
+      operationId: adminHandleAntivirusFinding
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        `quarantine` moves the file into the root-only quarantine, `delete` deletes it (regular files only, never symlinks). A file that is gone answers 409 and marks the finding `missing`. Audit `antivirus.finding.<action>`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: scanId
+          in: path
+          required: true
+          description: Scan id
+          schema:
+            type: string
+            format: uuid
+        - name: findingId
+          in: path
+          required: true
+          description: Finding id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Finding action
+          schema:
+            type: string
+            enum: [quarantine, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine:
+    get:
+      tags: [Admin Billing]
+      summary: List quarantined files (admin)
+      operationId: adminListAntivirusQuarantine
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Quarantined files of the server with original path, signature, date and size.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusQuarantineResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/quarantine/{entryId}/{action}:
+    post:
+      tags: [Admin Billing]
+      summary: Restore or delete a quarantined file (admin)
+      operationId: adminHandleAntivirusQuarantineEntry
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        `restore` puts the file back (never over an existing file: 409; the original folder must exist: 409), `delete` deletes it for good. Audit `antivirus.quarantine.<action>`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: entryId
+          in: path
+          required: true
+          description: Quarantine entry id
+          schema:
+            type: string
+            format: uuid
+        - name: action
+          in: path
+          required: true
+          description: Quarantine action
+          schema:
+            type: string
+            enum: [restore, delete]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/signatures/update:
+    post:
+      tags: [Admin Billing]
+      summary: Update the signatures now (admin)
+      operationId: adminUpdateAntivirusSignatures
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Runs freshclam at once (its service is stopped for the run); a running clamd reloads. `ok: false` with the last output lines when the download failed (for example a rate limit). Audit `antivirus.signatures.update`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSignatureUpdateResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/schedule:
+    put:
+      tags: [Admin Billing]
+      summary: Set the scheduled scans (admin)
+      operationId: adminSetAntivirusSchedule
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Writes the schedule (off, daily or weekly at `time`, server time) and the scan paths (empty: whole system) and (re)creates the systemd timer. Audit `antivirus.schedule.update`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusScheduleRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/settings:
+    put:
+      tags: [Admin Billing]
+      summary: Change scanner mode or update checks (admin)
+      operationId: adminUpdateAntivirusSettings
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        `scannerMode` switches the resident scanner (clamd) on or off; `checksPerDay` sets freshclam `Checks`. Audit `antivirus.scanner.<mode>` / `antivirus.updater.update`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AntivirusSettingsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusActionResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/antivirus/install:
+    post:
+      tags: [Admin Billing]
+      summary: Install ClamAV (admin)
+      operationId: adminInstallAntivirus
+      security:
+        - bearerAuth: [antivirus:admin]
+      description: |
+        Starts the install in the background (the status reports `installing`). `started: false` when an install or removal already runs. Failures publish `addon.collection_failed`. Audit `antivirus.clamav.install`, webhook `addon.action_performed`.
+        Requires ADMIN or MANAGER; ownership is not required. PAT callers need `antivirus:admin`.
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntivirusSetupResponse'
+        '400':
+          description: Invalid input, or SSH / public IP not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, scan or Antivirus not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The server could not run the action (generic message)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/overview:
+    get:
+      summary: Package state of the service host
+      operationId: getUpdateManagerOverview
+      security:
+        - bearerAuth:
+            - system_updates:read
+      description:
+        'Reads the host live (node agent or SSH): detected package managers with pending and security updates,
+        held packages, unsupported managers, reboot need, automatic-updates mode, tooling state and the running task. Package
+        lists come from the local caches (`apt list`, `dnf -C`); snap, Flatpak and Homebrew ask their stores (45 s limit each).
+        Stores the summary for `addonSummaries[update-manager]`.'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Package state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerOverview'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The package state could not be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/history:
+    get:
+      summary: Recent package transactions of the host
+      operationId: getUpdateManagerHistory
+      security:
+        - bearerAuth:
+            - system_updates:read
+      description: apt history log or `dnf history`, newest first (up to 50).
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerHistoryResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The history could not be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/runs:
+    get:
+      summary: Update tasks of the service
+      operationId: listUpdateManagerRuns
+      security:
+        - bearerAuth:
+            - system_updates:read
+      description: Newest first (up to 50).
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRunsResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/runs/{runId}:
+    get:
+      summary: One update task with its output
+      operationId: getUpdateManagerRun
+      security:
+        - bearerAuth:
+            - system_updates:read
+      description:
+        'A running task is checked on the host first: the output is live, and a task that ended is finished (publishes
+        `system_update.completed` or `system_update.failed` once).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRunDetail'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/refresh:
+    post:
+      summary: Refresh package lists
+      operationId: refreshUpdateManager
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        Starts a task refreshing the package lists of one manager or all (`apt-get update`, `dnf makecache`, `flatpak
+        update --appstream`, `brew update`). Audited (`update_manager.packages.refresh`), publishes `addon.action_performed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerRefreshRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/upgrade:
+    post:
+      summary: Upgrade packages
+      operationId: upgradeUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        Upgrades every pending update, only security updates (apt, dnf) or the selected packages, as a detached
+        task on the host holding the shared package lock. apt keeps changed configuration files and never removes packages.
+        Audited (`update_manager.packages.upgrade`), publishes `addon.action_performed`; the result publishes `system_update.completed`
+        or `system_update.failed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerUpgradeRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/packages/install:
+    post:
+      summary: Install packages
+      operationId: installUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        Installs named packages (apt, dnf, snap, Homebrew). Audited (`update_manager.packages.install`), publishes
+        `addon.action_performed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerPackagesRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/packages/remove:
+    post:
+      summary: Remove packages
+      operationId: removeUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        Removes named packages. Protected packages (SSH server, systemd, C library, package manager, cloud-init,
+        kernels, boot loaders, base snaps, the Update Manager tooling, Docker and ClamAV while their add-ons are active) are
+        refused by name and, on the host, by a dry run of the removal. Audited (`update_manager.packages.remove`), publishes
+        `addon.action_performed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerPackagesRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/packages/hold:
+    post:
+      summary: Hold or release packages
+      operationId: holdUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        Held packages get no updates until released (`apt-mark`, `dnf versionlock`, `brew pin`). Audited (`update_manager.packages.hold`
+        / `unhold`), publishes `addon.action_performed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerHoldRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/automatic-updates:
+    put:
+      summary: Set automatic updates
+      operationId: setUpdateManagerAutomaticUpdates
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        '`off`, `security` or `all` through unattended-upgrades (apt) or dnf-automatic (dnf); needs the tooling.
+        Audited (`update_manager.automatic_updates.set`), publishes `addon.action_performed`.'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerAutomaticUpdatesRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/reboot:
+    post:
+      summary: Reboot the server
+      operationId: rebootUpdateManagerHost
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        Reboots the server in 15 seconds; needs `confirm` set to true (400 otherwise), refused while a task runs or a Network Manager change awaits confirmation (409). Audited (`update_manager.host.reboot`), publishes
+        `addon.action_performed`.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerRebootRequest'
+      responses:
+        '202':
+          description: Reboot scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRebootResponse'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/update-manager/tooling/install:
+    post:
+      summary: Install the Update Manager tooling
+      operationId: installUpdateManagerTooling
+      security:
+        - bearerAuth:
+            - system_updates:write
+      description:
+        'Installs what is missing (apt: unattended-upgrades; dnf: dnf-automatic, dnf-plugins-core, python3-dnf-plugin-versionlock)
+        after cloud-init, records it, and applies the catalog default `UPDATES_DEFAULT_AUTOMATIC` when Decabill never set automatic
+        updates on the host. The add-on activation runs the same task. Audited (`update_manager.tooling.install`).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Service suspended (customers)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/overview:
+    get:
+      summary: Package state of the service host (admin)
+      operationId: adminGetUpdateManagerOverview
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Reads the host live (node agent or SSH): detected package managers with pending and security updates,
+        held packages, unsupported managers, reboot need, automatic-updates mode, tooling state and the running task. Package
+        lists come from the local caches (`apt list`, `dnf -C`); snap, Flatpak and Homebrew ask their stores (45 s limit each).
+        Stores the summary for `addonSummaries[update-manager]`. Admin route: every service, also suspended ones (ADMIN or
+        MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Package state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerOverview'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The package state could not be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/history:
+    get:
+      summary: Recent package transactions of the host (admin)
+      operationId: adminGetUpdateManagerHistory
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'apt history log or `dnf history`, newest first (up to 50). Admin route: every service, also suspended
+        ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerHistoryResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The history could not be read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/runs:
+    get:
+      summary: Update tasks of the service (admin)
+      operationId: adminListUpdateManagerRuns
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description: 'Newest first (up to 50). Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRunsResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/runs/{runId}:
+    get:
+      summary: One update task with its output (admin)
+      operationId: adminGetUpdateManagerRun
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'A running task is checked on the host first: the output is live, and a task that ended is finished (publishes
+        `system_update.completed` or `system_update.failed` once). Admin route: every service, also suspended ones (ADMIN
+        or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRunDetail'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/refresh:
+    post:
+      summary: Refresh package lists (admin)
+      operationId: adminRefreshUpdateManager
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Starts a task refreshing the package lists of one manager or all (`apt-get update`, `dnf makecache`, `flatpak
+        update --appstream`, `brew update`). Audited (`update_manager.packages.refresh`), publishes `addon.action_performed`.
+        Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerRefreshRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/upgrade:
+    post:
+      summary: Upgrade packages (admin)
+      operationId: adminUpgradeUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Upgrades every pending update, only security updates (apt, dnf) or the selected packages, as a detached
+        task on the host holding the shared package lock. apt keeps changed configuration files and never removes packages.
+        Audited (`update_manager.packages.upgrade`), publishes `addon.action_performed`; the result publishes `system_update.completed`
+        or `system_update.failed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerUpgradeRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/packages/install:
+    post:
+      summary: Install packages (admin)
+      operationId: adminInstallUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Installs named packages (apt, dnf, snap, Homebrew). Audited (`update_manager.packages.install`), publishes
+        `addon.action_performed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerPackagesRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/packages/remove:
+    post:
+      summary: Remove packages (admin)
+      operationId: adminRemoveUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Removes named packages. Protected packages (SSH server, systemd, C library, package manager, cloud-init,
+        kernels, boot loaders, base snaps, the Update Manager tooling, Docker and ClamAV while their add-ons are active) are
+        refused by name and, on the host, by a dry run of the removal. Audited (`update_manager.packages.remove`), publishes
+        `addon.action_performed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerPackagesRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/packages/hold:
+    post:
+      summary: Hold or release packages (admin)
+      operationId: adminHoldUpdateManagerPackages
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Held packages get no updates until released (`apt-mark`, `dnf versionlock`, `brew pin`). Audited (`update_manager.packages.hold`
+        / `unhold`), publishes `addon.action_performed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerHoldRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/automatic-updates:
+    put:
+      summary: Set automatic updates (admin)
+      operationId: adminSetUpdateManagerAutomaticUpdates
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        '`off`, `security` or `all` through unattended-upgrades (apt) or dnf-automatic (dnf); needs the tooling.
+        Audited (`update_manager.automatic_updates.set`), publishes `addon.action_performed`. Admin route: every
+        service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerAutomaticUpdatesRequest'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/reboot:
+    post:
+      summary: Reboot the server (admin)
+      operationId: adminRebootUpdateManagerHost
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Reboots the server in 15 seconds; needs `confirm` set to true (400 otherwise), refused while a task runs or a Network Manager change awaits confirmation (409). Audited (`update_manager.host.reboot`),
+        publishes `addon.action_performed`. Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateManagerRebootRequest'
+      responses:
+        '202':
+          description: Reboot scheduled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRebootResponse'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/update-manager/tooling/install:
+    post:
+      summary: Install the Update Manager tooling (admin)
+      operationId: adminInstallUpdateManagerTooling
+      security:
+        - bearerAuth:
+            - system_updates:admin
+      description:
+        'Installs what is missing (apt: unattended-upgrades; dnf: dnf-automatic, dnf-plugins-core, python3-dnf-plugin-versionlock)
+        after cloud-init, records it, and applies the catalog default `UPDATES_DEFAULT_AUTOMATIC` when Decabill never set automatic
+        updates on the host. The add-on activation runs the same task. Audited (`update_manager.tooling.install`).
+        Admin route: every service, also suspended ones (ADMIN or MANAGER).'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '202':
+          description: Task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateManagerRun'
+        '400':
+          description: Invalid request (package names, unsupported action for the manager, protected packages)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Subscription, item, or Update Manager not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Another Update Manager task runs, or the task could not be started on the server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager:
+    get:
+      summary: Get the Network Manager overview
+      operationId: getNetworkManagerOverview
+      security:
+        - bearerAuth:
+            - network:read
+      description:
+        Reads the firewall (active backend, rules merged from Decabill and the host), interfaces with addresses
+        and traffic, routes, policy rules, forwarding, NAT rules, listening ports and the recent changes live from the server
+        (node agent or SSH). Also records changes the server rolled back by itself (`network_change.rolled_back`). A failed
+        read answers 409 and publishes `addon.collection_failed`. User must own the subscription.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkManagerOverview'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/tooling/install:
+    post:
+      summary: Install the Network Manager tooling
+      operationId: installNetworkManagerTooling
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        'Starts the install in the background (waits for cloud-init; nftables, iproute and the distribution firewall
+        without enabling it, plus the Decabill apply program and units). `started: false` when an install already runs; the
+        tooling is never removed through the API (only the add-on teardown with `NETWORK_UNINSTALL_ON_DEACTIVATION` removes
+        it). Audited (`network_manager.tooling.install`), publishes `addon.action_performed`; failures publish `addon.collection_failed`.
+        User must own the subscription; customers get 403 while the service is suspended or when the catalog add-on is read-only
+        for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30 writes per minute.'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '202':
+          description: 'Install started (`started` is false when one already runs)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkToolingStarted'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/enable:
+    post:
+      summary: Enable the firewall
+      operationId: enableNetworkManagerFirewall
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Enables the firewall that holds the rules stored while it was off (else the distribution firewall (ufw
+        on Ubuntu, firewalld on Enterprise Linux, the Decabill nftables table otherwise)) with default deny for incoming traffic,
+        keeping the stored rules and allowing the protected ports (SSH, node agent) plus the given ports no stored rule covers.
+        Commit-confirm change with automatic rollback. Audited (`network_manager.firewall.enable`); publishes `addon.action_performed`
+        and `network_change.applied` once confirmed. User must own the subscription; customers get 403 while the service is
+        suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30 writes
+        per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkFirewallEnableRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/disable:
+    post:
+      summary: Disable the firewall
+      operationId: disableNetworkManagerFirewall
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Disables the active firewall (rules are kept). Commit-confirm change. Audited (`network_manager.firewall.disable`);
+        publishes `addon.action_performed` and `network_change.applied` once confirmed. User must own the subscription; customers
+        get 403 while the service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`).
+        Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/rules:
+    post:
+      summary: Add a firewall rule
+      operationId: createNetworkManagerRule
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        'Adds a rule to the active firewall, or (no firewall active) stores it for the firewall named by `firewall.rulesBackend`
+        without rollback timer: ufw keeps it while inactive, firewalld gets it in its permanent configuration (`firewall-offline-cmd`),
+        the Decabill nftables file is rewritten without loading it. The rule takes effect when the firewall is enabled. Rules
+        that would block a protected port (SSH, node agent) are refused (400); ufw cannot express ICMP rules. Commit-confirm
+        change. Audited (`network_manager.firewall_rule.create`); publishes `addon.action_performed`, `firewall_rule.created`
+        and `network_change.applied` once confirmed. User must own the subscription; customers get 403 while the service is
+        suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30 writes
+        per minute.'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkFirewallRuleCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/rules/{ruleId}:
+    delete:
+      summary: Remove a firewall rule
+      operationId: deleteNetworkManagerRule
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Removes a rule added through Decabill, also while the firewall is off (stored rule, no rollback timer)
+        (rules configured on the host and protected rules cannot be removed here). Commit-confirm change. Audited (`network_manager.firewall_rule.delete`);
+        publishes `addon.action_performed`, `firewall_rule.deleted` and `network_change.applied`. User must own the subscription;
+        customers get 403 while the service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`).
+        Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/addresses:
+    post:
+      summary: Add an address to an interface
+      operationId: addNetworkManagerAddress
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Adds a secondary address (kept after reboots by `decabill-network.service`). Not on loopback. Commit-confirm
+        change. Audited (`network_manager.address.add`). User must own the subscription; customers get 403 while the service
+        is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30
+        writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkAddressCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/addresses/{entryId}:
+    delete:
+      summary: Remove an address
+      operationId: removeNetworkManagerAddress
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Removes an address added through Decabill. Commit-confirm change. Audited (`network_manager.address.remove`).
+        User must own the subscription; customers get 403 while the service is suspended or when the catalog add-on is read-only
+        for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/routes:
+    post:
+      summary: Add a static route
+      operationId: addNetworkManagerRoute
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Adds a route (kept after reboots). The default route cannot be changed; a route to an existing destination
+        answers 409. Commit-confirm change. Audited (`network_manager.route.add`). User must own the subscription; customers
+        get 403 while the service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`).
+        Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkRouteCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/routes/{entryId}:
+    delete:
+      summary: Remove a static route
+      operationId: removeNetworkManagerRoute
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Removes a route added through Decabill. Commit-confirm change. Audited (`network_manager.route.remove`).
+        User must own the subscription; customers get 403 while the service is suspended or when the catalog add-on is read-only
+        for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/forwarding:
+    put:
+      summary: Turn IP forwarding on or off
+      operationId: setNetworkManagerForwarding
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Sets IPv4 or IPv6 forwarding (kept after reboots when on). Commit-confirm change. Audited (`network_manager.forwarding.enable|disable`).
+        User must own the subscription; customers get 403 while the service is suspended or when the catalog add-on is read-only
+        for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkForwardingRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/masquerades:
+    post:
+      summary: Add a NAT masquerade rule
+      operationId: addNetworkManagerMasquerade
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Source network leaving through an interface gets the interface address (Decabill nftables table `inet decabill_nat`,
+        kept after reboots). Commit-confirm change. Audited (`network_manager.masquerade.add`). User must own the subscription;
+        customers get 403 while the service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`).
+        Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkMasqueradeCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/masquerades/{entryId}:
+    delete:
+      summary: Remove a NAT masquerade rule
+      operationId: removeNetworkManagerMasquerade
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Commit-confirm change. Audited (`network_manager.masquerade.remove`). User must own the subscription; customers
+        get 403 while the service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`).
+        Limited to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /subscriptions/{subscriptionId}/items/{itemId}/network-manager/interfaces/{interfaceName}/state:
+    put:
+      summary: Bring an interface up or down
+      operationId: setNetworkManagerLinkState
+      security:
+        - bearerAuth:
+            - network:write
+      description:
+        Not the primary interface (the one of the default route) and not loopback; not kept after reboots. Commit-confirm
+        change. Audited (`network_manager.interface.up|down`). User must own the subscription; customers get 403 while the
+        service is suspended or when the catalog add-on is read-only for customers (`NETWORK_CUSTOMER_ACCESS=read`). Limited
+        to 30 writes per minute.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: interfaceName
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9][a-zA-Z0-9_.:@-]{0,14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkLinkStateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Service suspended, or customer access to the Network Manager is read-only'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager:
+    get:
+      summary: Get the Network Manager overview (admin)
+      operationId: getNetworkManagerOverviewAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Reads the firewall (active backend, rules merged from Decabill and the host), interfaces with addresses
+        and traffic, routes, policy rules, forwarding, NAT rules, listening ports and the recent changes live from the server
+        (node agent or SSH). Also records changes the server rolled back by itself (`network_change.rolled_back`). A failed
+        read answers 409 and publishes `addon.collection_failed`. Admins and managers (`network:admin`), every service; always
+        writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: 'OK'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkManagerOverview'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/tooling/install:
+    post:
+      summary: Install the Network Manager tooling (admin)
+      operationId: installNetworkManagerToolingAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        'Starts the install in the background (waits for cloud-init; nftables, iproute and the distribution firewall
+        without enabling it, plus the Decabill apply program and units). `started: false` when an install already runs; the
+        tooling is never removed through the API (only the add-on teardown with `NETWORK_UNINSTALL_ON_DEACTIVATION` removes
+        it). Audited (`network_manager.tooling.install`), publishes `addon.action_performed`; failures publish `addon.collection_failed`.
+        Admins and managers (`network:admin`), every service; always writable.'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '202':
+          description: 'Install started (`started` is false when one already runs)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkToolingStarted'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/enable:
+    post:
+      summary: Enable the firewall (admin)
+      operationId: enableNetworkManagerFirewallAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Enables the firewall that holds the rules stored while it was off (else the distribution firewall (ufw
+        on Ubuntu, firewalld on Enterprise Linux, the Decabill nftables table otherwise)) with default deny for incoming traffic,
+        keeping the stored rules and allowing the protected ports (SSH, node agent) plus the given ports no stored rule covers.
+        Commit-confirm change with automatic rollback. Audited (`network_manager.firewall.enable`); publishes `addon.action_performed`
+        and `network_change.applied` once confirmed. Admins and managers (`network:admin`), every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkFirewallEnableRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/disable:
+    post:
+      summary: Disable the firewall (admin)
+      operationId: disableNetworkManagerFirewallAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Disables the active firewall (rules are kept). Commit-confirm change. Audited (`network_manager.firewall.disable`);
+        publishes `addon.action_performed` and `network_change.applied` once confirmed. Admins and managers (`network:admin`),
+        every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/rules:
+    post:
+      summary: Add a firewall rule (admin)
+      operationId: createNetworkManagerRuleAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        'Adds a rule to the active firewall, or (no firewall active) stores it for the firewall named by `firewall.rulesBackend`
+        without rollback timer: ufw keeps it while inactive, firewalld gets it in its permanent configuration (`firewall-offline-cmd`),
+        the Decabill nftables file is rewritten without loading it. The rule takes effect when the firewall is enabled. Rules
+        that would block a protected port (SSH, node agent) are refused (400); ufw cannot express ICMP rules. Commit-confirm
+        change. Audited (`network_manager.firewall_rule.create`); publishes `addon.action_performed`, `firewall_rule.created`
+        and `network_change.applied` once confirmed. Admins and managers (`network:admin`), every service; always writable.'
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkFirewallRuleCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/firewall/rules/{ruleId}:
+    delete:
+      summary: Remove a firewall rule (admin)
+      operationId: deleteNetworkManagerRuleAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Removes a rule added through Decabill, also while the firewall is off (stored rule, no rollback timer)
+        (rules configured on the host and protected rules cannot be removed here). Commit-confirm change. Audited (`network_manager.firewall_rule.delete`);
+        publishes `addon.action_performed`, `firewall_rule.deleted` and `network_change.applied`. Admins and managers (`network:admin`),
+        every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: ruleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/addresses:
+    post:
+      summary: Add an address to an interface (admin)
+      operationId: addNetworkManagerAddressAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Adds a secondary address (kept after reboots by `decabill-network.service`). Not on loopback. Commit-confirm
+        change. Audited (`network_manager.address.add`). Admins and managers (`network:admin`), every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkAddressCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/addresses/{entryId}:
+    delete:
+      summary: Remove an address (admin)
+      operationId: removeNetworkManagerAddressAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Removes an address added through Decabill. Commit-confirm change. Audited (`network_manager.address.remove`).
+        Admins and managers (`network:admin`), every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/routes:
+    post:
+      summary: Add a static route (admin)
+      operationId: addNetworkManagerRouteAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Adds a route (kept after reboots). The default route cannot be changed; a route to an existing destination
+        answers 409. Commit-confirm change. Audited (`network_manager.route.add`). Admins and managers (`network:admin`),
+        every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkRouteCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/routes/{entryId}:
+    delete:
+      summary: Remove a static route (admin)
+      operationId: removeNetworkManagerRouteAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Removes a route added through Decabill. Commit-confirm change. Audited (`network_manager.route.remove`).
+        Admins and managers (`network:admin`), every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/forwarding:
+    put:
+      summary: Turn IP forwarding on or off (admin)
+      operationId: setNetworkManagerForwardingAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Sets IPv4 or IPv6 forwarding (kept after reboots when on). Commit-confirm change. Audited (`network_manager.forwarding.enable|disable`).
+        Admins and managers (`network:admin`), every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkForwardingRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/masquerades:
+    post:
+      summary: Add a NAT masquerade rule (admin)
+      operationId: addNetworkManagerMasqueradeAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Source network leaving through an interface gets the interface address (Decabill nftables table `inet decabill_nat`,
+        kept after reboots). Commit-confirm change. Audited (`network_manager.masquerade.add`). Admins and managers (`network:admin`),
+        every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkMasqueradeCreateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/masquerades/{entryId}:
+    delete:
+      summary: Remove a NAT masquerade rule (admin)
+      operationId: removeNetworkManagerMasqueradeAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Commit-confirm change. Audited (`network_manager.masquerade.remove`). Admins and managers (`network:admin`),
+        every service; always writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: entryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/interfaces/{interfaceName}/state:
+    put:
+      summary: Bring an interface up or down (admin)
+      operationId: setNetworkManagerLinkStateAdmin
+      security:
+        - bearerAuth:
+            - network:admin
+      description:
+        Not the primary interface (the one of the default route) and not loopback; not kept after reboots. Commit-confirm
+        change. Audited (`network_manager.interface.up|down`). Admins and managers (`network:admin`), every service; always
+        writable.
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionId'
+        - $ref: '#/components/parameters/ServiceItemId'
+        - name: interfaceName
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9][a-zA-Z0-9_.:@-]{0,14}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkLinkStateRequest'
+      responses:
+        '200':
+          description: 'OK (`applied`, or `rollback_pending` when the server could not be reached for the confirmation)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkChangeResult'
+        '400':
+          description: 'Invalid input (validation, protected port or interface)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Unauthorized'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: 'Not an admin or manager'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Subscription, item, entry or Network Manager not found'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'The server could not run the change, or another change is still running (generic message)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     bearerAuth:
@@ -38346,6 +42551,15 @@ components:
         - dns_zone.record.created
         - dns_zone.record.updated
         - dns_zone.record.deleted
+        - antivirus_scan.completed
+        - antivirus_scan.failed
+        - antivirus_threat.detected
+        - system_update.completed
+        - system_update.failed
+        - firewall_rule.created
+        - firewall_rule.deleted
+        - network_change.applied
+        - network_change.rolled_back
         - meter.created
         - meter.updated
         - meter.deleted
@@ -44031,3 +48245,1227 @@ components:
             $ref: '#/components/schemas/CheckoutComponent'
         cart:
           $ref: '#/components/schemas/Cart'
+    AntivirusStartScanRequest:
+      type: object
+      required: [target]
+      properties:
+        target:
+          type: string
+          enum: [full, paths]
+        paths:
+          type: array
+          maxItems: 16
+          description: Absolute paths (pattern `^/[A-Za-z0-9._/@+=,:~-]*$`, no `.` / `..` segments); target `paths` only
+          items:
+            type: string
+            maxLength: 512
+    AntivirusScheduleRequest:
+      type: object
+      required: [frequency, time]
+      properties:
+        frequency:
+          type: string
+          enum: ['off', daily, weekly]
+        time:
+          type: string
+          pattern: '^([01]\d|2[0-3]):[0-5]\d$'
+          description: Server time
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: 1 (Monday) to 7 (Sunday); weekly only
+        paths:
+          type: array
+          maxItems: 16
+          description: Empty or omitted - whole system
+          items:
+            type: string
+            maxLength: 512
+    AntivirusSettingsRequest:
+      type: object
+      properties:
+        scannerMode:
+          type: string
+          enum: [daemon, on-demand]
+        checksPerDay:
+          type: integer
+          minimum: 1
+          maximum: 50
+    AntivirusDatabase:
+      type: object
+      required: [name, version, signatures, buildTime, updatedAt]
+      properties:
+        name:
+          type: string
+          enum: [main, daily, bytecode]
+        version:
+          type: string
+          nullable: true
+        signatures:
+          type: integer
+          nullable: true
+        buildTime:
+          type: string
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    AntivirusSchedule:
+      type: object
+      required: [frequency, time, weekday, paths, timerActive]
+      properties:
+        frequency:
+          type: string
+          enum: ['off', daily, weekly]
+        time:
+          type: string
+        weekday:
+          type: integer
+        paths:
+          type: array
+          items:
+            type: string
+        timerActive:
+          type: boolean
+    AntivirusStatus:
+      type: object
+      required:
+        [
+          installed,
+          installing,
+          engineVersion,
+          databases,
+          signatureCount,
+          signaturesUpdatedAt,
+          daemon,
+          updater,
+          scannerMode,
+          memoryTotalBytes,
+          daemonRecommended,
+          schedule,
+          quarantineCount,
+          collectedAt,
+        ]
+      properties:
+        installed:
+          type: boolean
+        installing:
+          type: boolean
+          description: An install or removal started from Decabill runs
+        engineVersion:
+          type: string
+          nullable: true
+        databases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AntivirusDatabase'
+        signatureCount:
+          type: integer
+          nullable: true
+        signaturesUpdatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        daemon:
+          type: object
+          properties:
+            unit:
+              type: string
+              nullable: true
+            active:
+              type: boolean
+        updater:
+          type: object
+          properties:
+            unit:
+              type: string
+              nullable: true
+            active:
+              type: boolean
+            checksPerDay:
+              type: integer
+              nullable: true
+        scannerMode:
+          type: string
+          enum: [daemon, on-demand]
+          nullable: true
+        memoryTotalBytes:
+          type: integer
+          nullable: true
+        daemonRecommended:
+          type: boolean
+        schedule:
+          $ref: '#/components/schemas/AntivirusSchedule'
+        quarantineCount:
+          type: integer
+        collectedAt:
+          type: string
+          format: date-time
+    AntivirusScan:
+      type: object
+      required:
+        [
+          id,
+          kind,
+          paths,
+          status,
+          startedAt,
+          finishedAt,
+          scannedFiles,
+          infectedFiles,
+          warnings,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [manual, scheduled]
+        paths:
+          type: array
+          description: Empty - whole system
+          items:
+            type: string
+        status:
+          type: string
+          enum: [running, completed, failed, canceled]
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        scannedFiles:
+          type: integer
+          nullable: true
+        infectedFiles:
+          type: integer
+        warnings:
+          type: boolean
+          description: Finished, but some files could not be read
+    AntivirusFinding:
+      type: object
+      required: [id, path, signature, state, quarantineId, handledAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        path:
+          type: string
+        signature:
+          type: string
+        state:
+          type: string
+          enum: [detected, quarantined, deleted, missing]
+        quarantineId:
+          type: string
+          format: uuid
+          nullable: true
+        handledAt:
+          type: string
+          format: date-time
+          nullable: true
+    AntivirusScanDetail:
+      allOf:
+        - $ref: '#/components/schemas/AntivirusScan'
+        - type: object
+          required: [findings, findingsTruncated, rejectedRecords, logTail]
+          properties:
+            findings:
+              type: array
+              maxItems: 500
+              items:
+                $ref: '#/components/schemas/AntivirusFinding'
+            findingsTruncated:
+              type: boolean
+            rejectedRecords:
+              type: integer
+              minimum: 0
+              description: Finding records refused as untrusted (control characters, a record continuing a split file name); not truncation.
+            logTail:
+              type: string
+              nullable: true
+    AntivirusOverview:
+      type: object
+      required: [status, scans]
+      properties:
+        status:
+          $ref: '#/components/schemas/AntivirusStatus'
+        scans:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/AntivirusScan'
+    AntivirusQuarantineEntry:
+      type: object
+      required: [id, path, signature, quarantinedAt, sizeBytes]
+      properties:
+        id:
+          type: string
+          format: uuid
+        path:
+          type: string
+        signature:
+          type: string
+          nullable: true
+        quarantinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sizeBytes:
+          type: integer
+    AntivirusQuarantineResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AntivirusQuarantineEntry'
+    AntivirusActionResponse:
+      type: object
+      required: [ok, action, performedAt]
+      properties:
+        ok:
+          type: boolean
+        action:
+          type: string
+        performedAt:
+          type: string
+          format: date-time
+    AntivirusSignatureUpdateResponse:
+      type: object
+      required: [ok, performedAt, output]
+      properties:
+        ok:
+          type: boolean
+        performedAt:
+          type: string
+          format: date-time
+        output:
+          type: string
+          description: Last lines of the freshclam output
+    AntivirusSetupResponse:
+      type: object
+      required: [started]
+      properties:
+        started:
+          type: boolean
+    UpdateManagerRefreshRequest:
+      type: object
+      properties:
+        manager:
+          type: string
+          enum:
+            - apt
+            - dnf
+            - snap
+            - flatpak
+            - brew
+    UpdateManagerUpgradeRequest:
+      type: object
+      required:
+        - manager
+        - scope
+      properties:
+        manager:
+          type: string
+          enum:
+            - apt
+            - dnf
+            - snap
+            - flatpak
+            - brew
+        scope:
+          type: string
+          enum:
+            - all
+            - security
+            - packages
+        packages:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            pattern: ^[A-Za-z0-9][A-Za-z0-9@+._-]{0,254}$
+          description: scope packages only
+    UpdateManagerPackagesRequest:
+      type: object
+      required:
+        - manager
+        - packages
+      properties:
+        manager:
+          type: string
+          enum:
+            - apt
+            - dnf
+            - snap
+            - flatpak
+            - brew
+        packages:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            pattern: ^[A-Za-z0-9][A-Za-z0-9@+._-]{0,254}$
+          minItems: 1
+    UpdateManagerHoldRequest:
+      type: object
+      required:
+        - manager
+        - packages
+        - hold
+      properties:
+        manager:
+          type: string
+          enum:
+            - apt
+            - dnf
+            - snap
+            - flatpak
+            - brew
+        packages:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+            pattern: ^[A-Za-z0-9][A-Za-z0-9@+._-]{0,254}$
+          minItems: 1
+        hold:
+          type: boolean
+    UpdateManagerAutomaticUpdatesRequest:
+      type: object
+      required:
+        - mode
+      properties:
+        mode:
+          type: string
+          enum:
+            - 'off'
+            - security
+            - all
+    UpdateManagerPendingUpdate:
+      type: object
+      required:
+        - name
+        - currentVersion
+        - newVersion
+        - source
+        - security
+        - held
+      properties:
+        name:
+          type: string
+        currentVersion:
+          type: string
+          nullable: true
+        newVersion:
+          type: string
+          nullable: true
+        source:
+          type: string
+          nullable: true
+        security:
+          type: boolean
+        held:
+          type: boolean
+    UpdateManagerManager:
+      type: object
+      required:
+        - manager
+        - capabilities
+        - pendingCount
+        - securityCount
+        - updates
+        - held
+        - owner
+        - listingFailed
+        - truncated
+      properties:
+        manager:
+          type: string
+          enum:
+            - apt
+            - dnf
+            - snap
+            - flatpak
+            - brew
+        capabilities:
+          type: object
+          required:
+            - upgrade
+            - securityUpgrade
+            - install
+            - remove
+            - hold
+          properties:
+            upgrade:
+              type: boolean
+            securityUpgrade:
+              type: boolean
+            install:
+              type: boolean
+            remove:
+              type: boolean
+            hold:
+              type: boolean
+        pendingCount:
+          type: integer
+        securityCount:
+          type: integer
+        updates:
+          type: array
+          maxItems: 2000
+          items:
+            $ref: '#/components/schemas/UpdateManagerPendingUpdate'
+        held:
+          type: array
+          items:
+            type: string
+        owner:
+          type: string
+          nullable: true
+          description: 'Homebrew: Linux user owning the prefix'
+        listingFailed:
+          type: boolean
+        truncated:
+          type: boolean
+    UpdateManagerOverview:
+      type: object
+      required:
+        - collectedAt
+        - os
+        - tooling
+        - systemManager
+        - managers
+        - unsupportedManagers
+        - reboot
+        - automaticUpdates
+        - activeRun
+      properties:
+        collectedAt:
+          type: string
+          format: date-time
+        os:
+          type: object
+          properties:
+            id:
+              type: string
+              nullable: true
+            versionId:
+              type: string
+              nullable: true
+            prettyName:
+              type: string
+              nullable: true
+        tooling:
+          type: object
+          required:
+            - installed
+            - installing
+          properties:
+            installed:
+              type: boolean
+            installing:
+              type: boolean
+        systemManager:
+          type: string
+          enum:
+            - apt
+            - dnf
+          nullable: true
+        managers:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateManagerManager'
+        unsupportedManagers:
+          type: array
+          items:
+            type: string
+            enum:
+              - zypper
+              - pacman
+              - apk
+        reboot:
+          type: object
+          required:
+            - required
+            - packages
+          properties:
+            required:
+              type: boolean
+            packages:
+              type: array
+              items:
+                type: string
+        automaticUpdates:
+          type: string
+          enum:
+            - 'off'
+            - security
+            - all
+          nullable: true
+          description: 'null: tooling missing'
+        activeRun:
+          allOf:
+            - $ref: '#/components/schemas/UpdateManagerRun'
+          nullable: true
+    UpdateManagerRun:
+      type: object
+      required:
+        - id
+        - action
+        - manager
+        - packages
+        - option
+        - status
+        - exitCode
+        - initiator
+        - startedAt
+        - finishedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - refresh
+            - upgrade
+            - install
+            - remove
+            - hold
+            - unhold
+            - automatic-updates
+            - reboot
+            - install-tooling
+            - uninstall-tooling
+        manager:
+          type: string
+          enum:
+            - apt
+            - dnf
+            - snap
+            - flatpak
+            - brew
+          nullable: true
+        packages:
+          type: array
+          items:
+            type: string
+        option:
+          type: string
+          nullable: true
+          description: Upgrade scope or automatic-updates mode
+        status:
+          type: string
+          enum:
+            - running
+            - completed
+            - failed
+        exitCode:
+          type: integer
+          nullable: true
+        initiator:
+          type: string
+          enum:
+            - customer
+            - admin
+            - system
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+    UpdateManagerRunDetail:
+      allOf:
+        - $ref: '#/components/schemas/UpdateManagerRun'
+        - type: object
+          required:
+            - logTail
+          properties:
+            logTail:
+              type: string
+              description: Last part of the task output (live while running)
+    UpdateManagerRunsResponse:
+      type: object
+      required:
+        - runs
+      properties:
+        runs:
+          type: array
+          items:
+            $ref: '#/components/schemas/UpdateManagerRun'
+    UpdateManagerHistoryResponse:
+      type: object
+      required:
+        - entries
+        - collectedAt
+      properties:
+        collectedAt:
+          type: string
+          format: date-time
+        entries:
+          type: array
+          items:
+            type: object
+            required:
+              - id
+              - startedAt
+              - command
+              - installed
+              - upgraded
+              - removed
+              - actions
+            properties:
+              id:
+                type: string
+              startedAt:
+                type: string
+                format: date-time
+                nullable: true
+              command:
+                type: string
+                nullable: true
+              installed:
+                type: integer
+              upgraded:
+                type: integer
+              removed:
+                type: integer
+              actions:
+                type: string
+                nullable: true
+    UpdateManagerRebootResponse:
+      type: object
+      required:
+        - scheduledAt
+      properties:
+        scheduledAt:
+          type: string
+          format: date-time
+    UpdateManagerRebootRequest:
+      type: object
+      required: [confirm]
+      properties:
+        confirm:
+          type: boolean
+          enum: [true]
+          description: Explicit confirmation of the reboot.
+    NetworkChangeResult:
+      type: object
+      properties:
+        changeId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+            - applied
+            - rollback_pending
+            - rolled_back
+          description: '`rollback_pending`: not confirmed, the server restores the previous state by itself'
+      required:
+        - changeId
+        - status
+    NetworkToolingStarted:
+      type: object
+      properties:
+        started:
+          type: boolean
+      required:
+        - started
+    NetworkFirewallEnableRequest:
+      type: object
+      properties:
+        ports:
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            properties:
+              port:
+                type: integer
+                minimum: 1
+                maximum: 65535
+              protocol:
+                type: string
+                enum:
+                  - tcp
+                  - udp
+            required:
+              - port
+              - protocol
+          description: Ports to allow besides the protected ports
+      required:
+        - ports
+    NetworkFirewallRuleCreateRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - allow
+            - deny
+            - reject
+        protocol:
+          type: string
+          enum:
+            - tcp
+            - udp
+            - icmp
+            - any
+        port:
+          type: string
+          maxLength: 11
+          description: '`80` or `8000-8100` (tcp / udp only); empty = every port'
+        source:
+          type: string
+          maxLength: 64
+          description: Address or CIDR; empty = any source
+        family:
+          type: string
+          enum:
+            - ipv4
+            - ipv6
+            - both
+          description: Without a source (default both)
+        comment:
+          type: string
+          maxLength: 64
+          pattern: ^[\p{L}\p{N} _.,:()/+-]*$
+      required:
+        - action
+        - protocol
+    NetworkAddressCreateRequest:
+      type: object
+      properties:
+        interface:
+          type: string
+          maxLength: 15
+        address:
+          type: string
+          maxLength: 64
+          description: Address with prefix; a bare address gets /32 or /128
+      required:
+        - interface
+        - address
+    NetworkRouteCreateRequest:
+      type: object
+      properties:
+        destination:
+          type: string
+          maxLength: 64
+          description: Network (CIDR); not the default route
+        gateway:
+          type: string
+          maxLength: 64
+        interface:
+          type: string
+          maxLength: 15
+        metric:
+          type: integer
+          minimum: 0
+          maximum: 4294967295
+      required:
+        - destination
+    NetworkForwardingRequest:
+      type: object
+      properties:
+        family:
+          type: string
+          enum:
+            - ipv4
+            - ipv6
+        enabled:
+          type: boolean
+      required:
+        - family
+        - enabled
+    NetworkMasqueradeCreateRequest:
+      type: object
+      properties:
+        interface:
+          type: string
+          maxLength: 15
+          description: Outgoing interface
+        source:
+          type: string
+          maxLength: 64
+          description: Source network (CIDR)
+      required:
+        - interface
+        - source
+    NetworkLinkStateRequest:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - up
+            - down
+      required:
+        - state
+    NetworkFirewallRule:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Decabill rule id (uuid) or `native-…` / `protected` for rules of the host
+        managed:
+          type: boolean
+        protected:
+          type: boolean
+        backend:
+          type: string
+          enum:
+            - ufw
+            - firewalld
+            - nftables
+        direction:
+          type: string
+          enum:
+            - in
+        action:
+          type: string
+          enum:
+            - allow
+            - deny
+            - reject
+            - limit
+        protocol:
+          type: string
+          enum:
+            - tcp
+            - udp
+            - icmp
+            - any
+        port:
+          type: string
+          nullable: true
+        source:
+          type: string
+          nullable: true
+        family:
+          type: string
+          enum:
+            - ipv4
+            - ipv6
+            - both
+        comment:
+          type: string
+          nullable: true
+        raw:
+          type: string
+        missing:
+          type: boolean
+        inEffect:
+          type: boolean
+          description: 'False while the firewall is off: the rule is stored and takes effect when the firewall is enabled.'
+      required:
+        - id
+        - managed
+        - protected
+        - backend
+        - direction
+        - action
+        - protocol
+        - port
+        - source
+        - family
+        - comment
+        - raw
+        - missing
+        - inEffect
+    NetworkAddress:
+      type: object
+      properties:
+        address:
+          type: string
+        prefixLength:
+          type: integer
+        family:
+          type: string
+          enum:
+            - ipv4
+            - ipv6
+        scope:
+          type: string
+        dynamic:
+          type: boolean
+        managed:
+          type: boolean
+        entryId:
+          type: string
+          format: uuid
+          nullable: true
+        protected:
+          type: boolean
+    NetworkInterface:
+      type: object
+      properties:
+        name:
+          type: string
+        state:
+          type: string
+        mac:
+          type: string
+          nullable: true
+        mtu:
+          type: integer
+          nullable: true
+        loopback:
+          type: boolean
+        primary:
+          type: boolean
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetworkAddress'
+        rxBytes:
+          type: number
+          nullable: true
+        txBytes:
+          type: number
+          nullable: true
+        rxPackets:
+          type: number
+          nullable: true
+        txPackets:
+          type: number
+          nullable: true
+    NetworkRoute:
+      type: object
+      properties:
+        destination:
+          type: string
+        gateway:
+          type: string
+          nullable: true
+        device:
+          type: string
+          nullable: true
+        metric:
+          type: integer
+          nullable: true
+        protocol:
+          type: string
+          nullable: true
+        family:
+          type: string
+          enum:
+            - ipv4
+            - ipv6
+        managed:
+          type: boolean
+        entryId:
+          type: string
+          format: uuid
+          nullable: true
+    NetworkChange:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: e.g. firewall.enable, firewall_rule.create, route.add
+        status:
+          type: string
+          enum:
+            - pending
+            - applied
+            - rollback_pending
+            - rolled_back
+            - failed
+        details:
+          type: object
+          additionalProperties: true
+        error:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        confirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+    NetworkManagerOverview:
+      type: object
+      properties:
+        collectedAt:
+          type: string
+          format: date-time
+        toolingInstalled:
+          type: boolean
+        toolingBusy:
+          type: boolean
+        readOnly:
+          type: boolean
+        rollbackSeconds:
+          type: integer
+        sshPorts:
+          type: array
+          items:
+            type: integer
+        agentPort:
+          type: integer
+        protectedPorts:
+          type: array
+          items:
+            type: integer
+        dockerDetected:
+          type: boolean
+        os:
+          type: string
+          nullable: true
+        firewall:
+          type: object
+          properties:
+            active:
+              type: string
+              enum:
+                - ufw
+                - firewalld
+                - nftables
+              nullable: true
+            rulesBackend:
+              type: string
+              enum:
+                - ufw
+                - firewalld
+                - nftables
+              nullable: true
+              description:
+                'Firewall whose rules are listed and managed: the active one, else (firewall off) the one holding
+                Decabill rules, else the distribution default; null without firewall tooling.'
+            defaultBackend:
+              type: string
+              enum:
+                - ufw
+                - firewalld
+                - nftables
+            backends:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    enum:
+                      - ufw
+                      - firewalld
+                      - nftables
+                      - iptables
+                  installed:
+                    type: boolean
+                  active:
+                    type: boolean
+                  detail:
+                    type: string
+                    nullable: true
+            defaultIncomingPolicy:
+              type: string
+              nullable: true
+            rules:
+              type: array
+              items:
+                $ref: '#/components/schemas/NetworkFirewallRule'
+            nftTables:
+              type: array
+              items:
+                type: string
+        networkStack:
+          type: array
+          items:
+            type: string
+            enum:
+              - netplan
+              - systemd-networkd
+              - NetworkManager
+              - ifupdown
+              - cloud-init
+        primaryInterface:
+          type: string
+          nullable: true
+        interfaces:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetworkInterface'
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetworkRoute'
+        policyRules:
+          type: array
+          items:
+            type: object
+            properties:
+              priority:
+                type: integer
+                nullable: true
+              selector:
+                type: string
+              table:
+                type: string
+              family:
+                type: string
+                enum:
+                  - ipv4
+                  - ipv6
+        forwarding:
+          type: object
+          properties:
+            ipv4:
+              type: boolean
+            ipv6:
+              type: boolean
+        masquerades:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              interface:
+                type: string
+              source:
+                type: string
+              family:
+                type: string
+                enum:
+                  - ipv4
+                  - ipv6
+        listeningPorts:
+          type: array
+          items:
+            type: object
+            properties:
+              protocol:
+                type: string
+                enum:
+                  - tcp
+                  - udp
+              port:
+                type: integer
+              address:
+                type: string
+              process:
+                type: string
+                nullable: true
+              public:
+                type: boolean
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/NetworkChange'

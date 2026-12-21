@@ -44,6 +44,18 @@ export const BILLING_PAT_SCOPES = [
   // agent, script output, install / update / probe / revoke
   'nodes:read',
   'nodes:admin',
+  // Host management add-ons (Antivirus, Update Manager = system_updates, Network Manager): read = status, scans,
+  // pending updates and rules of the caller's services, write = their actions (scans, upgrades, firewall and network
+  // changes), admin = every service. Not `updates:*`: that is the platform software update scope.
+  'antivirus:read',
+  'antivirus:write',
+  'antivirus:admin',
+  'system_updates:read',
+  'system_updates:write',
+  'system_updates:admin',
+  'network:read',
+  'network:write',
+  'network:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

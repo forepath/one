@@ -430,15 +430,16 @@ export class AddonLifecycleService {
           const module = addon.moduleKey ? this.addonModuleRegistry.get(addon.moduleKey) : undefined;
 
           if (module) {
-            await module.teardown(
-              this.buildLifecycleContext({
+            await module.teardown({
+              ...this.buildLifecycleContext({
                 subscriptionId: params.subscription.id,
                 addon,
                 row,
                 item,
                 provider,
               }),
-            );
+              teardownReason: 'subscription-teardown',
+            });
           }
         } else if (addon.implementationType === 'script' && addon.deprovisionScriptTemplate?.trim()) {
           await this.runDeprovisionScriptIfReachable({ addon, row, item, provider });
@@ -546,9 +547,10 @@ export class AddonLifecycleService {
         throw new Error(`Addon module "${addon.moduleKey}" is not registered`);
       }
 
-      await module.teardown(
-        this.buildLifecycleContext({ subscriptionId: subscription.id, addon, row, item, provider }),
-      );
+      await module.teardown({
+        ...this.buildLifecycleContext({ subscriptionId: subscription.id, addon, row, item, provider }),
+        teardownReason: 'deactivation',
+      });
 
       return;
     }

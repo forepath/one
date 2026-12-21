@@ -327,6 +327,14 @@ export function decabillWebhookEventTextsPart2(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-subscription-updated-label:Subscription updated`,
       description: $localize`:@@webhookEvent-subscription-updated-description:Sent when the details of a subscription are changed.`,
     },
+    'system_update.completed': {
+      label: $localize`:@@webhookEvent-system_update-completed-label:System update completed`,
+      description: $localize`:@@webhookEvent-system_update-completed-description:A package update, installation or removal finished on a service.`,
+    },
+    'system_update.failed': {
+      label: $localize`:@@webhookEvent-system_update-failed-label:System update failed`,
+      description: $localize`:@@webhookEvent-system_update-failed-description:A package update, installation or removal failed on a service.`,
+    },
     'supplier_creditor.allocated': {
       label: $localize`:@@webhookEvent-supplier_creditor-allocated-label:Supplier creditor account assigned`,
       description: $localize`:@@webhookEvent-supplier_creditor-allocated-description:Sent when a DATEV creditor account number is assigned to a supplier.`,

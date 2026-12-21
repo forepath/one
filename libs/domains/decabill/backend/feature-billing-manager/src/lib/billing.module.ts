@@ -96,12 +96,15 @@ import { PAYMENT_PROCESSOR_INIT } from './constants/payment-processor-init.token
 import { POSTAL_PROVIDER_INIT } from './constants/postal-provider-init.token';
 import { AgenstraControllerContributorModule } from './contributors/agenstra-controller/agenstra-controller.contributor.module';
 import { AgenstraManagerContributorModule } from './contributors/agenstra-manager/agenstra-manager.contributor.module';
+import { AntivirusContributorModule } from './contributors/antivirus/antivirus.contributor.module';
 import { BillingContributorHostModule } from './contributors/billing-contributor-host.module';
 import { ContainerManagerContributorModule } from './contributors/container-manager/container-manager.contributor.module';
 import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
 import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
 import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
+import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
+import { UpdateManagerContributorModule } from './contributors/update-manager/update-manager.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
 import { AdminActionCenterController } from './controllers/admin-action-center.controller';
 import { AdminBackordersController } from './controllers/admin-backorders.controller';
@@ -734,6 +737,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     DigitalOceanContributorModule,
     ContainerManagerContributorModule,
     DnsManagerContributorModule,
+    AntivirusContributorModule,
+    UpdateManagerContributorModule,
+    NetworkManagerContributorModule,
     AgenstraControllerContributorModule,
     AgenstraManagerContributorModule,
     DecabillBillingContributorModule,
@@ -1703,6 +1709,9 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingUpdatesModule,
     ContainerManagerContributorModule,
     DnsManagerContributorModule,
+    AntivirusContributorModule,
+    UpdateManagerContributorModule,
+    NetworkManagerContributorModule,
   ],
 })
 export class BillingModule implements OnModuleInit {
@@ -1718,7 +1727,13 @@ export class BillingModule implements OnModuleInit {
     return {
       module: BillingModule,
       imports: nestModules,
-      exports: [ContainerManagerContributorModule, DnsManagerContributorModule],
+      exports: [
+        ContainerManagerContributorModule,
+        DnsManagerContributorModule,
+        AntivirusContributorModule,
+        UpdateManagerContributorModule,
+        NetworkManagerContributorModule,
+      ],
     };
   }
 

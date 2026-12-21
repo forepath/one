@@ -241,6 +241,16 @@ Beide sind auf den Mandanten des Briefs / Jobs beschränkt; `client_id` ist bei 
 - `dns_zone.grant.created`, `dns_zone.grant.updated`, `dns_zone.grant.deleted`: Zone oder Subdomain einem Service freigegeben, Zugriff geändert oder freigegeben. Payload: `id`, `subscriptionId`, `zoneId`, `scope`, `label` (nur Subdomains), `access`, `origin`.
 - `dns_zone.record.created`, `dns_zone.record.updated`, `dns_zone.record.deleted`: Änderungen an Einträgen über den DNS Manager. Payload: `subscriptionId`, `grantId`, `zoneId`, `recordId`, `recordType`, `name`, `actor` (`admin` | `customer`). Der Inhalt von Einträgen ist nie enthalten.
 
+### Add-ons zur Serververwaltung
+
+Nur IDs, Anzahlen und Namen; nie Scan-Ausgaben, Dateipfade, Signaturnamen, Paketprotokolle oder Regeldetails über IDs hinaus. Aktionen dieser Module senden außerdem `addon.action_performed` (siehe oben).
+
+- `antivirus_scan.completed`, `antivirus_scan.failed`: Ein Virenscan wurde abgeschlossen oder ist fehlgeschlagen (nicht bei abgebrochenen Scans). Payload: `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`, `kind` (`manual` | `scheduled`), `status`, `infectedFiles`, `scannedFiles`.
+- `antivirus_threat.detected`: Ein Scan hat infizierte Dateien gefunden. Payload: `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `scanId`, `kind`, `infectedFiles`. Sendet außerdem die E-Mail `antivirus-threat-detected` (Routing-Gruppe Service). Siehe [Antivirus](./antivirus.md).
+- `system_update.completed`, `system_update.failed`: Ein Paketvorgang wurde beendet (Aktualisieren der Liste, Upgrade, Installieren, Entfernen, Sperren, Entsperren, automatische Updates, Installation oder Entfernung der Werkzeuge; Neustarts senden nichts). Payload: `subscriptionId`, `itemId`, `runId`, `addonKey`, `moduleKey`, `action`, `manager`, `packageCount`, `exitCode`. Siehe [Update Manager](./update-manager.md).
+- `firewall_rule.created`, `firewall_rule.deleted`: Eine Firewall-Regel wurde über den Network Manager hinzugefügt oder entfernt. Payload: `subscriptionId`, `itemId`, `ruleId`, `backend`.
+- `network_change.applied`, `network_change.rolled_back`: Eine Netzwerk- oder Firewall-Änderung wurde bestätigt oder zurückgesetzt, weil der Server danach nicht erreichbar war. Payload: `subscriptionId`, `itemId`, `changeId`, `kind`. Siehe [Network Manager](./network-manager.md).
+
 ### Node-Agents
 
 - `node_agent.enrolled`, `node_agent.online` (wieder erreichbar nach einer Offline-Meldung), `node_agent.offline` (länger still als `BILLING_NODE_AGENT_OFFLINE_AFTER_SECONDS`), `node_agent.key_rotated`, `node_agent.revoked`: Lebenszyklus des Node-Agents eines Service (siehe [Node-Agent](./node-agent.md)). Payload: `nodeAgentId`, `subscriptionItemId`, `subscriptionId`, `hostname`, dazu `agentVersion` (enrolled), `lastSeenAt` (offline) oder `reason` (revoked). `client_id` ist der Inhaber des Service.

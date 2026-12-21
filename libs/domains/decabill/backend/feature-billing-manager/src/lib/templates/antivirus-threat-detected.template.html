@@ -1,0 +1,14 @@
+{{#> email-layout}}
+<h1 class="email-title">{{t "email.antivirusThreatDetected.title"}}</h1>
+<p>
+  {{#if greetingFallback}}{{t "email.common.greetingFallback"}}{{else}}{{t "email.common.greeting"
+  name=recipientName}}{{/if}}
+</p>
+<p>
+  {{#if subscriptionNumber}}{{t "email.antivirusThreatDetected.body" serviceName=serviceName threatCount=threatCount
+  subscription=(t "email.common.subscriptionNameWithNumber" planName=planName
+  subscriptionNumber=subscriptionNumber)}}{{else}}{{t "email.antivirusThreatDetected.body" serviceName=serviceName
+  threatCount=threatCount subscription=(t "email.common.subscriptionName" planName=planName)}}{{/if}}
+</p>
+<p>{{t "email.antivirusThreatDetected.action"}}</p>
+{{/email-layout}}
