@@ -31,6 +31,7 @@
     "dockerode": "5.0.1",
     "handlebars": "4.7.10",
     "ioredis": "6.0.0",
+    "i18n-iso-countries": "7.14.0",
     "jsonwebtoken": "9.0.3",
     "@node-saml/node-saml": "5.2.0",
     "@simplewebauthn/server": "14.1.0",
