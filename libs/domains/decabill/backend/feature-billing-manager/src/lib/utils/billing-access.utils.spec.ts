@@ -2,6 +2,7 @@ import { UserRole } from '@forepath/identity/backend';
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 
 import {
+  canSeeAccountSecurity,
   canSeeInternalCosts,
   ensureAdminForForeignRecord,
   ensureAdmin,
@@ -161,6 +162,34 @@ describe('billing-access.utils', () => {
 
       expect(canSeeInternalCosts({ ...admin, scopes: ['projects:admin'] })).toBe(false);
       expect(canSeeInternalCosts({ ...admin, scopes: ['projects:admin', 'employee_profile:admin'] })).toBe(true);
+    });
+  });
+
+  describe('canSeeAccountSecurity', () => {
+    it('allows console sessions and the static credential', () => {
+      expect(canSeeAccountSecurity({ userId: 'm', userRole: UserRole.MANAGER, isApiKeyAuth: false })).toBe(true);
+      expect(canSeeAccountSecurity({ isApiKeyAuth: true })).toBe(true);
+    });
+
+    it('requires users:admin for personal access tokens', () => {
+      expect(
+        canSeeAccountSecurity({
+          userId: 'a',
+          userRole: UserRole.ADMIN,
+          isApiKeyAuth: false,
+          amr: ['pat'],
+          scopes: ['customer_profile:admin'],
+        }),
+      ).toBe(false);
+      expect(
+        canSeeAccountSecurity({
+          userId: 'a',
+          userRole: UserRole.ADMIN,
+          isApiKeyAuth: false,
+          amr: ['pat'],
+          scopes: ['customer_profile:admin', 'users:admin'],
+        }),
+      ).toBe(true);
     });
   });
 });

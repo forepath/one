@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { AutoPaymentStatus } from '../constants/auto-payment-status.constants';
+import { CustomerType } from '../constants/customer-type.constants';
+import { VatIdValidationStatus } from '../constants/vat-id-validation.constants';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 import { BackordersRepository } from '../repositories/backorders.repository';
 import { CustomerProfilesRepository } from '../repositories/customer-profiles.repository';
@@ -53,6 +55,19 @@ export class InternalBillingTrustScoreProvider implements TrustScoreProvider {
         label: 'Complete billing profile',
         description: 'The customer profile contains the billing data required for invoicing and ordering.',
         points: CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.profileComplete.points,
+        source: this.id,
+      });
+    }
+
+    if (
+      profile?.customerType === CustomerType.BUSINESS &&
+      profile.vatIdValidationStatus === VatIdValidationStatus.INVALID
+    ) {
+      factors.push({
+        id: CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.vatIdInvalid.id,
+        label: 'VAT ID invalid',
+        description: 'The VAT ID of the business customer failed validation.',
+        points: CUSTOMER_TRUST_SCORE_FACTOR_CONFIG.vatIdInvalid.points,
         source: this.id,
       });
     }

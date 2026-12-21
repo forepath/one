@@ -1,0 +1,255 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="employee-profile-detail-page">
+  <fpc-page-header [title]="title()">
+    <a
+      fpcPageHeaderTitle
+      [routerLink]="listRoot"
+      class="btn btn-sm btn-link text-body-secondary order-first px-1"
+      [title]="backLabel"
+      [attr.aria-label]="backLabel"
+      data-testid="profile-detail-back"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    @if (profile(); as p) {
+      <fpc-badge fpcPageHeaderContext color="light" size="sm"
+        ><span class="font-monospace">{{ p.employeeNumber }}</span></fpc-badge
+      >
+    }
+    @if (profile()) {
+      <fpc-badge fpcPageHeaderContext [color]="trustBadgeColor()" size="sm" data-testid="profile-detail-trust-badge">
+        <i class="bi bi-shield-check me-1" aria-hidden="true"></i>{{ trustLevelLabel() }}
+      </fpc-badge>
+    }
+    @if (profile()?.isFormer) {
+      <fpc-badge fpcPageHeaderContext color="secondary" size="sm" i18n="@@featureProfileDetail-formerEmployee"
+        >Former employee</fpc-badge
+      >
+    }
+    @if (profile() && overview()?.account?.lockedAt) {
+      <fpc-badge fpcPageHeaderContext color="danger" size="sm" i18n="@@featureProfileDetail-accountLocked"
+        >Account locked</fpc-badge
+      >
+    }
+    <div fpcPageHeaderActions class="d-flex gap-2">
+      <fpc-button variant="secondary" iconOnly [title]="copyIdLabel" [ariaLabel]="copyIdLabel" (clicked)="copyId()">
+        <i class="bi bi-copy" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="revalueLabel"
+        [ariaLabel]="revalueLabel"
+        (clicked)="run('revalue')"
+        data-testid="profile-detail-revalue"
+      >
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="secondary"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="customDataLabel"
+        [ariaLabel]="customDataLabel"
+        (clicked)="run('custom-data')"
+        data-testid="profile-detail-custom-data"
+      >
+        <i class="bi bi-braces" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="dark"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="editLabel"
+        [ariaLabel]="editLabel"
+        (clicked)="run('edit')"
+        data-testid="profile-detail-edit"
+      >
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        variant="danger"
+        iconOnly
+        [disabled]="!profile()"
+        [title]="deleteLabel"
+        [ariaLabel]="deleteLabel"
+        (clicked)="run('delete')"
+        data-testid="profile-detail-delete"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+    </div>
+  </fpc-page-header>
+
+  @if (error(); as message) {
+    <fpc-alert [flush]="true" variant="danger" [message]="message" />
+  }
+  @if (notice(); as message) {
+    <fpc-alert [flush]="true" variant="success" [message]="message" [dismissible]="true" (closed)="notice.set(null)" />
+  }
+
+  @if (overview(); as o) {
+    <fpc-summary-bar [columns]="6" data-testid="profile-detail-kpis">
+      <fpc-summary-card
+        icon="clock-history"
+        i18n-label="@@featureProfileDetail-kpiHours3"
+        label="Hours (3 months)"
+        [value]="minutes(o.counts.minutesLast3Months)"
+      />
+      <fpc-summary-card
+        icon="calculator"
+        i18n-label="@@featureProfileDetail-kpiCost12"
+        label="Internal cost (12 months)"
+        [value]="money(o.counts.costLast12Months)"
+      />
+      <fpc-summary-card
+        icon="kanban"
+        i18n-label="@@featureProfileDetail-kpiActiveProjects"
+        label="Active projects"
+        [value]="'' + o.counts.activeProjects"
+      />
+      <fpc-summary-card
+        icon="signpost-2"
+        i18n-label="@@featureProfileDetail-kpiKm"
+        label="Km driven (12 months)"
+        [value]="'' + o.counts.kmLast12Months"
+      />
+      <fpc-summary-card
+        icon="exclamation-octagon"
+        i18n-label="@@featureProfileDetail-kpiAccidents"
+        label="Accidents (12 months)"
+        [tone]="o.counts.accidentsLast12Months > 0 ? 'warning' : 'default'"
+        [value]="'' + o.counts.accidentsLast12Months"
+      />
+      <fpc-summary-card
+        icon="person-vcard"
+        i18n-label="@@featureProfileDetail-kpiLicence"
+        label="Next licence check"
+        [tone]="licenceTone()"
+        [value]="licenceValue()"
+      />
+    </fpc-summary-bar>
+  }
+
+  <fpc-tab-group
+    class="flex-grow-1 min-h-0 overflow-hidden"
+    [activeId]="activeTab()"
+    (activeIdChange)="onTabChange($event)"
+  >
+    @for (tab of tabs; track tab) {
+      <fpc-tab [id]="tab" [label]="tabLabel(tab)">
+        @if (activeTab() === tab) {
+          @switch (tab) {
+            @case ('overview') {
+              <div class="overflow-auto h-100">
+                @if (loading() && !profile()) {
+                  <fpc-empty-state size="sm" loading />
+                } @else if (profile()) {
+                  <fpc-panel-grid [columns]="3">
+                    <fpc-panel [title]="detailsTitle">
+                      <fpc-key-value-list [items]="items()" [columns]="1" />
+                    </fpc-panel>
+                    <fpc-panel [title]="trustTitle" data-testid="profile-detail-trust-panel">
+                      <fpc-button
+                        fpcPanelActions
+                        variant="secondary"
+                        size="sm"
+                        iconOnly
+                        [title]="recomputeLabel"
+                        [ariaLabel]="recomputeLabel"
+                        [disabled]="trustRefreshing()"
+                        (clicked)="recomputeTrust()"
+                        data-testid="profile-trust-recompute"
+                      >
+                        <i class="bi bi-calculator" aria-hidden="true"></i>
+                      </fpc-button>
+                      <framework-profile-trust-panel [detail]="trust()" [loading]="trustLoading()" />
+                    </fpc-panel>
+                    <fpc-panel [title]="accountTitle" data-testid="profile-detail-account-panel">
+                      @if (overview(); as o) {
+                        <framework-profile-account-actions
+                          fpcPanelActions
+                          kind="employee"
+                          [account]="o.account ?? null"
+                          (changed)="onAccountChanged()"
+                          (accountDeleted)="onAccountChanged()"
+                          (notified)="accountNotice.set($event); accountError.set(null)"
+                          (failed)="accountError.set($event); accountNotice.set(null)"
+                        />
+                      }
+                      @if (overview(); as o) {
+                        <framework-profile-account-panel
+                          [account]="o.account ?? null"
+                          [(notice)]="accountNotice"
+                          [(error)]="accountError"
+                        />
+                      } @else {
+                        <fpc-empty-state size="sm" loading />
+                      }
+                    </fpc-panel>
+                    <fpc-panel [title]="hoursTitle" [span]="3">
+                      <framework-cost-center-chart [loading]="!overview()" [chart]="hoursChart()" />
+                    </fpc-panel>
+                  </fpc-panel-grid>
+                }
+              </div>
+            }
+            @case ('time') {
+              @if (userId()) {
+                <framework-employee-time-entries
+                  [profileId]="profileId()"
+                  [employeeUserId]="userId()"
+                  [ariaLabel]="tabLabel(tab)"
+                />
+              }
+            }
+            @case ('trips') {
+              @if (userId()) {
+                <framework-vehicle-trips-list
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [driverUserId]="userId()"
+                  [driverName]="title()"
+                />
+              }
+            }
+            @case ('fuel') {
+              @if (userId()) {
+                <framework-vehicle-fuel-list
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [driverUserId]="userId()"
+                  [driverName]="title()"
+                />
+              }
+            }
+            @case ('accidents') {
+              @if (userId()) {
+                <framework-vehicle-accidents-list
+                  class="d-flex flex-column flex-grow-1 min-h-0"
+                  [driverUserId]="userId()"
+                  [driverName]="title()"
+                />
+              }
+            }
+            @case ('licences') {
+              @if (userId()) {
+                <framework-employee-licence-checks
+                  [driverUserId]="userId()"
+                  [driverName]="title()"
+                  [ariaLabel]="tabLabel(tab)"
+                />
+              }
+            }
+            @case ('lendings') {
+              @if (userId()) {
+                <framework-employee-lendings [borrowerUserId]="userId()" [ariaLabel]="tabLabel(tab)" />
+              }
+            }
+            @case ('documents') {
+              <framework-linked-documents linkType="employee_profile" [targetId]="profileId()" [nested]="false" />
+            }
+          }
+        }
+      </fpc-tab>
+    }
+  </fpc-tab-group>
+</div>

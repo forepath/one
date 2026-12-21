@@ -62,6 +62,8 @@ export interface AdminSupplierInvoiceManagerState {
   pageSize: number;
   search: string | null;
   status: string | null;
+  /** Only invoices of this supplier profile (embedded list of a supplier profile). */
+  supplierId: string | null;
 }
 
 export const initialAdminSupplierInvoiceManagerState: AdminSupplierInvoiceManagerState = {
@@ -84,6 +86,7 @@ export const initialAdminSupplierInvoiceManagerState: AdminSupplierInvoiceManage
   pageSize: BILLING_LIST_PAGE_SIZE,
   search: null,
   status: null,
+  supplierId: null,
 };
 
 function upsertInvoice(
@@ -121,7 +124,7 @@ export const adminSupplierInvoiceManagerReducer = createReducer(
     summaryLoading: false,
     summaryError: error,
   })),
-  on(loadAdminSupplierInvoiceManager, (state, { search, status, page, pageSize }) => {
+  on(loadAdminSupplierInvoiceManager, (state, { search, status, supplierId, page, pageSize }) => {
     const window = billingPageWindow(page, pageSize ?? state.pageSize);
 
     return {
@@ -132,6 +135,7 @@ export const adminSupplierInvoiceManagerReducer = createReducer(
       pageSize: window.pageSize,
       search: search?.trim() ? search.trim() : null,
       status: status?.trim() ? status.trim() : null,
+      supplierId: supplierId ?? null,
     };
   }),
   on(loadAdminSupplierInvoiceManagerSuccess, (state, { invoices, total }) => ({

@@ -134,7 +134,7 @@ export class AdminInventoryService {
   // ---- Articles ----
 
   listArticles(
-    params: InventoryListParams & { activeOnly?: boolean; lowStockOnly?: boolean } = {},
+    params: InventoryListParams & { activeOnly?: boolean; lowStockOnly?: boolean; supplierId?: string } = {},
   ): Observable<PaginatedInventoryResponse<InventoryArticle>> {
     return this.http.get<PaginatedInventoryResponse<InventoryArticle>>(`${this.baseUrl}/articles`, {
       params: toParams({ ...params }),

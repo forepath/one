@@ -1,26 +1,28 @@
-<div class="admin-subscriptions-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+<div class="admin-subscriptions-container d-flex flex-column flex-grow-1 min-h-0" [class.border-top]="!embedded()">
+  @if (!embedded()) {
+    <fpc-page-header [title]="pageTitle" />
 
-  <fpc-summary-bar [columns]="2">
-    <fpc-summary-card icon="stack" [label]="summaryTotalLabel">
-      <span fpcSummaryCardValue>
-        @if ((billingSummaryLoading$ | async) && !billingSummary()) {
-          <fpc-spinner size="sm" />
-        } @else {
-          {{ billingSummary()?.subscriptionsCount ?? 0 }}
-        }
-      </span>
-    </fpc-summary-card>
-    <fpc-summary-card icon="check2-circle" [label]="summaryActiveLabel">
-      <span fpcSummaryCardValue>
-        @if ((billingSummaryLoading$ | async) && !billingSummary()) {
-          <fpc-spinner size="sm" />
-        } @else {
-          {{ billingSummary()?.activeSubscriptionsCount ?? 0 }}
-        }
-      </span>
-    </fpc-summary-card>
-  </fpc-summary-bar>
+    <fpc-summary-bar [columns]="2">
+      <fpc-summary-card icon="stack" [label]="summaryTotalLabel">
+        <span fpcSummaryCardValue>
+          @if ((billingSummaryLoading$ | async) && !billingSummary()) {
+            <fpc-spinner size="sm" />
+          } @else {
+            {{ billingSummary()?.subscriptionsCount ?? 0 }}
+          }
+        </span>
+      </fpc-summary-card>
+      <fpc-summary-card icon="check2-circle" [label]="summaryActiveLabel">
+        <span fpcSummaryCardValue>
+          @if ((billingSummaryLoading$ | async) && !billingSummary()) {
+            <fpc-spinner size="sm" />
+          } @else {
+            {{ billingSummary()?.activeSubscriptionsCount ?? 0 }}
+          }
+        </span>
+      </fpc-summary-card>
+    </fpc-summary-bar>
+  }
 
   @if (bulkResult(); as result) {
     <fpc-alert
@@ -38,7 +40,7 @@
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
-    [columns]="columns"
+    [columns]="tableColumns()"
     [rows]="subscriptions()"
     paging="server"
     [total]="total()"

@@ -1,7 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  forwardRef,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet } from '@angular/router';
 import {
   AdminEmployeeProfilesFacade,
   AdminEmployeeProfilesService,
@@ -36,15 +46,21 @@ import {
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
 import { DEFAULT_CURRENCY, normalizeCurrency } from '@forepath/shared/shared/util-currency';
-import { finalize, firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom, Subject } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE } from '../billing-country-options';
 import { formatBillingDate, formatBillingMoney } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
-import { getCountryDisplayName, getUnavailableLabel } from '../billing-status-labels';
+import { getCountryDisplayName, getCustomerTrustLevelLabel, getUnavailableLabel } from '../billing-status-labels';
 import { OutputLanguageFieldComponent } from '../document-delivery/output-language-field/output-language-field.component';
 import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
+import {
+  PROFILE_DETAIL_HOST,
+  type ProfileDetailHost,
+  type ProfileHostAction,
+  type ProfileMutationEvent,
+} from '../profile-detail/profile-detail-host';
 import {
   CatalogCurrencyPricesComponent,
   catalogPriceRows,
@@ -59,6 +75,7 @@ import {
   dbBulkSummary,
   dbCopyIdItem,
   type DbBulkResult,
+  dbOpenItem,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { profileCompleteState } from '../shared/table-states';
@@ -120,6 +137,7 @@ export function employeeRatePayload(
   selector: 'framework-admin-employee-profiles-page',
   standalone: true,
   imports: [
+    RouterOutlet,
     FpcCollapsibleCardComponent,
     LinkedDocumentsComponent,
     OutputLanguageFieldComponent,
@@ -149,8 +167,16 @@ export function employeeRatePayload(
   templateUrl: './admin-employee-profiles-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-employee-profiles-page.component.scss',
+  providers: [{ provide: PROFILE_DETAIL_HOST, useExisting: forwardRef(() => AdminEmployeeProfilesPageComponent) }],
 })
-export class AdminEmployeeProfilesPageComponent implements OnInit {
+export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetailHost {
+  private readonly detailRouter = inject(Router);
+  /** A profile detail page (child route) is shown instead of the list; the modals stay available for it. */
+  readonly detailActive = signal(false);
+  readonly profileMutations = new Subject<ProfileMutationEvent>();
+  /** Profile of the last row / detail action, announced with the mutation it led to. */
+  private actionProfileId: string | null = null;
+
   readonly createModalOpen = signal(false);
   readonly editModalOpen = signal(false);
   readonly deleteModalOpen = signal(false);
@@ -241,6 +267,15 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       value: (profile) => profile.updatedAt,
       priority: 3,
     },
+    {
+      id: 'trust',
+      label: $localize`:@@featureProfileTrust-colTrust:Trust`,
+      value: (profile) =>
+        profile.trustScore != null
+          ? `${getCustomerTrustLevelLabel(profile.trustLevel)} (${profile.trustScore})`
+          : getCustomerTrustLevelLabel(null),
+      priority: 2,
+    },
   ];
 
   readonly deleteLabel = DB_DL_DELETE;
@@ -279,6 +314,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       $localize`:@@featureAdminEmployeeProfiles-bulkDeleteMessage:${this.selectedProfiles().length}:count: selected employee profiles will be deleted. This action cannot be undone.`,
   );
   readonly rowMenu = (): FpcMenuItem[] => [
+    dbOpenItem(),
     { id: 'custom-data', label: DB_DL_CUSTOM_DATA, icon: 'database' },
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
     { id: 'revalue', label: this.revalueLabel, icon: 'arrow-repeat' },
@@ -297,11 +333,33 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
   customDataRows: Array<{ key: string; value: string; existingKey: boolean }> = [];
   customDataLoading = signal(false);
 
+  /** Row click / "Open": the detail page of the profile (child route). */
+  openDetail(profile: { id: string }): void {
+    void this.detailRouter.navigate(['/administration/employee-profiles', profile.id]);
+  }
+
+  /** {@link ProfileDetailHost}: the detail page reuses the row actions (and their modals). */
+  runProfileAction(action: ProfileHostAction, profile: { id: string }): void {
+    this.onRowAction(profile as AdminEmployeeProfileListItem, action);
+  }
+
+  private announce(type: ProfileMutationEvent['type']): void {
+    if (this.actionProfileId) this.profileMutations.next({ type, id: this.actionProfileId });
+  }
+
   ngOnInit(): void {
     this.registerModalCloseWatchers();
   }
 
   onRowAction(profile: AdminEmployeeProfileListItem, action: string): void {
+    this.actionProfileId = profile.id;
+
+    if (action === 'open') {
+      this.openDetail(profile);
+
+      return;
+    }
+
     if (action === 'custom-data') this.openCustomDataModal(profile);
     else if (action === 'edit') this.openEditModal(profile);
     else if (action === 'revalue') this.openRevalueModal(profile);
@@ -385,6 +443,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
           );
           this.revalueModalOpen.set(false);
           this.revalueProfile = null;
+          this.announce('revalued');
         },
         error: (error: unknown) => {
           const message = (error as { error?: { message?: unknown } })?.error?.message;
@@ -578,6 +637,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('updated');
         this.editForm = this.emptyEditForm();
         this.editRate = this.emptyRateForm();
         reloadProfiles();
@@ -589,6 +649,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('deleted');
         this.profileToDelete = null;
         reloadProfiles();
       },
@@ -598,7 +659,10 @@ export class AdminEmployeeProfilesPageComponent implements OnInit {
       error$: this.error$,
       open: this.customDataModalOpen,
       destroyRef: this.destroyRef,
-      onSuccess: () => this.resetCustomDataForm(),
+      onSuccess: () => {
+        this.announce('custom-data');
+        this.resetCustomDataForm();
+      },
     });
   }
 }

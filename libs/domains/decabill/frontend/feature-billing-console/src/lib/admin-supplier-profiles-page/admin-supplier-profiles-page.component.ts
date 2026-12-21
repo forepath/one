@@ -1,7 +1,17 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+  forwardRef,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet } from '@angular/router';
 import {
   AdminSupplierProfilesFacade,
   AdminSupplierProfilesService,
@@ -33,13 +43,14 @@ import {
   FpcListEditorItemDirective,
   FpcCollapsibleCardComponent,
 } from '@forepath/shared/frontend/ui-components';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE, withOptionalCountry } from '../billing-country-options';
 import { formatBillingDate } from '../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
 import {
   getCountryDisplayName,
+  getCustomerTrustLevelLabel,
   getProfileCompleteLabel,
   getProfileCompleteTextClass,
   getUnavailableLabel,
@@ -48,12 +59,19 @@ import {
 } from '../billing-status-labels';
 import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import {
+  PROFILE_DETAIL_HOST,
+  type ProfileDetailHost,
+  type ProfileHostAction,
+  type ProfileMutationEvent,
+} from '../profile-detail/profile-detail-host';
+import {
   DB_DL_DELETE,
   dbBulkSummary,
   dbCopyIdItem,
   type DbBulkResult,
   DB_DL_CUSTOM_DATA,
   DB_DL_EDIT,
+  dbOpenItem,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { profileCompleteState } from '../shared/table-states';
@@ -62,6 +80,7 @@ import { profileCompleteState } from '../shared/table-states';
   selector: 'framework-admin-supplier-profiles-page',
   standalone: true,
   imports: [
+    RouterOutlet,
     FpcCollapsibleCardComponent,
     LinkedDocumentsComponent,
     FpcListEditorComponent,
@@ -83,12 +102,22 @@ import { profileCompleteState } from '../shared/table-states';
     FpcSpinnerComponent,
     FpcTableCellDirective,
   ],
-  providers: [DatePipe],
+  providers: [
+    { provide: PROFILE_DETAIL_HOST, useExisting: forwardRef(() => AdminSupplierProfilesPageComponent) },
+    DatePipe,
+  ],
   templateUrl: './admin-supplier-profiles-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-supplier-profiles-page.component.scss',
 })
-export class AdminSupplierProfilesPageComponent implements OnInit {
+export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetailHost {
+  private readonly detailRouter = inject(Router);
+  /** A profile detail page (child route) is shown instead of the list; the modals stay available for it. */
+  readonly detailActive = signal(false);
+  readonly profileMutations = new Subject<ProfileMutationEvent>();
+  /** Profile of the last row / detail action, announced with the mutation it led to. */
+  private actionProfileId: string | null = null;
+
   readonly createModalOpen = signal(false);
   readonly editModalOpen = signal(false);
   readonly deleteModalOpen = signal(false);
@@ -169,6 +198,15 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
       value: (profile) => profile.updatedAt,
       priority: 3,
     },
+    {
+      id: 'trust',
+      label: $localize`:@@featureProfileTrust-colTrust:Trust`,
+      value: (profile) =>
+        profile.trustScore != null
+          ? `${getCustomerTrustLevelLabel(profile.trustLevel)} (${profile.trustScore})`
+          : getCustomerTrustLevelLabel(null),
+      priority: 2,
+    },
   ];
 
   readonly deleteLabel = DB_DL_DELETE;
@@ -195,6 +233,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
       $localize`:@@featureAdminSupplierProfiles-bulkDeleteMessage:${this.selectedProfiles().length}:count: selected supplier profiles will be deleted. This action cannot be undone.`,
   );
   readonly rowMenu = (): FpcMenuItem[] => [
+    dbOpenItem(),
     { id: 'custom-data', label: DB_DL_CUSTOM_DATA, icon: 'database' },
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
     { id: 'delete', label: this.deleteLabel, icon: 'trash', danger: true, dividerBefore: true },
@@ -216,12 +255,34 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
   customDataRows: Array<{ key: string; value: string; existingKey: boolean }> = [];
   customDataLoading = signal(false);
 
+  /** Row click / "Open": the detail page of the profile (child route). */
+  openDetail(profile: { id: string }): void {
+    void this.detailRouter.navigate(['/administration/supplier-profiles', profile.id]);
+  }
+
+  /** {@link ProfileDetailHost}: the detail page reuses the row actions (and their modals). */
+  runProfileAction(action: ProfileHostAction, profile: { id: string }): void {
+    this.onRowAction(profile as AdminSupplierProfileListItem, action);
+  }
+
+  private announce(type: ProfileMutationEvent['type']): void {
+    if (this.actionProfileId) this.profileMutations.next({ type, id: this.actionProfileId });
+  }
+
   ngOnInit(): void {
     this.capabilitiesFacade.loadCapabilities();
     this.registerModalCloseWatchers();
   }
 
   onRowAction(profile: AdminSupplierProfileListItem, action: string): void {
+    this.actionProfileId = profile.id;
+
+    if (action === 'open') {
+      this.openDetail(profile);
+
+      return;
+    }
+
     if (action === 'custom-data') this.openCustomDataModal(profile);
     else if (action === 'edit') this.openEditModal(profile);
     else if (action === 'delete') this.openDeleteModal(profile);
@@ -510,6 +571,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('updated');
         this.resetEditForm();
         reloadProfiles();
       },
@@ -520,6 +582,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('deleted');
         this.profileToDelete = null;
         reloadProfiles();
       },
@@ -530,6 +593,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit {
       open: this.customDataModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('custom-data');
         this.resetCustomDataForm();
       },
     });

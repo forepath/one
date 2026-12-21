@@ -252,6 +252,16 @@ describe('ShipmentsService', () => {
     expect(repository.findAll).toHaveBeenCalledWith(25, 0, { userId: 'u1', statuses: DISPATCHED_SHIPMENT_STATUSES });
   });
 
+  it('narrows the administration list to one customer, combined with status and search', async () => {
+    await service.list({ status: ShipmentStatus.SHIPPED, search: 'gls', userId: 'u2' });
+
+    expect(repository.findAll).toHaveBeenCalledWith(25, 0, {
+      status: ShipmentStatus.SHIPPED,
+      search: 'gls',
+      userId: 'u2',
+    });
+  });
+
   it('deletes an open shipment and frees its requests', async () => {
     await service.create({ requestIds: ['r1', 'r2'] });
     await service.delete('s1');

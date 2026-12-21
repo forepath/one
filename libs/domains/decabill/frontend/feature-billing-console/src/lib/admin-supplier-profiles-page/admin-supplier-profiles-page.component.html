@@ -1,77 +1,80 @@
-<div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+@if (!detailActive()) {
+  <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
+    <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="admin-supplier-profiles-bulk-result"
-    />
-  }
-
-  <!-- One data list: State (complete) · Supplier · facts; ⋮ Custom data / Edit / Delete / Copy ID; bulk Delete. -->
-  <fpc-data-table
-    class="flex-grow-1 min-h-0"
-    [ariaLabel]="pageTitle"
-    [columns]="columns"
-    [rows]="profiles()"
-    paging="server"
-    [total]="total()"
-    [(page)]="paging.page"
-    [(pageSize)]="paging.pageSize"
-    persistKey="decabill-admin-supplier-profiles"
-    [(query)]="paging.search"
-    [searchPlaceholder]="searchPlaceholder"
-    [loading]="(loading$ | async) === true"
-    refreshable
-    (refresh)="paging.reload()"
-    [error]="(error$ | async) ?? null"
-    selectable
-    [(selected)]="selected"
-    [rowMenu]="rowMenu"
-    (rowAction)="onRowAction($event.row, $event.item.id)"
-    (rowActivate)="openEditModal($event)"
-    emptyIcon="truck"
-    data-testid="admin-supplier-profiles-list"
-  >
-    <fpc-button
-      fpcDataTableToolbar
-      variant="primary"
-      iconOnly
-      [disabled]="(creating$ | async) === true"
-      [ariaLabel]="addProfileAriaLabel"
-      [title]="addProfileAriaLabel"
-      (clicked)="openCreateModal()"
-    >
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    </fpc-button>
-    <fpc-button
-      fpcDataTableBatch
-      variant="danger"
-      [disabled]="selectedProfiles().length === 0"
-      (clicked)="confirmBulkDelete.set(true)"
-      data-testid="admin-supplier-profiles-bulk-delete"
-      iconOnly
-      [ariaLabel]="deleteLabel"
-      [title]="deleteLabel"
-    >
-      <i class="bi bi-trash" aria-hidden="true"></i>
-    </fpc-button>
-
-    <span fpcDataTableEmpty>
-      <fpc-empty-state
-        icon="truck"
-        size="sm"
-        message="No supplier profiles yet"
-        i18n-message="@@featureAdminSupplierProfiles-empty"
+    @if (bulkResult(); as result) {
+      <fpc-alert
+        [flush]="true"
+        [variant]="result.tone"
+        [message]="result.message"
+        [dismissible]="true"
+        (closed)="bulkResult.set(null)"
+        data-testid="admin-supplier-profiles-bulk-result"
       />
-    </span>
-    <ng-template fpcTableCell="updated" let-row>{{ formatDate(profileUpdatedAt(row)) }}</ng-template>
-  </fpc-data-table>
-</div>
+    }
+
+    <!-- One data list: State (complete) · Supplier · facts; ⋮ Custom data / Edit / Delete / Copy ID; bulk Delete. -->
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="pageTitle"
+      [columns]="columns"
+      [rows]="profiles()"
+      paging="server"
+      [total]="total()"
+      [(page)]="paging.page"
+      [(pageSize)]="paging.pageSize"
+      persistKey="decabill-admin-supplier-profiles"
+      [(query)]="paging.search"
+      [searchPlaceholder]="searchPlaceholder"
+      [loading]="(loading$ | async) === true"
+      refreshable
+      (refresh)="paging.reload()"
+      [error]="(error$ | async) ?? null"
+      selectable
+      [(selected)]="selected"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openDetail($event)"
+      emptyIcon="truck"
+      data-testid="admin-supplier-profiles-list"
+    >
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="(creating$ | async) === true"
+        [ariaLabel]="addProfileAriaLabel"
+        [title]="addProfileAriaLabel"
+        (clicked)="openCreateModal()"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        fpcDataTableBatch
+        variant="danger"
+        [disabled]="selectedProfiles().length === 0"
+        (clicked)="confirmBulkDelete.set(true)"
+        data-testid="admin-supplier-profiles-bulk-delete"
+        iconOnly
+        [ariaLabel]="deleteLabel"
+        [title]="deleteLabel"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+
+      <span fpcDataTableEmpty>
+        <fpc-empty-state
+          icon="truck"
+          size="sm"
+          message="No supplier profiles yet"
+          i18n-message="@@featureAdminSupplierProfiles-empty"
+        />
+      </span>
+      <ng-template fpcTableCell="updated" let-row>{{ formatDate(profileUpdatedAt(row)) }}</ng-template>
+    </fpc-data-table>
+  </div>
+}
+<router-outlet (activate)="detailActive.set(true)" (deactivate)="detailActive.set(false)" />
 
 <fpc-confirm-dialog
   [(open)]="confirmBulkDelete"

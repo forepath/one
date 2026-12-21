@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T20:37:42.144Z",
+  "generatedAt": "2026-12-20T12:15:36.404Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -9358,6 +9358,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/auth/billing-user-deletion.guard.ts",
+      "type": "guard",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/auth/billing-user-deletion.guard.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "type": "module",
       "attrs": {
@@ -11378,6 +11387,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/pricing-preview.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/profile-overview.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/profile-overview.dto.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -13687,6 +13705,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/account-security.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/account-security.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addon-meters.repository.ts",
       "type": "repository",
       "attrs": {
@@ -13799,6 +13826,15 @@
       "type": "repository",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/datev-export.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-activity.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-activity.repository.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -13934,6 +13970,15 @@
       "type": "repository",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/profile-overview.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/profile-overview.repository.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -14938,6 +14983,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/promotion-admin.service.ts",
       "type": "service",
       "attrs": {
@@ -15919,6 +15973,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/account-security-trust-score.provider.ts",
+      "type": "provider",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/account-security-trust-score.provider.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/customer-trust-score.service.ts",
       "type": "service",
       "attrs": {
@@ -15928,10 +15991,46 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-billing-trust-score.provider.ts",
       "type": "provider",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-billing-trust-score.provider.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+      "type": "provider",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "type": "provider",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -29288,6 +29387,17 @@
       }
     },
     {
+      "id": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/users/{id}/sessions/revoke",
+        "operationId": "revokeUserSessions",
+        "summary": "Sign a user out everywhere (admin or manager)",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/subscriptions",
       "type": "endpoint",
       "attrs": {
@@ -32181,6 +32291,17 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/customer-profiles/{id}/overview",
+        "operationId": "getAdminCustomerProfileOverview",
+        "summary": "Customer profile overview for the admin detail page",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "endpoint",
       "attrs": {
@@ -33699,6 +33820,50 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/employee-profiles/{id}/overview",
+        "operationId": "getAdminEmployeeProfileOverview",
+        "summary": "Employee profile overview for the admin detail page (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/employee-profiles/{id}/time-entries",
+        "operationId": "listAdminEmployeeProfileTimeEntries",
+        "summary": "Time entries of the employee across all projects (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/employee-profiles/{id}/trust-score",
+        "operationId": "getAdminEmployeeProfileTrustScore",
+        "summary": "Get employee trust score detail (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/employee-profiles/{id}/trust-score/recompute",
+        "operationId": "recomputeAdminEmployeeProfileTrustScore",
+        "summary": "Recompute employee trust score (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "endpoint",
       "attrs": {
@@ -33794,6 +33959,39 @@
         "pathOrChannel": "/admin/billing/supplier-profiles/{id}",
         "operationId": "deleteAdminSupplierProfile",
         "summary": "Delete supplier billing profile (admin only)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/supplier-profiles/{id}/overview",
+        "operationId": "getAdminSupplierProfileOverview",
+        "summary": "Supplier profile overview for the admin detail page",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/admin/billing/supplier-profiles/{id}/trust-score",
+        "operationId": "getAdminSupplierProfileTrustScore",
+        "summary": "Get supplier trust score detail",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/admin/billing/supplier-profiles/{id}/trust-score/recompute",
+        "operationId": "recomputeAdminSupplierProfileTrustScore",
+        "summary": "Recompute supplier trust score",
         "specKind": "openapi"
       }
     },
@@ -38338,6 +38536,15 @@
       }
     },
     {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:employee_trust.level_changed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "employee_trust.level_changed",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
       "id": "webhook-event:decabill-backend-feature-billing-manager:file.created",
       "type": "webhook-event",
       "attrs": {
@@ -39530,6 +39737,15 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "supplier_profile.updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:supplier_trust.level_changed",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "supplier_trust.level_changed",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -54706,6 +54922,26 @@
       }
     },
     {
+      "id": "concept:decabill-detailseite",
+      "type": "concept",
+      "attrs": {
+        "title": "Detailseite",
+        "docPath": "docs/decabill/de/features/customer-profiles.md",
+        "sectionAnchor": "detailseite",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kontoaktionen",
+      "type": "concept",
+      "attrs": {
+        "title": "Kontoaktionen",
+        "docPath": "docs/decabill/de/features/customer-profiles.md",
+        "sectionAnchor": "kontoaktionen",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "type": "concept",
       "attrs": {
@@ -54926,12 +55162,12 @@
       }
     },
     {
-      "id": "concept:decabill-kunden-vertrauensscore",
+      "id": "concept:decabill-profil-vertrauensscore",
       "type": "concept",
       "attrs": {
-        "title": "Kunden-Vertrauensscore",
+        "title": "Profil-Vertrauensscore",
         "docPath": "docs/decabill/de/features/customer-trust-score.md",
-        "sectionAnchor": "kunden-vertrauensscore",
+        "sectionAnchor": "profil-vertrauensscore",
         "domain": "decabill"
       }
     },
@@ -54992,6 +55228,16 @@
         "title": "Erweiterbarkeit",
         "docPath": "docs/decabill/de/features/customer-trust-score.md",
         "sectionAnchor": "erweiterbarkeit",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-siehe-auch",
+      "type": "concept",
+      "attrs": {
+        "title": "Siehe auch",
+        "docPath": "docs/decabill/de/features/customer-trust-score.md",
+        "sectionAnchor": "siehe-auch",
         "domain": "decabill"
       }
     },
@@ -57922,16 +58168,6 @@
         "title": "DATEV-Export",
         "docPath": "docs/decabill/de/features/supplier-invoices.md",
         "sectionAnchor": "datev-export",
-        "domain": "decabill"
-      }
-    },
-    {
-      "id": "concept:decabill-siehe-auch",
-      "type": "concept",
-      "attrs": {
-        "title": "Siehe auch",
-        "docPath": "docs/decabill/de/features/supplier-invoices.md",
-        "sectionAnchor": "siehe-auch",
         "domain": "decabill"
       }
     },
@@ -61706,6 +61942,26 @@
       }
     },
     {
+      "id": "concept:decabill-detail-page",
+      "type": "concept",
+      "attrs": {
+        "title": "Detail page",
+        "docPath": "docs/decabill/en/features/customer-profiles.md",
+        "sectionAnchor": "detail-page",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-account-actions",
+      "type": "concept",
+      "attrs": {
+        "title": "Account actions",
+        "docPath": "docs/decabill/en/features/customer-profiles.md",
+        "sectionAnchor": "account-actions",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-custom-data-admin-only",
       "type": "concept",
       "attrs": {
@@ -61916,12 +62172,12 @@
       }
     },
     {
-      "id": "concept:decabill-customer-trust-score",
+      "id": "concept:decabill-profile-trust-score",
       "type": "concept",
       "attrs": {
-        "title": "Customer Trust Score",
+        "title": "Profile Trust Score",
         "docPath": "docs/decabill/en/features/customer-trust-score.md",
-        "sectionAnchor": "customer-trust-score",
+        "sectionAnchor": "profile-trust-score",
         "domain": "decabill"
       }
     },
@@ -73159,6 +73415,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/auth/billing-user-deletion.guard.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "type": "contains"
     },
@@ -74280,6 +74541,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/pricing-preview.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dto/profile-overview.dto.ts",
       "type": "contains"
     },
     {
@@ -75564,6 +75830,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/account-security.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addon-meters.repository.ts",
       "type": "contains"
     },
@@ -75625,6 +75896,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/datev-export.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-activity.repository.ts",
       "type": "contains"
     },
     {
@@ -75700,6 +75976,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/postal-letters.repository.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/profile-overview.repository.ts",
       "type": "contains"
     },
     {
@@ -76259,6 +76540,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/promotion-admin.service.ts",
       "type": "contains"
     },
@@ -76804,12 +77090,37 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/account-security-trust-score.provider.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/customer-trust-score.service.ts",
       "type": "contains"
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-billing-trust-score.provider.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
       "type": "contains"
     },
     {
@@ -82384,6 +82695,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/users/{id}/unlock",
       "type": "contains"
     },
@@ -83709,6 +84025,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "contains"
     },
@@ -84404,6 +84725,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "contains"
     },
@@ -84445,6 +84786,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "contains"
     },
     {
@@ -86629,6 +86985,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:employee_trust.level_changed",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:file.created",
       "type": "contains"
     },
@@ -87290,6 +87651,11 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:supplier_profile.updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:supplier_trust.level_changed",
       "type": "contains"
     },
     {
@@ -98394,6 +98760,16 @@
     },
     {
       "from": "file:docs/decabill/de/features/customer-profiles.md",
+      "to": "concept:decabill-detailseite",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-profiles.md",
+      "to": "concept:decabill-kontoaktionen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-profiles.md",
       "to": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "type": "contains"
     },
@@ -98524,7 +98900,7 @@
     },
     {
       "from": "file:docs/decabill/de/features/customer-trust-score.md",
-      "to": "concept:decabill-kunden-vertrauensscore",
+      "to": "concept:decabill-profil-vertrauensscore",
       "type": "contains"
     },
     {
@@ -98565,6 +98941,11 @@
     {
       "from": "file:docs/decabill/de/features/customer-trust-score.md",
       "to": "concept:decabill-erweiterbarkeit",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/customer-trust-score.md",
+      "to": "concept:decabill-siehe-auch",
       "type": "contains"
     },
     {
@@ -99140,6 +99521,16 @@
     {
       "from": "file:docs/decabill/de/features/employee-profiles.md",
       "to": "concept:decabill-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/employee-profiles.md",
+      "to": "concept:decabill-detailseite",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/employee-profiles.md",
+      "to": "concept:decabill-kontoaktionen",
       "type": "contains"
     },
     {
@@ -100760,6 +101151,11 @@
     {
       "from": "file:docs/decabill/de/features/supplier-profiles.md",
       "to": "concept:decabill-verwaltung-durch-admins",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/supplier-profiles.md",
+      "to": "concept:decabill-detailseite",
       "type": "contains"
     },
     {
@@ -103699,6 +104095,16 @@
     },
     {
       "from": "file:docs/decabill/en/features/customer-profiles.md",
+      "to": "concept:decabill-detail-page",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-profiles.md",
+      "to": "concept:decabill-account-actions",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-profiles.md",
       "to": "concept:decabill-custom-data-admin-only",
       "type": "contains"
     },
@@ -103829,7 +104235,7 @@
     },
     {
       "from": "file:docs/decabill/en/features/customer-trust-score.md",
-      "to": "concept:decabill-customer-trust-score",
+      "to": "concept:decabill-profile-trust-score",
       "type": "contains"
     },
     {
@@ -103870,6 +104276,11 @@
     {
       "from": "file:docs/decabill/en/features/customer-trust-score.md",
       "to": "concept:decabill-extensibility",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/customer-trust-score.md",
+      "to": "concept:decabill-related",
       "type": "contains"
     },
     {
@@ -104445,6 +104856,16 @@
     {
       "from": "file:docs/decabill/en/features/employee-profiles.md",
       "to": "concept:decabill-console",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/employee-profiles.md",
+      "to": "concept:decabill-detail-page",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/employee-profiles.md",
+      "to": "concept:decabill-account-actions",
       "type": "contains"
     },
     {
@@ -106065,6 +106486,11 @@
     {
       "from": "file:docs/decabill/en/features/supplier-profiles.md",
       "to": "concept:decabill-admin-management",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/supplier-profiles.md",
+      "to": "concept:decabill-detail-page",
       "type": "contains"
     },
     {
@@ -112814,6 +113240,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "implements"
     },
@@ -113894,6 +114330,46 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
@@ -113980,6 +114456,36 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-billing.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -116314,6 +116820,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-customer-profiles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-customer-profiles.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "implements"
     },
@@ -116435,6 +116946,26 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -117859,6 +118390,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "implements"
     },
@@ -118414,6 +118950,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
@@ -118455,6 +119011,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-invoices.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -119825,6 +120396,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -123054,6 +123640,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "implements"
     },
@@ -123609,6 +124200,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
@@ -123650,6 +124261,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-collection.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -125799,6 +126425,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "implements"
     },
@@ -126354,6 +126985,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
@@ -126395,6 +127046,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/dunning/controllers/admin-dunning.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -129194,6 +129860,11 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "implements"
     },
@@ -129749,6 +130420,26 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/revalue",
       "type": "implements"
     },
@@ -129790,6 +130481,21 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "implements"
     },
     {
@@ -134698,6 +135404,16 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/identity/backend/feature-auth/src/lib/controllers/users.controller.ts",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "implements"
+    },
+    {
+      "from": "project:identity-backend-feature-auth",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/node-agent.gateway.ts",
       "to": "api:channel:node-agents/frame",
       "type": "implements"
@@ -137573,6 +138289,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-customer-profiles.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-customer-references.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/customer-references.service.ts",
       "type": "injects"
@@ -137595,6 +138316,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles-admin.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-employee-profiles.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
       "type": "injects"
     },
     {
@@ -137700,6 +138426,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-profiles-admin.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/admin-supplier-profiles.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
       "type": "injects"
     },
     {
@@ -141958,6 +142689,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-profiles.repository.ts",
       "type": "injects"
@@ -142890,6 +143626,51 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/price-recalc.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/service-plan-price-recalc.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/profile-overview.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/account-security.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/customer-trust-score.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-activity.repository.ts",
       "type": "injects"
     },
     {
@@ -144133,6 +144914,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-profiles-admin.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-profiles.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-profiles.repository.ts",
       "type": "injects"
@@ -144918,8 +145704,18 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/account-security-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/account-security.repository.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/customer-trust-score.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-profiles.repository.ts",
       "type": "injects"
     },
     {
@@ -144950,6 +145746,46 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-billing-trust-score.provider.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/backorders.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-activity.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/employee-profiles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-contracts.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-invoices.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/supplier-profiles.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/supplier-profiles.repository.ts",
       "type": "injects"
     },
     {
@@ -148639,7 +149475,52 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/supplier-trust-score.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/employee-trust-score.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-billing-trust-score.provider.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-supplier-trust-score.provider.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/internal-employee-trust-score.provider.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/trust-score/account-security-trust-score.provider.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/profile-overview.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/profile-overview.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/account-security.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/employee-activity.repository.ts",
       "type": "provides"
     },
     {
@@ -149968,6 +150849,11 @@
       "type": "provides"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-identity-notification-bridge.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/auth/billing-user-deletion.guard.ts",
+      "type": "provides"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/billing-search.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/search/billing-search-index.service.ts",
       "type": "provides"
@@ -150903,6 +151789,11 @@
       "type": "calls"
     },
     {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-customer-profiles.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "calls"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
       "to": "api:HTTP:GET:/admin/billing/employee-profiles",
       "type": "calls"
@@ -150950,6 +151841,26 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
       "to": "api:HTTP:DELETE:/admin/billing/employee-profiles/{id}/data/{key}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/overview",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/trust-score",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/employee-profiles/{id}/trust-score/recompute",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-employee-profiles.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/employee-profiles/{id}/time-entries",
       "type": "calls"
     },
     {
@@ -151285,6 +152196,21 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
       "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}/data/{key}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/admin-supplier-profiles.service.ts",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
       "type": "calls"
     },
     {
@@ -152810,6 +153736,11 @@
     {
       "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
       "to": "api:HTTP:POST:/users/{id}/unlock",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/identity/frontend/data-access-auth/src/lib/services/auth.service.ts",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
       "type": "calls"
     },
     {
@@ -159539,6 +160470,11 @@
     },
     {
       "from": "concept:decabill-api",
+      "to": "api:HTTP:GET:/employee-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-api",
       "to": "api:HTTP:GET:/config",
       "type": "documents"
     },
@@ -160253,6 +161189,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-sicherheitsfunktionen",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-api-endpunkte",
       "to": "api:HTTP:GET:/meters",
       "type": "documents"
@@ -160789,6 +161730,11 @@
     },
     {
       "from": "concept:decabill-abrechnungsprofile-der-kunden-admin",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-abrechnungsprofile-der-kunden-admin",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "documents"
     },
@@ -161308,6 +162254,66 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detailseite",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kontoaktionen",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kontoaktionen",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "to": "api:HTTP:GET:/customer-profile",
       "type": "documents"
@@ -161819,32 +162825,12 @@
     },
     {
       "from": "concept:decabill-umfang",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles",
+      "to": "api:HTTP:GET:/employee-profile",
       "type": "documents"
     },
     {
-      "from": "concept:decabill-umfang",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-umfang",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-umfang",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-umfang",
-      "to": "api:HTTP:DELETE:/admin/billing/customer-profiles/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-umfang",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
+      "from": "concept:decabill-implementierte-faktoren",
+      "to": "api:HTTP:GET:/employee-profile",
       "type": "documents"
     },
     {
@@ -165459,6 +166445,21 @@
     },
     {
       "from": "concept:decabill-verwaltung-durch-admins",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-verwaltung-durch-admins",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-verwaltung-durch-admins",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-verwaltung-durch-admins",
       "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/vat-id/revalidate",
       "type": "documents"
     },
@@ -167548,6 +168549,11 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-security-features",
+      "to": "api:HTTP:POST:/users/{id}/sessions/revoke",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-authentication-flow-diagram",
       "to": "api:HTTP:POST:/auth/login",
       "type": "documents"
@@ -167984,6 +168990,11 @@
     },
     {
       "from": "concept:decabill-customer-billing-profiles-admin",
+      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-billing-profiles-admin",
       "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
       "type": "documents"
     },
@@ -168379,12 +169390,92 @@
     },
     {
       "from": "concept:decabill-admin-management",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-admin-management",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/trust-score",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-admin-management",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/trust-score/recompute",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-admin-management",
       "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/vat-id/revalidate",
       "type": "documents"
     },
     {
       "from": "concept:decabill-admin-management",
       "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}/vat-id/mark-validated",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:POST:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:POST:/admin/billing/supplier-profiles/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:DELETE:/admin/billing/supplier-profiles/{id}",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:GET:/admin/billing/supplier-profiles/{id}/overview",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:GET:/admin/billing/inventory/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-detail-page",
+      "to": "api:HTTP:POST:/admin/billing/inventory/articles",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-account-actions",
+      "to": "api:HTTP:POST:/auth/login",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-account-actions",
+      "to": "api:HTTP:GET:/customer-profile",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-account-actions",
+      "to": "api:HTTP:POST:/customer-profile",
       "type": "documents"
     },
     {
@@ -168869,32 +169960,12 @@
     },
     {
       "from": "concept:decabill-scope",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles",
+      "to": "api:HTTP:GET:/employee-profile",
       "type": "documents"
     },
     {
-      "from": "concept:decabill-scope",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-scope",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-scope",
-      "to": "api:HTTP:POST:/admin/billing/customer-profiles/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-scope",
-      "to": "api:HTTP:DELETE:/admin/billing/customer-profiles/{id}",
-      "type": "documents"
-    },
-    {
-      "from": "concept:decabill-scope",
-      "to": "api:HTTP:GET:/admin/billing/customer-profiles/{id}/trust-score",
+      "from": "concept:decabill-implemented-factors",
+      "to": "api:HTTP:GET:/employee-profile",
       "type": "documents"
     },
     {
@@ -182748,6 +183819,16 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-detailseite",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kontoaktionen",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-benutzerdefinierte-daten-nur-administratoren",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -182858,7 +183939,7 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-kunden-vertrauensscore",
+      "from": "concept:decabill-profil-vertrauensscore",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -182889,6 +183970,11 @@
     },
     {
       "from": "concept:decabill-erweiterbarkeit",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-siehe-auch",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -184354,11 +185440,6 @@
     },
     {
       "from": "concept:decabill-datev-export",
-      "to": "domain:decabill",
-      "type": "belongs_to"
-    },
-    {
-      "from": "concept:decabill-siehe-auch",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -186248,6 +187329,16 @@
       "type": "belongs_to"
     },
     {
+      "from": "concept:decabill-detail-page",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-account-actions",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
       "from": "concept:decabill-custom-data-admin-only",
       "to": "domain:decabill",
       "type": "belongs_to"
@@ -186353,7 +187444,7 @@
       "type": "belongs_to"
     },
     {
-      "from": "concept:decabill-customer-trust-score",
+      "from": "concept:decabill-profile-trust-score",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

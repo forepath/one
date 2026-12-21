@@ -50,7 +50,7 @@ Jede Sendung kann die **Frachtkosten** enthalten (netto, in jedem Status), die i
 | `GET /shipments`                                                 | `orders:read`     | Eigene versandte / zugestellte Sendungen (`limit`, `offset`)                             |
 | `GET /shipments/summary`                                         | `orders:read`     | Anzahl der eigenen versandten / zugestellten Sendungen                                   |
 | `GET /shipments/{id}`                                            | `orders:read`     | Eine eigene Sendung mit Inhalt                                                           |
-| `GET /admin/billing/shipments`                                   | `inventory:admin` | Liste (`status`, `search`, `limit`, `offset`)                                            |
+| `GET /admin/billing/shipments`                                   | `inventory:admin` | Liste (`status`, `userId`, `search`, `limit`, `offset`)                                  |
 | `GET /admin/billing/shipments/summary`                           | `inventory:admin` | Anzahl pro Status                                                                        |
 | `GET /admin/billing/shipments/{id}`                              | `inventory:admin` | Eine Sendung                                                                             |
 | `GET /admin/billing/shipments/for-request/{requestId}`           | `inventory:admin` | Offene Sendungen, denen eine Anforderung beitreten kann                                  |

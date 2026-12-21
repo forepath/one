@@ -3,6 +3,7 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, Updat
 
 import { CustomerType } from '../constants/customer-type.constants';
 import { VatIdValidationSource, VatIdValidationStatus } from '../constants/vat-id-validation.constants';
+import { CustomerTrustLevel } from '../trust-score/trust-score.types';
 
 @Entity('billing_supplier_profiles')
 @Unique('uq_billing_supplier_profiles_number_scope_number', ['numberScope', 'supplierNumber'])
@@ -99,6 +100,15 @@ export class SupplierProfileEntity {
   /** Our customer / account number at the supplier (printed on their documents, used for matching). */
   @Column({ type: 'varchar', length: 64, nullable: true, name: 'our_customer_number' })
   ourCustomerNumber?: string | null;
+
+  @Column({ type: 'integer', nullable: true, name: 'trust_score' })
+  trustScore?: number | null;
+
+  @Column({ type: 'varchar', length: 16, nullable: true, name: 'trust_level' })
+  trustLevel?: CustomerTrustLevel | null;
+
+  @Column({ type: 'timestamp', nullable: true, name: 'trust_score_updated_at' })
+  trustScoreUpdatedAt?: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

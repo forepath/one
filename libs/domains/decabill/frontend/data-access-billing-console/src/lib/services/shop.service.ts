@@ -8,6 +8,7 @@ import type { ShippingPreview, ShippingPreviewParams } from '../types/shipping.t
 import type {
   ArticleOrder,
   ArticleOrderPreview,
+  AdminArticleOrdersListParams,
   ArticleOrdersListParams,
   ArticleOrdersPage,
   ArticleOrdersSummary,
@@ -154,13 +155,14 @@ export class AdminArticleOrdersService {
     return `${this.environment.billing.urls.restApi}/admin/billing/article-orders`;
   }
 
-  list(params?: ArticleOrdersListParams): Observable<ArticleOrdersPage> {
+  list(params?: AdminArticleOrdersListParams): Observable<ArticleOrdersPage> {
     return this.http.get<ArticleOrdersPage>(this.baseUrl, {
       params: toParams({
         limit: params?.limit,
         offset: params?.offset,
         status: params?.status,
         search: params?.search,
+        userId: params?.userId,
       }),
     });
   }

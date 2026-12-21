@@ -1,0 +1,82 @@
+@if (notice(); as message) {
+  <fpc-alert
+    class="d-block mb-3"
+    variant="success"
+    [message]="message"
+    [dismissible]="true"
+    (closed)="notice.set(null)"
+  />
+}
+@if (error(); as message) {
+  <fpc-alert
+    class="d-block mb-3"
+    variant="danger"
+    [message]="message"
+    [dismissible]="true"
+    (closed)="error.set(null)"
+    data-testid="profile-account-error"
+  />
+}
+@if (account(); as acc) {
+  <fpc-key-value-list [items]="items()" [columns]="1" data-testid="profile-account-details">
+    <ng-template fpcKeyValue="state">
+      @if (acc.lockedAt) {
+        <fpc-badge color="danger" size="sm" data-testid="profile-account-locked"
+          ><span i18n="@@featureProfileAccount-stateLocked">Locked</span> ({{
+            acc.lockedAt | date: 'short'
+          }})</fpc-badge
+        >
+      } @else if (acc.signInBlockedUntil) {
+        <fpc-badge color="warning" size="sm" i18n="@@featureProfileAccount-stateBackoff">Sign-in paused</fpc-badge>
+      } @else {
+        <fpc-badge color="success" size="sm" i18n="@@featureProfileAccount-stateActive">Active</fpc-badge>
+      }
+    </ng-template>
+    <ng-template fpcKeyValue="emailConfirmed">
+      @if (acc.emailConfirmedAt) {
+        <span i18n="@@featureProfileAccount-emailConfirmedYes">Confirmed</span>
+      } @else {
+        <span class="text-warning" i18n="@@featureProfileAccount-emailConfirmedNo">Not confirmed</span>
+      }
+    </ng-template>
+    <ng-template fpcKeyValue="twoFactor">
+      @if (acc.twoFactorEnabled) {
+        <span class="text-success">
+          @if (acc.totpEnabled) {
+            <span class="me-2" i18n="@@featureProfileAccount-totp">Authenticator app</span>
+          }
+          @if (acc.webauthnCredentialCount > 0) {
+            <span class="me-2"
+              ><span i18n="@@featureProfileAccount-keys">Security keys</span> ({{ acc.webauthnCredentialCount }})</span
+            >
+          }
+          @if (acc.emailTwoFactorEnabled) {
+            <span i18n="@@featureProfileAccount-email2fa">Email codes</span>
+          }
+        </span>
+      } @else {
+        <span class="text-body-secondary" i18n="@@featureProfileAccount-twoFactorOff">Off</span>
+      }
+    </ng-template>
+    <ng-template fpcKeyValue="lastActivity">{{
+      acc.lastActivityAt ? (acc.lastActivityAt | date: 'short') : '-'
+    }}</ng-template>
+    <ng-template fpcKeyValue="failedSignIns">
+      <span [class.text-danger]="acc.failedSignInCount >= acc.failedSignInThreshold">{{ acc.failedSignInCount }}</span>
+    </ng-template>
+    <ng-template fpcKeyValue="createdAt">{{ acc.createdAt | date: 'mediumDate' }}</ng-template>
+  </fpc-key-value-list>
+
+  @if (isSelf()) {
+    <p class="form-text mt-3 mb-0" i18n="@@featureProfileAccount-selfHint">
+      This is your own account. Manage it under Security instead.
+    </p>
+  }
+} @else {
+  <fpc-empty-state
+    size="sm"
+    icon="person-x"
+    i18n-message="@@featureProfileAccount-none"
+    message="The account of this profile no longer exists."
+  />
+}

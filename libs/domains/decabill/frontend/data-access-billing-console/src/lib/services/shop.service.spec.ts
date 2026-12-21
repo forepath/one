@@ -26,6 +26,19 @@ describe('ShopService / AdminArticleOrdersService (withdrawal)', () => {
     httpMock.verify();
   });
 
+  it('narrows the administration order list to one customer', () => {
+    TestBed.inject(AdminArticleOrdersService)
+      .list({ userId: '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b', status: 'backordered', limit: 5 })
+      .subscribe();
+
+    const req = httpMock.expectOne((request) => request.url === `${apiUrl}/admin/billing/article-orders`);
+
+    expect(req.request.params.get('userId')).toBe('7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b');
+    expect(req.request.params.get('status')).toBe('backordered');
+    expect(req.request.params.get('limit')).toBe('5');
+    req.flush({ items: [], total: 0 });
+  });
+
   it('withdraws an article order as the customer (no body)', (done) => {
     TestBed.inject(ShopService)
       .withdrawArticleOrder('o1')

@@ -16,7 +16,11 @@ describe('AdminCustomerProfilesController', () => {
     deleteCustomData: jest.fn(),
     changeCurrency: jest.fn(),
   };
-  const controller = new AdminCustomerProfilesController(customerProfilesAdminService as never);
+  const profileOverviewService = { customerOverview: jest.fn() };
+  const controller = new AdminCustomerProfilesController(
+    customerProfilesAdminService as never,
+    profileOverviewService as never,
+  );
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -26,6 +30,15 @@ describe('AdminCustomerProfilesController', () => {
     const usersRoles = Reflect.getMetadata(USERS_ROLES_KEY, AdminCustomerProfilesController);
 
     expect(usersRoles).toContain(UserRole.ADMIN);
+  });
+
+  it('overview delegates to the profile overview service', async () => {
+    profileOverviewService.customerOverview.mockResolvedValue({ profileId: 'p1' });
+
+    await expect(controller.overview('p1', { user: { id: 'u1', roles: ['admin'] } } as never)).resolves.toEqual({
+      profileId: 'p1',
+    });
+    expect(profileOverviewService.customerOverview).toHaveBeenCalledWith('p1', true);
   });
 
   it('list delegates to admin service', async () => {

@@ -1,99 +1,102 @@
-<div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+@if (!detailActive()) {
+  <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
+    <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="admin-employee-profiles-bulk-result"
-    />
-  }
-
-  @if (revalueResult(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [message]="message"
-      [dismissible]="true"
-      (closed)="revalueResult.set(null)"
-      data-testid="admin-employee-profiles-revalue-result"
-    />
-  }
-
-  <!-- One data list: State (complete), Employee, facts; context menu Custom data / Edit / Delete / Copy ID; bulk Delete. -->
-  <fpc-data-table
-    class="flex-grow-1 min-h-0"
-    [ariaLabel]="pageTitle"
-    [columns]="columns"
-    [rows]="profiles()"
-    paging="server"
-    [total]="total()"
-    [(page)]="paging.page"
-    [(pageSize)]="paging.pageSize"
-    persistKey="decabill-admin-employee-profiles"
-    [(query)]="paging.search"
-    [searchPlaceholder]="searchPlaceholder"
-    [loading]="(loading$ | async) === true"
-    refreshable
-    (refresh)="paging.reload()"
-    [error]="(error$ | async) ?? null"
-    selectable
-    [(selected)]="selected"
-    [rowMenu]="rowMenu"
-    (rowAction)="onRowAction($event.row, $event.item.id)"
-    (rowActivate)="openEditModal($event)"
-    emptyIcon="person-vcard"
-    data-testid="admin-employee-profiles-list"
-  >
-    <fpc-button
-      fpcDataTableToolbar
-      variant="primary"
-      iconOnly
-      [disabled]="(creating$ | async) === true"
-      [ariaLabel]="addProfileAriaLabel"
-      [title]="addProfileAriaLabel"
-      (clicked)="openCreateModal()"
-      data-testid="admin-employee-profiles-add"
-    >
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    </fpc-button>
-    <fpc-button
-      fpcDataTableBatch
-      variant="danger"
-      [disabled]="selectedProfiles().length === 0"
-      (clicked)="confirmBulkDelete.set(true)"
-      data-testid="admin-employee-profiles-bulk-delete"
-      iconOnly
-      [ariaLabel]="deleteLabel"
-      [title]="deleteLabel"
-    >
-      <i class="bi bi-trash" aria-hidden="true"></i>
-    </fpc-button>
-
-    <span fpcDataTableEmpty>
-      <fpc-empty-state
-        icon="person-vcard"
-        size="sm"
-        message="No employee profiles yet"
-        i18n-message="@@featureAdminEmployeeProfiles-empty"
+    @if (bulkResult(); as result) {
+      <fpc-alert
+        [flush]="true"
+        [variant]="result.tone"
+        [message]="result.message"
+        [dismissible]="true"
+        (closed)="bulkResult.set(null)"
+        data-testid="admin-employee-profiles-bulk-result"
       />
-    </span>
-    <ng-template fpcTableCell="role" let-row>
-      <span class="employee-badges" data-testid="admin-employee-profiles-role">
-        <fpc-badge [tone]="row.isFormer ? 'neutral' : 'primary'">{{ roleLabel(row) }}</fpc-badge>
-        @if (row.isFormer) {
-          <fpc-badge tone="warning" [title]="formerTitle" data-testid="admin-employee-profiles-former">{{
-            formerLabel
-          }}</fpc-badge>
-        }
+    }
+
+    @if (revalueResult(); as message) {
+      <fpc-alert
+        [flush]="true"
+        variant="success"
+        [message]="message"
+        [dismissible]="true"
+        (closed)="revalueResult.set(null)"
+        data-testid="admin-employee-profiles-revalue-result"
+      />
+    }
+
+    <!-- One data list: State (complete), Employee, facts; context menu Custom data / Edit / Delete / Copy ID; bulk Delete. -->
+    <fpc-data-table
+      class="flex-grow-1 min-h-0"
+      [ariaLabel]="pageTitle"
+      [columns]="columns"
+      [rows]="profiles()"
+      paging="server"
+      [total]="total()"
+      [(page)]="paging.page"
+      [(pageSize)]="paging.pageSize"
+      persistKey="decabill-admin-employee-profiles"
+      [(query)]="paging.search"
+      [searchPlaceholder]="searchPlaceholder"
+      [loading]="(loading$ | async) === true"
+      refreshable
+      (refresh)="paging.reload()"
+      [error]="(error$ | async) ?? null"
+      selectable
+      [(selected)]="selected"
+      [rowMenu]="rowMenu"
+      (rowAction)="onRowAction($event.row, $event.item.id)"
+      (rowActivate)="openDetail($event)"
+      emptyIcon="person-vcard"
+      data-testid="admin-employee-profiles-list"
+    >
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="(creating$ | async) === true"
+        [ariaLabel]="addProfileAriaLabel"
+        [title]="addProfileAriaLabel"
+        (clicked)="openCreateModal()"
+        data-testid="admin-employee-profiles-add"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+      <fpc-button
+        fpcDataTableBatch
+        variant="danger"
+        [disabled]="selectedProfiles().length === 0"
+        (clicked)="confirmBulkDelete.set(true)"
+        data-testid="admin-employee-profiles-bulk-delete"
+        iconOnly
+        [ariaLabel]="deleteLabel"
+        [title]="deleteLabel"
+      >
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </fpc-button>
+
+      <span fpcDataTableEmpty>
+        <fpc-empty-state
+          icon="person-vcard"
+          size="sm"
+          message="No employee profiles yet"
+          i18n-message="@@featureAdminEmployeeProfiles-empty"
+        />
       </span>
-    </ng-template>
-    <ng-template fpcTableCell="updated" let-row>{{ formatDate(row.updatedAt) }}</ng-template>
-  </fpc-data-table>
-</div>
+      <ng-template fpcTableCell="role" let-row>
+        <span class="employee-badges" data-testid="admin-employee-profiles-role">
+          <fpc-badge [tone]="row.isFormer ? 'neutral' : 'primary'">{{ roleLabel(row) }}</fpc-badge>
+          @if (row.isFormer) {
+            <fpc-badge tone="warning" [title]="formerTitle" data-testid="admin-employee-profiles-former">{{
+              formerLabel
+            }}</fpc-badge>
+          }
+        </span>
+      </ng-template>
+      <ng-template fpcTableCell="updated" let-row>{{ formatDate(row.updatedAt) }}</ng-template>
+    </fpc-data-table>
+  </div>
+}
+<router-outlet (activate)="detailActive.set(true)" (deactivate)="detailActive.set(false)" />
 
 <fpc-confirm-dialog
   [(open)]="confirmBulkDelete"

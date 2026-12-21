@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import {
   AdminCustomerProfilesFacade,
   AdminCustomerProfilesService,
@@ -78,7 +79,14 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
     expect(component.columns[1]).toEqual(expect.objectContaining({ id: 'name', required: true }));
     expect(component.columns[2].value?.(profile('p1'))).toBe('C-p1');
     expect(component.columns.map((c) => c.id)).not.toContain('id');
-    expect(component.rowMenu().map((item) => item.id)).toEqual(['trust', 'custom-data', 'edit', 'delete', 'copy-id']);
+    expect(component.rowMenu().map((item) => item.id)).toEqual([
+      'open',
+      'trust',
+      'custom-data',
+      'edit',
+      'delete',
+      'copy-id',
+    ]);
   });
 
   it('bulk Recompute trust calls the recompute endpoint per profile with per-item results (incl. denied)', async () => {
@@ -194,5 +202,24 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
     component.editCurrency = 'USD';
     component.submitEdit();
     expect(facade['updateProfile'].mock.calls[1][2]).toBe('USD');
+  });
+
+  it('opens the detail page on row click and reuses the row actions for it', () => {
+    const router = TestBed.inject(Router);
+    const navigate = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+    const onRowAction = jest.spyOn(component, 'onRowAction').mockImplementation(() => undefined);
+
+    component.openDetail(profile('p1'));
+    expect(navigate).toHaveBeenCalledWith(['/administration/customer-profiles', 'p1']);
+
+    component.runProfileAction('edit', profile('p2'));
+    expect(onRowAction).toHaveBeenCalledWith(expect.objectContaining({ id: 'p2' }), 'edit');
+  });
+
+  it('opens the detail page from the Open menu item', () => {
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    component.onRowAction(profile('p3'), 'open');
+    expect(navigate).toHaveBeenCalledWith(['/administration/customer-profiles', 'p3']);
   });
 });

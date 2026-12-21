@@ -11,6 +11,7 @@ import { customerReferencesFromPayload } from '../../utils/customer-reference.ut
 import {
   CreateArticleOrderDto,
   DecideArticleOrderDto,
+  ListAdminArticleOrdersQueryDto,
   ListArticleOrdersQueryDto,
   ListShopArticlesQueryDto,
   PreviewArticleOrderDto,
@@ -176,7 +177,7 @@ export class AdminArticleOrdersController {
 
   @RequireScopes('orders:admin')
   @Get()
-  async list(@Query() query: ListArticleOrdersQueryDto): Promise<ArticleOrdersPageDto> {
+  async list(@Query() query: ListAdminArticleOrdersQueryDto): Promise<ArticleOrdersPageDto> {
     return await this.orders.list(undefined, query);
   }
 

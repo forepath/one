@@ -264,6 +264,10 @@ export class VehicleAccidentFormComponent {
   readonly accidentId = input<string | null>(null);
   readonly vehicleId = input<string | null>(null);
   readonly readOnly = input(false);
+  /** Fixed driver (e.g. employee profile): new entries get it and the driver fields are hidden. */
+  readonly presetDriverUserId = input<string | null>(null);
+  /** Display name stored with the preset driver. */
+  readonly presetDriverName = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
   private readonly service = inject(AdminVehiclesService);
@@ -326,6 +330,13 @@ export class VehicleAccidentFormComponent {
           this.filledFrom = null;
           this.form = emptyForm(this.vehicleId());
 
+          const presetDriverUserId = this.presetDriverUserId();
+
+          if (!id && presetDriverUserId) {
+            this.form.driverUserId = presetDriverUserId;
+            this.form.driverName = this.presetDriverName() ?? '';
+          }
+
           if (id) this.facade.load({ key: 'accident', id });
         });
       }
@@ -360,6 +371,13 @@ export class VehicleAccidentFormComponent {
 
   get editing(): boolean {
     return this.accidentId() !== null;
+  }
+
+  /** The driver fields are hidden while the driver is fixed by {@link presetDriverUserId}. */
+  driverLocked(): boolean {
+    const preset = this.presetDriverUserId();
+
+    return Boolean(preset) && (!this.editing || this.current()?.driverUserId === preset);
   }
 
   get netCost(): string {

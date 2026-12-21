@@ -77,7 +77,7 @@ When the user initiates payment, the billing manager creates or updates a Stripe
 ## Admin Management
 
 Admins manage profiles under `/admin/billing/customer-profiles`. See [Billing Administration](./billing-administration.md).
-The same admin surface also exposes the [Customer Trust Score](./customer-trust-score.md) for operator review.
+The same admin surface also exposes the [Profile Trust Score](./customer-trust-score.md) for operator review.
 
 Admin profile **detail** also returns:
 
@@ -96,6 +96,36 @@ Rules:
 - **Custom data** (encrypted key/value map) is admin-only for external-system linkage. It is returned on `GET /admin/billing/customer-profiles/{id}` and managed via nested `/data` endpoints. It is **never** exposed on customer self-service `GET/POST /customer-profile`.
 
 **Frontend route:** `/administration/customer-profiles`
+
+## Detail page
+
+Clicking a row in **Administration → Customer profiles** opens the profile's detail page at `/administration/customer-profiles/{profileId}/{tab}` (the tab is part of the URL, so links and reloads keep it). **Edit** stays in the row menu of the list and is also a header action of the page.
+
+- **Header.** Back link to the list, customer number badge, trust badge (see [Profile Trust Score](./customer-trust-score.md)) and account badges (_Account locked_, _No account_). Quick actions: **Copy ID**, **Custom data**, **Edit** and **Delete**. They open the same dialogs as the list, with the same confirmations; deleting is still refused while the customer has invoices or subscriptions.
+- **Overview tab.** Summary cards (active subscriptions, open invoices, open balance, overdue, pending offers, dunning level), the profile details, the trust score panel (score, traffic light, factor breakdown with localized labels, **Recompute**), the account panel (see [Account actions](#account-actions)) and a chart of the customer's revenue in the last 12 months.
+- **Tabs.** Subscriptions, Invoices, Offers, Orders, Shipments, Projects, Dunning, Documents and References show the customer's records with the same actions as the matching admin page, limited to this customer. Subscriptions, Invoices, Offers, Orders, Shipments and Projects embed the admin list itself (without its page header and statistics): create (invoices, offers, projects), edit, delete and all row and bulk actions work as on the global page, and the customer is preset in create dialogs (no customer picker). Dunning offers the dunning page actions (notices and details, issue, pause, resume, waive charges, hand over to collection, collection case). References can be created, opened and deleted, Documents can be created. Orders, subscriptions and shipments start on the customer side (shop, checkout, withdrawal requests), so these tabs have no create button.
+
+The page loads its context from `GET /admin/billing/customer-profiles/{id}/overview` (`customer_profile:admin`, admins and managers): `profileId`, `userId`, `trust` (`score`, `level`, `updatedAt`; a stale snapshot is refreshed first), `account` (security state of the account, `null` when it no longer exists, omitted for personal access tokens without `users:admin`) and `counts` (the summary card figures). The tab lists use the existing admin list routes with their customer filters (`userId`, see [Shop and orders](./shop-and-orders.md#api), [Shipments](./shipments.md), [Backorders](./backorders.md) and [Dunning and collection](./dunning.md)).
+
+## Account actions
+
+The account panel on the Overview tab shows the account behind the profile: login email, role, state (active, sign-in paused after failed attempts, locked), email confirmed, two-factor methods, active sessions, last activity, failed sign-ins and registration date. No secrets, tokens or session identifiers are returned.
+
+In `users` authentication mode the panel offers the user management actions for the account. Every action asks for confirmation first:
+
+| Action               | API                                 | Effect                                                                                                                        |
+| -------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Lock / Unlock        | `POST /users/{id}/lock`, `…/unlock` | Locking ends all sessions, app sessions and personal access tokens; the trust level stays red while locked                    |
+| Sign out everywhere  | `POST /users/{id}/sessions/revoke`  | Ends all interactive sessions and app sessions; personal access tokens stay valid                                             |
+| Reset authenticator  | `DELETE /users/{id}/2fa/totp`       | Removes the authenticator app and ends the sessions                                                                           |
+| Remove security keys | `DELETE /users/{id}/2fa/webauthn`   | Removes all security keys and passkeys and ends the sessions                                                                  |
+| Confirm email        | `POST /users/{id}/confirm-email`    | Marks the email as confirmed without a code                                                                                   |
+| Change role          | `POST /users/{id}`                  | Admins only; sessions are ended so the new role applies at the next sign-in                                                   |
+| Delete account       | `DELETE /users/{id}`                | Refused with `409` (`blockers`: `invoices`, `subscriptions`) while billing records reference the account; the profile is kept |
+
+Changing the role of a customer account to manager or admin shows an extra warning: the account then sees the administration, and from then on only admins can manage it.
+
+The actions use the identity user management API and its rules (`users:admin`; managers only for regular users; no actions on the own account). See [Authentication](./authentication.md#user-management-endpoints-admin-only).
 
 ## Custom Data (Admin Only)
 
@@ -152,7 +182,7 @@ The user's registration date (day of month, capped at 28) defaults as their **bi
 - **[Invoices](./invoices.md)** Issuer and customer data on PDFs
 - **[Projects](./projects.md)** Profile required for project bill-time
 - **[Billing Administration](./billing-administration.md)** Admin profile CRUD
-- **[Customer Trust Score](./customer-trust-score.md)** Admin-only trust ranking and factor breakdown
+- **[Profile Trust Score](./customer-trust-score.md)** Admin-only trust ranking and factor breakdown
 - **[Dunning and collection](./dunning.md)** Dunning exclusion and order block
 - **[Payment Processing](./payment-processing.md)** Stripe customer linkage
 - **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** Profile DTO schemas

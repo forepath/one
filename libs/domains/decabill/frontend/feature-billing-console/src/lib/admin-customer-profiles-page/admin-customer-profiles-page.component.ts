@@ -8,9 +8,11 @@ import {
   signal,
   ViewChild,
   ChangeDetectionStrategy,
+  forwardRef,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet } from '@angular/router';
 import {
   AdminCustomerProfilesFacade,
   AdminCustomerProfilesService,
@@ -52,7 +54,7 @@ import {
   FpcListEditorComponent,
   FpcListEditorItemDirective,
 } from '@forepath/shared/frontend/ui-components';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../billing-admin-user-select/billing-admin-user-select.component';
 import { BILLING_COUNTRY_OPTIONS, DEFAULT_BILLING_COUNTRY_CODE, withOptionalCountry } from '../billing-country-options';
@@ -88,6 +90,12 @@ import { EinvoiceSettingsFieldsComponent } from '../einvoice/einvoice-settings-f
 import { einvoiceSettingsPayload, isEinvoiceEndpointValid } from '../einvoice/einvoice-settings.util';
 import { NotificationRoutingFieldsComponent } from '../notification-routing/notification-routing-fields/notification-routing-fields.component';
 import {
+  PROFILE_DETAIL_HOST,
+  type ProfileDetailHost,
+  type ProfileHostAction,
+  type ProfileMutationEvent,
+} from '../profile-detail/profile-detail-host';
+import {
   BillingCurrencyFieldComponent,
   billingCurrencyLockedLabel,
 } from '../shared/billing-currency-field/billing-currency-field.component';
@@ -99,6 +107,7 @@ import {
   DB_DL_TRUST_SCORE,
   DB_DL_CUSTOM_DATA,
   DB_DL_EDIT,
+  dbOpenItem,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
 import { trustState } from '../shared/table-states';
@@ -107,6 +116,7 @@ import { trustState } from '../shared/table-states';
   selector: 'framework-admin-customer-profiles-page',
   standalone: true,
   imports: [
+    RouterOutlet,
     LinkedDocumentsComponent,
     OutputLanguageFieldComponent,
     FpcListEditorComponent,
@@ -137,12 +147,22 @@ import { trustState } from '../shared/table-states';
     FpcSpinnerComponent,
     FpcTableCellDirective,
   ],
-  providers: [DatePipe],
+  providers: [
+    { provide: PROFILE_DETAIL_HOST, useExisting: forwardRef(() => AdminCustomerProfilesPageComponent) },
+    DatePipe,
+  ],
   templateUrl: './admin-customer-profiles-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-customer-profiles-page.component.scss',
 })
-export class AdminCustomerProfilesPageComponent implements OnInit {
+export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetailHost {
+  private readonly detailRouter = inject(Router);
+  /** A profile detail page (child route) is shown instead of the list; the modals stay available for it. */
+  readonly detailActive = signal(false);
+  readonly profileMutations = new Subject<ProfileMutationEvent>();
+  /** Profile of the last row / detail action, announced with the mutation it led to. */
+  private actionProfileId: string | null = null;
+
   @ViewChild('createUserSelect') private createUserSelect?: BillingAdminUserSelectComponent;
 
   readonly createModalOpen = signal(false);
@@ -322,6 +342,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       $localize`:@@featureAdminProfiles-bulkDeleteMessage:${this.selectedProfiles().length}:count: selected billing profiles will be deleted. This action cannot be undone.`,
   );
   readonly rowMenu = (): FpcMenuItem[] => [
+    dbOpenItem(),
     { id: 'trust', label: DB_DL_TRUST_SCORE, icon: 'shield-check' },
     { id: 'custom-data', label: DB_DL_CUSTOM_DATA, icon: 'database' },
     { id: 'edit', label: DB_DL_EDIT, icon: 'pencil' },
@@ -357,6 +378,20 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
   customDataRows: Array<{ key: string; value: string; existingKey: boolean }> = [];
   customDataLoading = signal(false);
 
+  /** Row click / "Open": the detail page of the profile (child route). */
+  openDetail(profile: { id: string }): void {
+    void this.detailRouter.navigate(['/administration/customer-profiles', profile.id]);
+  }
+
+  /** {@link ProfileDetailHost}: the detail page reuses the row actions (and their modals). */
+  runProfileAction(action: ProfileHostAction, profile: { id: string }): void {
+    this.onRowAction(profile as AdminCustomerProfileListItem, action);
+  }
+
+  private announce(type: ProfileMutationEvent['type']): void {
+    if (this.actionProfileId) this.profileMutations.next({ type, id: this.actionProfileId });
+  }
+
   ngOnInit(): void {
     this.authFacade.loadUsers();
     this.capabilitiesFacade.loadCapabilities();
@@ -364,6 +399,14 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
   }
 
   onRowAction(profile: AdminCustomerProfileListItem, action: string): void {
+    this.actionProfileId = profile.id;
+
+    if (action === 'open') {
+      this.openDetail(profile);
+
+      return;
+    }
+
     if (action === 'trust') this.openTrustScoreModal(profile);
     else if (action === 'custom-data') this.openCustomDataModal(profile);
     else if (action === 'edit') this.openEditModal(profile);
@@ -809,6 +852,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('updated');
         this.resetEditForm();
         reloadProfiles();
       },
@@ -819,6 +863,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('deleted');
         this.profileToDelete = null;
         reloadProfiles();
       },
@@ -829,6 +874,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit {
       open: this.customDataModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.announce('custom-data');
         this.resetCustomDataForm();
       },
     });

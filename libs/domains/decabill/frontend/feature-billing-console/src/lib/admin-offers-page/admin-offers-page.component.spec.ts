@@ -87,7 +87,58 @@ describe('AdminOffersPageComponent (data list)', () => {
         },
       ],
     });
+    // Embedded tests set the input through a component ref; the template is not under test here.
+    TestBed.overrideTemplate(AdminOffersPageComponent, '');
     component = TestBed.runInInjectionContext(() => new AdminOffersPageComponent());
+  });
+
+  function render(embeddedUserId: string | null): AdminOffersPageComponent {
+    const fixture = TestBed.createComponent(AdminOffersPageComponent);
+
+    fixture.componentRef.setInput('embeddedUserId', embeddedUserId);
+    fixture.detectChanges();
+
+    return fixture.componentInstance;
+  }
+
+  it('routed: loads all customers with the statistics, the customer column and an empty create customer', () => {
+    const page = render(null);
+
+    expect(page.embedded()).toBe(false);
+    expect(facade['loadOffers']).toHaveBeenLastCalledWith({
+      search: undefined,
+      userId: undefined,
+      page: 1,
+      pageSize: 25,
+    });
+    expect(facade['loadStatistics']).toHaveBeenCalledTimes(1);
+    expect(page.tableColumns()).toBe(page.columns);
+
+    page.openCreateModal();
+    expect(page.createUserId).toBe('');
+  });
+
+  it('embedded: loads one customer (also on reload), no statistics or customer column, creates for that customer', () => {
+    const page = render('user-1');
+
+    expect(page.embedded()).toBe(true);
+    expect(facade['loadOffers']).toHaveBeenLastCalledWith({
+      search: undefined,
+      userId: 'user-1',
+      page: 1,
+      pageSize: 25,
+    });
+    expect(facade['loadStatistics']).not.toHaveBeenCalled();
+    expect(page.tableColumns().map((column) => column.id)).not.toContain('customer');
+
+    page.openCreateModal();
+    expect(page.createModalOpen()).toBe(true);
+    expect(page.createUserId).toBe('user-1');
+
+    (facade['loadOffers'] as jest.Mock).mockClear();
+    page.paging.reload();
+    expect(facade['loadOffers']).toHaveBeenLastCalledWith(expect.objectContaining({ userId: 'user-1' }));
+    expect(facade['loadStatistics']).not.toHaveBeenCalled();
   });
 
   it('server-pages the offers table (page 1 / 25 first, then the requested page) with the customer filter', () => {

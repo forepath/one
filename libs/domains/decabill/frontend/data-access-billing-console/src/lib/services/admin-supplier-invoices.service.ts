@@ -45,6 +45,8 @@ export class AdminSupplierInvoicesService {
 
     if (params.status?.trim()) httpParams = httpParams.set('status', params.status.trim());
 
+    if (params.supplierId) httpParams = httpParams.set('supplierId', params.supplierId);
+
     return this.http.get<PaginatedAdminSupplierInvoicesResponse>(`${this.apiUrl}/admin/billing/supplier-invoices`, {
       params: httpParams,
     });

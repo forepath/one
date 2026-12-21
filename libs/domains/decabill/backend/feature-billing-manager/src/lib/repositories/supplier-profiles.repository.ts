@@ -81,6 +81,14 @@ export class SupplierProfilesRepository {
     return await this.repository.save(entity);
   }
 
+  /** Stores the trust score snapshot of a profile the caller already loaded through a tenant-scoped read. */
+  async saveTrustScoreSnapshot(
+    id: string,
+    snapshot: Pick<SupplierProfileEntity, 'trustScore' | 'trustLevel' | 'trustScoreUpdatedAt'>,
+  ): Promise<void> {
+    await this.repository.update({ id }, snapshot);
+  }
+
   async delete(id: string): Promise<void> {
     await this.findByIdOrThrow(id);
     await this.repository.delete(id);

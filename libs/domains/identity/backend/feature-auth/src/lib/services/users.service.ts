@@ -4,9 +4,11 @@ import {
   IDENTITY_EMAIL_DISPATCHER,
   IDENTITY_NOTIFICATION_PUBLISHER,
   IDENTITY_STATISTICS_SERVICE,
+  IDENTITY_USER_DELETION_GUARD,
   IIdentityEmailDispatcher,
   IIdentityNotificationPublisher,
   IIdentityStatisticsService,
+  IIdentityUserDeletionGuard,
   USER_ACCOUNT_MANAGEMENT_FORBIDDEN_MESSAGE,
   USER_ROLE_ASSIGNMENT_FORBIDDEN_MESSAGE,
   UserEntity,
@@ -59,6 +61,9 @@ export class UsersService {
     @Optional() private readonly userSessionService?: UserSessionService | null,
     /** WebAuthn credential counts and the admin reset (absent in minimal setups). */
     @Optional() private readonly webAuthnService?: WebAuthnService | null,
+    @Optional()
+    @Inject(IDENTITY_USER_DELETION_GUARD)
+    private readonly deletionGuard?: IIdentityUserDeletionGuard | null,
   ) {}
 
   /** `webauthnCredentialCount` avoids a query per user when the caller already counted (list pages). */
@@ -253,6 +258,7 @@ export class UsersService {
     }
 
     this.assertCanManageAccount(actorRole, user);
+    await this.deletionGuard?.assertCanDeleteUser(user.id);
 
     this.statisticsService?.recordEntityDeleted('user', id, requestingUserId).catch(() => {
       /* fire and forget */
@@ -313,6 +319,38 @@ export class UsersService {
     this.publishUserStateChanged(updated, 'unlocked');
 
     return this.mapToResponseDto(updated);
+  }
+
+  /**
+   * Admin: signs the account out everywhere (interactive sessions and app sessions; access JWTs are re-issued via
+   * the token version). Personal access tokens stay valid; locking the account revokes those too.
+   */
+  async revokeSessions(
+    targetUserId: string,
+    actingUserId?: string,
+    actorRole?: UserManagementActorRole,
+  ): Promise<{ message: string }> {
+    if (actingUserId && actingUserId === targetUserId) {
+      throw new BadRequestException('You cannot sign out your own account everywhere from here');
+    }
+
+    const user = await this.usersRepository.findByIdForTenant(targetUserId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    this.assertCanManageAccount(actorRole, user);
+
+    if (this.userSessionService) {
+      await this.userSessionService.invalidateUserSessions(user.id, 'credentials', 'admin_revoked');
+    } else {
+      await this.usersRepository.incrementTokenVersion(user.id);
+    }
+
+    this.publishUserStateChanged(user, 'sessions_revoked');
+
+    return { message: 'All sessions of the user were ended.' };
   }
 
   /**
@@ -407,12 +445,13 @@ export class UsersService {
   }
 
   /**
-   * `user.updated` for account state changes (lock, unlock, authenticator reset, security key reset). The email is
+   * `user.updated` for account state changes (lock, unlock, authenticator reset, security key reset, sessions
+   * revoked). The email is
    * never included.
    */
   private publishUserStateChanged(
     user: UserEntity,
-    change: 'locked' | 'unlocked' | 'totp_reset' | 'webauthn_reset',
+    change: 'locked' | 'unlocked' | 'totp_reset' | 'webauthn_reset' | 'sessions_revoked',
   ): void {
     this.notificationPublisher?.publishUserUpdated({
       id: user.id,

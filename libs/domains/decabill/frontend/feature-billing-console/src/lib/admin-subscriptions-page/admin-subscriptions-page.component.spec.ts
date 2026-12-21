@@ -86,7 +86,52 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
         { provide: SubscriptionMetersFacade, useValue: metersFacade },
       ],
     });
+    // Embedded tests set the input through a component ref; the template is not under test here.
+    TestBed.overrideTemplate(AdminSubscriptionsPageComponent, '');
     component = TestBed.runInInjectionContext(() => new AdminSubscriptionsPageComponent());
+  });
+
+  function render(embeddedUserId: string | null): AdminSubscriptionsPageComponent {
+    const fixture = TestBed.createComponent(AdminSubscriptionsPageComponent);
+
+    fixture.componentRef.setInput('embeddedUserId', embeddedUserId);
+    fixture.detectChanges();
+
+    return fixture.componentInstance;
+  }
+
+  it('routed: loads all customers with the summary and the customer column', () => {
+    const facade = TestBed.inject(AdminSubscriptionsFacade) as unknown as Record<string, jest.Mock>;
+    const billing = TestBed.inject(AdminBillingFacade) as unknown as Record<string, jest.Mock>;
+    const page = render(null);
+
+    expect(page.embedded()).toBe(false);
+    expect(facade['loadSubscriptions']).toHaveBeenLastCalledWith({ search: undefined, page: 1, pageSize: 25 });
+    expect(billing['loadSummary']).toHaveBeenCalledTimes(1);
+    expect(page.tableColumns()).toBe(page.columns);
+  });
+
+  it('embedded: loads one customer (also after a bulk action), without summary or customer column', async () => {
+    const facade = TestBed.inject(AdminSubscriptionsFacade) as unknown as Record<string, jest.Mock>;
+    const billing = TestBed.inject(AdminBillingFacade) as unknown as Record<string, jest.Mock>;
+    const page = render('user-1');
+
+    expect(page.embedded()).toBe(true);
+    expect(facade['loadSubscriptions']).toHaveBeenLastCalledWith({
+      search: undefined,
+      page: 1,
+      pageSize: 25,
+      userId: 'user-1',
+    });
+    expect(billing['loadSummary']).not.toHaveBeenCalled();
+    expect(page.tableColumns().map((column) => column.id)).not.toContain('customer');
+
+    service['cancelSubscription'].mockReturnValue(of({}));
+    facade['loadSubscriptions'].mockClear();
+    page.selected.set(['a1']);
+    await page.cancelSelected();
+    expect(service['cancelSubscription']).toHaveBeenCalledWith('a1');
+    expect(facade['loadSubscriptions']).toHaveBeenLastCalledWith(expect.objectContaining({ userId: 'user-1' }));
   });
 
   it('bulk Cancel uses the plural wording and cancels each active contract (incl. a denied one)', async () => {

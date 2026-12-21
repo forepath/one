@@ -123,6 +123,11 @@ export class ListShipmentsQueryDto {
   @IsString()
   @MaxLength(200)
   search?: string;
+
+  /** Only the shipments of this customer (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  userId?: string;
 }
 
 /** Customer listing (own dispatched shipments only). */

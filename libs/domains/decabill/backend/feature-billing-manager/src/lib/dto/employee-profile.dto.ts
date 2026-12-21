@@ -19,6 +19,7 @@ import {
   IsIn,
 } from 'class-validator';
 
+import type { CustomerTrustLevel } from '../trust-score/trust-score.types';
 import { IsKnownCurrency } from '../utils/known-currency.validator';
 
 import { CatalogPriceInputDto, type CatalogPriceDto } from './catalog-price.dto';
@@ -167,6 +168,10 @@ export class AdminEmployeeProfileListItemDto extends EmployeeProfileResponseDto 
   /** Internal hourly cost rate (net); null = none. */
   hourlyCostRateNet?: number | null;
   hourlyCostRateCurrency?: string | null;
+  /** Stored trust snapshot (same scale and traffic light as customer profiles). */
+  trustScore?: number | null;
+  trustLevel?: CustomerTrustLevel | null;
+  trustScoreUpdatedAt?: Date | null;
 }
 
 export class AdminEmployeeProfileDetailDto extends AdminEmployeeProfileListItemDto {

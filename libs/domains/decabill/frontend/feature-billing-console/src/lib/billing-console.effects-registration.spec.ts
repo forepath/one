@@ -28,4 +28,21 @@ describe('billing console effect registration', () => {
 
     expect(missing).toEqual([]);
   });
+
+  it('registers every effect and state once (PreloadAllModules creates every route injector: a slice provided on two routes runs each action twice)', () => {
+    const routes = readFileSync(join(__dirname, 'billing-console.routes.ts'), 'utf8');
+    const count = (names: string[]) =>
+      names.reduce<Record<string, number>>((acc, name) => ({ ...acc, [name]: (acc[name] ?? 0) + 1 }), {});
+    const effects = count(
+      [...routes.matchAll(/provideEffects\(\{([^}]*)\}\)/g)].flatMap((block) =>
+        [...block[1].matchAll(/(\w+\$)/g)].map((m) => m[1]),
+      ),
+    );
+    const states = count([...routes.matchAll(/provideState\('(\w+)'/g)].map((m) => m[1]));
+    const constants = count([...routes.matchAll(/\.\.\.(\w+_STATE_PROVIDERS)\b/g)].map((m) => m[1]));
+
+    expect(Object.entries(effects).filter(([, n]) => n > 1)).toEqual([]);
+    expect(Object.entries(states).filter(([, n]) => n > 1)).toEqual([]);
+    expect(Object.entries(constants).filter(([, n]) => n > 1)).toEqual([]);
+  });
 });

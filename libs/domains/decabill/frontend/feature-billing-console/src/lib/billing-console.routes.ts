@@ -500,6 +500,41 @@ import { BILLING_SETTINGS_LABELS } from './settings/billing-settings-labels';
 
 const contributorNgrx = collectContributorNgrx(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 const contributorRoutes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+/** Fleet state (facade, reducer, effects): provided once on the console root, see the providers below. */
+const VEHICLE_STATE_PROVIDERS = [
+  VehiclesFacade,
+  provideState('vehicles', vehiclesReducer),
+  provideEffects({
+    loadVehicleResource$,
+    runVehicleMutation$,
+    reloadVehicleResources$,
+    reloadVehiclesOnTenantChange$,
+  }),
+];
+/** Inventory state (facade, reducer, effects): provided once on the console root, see the providers below. */
+const INVENTORY_STATE_PROVIDERS = [
+  InventoryFacade,
+  provideState('inventory', inventoryReducer),
+  provideEffects({
+    loadInventoryWarehouses$,
+    loadInventoryCompartments$,
+    loadInventoryCompartmentStock$,
+    loadInventoryArticles$,
+    loadInventoryArticleStock$,
+    loadInventoryRequests$,
+    loadInventoryMovements$,
+    loadInventoryLendings$,
+    loadInventorySerialUnits$,
+    loadInventorySummary$,
+    loadInventoryArticle$,
+    reloadInventorySlices$,
+    runInventoryMutation$,
+    refreshSelectedInventoryArticle$,
+    connectInventorySocket$,
+    disconnectInventorySocket$,
+    reloadInventoryOnLiveChange$,
+  }),
+];
 
 export const billingConsoleRoutes: Route[] = [
   {
@@ -895,6 +930,17 @@ export const billingConsoleRoutes: Route[] = [
                 (m) => m.AdminCustomerProfilesPageComponent,
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminProfilesPage:Customer profiles`),
+            children: [
+              { path: ':profileId', pathMatch: 'full', redirectTo: ':profileId/overview' },
+              {
+                path: ':profileId/:tab',
+                loadComponent: () =>
+                  import('./profile-detail/customer-profile-detail-page/customer-profile-detail-page.component').then(
+                    (m) => m.CustomerProfileDetailPageComponent,
+                  ),
+                title: () => buildPageTitle($localize`:@@featureContainer-customerProfileDetailPage:Customer profile`),
+              },
+            ],
           },
           {
             // Employees (admin and manager staff records): admin-only, like the settings.
@@ -905,6 +951,17 @@ export const billingConsoleRoutes: Route[] = [
                 (m) => m.AdminEmployeeProfilesPageComponent,
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminEmployeeProfilesPage:Employees`),
+            children: [
+              { path: ':profileId', pathMatch: 'full', redirectTo: ':profileId/overview' },
+              {
+                path: ':profileId/:tab',
+                loadComponent: () =>
+                  import('./profile-detail/employee-profile-detail-page/employee-profile-detail-page.component').then(
+                    (m) => m.EmployeeProfileDetailPageComponent,
+                  ),
+                title: () => buildPageTitle($localize`:@@featureContainer-employeeProfileDetailPage:Employee`),
+              },
+            ],
             providers: [
               AdminEmployeeProfilesFacade,
               provideState('adminEmployeeProfiles', adminEmployeeProfilesReducer),
@@ -925,16 +982,16 @@ export const billingConsoleRoutes: Route[] = [
                 (m) => m.AdminSupplierProfilesPageComponent,
               ),
             title: () => buildPageTitle($localize`:@@featureContainer-adminSupplierProfilesPage:Supplier profiles`),
-            providers: [
-              AdminSupplierProfilesFacade,
-              provideState('adminSupplierProfiles', adminSupplierProfilesReducer),
-              provideEffects({
-                loadAdminSupplierProfiles$,
-                createAdminSupplierProfile$,
-                updateAdminSupplierProfile$,
-                deleteAdminSupplierProfile$,
-                saveAdminSupplierProfileCustomData$,
-              }),
+            children: [
+              { path: ':profileId', pathMatch: 'full', redirectTo: ':profileId/overview' },
+              {
+                path: ':profileId/:tab',
+                loadComponent: () =>
+                  import('./profile-detail/supplier-profile-detail-page/supplier-profile-detail-page.component').then(
+                    (m) => m.SupplierProfileDetailPageComponent,
+                  ),
+                title: () => buildPageTitle($localize`:@@featureContainer-supplierProfileDetailPage:Supplier profile`),
+              },
             ],
           },
           {
@@ -1016,17 +1073,6 @@ export const billingConsoleRoutes: Route[] = [
               },
               {
                 path: ':projectId',
-                // Travel tab: trips are recorded with the fleet trip form (fleet state).
-                providers: [
-                  VehiclesFacade,
-                  provideState('vehicles', vehiclesReducer),
-                  provideEffects({
-                    loadVehicleResource$,
-                    runVehicleMutation$,
-                    reloadVehicleResources$,
-                    reloadVehiclesOnTenantChange$,
-                  }),
-                ],
                 children: [
                   { path: '', pathMatch: 'full', redirectTo: 'board' },
                   {
@@ -1045,29 +1091,6 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'inventory',
             canActivate: [authGuard, billingAdminGuard],
-            providers: [
-              InventoryFacade,
-              provideState('inventory', inventoryReducer),
-              provideEffects({
-                loadInventoryWarehouses$,
-                loadInventoryCompartments$,
-                loadInventoryCompartmentStock$,
-                loadInventoryArticles$,
-                loadInventoryArticleStock$,
-                loadInventoryRequests$,
-                loadInventoryMovements$,
-                loadInventoryLendings$,
-                loadInventorySerialUnits$,
-                loadInventorySummary$,
-                loadInventoryArticle$,
-                reloadInventorySlices$,
-                runInventoryMutation$,
-                refreshSelectedInventoryArticle$,
-                connectInventorySocket$,
-                disconnectInventorySocket$,
-                reloadInventoryOnLiveChange$,
-              }),
-            ],
             children: [
               {
                 path: '',
@@ -1195,16 +1218,6 @@ export const billingConsoleRoutes: Route[] = [
           {
             path: 'vehicles',
             canActivate: [authGuard, billingAdminGuard],
-            providers: [
-              VehiclesFacade,
-              provideState('vehicles', vehiclesReducer),
-              provideEffects({
-                loadVehicleResource$,
-                runVehicleMutation$,
-                reloadVehicleResources$,
-                reloadVehiclesOnTenantChange$,
-              }),
-            ],
             children: [
               {
                 path: '',
@@ -1417,6 +1430,11 @@ export const billingConsoleRoutes: Route[] = [
       ...provideActionCenter(DECABILL_PLATFORM_ACTION_LINKS),
       provideActionCenterPresenters(decabillActionCenterPresenters),
       ...settingsAdminProviders,
+      // Fleet and inventory state: registered once here. Route-level provideEffects run once per route injector and
+      // PreloadAllModules creates every route injector, so a slice provided on several routes ran each mutation
+      // several times (e.g. three POSTs for one licence check).
+      ...VEHICLE_STATE_PROVIDERS,
+      ...INVENTORY_STATE_PROVIDERS,
       {
         provide: SETTINGS_ADMIN_LABELS,
         useValue: withContributorSettingLabels(BILLING_SETTINGS_LABELS, FIRST_PARTY_CONTRIBUTOR_UI_MODULES),

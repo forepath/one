@@ -1,5 +1,7 @@
-<div class="admin-offers-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+<div class="admin-offers-container d-flex flex-column flex-grow-1 min-h-0" [class.border-top]="!embedded()">
+  @if (!embedded()) {
+    <fpc-page-header [title]="pageTitle" />
+  }
   @if (downloadError(); as message) {
     <fpc-alert
       [flush]="true"
@@ -16,45 +18,48 @@
       <fpc-alert [flush]="true" variant="danger" [message]="err" />
     }
 
-    <fpc-summary-bar [columns]="4">
-      <fpc-summary-card icon="pencil-square" [label]="draftCountLabel">
-        <span fpcSummaryCardValue>
-          @if (statisticsLoading$ | async) {
-            <fpc-spinner size="sm" />
-          } @else if (statistics$ | async; as stats) {
-            {{ stats.draftCount }}
-          }
-        </span>
-      </fpc-summary-card>
-      <fpc-summary-card icon="hourglass-split" [label]="pendingCountLabel">
-        <span fpcSummaryCardValue>
-          @if (statisticsLoading$ | async) {
-            <fpc-spinner size="sm" />
-          } @else if (statistics$ | async; as stats) {
-            {{ stats.pendingCount }}
-          }
-        </span>
-      </fpc-summary-card>
-      <fpc-summary-card icon="check2-circle" [label]="acceptedCountLabel">
-        <span fpcSummaryCardValue>
-          @if (statisticsLoading$ | async) {
-            <fpc-spinner size="sm" />
-          } @else if (statistics$ | async; as stats) {
-            {{ stats.acceptedCount }}
-          }
-        </span>
-      </fpc-summary-card>
-      <fpc-summary-card icon="cash-coin" [label]="pendingGrossLabel">
-        <span fpcSummaryCardValue>
-          @if (statisticsLoading$ | async) {
-            <fpc-spinner size="sm" />
-          } @else if (statistics$ | async; as stats) {
-            {{ stats.pendingGross | fpcMoney: stats.currency }}
-          }
-        </span>
-      </fpc-summary-card>
-    </fpc-summary-bar>
-    <framework-fx-notice [unconverted]="statistics()?.unconverted" />
+    <!-- The statistics count all customers: not shown embedded. -->
+    @if (!embedded()) {
+      <fpc-summary-bar [columns]="4">
+        <fpc-summary-card icon="pencil-square" [label]="draftCountLabel">
+          <span fpcSummaryCardValue>
+            @if (statisticsLoading$ | async) {
+              <fpc-spinner size="sm" />
+            } @else if (statistics$ | async; as stats) {
+              {{ stats.draftCount }}
+            }
+          </span>
+        </fpc-summary-card>
+        <fpc-summary-card icon="hourglass-split" [label]="pendingCountLabel">
+          <span fpcSummaryCardValue>
+            @if (statisticsLoading$ | async) {
+              <fpc-spinner size="sm" />
+            } @else if (statistics$ | async; as stats) {
+              {{ stats.pendingCount }}
+            }
+          </span>
+        </fpc-summary-card>
+        <fpc-summary-card icon="check2-circle" [label]="acceptedCountLabel">
+          <span fpcSummaryCardValue>
+            @if (statisticsLoading$ | async) {
+              <fpc-spinner size="sm" />
+            } @else if (statistics$ | async; as stats) {
+              {{ stats.acceptedCount }}
+            }
+          </span>
+        </fpc-summary-card>
+        <fpc-summary-card icon="cash-coin" [label]="pendingGrossLabel">
+          <span fpcSummaryCardValue>
+            @if (statisticsLoading$ | async) {
+              <fpc-spinner size="sm" />
+            } @else if (statistics$ | async; as stats) {
+              {{ stats.pendingGross | fpcMoney: stats.currency }}
+            }
+          </span>
+        </fpc-summary-card>
+      </fpc-summary-bar>
+      <framework-fx-notice [unconverted]="statistics()?.unconverted" />
+    }
 
     @if (bulkResult(); as result) {
       <fpc-alert
@@ -68,116 +73,122 @@
     }
 
     <!-- Phone: one column at a time; md and up show Statistics and Offers side by side (as billing admin). -->
-    <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
-      <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
-      <fpc-tab id="offers" [label]="tabLabel('offers')" />
-    </fpc-tab-group>
+    @if (!embedded()) {
+      <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+        <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
+        <fpc-tab id="offers" [label]="tabLabel('offers')" />
+      </fpc-tab-group>
+    }
 
     <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
-      <fpc-section-column class="d-flex d-md-flex" [class.d-none]="activeTab() !== 'statistics'">
-        <fpc-board-lane class="h-100">
-          <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-            <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-statisticsTitle">Statistics</span>
-          </fpc-lane-header>
-          <fpc-list-toolbar
-            fpcBoardLaneSearch
-            [open]="!filtersCollapsed()"
-            (openChange)="onFiltersOpenChange($event)"
-            [title]="filtersPanelTitle"
-            [activeCount]="activeFilterCount()"
-            (applied)="filterState.apply()"
-            (cleared)="onResetFilters()"
-          >
-            <span fpcListToolbarLead class="admin-offers__statistics-scope small text-body-secondary text-truncate">{{
-              statisticsScopeLabel()
-            }}</span>
-            <fpc-form-field
-              forId="offersCustomerFilter"
-              i18n-label="@@featureAdminOffers-customerFilter"
-              label="Customer"
+      @if (!embedded()) {
+        <fpc-section-column class="d-flex d-md-flex" [class.d-none]="activeTab() !== 'statistics'">
+          <fpc-board-lane class="h-100">
+            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+              <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-statisticsTitle">Statistics</span>
+            </fpc-lane-header>
+            <fpc-list-toolbar
+              fpcBoardLaneSearch
+              [open]="!filtersCollapsed()"
+              (openChange)="onFiltersOpenChange($event)"
+              [title]="filtersPanelTitle"
+              [activeCount]="activeFilterCount()"
+              (applied)="filterState.apply()"
+              (cleared)="onResetFilters()"
             >
-              <framework-billing-admin-user-select
-                inputId="offersCustomerFilter"
-                [(selectedUserId)]="filterUserId"
-              ></framework-billing-admin-user-select>
-            </fpc-form-field>
-            <fpc-form-field forId="offersFromDate" i18n-label="@@featureAdminOffers-fromDate" label="From">
-              <fpc-form-control
-                controlId="offersFromDate"
-                inputType="date"
-                [ngModel]="filterState.draft().from"
-                (ngModelChange)="filterState.patch({ from: $event })"
-                name="fromDate"
-              />
-            </fpc-form-field>
-            <fpc-form-field forId="offersToDate" i18n-label="@@featureAdminOffers-toDate" label="To">
-              <fpc-form-control
-                controlId="offersToDate"
-                inputType="date"
-                [ngModel]="filterState.draft().to"
-                (ngModelChange)="filterState.patch({ to: $event })"
-                name="toDate"
-              />
-            </fpc-form-field>
-            <fpc-form-field forId="offersGroupBy" i18n-label="@@featureAdminOffers-groupBy" label="Group by">
-              <fpc-form-control
-                controlType="select"
-                controlId="offersGroupBy"
-                [ngModel]="filterState.draft().groupBy"
-                (ngModelChange)="filterState.patch({ groupBy: $event })"
-                name="groupBy"
+              <span fpcListToolbarLead class="admin-offers__statistics-scope small text-body-secondary text-truncate">{{
+                statisticsScopeLabel()
+              }}</span>
+              <fpc-form-field
+                forId="offersCustomerFilter"
+                i18n-label="@@featureAdminOffers-customerFilter"
+                label="Customer"
               >
-                <option value="day" i18n="@@featureAdminOffers-groupByDay">Day</option>
-                <option value="month" i18n="@@featureAdminOffers-groupByMonth">Month</option>
-              </fpc-form-control>
-            </fpc-form-field>
-          </fpc-list-toolbar>
-
-          @if (statisticsError$ | async; as statsErr) {
-            <fpc-alert [flush]="true" variant="danger" [message]="statsErr" />
-          }
-
-          <fpc-panel-grid [columns]="1" [bordered]="false">
-            <fpc-panel [title]="offersChartTitle">
-              @if (statisticsLoading$ | async) {
-                <fpc-empty-state size="sm" loading />
-              } @else if (seriesChartOptions(); as chart) {
-                <apx-chart
-                  [series]="chart.series"
-                  [chart]="chart.chart"
-                  [colors]="chart.colors"
-                  [stroke]="chart.stroke"
-                  [fill]="chart.fill"
-                  [dataLabels]="chart.dataLabels"
-                  [legend]="chart.legend"
-                  [xaxis]="chart.xaxis"
-                  [yaxis]="chart.yaxis"
-                  [grid]="chart.grid"
-                  [responsive]="chart.responsive"
-                ></apx-chart>
-              } @else {
-                <fpc-empty-state
-                  size="sm"
-                  message="No statistics for the selected period."
-                  i18n-message="@@featureAdminOffers-noStatistics"
+                <framework-billing-admin-user-select
+                  inputId="offersCustomerFilter"
+                  [(selectedUserId)]="filterUserId"
+                ></framework-billing-admin-user-select>
+              </fpc-form-field>
+              <fpc-form-field forId="offersFromDate" i18n-label="@@featureAdminOffers-fromDate" label="From">
+                <fpc-form-control
+                  controlId="offersFromDate"
+                  inputType="date"
+                  [ngModel]="filterState.draft().from"
+                  (ngModelChange)="filterState.patch({ from: $event })"
+                  name="fromDate"
                 />
-              }
-            </fpc-panel>
-          </fpc-panel-grid>
-        </fpc-board-lane>
-      </fpc-section-column>
+              </fpc-form-field>
+              <fpc-form-field forId="offersToDate" i18n-label="@@featureAdminOffers-toDate" label="To">
+                <fpc-form-control
+                  controlId="offersToDate"
+                  inputType="date"
+                  [ngModel]="filterState.draft().to"
+                  (ngModelChange)="filterState.patch({ to: $event })"
+                  name="toDate"
+                />
+              </fpc-form-field>
+              <fpc-form-field forId="offersGroupBy" i18n-label="@@featureAdminOffers-groupBy" label="Group by">
+                <fpc-form-control
+                  controlType="select"
+                  controlId="offersGroupBy"
+                  [ngModel]="filterState.draft().groupBy"
+                  (ngModelChange)="filterState.patch({ groupBy: $event })"
+                  name="groupBy"
+                >
+                  <option value="day" i18n="@@featureAdminOffers-groupByDay">Day</option>
+                  <option value="month" i18n="@@featureAdminOffers-groupByMonth">Month</option>
+                </fpc-form-control>
+              </fpc-form-field>
+            </fpc-list-toolbar>
 
-      <fpc-section-column class="d-md-flex" [class.d-none]="activeTab() !== 'offers'">
+            @if (statisticsError$ | async; as statsErr) {
+              <fpc-alert [flush]="true" variant="danger" [message]="statsErr" />
+            }
+
+            <fpc-panel-grid [columns]="1" [bordered]="false">
+              <fpc-panel [title]="offersChartTitle">
+                @if (statisticsLoading$ | async) {
+                  <fpc-empty-state size="sm" loading />
+                } @else if (seriesChartOptions(); as chart) {
+                  <apx-chart
+                    [series]="chart.series"
+                    [chart]="chart.chart"
+                    [colors]="chart.colors"
+                    [stroke]="chart.stroke"
+                    [fill]="chart.fill"
+                    [dataLabels]="chart.dataLabels"
+                    [legend]="chart.legend"
+                    [xaxis]="chart.xaxis"
+                    [yaxis]="chart.yaxis"
+                    [grid]="chart.grid"
+                    [responsive]="chart.responsive"
+                  ></apx-chart>
+                } @else {
+                  <fpc-empty-state
+                    size="sm"
+                    message="No statistics for the selected period."
+                    i18n-message="@@featureAdminOffers-noStatistics"
+                  />
+                }
+              </fpc-panel>
+            </fpc-panel-grid>
+          </fpc-board-lane>
+        </fpc-section-column>
+      }
+
+      <fpc-section-column class="d-md-flex" [class.d-none]="!embedded() && activeTab() !== 'offers'">
         <fpc-board-lane class="h-100">
-          <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-            <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-mobileOffers">Offers</span>
-          </fpc-lane-header>
+          @if (!embedded()) {
+            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+              <span fpcLaneHeaderTitle i18n="@@featureAdminOffers-mobileOffers">Offers</span>
+            </fpc-lane-header>
+          }
           <!-- Server-paged offers: State · Offer number · customer · total · dates; ⋮ Edit / Preview / Download PDF /
                Audit / Archive / Send / Revoke / Delete / Copy ID; bulk Archive / Revoke / Delete drafts. -->
           <fpc-data-table
             class="flex-grow-1 min-h-0"
             [ariaLabel]="pageTitle"
-            [columns]="columns"
+            [columns]="tableColumns()"
             [rows]="offers()"
             paging="server"
             [total]="total()"
@@ -186,7 +197,7 @@
             persistKey="decabill-admin-offers"
             [(query)]="paging.search"
             [searchPlaceholder]="searchPlaceholder"
-            showFilterButton
+            [showFilterButton]="!embedded()"
             [(filtersOpen)]="offerFiltersOpen"
             [filtersActive]="offersUserId() ? 1 : 0"
             (filtersApplied)="applyOfferFilters()"
@@ -213,17 +224,19 @@
             >
               <i class="bi bi-plus-lg" aria-hidden="true"></i>
             </fpc-button>
-            <fpc-form-field
-              fpcDataTableFilters
-              forId="offersTableCustomerFilter"
-              i18n-label="@@featureAdminOffers-customerFilter"
-              label="Customer"
-            >
-              <framework-billing-admin-user-select
-                inputId="offersTableCustomerFilter"
-                [(selectedUserId)]="offersUserIdDraft"
-              ></framework-billing-admin-user-select>
-            </fpc-form-field>
+            @if (!embedded()) {
+              <fpc-form-field
+                fpcDataTableFilters
+                forId="offersTableCustomerFilter"
+                i18n-label="@@featureAdminOffers-customerFilter"
+                label="Customer"
+              >
+                <framework-billing-admin-user-select
+                  inputId="offersTableCustomerFilter"
+                  [(selectedUserId)]="offersUserIdDraft"
+                ></framework-billing-admin-user-select>
+              </fpc-form-field>
+            }
 
             <fpc-button
               fpcDataTableBatch
@@ -566,13 +579,16 @@
     i18n-title="@@featureAdminOffers-createDetailsCardTitle"
     data-testid="admin-offers-create-details-card"
   >
-    <fpc-form-field forId="createOfferCustomer" i18n-label="@@featureAdminOffers-customer" label="Customer">
-      <framework-billing-admin-user-select
-        inputId="createOfferCustomer"
-        #createOfferUserSelect
-        [(selectedUserId)]="createUserId"
-      ></framework-billing-admin-user-select>
-    </fpc-form-field>
+    <!-- Embedded the customer is preset (the profile's customer). -->
+    @if (!embedded()) {
+      <fpc-form-field forId="createOfferCustomer" i18n-label="@@featureAdminOffers-customer" label="Customer">
+        <framework-billing-admin-user-select
+          inputId="createOfferCustomer"
+          #createOfferUserSelect
+          [(selectedUserId)]="createUserId"
+        ></framework-billing-admin-user-select>
+      </fpc-form-field>
+    }
     <fpc-form-field forId="createExpiresAt" i18n-label="@@featureAdminOffers-expiresAt" label="Expires at">
       <fpc-form-control
         controlId="createExpiresAt"

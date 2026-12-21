@@ -136,7 +136,7 @@ Base path `/admin/billing/inventory`, `ADMIN` role and PAT scope `inventory:admi
 - `GET summary`
 - `GET|POST warehouses`, `GET|POST|DELETE warehouses/{id}`, `POST warehouses/{id}/compartments`
 - `GET compartments` (`warehouseId`, `activeOnly`), `GET|POST|DELETE compartments/{id}`, `GET compartments/{id}/stock`
-- `GET|POST articles` (`activeOnly`, `lowStockOnly`), `GET|POST|DELETE articles/{id}`, `GET articles/{id}/stock` (`withStockOnly`)
+- `GET|POST articles` (`activeOnly`, `lowStockOnly`, `supplierId`: one supplier's articles, used by the [supplier detail page](./supplier-profiles.md#detail-page)), `GET|POST|DELETE articles/{id}`, `GET articles/{id}/stock` (`withStockOnly`)
 - `GET|POST articles/{articleId}/images` (multipart `file`, `altText`), `PATCH|DELETE articles/{articleId}/images/{imageId}` (`altText`, `position`), `GET articles/{articleId}/images/{imageId}/content`
 - `POST stock` (map with quantity 0), `GET|DELETE stock/{id}`
 - `GET movements` (`type`, `articleId`, `compartmentId`, `warehouseId`, `requestId`, `lendingId`, `serialNumber`), `GET movements/{id}`, `GET movements/{id}/pdf`

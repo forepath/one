@@ -114,16 +114,17 @@ Die Abrechnungsdaten der Kunden liegen in `billing_customer_profiles` (ein Profi
 | POST    | `/admin/billing/customer-profiles/{id}/data`                  | Schlüssel für eigene Daten hinzufügen (409, falls vorhanden)             |
 | POST    | `/admin/billing/customer-profiles/{id}/data/{key}`            | Wert eigener Daten ändern (404, falls nicht vorhanden)                   |
 | DELETE  | `/admin/billing/customer-profiles/{id}/data/{key}`            | Schlüssel für eigene Daten löschen (404, falls nicht vorhanden)          |
-| GET     | `/admin/billing/customer-profiles/{id}/trust-score`           | Neu berechnete Details zum Vertrauensscore                               |
+| GET     | `/admin/billing/customer-profiles/{id}/overview`              | Kontext der Detailseite (Vertrauen, Konto, Kennzahlen)                   |
+| GET     | `/admin/billing/customer-profiles/{id}/trust-score`           | Details zum Vertrauensscore (neu berechnet, wenn veraltet)               |
 | POST    | `/admin/billing/customer-profiles/{id}/trust-score/recompute` | Neuberechnung des Vertrauensscores erzwingen                             |
 | POST    | `/admin/billing/customer-profiles`                            | Für einen Benutzer anlegen                                               |
 | POST    | `/admin/billing/customer-profiles/{id}`                       | Ändern                                                                   |
 | DELETE  | `/admin/billing/customer-profiles/{id}`                       | Löschen (gesperrt, wenn der Benutzer Rechnungen oder Abonnements hat)    |
 
 Die Selbstbedienung über `GET/POST /customer-profile` bleibt für Endbenutzer erhalten und liefert `customData` **nie** zurück. Siehe [Kundenprofile](./customer-profiles.md).
-Das Vertrauensranking bleibt Admins vorbehalten. Siehe [Kunden-Vertrauensscore](./customer-trust-score.md).
+Das Vertrauensranking bleibt Admins vorbehalten. Siehe [Profil-Vertrauensscore](./customer-trust-score.md).
 
-**Frontend:** `/administration/customer-profiles` in der Billing Console.
+**Frontend:** `/administration/customer-profiles` in der Billing Console; eine Zeile öffnet die Detailseite des Profils (siehe [Kundenprofile](./customer-profiles.md#detailseite)).
 
 ## Abrechnungsprofile der Lieferanten (Admin)
 
@@ -221,7 +222,7 @@ Unter **[Webhooks](./webhooks.md)** finden Sie Payload-Umschlag, Signierung und 
 - **[Lieferantenprofile](./supplier-profiles.md)**: Verwaltung der Lieferantenprofile durch Admins (Kreditoren)
 - **[Mitarbeiterprofile](./employee-profiles.md)**: Personaldatensätze von Admins und Managern, nur für Admins (`/administration/employee-profiles`)
 - **[Lieferantenrechnungen](./supplier-invoices.md)**: Ausgabenrechnungen von Lieferanten (Kreditoren)
-- **[Kunden-Vertrauensscore](./customer-trust-score.md)**: Ampel-Ranking in den Kundenprofilen, nur für Admins
+- **[Profil-Vertrauensscore](./customer-trust-score.md)**: Ampel-Ranking der Kunden-, Lieferanten- und Mitarbeiterprofile, nur für Admins
 - **[Projekte](./projects.md)**: Verwaltung von Projekten und Aufwandsabrechnung durch Admins (`/administration/projects`)
 - **[Webhooks](./webhooks.md)**: Auf den Mandanten beschränkte ausgehende Benachrichtigungsendpunkte (`/webhooks`)
 - **[Servicetypen und Tarife](./service-types-and-plans.md)**: Katalogverwaltung in der Billing Console

@@ -77,6 +77,13 @@ export class UsersController {
     return this.usersService.unlockUser(id, req?.user?.id, this.actorRole(req));
   }
 
+  /** Signs the account out everywhere (interactive and app sessions); not for the caller's own account. */
+  @Post(':id/sessions/revoke')
+  @HttpCode(HttpStatus.OK)
+  async revokeSessions(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @Req() req?: RequestWithUser) {
+    return this.usersService.revokeSessions(id, req?.user?.id, this.actorRole(req));
+  }
+
   @Post(':id/confirm-email')
   @HttpCode(HttpStatus.OK)
   async confirmEmail(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string, @Req() req?: RequestWithUser) {

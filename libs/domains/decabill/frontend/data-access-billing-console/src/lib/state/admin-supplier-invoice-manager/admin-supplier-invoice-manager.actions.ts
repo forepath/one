@@ -26,7 +26,7 @@ export const loadAdminSupplierInvoiceSummaryFailure = createAction(
 
 export const loadAdminSupplierInvoiceManager = createAction(
   '[AdminSupplierInvoiceManager] Load Invoices',
-  props<{ search?: string; status?: string; page?: number; pageSize?: number }>(),
+  props<{ search?: string; status?: string; supplierId?: string; page?: number; pageSize?: number }>(),
 );
 export const loadAdminSupplierInvoiceManagerSuccess = createAction(
   '[AdminSupplierInvoiceManager] Load Invoices Success',

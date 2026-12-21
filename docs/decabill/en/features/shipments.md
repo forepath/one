@@ -50,7 +50,7 @@ Each shipment can carry the **carrier cost** (net, any status), booked as an exp
 | `GET /shipments`                                                 | `orders:read`     | Own shipped / delivered shipments (`limit`, `offset`)                 |
 | `GET /shipments/summary`                                         | `orders:read`     | Counts of own shipped / delivered shipments                           |
 | `GET /shipments/{id}`                                            | `orders:read`     | One own shipment with its contents                                    |
-| `GET /admin/billing/shipments`                                   | `inventory:admin` | List (`status`, `search`, `limit`, `offset`)                          |
+| `GET /admin/billing/shipments`                                   | `inventory:admin` | List (`status`, `userId`, `search`, `limit`, `offset`)                |
 | `GET /admin/billing/shipments/summary`                           | `inventory:admin` | Counts per status                                                     |
 | `GET /admin/billing/shipments/{id}`                              | `inventory:admin` | One shipment                                                          |
 | `GET /admin/billing/shipments/for-request/{requestId}`           | `inventory:admin` | Open shipments a request may join                                     |

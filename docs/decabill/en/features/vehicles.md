@@ -278,7 +278,7 @@ All admin routes are under `/admin/billing`:
 | Files       | `GET/POST vehicles/attachments/{ownerType}/{ownerId}`, `POST vehicles/attachments/{id}/spool`, `GET vehicles/attachments/{id}/download`, `GET vehicles/attachments/{id}/preview`, `DELETE vehicles/attachments/{id}`       |
 | Maps        | `GET vehicles/geo/config`, `GET vehicles/geo/search`, `GET vehicles/geo/reverse`                                                                                                                                           |
 
-All lists are paged like the other admin lists: `limit` (1 to 500, default 50), `offset` and `search`, answered as `{ items, total, limit, offset }`. Customer route: `GET /projects/{projectId}/trips` (`limit`, `offset`). The full schema is in the [OpenAPI specification](../api-reference/README.md).
+All lists are paged like the other admin lists: `limit` (1 to 500, default 50), `offset` and `search`, answered as `{ items, total, limit, offset }`. The trip, fuel entry, accident and licence check lists also take an optional `driverUserId` (UUID) to list one driver's records (used by the employee detail page, see [Employee profiles](./employee-profiles.md#detail-page)). Customer route: `GET /projects/{projectId}/trips` (`limit`, `offset`). The full schema is in the [OpenAPI specification](../api-reference/README.md).
 
 ## Related documentation
 

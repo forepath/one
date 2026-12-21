@@ -1,0 +1,85 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  AdminAccountingService,
+  AdminCostCentersService,
+  AdminInventoryService,
+  AdminProjectsService,
+  AdminSupplierInvoicesService,
+  AdminVehiclesService,
+  VehiclesFacade,
+} from '@forepath/decabill/frontend/data-access-billing-console';
+import { AuthService } from '@forepath/identity/frontend';
+import { BehaviorSubject, of } from 'rxjs';
+
+import { VehicleFuelFormComponent } from '../vehicle-fuel-form/vehicle-fuel-form.component';
+
+import { VehicleFuelListComponent } from './vehicle-fuel-list.component';
+
+/** Service stub: every method answers `value` (an empty page by default). */
+const anyService = (value: unknown = { items: [], total: 0 }) =>
+  new Proxy({} as Record<string, jest.Mock>, {
+    get: (target, key: string) => (target[key] ??= jest.fn(() => of(value))),
+  });
+/** Facade stub: streams answer an empty resource, methods are mocks. */
+const facadeStub = (values: Record<string, unknown>) =>
+  new Proxy(values as Record<string, unknown> & { load: jest.Mock }, {
+    get: (target, key: string) =>
+      (target[key] ??= key.endsWith('$')
+        ? new BehaviorSubject({ data: null, loading: false, error: null })
+        : jest.fn()),
+  });
+
+describe('VehicleFuelListComponent', () => {
+  let facade: Record<string, unknown> & { load: jest.Mock };
+
+  function create(inputs: Record<string, unknown> = {}) {
+    facade = facadeStub({
+      viewTenantId$: new BehaviorSubject<string | null>(null),
+      fuel$: new BehaviorSubject({ data: { items: [], total: 0 }, loading: false, error: null }),
+      mutating$: new BehaviorSubject(false),
+      mutationError$: new BehaviorSubject<string | null>(null),
+      lastMutation$: new BehaviorSubject<unknown>(null),
+    });
+    TestBed.configureTestingModule({
+      imports: [VehicleFuelListComponent],
+      providers: [
+        { provide: VehiclesFacade, useValue: facade },
+        { provide: AdminVehiclesService, useValue: anyService() },
+        { provide: AdminProjectsService, useValue: anyService() },
+        { provide: AdminSupplierInvoicesService, useValue: anyService() },
+        { provide: AdminAccountingService, useValue: anyService() },
+        { provide: AdminCostCentersService, useValue: anyService([]) },
+        { provide: AdminInventoryService, useValue: anyService() },
+        { provide: AuthService, useValue: { listUsers: jest.fn(() => of([])) } },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(VehicleFuelListComponent);
+
+    for (const [key, value] of Object.entries(inputs)) fixture.componentRef.setInput(key, value);
+
+    fixture.detectChanges();
+
+    return fixture;
+  }
+
+  const lastParams = () => facade.load.mock.calls.filter(([request]) => request.key === 'fuel').pop()?.[0].params;
+  const form = (fixture: ReturnType<typeof create>) =>
+    fixture.debugElement.query((el) => el.componentInstance instanceof VehicleFuelFormComponent)
+      .componentInstance as VehicleFuelFormComponent;
+
+  it('loads all entries without a driver filter and no driver preset by default', () => {
+    const fixture = create();
+
+    expect(lastParams()).toEqual(expect.objectContaining({ driverUserId: undefined, offset: 0 }));
+    expect(form(fixture).presetDriverUserId()).toBeNull();
+  });
+
+  it('filters by the driver and presets the driver of new entries', () => {
+    const fixture = create({ driverUserId: 'u1', driverName: 'Jane Doe' });
+
+    expect(lastParams()).toEqual(expect.objectContaining({ driverUserId: 'u1', vehicleId: undefined }));
+    expect(form(fixture).presetDriverUserId()).toBe('u1');
+    expect(form(fixture).presetDriverName()).toBe('Jane Doe');
+  });
+});

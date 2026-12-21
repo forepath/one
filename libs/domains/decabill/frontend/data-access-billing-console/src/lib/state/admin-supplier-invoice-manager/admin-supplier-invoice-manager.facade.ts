@@ -70,7 +70,13 @@ export class AdminSupplierInvoiceManagerFacade {
   }
 
   /** Loads page 1 (or the given page) of the filtered list; the page replaces the current rows. */
-  loadInvoices(params?: { search?: string; status?: string; page?: number; pageSize?: number }): void {
+  loadInvoices(params?: {
+    search?: string;
+    status?: string;
+    supplierId?: string;
+    page?: number;
+    pageSize?: number;
+  }): void {
     this.store.dispatch(loadAdminSupplierInvoiceManager(params ?? {}));
   }
 
@@ -84,6 +90,7 @@ export class AdminSupplierInvoiceManagerFacade {
           loadAdminSupplierInvoiceManager({
             search: state.search ?? undefined,
             status: state.status ?? undefined,
+            supplierId: state.supplierId ?? undefined,
             page,
             pageSize: pageSize ?? state.pageSize,
           }),

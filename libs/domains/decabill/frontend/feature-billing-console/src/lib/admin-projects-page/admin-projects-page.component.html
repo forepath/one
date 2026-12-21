@@ -1,5 +1,7 @@
-<div class="admin-projects-container border-top d-flex flex-column flex-grow-1 min-h-0">
-  <fpc-page-header [title]="pageTitle" />
+<div class="admin-projects-container d-flex flex-column flex-grow-1 min-h-0" [class.border-top]="!embedded()">
+  @if (!embedded()) {
+    <fpc-page-header [title]="pageTitle" />
+  }
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
     @if (bulkResult(); as result) {
@@ -13,27 +15,34 @@
       />
     }
 
-    <!-- Phone: one column at a time; md and up show Statistics and Projects side by side (as offers). -->
-    <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
-      <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
-      <fpc-tab id="projects" [label]="tabLabel('projects')" />
-    </fpc-tab-group>
+    <!-- Phone: one column at a time; md and up show Statistics and Projects side by side (as offers). Embedded: the
+         list only (the statistics count all customers). -->
+    @if (!embedded()) {
+      <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
+        <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
+        <fpc-tab id="projects" [label]="tabLabel('projects')" />
+      </fpc-tab-group>
+    }
 
     <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
-      <fpc-section-column class="d-flex d-md-flex" [class.d-none]="activeTab() !== 'statistics'">
-        <framework-admin-projects-statistics-lane class="h-100" (projectOpen)="openProjectById($event)" />
-      </fpc-section-column>
+      @if (!embedded()) {
+        <fpc-section-column class="d-flex d-md-flex" [class.d-none]="activeTab() !== 'statistics'">
+          <framework-admin-projects-statistics-lane class="h-100" (projectOpen)="openProjectById($event)" />
+        </fpc-section-column>
+      }
 
-      <fpc-section-column class="d-md-flex" [class.d-none]="activeTab() !== 'projects'">
+      <fpc-section-column class="d-md-flex" [class.d-none]="!embedded() && activeTab() !== 'projects'">
         <fpc-board-lane class="h-100">
-          <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
-            <span fpcLaneHeaderTitle i18n="@@featureAdminProjects-projectsLane">Projects</span>
-          </fpc-lane-header>
+          @if (!embedded()) {
+            <fpc-lane-header fpcBoardLaneHeader flush visibility="md-up">
+              <span fpcLaneHeaderTitle i18n="@@featureAdminProjects-projectsLane">Projects</span>
+            </fpc-lane-header>
+          }
           <!-- One data list: state, project (link to the board), facts, customer; row menu Edit / Delete; bulk Archive / Delete. -->
           <fpc-data-table
             class="flex-grow-1 min-h-0"
             [ariaLabel]="pageTitle"
-            [columns]="columns"
+            [columns]="tableColumns()"
             [rows]="projects()"
             [rowLink]="projectLink"
             paging="server"
@@ -124,20 +133,23 @@
     data-testid="create-project-details-card"
   >
     <div class="d-flex flex-column gap-3">
-      <fpc-form-field
-        forId="createProjectUser"
-        i18n-label="@@featureAdminProjects-colCustomer"
-        label="Customer"
-        required
-      >
-        <framework-billing-admin-user-select
-          #createUserSelect
-          inputId="createProjectUser"
-          [users]="usersWithoutProject()"
-          [(selectedUserId)]="createForm.userId"
-          [required]="true"
-        />
-      </fpc-form-field>
+      <!-- Embedded the customer is preset (the profile's customer). -->
+      @if (!embedded()) {
+        <fpc-form-field
+          forId="createProjectUser"
+          i18n-label="@@featureAdminProjects-colCustomer"
+          label="Customer"
+          required
+        >
+          <framework-billing-admin-user-select
+            #createUserSelect
+            inputId="createProjectUser"
+            [users]="usersWithoutProject()"
+            [(selectedUserId)]="createForm.userId"
+            [required]="true"
+          />
+        </fpc-form-field>
+      }
       <fpc-form-field forId="createProjectName" i18n-label="@@featureAdminProjects-nameLabel" label="Name" required>
         <fpc-form-control controlId="createProjectName" [(ngModel)]="createForm.name" name="createName" required />
       </fpc-form-field>

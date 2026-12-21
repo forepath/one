@@ -1,5 +1,7 @@
 <fpc-data-table
-  nested
+  [nested]="nested()"
+  [class.flex-grow-1]="!nested()"
+  [class.min-h-0]="!nested()"
   [ariaLabel]="tableLabel"
   [columns]="columns"
   [rows]="items()"

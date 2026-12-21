@@ -5,6 +5,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  input,
   LOCALE_ID,
   OnInit,
   signal,
@@ -182,6 +183,11 @@ function isUnsentOffer(offer: Pick<AdminOfferListItem, 'status' | 'sentAt'>): bo
   return offer.status === 'archived' && !offer.sentAt;
 }
 
+/**
+ * Offers of all customers (statistics and list) with their actions. Embedded (`embeddedUserId` set, e.g. a tab of the
+ * customer profile): one customer's offers with the same actions; no page header, statistics, customer filter or
+ * customer column, and new offers are created for that customer.
+ */
 @Component({
   selector: 'framework-admin-offers-page',
   standalone: true,
@@ -261,6 +267,10 @@ export class AdminOffersPageComponent implements OnInit {
   private readonly datePipe = inject(DatePipe);
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
+
+  /** Customer whose offers the page shows inside another page (profile tab); null = the routed page. */
+  readonly embeddedUserId = input<string | null>(null);
+  readonly embedded = computed(() => !!this.embeddedUserId());
 
   /** Phone column switch (md and up show both columns side by side); statistics first, as billing admin. */
   readonly activeTab = signal<AdminOffersTab>('statistics');
@@ -388,6 +398,8 @@ export class AdminOffersPageComponent implements OnInit {
   readonly offerFiltersOpen = signal(false);
   readonly offersUserId = signal('');
   offersUserIdDraft = '';
+  /** Customer the list is loaded for: the embedding page's customer, else the applied filter. */
+  private readonly listUserId = computed(() => this.embeddedUserId() || this.offersUserId());
 
   /**
    * Search + page + size + customer → `GET /admin/billing/offers?limit&offset&search&userId` (replace-page).
@@ -397,11 +409,11 @@ export class AdminOffersPageComponent implements OnInit {
     (query) =>
       this.facade.loadOffers({
         search: query.search,
-        userId: untracked(this.offersUserId) || undefined,
+        userId: untracked(this.listUserId) || undefined,
         page: query.page,
         pageSize: query.pageSize,
       }),
-    { url: 'off-', filters: () => this.offersUserId() },
+    { url: 'off-', filters: () => this.listUserId() },
   );
 
   readonly columns: FpcTableColumn<AdminOfferListItem>[] = [
@@ -451,6 +463,11 @@ export class AdminOffersPageComponent implements OnInit {
       hidden: true,
     },
   ];
+
+  /** Embedded: one customer's offers, so no customer column. */
+  readonly tableColumns = computed(() =>
+    this.embedded() ? this.columns.filter((column) => column.id !== 'customer') : this.columns,
+  );
 
   readonly auditLabel = $localize`:@@featureAdminOffers-audit:Audit log`;
   readonly sendLabel = $localize`:@@featureAdminOffers-archive:Send to customer`;
@@ -1089,7 +1106,8 @@ export class AdminOffersPageComponent implements OnInit {
     this.createNote = '';
     this.createReferences.set(emptyCustomerReferencesForm());
     this.createReferenceRequired = false;
-    this.createUserId = '';
+    // Embedded the customer is preset (the profile's customer, no picker).
+    this.createUserId = this.embeddedUserId() ?? '';
     this.createLineItems = [createEmptyOfferFormLine()];
     showBillingModal(this.createModalOpen);
     queueMicrotask(() => this.createOfferUserSelect?.reset());
@@ -1362,6 +1380,9 @@ export class AdminOffersPageComponent implements OnInit {
   readonly downloadError = signal<string | null>(null);
 
   private loadStatistics(): void {
+    // The statistics count all customers: not shown embedded.
+    if (this.embedded()) return;
+
     this.facade.loadStatistics({
       from: this.fromDate(),
       to: this.toDate(),

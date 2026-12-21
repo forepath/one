@@ -5,6 +5,7 @@ import {
   DestroyRef,
   effect,
   inject,
+  input,
   OnInit,
   signal,
   untracked,
@@ -116,6 +117,10 @@ export function adminSuspendedServiceState(cause: string | null | undefined): Fp
   };
 }
 
+/**
+ * Subscriptions of all customers with their actions. Embedded (`embeddedUserId` set, e.g. a tab of the customer
+ * profile): one customer's subscriptions with the same actions; no page header, summary or customer column.
+ */
 @Component({
   selector: 'framework-admin-subscriptions-page',
   standalone: true,
@@ -163,6 +168,10 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly datePipe = inject(DatePipe);
 
+  /** Customer whose subscriptions the page shows inside another page (profile tab); null = the routed page. */
+  readonly embeddedUserId = input<string | null>(null);
+  readonly embedded = computed(() => !!this.embeddedUserId());
+
   readonly pageTitle = $localize`:@@featureAdminSubscriptions-title:Subscriptions`;
   readonly searchPlaceholder = $localize`:@@featureAdminSubscriptions-searchPlaceholder:Search subscriptions`;
 
@@ -200,8 +209,15 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   readonly loading$ = this.facade.loading$;
   readonly total = toSignal(this.facade.total$, { initialValue: 0 });
   readonly error = toSignal(this.facade.error$, { initialValue: null });
-  /** Search + page + page size → `GET /admin/billing/subscriptions?limit&offset&search` (replace-page). */
-  readonly paging = dbServerPaging((query) => this.facade.loadSubscriptions(query));
+  /** Search + page + page size (+ embedded customer) → `GET /admin/billing/subscriptions?limit&offset&search&userId`. */
+  readonly paging = dbServerPaging(
+    (query) => {
+      const userId = this.embeddedUserId();
+
+      this.facade.loadSubscriptions(userId ? { ...query, userId } : query);
+    },
+    { filters: () => this.embeddedUserId() },
+  );
 
   readonly servicesLabel = $localize`:@@featureAdminSubscriptions-services:Services`;
   readonly usageMetersLabel = $localize`:@@featureAdminSubscriptions-usageMeters:Usage meters`;
@@ -257,6 +273,11 @@ export class AdminSubscriptionsPageComponent implements OnInit {
       priority: 2,
     },
   ];
+
+  /** Embedded: one customer's subscriptions, so no customer column. */
+  readonly tableColumns = computed(() =>
+    this.embedded() ? this.columns.filter((column) => column.id !== 'customer') : this.columns,
+  );
 
   /** Usage meters of a contract (row detail): Meter · value · included / billable · charge. */
   readonly meterColumns: FpcTableColumn<SubscriptionMeterSummary>[] = [
@@ -414,7 +435,9 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.adminBillingFacade.loadSummary();
+    // The summary counts all customers: not shown embedded.
+    if (!this.embedded()) this.adminBillingFacade.loadSummary();
+
     this.metersFacade.loadMeters();
     this.registerModalCloseWatchers();
 

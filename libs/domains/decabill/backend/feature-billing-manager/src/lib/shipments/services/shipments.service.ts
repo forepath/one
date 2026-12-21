@@ -100,6 +100,7 @@ export class ShipmentsService {
     const { items, total } = await this.shipments.findAll(query.limit ?? DEFAULT_PAGE_SIZE, query.offset ?? 0, {
       status: query.status,
       search: query.search,
+      userId: query.userId,
     });
 
     return { items: await this.toResponses(items, true), total };

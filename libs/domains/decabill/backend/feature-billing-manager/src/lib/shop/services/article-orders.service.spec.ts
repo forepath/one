@@ -143,6 +143,32 @@ describe('ArticleOrdersService', () => {
     ordersRepository.countUnconfirmedOrders.mockResolvedValue(0);
   });
 
+  describe('list', () => {
+    beforeEach(() => ordersRepository.findAll.mockResolvedValue({ items: [], total: 0 }));
+
+    it('narrows the administration list to one customer by the query user id', async () => {
+      await service.list(undefined, { userId: 'u2', status: ArticleOrderStatus.BACKORDERED, search: 'x' } as never);
+
+      expect(ordersRepository.findAll).toHaveBeenCalledWith(25, 0, {
+        userId: 'u2',
+        status: ArticleOrderStatus.BACKORDERED,
+        search: 'x',
+      });
+    });
+
+    it('keeps the customer list on the caller even when a query user id is passed', async () => {
+      await service.list('u1', { userId: 'u2' } as never);
+
+      expect(ordersRepository.findAll).toHaveBeenCalledWith(25, 0, expect.objectContaining({ userId: 'u1' }));
+    });
+
+    it('lists the whole tenant without a user id', async () => {
+      await service.list(undefined, {});
+
+      expect(ordersRepository.findAll).toHaveBeenCalledWith(25, 0, expect.objectContaining({ userId: undefined }));
+    });
+  });
+
   it('caps orders that wait for confirmation per customer', async () => {
     ordersRepository.countUnconfirmedOrders.mockResolvedValue(5);
 

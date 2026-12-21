@@ -90,6 +90,10 @@ export class VehicleFuelService {
       qb.andWhere('f.vehicle_id = :vehicleId', { vehicleId: query.vehicleId });
     }
 
+    if (query.driverUserId) {
+      qb.andWhere('f.driver_user_id = :driverUserId', { driverUserId: query.driverUserId });
+    }
+
     if (query.from) {
       qb.andWhere('f.fueled_at >= :from', { from: new Date(query.from) });
     }

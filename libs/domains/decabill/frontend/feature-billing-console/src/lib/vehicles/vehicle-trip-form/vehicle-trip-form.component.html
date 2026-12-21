@@ -135,40 +135,45 @@
       </div>
     </div>
   </fpc-item-card>
-  <fpc-item-card
-    class="d-block mb-3"
-    title="Driver"
-    i18n-title="@@featureVehiclesTrip-driverCardTitle"
-    data-testid="vehicle-trip-driver-card"
-  >
-    <div class="row g-3 mb-3">
-      <div class="col-sm-6">
-        <fpc-form-field
-          forId="vehicleTripDriverUser"
-          i18n-label="@@featureVehiclesTrip-driverUser"
-          label="Driver (user)"
-        >
-          <framework-billing-admin-user-select inputId="vehicleTripDriverUser" [(selectedUserId)]="form.driverUserId" />
-        </fpc-form-field>
+  @if (!driverLocked()) {
+    <fpc-item-card
+      class="d-block mb-3"
+      title="Driver"
+      i18n-title="@@featureVehiclesTrip-driverCardTitle"
+      data-testid="vehicle-trip-driver-card"
+    >
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleTripDriverUser"
+            i18n-label="@@featureVehiclesTrip-driverUser"
+            label="Driver (user)"
+          >
+            <framework-billing-admin-user-select
+              inputId="vehicleTripDriverUser"
+              [(selectedUserId)]="form.driverUserId"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="vehicleTripDriverName"
+            i18n-label="@@featureVehiclesTrip-driverName"
+            label="Driver name"
+            i18n-hint="@@featureVehiclesTrip-driverNameHint"
+            hint="For drivers without a user account."
+          >
+            <fpc-form-control
+              controlId="vehicleTripDriverName"
+              name="vehicleTripDriverName"
+              [maxLength]="255"
+              [(ngModel)]="form.driverName"
+            />
+          </fpc-form-field>
+        </div>
       </div>
-      <div class="col-sm-6">
-        <fpc-form-field
-          forId="vehicleTripDriverName"
-          i18n-label="@@featureVehiclesTrip-driverName"
-          label="Driver name"
-          i18n-hint="@@featureVehiclesTrip-driverNameHint"
-          hint="For drivers without a user account."
-        >
-          <fpc-form-control
-            controlId="vehicleTripDriverName"
-            name="vehicleTripDriverName"
-            [maxLength]="255"
-            [(ngModel)]="form.driverName"
-          />
-        </fpc-form-field>
-      </div>
-    </div>
-  </fpc-item-card>
+    </fpc-item-card>
+  }
   @if (isPrivate) {
     <p class="small text-body-secondary" i18n="@@featureVehiclesTrip-privateHint">
       Private trips are recorded with date, time and kilometres only: no locations, purpose or project.

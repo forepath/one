@@ -1,6 +1,8 @@
 import { createJsonAes256GcmTransformer } from '@forepath/shared/backend';
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 
+import { CustomerTrustLevel } from '../trust-score/trust-score.types';
+
 /**
  * Employee profile of an admin or manager account (`EMP-{nnnnnn}`): contact and address data of the staff member,
  * maintained by admins only. Bound to one user; it keeps its own tenant so it survives a demotion or the deletion of
@@ -73,6 +75,15 @@ export class EmployeeProfileEntity {
 
   @Column({ type: 'varchar', length: 3, nullable: true, name: 'hourly_cost_rate_currency' })
   hourlyCostRateCurrency?: string | null;
+
+  @Column({ type: 'integer', nullable: true, name: 'trust_score' })
+  trustScore?: number | null;
+
+  @Column({ type: 'varchar', length: 16, nullable: true, name: 'trust_level' })
+  trustLevel?: CustomerTrustLevel | null;
+
+  @Column({ type: 'timestamp', nullable: true, name: 'trust_score_updated_at' })
+  trustScoreUpdatedAt?: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

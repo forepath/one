@@ -1,5 +1,5 @@
 import { UserRole } from '@forepath/identity/backend';
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 import { UsersService } from './users.service';
 
@@ -169,6 +169,30 @@ describe('UsersService', () => {
         'password_changed',
       );
       expect(mockUsersRepository.incrementTokenVersion).not.toHaveBeenCalled();
+    });
+
+    it('signing out everywhere ends sessions and app sessions but keeps PATs', async () => {
+      await expect(sessionAwareService.revokeSessions('user-1', 'admin-1', UserRole.ADMIN)).resolves.toEqual({
+        message: expect.any(String),
+      });
+
+      expect(userSessionService.invalidateUserSessions).toHaveBeenCalledWith('user-1', 'credentials', 'admin_revoked');
+    });
+
+    it('never signs out the caller own account everywhere', async () => {
+      await expect(sessionAwareService.revokeSessions('user-1', 'user-1', UserRole.ADMIN)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(userSessionService.invalidateUserSessions).not.toHaveBeenCalled();
+    });
+
+    it('does not let a manager sign out an administrative account', async () => {
+      mockUsersRepository.findByIdForTenant.mockResolvedValue({ ...target, role: UserRole.ADMIN });
+
+      await expect(sessionAwareService.revokeSessions('user-1', 'manager-1', UserRole.MANAGER)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(userSessionService.invalidateUserSessions).not.toHaveBeenCalled();
     });
 
     it('an authenticator reset ends the interactive sessions', async () => {
@@ -728,6 +752,57 @@ describe('UsersService', () => {
         ForbiddenException,
       );
       await expect(service.update('t', { email: 'z@example.com' }, UserRole.USER)).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('deletion guard', () => {
+    const target = {
+      id: 'user-1',
+      email: 'user@example.com',
+      role: UserRole.USER,
+      createdAt: new Date('2026-01-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    };
+    const withGuard = (guard: { assertCanDeleteUser: jest.Mock }) =>
+      new UsersService(
+        mockUsersRepository as any,
+        mockStatisticsService as any,
+        null,
+        mockEmailDispatcher as any,
+        null,
+        null,
+        guard as any,
+      );
+
+    beforeEach(() => {
+      mockUsersRepository.findByIdForTenant.mockResolvedValue(target);
+    });
+
+    it('deletes when the guard allows it', async () => {
+      const guard = { assertCanDeleteUser: jest.fn().mockResolvedValue(undefined) };
+
+      await withGuard(guard).remove('user-1', 'admin-1', UserRole.ADMIN);
+
+      expect(guard.assertCanDeleteUser).toHaveBeenCalledWith('user-1');
+      expect(mockUsersRepository.remove).toHaveBeenCalledWith('user-1');
+    });
+
+    it('keeps the account when the guard refuses', async () => {
+      const guard = { assertCanDeleteUser: jest.fn().mockRejectedValue(new ConflictException('in use')) };
+
+      await expect(withGuard(guard).remove('user-1', 'admin-1', UserRole.ADMIN)).rejects.toThrow(ConflictException);
+      expect(mockUsersRepository.remove).not.toHaveBeenCalled();
+    });
+
+    it('checks the manager permission before consulting the guard', async () => {
+      const guard = { assertCanDeleteUser: jest.fn() };
+
+      mockUsersRepository.findByIdForTenant.mockResolvedValue({ ...target, role: UserRole.ADMIN });
+
+      await expect(withGuard(guard).remove('user-1', 'manager-1', UserRole.MANAGER)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(guard.assertCanDeleteUser).not.toHaveBeenCalled();
     });
   });
 });

@@ -44,6 +44,7 @@ export class AdminBackordersService {
       params: toParams({
         kind: params?.kind,
         status: params?.status,
+        userId: params?.userId,
         // The API rejects longer searches (400).
         search: params?.search?.trim().slice(0, 200),
         limit: params?.limit,

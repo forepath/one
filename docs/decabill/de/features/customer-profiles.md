@@ -77,7 +77,7 @@ Startet der Benutzer eine Zahlung, legt der Billing Manager einen Stripe Custome
 ## Verwaltung durch Administratoren
 
 Administratoren verwalten Profile unter `/admin/billing/customer-profiles`. Siehe [Abrechnungsverwaltung](./billing-administration.md).
-Über dieselbe Admin-Oberfläche steht auch der [Kunden-Vertrauensscore](./customer-trust-score.md) zur Prüfung durch Betreiber bereit.
+Über dieselbe Admin-Oberfläche steht auch der [Profil-Vertrauensscore](./customer-trust-score.md) zur Prüfung durch Betreiber bereit.
 
 Die **Detailansicht** eines Profils für Administratoren liefert zusätzlich:
 
@@ -96,6 +96,36 @@ Regeln:
 - **Benutzerdefinierte Daten** (verschlüsselte Schlüssel-Wert-Map) sind nur für Administratoren sichtbar und dienen der Verknüpfung mit externen Systemen. Sie werden von `GET /admin/billing/customer-profiles/{id}` zurückgegeben und über verschachtelte `/data`-Endpoints verwaltet. Im Self-Service für Kunden (`GET/POST /customer-profile`) erscheinen sie **nie**.
 
 **Frontend-Route:** `/administration/customer-profiles`
+
+## Detailseite
+
+Ein Klick auf eine Zeile unter **Administration → Kundenprofile** öffnet die Detailseite des Profils unter `/administration/customer-profiles/{profileId}/{tab}` (der Tab ist Teil der URL, Links und Neuladen behalten ihn bei). **Bearbeiten** bleibt im Zeilenmenü der Liste und ist zusätzlich eine Aktion im Kopfbereich der Seite.
+
+- **Kopfbereich.** Link zurück zur Liste, Badge mit der Kundennummer, Vertrauens-Badge (siehe [Profil-Vertrauensscore](./customer-trust-score.md)) und Konto-Badges (_Konto gesperrt_, _Kein Konto_). Schnellaktionen: **ID kopieren**, **Benutzerdefinierte Daten**, **Bearbeiten** und **Löschen**. Sie öffnen dieselben Dialoge wie die Liste, mit denselben Bestätigungen; das Löschen bleibt gesperrt, solange der Kunde Rechnungen oder Abonnements hat.
+- **Tab Übersicht.** Kennzahlen-Karten (aktive Abonnements, offene Rechnungen, offener Betrag, überfällig, offene Angebote, Mahnstufe), die Profildetails, der Vertrauensscore-Bereich (Score, Ampel, Aufschlüsselung nach Faktoren mit übersetzten Bezeichnungen, **Neu berechnen**), der Konto-Bereich (siehe [Kontoaktionen](#kontoaktionen)) und ein Diagramm des Umsatzes mit dem Kunden in den letzten 12 Monaten.
+- **Tabs.** Abonnements, Rechnungen, Angebote, Bestellungen, Sendungen, Projekte, Mahnwesen, Dokumente und Referenzen zeigen die Datensätze des Kunden mit denselben Aktionen wie die passende Admin-Seite, beschränkt auf diesen Kunden. Abonnements, Rechnungen, Angebote, Bestellungen, Sendungen und Projekte binden die Admin-Liste selbst ein (ohne Seitenkopf und Statistik): Anlegen (Rechnungen, Angebote, Projekte), Bearbeiten, Löschen sowie alle Zeilen- und Sammelaktionen funktionieren wie auf der globalen Seite, und der Kunde ist in Anlage-Dialogen vorbelegt (keine Kundenauswahl). Mahnwesen bietet die Aktionen der Mahnwesen-Seite (Mahnungen und Details, nächste Mahnung, pausieren, fortsetzen, Gebühren erlassen, an Inkasso übergeben, Inkassofall). Referenzen lassen sich anlegen, öffnen und löschen, Dokumente anlegen. Bestellungen, Abonnements und Sendungen entstehen auf Kundenseite (Shop, Checkout, Entnahmeanforderungen), daher haben diese Tabs keine Anlegen-Schaltfläche.
+
+Die Seite lädt ihren Kontext über `GET /admin/billing/customer-profiles/{id}/overview` (`customer_profile:admin`, Administratoren und Manager): `profileId`, `userId`, `trust` (`score`, `level`, `updatedAt`; ein veralteter Snapshot wird vorher aktualisiert), `account` (Sicherheitszustand des Kontos, `null`, wenn es nicht mehr existiert, bei persönlichen Zugriffstoken ohne `users:admin` weggelassen) und `counts` (die Werte der Kennzahlen-Karten). Die Tab-Listen nutzen die bestehenden Admin-Listenrouten mit ihren Kundenfiltern (`userId`, siehe [Shop und Bestellungen](./shop-and-orders.md#api), [Sendungen](./shipments.md), [Nachbestellungen](./backorders.md) und [Mahnwesen und Inkasso](./dunning.md)).
+
+## Kontoaktionen
+
+Der Konto-Bereich im Tab Übersicht zeigt das Konto hinter dem Profil: Anmelde-E-Mail, Rolle, Status (aktiv, Anmeldung nach Fehlversuchen pausiert, gesperrt), E-Mail bestätigt, Methoden der Zwei-Faktor-Authentifizierung, aktive Sitzungen, letzte Aktivität, fehlgeschlagene Anmeldungen und Registrierungsdatum. Geheimnisse, Tokens oder Sitzungskennungen werden nicht zurückgegeben.
+
+Im Authentifizierungsmodus `users` bietet der Bereich die Aktionen der Benutzerverwaltung für das Konto an. Jede Aktion muss zuerst bestätigt werden:
+
+| Aktion                         | API                                 | Wirkung                                                                                                                                     |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sperren / Entsperren           | `POST /users/{id}/lock`, `…/unlock` | Sperren beendet alle Sitzungen, App-Sitzungen und persönlichen Zugriffstoken; die Vertrauensstufe bleibt Rot, solange gesperrt              |
+| Überall abmelden               | `POST /users/{id}/sessions/revoke`  | Beendet alle interaktiven Sitzungen und App-Sitzungen; persönliche Zugriffstoken bleiben gültig                                             |
+| Authenticator zurücksetzen     | `DELETE /users/{id}/2fa/totp`       | Entfernt die Authenticator-App und beendet die Sitzungen                                                                                    |
+| Sicherheitsschlüssel entfernen | `DELETE /users/{id}/2fa/webauthn`   | Entfernt alle Sicherheitsschlüssel und Passkeys und beendet die Sitzungen                                                                   |
+| E-Mail bestätigen              | `POST /users/{id}/confirm-email`    | Markiert die E-Mail-Adresse ohne Code als bestätigt                                                                                         |
+| Rolle ändern                   | `POST /users/{id}`                  | Nur Administratoren; die Sitzungen werden beendet, damit die neue Rolle bei der nächsten Anmeldung gilt                                     |
+| Konto löschen                  | `DELETE /users/{id}`                | Abgelehnt mit `409` (`blockers`: `invoices`, `subscriptions`), solange Abrechnungsdaten auf das Konto verweisen; das Profil bleibt erhalten |
+
+Wird die Rolle eines Kundenkontos auf Manager oder Admin geändert, erscheint ein zusätzlicher Hinweis: Das Konto sieht dann die Administration, und nur noch Administratoren können es verwalten.
+
+Die Aktionen nutzen die API der Benutzerverwaltung mit ihren Regeln (`users:admin`; Manager nur für normale Benutzer; keine Aktionen am eigenen Konto). Siehe [Authentifizierung](./authentication.md#endpunkte-der-benutzerverwaltung-nur-admins).
 
 ## Benutzerdefinierte Daten (nur Administratoren)
 
@@ -152,7 +182,7 @@ Das Registrierungsdatum des Benutzers (Tag des Monats, höchstens 28) dient stan
 - **[Rechnungen](./invoices.md)** Aussteller- und Kundendaten auf PDFs
 - **[Projekte](./projects.md)** Profil für die Abrechnung von Projektzeiten erforderlich
 - **[Abrechnungsverwaltung](./billing-administration.md)** Profilverwaltung (CRUD) für Administratoren
-- **[Kunden-Vertrauensscore](./customer-trust-score.md)** Vertrauensscore und Faktorenaufschlüsselung, nur für Administratoren
+- **[Profil-Vertrauensscore](./customer-trust-score.md)** Vertrauensscore und Faktorenaufschlüsselung, nur für Administratoren
 - **[Mahnwesen und Inkasso](./dunning.md)** Ausschluss vom Mahnwesen und Bestellsperre
 - **[Zahlungsabwicklung](./payment-processing.md)** Verknüpfung mit Stripe-Kunden
 - **[Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml)** DTO-Schemas für Profile

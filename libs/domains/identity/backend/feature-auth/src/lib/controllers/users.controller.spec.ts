@@ -12,6 +12,7 @@ describe('UsersController', () => {
     lockUser: jest.fn(),
     unlockUser: jest.fn(),
     confirmEmail: jest.fn(),
+    revokeSessions: jest.fn(),
     clearTotp: jest.fn(),
     remove: jest.fn(),
   };
@@ -34,6 +35,14 @@ describe('UsersController', () => {
     await controller.lock('target-1', adminReq);
 
     expect(mockUsersService.lockUser).toHaveBeenCalledWith('target-1', 'admin-1', UserRole.ADMIN);
+  });
+
+  it('delegates sign-out-everywhere with requesting user id and role', async () => {
+    mockUsersService.revokeSessions.mockResolvedValue({ message: 'ok' });
+
+    await controller.revokeSessions('target-1', managerReq);
+
+    expect(mockUsersService.revokeSessions).toHaveBeenCalledWith('target-1', 'manager-1', UserRole.MANAGER);
   });
 
   it('delegates unlock endpoint with requesting user id and role', async () => {

@@ -131,6 +131,10 @@ export class VehicleTripsService {
       qb.andWhere('t.project_id = :projectId', { projectId: query.projectId });
     }
 
+    if (query.driverUserId) {
+      qb.andWhere('t.driver_user_id = :driverUserId', { driverUserId: query.driverUserId });
+    }
+
     if (query.tripType) {
       qb.andWhere('t.trip_type = :tripType', { tripType: query.tripType });
     }

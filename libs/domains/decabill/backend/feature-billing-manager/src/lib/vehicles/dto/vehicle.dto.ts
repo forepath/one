@@ -148,6 +148,11 @@ export class VehicleLicenceCheckQueryDto extends VehiclePageQueryDto {
   @IsString()
   @MaxLength(300)
   driverKey?: string;
+
+  /** Only the entries of this driver (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  driverUserId?: string;
 }
 
 /** Drivers: `checkState` filters by the state of the latest licence check. */
@@ -354,6 +359,11 @@ export class VehicleTripListQueryDto extends VehicleListQueryDto {
   @IsOptional()
   @IsIn(['true', 'false'])
   unbilledOnly?: string;
+
+  /** Only the entries of this driver (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  driverUserId?: string;
 }
 
 export class CreateVehicleTripDto extends VehicleTenantBodyDto {
@@ -642,6 +652,11 @@ export class VehicleFuelListQueryDto extends VehicleListQueryDto {
   @IsOptional()
   @IsDateString()
   to?: string;
+
+  /** Only the entries of this driver (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  driverUserId?: string;
 }
 
 export class CreateVehicleFuelEntryDto extends VehicleTenantBodyDto {
@@ -990,6 +1005,11 @@ export class VehicleAccidentListQueryDto extends VehicleListQueryDto {
   @IsOptional()
   @IsIn(['true', 'false'])
   openOnly?: string;
+
+  /** Only the entries of this driver (user id). */
+  @IsOptional()
+  @IsUUID('4')
+  driverUserId?: string;
 }
 
 /** Accident fields shared by create and update (all optional). */

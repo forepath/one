@@ -131,7 +131,7 @@ A plan with `order_handling = confirmation` creates the subscription in status `
 | `/cart`, `/cart/items`, `/cart/checkout`, ...                                     | `cart:read`/`write`   | Cart of articles and plans, one checkout (see [Cart and checkout](./cart-and-checkout.md)) |
 | `POST /article-orders/{id}/cancel`                                                | `orders:write`        | Cancel while pending confirmation / backordered                                            |
 | `GET/POST/PUT/DELETE /customer-profile/delivery-addresses[/{id}]`                 | `customer_profile:*`  | Delivery addresses                                                                         |
-| `GET /admin/billing/article-orders[/{id}]`                                        | `orders:admin`        | All article orders                                                                         |
+| `GET /admin/billing/article-orders[/{id}]`                                        | `orders:admin`        | All article orders (optional `userId` filter: one customer's orders)                       |
 | `POST /admin/billing/article-orders/{id}/confirm`, `…/decline`                    | `orders:admin`        | Decide orders that wait for confirmation                                                   |
 | `POST /admin/billing/subscriptions/{id}/confirm`, `…/decline`                     | `subscriptions:admin` | Decide plan orders that wait for confirmation                                              |
 | `GET/POST/PATCH/DELETE /admin/billing/inventory/articles/{id}/images[/{imageId}]` | `inventory:admin`     | Manage shop pictures                                                                       |

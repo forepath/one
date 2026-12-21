@@ -457,7 +457,7 @@ Managers use the administration console and API like admins, with six exceptions
 - internal costs from employee cost rates: statistics routes open to managers (projects, admin overview, fleet, cost centers) return their labour cost, margin and driver time cost fields as `null` for managers
 - identity app management (`/apps`)
 - publishing document templates and building blocks, and the document signing keys (`/api/admin/billing/signing-keys`: list, rotate the platform key, download the root certificates); managers manage drafts and send documents (see [Documents and e-signatures](./documents-and-signatures.md#roles-and-permissions))
-- the accounts of managers and admins: managers see every account in the user manager but can only create regular users and only edit, lock, unlock, confirm, reset 2FA of, delete or revoke tokens of regular users. They cannot grant the manager or admin role (the API answers `403`)
+- the accounts of managers and admins: managers see every account in the user manager but can only create regular users and only edit, lock, unlock, sign out everywhere, confirm, reset 2FA of, delete or revoke tokens of regular users. They cannot grant the manager or admin role (the API answers `403`)
 
 Managers can be granted `:admin` PAT scopes; admin-only routes stay closed to them regardless of scopes. Only admins can assign the manager role.
 
@@ -517,14 +517,15 @@ Interactive sign-ins (password login, SAML code exchange) start a **session**: a
 
 **What ends sessions**
 
-| Event                                                       | Refresh sessions + access tokens | Identity app sessions | Personal access tokens |
-| ----------------------------------------------------------- | -------------------------------- | --------------------- | ---------------------- |
-| Logout (`POST /auth/logout`)                                | current session only             | kept                  | kept                   |
-| Logout everywhere (`invalidateAllSessions: true`)           | all                              | all                   | all revoked            |
-| Password reset, admin lock                                  | all                              | all                   | all revoked            |
-| Password change (self-service or by an admin)               | all (current one re-issued)      | all                   | kept                   |
-| Authenticator / email 2FA change, admin authenticator reset | all (current one re-issued)      | kept                  | kept                   |
-| Security key added / removed, admin security key reset      | all (current one re-issued)      | kept                  | kept                   |
+| Event                                                          | Refresh sessions + access tokens | Identity app sessions | Personal access tokens |
+| -------------------------------------------------------------- | -------------------------------- | --------------------- | ---------------------- |
+| Logout (`POST /auth/logout`)                                   | current session only             | kept                  | kept                   |
+| Logout everywhere (`invalidateAllSessions: true`)              | all                              | all                   | all revoked            |
+| Password reset, admin lock                                     | all                              | all                   | all revoked            |
+| Admin sign out everywhere (`POST /users/{id}/sessions/revoke`) | all                              | all                   | kept                   |
+| Password change (self-service or by an admin)                  | all (current one re-issued)      | all                   | kept                   |
+| Authenticator / email 2FA change, admin authenticator reset    | all (current one re-issued)      | kept                  | kept                   |
+| Security key added / removed, admin security key reset         | all (current one re-issued)      | kept                  | kept                   |
 
 Access tokens carry `sid`: once a session is revoked, its access tokens are refused at once on HTTP (revocation lookups are cached in-process for up to 30 seconds; revocations made by the same process apply immediately). WebSockets authenticate once at the handshake; interactive sockets are re-checked every `SOCKET_MACHINE_SESSION_REVALIDATE_MS` (default 60 s: user locked or deleted, token version, revoked `jti`, revoked session) and closed when the check fails. They are **not** closed merely because the 15-minute access token expired; the consoles reconnect with a fresh token.
 
@@ -662,9 +663,12 @@ Disabling the authenticator needs the current code and the current password; dis
 - `DELETE /users/{id}` - Delete user
 - `POST /users/{id}/lock` - Lock user account
 - `POST /users/{id}/unlock` - Unlock user account
+- `POST /users/{id}/sessions/revoke` - Sign the user out everywhere: ends every interactive session and app session (personal access tokens stay valid); not for the own account, managers only for regular users; publishes `user.updated` with `changed: ["sessions_revoked"]`
 - `POST /users/{id}/confirm-email` - Confirm user email without a code
 - `DELETE /users/{id}/2fa/totp` - Remove the user's authenticator app
 - `DELETE /users/{id}/2fa/webauthn` - Remove all of the user's security keys and passkeys
+
+These routes need the `users:admin` scope. **Deleting an account referenced by billing.** `DELETE /users/{id}` answers `409` while invoices or subscriptions of the account exist; the response carries `blockers` (`{ "invoices": n, "subscriptions": n }`); neither the account nor its profiles are deleted. The customer and employee detail pages of the billing console offer these actions for the profile's account (see [Customer profiles](./customer-profiles.md#account-actions)).
 
 See [Billing Manager OpenAPI](/spec/billing-manager/openapi.yaml) for request and response schemas.
 

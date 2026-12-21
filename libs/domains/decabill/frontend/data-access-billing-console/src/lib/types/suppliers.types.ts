@@ -1,4 +1,5 @@
 import type {
+  CustomerTrustLevel,
   CustomerType,
   InvoiceStatus,
   TaxCategory,
@@ -16,6 +17,10 @@ export interface AdminSupplierProfileListItem {
   email?: string;
   country?: string;
   isComplete: boolean;
+  /** Stored trust snapshot (same scale and traffic light as customer profiles). */
+  trustScore?: number | null;
+  trustLevel?: CustomerTrustLevel | null;
+  trustScoreUpdatedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -55,6 +60,9 @@ export interface AdminSupplierProfileDetail extends SupplierProfileDto {
   numberScope: string;
   datevCreditorNumber?: number | null;
   isComplete: boolean;
+  trustScore?: number | null;
+  trustLevel?: CustomerTrustLevel | null;
+  trustScoreUpdatedAt?: string | null;
   vatIdValidationStatus?: VatIdValidationStatus;
   vatIdValidatedAt?: string | null;
   vatIdValidationSource?: VatIdValidationSource | null;
@@ -215,6 +223,8 @@ export interface AdminSupplierInvoicesListParams {
   offset?: number;
   search?: string;
   status?: string;
+  /** Only invoices of this supplier profile. */
+  supplierId?: string;
 }
 
 export interface SupplierInvoiceParsePreviewLine {

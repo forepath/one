@@ -136,7 +136,7 @@ Basispfad `/admin/billing/inventory`, Rolle `ADMIN` und PAT-Scope `inventory:adm
 - `GET summary`
 - `GET|POST warehouses`, `GET|POST|DELETE warehouses/{id}`, `POST warehouses/{id}/compartments`
 - `GET compartments` (`warehouseId`, `activeOnly`), `GET|POST|DELETE compartments/{id}`, `GET compartments/{id}/stock`
-- `GET|POST articles` (`activeOnly`, `lowStockOnly`), `GET|POST|DELETE articles/{id}`, `GET articles/{id}/stock` (`withStockOnly`)
+- `GET|POST articles` (`activeOnly`, `lowStockOnly`, `supplierId`: Artikel eines Lieferanten, genutzt von der [Detailseite des Lieferanten](./supplier-profiles.md#detailseite)), `GET|POST|DELETE articles/{id}`, `GET articles/{id}/stock` (`withStockOnly`)
 - `GET|POST articles/{articleId}/images` (Multipart `file`, `altText`), `PATCH|DELETE articles/{articleId}/images/{imageId}` (`altText`, `position`), `GET articles/{articleId}/images/{imageId}/content`
 - `POST stock` (mit Menge 0 zuordnen), `GET|DELETE stock/{id}`
 - `GET movements` (`type`, `articleId`, `compartmentId`, `warehouseId`, `requestId`, `lendingId`, `serialNumber`), `GET movements/{id}`, `GET movements/{id}/pdf`

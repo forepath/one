@@ -97,6 +97,9 @@ export class EmployeeProfilesRepository {
         // Admin list column "Internal rate" (the list is admin-only).
         'profile.hourlyCostRateNet',
         'profile.hourlyCostRateCurrency',
+        'profile.trustScore',
+        'profile.trustLevel',
+        'profile.trustScoreUpdatedAt',
         'profile.createdAt',
         'profile.updatedAt',
       ])
@@ -128,6 +131,14 @@ export class EmployeeProfilesRepository {
     Object.assign(entity, dto);
 
     return await this.repository.save(entity);
+  }
+
+  /** Stores the trust score snapshot of a profile the caller already loaded through a tenant-scoped read. */
+  async saveTrustScoreSnapshot(
+    id: string,
+    snapshot: Pick<EmployeeProfileEntity, 'trustScore' | 'trustLevel' | 'trustScoreUpdatedAt'>,
+  ): Promise<void> {
+    await this.repository.update({ id }, snapshot);
   }
 
   async delete(id: string): Promise<void> {

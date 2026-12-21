@@ -317,6 +317,8 @@ export interface VehicleTripListParams {
   from?: string;
   to?: string;
   unbilledOnly?: boolean;
+  /** Only this driver's entries (user id, UUID v4). */
+  driverUserId?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -422,6 +424,8 @@ export interface VehicleFuelListParams {
   vehicleId?: string;
   from?: string;
   to?: string;
+  /** Only this driver's entries (user id, UUID v4). */
+  driverUserId?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -556,6 +560,8 @@ export interface VehicleDriverListParams {
 
 export interface VehicleLicenceCheckListParams {
   driverKey?: string;
+  /** Only this driver's entries (user id, UUID v4). */
+  driverUserId?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -691,6 +697,8 @@ export interface VehicleAccidentListParams {
   vehicleId?: string;
   accidentStatus?: string;
   openOnly?: boolean;
+  /** Only this driver's entries (user id, UUID v4). */
+  driverUserId?: string;
   search?: string;
   limit?: number;
   offset?: number;

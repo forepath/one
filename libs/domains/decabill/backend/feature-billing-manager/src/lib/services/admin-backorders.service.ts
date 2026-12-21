@@ -58,6 +58,11 @@ export class AdminBackordersService {
       where.push(`status = $${params.length}`);
     }
 
+    if (query.userId) {
+      params.push(query.userId);
+      where.push(`user_id = $${params.length}`);
+    }
+
     const search = query.search?.trim();
 
     if (search) {

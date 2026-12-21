@@ -99,7 +99,7 @@ Die Erfüllung durchläuft dieselben Schritte für Hostname-Reservierung, Bereit
 
 | Methode | Pfad                                       | Scope                                 | Zweck                                                                                                            |
 | ------- | ------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| GET     | `/admin/billing/backorders`                | `subscriptions:admin`, `orders:admin` | Offene Nachbestellungen aller Kunden, älteste zuerst (`kind`, `status`, `search`, `limit`, `offset`)             |
+| GET     | `/admin/billing/backorders`                | `subscriptions:admin`, `orders:admin` | Offene Nachbestellungen aller Kunden, älteste zuerst (`kind`, `status`, `userId`, `search`, `limit`, `offset`)   |
 | GET     | `/admin/billing/backorders/summary`        | `subscriptions:admin`, `orders:admin` | Anzahlen: wartende / wiederholte / fehlgeschlagene Tarif-Nachbestellungen, Artikelbestellungen in Nachbestellung |
 | POST    | `/admin/billing/article-orders/{id}/retry` | `orders:admin`                        | Bestand einer Artikelbestellung in Nachbestellung sofort prüfen (statt auf den Job zu warten)                    |
 

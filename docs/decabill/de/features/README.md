@@ -26,9 +26,9 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Mahnwesen und Inkasso](./dunning.md)** Nummerierte Mahnungen mit gesetzlichen Verzugszinsen, Übergabe an ein Inkassounternehmen, Bestellsperre und Sperrung von Leistungen
 - **[Aufgabenzentrale](./action-center.md)** Live-Seitenleiste mit Aufgaben für Admins und Manager: nicht versendete Dokumente, überfällige Posten, unvollständige Profile, Buchungen und Einrichtungsvorschläge, mit Stummschaltung
 - **Kundenprofile** Abrechnungsdaten, die Kunden selbst oder Admins pflegen und die für Bestellungen erforderlich sind
-- **[Mitarbeiterprofile](./employee-profiles.md)** Nur für Admins sichtbare Personaldaten von Admins und Managern mit `EMP-`-Nummern, im Admin-Modus in der oberen Leiste angezeigt
+- **[Mitarbeiterprofile](./employee-profiles.md)** Nur für Admins sichtbare Personaldaten von Admins und Managern mit `EMP-`-Nummern, im Admin-Modus in der oberen Leiste angezeigt, mit einer Detailseite zu den Datensätzen und dem Konto des Mitarbeiters
 - **Umsatzsteuerliche Behandlung** EU-Modi für den Leistungsort, Prüfung der USt-IdNr. über VIES, OSS-Schwelle, Reverse Charge
-- **Kunden-Vertrauensscore** Nur für Admins sichtbare Ampelbewertung des Vertrauens in Kundenprofilen
+- **[Profil-Vertrauensscore](./customer-trust-score.md)** Nur für Admins sichtbare Ampelbewertung des Vertrauens in Kunden-, Lieferanten- und Mitarbeiterprofilen
 - **Dashboard und Serversteuerung** Übersicht der Abonnements mit Aktionen zum Starten, Stoppen und Neustarten
 - **Echtzeitstatus** WebSocket-Stream im Dashboard für den Status bereitgestellter Server
 - **Nachbestellungen** Anfragen in die Warteschlange stellen und erneut versuchen, wenn der Provider keine Kapazität hat
@@ -309,14 +309,15 @@ Abrechnungsdaten, die vor Bestellungen von Abonnements und für eine ordnungsgem
 - Stripe-Kunden-ID wird im Profil gespeichert, sobald Zahlungen eingeleitet werden
 - Vollständigkeitsprüfung vor `POST /subscriptions`
 - Kundentyp, USt-IdNr. und VIES-Prüfstatus für die Anwendbarkeit von Reverse Charge
+- Admin-Detailseite mit den Datensätzen, dem Vertrauensscore und den Kontoaktionen des Kunden
 
 ### [Umsatzsteuer und steuerliche Behandlung](./vat-and-tax-treatment.md)
 
 EU-Steuermodi nach Leistungsort (Inland, Reverse Charge, OSS, Drittland), Tabelle der Umsatzsteuersätze pro Land, Rechnungs-Snapshots, Übereinstimmung von E-Rechnung und DATEV sowie die OSS-Schwelle von 10.000 €.
 
-### [Kunden-Vertrauensscore](./customer-trust-score.md)
+### [Profil-Vertrauensscore](./customer-trust-score.md)
 
-Nur für Admins sichtbarer Vertrauensscore von Kundenprofilen auf Basis der Historie zu Abonnements, Rechnungen, Zahlungen, automatischer Abrechnung, Mahnungen, Inkasso, Widerrufen und Nachbestellungen in Decabill.
+Nur für Admins sichtbarer Vertrauensscore auf einer gemeinsamen Skala für Kunden-, Lieferanten- und Mitarbeiterprofile: Kunden nach ihrer Historie zu Abonnements, Rechnungen, Zahlungen, automatischer Abrechnung, Mahnungen, Inkasso, Widerrufen und Nachbestellungen, Lieferanten nach ihren Daten und gebuchten Rechnungen, Mitarbeiter nach Zeiterfassung und Fuhrpark; Kunden und Mitarbeiter außerdem nach dem Sicherheitszustand ihres Kontos.
 
 ### [Dashboard und Serversteuerung](./dashboard-and-server-control.md)
 
@@ -520,7 +521,7 @@ graph TB
     CP --> INV
     CP --> BA
     CP --> PRJ
-    CP --> CTS[Kunden-Vertrauensscore]
+    CP --> CTS[Profil-Vertrauensscore]
     BA --> CTS
     SUB --> SP
     SUB --> BO

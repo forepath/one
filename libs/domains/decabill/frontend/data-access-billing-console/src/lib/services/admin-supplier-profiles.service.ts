@@ -5,6 +5,7 @@ import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { Observable } from 'rxjs';
 
 import type { ListParams } from '../types/billing.types';
+import type { ProfileTrustScoreDetail, SupplierProfileOverview } from '../types/profile-detail.types';
 import type {
   AddSupplierProfileCustomDataDto,
   AdminSupplierProfileDetail,
@@ -84,6 +85,22 @@ export class AdminSupplierProfilesService {
   deleteCustomData(id: string, key: string): Observable<AdminSupplierProfileDetail> {
     return this.http.delete<AdminSupplierProfileDetail>(
       `${this.apiUrl}/admin/billing/supplier-profiles/${id}/data/${encodeURIComponent(key)}`,
+    );
+  }
+
+  /** Context of the supplier for the admin detail page (trust snapshot, related counts). */
+  getOverview(id: string): Observable<SupplierProfileOverview> {
+    return this.http.get<SupplierProfileOverview>(`${this.apiUrl}/admin/billing/supplier-profiles/${id}/overview`);
+  }
+
+  getTrustScore(id: string): Observable<ProfileTrustScoreDetail> {
+    return this.http.get<ProfileTrustScoreDetail>(`${this.apiUrl}/admin/billing/supplier-profiles/${id}/trust-score`);
+  }
+
+  recomputeTrustScore(id: string): Observable<ProfileTrustScoreDetail> {
+    return this.http.post<ProfileTrustScoreDetail>(
+      `${this.apiUrl}/admin/billing/supplier-profiles/${id}/trust-score/recompute`,
+      {},
     );
   }
 }

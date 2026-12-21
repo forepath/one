@@ -55,6 +55,16 @@ describe('AdminDunningService', () => {
     expect(release.request.body).toEqual({ invoiceIds: ['inv-1'], channel: 'none' });
   });
 
+  it('narrows the collection cases to one customer', () => {
+    service.listCollectionCases({ view: 'all', userId: '7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b' }).subscribe();
+
+    const list = httpMock.expectOne((r) => r.url === `${base}/collection/cases`);
+
+    expect(list.request.params.get('view')).toBe('all');
+    expect(list.request.params.get('userId')).toBe('7f8b6a52-3c1d-4e2f-9a0b-1c2d3e4f5a6b');
+    list.flush({ items: [], total: 0, limit: 25, offset: 0 });
+  });
+
   it('runs the invoice dunning actions', () => {
     service.getInvoiceDunning('inv-1').subscribe();
     service.issueNotice('inv-1').subscribe();

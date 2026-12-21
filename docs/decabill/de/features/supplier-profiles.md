@@ -14,15 +14,18 @@ Profile werden über Admin-CRUD-Endpunkte unter `/admin/billing/supplier-profile
 
 ## Verwaltung durch Admins
 
-| Methode | Pfad                                                          | Zweck                                                   |
-| ------- | ------------------------------------------------------------- | ------------------------------------------------------- |
-| GET     | `/admin/billing/supplier-profiles`                            | Seitenweise Liste                                       |
-| GET     | `/admin/billing/supplier-profiles/{id}`                       | Vollständige Profildetails                              |
-| POST    | `/admin/billing/supplier-profiles`                            | Lieferant anlegen                                       |
-| POST    | `/admin/billing/supplier-profiles/{id}`                       | Profilfelder aktualisieren                              |
-| DELETE  | `/admin/billing/supplier-profiles/{id}`                       | Löschen (gesperrt, wenn der Lieferant Rechnungen hat)   |
-| POST    | `/admin/billing/supplier-profiles/{id}/vat-id/revalidate`     | Erneute VIES-Prüfung der USt-IdNr. in die Queue stellen |
-| POST    | `/admin/billing/supplier-profiles/{id}/vat-id/mark-validated` | Status „USt-IdNr. geprüft“ durch Admin überschreiben    |
+| Methode | Pfad                                                          | Zweck                                                     |
+| ------- | ------------------------------------------------------------- | --------------------------------------------------------- |
+| GET     | `/admin/billing/supplier-profiles`                            | Seitenweise Liste                                         |
+| GET     | `/admin/billing/supplier-profiles/{id}`                       | Vollständige Profildetails                                |
+| POST    | `/admin/billing/supplier-profiles`                            | Lieferant anlegen                                         |
+| POST    | `/admin/billing/supplier-profiles/{id}`                       | Profilfelder aktualisieren                                |
+| DELETE  | `/admin/billing/supplier-profiles/{id}`                       | Löschen (gesperrt, wenn der Lieferant Rechnungen hat)     |
+| POST    | `/admin/billing/supplier-profiles/{id}/vat-id/revalidate`     | Erneute VIES-Prüfung der USt-IdNr. in die Queue stellen   |
+| POST    | `/admin/billing/supplier-profiles/{id}/vat-id/mark-validated` | Status „USt-IdNr. geprüft“ durch Admin überschreiben      |
+| GET     | `/admin/billing/supplier-profiles/{id}/overview`              | Kontext der Detailseite (Vertrauens-Snapshot, Kennzahlen) |
+| GET     | `/admin/billing/supplier-profiles/{id}/trust-score`           | Vertrauensscore und Faktorenaufschlüsselung               |
+| POST    | `/admin/billing/supplier-profiles/{id}/trust-score/recompute` | Neuberechnung des Vertrauensscores erzwingen              |
 
 **PAT-Scope:** `supplier_profile:admin` (auf Klassenebene am Controller).
 
@@ -32,6 +35,18 @@ Die **Detailansicht** des Profils für Admins liefert zusätzlich:
 - `datevCreditorNumber` – optionale DATEV-Kreditorennummer, sofern bereits vorhanden (verzögerte Vergabe beim DATEV-Export; in dieser Oberfläche nicht bearbeitbar)
 
 Keines der beiden Felder ist schreibbar.
+
+Listen- und Detailantworten enthalten außerdem den Vertrauens-Snapshot `trustScore`, `trustLevel` und `trustScoreUpdatedAt`; die Liste zeigt ihn in der Spalte _Vertrauen_. Siehe [Profil-Vertrauensscore](./customer-trust-score.md).
+
+## Detailseite
+
+Ein Klick auf eine Zeile unter **Administration → Lieferantenprofile** öffnet die Detailseite des Lieferanten unter `/administration/supplier-profiles/{profileId}/{tab}` (der Tab ist Teil der URL). **Bearbeiten** bleibt im Zeilenmenü der Liste und ist zusätzlich eine Aktion im Kopfbereich der Seite.
+
+- **Kopfbereich.** Link zurück zur Liste, Badge mit der Lieferantennummer und Vertrauens-Badge. Schnellaktionen: **ID kopieren**, **Benutzerdefinierte Daten**, **Bearbeiten** und **Löschen**, mit den Dialogen und Bestätigungen der Liste; das Löschen bleibt gesperrt, solange der Lieferant Rechnungen hat.
+- **Tab Übersicht.** Kennzahlen-Karten (offene Rechnungen, offene Verbindlichkeiten, Ausgaben der letzten 12 Monate, Verträge, Artikel), die Profildetails (darunter unsere Kundennummer und die DATEV-Kreditorennummer), der Vertrauensscore-Bereich (Score, Ampel, Aufschlüsselung nach Faktoren mit übersetzten Bezeichnungen, **Neu berechnen**) und ein Diagramm der Ausgaben beim Lieferanten in den letzten 12 Monaten. Lieferanten haben kein Konto, daher gibt es keinen Konto-Bereich.
+- **Tabs.** Rechnungen bindet die Liste der Lieferantenrechnungen aus Verwaltung → Abrechnung ein (ohne Seitenkopf und Statistik) mit all ihren Aktionen (anlegen, bearbeiten, ausstellen, löschen, stornieren, als bezahlt oder unbezahlt markieren, Downloads); der Lieferant ist im Anlage-Dialog vorbelegt. Artikel listet die Lagerartikel dieses Lieferanten (`GET /admin/billing/inventory/articles?supplierId=`) mit neuem Artikel (Lieferant vorbelegt), Bearbeiten und Löschen. Verträge listet die Verträge des Lieferanten (nur lesend: Verträge entstehen mit Lieferantenrechnungen). Dokumente listet und erstellt verknüpfte Dokumente.
+
+`GET /admin/billing/supplier-profiles/{id}/overview` (`supplier_profile:admin`, Admins und Manager) liefert `profileId`, `trust` (`score`, `level`, `updatedAt`; ein veralteter Snapshot wird vorher aktualisiert) und `counts`.
 
 ## Benutzerdefinierte Daten (nur Admins)
 
@@ -72,6 +87,7 @@ Ist der Kreditorenbereich erschöpft, sendet der Export den Webhook `datev.credi
 
 - `supplier_profile.created`, `supplier_profile.updated`, `supplier_profile.deleted`
 - `supplier_profile.custom_data_*` (nur Schlüssel; keine Werte)
+- `supplier_trust.level_changed`: Die Vertrauensstufe hat sich geändert (`profileId`, `supplierNumber`, `previousLevel`, `level`, `score`)
 
 Payloads enthalten `profileId` und, sofern zutreffend, `supplierNumber`; über die Kennungen hinaus keine personenbezogenen Daten zu Adresse oder USt.
 
@@ -81,3 +97,4 @@ Payloads enthalten `profileId` und, sofern zutreffend, `supplierNumber`; über d
 - [Abrechnungsverwaltung](./billing-administration.md)
 - [Umsatzsteuer und steuerliche Behandlung](./vat-and-tax-treatment.md)
 - [Nummernkreise](./numbering.md)
+- [Profil-Vertrauensscore](./customer-trust-score.md)

@@ -34496,6 +34496,862 @@
         <source>Nothing found.</source>
         <target>Nichts gefunden.</target>
       </trans-unit>
+      <trans-unit id="featureContainer-customerProfileDetailPage" datatype="html">
+        <source>Customer profile</source>
+        <target>Kundenprofil</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-employeeProfileDetailPage" datatype="html">
+        <source>Employee</source>
+        <target>Mitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="featureContainer-supplierProfileDetailPage" datatype="html">
+        <source>Supplier profile</source>
+        <target>Lieferantenprofil</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-changeRole" datatype="html">
+        <source>Change role</source>
+        <target>Rolle ändern</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-changeRoleMessage" datatype="html">
+        <source>The role decides what the account can see and do. Its sessions are ended so the new role applies at the next sign-in.</source>
+        <target>Die Rolle bestimmt, was das Konto sehen und tun darf. Seine Sitzungen werden beendet, damit die neue Rolle bei der nächsten Anmeldung gilt.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-changeRoleTitle" datatype="html">
+        <source>Change role?</source>
+        <target>Rolle ändern?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-confirmEmail" datatype="html">
+        <source>Confirm email</source>
+        <target>E-Mail bestätigen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-confirmEmailMessage" datatype="html">
+        <source>The email address is marked as confirmed without a confirmation code.</source>
+        <target>Die E-Mail-Adresse wird ohne Bestätigungscode als bestätigt markiert.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-confirmEmailTitle" datatype="html">
+        <source>Confirm email address?</source>
+        <target>E-Mail-Adresse bestätigen?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-createdAt" datatype="html">
+        <source>Registered</source>
+        <target>Registriert</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-deleteAccount" datatype="html">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-deleteMessage" datatype="html">
+        <source>The account is deleted and can no longer sign in. Accounts with invoices or subscriptions cannot be deleted. The profile itself is kept.</source>
+        <target>Das Konto wird gelöscht und kann sich nicht mehr anmelden. Konten mit Rechnungen oder Abonnements können nicht gelöscht werden. Das Profil selbst bleibt erhalten.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-deleteTitle" datatype="html">
+        <source>Delete account?</source>
+        <target>Konto löschen?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-deleted" datatype="html">
+        <source>The account was deleted.</source>
+        <target>Das Konto wurde gelöscht.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-email" datatype="html">
+        <source>Login email</source>
+        <target>Anmelde-E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-email2fa" datatype="html">
+        <source>Email codes</source>
+        <target>E-Mail-Codes</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-emailConfirmed" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-emailConfirmedDone" datatype="html">
+        <source>The email address was confirmed.</source>
+        <target>Die E-Mail-Adresse wurde bestätigt.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-emailConfirmedNo" datatype="html">
+        <source>Not confirmed</source>
+        <target>Nicht bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-emailConfirmedYes" datatype="html">
+        <source>Confirmed</source>
+        <target>Bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-failed" datatype="html">
+        <source>The action could not be completed.</source>
+        <target>Die Aktion konnte nicht ausgeführt werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-failedSignIns" datatype="html">
+        <source>Failed sign-ins</source>
+        <target>Fehlgeschlagene Anmeldungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-keys" datatype="html">
+        <source>Security keys</source>
+        <target>Sicherheitsschlüssel</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-lastActivity" datatype="html">
+        <source>Last activity</source>
+        <target>Letzte Aktivität</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-lock" datatype="html">
+        <source>Lock</source>
+        <target>Sperren</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-lockMessage" datatype="html">
+        <source>The account can no longer sign in. All sessions, app sessions and personal access tokens are ended immediately.</source>
+        <target>Das Konto kann sich nicht mehr anmelden. Alle Sitzungen, App-Sitzungen und persönlichen Zugriffstoken werden sofort beendet.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-lockTitle" datatype="html">
+        <source>Lock account?</source>
+        <target>Konto sperren?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-locked" datatype="html">
+        <source>The account was locked.</source>
+        <target>Das Konto wurde gesperrt.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-newRole" datatype="html">
+        <source>New role</source>
+        <target>Neue Rolle</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-none" datatype="html">
+        <source>The account of this profile no longer exists.</source>
+        <target>Das Konto dieses Profils existiert nicht mehr.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-resetTotp" datatype="html">
+        <source>Reset authenticator</source>
+        <target>Authenticator zurücksetzen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-resetTotpMessage" datatype="html">
+        <source>The authenticator app is removed from the account and its sessions are ended. It can set up a new one after signing in.</source>
+        <target>Die Authenticator-App wird vom Konto entfernt und seine Sitzungen werden beendet. Nach der Anmeldung kann eine neue eingerichtet werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-resetTotpTitle" datatype="html">
+        <source>Reset authenticator app?</source>
+        <target>Authenticator-App zurücksetzen?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-resetWebauthn" datatype="html">
+        <source>Remove security keys</source>
+        <target>Sicherheitsschlüssel entfernen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-resetWebauthnMessage" datatype="html">
+        <source>All security keys and passkeys are removed from the account and its sessions are ended.</source>
+        <target>Alle Sicherheitsschlüssel und Passkeys werden vom Konto entfernt und seine Sitzungen werden beendet.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-resetWebauthnTitle" datatype="html">
+        <source>Remove security keys?</source>
+        <target>Sicherheitsschlüssel entfernen?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-revoke" datatype="html">
+        <source>Sign out everywhere</source>
+        <target>Überall abmelden</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-revokeMessage" datatype="html">
+        <source>All sessions and app sessions of the account are ended; it has to sign in again. Personal access tokens stay valid.</source>
+        <target>Alle Sitzungen und App-Sitzungen des Kontos werden beendet; es muss sich erneut anmelden. Persönliche Zugriffstoken bleiben gültig.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-revokeTitle" datatype="html">
+        <source>Sign out everywhere?</source>
+        <target>Überall abmelden?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-revoked" datatype="html">
+        <source>All sessions were ended.</source>
+        <target>Alle Sitzungen wurden beendet.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-role" datatype="html">
+        <source>Role</source>
+        <target>Rolle</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-roleChanged" datatype="html">
+        <source>The role was changed.</source>
+        <target>Die Rolle wurde geändert.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-roleWarningCustomer" datatype="html">
+        <source>A staff account can see the administration. From then on only administrators can manage this account.</source>
+        <target>Ein Mitarbeiterkonto sieht die Verwaltung. Danach können nur noch Administratoren dieses Konto verwalten.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-roleWarningEmployee" datatype="html">
+        <source>Employee profiles only apply to administrators and managers. The profile is kept and shown as a former employee.</source>
+        <target>Mitarbeiterprofile gelten nur für Administratoren und Manager. Das Profil bleibt erhalten und wird als ehemaliger Mitarbeiter angezeigt.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-secondFactorReset" datatype="html">
+        <source>The second factor was reset.</source>
+        <target>Der zweite Faktor wurde zurückgesetzt.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-selfHint" datatype="html">
+        <source>This is your own account. Manage it under Security instead.</source>
+        <target>Das ist Ihr eigenes Konto. Verwalten Sie es stattdessen unter Sicherheit.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-sessions" datatype="html">
+        <source>Active sessions</source>
+        <target>Aktive Sitzungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-state" datatype="html">
+        <source>State</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-stateActive" datatype="html">
+        <source>Active</source>
+        <target>Aktiv</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-stateBackoff" datatype="html">
+        <source>Sign-in paused</source>
+        <target>Anmeldung pausiert</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-stateLocked" datatype="html">
+        <source>Locked</source>
+        <target>Gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-totp" datatype="html">
+        <source>Authenticator app</source>
+        <target>Authenticator-App</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-twoFactor" datatype="html">
+        <source>Two-factor authentication</source>
+        <target>Zwei-Faktor-Authentifizierung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-twoFactorOff" datatype="html">
+        <source>Off</source>
+        <target>Aus</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-unlock" datatype="html">
+        <source>Unlock</source>
+        <target>Entsperren</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-unlockMessage" datatype="html">
+        <source>The account can sign in again. Ended sessions and revoked tokens stay ended.</source>
+        <target>Das Konto kann sich wieder anmelden. Beendete Sitzungen und widerrufene Token bleiben beendet.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-unlockTitle" datatype="html">
+        <source>Unlock account?</source>
+        <target>Konto entsperren?</target>
+      </trans-unit>
+      <trans-unit id="featureProfileAccount-unlocked" datatype="html">
+        <source>The account was unlocked.</source>
+        <target>Das Konto wurde entsperrt.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-account" datatype="html">
+        <source>Account</source>
+        <target>Konto</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-accountLocked" datatype="html">
+        <source>Account locked</source>
+        <target>Konto gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-accountMissing" datatype="html">
+        <source>No account</source>
+        <target>Kein Konto</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-address" datatype="html">
+        <source>Address</source>
+        <target>Adresse</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-back" datatype="html">
+        <source>Back to the list</source>
+        <target>Zurück zur Liste</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colAmount" datatype="html">
+        <source>Amount</source>
+        <target>Betrag</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colArticle" datatype="html">
+        <source>Article</source>
+        <target>Artikel</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colBalance" datatype="html">
+        <source>Balance</source>
+        <target>Offen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colCarrier" datatype="html">
+        <source>Carrier</source>
+        <target>Versanddienstleister</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colChecked" datatype="html">
+        <source>Checked</source>
+        <target>Geprüft</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colClasses" datatype="html">
+        <source>Classes</source>
+        <target>Klassen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colContract" datatype="html">
+        <source>Contract</source>
+        <target>Vertrag</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colContractNumber" datatype="html">
+        <source>Contract number</source>
+        <target>Vertragsnummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colCreated" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colDate" datatype="html">
+        <source>Date</source>
+        <target>Datum</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colDescription" datatype="html">
+        <source>Description</source>
+        <target>Beschreibung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colDistance" datatype="html">
+        <source>Distance</source>
+        <target>Strecke</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colDue" datatype="html">
+        <source>Due</source>
+        <target>Fällig</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colDuration" datatype="html">
+        <source>Duration</source>
+        <target>Dauer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colExpires" datatype="html">
+        <source>Expires</source>
+        <target>Gültig bis</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colFault" datatype="html">
+        <source>Fault</source>
+        <target>Schuld</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colInvoice" datatype="html">
+        <source>Invoice</source>
+        <target>Rechnung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colIssued" datatype="html">
+        <source>Issued</source>
+        <target>Ausgestellt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colLevel" datatype="html">
+        <source>Level</source>
+        <target>Stufe</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colName" datatype="html">
+        <source>Name</source>
+        <target>Name</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colNextAction" datatype="html">
+        <source>Next action</source>
+        <target>Nächster Schritt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colNextBilling" datatype="html">
+        <source>Next billing</source>
+        <target>Nächste Abrechnung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colNextCheck" datatype="html">
+        <source>Next check</source>
+        <target>Nächste Prüfung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colNumber" datatype="html">
+        <source>Number</source>
+        <target>Nummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colOutstanding" datatype="html">
+        <source>Outstanding</source>
+        <target>Ausstehend</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colPlan" datatype="html">
+        <source>Plan</source>
+        <target>Tarif</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colPrincipal" datatype="html">
+        <source>Principal due</source>
+        <target>Offene Hauptforderung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colProject" datatype="html">
+        <source>Project</source>
+        <target>Projekt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colPurchasePrice" datatype="html">
+        <source>Purchase price</source>
+        <target>Einkaufspreis</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colResult" datatype="html">
+        <source>Result</source>
+        <target>Ergebnis</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colShipped" datatype="html">
+        <source>Shipped</source>
+        <target>Versendet</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colStarted" datatype="html">
+        <source>Started</source>
+        <target>Beginn</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colStatus" datatype="html">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colSupplierArticle" datatype="html">
+        <source>Supplier article</source>
+        <target>Lieferantenartikel</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colTicket" datatype="html">
+        <source>Ticket</source>
+        <target>Ticket</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colTotal" datatype="html">
+        <source>Total</source>
+        <target>Gesamt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colTotalNet" datatype="html">
+        <source>Total (net)</source>
+        <target>Gesamt (netto)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colType" datatype="html">
+        <source>Type</source>
+        <target>Art</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colUnbilled" datatype="html">
+        <source>Unbilled</source>
+        <target>Nicht abgerechnet</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-colVehicle" datatype="html">
+        <source>Vehicle</source>
+        <target>Fahrzeug</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-copyId" datatype="html">
+        <source>Copy ID</source>
+        <target>ID kopieren</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-created" datatype="html">
+        <source>Created</source>
+        <target>Erstellt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-currency" datatype="html">
+        <source>Billing currency</source>
+        <target>Abrechnungswährung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-customData" datatype="html">
+        <source>Custom data</source>
+        <target>Benutzerdefinierte Daten</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-customerNumber" datatype="html">
+        <source>Customer number</source>
+        <target>Kundennummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-customerType" datatype="html">
+        <source>Customer type</source>
+        <target>Kundenart</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-datevCreditor" datatype="html">
+        <source>DATEV creditor number</source>
+        <target>DATEV-Kreditorennummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-datevDebtor" datatype="html">
+        <source>DATEV debtor number</source>
+        <target>DATEV-Debitorennummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-delete" datatype="html">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-details" datatype="html">
+        <source>Details</source>
+        <target>Details</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-edit" datatype="html">
+        <source>Edit</source>
+        <target>Bearbeiten</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-email" datatype="html">
+        <source>Email</source>
+        <target>E-Mail</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-employeeNumber" datatype="html">
+        <source>Employee number</source>
+        <target>Personalnummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-formerEmployee" datatype="html">
+        <source>Former employee</source>
+        <target>Ehemaliger Mitarbeiter</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-hourlyRate" datatype="html">
+        <source>Internal hourly rate</source>
+        <target>Interner Stundensatz</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-hours" datatype="html">
+        <source>Recorded hours (last 12 months)</source>
+        <target>Erfasste Stunden (letzte 12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiAccidents" datatype="html">
+        <source>Accidents (12 months)</source>
+        <target>Unfälle (12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiActiveProjects" datatype="html">
+        <source>Active projects</source>
+        <target>Aktive Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiArticles" datatype="html">
+        <source>Articles</source>
+        <target>Artikel</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiContracts" datatype="html">
+        <source>Contracts</source>
+        <target>Verträge</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiCost12" datatype="html">
+        <source>Internal cost (12 months)</source>
+        <target>Interne Kosten (12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiDunning" datatype="html">
+        <source>Dunning level</source>
+        <target>Mahnstufe</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiHours3" datatype="html">
+        <source>Hours (3 months)</source>
+        <target>Stunden (3 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiKm" datatype="html">
+        <source>Km driven (12 months)</source>
+        <target>Gefahrene km (12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiLicence" datatype="html">
+        <source>Next licence check</source>
+        <target>Nächste Führerscheinkontrolle</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiOpenBalance" datatype="html">
+        <source>Open balance</source>
+        <target>Offener Betrag</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiOpenInvoices" datatype="html">
+        <source>Open invoices</source>
+        <target>Offene Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiOpenPayables" datatype="html">
+        <source>Open payables</source>
+        <target>Offene Verbindlichkeiten</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiOverdue" datatype="html">
+        <source>Overdue</source>
+        <target>Überfällig</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiPendingOffers" datatype="html">
+        <source>Pending offers</source>
+        <target>Offene Angebote</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiSpend" datatype="html">
+        <source>Spend (12 months)</source>
+        <target>Ausgaben (12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-kpiSubscriptions" datatype="html">
+        <source>Active subscriptions</source>
+        <target>Aktive Abonnements</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-notFound" datatype="html">
+        <source>The profile could not be loaded.</source>
+        <target>Das Profil konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-openInList" datatype="html">
+        <source>Open in list</source>
+        <target>In der Liste öffnen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-ourCustomerNumber" datatype="html">
+        <source>Our customer number</source>
+        <target>Unsere Kundennummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-phone" datatype="html">
+        <source>Phone</source>
+        <target>Telefon</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-relatedEmpty" datatype="html">
+        <source>Nothing recorded for this profile yet.</source>
+        <target>Für dieses Profil ist noch nichts erfasst.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-relatedError" datatype="html">
+        <source>The list could not be loaded.</source>
+        <target>Die Liste konnte nicht geladen werden.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-revalue" datatype="html">
+        <source>Revalue costs</source>
+        <target>Kosten neu bewerten</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-revalued" datatype="html">
+        <source>The hours of the employee were valued again.</source>
+        <target>Die Stunden des Mitarbeiters wurden neu bewertet.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-revenue" datatype="html">
+        <source>Revenue (last 12 months)</source>
+        <target>Umsatz (letzte 12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-spend" datatype="html">
+        <source>Spend (last 12 months)</source>
+        <target>Ausgaben (letzte 12 Monate)</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-supplierNumber" datatype="html">
+        <source>Supplier number</source>
+        <target>Lieferantennummer</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabAccidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabArticles" datatype="html">
+        <source>Articles</source>
+        <target>Artikel</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabContracts" datatype="html">
+        <source>Contracts</source>
+        <target>Verträge</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabDocuments" datatype="html">
+        <source>Documents</source>
+        <target>Dokumente</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabDunning" datatype="html">
+        <source>Dunning</source>
+        <target>Mahnwesen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabFuel" datatype="html">
+        <source>Fuel</source>
+        <target>Tanken</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabInvoices" datatype="html">
+        <source>Invoices</source>
+        <target>Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabLendings" datatype="html">
+        <source>Lendings</source>
+        <target>Ausleihen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabLicences" datatype="html">
+        <source>Licence checks</source>
+        <target>Führerscheinkontrollen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabOffers" datatype="html">
+        <source>Offers</source>
+        <target>Angebote</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabOrders" datatype="html">
+        <source>Orders</source>
+        <target>Bestellungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabOverview" datatype="html">
+        <source>Overview</source>
+        <target>Übersicht</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabProjects" datatype="html">
+        <source>Projects</source>
+        <target>Projekte</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabReferences" datatype="html">
+        <source>References</source>
+        <target>Referenzen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabShipments" datatype="html">
+        <source>Shipments</source>
+        <target>Sendungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabSubscriptions" datatype="html">
+        <source>Subscriptions</source>
+        <target>Abonnements</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabTime" datatype="html">
+        <source>Time entries</source>
+        <target>Zeiteinträge</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-tabTrips" datatype="html">
+        <source>Trips</source>
+        <target>Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-trust" datatype="html">
+        <source>Trust score</source>
+        <target>Vertrauensscore</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-vatId" datatype="html">
+        <source>VAT ID</source>
+        <target>USt-IdNr.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-base" datatype="html">
+        <source>Base score</source>
+        <target>Basiswert</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-colCount" datatype="html">
+        <source>Count</source>
+        <target>Anzahl</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-colFactor" datatype="html">
+        <source>Factor</source>
+        <target>Faktor</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-colPoints" datatype="html">
+        <source>Points</source>
+        <target>Punkte</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-colTrust" datatype="html">
+        <source>Trust</source>
+        <target>Vertrauen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-computed" datatype="html">
+        <source>Computed</source>
+        <target>Berechnet</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-account_email_confirmed" datatype="html">
+        <source>Email confirmed</source>
+        <target>E-Mail bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-account_email_unconfirmed" datatype="html">
+        <source>Email unconfirmed</source>
+        <target>E-Mail nicht bestätigt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-account_failed_sign_ins" datatype="html">
+        <source>Repeated failed sign-ins</source>
+        <target>Wiederholt fehlgeschlagene Anmeldungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-account_locked" datatype="html">
+        <source>Account locked</source>
+        <target>Konto gesperrt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-account_two_factor_enabled" datatype="html">
+        <source>Two-factor authentication</source>
+        <target>Zwei-Faktor-Authentifizierung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-active_or_past_subscription" datatype="html">
+        <source>Subscription history</source>
+        <target>Abonnement-Historie</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-auto_billing_ready" datatype="html">
+        <source>Auto-billing ready</source>
+        <target>Automatische Abrechnung bereit</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-auto_payment_exhausted" datatype="html">
+        <source>Auto-payment exhausted</source>
+        <target>Automatische Zahlung ausgeschöpft</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-backorder_failures" datatype="html">
+        <source>Backorder failures</source>
+        <target>Fehlgeschlagene Nachbestellungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-base_score" datatype="html">
+        <source>Base score</source>
+        <target>Basiswert</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-collection_cases" datatype="html">
+        <source>Handed over to collection</source>
+        <target>An Inkasso übergeben</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-dunning_level" datatype="html">
+        <source>Dunning in progress</source>
+        <target>Mahnverfahren läuft</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_accidents" datatype="html">
+        <source>Accidents</source>
+        <target>Unfälle</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_hourly_rate_set" datatype="html">
+        <source>Internal hourly rate set</source>
+        <target>Interner Stundensatz hinterlegt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_incomplete_trips" datatype="html">
+        <source>Incomplete logbook trips</source>
+        <target>Unvollständige Fahrtenbuch-Fahrten</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_licence_issue" datatype="html">
+        <source>Driving licence issue</source>
+        <target>Problem mit dem Führerschein</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_licence_valid" datatype="html">
+        <source>Driving licence checked</source>
+        <target>Führerschein kontrolliert</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_profile_complete" datatype="html">
+        <source>Complete employee profile</source>
+        <target>Vollständiges Mitarbeiterprofil</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-employee_regular_time_tracking" datatype="html">
+        <source>Regular time tracking</source>
+        <target>Regelmäßige Zeiterfassung</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-failed_payments" datatype="html">
+        <source>Failed payments</source>
+        <target>Fehlgeschlagene Zahlungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-multi_period_tenure" datatype="html">
+        <source>Multi-period tenure</source>
+        <target>Mehrere Abrechnungsperioden</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-no_withdrawal" datatype="html">
+        <source>No withdrawals recorded</source>
+        <target>Keine Widerrufe erfasst</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-on_time_payments" datatype="html">
+        <source>On-time payments</source>
+        <target>Pünktliche Zahlungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-overdue_invoices" datatype="html">
+        <source>Open or overdue invoices</source>
+        <target>Offene oder überfällige Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-product_withdrawal" datatype="html">
+        <source>Withdrawal recorded</source>
+        <target>Widerruf erfasst</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-profile_complete" datatype="html">
+        <source>Complete billing profile</source>
+        <target>Vollständiges Rechnungsprofil</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_contract_on_file" datatype="html">
+        <source>Contract on file</source>
+        <target>Vertrag hinterlegt</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_documented_invoices" datatype="html">
+        <source>Documented invoices</source>
+        <target>Belegte Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_identity_mismatch" datatype="html">
+        <source>Identity mismatch on invoices</source>
+        <target>Abweichende Identität auf Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_profile_complete" datatype="html">
+        <source>Complete supplier profile</source>
+        <target>Vollständiges Lieferantenprofil</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_tenure" datatype="html">
+        <source>Established supplier</source>
+        <target>Etablierter Lieferant</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_undocumented_invoices" datatype="html">
+        <source>Invoices without document</source>
+        <target>Rechnungen ohne Beleg</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_vat_id_invalid" datatype="html">
+        <source>VAT ID invalid</source>
+        <target>USt-IdNr. ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_vat_id_validated" datatype="html">
+        <source>VAT ID validated</source>
+        <target>USt-IdNr. geprüft</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-supplier_voided_invoices" datatype="html">
+        <source>Voided invoices</source>
+        <target>Stornierte Rechnungen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factor-vat_id_invalid" datatype="html">
+        <source>VAT ID invalid</source>
+        <target>USt-IdNr. ungültig</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-factors" datatype="html">
+        <source>Trust factors</source>
+        <target>Vertrauensfaktoren</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-recompute" datatype="html">
+        <source>Recompute</source>
+        <target>Neu berechnen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileTrust-unavailable" datatype="html">
+        <source>Trust details are currently unavailable.</source>
+        <target>Vertrauensdetails sind derzeit nicht verfügbar.</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-addTimeEntry" datatype="html">
+        <source>Add time entry</source>
+        <target>Zeiteintrag hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-create" datatype="html">
+        <source>Create</source>
+        <target>Erstellen</target>
+      </trans-unit>
+      <trans-unit id="featureProfileDetail-save" datatype="html">
+        <source>Save</source>
+        <target>Speichern</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

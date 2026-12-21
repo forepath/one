@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import type {
   AdminSupplierProfileDetailDto,
@@ -12,6 +12,7 @@ import { BillingNotificationPublisher } from '../notifications/billing-notificat
 import { DatevCreditorAccountsRepository } from '../repositories/datev-creditor-accounts.repository';
 import { SupplierInvoicesRepository } from '../repositories/supplier-invoices.repository';
 import { SupplierProfilesRepository } from '../repositories/supplier-profiles.repository';
+import { SupplierTrustScoreService } from '../trust-score/supplier-trust-score.service';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { SupplierProfilesService } from './supplier-profiles.service';
@@ -27,10 +28,16 @@ export class SupplierProfilesAdminService {
     private readonly supplierInvoicesRepository: SupplierInvoicesRepository,
     private readonly billingNotificationPublisher: BillingNotificationPublisher,
     private readonly datevCreditorAccountsRepository: DatevCreditorAccountsRepository,
+    @Optional() private readonly supplierTrustScoreService?: SupplierTrustScoreService,
   ) {}
 
+  private async freshTrust(profile: SupplierProfileEntity): Promise<SupplierProfileEntity> {
+    return this.supplierTrustScoreService ? await this.supplierTrustScoreService.ensureFreshSnapshot(profile) : profile;
+  }
+
   async list(limit: number, offset: number, search?: string): Promise<PaginatedAdminSupplierProfilesResponseDto> {
-    const { items, total } = await this.supplierProfilesRepository.findAll(limit, offset, search);
+    const { items: loaded, total } = await this.supplierProfilesRepository.findAll(limit, offset, search);
+    const items = await Promise.all(loaded.map((profile) => this.freshTrust(profile)));
 
     return {
       items: items.map((profile) => this.mapListItem(profile)),
@@ -41,7 +48,7 @@ export class SupplierProfilesAdminService {
   }
 
   async getById(id: string): Promise<AdminSupplierProfileDetailDto> {
-    const profile = await this.supplierProfilesRepository.findByIdOrThrow(id);
+    const profile = await this.freshTrust(await this.supplierProfilesRepository.findByIdOrThrow(id));
     const creditor = await this.datevCreditorAccountsRepository.findByTenantAndSupplierId(
       getRequiredTenantId(),
       profile.id,
@@ -159,11 +166,15 @@ export class SupplierProfilesAdminService {
   async revalidateVatId(id: string): Promise<AdminSupplierProfileDetailDto> {
     const updated = await this.supplierProfilesService.revalidateVatId(id);
 
+    this.supplierTrustScoreService?.triggerRecomputeForProfileId(updated.id);
+
     return await this.getById(updated.id);
   }
 
   async markVatIdValidated(id: string): Promise<AdminSupplierProfileDetailDto> {
     const updated = await this.supplierProfilesService.markVatIdValidatedByAdmin(id);
+
+    this.supplierTrustScoreService?.triggerRecomputeForProfileId(updated.id);
 
     return await this.getById(updated.id);
   }
@@ -202,6 +213,9 @@ export class SupplierProfilesAdminService {
       email: profile.email,
       country: profile.country,
       isComplete: this.supplierProfilesService.isProfileComplete(profile),
+      trustScore: profile.trustScore ?? null,
+      trustLevel: profile.trustLevel ?? null,
+      trustScoreUpdatedAt: profile.trustScoreUpdatedAt ?? null,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     };
@@ -233,6 +247,9 @@ export class SupplierProfilesAdminService {
       ourCustomerNumber: profile.ourCustomerNumber ?? null,
       isComplete: this.supplierProfilesService.isProfileComplete(profile),
       customData: this.normalizeCustomData(profile.customData),
+      trustScore: profile.trustScore ?? null,
+      trustLevel: profile.trustLevel ?? null,
+      trustScoreUpdatedAt: profile.trustScoreUpdatedAt ?? null,
       createdAt: profile.createdAt,
       updatedAt: profile.updatedAt,
     };

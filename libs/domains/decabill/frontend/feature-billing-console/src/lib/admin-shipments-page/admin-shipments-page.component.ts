@@ -4,6 +4,7 @@ import {
   computed,
   DestroyRef,
   inject,
+  input,
   OnInit,
   signal,
   type WritableSignal,
@@ -72,6 +73,9 @@ import { getWithdrawalRequestKindLabel } from '../shop/shop-labels';
  * Shipments of withdrawn articles (all customers): summary, status filter, server-paged list with the contents,
  * delivery address and carrier data in the row detail. Open shipments are edited, filled and marked shipped from the
  * row menu; shipped ones are marked delivered.
+ *
+ * Embedded (`embeddedUserId` set, e.g. a tab of the customer profile): one customer's shipments with the same
+ * actions; no page header, navigation, summary or customer column.
  */
 @Component({
   selector: 'framework-admin-shipments-page',
@@ -110,6 +114,10 @@ export class AdminShipmentsPageComponent implements OnInit {
   private readonly service = inject(AdminShipmentsService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Customer whose shipments the page shows inside another page (profile tab); null = the routed page. */
+  readonly embeddedUserId = input<string | null>(null);
+  readonly embedded = computed(() => !!this.embeddedUserId());
+
   readonly pageTitle = $localize`:@@featureShipmentsAdmin-title:Shipments`;
   readonly searchPlaceholder = $localize`:@@featureShipmentsAdmin-search:Search shipment number, customer, tracking number`;
   readonly summaryOpenLabel = $localize`:@@featureShipmentsAdmin-summaryOpen:Open`;
@@ -146,15 +154,17 @@ export class AdminShipmentsPageComponent implements OnInit {
   readonly paging = dbServerPaging(
     (query) => {
       const status = this.status();
+      const userId = this.embeddedUserId();
 
       this.facade.load({
         limit: query.pageSize,
         offset: (query.page - 1) * query.pageSize,
         search: query.search,
         ...(status === 'all' ? {} : { status }),
+        ...(userId ? { userId } : {}),
       });
     },
-    { url: 'ashp-', filters: () => this.status() },
+    { url: 'ashp-', filters: () => [this.status(), this.embeddedUserId()] },
   );
 
   readonly expandedId = signal<string | null>(null);
@@ -212,6 +222,11 @@ export class AdminShipmentsPageComponent implements OnInit {
       priority: 2,
     },
   ];
+
+  /** Embedded: one customer's shipments, so no customer column. */
+  readonly tableColumns = computed(() =>
+    this.embedded() ? this.columns.filter((column) => column.id !== 'customer') : this.columns,
+  );
 
   readonly contentColumns: FpcTableColumn<ShipmentItem>[] = [
     {
@@ -391,12 +406,14 @@ export class AdminShipmentsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.facade.loadSummary();
+    // The summary counts all customers: not shown embedded.
+    if (!this.embedded()) this.facade.loadSummary();
   }
 
   onRefresh(): void {
     this.paging.reload();
-    this.facade.loadSummary();
+
+    if (!this.embedded()) this.facade.loadSummary();
   }
 
   applyFilters(): void {
