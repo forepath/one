@@ -75,6 +75,11 @@ export const selectAdminSupplierInvoiceManagerError = createSelector(
   (state) => state.error,
 );
 
+export const selectAdminSupplierInvoiceManagerMutationError = createSelector(
+  selectAdminSupplierInvoiceManagerState,
+  (state) => state.mutationError,
+);
+
 export const selectAdminSupplierInvoiceManagerTotal = createSelector(
   selectAdminSupplierInvoiceManagerState,
   (state) => state.total,

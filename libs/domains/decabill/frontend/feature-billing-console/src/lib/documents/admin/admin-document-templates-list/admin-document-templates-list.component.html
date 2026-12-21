@@ -1,9 +1,6 @@
 @if (error(); as message) {
   <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-templates-error" />
 }
-@if (downloadError(); as message) {
-  <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
-}
 <fpc-data-table
   class="flex-grow-1 min-h-0"
   [ariaLabel]="listLabel"

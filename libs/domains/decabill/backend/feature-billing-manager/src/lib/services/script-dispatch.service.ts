@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { ScriptEntity } from '../entities/script.entity';
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import {
   buildBareServerScriptFromRequest,
   buildBareServerProvisioningScript,
@@ -29,7 +30,10 @@ export interface BuildProvisioningUserDataParams {
  */
 @Injectable()
 export class ScriptDispatchService {
-  constructor(private readonly integratedStackRegistry: IntegratedStackRegistryService) {}
+  constructor(
+    private readonly integratedStackRegistry: IntegratedStackRegistryService,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+  ) {}
 
   buildUserData(params: BuildProvisioningUserDataParams): string {
     const { service, effectiveConfig, hostname, baseDomain, customTemplate, resolvedCustomEnv } = params;
@@ -67,6 +71,11 @@ export class ScriptDispatchService {
       throw new Error(`Integrated script stack is not provisionable: ${stack.key}`);
     }
 
-    return stack.buildUserData({ hostname, baseDomain, effectiveConfig });
+    return stack.buildUserData({
+      hostname,
+      baseDomain,
+      effectiveConfig,
+      notify: this.notificationSink?.forModule(stack.key),
+    });
   }
 }

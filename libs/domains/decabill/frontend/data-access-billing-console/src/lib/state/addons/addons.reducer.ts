@@ -31,6 +31,8 @@ export interface AddonsState {
   updating: boolean;
   deleting: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialAddonsState: AddonsState = {
@@ -42,6 +44,7 @@ export const initialAddonsState: AddonsState = {
   updating: false,
   deleting: false,
   error: null,
+  mutationError: null,
 };
 
 export const addonsReducer = createReducer(
@@ -66,32 +69,32 @@ export const addonsReducer = createReducer(
     error: null,
   })),
   on(loadAddonFailure, (state, { error }) => ({ ...state, loadingAddon: false, error })),
-  on(createAddon, (state) => ({ ...state, creating: true, error: null })),
+  on(createAddon, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAddonSuccess, (state, { addon }) => ({
     ...state,
     entities: [...state.entities, addon],
     selectedAddon: addon,
     creating: false,
-    error: null,
+    mutationError: null,
   })),
-  on(createAddonFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAddon, (state) => ({ ...state, updating: true, error: null })),
+  on(createAddonFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAddon, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAddonSuccess, (state, { addon }) => ({
     ...state,
     entities: state.entities.map((item) => (item.id === addon.id ? addon : item)),
     selectedAddon: state.selectedAddon?.id === addon.id ? addon : state.selectedAddon,
     updating: false,
-    error: null,
+    mutationError: null,
   })),
-  on(updateAddonFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteAddon, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateAddonFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteAddon, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteAddonSuccess, (state, { id }) => ({
     ...state,
     entities: state.entities.filter((item) => item.id !== id),
     selectedAddon: state.selectedAddon?.id === id ? null : state.selectedAddon,
     deleting: false,
-    error: null,
+    mutationError: null,
   })),
-  on(deleteAddonFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteAddonFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(clearSelectedAddon, (state) => ({ ...state, selectedAddon: null })),
 );

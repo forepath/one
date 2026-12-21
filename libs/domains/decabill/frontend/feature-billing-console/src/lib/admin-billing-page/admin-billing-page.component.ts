@@ -11,6 +11,7 @@ import {
   signal,
   untracked,
   ViewChild,
+  WritableSignal,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -46,6 +47,7 @@ import {
   type CustomerReferences,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -177,7 +179,6 @@ import {
 import {
   dbBulkSummary,
   dbCopyIdItem,
-  type DbBulkResult,
   DB_DL_EDIT,
   DB_DL_ISSUE,
   DB_DL_DELETE,
@@ -200,6 +201,7 @@ import { billingDownloadErrorMessage } from '../shared/download-error';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { largestUnconvertedPerCurrency } from '../shared/fx-unconverted.util';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
 import { ThemeService } from '../theme.service';
@@ -380,6 +382,7 @@ export class AdminBillingPageComponent implements OnInit {
   private createInvoiceSubscriptionsRequest?: Subscription;
 
   private readonly adminBillingFacade = inject(AdminBillingFacade);
+  private readonly notify = inject(NotifyService);
   private readonly themeService = inject(ThemeService);
   readonly invoiceManagerFacade = inject(AdminInvoiceManagerFacade);
   readonly supplierInvoiceManagerFacade = inject(AdminSupplierInvoiceManagerFacade);
@@ -640,7 +643,8 @@ export class AdminBillingPageComponent implements OnInit {
   readonly billNowResult$ = this.adminBillingFacade.billNowResult$;
   readonly billNowError$ = this.adminBillingFacade.billNowError$;
   readonly actionLoading$ = this.invoiceManagerFacade.actionLoading$;
-  readonly actionError$ = this.invoiceManagerFacade.error$;
+  /** Failure of the last invoice action (void, send, mark paid, ...): shown in the confirm dialog. */
+  readonly actionError$ = this.invoiceManagerFacade.mutationError$;
   readonly statisticsSummary$ = this.adminBillingFacade.statisticsSummary$;
   readonly statisticsSummaryLoading$ = this.adminBillingFacade.statisticsSummaryLoading$;
   readonly statisticsByProduct$ = this.adminBillingFacade.statisticsByProduct$;
@@ -659,6 +663,8 @@ export class AdminBillingPageComponent implements OnInit {
   readonly invoicesIssuing$ = this.invoiceManagerFacade.issuing$;
   readonly invoicesDeleting$ = this.invoiceManagerFacade.deleting$;
   readonly invoicesError$ = this.invoiceManagerFacade.error$;
+  /** Failure of the last create / update / issue / delete / action of a customer invoice (open dialog). */
+  readonly invoicesMutationError = toSignal(this.invoiceManagerFacade.mutationError$, { initialValue: null });
   readonly invoicesTotal = toSignal(this.invoiceManagerFacade.total$, { initialValue: 0 });
   readonly invoicesError = toSignal(this.invoiceManagerFacade.error$, { initialValue: null });
 
@@ -677,6 +683,9 @@ export class AdminBillingPageComponent implements OnInit {
   readonly supplierParseError$ = this.supplierInvoiceManagerFacade.parseError$;
   readonly supplierActionLoading$ = this.supplierInvoiceManagerFacade.actionLoading$;
   readonly supplierInvoicesError$ = this.supplierInvoiceManagerFacade.error$;
+  readonly supplierMutationError$ = this.supplierInvoiceManagerFacade.mutationError$;
+  /** Failure of the last create / update / issue / delete / action of a supplier invoice (open dialog). */
+  readonly supplierMutationError = toSignal(this.supplierInvoiceManagerFacade.mutationError$, { initialValue: null });
   readonly supplierInvoicesTotal = toSignal(this.supplierInvoiceManagerFacade.total$, { initialValue: 0 });
   readonly supplierInvoicesError = toSignal(this.supplierInvoiceManagerFacade.error$, { initialValue: null });
   readonly supplierInvoices$ = this.supplierInvoiceManagerFacade.invoices$;
@@ -855,7 +864,6 @@ export class AdminBillingPageComponent implements OnInit {
 
   readonly selectedInvoices = signal<readonly string[]>([]);
   readonly selectedSupplierInvoices = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly pendingBulk = signal<'void' | 'delete' | 'supplier-delete' | null>(null);
   readonly bulkConfirmTitle = computed(() =>
     this.pendingBulk() === 'void'
@@ -1176,9 +1184,18 @@ export class AdminBillingPageComponent implements OnInit {
         filter(([prev, next]) => !prev && !!next),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe(([, result]) => {
         hideBillingModal(this.billNowModalOpen);
         this.refreshDashboard();
+
+        if (result) {
+          const userCount = result.userCount;
+          const requestId = result.requestId;
+
+          this.notify.success(
+            $localize`:@@featureAdminBilling-billNowResult:Billing queued for ${userCount}:INTERPOLATION: customer(s). Request ID: ${requestId}:INTERPOLATION_1:.`,
+          );
+        }
       });
 
     this.registerModalCloseWatchers();
@@ -1251,7 +1268,7 @@ export class AdminBillingPageComponent implements OnInit {
 
     // Embedded in a supplier profile: the supplier is fixed (no picker); the contract select is scoped to it.
     this.createSupplierId = this.embeddedSupplierId() ?? '';
-    showBillingModal(this.createModalOpen);
+    this.showMutationModal(this.createModalOpen);
     queueMicrotask(() => {
       this.createInvoiceUserSelect?.reset();
       this.createInvoiceSubscriptionSelect?.reset();
@@ -1293,7 +1310,7 @@ export class AdminBillingPageComponent implements OnInit {
             : [this.emptyLineItem()];
         this.editNote = detail.note ?? '';
         this.editReferences.set(customerReferencesToForm(detail.customerReferences));
-        showBillingModal(this.editModalOpen);
+        this.showMutationModal(this.editModalOpen);
       },
     });
   }
@@ -1304,13 +1321,13 @@ export class AdminBillingPageComponent implements OnInit {
     this.issueNotifyCustomer = true;
     this.issueDelivery = 'email';
     this.issueTermsForm = emptyDocumentTermsForm();
-    showBillingModal(this.issueModalOpen);
+    this.showMutationModal(this.issueModalOpen);
   }
 
   openDeleteModal(invoice: AdminInvoiceListItem): void {
     this.deleteSupplierInvoice = null;
     this.deleteInvoice = invoice;
-    showBillingModal(this.deleteModalOpen);
+    this.showMutationModal(this.deleteModalOpen);
   }
 
   submitBillNow(): void {
@@ -1412,7 +1429,7 @@ export class AdminBillingPageComponent implements OnInit {
           detail.lineItems.length > 0
             ? detail.lineItems.map((line) => this.mapSupplierDetailLine(line))
             : [this.emptySupplierLineItem()];
-        showBillingModal(this.editModalOpen);
+        this.showMutationModal(this.editModalOpen);
       },
     });
   }
@@ -1438,7 +1455,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.issueSupplierInvoiceNumber = invoice.invoiceNumber ?? '';
     this.issueSupplierIssueDate = invoice.issueDate?.slice(0, 10) ?? '';
     this.issueSupplierDueDate = invoice.dueDate?.slice(0, 10) ?? '';
-    showBillingModal(this.issueModalOpen);
+    this.showMutationModal(this.issueModalOpen);
   }
 
   submitIssueSupplier(): void {
@@ -1454,7 +1471,7 @@ export class AdminBillingPageComponent implements OnInit {
   openDeleteSupplierModal(invoice: AdminSupplierInvoiceListItem): void {
     this.deleteInvoice = null;
     this.deleteSupplierInvoice = invoice;
-    showBillingModal(this.deleteModalOpen);
+    this.showMutationModal(this.deleteModalOpen);
   }
 
   confirmDeleteSupplier(): void {
@@ -1470,7 +1487,7 @@ export class AdminBillingPageComponent implements OnInit {
     this.actionReason.set('');
     this.actionAmount.set(null);
     this.actionPaidAt.set(action === 'markPaid' ? this.defaultPaidAtLocalInput() : '');
-    showBillingModal(this.actionConfirmModalOpen);
+    this.showMutationModal(this.actionConfirmModalOpen);
   }
 
   confirmSupplierAction(): void {
@@ -1747,7 +1764,7 @@ export class AdminBillingPageComponent implements OnInit {
     );
     this.actionChannel.set('email');
     this.actionSentAt.set(this.todayDateInput());
-    showBillingModal(this.actionConfirmModalOpen);
+    this.showMutationModal(this.actionConfirmModalOpen);
   }
 
   /** Today as `yyyy-mm-dd` in local time (date inputs). */
@@ -1768,6 +1785,8 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   confirmAction(): void {
+    this.lastConfirmedAction = this.pendingAction();
+
     if (this.pendingSupplierInvoice()) {
       this.confirmSupplierAction();
 
@@ -2054,7 +2073,7 @@ export class AdminBillingPageComponent implements OnInit {
       ),
     );
 
-    this.bulkResult.set(dbBulkSummary(result, (inv) => this.invoiceDisplayTitle(inv)));
+    this.notify.result(dbBulkSummary(result, (inv) => this.invoiceDisplayTitle(inv)));
     this.selectedInvoices.set([]);
     this.invoicePaging.reload();
   }
@@ -2073,7 +2092,7 @@ export class AdminBillingPageComponent implements OnInit {
       ),
     );
 
-    this.bulkResult.set(dbBulkSummary(result, (inv) => this.supplierInvoiceDisplayTitle(inv)));
+    this.notify.result(dbBulkSummary(result, (inv) => this.supplierInvoiceDisplayTitle(inv)));
     this.selectedSupplierInvoices.set([]);
     this.supplierInvoicePaging.reload();
   }
@@ -2567,7 +2586,7 @@ export class AdminBillingPageComponent implements OnInit {
 
     watchBillingMutationModalClose({
       loading$: this.invoicesCreating$,
-      error$: this.invoiceManagerFacade.error$,
+      error$: this.invoiceManagerFacade.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2577,7 +2596,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.supplierInvoicesCreating$,
-      error$: this.supplierInvoiceManagerFacade.error$,
+      error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2587,7 +2606,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.invoicesUpdating$,
-      error$: this.invoiceManagerFacade.error$,
+      error$: this.invoiceManagerFacade.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2597,7 +2616,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.supplierInvoicesUpdating$,
-      error$: this.supplierInvoiceManagerFacade.error$,
+      error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2608,7 +2627,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.invoicesIssuing$,
-      error$: this.invoiceManagerFacade.error$,
+      error$: this.invoiceManagerFacade.mutationError$,
       open: this.issueModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2618,7 +2637,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.supplierInvoicesIssuing$,
-      error$: this.supplierInvoiceManagerFacade.error$,
+      error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.issueModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2628,7 +2647,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.invoicesDeleting$,
-      error$: this.invoiceManagerFacade.error$,
+      error$: this.invoiceManagerFacade.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2638,7 +2657,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.supplierInvoicesDeleting$,
-      error$: this.supplierInvoiceManagerFacade.error$,
+      error$: this.supplierInvoiceManagerFacade.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2663,7 +2682,7 @@ export class AdminBillingPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.supplierActionLoading$,
-      error$: this.supplierInvoicesError$,
+      error$: this.supplierMutationError$,
       open: this.actionConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -2676,6 +2695,81 @@ export class AdminBillingPageComponent implements OnInit {
         refreshDashboard();
       },
     });
+    this.registerMutationFeedback();
+  }
+
+  /**
+   * Success toasts after a dialog closed, and error toasts for a mutation that failed after its dialog was closed
+   * (while the dialog is open its error is shown inline).
+   */
+  private registerMutationFeedback(): void {
+    const feedback = (
+      loading$: Observable<boolean>,
+      error$: Observable<string | null>,
+      open: () => boolean,
+      success: () => string | null,
+    ): void =>
+      watchMutationFeedback({
+        loading$,
+        error$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+        inline: open,
+        success,
+      });
+    const created = () => $localize`:@@featureAdminBilling-toastInvoiceCreated:Invoice created.`;
+    const saved = () => $localize`:@@featureAdminBilling-toastInvoiceSaved:Invoice saved.`;
+    const issued = () => $localize`:@@featureAdminBilling-toastInvoiceIssued:Invoice issued.`;
+    const deleted = () => $localize`:@@featureAdminBilling-toastDraftDeleted:Draft invoice deleted.`;
+    const action = () => this.actionSuccessMessage(this.lastConfirmedAction);
+    const invoiceError$ = this.invoiceManagerFacade.mutationError$;
+    const supplierError$ = this.supplierInvoiceManagerFacade.mutationError$;
+
+    feedback(this.invoicesCreating$, invoiceError$, () => this.createModalOpen(), created);
+    feedback(this.supplierInvoicesCreating$, supplierError$, () => this.createModalOpen(), created);
+    feedback(this.invoicesUpdating$, invoiceError$, () => this.editModalOpen(), saved);
+    feedback(this.supplierInvoicesUpdating$, supplierError$, () => this.editModalOpen(), saved);
+    feedback(this.invoicesIssuing$, invoiceError$, () => this.issueModalOpen(), issued);
+    feedback(this.supplierInvoicesIssuing$, supplierError$, () => this.issueModalOpen(), issued);
+    feedback(this.invoicesDeleting$, invoiceError$, () => this.deleteModalOpen(), deleted);
+    feedback(this.supplierInvoicesDeleting$, supplierError$, () => this.deleteModalOpen(), deleted);
+    feedback(this.actionLoading$, invoiceError$, () => this.actionConfirmModalOpen(), action);
+    feedback(this.supplierActionLoading$, supplierError$, () => this.actionConfirmModalOpen(), action);
+  }
+
+  /** The action confirmed last (named in its success toast). */
+  private lastConfirmedAction: AdminInvoiceAction | null = null;
+
+  /** Success toast text of an invoice action from the confirm dialog. */
+  actionSuccessMessage(action: AdminInvoiceAction | null): string | null {
+    switch (action) {
+      case 'void':
+        return $localize`:@@featureAdminBilling-toastVoided:Invoice voided.`;
+      case 'send':
+        return $localize`:@@featureAdminBilling-toastSent:Invoice sent.`;
+      case 'sendCreditNote':
+        return $localize`:@@featureAdminBilling-toastCreditNoteSent:Credit note sent.`;
+      case 'markSent':
+      case 'markCreditNoteSent':
+        return $localize`:@@featureAdminBilling-toastMarkedSent:Marked as sent.`;
+      case 'markPaid':
+        return $localize`:@@featureAdminBilling-toastMarkedPaid:Invoice marked as paid.`;
+      case 'markUnpaid':
+        return $localize`:@@featureAdminBilling-toastMarkedUnpaid:Invoice marked as unpaid.`;
+      case 'writeOff':
+        return $localize`:@@featureAdminBilling-toastWrittenOff:Write-off recorded.`;
+      case 'refund':
+        return $localize`:@@featureAdminBilling-toastRefunded:Refund recorded.`;
+      default:
+        return null;
+    }
+  }
+
+  /** Opens a dialog that starts a mutation, without the failure of an earlier one. */
+  private showMutationModal(open: WritableSignal<boolean>): void {
+    this.invoiceManagerFacade.clearMutationError();
+    this.supplierInvoiceManagerFacade.clearMutationError();
+    showBillingModal(open);
   }
 
   private defaultPaidAtLocalInput(): string {
@@ -2698,7 +2792,6 @@ export class AdminBillingPageComponent implements OnInit {
   }
 
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
-    this.downloadError.set(null);
     source.subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
@@ -2709,12 +2802,9 @@ export class AdminBillingPageComponent implements OnInit {
         anchor.click();
         URL.revokeObjectURL(url);
       },
-      error: (error: unknown) => this.downloadError.set(billingDownloadErrorMessage(error)),
+      error: (error: unknown) => this.notify.error(billingDownloadErrorMessage(error)),
     });
   }
-
-  /** Last failed document download (spool job error or HTTP error). */
-  readonly downloadError = signal<string | null>(null);
 
   private buildSeriesChart(series: BillingStatisticsSeriesPoint[], seriesLabel?: string, currency?: string) {
     const filled = fillPeriodSeriesPoints(series, this.fromDate(), this.toDate(), this.groupBy(), (period) => ({

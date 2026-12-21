@@ -5,12 +5,6 @@
   <framework-vehicles-nav active="overview" />
   <framework-vehicles-summary />
 
-  @if (mutationError(); as error) {
-    @if (!formOpen() && !confirmDeleteOpen()) {
-      <fpc-alert [flush]="true" variant="danger" [message]="error" />
-    }
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="tableTitle"

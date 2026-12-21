@@ -2,7 +2,7 @@
   <form (ngSubmit)="submit()">
     <div class="d-flex flex-column gap-3">
       @if (error(); as message) {
-        <fpc-alert variant="danger" [message]="message" data-testid="doc-create-error" />
+        <fpc-alert flush variant="danger" [message]="message" data-testid="doc-create-error" />
       }
       <fpc-item-card
         class="d-block"
@@ -100,7 +100,7 @@
 
       @if (source() === 'upload') {
         @if (uploadError(); as message) {
-          <fpc-alert variant="danger" [message]="message" data-testid="doc-create-upload-error" />
+          <fpc-alert flush variant="danger" [message]="message" data-testid="doc-create-upload-error" />
         }
         <fpc-item-card
           class="d-block"

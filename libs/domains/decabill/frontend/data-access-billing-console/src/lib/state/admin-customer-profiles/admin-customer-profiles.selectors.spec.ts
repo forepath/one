@@ -8,6 +8,7 @@ import {
   selectAdminCustomerProfilesCreating,
   selectAdminCustomerProfilesDeleting,
   selectAdminCustomerProfilesError,
+  selectAdminCustomerProfilesMutationError,
   selectAdminCustomerProfilesLoading,
   selectAdminCustomerProfilesState,
   selectAdminCustomerProfilesUpdating,
@@ -34,6 +35,7 @@ describe('adminCustomerProfilesSelectors', () => {
     trustScoreLoading: true,
     trustScoreRefreshing: true,
     error: 'err',
+    mutationError: 'write failed',
   };
   const rootState = { adminCustomerProfiles: state };
 
@@ -55,6 +57,7 @@ describe('adminCustomerProfilesSelectors', () => {
 
   it('selects error', () => {
     expect(selectAdminCustomerProfilesError(rootState as never)).toBe('err');
+    expect(selectAdminCustomerProfilesMutationError(rootState as never)).toBe('write failed');
   });
 
   it('selects trust score detail state', () => {

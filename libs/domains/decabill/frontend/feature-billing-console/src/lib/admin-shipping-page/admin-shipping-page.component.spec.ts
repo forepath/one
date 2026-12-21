@@ -5,6 +5,7 @@ import {
   type AdminShippingZoneMutationResult,
   type ShippingZone,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 
 import {
@@ -61,6 +62,7 @@ describe('AdminShippingPageComponent', () => {
 
   let zones$: BehaviorSubject<ShippingZone[]>;
   let mutated$: Subject<AdminShippingZoneMutationResult>;
+  let notify: { success: jest.Mock; error: jest.Mock };
   let facade: Record<string, unknown> & {
     load: jest.Mock;
     create: jest.Mock;
@@ -74,6 +76,7 @@ describe('AdminShippingPageComponent', () => {
       zone({ id: 'z2', name: 'World', countries: ['CH'], currency: 'CHF', freeFromNet: null, isActive: false }),
     ]);
     mutated$ = new Subject();
+    notify = { success: jest.fn(), error: jest.fn() };
     facade = {
       zones$,
       loading$: of(false),
@@ -89,6 +92,7 @@ describe('AdminShippingPageComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AdminShippingZonesFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         { provide: AdminCatalogPricesService, useValue: { preview: jest.fn(() => of(null)) } },
       ],
     });
@@ -246,6 +250,11 @@ describe('AdminShippingPageComponent', () => {
       ],
     });
     mutated$.next({ kind: 'update', ok: true });
+    expect(notify.success).toHaveBeenLastCalledWith('The shipping zone DACH was deactivated.');
+
+    component.onRowAction(zone(), 'activate');
+    mutated$.next({ kind: 'update', ok: false, error: 'Countries overlap' });
+    expect(notify.error).toHaveBeenCalledWith('Countries overlap');
 
     component.onRowAction(zone(), 'delete');
     expect(component.deleteOpen()).toBe(true);
@@ -253,6 +262,7 @@ describe('AdminShippingPageComponent', () => {
     expect(facade.delete).toHaveBeenCalledWith('z1');
     mutated$.next({ kind: 'delete', ok: true });
     expect(component.deleteOpen()).toBe(false);
+    expect(notify.success).toHaveBeenLastCalledWith('The shipping zone DACH was deleted.');
   });
 });
 

@@ -63,6 +63,8 @@ export interface ProjectsState {
   /** Result of the last successful bill effort run (time and travel billed), shown as success message. */
   lastBillResult: BillProjectTimeResponse | null;
   error: string | null;
+  /** Failure of the last admin create / update / delete or bill effort run; `error` is for loads only. */
+  mutationError: string | null;
   /** Replace-page paging of the customer list: server total, 1-based page and its size. */
   total: number;
   page: number;
@@ -92,6 +94,7 @@ export const initialProjectsState: ProjectsState = {
   billing: false,
   lastBillResult: null,
   error: null,
+  mutationError: null,
   total: 0,
   page: 1,
   pageSize: BILLING_LIST_PAGE_SIZE,
@@ -207,14 +210,14 @@ export const projectsReducer = createReducer(
     loadingSummary: false,
   })),
   on(loadProjectSummaryFailure, (state, { error }) => ({ ...state, loadingSummary: false, error })),
-  on(createAdminProject, (state) => ({ ...state, creating: true, error: null })),
+  on(createAdminProject, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAdminProjectSuccess, (state, { project }) => ({
     ...state,
     creating: false,
     adminProjects: [mapToAdminListItem(project), ...state.adminProjects],
   })),
-  on(createAdminProjectFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminProject, (state) => ({ ...state, updating: true, error: null })),
+  on(createAdminProjectFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminProject, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAdminProjectSuccess, (state, { project }) => ({
     ...state,
     updating: false,
@@ -222,17 +225,17 @@ export const projectsReducer = createReducer(
     selectedProject:
       state.selectedProject?.id === project.id ? { ...state.selectedProject, ...project } : state.selectedProject,
   })),
-  on(updateAdminProjectFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteAdminProject, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateAdminProjectFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteAdminProject, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteAdminProjectSuccess, (state, { projectId }) => ({
     ...state,
     deleting: false,
     adminProjects: state.adminProjects.filter((p) => p.id !== projectId),
     selectedProject: state.selectedProject?.id === projectId ? null : state.selectedProject,
   })),
-  on(deleteAdminProjectFailure, (state, { error }) => ({ ...state, deleting: false, error })),
-  on(billProjectTime, (state) => ({ ...state, billing: true, lastBillResult: null, error: null })),
+  on(deleteAdminProjectFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
+  on(billProjectTime, (state) => ({ ...state, billing: true, lastBillResult: null, mutationError: null })),
   on(billProjectTimeSuccess, (state, { result }) => ({ ...state, billing: false, lastBillResult: result })),
-  on(billProjectTimeFailure, (state, { error }) => ({ ...state, billing: false, error })),
-  on(clearProjectsError, (state) => ({ ...state, error: null })),
+  on(billProjectTimeFailure, (state, { error }) => ({ ...state, billing: false, mutationError: error })),
+  on(clearProjectsError, (state) => ({ ...state, error: null, mutationError: null })),
 );

@@ -20,6 +20,11 @@ export const selectAdminDocumentBlocksLoading = createSelector(
   (state) => state.loading,
 );
 export const selectAdminDocumentBlocksError = createSelector(selectAdminDocumentBlocksState, (state) => state.error);
+
+export const selectAdminDocumentBlocksMutationError = createSelector(
+  selectAdminDocumentBlocksState,
+  (state) => state.mutationError,
+);
 export const selectSelectedAdminDocumentBlock = createSelector(
   selectAdminDocumentBlocksState,
   (state) => state.selected,

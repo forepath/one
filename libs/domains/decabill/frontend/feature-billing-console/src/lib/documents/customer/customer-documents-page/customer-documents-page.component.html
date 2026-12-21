@@ -2,16 +2,6 @@
   <fpc-page-header [title]="pageTitle" />
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
-    @if (downloadError(); as downloadErrorText) {
-      <fpc-alert
-        [flush]="true"
-        variant="danger"
-        [message]="downloadErrorText"
-        dismissible
-        (closed)="downloadError.set(null)"
-      />
-    }
-
     <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
       <fpc-tab id="to-sign" [label]="toSignLabel" />
       <fpc-tab id="all" [label]="allLabel" />

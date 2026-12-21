@@ -19,15 +19,8 @@
           </fpc-button>
         </div>
 
-        @if (actionError(); as err) {
-          <fpc-alert
-            [flush]="true"
-            variant="danger"
-            [message]="err"
-            [dismissible]="true"
-            (closed)="dismissActionError()"
-            data-testid="update-manager-action-error"
-          />
+        @if (runDetailError(); as err) {
+          <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="update-manager-run-error" />
         }
         @if (rebootScheduledAt(); as at) {
           <fpc-alert [flush]="true" variant="info" data-testid="update-manager-reboot-scheduled">
@@ -89,7 +82,12 @@
         }
 
         <div class="update-manager-tab__main-body overflow-auto">
-          <fpc-panel-grid class="update-manager-tab__panels" [columns]="2" data-testid="update-manager-panels">
+          <fpc-panel-grid
+            stretchLast
+            class="update-manager-tab__panels"
+            [columns]="2"
+            data-testid="update-manager-panels"
+          >
             <!-- Package manager: facts, pending updates, held packages; the system manager also automatic updates. -->
             @if (selectedManager(); as manager) {
               <fpc-panel [title]="managerLabels[manager.manager]" [span]="2" data-testid="update-manager-manager">

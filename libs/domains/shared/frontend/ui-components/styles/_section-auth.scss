@@ -50,6 +50,8 @@ fpc-section-row:has(> .section__column--form) {
   // The form card: the form column's one wrapper (the pages size it, e.g. 500px). On phones it keeps a
   // gutter to the screen edges.
   > .section__column--form > :first-child {
+    // Alert strips span the card like its header (out of the 1.5rem padding).
+    --fpc-flush-bleed: 1.5rem;
     background-color: var(--bs-body-bg);
     border: var(--bs-border-width) solid var(--bs-border-color);
     border-radius: var(--bs-border-radius-lg);
@@ -57,6 +59,17 @@ fpc-section-row:has(> .section__column--form) {
     @media (max-width: 767.98px) {
       max-width: calc(100% - 2rem) !important;
     }
+  }
+
+  // Strips in the card are bands between the header and the fields: lines on both sides, room to the next field.
+  > .section__column--form > :first-child fpc-alert.fpc-alert--flush {
+    --fpc-alert-strip-border-top: var(--bs-border-width);
+    margin-bottom: 1rem;
+  }
+
+  > .section__column--form > :first-child fpc-alert.fpc-alert--flush + fpc-alert.fpc-alert--flush {
+    --fpc-alert-strip-border-top: 0;
+    margin-top: -1rem;
   }
 
   // The legal links right below the card (`identity-auth-legal-links`): the card and the links centre

@@ -15,6 +15,7 @@ import {
   selectServicePlansError,
   selectServicePlansLoading,
   selectServicePlansLoadingAny,
+  selectServicePlansMutationError,
   selectServicePlansState,
   selectServicePlansUpdating,
 } from './service-plans.selectors';
@@ -154,6 +155,14 @@ describe('Service Plans Selectors', () => {
       const state = createState({ error: 'Test error' });
 
       expect(selectServicePlansError({ servicePlans: state } as never)).toBe('Test error');
+    });
+  });
+
+  describe('selectServicePlansMutationError', () => {
+    it('should return the mutation error', () => {
+      const state = createState({ mutationError: 'Save failed' });
+
+      expect(selectServicePlansMutationError({ servicePlans: state } as never)).toBe('Save failed');
     });
   });
 

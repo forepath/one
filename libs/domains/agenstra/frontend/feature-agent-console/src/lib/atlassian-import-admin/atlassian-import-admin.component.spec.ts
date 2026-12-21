@@ -6,11 +6,15 @@ import {
   ContextImportAdminService,
   KnowledgeFacade,
   TicketsFacade,
+  deleteExternalImportConfigFailure,
   deleteExternalImportConfigSuccess,
+  runExternalImportConfigFailure,
   runExternalImportConfigSuccess,
+  testAtlassianConnectionSuccess,
   type AtlassianSiteConnectionDto,
   type ExternalImportConfigDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { FPC_DEFAULT_PAGE_SIZE } from '@forepath/shared/frontend/ui-components';
 import { Actions } from '@ngrx/effects';
 import { BehaviorSubject, of, Subject, type Observable } from 'rxjs';
@@ -48,9 +52,11 @@ describe('AtlassianImportAdminComponent', () => {
   let actions$: Subject<{ type: string }>;
   let facade: Record<string, unknown>;
   let service: Record<string, jest.Mock>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; notify: jest.Mock };
 
   beforeEach(async () => {
     actions$ = new Subject();
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), notify: jest.fn() };
     facade = {
       connections$: new BehaviorSubject([connection('c-1')]),
       configs$: new BehaviorSubject([]),
@@ -61,7 +67,6 @@ describe('AtlassianImportAdminComponent', () => {
       runningConfigId$: new BehaviorSubject(null),
       testingConnectionId$: new BehaviorSubject(null),
       clearingMarkersId$: new BehaviorSubject(null),
-      lastConnectionTest$: new BehaviorSubject(null),
       loadConnections: jest.fn(),
       loadConfigs: jest.fn(),
       clearError: jest.fn(),
@@ -82,6 +87,7 @@ describe('AtlassianImportAdminComponent', () => {
         { provide: AtlassianContextImportFacade, useValue: facade },
         { provide: ContextImportAdminService, useValue: service },
         { provide: Actions, useValue: actions$ },
+        { provide: NotifyService, useValue: notify },
         { provide: ClientsFacade, useValue: { clients$: of([]), loadClients: jest.fn() } },
         { provide: TicketsFacade, useValue: { tickets$: of([]), loadTickets: jest.fn() } },
         { provide: KnowledgeFacade, useValue: { tree$: of([]), loadTree: jest.fn() } },
@@ -140,5 +146,32 @@ describe('AtlassianImportAdminComponent', () => {
     expect(service['listConfigs']).toHaveBeenCalled();
     expect(service['listConnections']).toHaveBeenCalled();
     expect(facade['loadConnections']).toHaveBeenCalledTimes(2);
+    expect(notify.result).toHaveBeenCalledWith(expect.objectContaining({ tone: 'success' }));
+  });
+
+  it('shows the connection test result as a toast', () => {
+    actions$.next(
+      testAtlassianConnectionSuccess({
+        connectionId: 'c-1',
+        result: { ok: false, message: 'Unauthorized', testedAt: '2026-01-01T00:00:00Z' },
+      }),
+    );
+
+    expect(notify.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'warning', title: 'Connection test failed.', message: 'Unauthorized' }),
+    );
+    expect(facade['clearTestResult']).toHaveBeenCalled();
+  });
+
+  it('toasts row action failures and keeps failures of an open dialog inline', () => {
+    actions$.next(runExternalImportConfigFailure({ error: 'quota' }));
+    expect(notify.error).toHaveBeenCalledWith('quota');
+
+    component.deleteConfigModalOpen.set(true);
+    actions$.next(deleteExternalImportConfigFailure({ error: 'in use' }));
+    fixture.detectChanges();
+
+    expect(notify.error).toHaveBeenCalledTimes(1);
+    expect(component.dialogError()).toBe('in use');
   });
 });

@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   LOCALE_ID,
   computed,
   effect,
@@ -8,12 +9,16 @@ import {
   untracked,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   ClientsFacade,
+  deleteDeploymentConnectionSuccess,
   DeploymentConnectionsFacade,
   DeploymentConnectionsService,
+  saveDeploymentConnectionFailure,
+  testDeploymentConnectionFailure,
+  testDeploymentConnectionSuccess,
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import {
@@ -24,6 +29,7 @@ import {
   type DeploymentConnectionSummary,
   type DeploymentProvider,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -49,6 +55,7 @@ import {
   type FpcMultiSelectOption,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions, ofType } from '@ngrx/effects';
 import { debounceTime, distinctUntilChanged, firstValueFrom } from 'rxjs';
 
 import {
@@ -214,14 +221,19 @@ export class DeploymentConnectionsAdminComponent {
   private readonly service = inject(DeploymentConnectionsService);
   private readonly clientsFacade = inject(ClientsFacade);
   private readonly locale = inject(LOCALE_ID);
+  private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly connections = toSignal(this.facade.connections$, { initialValue: [] as DeploymentConnectionSummary[] });
   readonly hasNext = toSignal(this.facade.hasNext$, { initialValue: false });
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly saving = toSignal(this.facade.saving$, { initialValue: false });
   readonly testingIds = toSignal(this.facade.testingIds$, { initialValue: [] as string[] });
-  readonly lastTest = toSignal(this.facade.lastTest$, { initialValue: null });
+  /** Load failure of the list (page alert). */
   readonly error = toSignal(this.facade.error$, { initialValue: null });
+  /** Failure of the last save / delete / test (inline in the open editor, otherwise a toast). */
+  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null });
   readonly clients = toSignal(this.clientsFacade.clients$, { initialValue: [] as ClientResponseDto[] });
 
   readonly search = signal('');
@@ -233,11 +245,6 @@ export class DeploymentConnectionsAdminComponent {
     const ids = new Set(this.selectedIds());
 
     return this.connections().filter((connection) => ids.has(connection.id));
-  });
-  readonly lastTestConnection = computed(() => {
-    const test = this.lastTest();
-
-    return test ? (this.connections().find((connection) => connection.id === test.id) ?? null) : null;
   });
 
   // --- editor ---------------------------------------------------------------------------------------------------
@@ -297,7 +304,6 @@ export class DeploymentConnectionsAdminComponent {
     return $localize`:@@featureDeploymentConnections-deleteConfirmMessage:Delete "${label}:label:"? Connections that pipelines still use cannot be deleted.`;
   });
   readonly bulkBusy = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
   readonly bulkDeleteConfirmOpen = signal(false);
   readonly bulkDeleteMessage = computed(
     () =>
@@ -324,7 +330,7 @@ export class DeploymentConnectionsAdminComponent {
     // The editor closes after a successful save.
     effect(() => {
       const saving = this.saving();
-      const error = this.error();
+      const error = this.mutationError();
 
       if (!saving && this.editorSubmitted) {
         untracked(() => {
@@ -332,10 +338,40 @@ export class DeploymentConnectionsAdminComponent {
 
           if (!error) {
             this.editorOpen.set(false);
+            this.notify.success($localize`:@@featureDeploymentConnections-saved:Connection saved.`);
           }
         });
       }
     });
+
+    // Test results and failed row actions are toasts; save failures of the open editor stay inline there.
+    this.actions$
+      .pipe(ofType(testDeploymentConnectionSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ id, result }) => {
+        const label = this.connections().find((connection) => connection.id === id)?.label;
+
+        this.notify.notify({
+          severity: result.ok ? 'success' : 'warning',
+          title: result.ok
+            ? $localize`:@@featureDeploymentConnections-testResultOk:Connection works.`
+            : $localize`:@@featureDeploymentConnections-testResultFailed:Connection test failed.`,
+          message: [label, result.message].filter((part): part is string => !!part).join(': '),
+        });
+        this.facade.clearTestResult();
+      });
+    this.actions$
+      .pipe(
+        ofType(saveDeploymentConnectionFailure, testDeploymentConnectionFailure),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => {
+        if (!this.editorOpen()) {
+          this.notify.error(error);
+        }
+      });
+    this.actions$
+      .pipe(ofType(deleteDeploymentConnectionSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureDeploymentConnections-deleted:Connection deleted.`));
   }
 
   formatDate(value: string | null | undefined): string {
@@ -378,10 +414,6 @@ export class DeploymentConnectionsAdminComponent {
 
   onDismissError(): void {
     this.facade.clearError();
-  }
-
-  onDismissTest(): void {
-    this.facade.clearTestResult();
   }
 
   onRowAction(connection: DeploymentConnectionSummary, action: string): void {
@@ -460,7 +492,7 @@ export class DeploymentConnectionsAdminComponent {
     this.deleteConfirmOpen.set(true);
   }
 
-  /** A connection still used by workflows is refused (409); the backend message shows as page alert. */
+  /** A connection still used by workflows is refused (409); the backend message shows as error toast. */
   onConfirmDelete(): void {
     const connection = this.pendingDelete();
 
@@ -489,12 +521,11 @@ export class DeploymentConnectionsAdminComponent {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(connections, run);
 
-      this.bulkResult.set(agBulkSummary(result, (connection) => connection.label));
+      this.notify.result(agBulkSummary(result, (connection) => connection.label));
       this.selectedIds.set(result.failed.concat(result.denied).map((connection) => connection.id));
       this.onRefresh();
     } finally {

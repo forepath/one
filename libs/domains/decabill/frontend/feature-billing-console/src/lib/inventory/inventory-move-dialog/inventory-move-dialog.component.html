@@ -1,7 +1,7 @@
 <fpc-modal [(open)]="open" size="lg" [title]="title()" data-testid="inventory-move-dialog">
   @if (article(); as currentArticle) {
     @if (error(); as message) {
-      <fpc-alert class="d-block mb-3" variant="danger" [message]="message" data-testid="inventory-move-error" />
+      <fpc-alert flush variant="danger" [message]="message" data-testid="inventory-move-error" />
     }
 
     <fpc-item-card

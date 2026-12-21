@@ -143,21 +143,6 @@
   @if (error(); as message) {
     <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-detail-error" />
   }
-  @if (downloadError(); as message) {
-    <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
-  }
-  @if (feedback(); as message) {
-    <fpc-alert [flush]="true" variant="success" [message]="message" data-testid="doc-detail-feedback" />
-  }
-  @if (printQueued()) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [message]="printQueuedText"
-      dismissible
-      (closed)="printQueued.set(false)"
-    />
-  }
   @if (mySigningParty()) {
     <fpc-alert [flush]="true" variant="info" [message]="signHint" data-testid="doc-detail-sign-hint">
       <fpc-button fpcAlertActions variant="primary" (clicked)="openSigning()" data-testid="doc-detail-sign">{{
@@ -483,7 +468,7 @@
   @if (paperOpen()) {
     <div class="d-flex flex-column gap-3">
       @if (paperError(); as message) {
-        <fpc-alert variant="danger" [message]="message" />
+        <fpc-alert flush variant="danger" [message]="message" />
       }
       <framework-paper-signature-capture
         idPrefix="docAdminPaper"

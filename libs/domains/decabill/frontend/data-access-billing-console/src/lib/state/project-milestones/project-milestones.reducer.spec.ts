@@ -118,25 +118,25 @@ describe('projectMilestonesReducer', () => {
       projectMilestonesReducer(
         { ...initialProjectMilestonesState, saving: true },
         createProjectMilestoneFailure({ error: 'create failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('create failed');
     expect(
       projectMilestonesReducer(
         { ...initialProjectMilestonesState, saving: true },
         updateProjectMilestoneFailure({ error: 'update failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('update failed');
     expect(
       projectMilestonesReducer(
         { ...initialProjectMilestonesState, saving: true },
         lockProjectMilestoneFailure({ error: 'lock failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('lock failed');
     expect(
       projectMilestonesReducer(
         { ...initialProjectMilestonesState, saving: true },
         deleteProjectMilestoneFailure({ error: 'delete failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('delete failed');
   });
 

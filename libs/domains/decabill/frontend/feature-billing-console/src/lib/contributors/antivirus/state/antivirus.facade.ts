@@ -15,6 +15,7 @@ import {
 import {
   selectAntivirusActionError,
   selectAntivirusError,
+  selectAntivirusSectionError,
   selectAntivirusLoadingOverview,
   selectAntivirusLoadingQuarantine,
   selectAntivirusLoadingScan,
@@ -44,6 +45,8 @@ export class AntivirusFacade {
   readonly pendingKey$ = this.store.select(selectAntivirusPendingKey);
   readonly actionError$ = this.store.select(selectAntivirusActionError);
   readonly notice$ = this.store.select(selectAntivirusNotice);
+  /** Load failure of the selected scan / the quarantine (inline in that section). */
+  readonly sectionError$ = this.store.select(selectAntivirusSectionError);
   readonly error$ = this.store.select(selectAntivirusError);
   readonly setupRunning$ = this.store.select(selectAntivirusSetupRunning);
   readonly scanRunning$ = this.store.select(selectAntivirusScanRunning);

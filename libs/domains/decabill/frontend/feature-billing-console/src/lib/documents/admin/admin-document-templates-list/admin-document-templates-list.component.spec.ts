@@ -6,6 +6,7 @@ import {
   type DocumentTemplateListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { AdminDocumentTemplatesListComponent } from './admin-document-templates-list.component';
@@ -31,16 +32,30 @@ describe('AdminDocumentTemplatesListComponent', () => {
   let service: { downloadSpecimen: jest.Mock };
   let lastCreated: BehaviorSubject<string | null>;
   let isAdmin: BehaviorSubject<boolean>;
+  let archiving$: BehaviorSubject<boolean>;
+  let notify: Record<string, jest.Mock>;
 
   function create() {
     lastCreated = new BehaviorSubject<string | null>(null);
     isAdmin = new BehaviorSubject(true);
+    archiving$ = new BehaviorSubject(false);
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     facade = {
       getItems$: jest.fn(() => of([row(), row({ id: 't2', archivedAt: '2026-12-03T00:00:00Z' })])),
       getTotal$: jest.fn(() => of(2)),
       getLoading$: jest.fn(() => of(false)),
       getCreating$: jest.fn(() => of(false)),
       getError$: jest.fn(() => of(null)),
+      getMutationError$: jest.fn(() => of(null)),
+      getPublishing$: jest.fn(() => of(false)),
+      getArchiving$: jest.fn(() => archiving$),
       getVersions$: jest.fn(() =>
         of([{ id: 'v1', number: 'TPL-00001', version: 1, languages: ['en'], publishedAt: 'x' }]),
       ),
@@ -60,6 +75,7 @@ describe('AdminDocumentTemplatesListComponent', () => {
         { provide: AdminDocumentTemplatesFacade, useValue: facade },
         { provide: AdminDocumentTemplatesService, useValue: service },
         { provide: AuthenticationFacade, useValue: { canAccessAdminOnlyAdministration$: isAdmin } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
 
@@ -76,6 +92,17 @@ describe('AdminDocumentTemplatesListComponent', () => {
     await fixture.whenStable();
     expect(facade['loadList']).toHaveBeenCalledWith(expect.objectContaining({ page: 1, includeArchived: false }));
     expect(element.textContent).toContain('Service agreement');
+  });
+
+  it('toasts a finished archive row action', () => {
+    const { component } = create();
+
+    component.onRowAction(row(), 'archive');
+    archiving$.next(true);
+    archiving$.next(false);
+
+    expect(facade['archive']).toHaveBeenCalledWith('t1');
+    expect(notify['success']).toHaveBeenCalledWith('Template archived.');
   });
 
   it('offers publish to admins only', () => {

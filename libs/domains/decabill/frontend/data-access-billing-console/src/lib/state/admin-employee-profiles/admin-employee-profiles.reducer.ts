@@ -4,6 +4,7 @@ import { BILLING_LIST_PAGE_SIZE, billingPageWindow } from '../../constants/list-
 import type { AdminEmployeeProfileDetail, AdminEmployeeProfileListItem } from '../../types/employees.types';
 
 import {
+  clearAdminEmployeeProfilesMutationError,
   createAdminEmployeeProfile,
   createAdminEmployeeProfileFailure,
   createAdminEmployeeProfileSuccess,
@@ -33,6 +34,8 @@ export interface AdminEmployeeProfilesState {
   deleting: boolean;
   customDataSaving: boolean;
   error: string | null;
+  /** Last failed write (create / update / delete / custom data): shown in the open dialog or as a toast. Not a load error. */
+  mutationError: string | null;
   search: string | null;
 }
 
@@ -47,6 +50,7 @@ export const initialAdminEmployeeProfilesState: AdminEmployeeProfilesState = {
   deleting: false,
   customDataSaving: false,
   error: null,
+  mutationError: null,
   search: null,
 };
 
@@ -86,40 +90,41 @@ export const adminEmployeeProfilesReducer = createReducer(
     loading: false,
     error,
   })),
-  on(createAdminEmployeeProfile, (state) => ({ ...state, creating: true, error: null })),
+  on(createAdminEmployeeProfile, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAdminEmployeeProfileSuccess, (state, { profile }) => ({
     ...state,
     creating: false,
     profiles: [toListItem(profile), ...state.profiles],
   })),
-  on(createAdminEmployeeProfileFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminEmployeeProfile, (state) => ({ ...state, updating: true, error: null })),
+  on(createAdminEmployeeProfileFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminEmployeeProfile, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAdminEmployeeProfileSuccess, (state, { profile }) => ({
     ...state,
     updating: false,
     profiles: state.profiles.map((item) => (item.id === profile.id ? toListItem(profile) : item)),
   })),
-  on(updateAdminEmployeeProfileFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteAdminEmployeeProfile, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateAdminEmployeeProfileFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteAdminEmployeeProfile, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteAdminEmployeeProfileSuccess, (state, { id }) => ({
     ...state,
     deleting: false,
     profiles: state.profiles.filter((profile) => profile.id !== id),
   })),
-  on(deleteAdminEmployeeProfileFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteAdminEmployeeProfileFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(saveAdminEmployeeProfileCustomData, (state) => ({
     ...state,
     customDataSaving: true,
-    error: null,
+    mutationError: null,
   })),
   on(saveAdminEmployeeProfileCustomDataSuccess, (state) => ({
     ...state,
     customDataSaving: false,
-    error: null,
+    mutationError: null,
   })),
   on(saveAdminEmployeeProfileCustomDataFailure, (state, { error }) => ({
     ...state,
     customDataSaving: false,
-    error,
+    mutationError: error,
   })),
+  on(clearAdminEmployeeProfilesMutationError, (state) => ({ ...state, mutationError: null })),
 );

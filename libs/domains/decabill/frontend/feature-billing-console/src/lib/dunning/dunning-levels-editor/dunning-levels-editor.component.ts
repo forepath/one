@@ -12,6 +12,7 @@ import {
   type DunningLevelsView,
   type DunningLevelTranslations,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -129,6 +130,7 @@ export function translationsInput(draft: Pick<DunningLevelDraft, 'translations'>
 export class DunningLevelsEditorComponent implements OnInit {
   private readonly service = inject(AdminDunningService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** After saving or resetting (the overview reloads). */
   readonly saved = output<DunningLevelsView>();
@@ -142,7 +144,6 @@ export class DunningLevelsEditorComponent implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
   readonly defaults = signal(true);
   readonly levels = signal<DunningLevelDraft[]>([]);
   readonly resetConfirmOpen = signal(false);
@@ -269,7 +270,7 @@ export class DunningLevelsEditorComponent implements OnInit {
       .subscribe({
         next: (view) => {
           this.apply(view);
-          this.success.set($localize`:@@featureDunningLevels-saved:Dunning levels saved.`);
+          this.notify.success($localize`:@@featureDunningLevels-saved:Dunning levels saved.`);
           this.saved.emit(view);
         },
         error: (error) => this.error.set(dunningErrorMessage(error)),
@@ -291,7 +292,7 @@ export class DunningLevelsEditorComponent implements OnInit {
       .subscribe({
         next: (view) => {
           this.apply(view);
-          this.success.set($localize`:@@featureDunningLevels-resetDone:The built-in levels apply again.`);
+          this.notify.success($localize`:@@featureDunningLevels-resetDone:The built-in levels apply again.`);
           this.saved.emit(view);
         },
         error: (error) => this.error.set(dunningErrorMessage(error)),

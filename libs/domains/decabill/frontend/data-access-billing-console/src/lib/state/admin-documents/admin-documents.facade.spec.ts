@@ -36,6 +36,14 @@ describe('AdminDocumentsFacade', () => {
     jest.spyOn(store, 'dispatch');
   });
 
+  it('keeps action failures apart from load failures', (done) => {
+    store.setState({ adminDocuments: { ...initialAdminDocumentsState, error: null, mutationError: 'Send failed' } });
+    facade.getMutationError$().subscribe((error) => {
+      expect(error).toBe('Send failed');
+      done();
+    });
+  });
+
   it('loads and reloads the list', () => {
     facade.loadList({ page: 1, status: null });
     expect(store.dispatch).toHaveBeenCalledWith(

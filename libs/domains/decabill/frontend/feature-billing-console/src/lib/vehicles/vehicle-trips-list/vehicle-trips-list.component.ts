@@ -7,8 +7,8 @@ import {
   type VehicleTrip,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcDataTableComponent,
@@ -40,6 +40,7 @@ import {
   tripTypeLabel,
   VEHICLE_TRIP_STATUSES,
   VEHICLE_TRIP_TYPES,
+  vehicleMutationSuccessMessage,
   VEHICLES_ALL_TENANTS,
 } from '../vehicles-ui';
 
@@ -67,7 +68,6 @@ function emptyFilters(): TripFilters {
     VehicleBadgeRowComponent,
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
@@ -99,6 +99,7 @@ export class VehicleTripsListComponent {
   readonly driverName = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly tableTitle = $localize`:@@featureVehiclesTrips-title:Logbook`;
   readonly searchPlaceholder = $localize`:@@featureVehiclesTrips-search:Search address, purpose, partner or driver`;
@@ -287,6 +288,8 @@ export class VehicleTripsListComponent {
 
       if (last?.kind === 'voidTrip') {
         untracked(() => {
+          if (this.voidOpen()) this.notify.success(vehicleMutationSuccessMessage(last.kind));
+
           this.voidOpen.set(false);
           this.voidTarget.set(null);
         });

@@ -18,21 +18,6 @@
   @if (missingMessage(); as message) {
     <fpc-alert [flush]="true" variant="warning" [message]="message" data-testid="exchange-rates-missing" />
   }
-  @if (notice(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [dismissible]="true"
-      [message]="message"
-      (closed)="notice.set(null)"
-      data-testid="exchange-rates-notice"
-    />
-  }
-  @if (mutationError(); as error) {
-    @if (!rateModalOpen()) {
-      <fpc-alert [flush]="true" variant="danger" [message]="error" />
-    }
-  }
   @if (overview(); as o) {
     @if (o.currencies.length > 0) {
       <div class="d-flex flex-wrap gap-2 px-3 py-2 border-bottom" data-testid="exchange-rates-currencies">
@@ -165,7 +150,7 @@
     </fpc-form-field>
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !rateFormValid()" (clicked)="submitRate()">

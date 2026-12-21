@@ -18,16 +18,6 @@
   @if (error$ | async; as err) {
     <fpc-alert variant="danger" [flush]="true" [message]="err" />
   }
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="project-board-bulk-result"
-    />
-  }
 
   @if (view() === 'lanes') {
     <fpc-tab-group
@@ -741,7 +731,7 @@
             </fpc-item-card>
 
             @if (ticketTimeError$ | async; as ticketTimeError) {
-              <fpc-alert class="py-2 small mb-2" variant="danger" [message]="ticketTimeError" />
+              <fpc-alert flush class="small" variant="danger" [message]="ticketTimeError" />
             }
             <fpc-item-card
               class="d-block"

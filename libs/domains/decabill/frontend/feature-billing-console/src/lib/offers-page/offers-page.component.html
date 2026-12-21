@@ -53,17 +53,6 @@
       </fpc-summary-card>
     </fpc-summary-bar>
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="offers-bulk-result"
-      />
-    }
-
     <fpc-tab-group class="flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
       <fpc-tab id="pending" [label]="tabLabel('pending')" />
       <fpc-tab id="history" [label]="tabLabel('history')" />
@@ -313,7 +302,7 @@
     Add your own references so they appear on the order confirmation and the invoices.
   </p>
   @if (acceptError(); as message) {
-    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   @if (acceptModalOpen()) {
     <fpc-item-card

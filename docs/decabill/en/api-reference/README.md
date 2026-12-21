@@ -143,6 +143,15 @@ Namespace: **`socket/projects`** (env: `PROJECTS_WEBSOCKET_NAMESPACE`).
 
 See **[Project Board](../features/project-board.md)**.
 
+### Live notifications namespace (`notifications`)
+
+| Direction        | Event               | Description                                                                                                      |
+| ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Server to client | `notification`      | One live notification (`type`, `severity`, `params` with ids, names and counts, `defaultMessage`)                |
+| Server to client | `notificationState` | A change of the user's stored notifications (`{ action: 'read' \| 'read_all' \| 'removed' \| 'cleared', ids? }`) |
+
+Namespace: **`socket/notifications`** (env: `NOTIFICATIONS_WEBSOCKET_NAMESPACE`). Interactive console sessions only (personal access tokens, app tokens and the static API key are refused); rooms are joined on the server side. Admins and managers switch customer events with `GET` / `PATCH /notification-preferences`. The stored history (30 days, at most 500 per user) is served by `GET /in-app-notifications`, `POST /in-app-notifications/read` and `DELETE /in-app-notifications[/{id}]` (scopes `notifications:read` / `notifications:write`); see [Notifications](../features/notifications.md#stored-history).
+
 ## Using the Specifications
 
 ### Swagger Editor

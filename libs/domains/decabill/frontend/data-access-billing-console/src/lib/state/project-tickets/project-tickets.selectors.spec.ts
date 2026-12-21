@@ -8,6 +8,7 @@ import {
   selectProjectTicketsComments,
   selectProjectTicketsDetail,
   selectProjectTicketsError,
+  selectProjectTicketsMutationError,
   selectProjectTicketsList,
   selectProjectTicketsLoadingDetail,
   selectProjectTicketsLoadingList,
@@ -72,6 +73,11 @@ describe('projectTickets selectors', () => {
     expect(selectProjectTicketsLoadingDetail(rootState as never)).toBe(false);
     expect(selectProjectTicketsSaving(rootState as never)).toBe(false);
     expect(selectProjectTicketsError(rootState as never)).toBeNull();
+    expect(
+      selectProjectTicketsMutationError({
+        projectTickets: { ...initialProjectTicketsState, mutationError: 'update failed' },
+      } as never),
+    ).toBe('update failed');
   });
 
   it('selectProjectTicketsBoardRowsByStatus nests children under roots', () => {

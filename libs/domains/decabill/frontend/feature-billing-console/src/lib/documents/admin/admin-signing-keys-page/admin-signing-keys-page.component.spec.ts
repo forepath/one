@@ -4,6 +4,7 @@ import {
   AdminSigningKeysService,
   type SigningKeyResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
 
 import { AdminSigningKeysPageComponent, signingKeyKindLabel } from './admin-signing-keys-page.component';
@@ -26,10 +27,23 @@ const key = (patch: Partial<SigningKeyResponse> = {}): SigningKeyResponse => ({
 
 describe('AdminSigningKeysPageComponent', () => {
   let service: Record<string, jest.Mock>;
+  let notify: Record<string, jest.Mock>;
 
   function create() {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AdminSigningKeysService, useValue: service }],
+      providers: [
+        provideRouter([]),
+        { provide: AdminSigningKeysService, useValue: service },
+        { provide: NotifyService, useValue: notify },
+      ],
     });
 
     const fixture = TestBed.createComponent(AdminSigningKeysPageComponent);
@@ -97,7 +111,7 @@ describe('AdminSigningKeysPageComponent', () => {
 
     expect(service['rotatePlatformKey']).toHaveBeenCalled();
     expect(component.rotateOpen()).toBe(false);
-    expect(component.notice()?.tone).toBe('success');
+    expect(notify['success']).toHaveBeenCalled();
     expect(service['list']).toHaveBeenCalled();
   });
 
@@ -107,7 +121,7 @@ describe('AdminSigningKeysPageComponent', () => {
     const { component } = create();
 
     component.confirmRotate();
-    expect(component.notice()).toEqual({ tone: 'danger', message: 'Forbidden resource' });
+    expect(notify['error']).toHaveBeenCalledWith('Forbidden resource');
   });
 
   it('downloads the root certificates as PEM', () => {

@@ -287,7 +287,7 @@
 
 <fpc-modal [(open)]="budgetOpen" size="lg" [title]="addBudgetLabel" data-testid="cost-center-budget-modal">
   @if (mutationError(); as error) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block mb-3"

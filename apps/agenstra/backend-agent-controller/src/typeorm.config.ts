@@ -69,6 +69,8 @@ import {
 } from '@forepath/identity/backend';
 import {
   ActionCenterSilenceEntity,
+  InAppNotificationEntity,
+  InAppNotificationRecipientEntity,
   WebhookDeliveryEntity,
   WebhookEndpointEntity,
   EmailDeliveryEntity,
@@ -174,6 +176,8 @@ export const typeormConfig: DataSourceOptions = {
     EmailDeliveryEntity,
     ControllerSettingsOverrideEntity,
     ActionCenterSilenceEntity,
+    InAppNotificationEntity,
+    InAppNotificationRecipientEntity,
   ],
   migrations: [
     'src/migrations/*.js',

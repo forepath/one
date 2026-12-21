@@ -1,41 +1,6 @@
 <div class="webhook-manager-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (lastTestDelivery(); as delivery) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="delivery.success ? 'success' : 'danger'"
-      [dismissible]="true"
-      closeAriaLabel="Dismiss"
-      i18n-closeAriaLabel="@@featureNotifications-dismissTestResult"
-      (closed)="dismissTestResult()"
-    >
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        @if (delivery.success) {
-          <span i18n="@@featureNotifications-testSuccess">Test delivery succeeded.</span>
-        } @else {
-          <span i18n="@@featureNotifications-testFailed">Test delivery failed.</span>
-        }
-        <span class="text-body-secondary" [title]="delivery.eventType">{{ eventLabel(delivery.eventType) }}</span>
-        <span class="text-body-secondary">HTTP {{ delivery.httpStatus ?? '-' }}</span>
-      </div>
-      @if (delivery.errorMessage) {
-        <div class="small mt-1">{{ delivery.errorMessage }}</div>
-      }
-    </fpc-alert>
-  }
-
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="webhook-manager-bulk-result"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -156,7 +121,7 @@
   (closed)="onCreateDone()"
 >
   @if (lastCreatedSigningSecret(); as signingSecret) {
-    <fpc-alert variant="warning">
+    <fpc-alert flush variant="warning">
       <div class="fw-semibold mb-2" i18n="@@featureNotifications-signingSecretTitle">Signing secret</div>
       <p class="mb-2" i18n="@@featureNotifications-signingSecretHint">
         Copy this signing secret now. It will not be shown again.
@@ -165,6 +130,9 @@
     </fpc-alert>
   } @else {
     <form (ngSubmit)="onSubmitCreateWebhook()">
+      @if (endpointsError(); as error) {
+        <fpc-alert flush variant="danger" [message]="error" data-testid="webhook-create-error" />
+      }
       <ng-container
         *ngTemplateOutlet="
           webhookFormFields;
@@ -194,6 +162,9 @@
   (closed)="cancelEditWebhook()"
 >
   <form (ngSubmit)="onSubmitEditWebhook()">
+    @if (endpointsError(); as error) {
+      <fpc-alert flush variant="danger" [message]="error" data-testid="webhook-edit-error" />
+    }
     <ng-container
       *ngTemplateOutlet="
         webhookFormFields;
@@ -522,7 +493,7 @@
 >
   @if (rotatedSecret(); as revealed) {
     <div class="d-flex flex-column gap-3" data-testid="webhook-rotate-secret-result">
-      <fpc-alert variant="warning">
+      <fpc-alert flush variant="warning">
         <div class="fw-semibold mb-2" i18n="@@featureNotifications-signingSecretTitle">Signing secret</div>
         <p class="mb-2" i18n="@@featureNotifications-signingSecretHint">
           Copy this signing secret now. It will not be shown again.
@@ -588,7 +559,7 @@
         </fpc-form-check-group>
       </fpc-item-card>
       @if (rotateError(); as error) {
-        <fpc-alert variant="danger" [message]="error" />
+        <fpc-alert flush variant="danger" [message]="error" />
       }
       <div *fpcModalFooter>
         <fpc-button

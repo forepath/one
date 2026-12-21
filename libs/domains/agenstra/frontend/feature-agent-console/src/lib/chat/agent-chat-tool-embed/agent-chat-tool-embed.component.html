@@ -34,7 +34,7 @@
           }
         </section>
         @if (view.isError) {
-          <fpc-alert variant="warning" [message]="bashFailedLabel" [showIcon]="true" />
+          <fpc-alert flush variant="warning" [message]="bashFailedLabel" [showIcon]="true" />
         }
         @if (view.output) {
           <section class="agent-chat-tool-embed__section">
@@ -212,7 +212,7 @@
             }
           </div>
           @if (view.isError) {
-            <fpc-alert variant="warning" [message]="fetchFailedLabel" [showIcon]="true" />
+            <fpc-alert flush variant="warning" [message]="fetchFailedLabel" [showIcon]="true" />
           }
           @if (view.body) {
             <div class="agent-chat-tool-embed__label">{{ contentLabel }}</div>
@@ -232,7 +232,7 @@
             <span>{{ view.query }}</span>
           </div>
           @if (view.isError) {
-            <fpc-alert variant="warning" [message]="searchFailedLabel" [showIcon]="true" />
+            <fpc-alert flush variant="warning" [message]="searchFailedLabel" [showIcon]="true" />
           }
           @if (view.hits.length === 0) {
             <div class="agent-chat-tool-embed__meta">{{ noMatchesLabel }}</div>
@@ -321,7 +321,7 @@
           }
         </section>
         @if (view.isError) {
-          <fpc-alert variant="warning" [message]="view.error || handoffFailedLabel" [showIcon]="true" />
+          <fpc-alert flush variant="warning" [message]="view.error || handoffFailedLabel" [showIcon]="true" />
         } @else if (view.targetAgentId && view.targetChatId) {
           <div class="agent-chat-tool-embed__meta">{{ handoffPendingLabel }}</div>
           <div>
@@ -347,7 +347,7 @@
           }
         </section>
         @if (view.isError) {
-          <fpc-alert variant="warning" [message]="view.error || handoffFailedLabel" [showIcon]="true" />
+          <fpc-alert flush variant="warning" [message]="view.error || handoffFailedLabel" [showIcon]="true" />
         }
       }
     }
@@ -355,6 +355,7 @@
       @if (asInvalid(); as view) {
         <section class="agent-chat-tool-embed__section">
           <fpc-alert
+            flush
             variant="danger"
             [heading]="invalidLabel"
             [message]="invalidMessage(view.tool, view.error)"

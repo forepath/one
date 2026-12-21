@@ -1,8 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   AdminUpdatesFacade,
+  triggerAdminUpdateCheckFailure,
   UPDATES_ADMIN_ENVIRONMENT,
   type ChangelogEntry,
   type DependencyHealthStatus,
@@ -32,6 +34,7 @@ import {
   type FpcTableColumn,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions, ofType } from '@ngrx/effects';
 import { combineLatestWith, map } from 'rxjs';
 
 import {
@@ -95,6 +98,9 @@ export function fpcIsContainerHostname(hostname: string | null | undefined): boo
 })
 export class UpdatesManagerComponent implements OnInit {
   private readonly facade = inject(AdminUpdatesFacade);
+  private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly environment = inject(UPDATES_ADMIN_ENVIRONMENT);
 
   readonly fullState$ = this.facade.fullState$;
@@ -267,6 +273,14 @@ export class UpdatesManagerComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.loadFull();
+
+    // A failed "Check now" is an action failure (toast); the page-top alert stays for load errors.
+    this.actions$
+      .pipe(ofType(triggerAdminUpdateCheckFailure), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.facade.clearError();
+        this.notify.error(error);
+      });
   }
 
   onCheckNow(): void {

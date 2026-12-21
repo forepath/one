@@ -2,17 +2,6 @@
   <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
     <fpc-page-header [title]="pageTitle" />
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="admin-profiles-bulk-result"
-      />
-    }
-
     <!-- One data list: Trust (State) · Customer · facts; ⋮ Trust score / Custom data / Edit / Delete / Copy ID;
        bulk Recompute trust / Delete. -->
     <fpc-data-table
@@ -105,6 +94,9 @@
   i18n-title="@@featureAdminProfiles-trustModalTitle"
   title="Customer trust score"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
   @if (trustScoreLoading()) {
     <div class="d-flex justify-content-center align-items-center py-4">
       <fpc-spinner variant="primary" />
@@ -181,7 +173,7 @@
       </fpc-data-table>
     </fpc-item-card>
   } @else {
-    <fpc-alert class="mb-0" variant="dark">Trust details are currently unavailable.</fpc-alert>
+    <fpc-alert flush variant="dark">Trust details are currently unavailable.</fpc-alert>
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -201,6 +193,9 @@
   i18n-title="@@featureAdminProfiles-createTitle"
   title="Create billing profile"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
   <ng-container
     *ngTemplateOutlet="
       profileFields;
@@ -236,6 +231,9 @@
   i18n-title="@@featureAdminProfiles-editTitle"
   title="Edit billing profile"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
   <ng-container
     *ngTemplateOutlet="
       profileFields;
@@ -353,6 +351,9 @@
   [busy]="(deleting$ | async) === true"
   (confirmed)="confirmDelete()"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
   <p i18n="@@featureAdminProfiles-deleteConfirm">Delete this billing profile?</p>
   <p class="text-danger mb-0">
     <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
@@ -366,6 +367,9 @@
   i18n-title="@@featureAdminProfiles-customDataTitle"
   title="Custom data"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-profiles-mutation-error" />
+  }
   @if (customDataProfile) {
     <fpc-item-card
       class="d-block mb-3"

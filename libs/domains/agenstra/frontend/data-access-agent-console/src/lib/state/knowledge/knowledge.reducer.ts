@@ -15,6 +15,8 @@ export interface KnowledgeState {
   /** Node ids currently being created/updated/duplicated/deleted (row busy UI). */
   mutatingIds: ReadonlySet<string>;
   error: string | null;
+  /** Failure of the last mutation (toast on the page, inline in an open dialog); `error` is for loads. */
+  mutationError: string | null;
 }
 
 export const initialKnowledgeState: KnowledgeState = {
@@ -28,6 +30,7 @@ export const initialKnowledgeState: KnowledgeState = {
   loading: false,
   mutatingIds: new Set(),
   error: null,
+  mutationError: null,
 };
 
 function withMutatingId(state: KnowledgeState, id: string): ReadonlySet<string> {
@@ -134,38 +137,38 @@ export const knowledgeReducer = createReducer(
     selectedNodeId: nodeId,
     ...(nodeId ? {} : { activity: [] }),
   })),
-  on(KnowledgeActions.createKnowledgeNode, (state) => ({ ...state, loading: true, error: null })),
-  on(KnowledgeActions.uploadKnowledgeTextFiles, (state) => ({ ...state, loading: true, error: null })),
+  on(KnowledgeActions.createKnowledgeNode, (state) => ({ ...state, loading: true, mutationError: null })),
+  on(KnowledgeActions.uploadKnowledgeTextFiles, (state) => ({ ...state, loading: true, mutationError: null })),
   on(KnowledgeActions.updateKnowledgeNode, (state, { id }) => ({
     ...state,
     loading: true,
-    error: null,
+    mutationError: null,
     mutatingIds: withMutatingId(state, id),
   })),
   on(KnowledgeActions.duplicateKnowledgeNode, (state, { id }) => ({
     ...state,
     loading: true,
-    error: null,
+    mutationError: null,
     mutatingIds: withMutatingId(state, id),
   })),
   on(KnowledgeActions.deleteKnowledgeNode, (state, { id }) => ({
     ...state,
     loading: true,
-    error: null,
+    mutationError: null,
     mutatingIds: withMutatingId(state, id),
   })),
-  on(KnowledgeActions.createKnowledgeNodeSuccess, (state) => ({ ...state, loading: false, error: null })),
-  on(KnowledgeActions.uploadKnowledgeTextFilesSuccess, (state) => ({ ...state, loading: false, error: null })),
+  on(KnowledgeActions.createKnowledgeNodeSuccess, (state) => ({ ...state, loading: false, mutationError: null })),
+  on(KnowledgeActions.uploadKnowledgeTextFilesSuccess, (state) => ({ ...state, loading: false, mutationError: null })),
   on(KnowledgeActions.updateKnowledgeNodeSuccess, (state, { node }) => ({
     ...state,
     loading: false,
-    error: null,
+    mutationError: null,
     mutatingIds: withoutMutatingId(state, node.id),
   })),
   on(KnowledgeActions.duplicateKnowledgeNodeSuccess, (state, { sourceId }) => ({
     ...state,
     loading: false,
-    error: null,
+    mutationError: null,
     mutatingIds: withoutMutatingId(state, sourceId),
   })),
   on(KnowledgeActions.deleteKnowledgeNodeSuccess, (state, { id }) => ({
@@ -173,35 +176,35 @@ export const knowledgeReducer = createReducer(
     selectedNodeId: state.selectedNodeId === id ? null : state.selectedNodeId,
     activity: state.selectedNodeId === id ? [] : state.activity,
     loading: false,
-    error: null,
+    mutationError: null,
     mutatingIds: withoutMutatingId(state, id),
   })),
   on(KnowledgeActions.createKnowledgeNodeFailure, (state, { error }) => ({
     ...state,
     loading: false,
-    error,
+    mutationError: error,
   })),
   on(KnowledgeActions.uploadKnowledgeTextFilesFailure, (state, { error }) => ({
     ...state,
     loading: false,
-    error,
+    mutationError: error,
   })),
   on(KnowledgeActions.updateKnowledgeNodeFailure, (state, { id, error }) => ({
     ...state,
     loading: false,
-    error,
+    mutationError: error,
     mutatingIds: withoutMutatingId(state, id),
   })),
   on(KnowledgeActions.duplicateKnowledgeNodeFailure, (state, { sourceId, error }) => ({
     ...state,
     loading: false,
-    error,
+    mutationError: error,
     mutatingIds: withoutMutatingId(state, sourceId),
   })),
   on(KnowledgeActions.deleteKnowledgeNodeFailure, (state, { id, error }) => ({
     ...state,
     loading: false,
-    error,
+    mutationError: error,
     mutatingIds: withoutMutatingId(state, id),
   })),
   on(
@@ -210,18 +213,18 @@ export const knowledgeReducer = createReducer(
     (state, { error }) => ({
       ...state,
       relationsLoading: false,
-      error,
+      mutationError: error,
     }),
   ),
   on(KnowledgeActions.createKnowledgeRelationSuccess, (state, { relation }) => ({
     ...state,
     relations: state.relations.some((r) => r.id === relation.id) ? state.relations : [...state.relations, relation],
-    error: null,
+    mutationError: null,
   })),
   on(KnowledgeActions.deleteKnowledgeRelationSuccess, (state, { id }) => ({
     ...state,
     relations: state.relations.filter((r) => r.id !== id),
-    error: null,
+    mutationError: null,
   })),
   on(KnowledgeActions.prependKnowledgeActivity, (state, { activity }) => {
     if (state.selectedNodeId !== activity.pageId) {

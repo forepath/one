@@ -93,3 +93,6 @@ export const adminDeclineSubscriptionFailure = createAction(
   '[AdminSubscriptions] Decline Subscription Failure',
   props<{ error: string }>(),
 );
+
+/** Clears the last mutation failure (e.g. when a dialog opens again). */
+export const clearAdminSubscriptionsMutationError = createAction('[AdminSubscriptions] Clear Mutation Error');

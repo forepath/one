@@ -77,6 +77,27 @@ const bankItem: Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta'> = {
   itemMeta: (item, format) =>
     joinParts(format.date(paramText(item.params, 'bookingDate')), paramText(item.params, 'remittance')),
 };
+/** Tab of the admin service detail page of a service item (`subscriptionId` + `itemId` params). */
+const serviceTabLink = (item: ActionCenterItem, tab: string) =>
+  paramText(item.params, 'subscriptionId') && paramText(item.params, 'itemId')
+    ? link([
+        '/administration/subscriptions',
+        paramText(item.params, 'subscriptionId'),
+        'services',
+        paramText(item.params, 'itemId'),
+        tab,
+      ])
+    : link(['/administration/subscriptions']);
+/** Service items of the host management add-ons (label, subscription number, customer). */
+const serviceItem = (
+  tab: string,
+): Pick<ActionCenterPresenter, 'itemTitle' | 'itemMeta' | 'itemLink'> & { link: () => ActionCenterLink } => ({
+  link: () => link(['/administration/subscriptions']),
+  itemTitle: (item) =>
+    paramText(item.params, 'label') || paramText(item.params, 'number') || paramText(item.params, 'customer'),
+  itemMeta: (item) => joinParts(paramText(item.params, 'number'), paramText(item.params, 'customer')),
+  itemLink: (item) => serviceTabLink(item, tab),
+});
 /** Invoice search link by an explicit param (dunning items carry the invoice number as `invoiceNumber`). */
 const invoiceNumberLink = (item: ActionCenterItem, key: string) =>
   paramText(item.params, key) ? link(INVOICES, { 'inv-q': paramText(item.params, key) }) : link(INVOICES);
@@ -532,6 +553,53 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
                 'details',
               ])
             : link(['/administration/subscriptions']),
+      },
+      // --- services (host management add-ons) ----------------------------------------------------------------------------
+      'decabill.services.antivirus_threats': {
+        icon: 'bug',
+        title: $localize`:@@featureBillingActionCenter-servicesAntivirusThreatsTitle:Services with open threats`,
+        description: $localize`:@@featureBillingActionCenter-servicesAntivirusThreatsDescription:Antivirus scans found infected files that were not quarantined or deleted yet. Handle the findings or run a full scan.`,
+        ...serviceItem('antivirus'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'count')
+              ? $localize`:@@featureBillingActionCenter-servicesAntivirusThreatsCount:${paramText(item.params, 'count')}:count: open findings`
+              : null,
+            paramText(item.params, 'number'),
+            paramText(item.params, 'customer'),
+          ),
+      },
+      'decabill.services.antivirus_scanner_down': {
+        icon: 'shield-slash',
+        title: $localize`:@@featureBillingActionCenter-servicesAntivirusScannerDownTitle:Virus scanner stopped`,
+        description: $localize`:@@featureBillingActionCenter-servicesAntivirusScannerDownDescription:The resident virus scanner (clamd) of these services is not running although they use the daemon mode. Check the Antivirus tab of the service.`,
+        ...serviceItem('antivirus'),
+      },
+      'decabill.services.antivirus_signatures_outdated': {
+        icon: 'hourglass-bottom',
+        title: $localize`:@@featureBillingActionCenter-servicesAntivirusSignaturesOutdatedTitle:Virus signatures outdated`,
+        description: $localize`:@@featureBillingActionCenter-servicesAntivirusSignaturesOutdatedDescription:The virus signatures of these services are older than three days. Update them in the Antivirus tab of the service.`,
+        ...serviceItem('antivirus'),
+      },
+      'decabill.services.reboot_required': {
+        icon: 'arrow-clockwise',
+        title: $localize`:@@featureBillingActionCenter-servicesRebootRequiredTitle:Reboot required`,
+        description: $localize`:@@featureBillingActionCenter-servicesRebootRequiredDescription:These servers need a reboot to finish installing updates.`,
+        ...serviceItem('update-manager'),
+      },
+      'decabill.services.security_updates_pending': {
+        icon: 'shield-exclamation',
+        title: $localize`:@@featureBillingActionCenter-servicesSecurityUpdatesPendingTitle:Security updates pending`,
+        description: $localize`:@@featureBillingActionCenter-servicesSecurityUpdatesPendingDescription:Security updates are available for these servers. Install them in the Update Manager tab of the service.`,
+        ...serviceItem('update-manager'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'count')
+              ? $localize`:@@featureBillingActionCenter-servicesSecurityUpdatesCount:${paramText(item.params, 'count')}:count: security updates`
+              : null,
+            paramText(item.params, 'number'),
+            paramText(item.params, 'customer'),
+          ),
       },
       // --- inventory -----------------------------------------------------------------------------------------------------
       // --- shop orders --------------------------------------------------------------------------------------------------

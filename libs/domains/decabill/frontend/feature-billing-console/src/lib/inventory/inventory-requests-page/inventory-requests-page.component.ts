@@ -20,7 +20,9 @@ import {
   type InventoryStock,
   type InventoryWithdrawalRequest,
   type InventoryWithdrawalRequestStatus,
+  type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -64,6 +66,7 @@ import {
   inventoryRequestState,
   inventoryUnitLabel,
 } from '../inventory-labels';
+import { type InventoryMutationKind, watchInventoryModalSuccess } from '../inventory-mutation-feedback';
 import { InventoryNavComponent } from '../inventory-nav/inventory-nav.component';
 import {
   InventorySerialInputComponent,
@@ -124,6 +127,7 @@ const milli = (value: number | null | undefined) => Math.round(Number(value ?? 0
 })
 export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
   private readonly facade = inject(InventoryFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminInventoryService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -359,11 +363,30 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
     },
   ];
 
+  /** The write this component started last (names its success toast). */
+  private lastMutationKind: InventoryMutationKind | null = null;
+
   constructor() {
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.acceptOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.acceptOpen,
+      destroyRef: this.destroyRef,
+    });
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.rejectOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
       destroyRef: this.destroyRef,
     });
     watchBillingMutationModalClose({
@@ -558,7 +581,7 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
 
     if (!request || !this.allocationValid() || !this.dueDateValid()) return;
 
-    this.facade.mutate({
+    this.mutate({
       kind: 'acceptRequest',
       id: request.id,
       allocations: this.allocations().map((row) => ({
@@ -574,6 +597,11 @@ export class InventoryRequestsPageComponent implements OnInit, OnDestroy {
   submitReject(): void {
     const request = this.current();
 
-    if (request) this.facade.mutate({ kind: 'rejectRequest', id: request.id, note: this.note.trim() || null });
+    if (request) this.mutate({ kind: 'rejectRequest', id: request.id, note: this.note.trim() || null });
+  }
+
+  private mutate(mutation: InventoryMutation): void {
+    this.lastMutationKind = mutation.kind;
+    this.facade.mutate(mutation);
   }
 }

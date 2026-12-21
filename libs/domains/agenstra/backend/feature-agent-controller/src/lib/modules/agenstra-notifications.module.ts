@@ -3,6 +3,7 @@ import {
   IDENTITY_EMAIL_EVENTS,
   IDENTITY_EMAIL_MESSAGES,
   IDENTITY_EMAIL_SUBJECTS,
+  InAppNotificationsModule,
   MessageCatalog,
   NotificationsModule,
   resolveEmailCompanyName,
@@ -11,6 +12,7 @@ import {
 } from '@forepath/shared/backend';
 import { Module } from '@nestjs/common';
 
+import { AgenstraInAppNotificationRecipientsModule } from '../notifications/agenstra-in-app-notification.recipients';
 import { AGENSTRA_NOTIFICATION_EVENTS } from '../notifications/agenstra-notification.events';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { assertNotificationAdmin } from '../notifications/assert-notification-admin.util';
@@ -34,10 +36,15 @@ const notificationsModule = NotificationsModule.register({
     resolveCompanyFrom: () => resolveEmailCompanyFrom(),
   },
 });
+/**
+ * In-app notifications (toasts + notification center): bus, relay and store in every process that publishes events.
+ * The recipient resolver (rooms → users) enables the stored per-user history.
+ */
+const inAppNotificationsModule = InAppNotificationsModule.register({ applicationId: 'agenstra' });
 
 @Module({
-  imports: [notificationsModule],
+  imports: [notificationsModule, inAppNotificationsModule, AgenstraInAppNotificationRecipientsModule],
   providers: [AgenstraNotificationPublisher],
-  exports: [AgenstraNotificationPublisher, notificationsModule],
+  exports: [AgenstraNotificationPublisher, notificationsModule, inAppNotificationsModule],
 })
 export class AgenstraNotificationsModule {}

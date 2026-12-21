@@ -31,10 +31,12 @@ import {
   selectIdentityApps,
   selectIdentityAppsDeleting,
   selectIdentityAppsError,
+  selectIdentityAppsMutationError,
   selectIdentityAppsLoading,
   selectIdentityAppsSaving,
   selectOwnAppGrants,
   selectOwnAppGrantsError,
+  selectOwnAppGrantsMutationError,
   selectOwnAppGrantsLoading,
   selectOwnAppGrantsRevoking,
 } from './identity-apps.selectors';
@@ -49,7 +51,10 @@ export class IdentityAppsFacade {
   readonly loading$: Observable<boolean> = this.store.select(selectIdentityAppsLoading);
   readonly saving$: Observable<boolean> = this.store.select(selectIdentityAppsSaving);
   readonly deleting$: Observable<boolean> = this.store.select(selectIdentityAppsDeleting);
+  /** Load failure of the apps list (inline page state). */
   readonly error$: Observable<string | null> = this.store.select(selectIdentityAppsError);
+  /** Failure of the last create / update / regenerate / delete. */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectIdentityAppsMutationError);
   readonly lastSecret$: Observable<string | null> = this.store.select(selectIdentityAppLastSecret);
 
   readonly grants$: Observable<IdentityAppGrantResponseDto[]> = this.store.select(selectIdentityAppGrants);
@@ -61,6 +66,7 @@ export class IdentityAppsFacade {
   readonly ownGrantsLoading$: Observable<boolean> = this.store.select(selectOwnAppGrantsLoading);
   readonly ownGrantsRevoking$: Observable<boolean> = this.store.select(selectOwnAppGrantsRevoking);
   readonly ownGrantsError$: Observable<string | null> = this.store.select(selectOwnAppGrantsError);
+  readonly ownGrantsMutationError$: Observable<string | null> = this.store.select(selectOwnAppGrantsMutationError);
 
   load(): void {
     this.store.dispatch(loadIdentityApps());

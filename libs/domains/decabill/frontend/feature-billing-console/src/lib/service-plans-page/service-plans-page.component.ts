@@ -59,6 +59,7 @@ import {
   OS_IMAGE_CONFIG_KEY,
   isValidOsImageId,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -161,6 +162,7 @@ import {
   saveMeterAttachments,
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { activeState } from '../shared/table-states';
 import { getOrderHandlingLabel, getPlanArticleModeLabel } from '../shop/shop-labels';
@@ -302,6 +304,7 @@ export class ServicePlansPageComponent implements OnInit {
   private readonly adminBillingService = inject(AdminBillingService);
   private readonly dnsZonesService = inject(AdminDnsZonesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** "Customer-selectable DNS zones" of both dialogs (the way back of the DNS zones page's plan offers). */
   readonly dnsZoneOffers = new PlanDnsZoneOffers(this.dnsZonesService, this.destroyRef);
@@ -356,6 +359,7 @@ export class ServicePlansPageComponent implements OnInit {
   ]).pipe(map(([serviceTypes, providerDetails]) => ({ serviceTypes, providerDetails })));
   readonly loadingAny$ = this.plansFacade.getServicePlansLoadingAny$();
   readonly error$ = this.plansFacade.getServicePlansError$();
+  readonly mutationError$ = this.plansFacade.getServicePlansMutationError$();
   readonly creating$ = this.plansFacade.getServicePlansCreating$();
   readonly updating$ = this.plansFacade.getServicePlansUpdating$();
   readonly deleting$ = this.plansFacade.getServicePlansDeleting$();
@@ -436,7 +440,6 @@ export class ServicePlansPageComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedPlans = computed(() => {
     const ids = new Set(this.selected());
 
@@ -582,7 +585,7 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.paging.reload();
   }
@@ -1240,10 +1243,9 @@ export class ServicePlansPageComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: () =>
-          this.bulkResult.set({
-            tone: 'danger',
-            message: $localize`:@@featureServicePlans-dnsZonesSaveFailed:The plan was saved, but its DNS zones could not be saved.`,
-          }),
+          this.notify.error(
+            $localize`:@@featureServicePlans-dnsZonesSaveFailed:The plan was saved, but its DNS zones could not be saved.`,
+          ),
       });
   }
 
@@ -3738,9 +3740,19 @@ export class ServicePlansPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
+    // The plan modals show no inline error: failed saves / deletes become error toasts (the modal stays open).
+    for (const loading$ of [this.creating$, this.updating$, this.deleting$]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.mutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -3750,6 +3762,7 @@ export class ServicePlansPageComponent implements OnInit {
           ? []
           : this.dnsZoneOffers.offers('create');
 
+        this.notify.success($localize`:@@featureServicePlans-createdToast:Service plan created.`);
         this.resetCreateForm();
         this.paging.reload();
         this.flushPendingCreatePlanMeters(pendingMeters);
@@ -3758,7 +3771,7 @@ export class ServicePlansPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -3767,6 +3780,7 @@ export class ServicePlansPageComponent implements OnInit {
           ? null
           : this.dnsZoneOffers.editChanges();
 
+        this.notify.success($localize`:@@featureServicePlans-savedToast:Service plan saved.`);
         this.resetEditForm();
         this.paging.reload();
 
@@ -3777,10 +3791,11 @@ export class ServicePlansPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureServicePlans-deletedToast:Service plan deleted.`);
         this.planToDelete = null;
         this.paging.reload();
       },

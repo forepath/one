@@ -1,5 +1,5 @@
 import { OidcAuthService } from '@forepath/identity/frontend';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 
 import {
@@ -26,10 +26,12 @@ import {
   getStatusSocketInstance,
   markEnvironmentRead$,
   markChatSessionRead$,
+  notifyUnreadMessages$,
   playUnreadNotificationSound$,
   playUnreadSoundEffect$,
   setActiveEnvironment$,
 } from './notifications.effects';
+import { selectActiveEnvironment } from './notifications.selectors';
 import { STATUS_SOCKET_EVENTS } from './status-socket.constants';
 
 jest.mock('socket.io-client', () => ({
@@ -402,5 +404,59 @@ describe('NotificationsEffects', () => {
         },
       }),
     );
+  });
+
+  describe('notifyUnreadMessages$', () => {
+    function run(active: { clientId: string; agentId: string } | null, environments: unknown[]) {
+      const patchActions$ = new Subject<ReturnType<typeof statusPatchReceived>>();
+      const notify = { info: jest.fn() };
+      const agents = { c1: [{ id: 'a1', name: 'Builder' }], c2: [{ id: 'a2', name: '  ' }] };
+      const fakeStore = {
+        select: jest.fn((selector: unknown) =>
+          selector === selectActiveEnvironment ? new BehaviorSubject(active) : new BehaviorSubject(agents),
+        ),
+      };
+      const sub = notifyUnreadMessages$(patchActions$ as never, fakeStore as never, notify as never).subscribe();
+
+      patchActions$.next(
+        statusPatchReceived({
+          patch: { generatedAt: '2026-01-01T00:00:00.000Z', environments: environments as never },
+        }),
+      );
+      sub.unsubscribe();
+
+      return notify;
+    }
+
+    const env = (clientId: string, agentId: string, hasUnreadMessages = true) => ({
+      clientId,
+      agentId,
+      hasUnreadMessages,
+      gitDirty: false,
+      gitConflict: false,
+      chats: [],
+    });
+
+    it('adds a deduplicated info entry per unread environment outside the active one', () => {
+      const notify = run({ clientId: 'c-active', agentId: 'a-active' }, [env('c1', 'a1'), env('c2', 'a2')]);
+
+      expect(notify.info).toHaveBeenCalledTimes(2);
+      expect(notify.info).toHaveBeenCalledWith('New message in Builder', {
+        type: 'agenstra.chat_message.unread',
+        link: { commands: ['/clients', 'c1', 'agents', 'a1'] },
+        dedupeKey: 'agenstra-unread|c1|a1',
+        toast: true,
+      });
+      expect(notify.info).toHaveBeenCalledWith(
+        'New message in an environment',
+        expect.objectContaining({ dedupeKey: 'agenstra-unread|c2|a2' }),
+      );
+    });
+
+    it('stays quiet for the active environment and read environments', () => {
+      const notify = run({ clientId: 'c1', agentId: 'a1' }, [env('c1', 'a1'), env('c2', 'a2', false)]);
+
+      expect(notify.info).not.toHaveBeenCalled();
+    });
   });
 });

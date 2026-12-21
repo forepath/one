@@ -259,6 +259,12 @@
       "@forepath/shared/frontend/feature-action-center": [
         "libs/domains/shared/frontend/feature-action-center/src/index.ts"
       ],
+      "@forepath/shared/frontend/data-access-notification-center": [
+        "libs/domains/shared/frontend/data-access-notification-center/src/index.ts"
+      ],
+      "@forepath/shared/frontend/feature-notification-center": [
+        "libs/domains/shared/frontend/feature-notification-center/src/index.ts"
+      ],
       "@forepath/shared/backend/util-opensearch": [
         "libs/domains/shared/backend/util-opensearch/src/index.ts"
       ],

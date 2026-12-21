@@ -21,6 +21,8 @@ export const selectServiceTypesDeleting = createSelector(selectServiceTypesState
 
 export const selectServiceTypesError = createSelector(selectServiceTypesState, (state) => state.error);
 
+export const selectServiceTypesMutationError = createSelector(selectServiceTypesState, (state) => state.mutationError);
+
 export const selectProviderDetails = createSelector(selectServiceTypesState, (state) => state.providerDetails);
 
 export const selectProviderDetailsLoading = createSelector(

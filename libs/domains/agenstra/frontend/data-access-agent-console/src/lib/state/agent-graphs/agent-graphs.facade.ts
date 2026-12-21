@@ -45,6 +45,7 @@ import {
   selectAgentGraphStatus,
   selectAgentGraphStatusLoading,
   selectAgentGraphsError,
+  selectAgentGraphsMutationError,
 } from './agent-graphs.selectors';
 import type {
   AgentGraphDocument,
@@ -92,7 +93,10 @@ export class AgentGraphsFacade {
   readonly globalStatuses$: Observable<AgentGraphWorkspaceSnapshotStatus[]> =
     this.store.select(selectAgentGraphGlobalStatuses);
   readonly globalStatusLoading$: Observable<boolean> = this.store.select(selectAgentGraphGlobalStatusLoading);
+  /** Load failures (page alert). */
   readonly error$: Observable<string | null> = this.store.select(selectAgentGraphsError);
+  /** Failure of the last refresh / expand / search (a toast). */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectAgentGraphsMutationError);
 
   refreshing$(clientId: string, agentId: string): Observable<boolean> {
     return this.store.select(selectAgentGraphRefreshing(clientId, agentId));

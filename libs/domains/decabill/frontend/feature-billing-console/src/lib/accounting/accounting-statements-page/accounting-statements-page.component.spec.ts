@@ -7,7 +7,8 @@ import {
   type AccountingStatementNode,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
-import { BehaviorSubject, of } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AccountingStatementsPageComponent, flattenStatementNodes } from './accounting-statements-page.component';
 
@@ -30,6 +31,7 @@ describe('AccountingStatementsPageComponent', () => {
   };
   let globalAccess$: BehaviorSubject<boolean>;
   const service = { downloadExport: jest.fn().mockReturnValue(of(new Blob())) };
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
 
   function create() {
     facade = {
@@ -53,6 +55,7 @@ describe('AccountingStatementsPageComponent', () => {
           },
         },
         { provide: AdminAccountingService, useValue: service },
+        { provide: NotifyService, useValue: notify },
         { provide: ENVIRONMENT, useValue: { billing: { tenantId: 'default', urls: { restApi: 'http://api' } } } },
       ],
     });
@@ -121,6 +124,15 @@ describe('AccountingStatementsPageComponent', () => {
     expect(service.downloadExport).toHaveBeenCalledWith('gdpdu', { from: page.from, to: page.to }, 'all');
     expect(click).toHaveBeenCalled();
     click.mockRestore();
+  });
+
+  it('toasts a failed export download', async () => {
+    const page = create();
+
+    service.downloadExport.mockReturnValueOnce(throwError(() => new Error('boom')));
+    await page.downloadExport('trial_balance_csv');
+
+    expect(notify.error).toHaveBeenCalledWith('The export could not be created. Check the period and try again.');
   });
 
   it('flattens nested positions with optional accounts', () => {

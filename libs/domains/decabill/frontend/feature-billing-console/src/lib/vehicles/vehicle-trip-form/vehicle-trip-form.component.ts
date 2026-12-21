@@ -18,6 +18,7 @@ import {
   type VehicleTripType,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -42,7 +43,14 @@ import {
 } from '../vehicle-location-field/vehicle-location-field.component';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
-import { fromLocalInput, textOrNull, toLocalInput, tripTypeLabel, VEHICLE_TRIP_TYPES } from '../vehicles-ui';
+import {
+  fromLocalInput,
+  textOrNull,
+  toLocalInput,
+  tripTypeLabel,
+  VEHICLE_TRIP_TYPES,
+  vehicleMutationSuccessMessage,
+} from '../vehicles-ui';
 
 interface TripForm {
   vehicleId: string | null;
@@ -158,6 +166,7 @@ export class VehicleTripFormComponent {
   readonly saved = output<void>();
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly createTitle = $localize`:@@featureVehiclesTrip-create:New trip`;
   readonly editTitle = $localize`:@@featureVehiclesTrip-edit:Edit trip`;
@@ -204,6 +213,7 @@ export class VehicleTripFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             this.open.set(false);
             this.saved.emit();
           }

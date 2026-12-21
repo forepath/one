@@ -7688,6 +7688,102 @@ paths:
           description: Managers may not lift silences for everyone
         '404':
           description: Unknown silence (or another user's personal silence)
+  /in-app-notifications:
+    get:
+      summary: The caller's stored in-app notifications (newest first)
+      description: |
+        Server events of the caller's notification center (the console renders texts from `type` + `params`).
+        Stored per recipient when published: 30 days and at most 500 per user (`IN_APP_NOTIFICATION_RETENTION_DAYS`,
+        `IN_APP_NOTIFICATION_MAX_PER_USER`). Feedback toasts of the caller's own console actions are not stored. Every
+        signed-in user has a history; the static credential is rejected.
+      operationId: listInAppNotifications
+      security:
+        - bearerAuth: [notifications:read]
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 100
+        - in: query
+          name: before
+          description: '`nextBefore` of the previous page (ISO time); only older notifications are returned'
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: One page of the caller's notifications and the unread count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppNotificationPage'
+        '400':
+          description: Invalid `limit` or `before`
+        '401':
+          description: Not authenticated
+        '403':
+          description: The static credential, or a PAT without `notifications:read`
+    delete:
+      summary: Clear the caller's notification history
+      description: Removes all the caller's stored notifications; the caller's open consoles follow (`notificationState`).
+      operationId: clearInAppNotifications
+      security:
+        - bearerAuth: [notifications:write]
+      responses:
+        '204':
+          description: Cleared
+        '401':
+          description: Not authenticated
+        '403':
+          description: The static credential, or a PAT without `notifications:write`
+  /in-app-notifications/read:
+    post:
+      summary: Mark notifications of the caller as read
+      description: "The given notifications (`ids`) or all of them (`all: true`); the caller's open consoles follow."
+      operationId: markInAppNotificationsRead
+      security:
+        - bearerAuth: [notifications:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkInAppNotificationsReadRequest'
+      responses:
+        '204':
+          description: Marked as read (unknown ids and other users' notifications are ignored)
+        '400':
+          description: Invalid body
+        '401':
+          description: Not authenticated
+        '403':
+          description: The static credential, or a PAT without `notifications:write`
+  /in-app-notifications/{id}:
+    delete:
+      summary: Remove one notification from the caller's history
+      description: Other recipients keep their copy; the caller's open consoles follow.
+      operationId: removeInAppNotification
+      security:
+        - bearerAuth: [notifications:write]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed (an unknown id is ignored)
+        '400':
+          description: Invalid id
+        '401':
+          description: Not authenticated
+        '403':
+          description: The static credential, or a PAT without `notifications:write`
   /admin/overview:
     get:
       summary: Admin overview of the instance (admins and managers)
@@ -9971,6 +10067,86 @@ components:
           schema:
             $ref: '#/components/schemas/OpenAiError'
   schemas:
+    InAppNotificationItem:
+      type: object
+      description: A stored server event with the caller's read state
+      required:
+        [id, type, severity, occurredAt, params, source, readAt, resolvedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          description: Event type, e.g. `deployment_run.completed` or `provider.notice`
+        severity:
+          type: string
+          enum: [success, info, warning, danger]
+        occurredAt:
+          type: string
+          format: date-time
+        params:
+          type: object
+          description: Primitive values only (ids, names, statuses, counts)
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+              - type: 'null'
+        source:
+          type: string
+          description: '`platform` for core events, the provider key for provider notices'
+        defaultMessage:
+          type: object
+          description: Plain-text fallback per language (provider notices)
+          properties:
+            en:
+              type: string
+            de:
+              type: string
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: '`null` while unread'
+        resolveKey:
+          type: string
+          description: Problem events only; key of the condition (`<code>:<target>`) a later event resolves
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the condition behind the problem cleared (marked resolved and read); `null` while open
+    InAppNotificationPage:
+      type: object
+      required: [items, unreadCount, nextBefore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InAppNotificationItem'
+        unreadCount:
+          type: integer
+          description: Unread notifications of the caller in total
+        nextBefore:
+          type: string
+          format: date-time
+          nullable: true
+          description: Pass as `before` for the next page; `null` on the last page
+    MarkInAppNotificationsReadRequest:
+      type: object
+      description: 'Either `ids` or `all: true`'
+      additionalProperties: false
+      properties:
+        ids:
+          type: array
+          maxItems: 500
+          items:
+            type: string
+            format: uuid
+        all:
+          type: boolean
     ActionCenterView:
       type: object
       required:
@@ -15185,6 +15361,8 @@ components:
         - graph.build_failed
         - setting.updated
         - setting.deleted
+        - provider.notice
+        - provider.notice_resolved
         - application.update_available
         - application.update_check_failed
         - application.instance_outdated

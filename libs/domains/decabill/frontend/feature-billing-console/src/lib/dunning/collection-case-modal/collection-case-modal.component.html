@@ -1,9 +1,6 @@
 <fpc-modal [(open)]="open" size="lg" [title]="title()" data-testid="collection-case-modal">
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
-  }
-  @if (success(); as message) {
-    <fpc-alert variant="success" [message]="message" [dismissible]="true" (closed)="success.set(null)" />
+    <fpc-alert flush variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
   }
 
   @if (loading() && !detail()) {

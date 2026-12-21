@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { Actions } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { of, throwError } from 'rxjs';
@@ -28,6 +29,7 @@ import {
   loadOverviewServerInfoEffect,
   reloadProvisioningAfterOrderEffect,
   restartServerEffect,
+  serverActionFailureToast$,
   startServerEffect,
   stopServerEffect,
 } from './subscription-server-info.effects';
@@ -467,5 +469,28 @@ describe('Subscription Server Info Effects', () => {
         },
       );
     });
+  });
+});
+
+describe('serverActionFailureToast$', () => {
+  it('toasts failed start / stop / restart actions', () => {
+    const notify = { error: jest.fn() };
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideMockActions(
+          of(
+            startServerFailure({ subscriptionId: 's1', error: 'Start failed' }),
+            stopServerSuccess({ subscriptionId: 's1', itemId: 'i1' }),
+            restartServerFailure({ subscriptionId: 's1', error: 'Restart failed' }),
+          ),
+        ),
+        { provide: NotifyService, useValue: notify },
+      ],
+    });
+
+    TestBed.runInInjectionContext(() => serverActionFailureToast$().subscribe());
+
+    expect(notify.error.mock.calls).toEqual([['Start failed'], ['Restart failed']]);
   });
 });

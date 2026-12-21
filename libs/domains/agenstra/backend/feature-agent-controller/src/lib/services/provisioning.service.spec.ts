@@ -497,7 +497,7 @@ describe('ProvisioningService', () => {
 
       expect(mockProvisioningReferencesRepository.findByClientId).toHaveBeenCalledWith('client-uuid');
       expect(mockProvisioningProviderFactory.hasProvider).toHaveBeenCalledWith('hetzner');
-      expect(mockProvider.deleteServer).toHaveBeenCalledWith('server-123');
+      expect(mockProvider.deleteServer).toHaveBeenCalledWith('server-123', { notify: expect.any(Function) });
       expect(mockClientsService.remove).toHaveBeenCalledWith('client-uuid', undefined, undefined, true);
     });
 

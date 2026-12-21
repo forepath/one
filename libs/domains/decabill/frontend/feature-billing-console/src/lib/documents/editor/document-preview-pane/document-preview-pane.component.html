@@ -12,7 +12,7 @@
     <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
   </fpc-button>
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   @if (loading() && !pdf()) {
     <div class="d-flex justify-content-center py-4"><fpc-spinner /></div>

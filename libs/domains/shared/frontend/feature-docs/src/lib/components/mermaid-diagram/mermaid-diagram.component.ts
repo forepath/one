@@ -12,6 +12,7 @@ import {
   ViewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { FpcAlertComponent } from '@forepath/shared/frontend/ui-components';
 
 import { ThemeService } from '../../services';
 
@@ -20,7 +21,7 @@ import { ThemeService } from '../../services';
  */
 @Component({
   selector: 'framework-mermaid-diagram',
-  imports: [CommonModule],
+  imports: [CommonModule, FpcAlertComponent],
   templateUrl: './mermaid-diagram.component.html',
   styleUrl: './mermaid-diagram.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -48,6 +49,8 @@ export class MermaidDiagramComponent implements AfterViewInit, OnDestroy {
   private mermaidInstance: any = null;
   private mermaidLoadPromise: Promise<any> | null = null;
   private isRendered = false;
+  /** Why the diagram could not be rendered (`null` when it rendered). */
+  protected renderError: string | null = null;
 
   constructor() {
     effect(() => {
@@ -128,6 +131,7 @@ export class MermaidDiagramComponent implements AfterViewInit, OnDestroy {
       if (this.mermaidContainer) {
         this.mermaidContainer.nativeElement.innerHTML = svg;
         this.isRendered = true;
+        this.renderError = null;
         this.cdr.detectChanges();
       }
     } catch (error) {
@@ -135,26 +139,12 @@ export class MermaidDiagramComponent implements AfterViewInit, OnDestroy {
       console.error('Diagram code that failed:', this.diagramCode());
 
       if (this.mermaidContainer) {
-        this.mermaidContainer.nativeElement.innerHTML = `
-          <div class="alert alert-warning">
-            <i class="bi bi-exclamation-triangle me-2"></i>
-            Failed to render diagram. Please check the syntax.
-            <details class="mt-2">
-              <summary class="small">Error details</summary>
-              <pre class="small mt-2"></pre>
-            </details>
-          </div>
-        `;
-
-        // The error message may echo diagram source: set it as text, never as HTML.
-        const details = this.mermaidContainer.nativeElement.querySelector('pre');
-
-        if (details) {
-          details.textContent = error instanceof Error ? error.message : String(error);
-        }
-
-        this.cdr.detectChanges();
+        this.mermaidContainer.nativeElement.innerHTML = '';
       }
+
+      // Shown by the template as text (the message may echo diagram source).
+      this.renderError = error instanceof Error ? error.message : String(error);
+      this.cdr.detectChanges();
     }
   }
 

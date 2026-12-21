@@ -18,6 +18,10 @@ export const selectAdminPromotionsDeactivating = createSelector(
   (state) => state.deactivating,
 );
 export const selectAdminPromotionsError = createSelector(selectAdminPromotionsState, (state) => state.error);
+export const selectAdminPromotionsMutationError = createSelector(
+  selectAdminPromotionsState,
+  (state) => state.mutationError,
+);
 export const selectAdminPromotionsTotal = createSelector(selectAdminPromotionsState, (state) => state.total);
 export const selectAdminPromotionsPage = createSelector(selectAdminPromotionsState, (state) => state.page);
 export const selectAdminPromotionsPageSize = createSelector(selectAdminPromotionsState, (state) => state.pageSize);

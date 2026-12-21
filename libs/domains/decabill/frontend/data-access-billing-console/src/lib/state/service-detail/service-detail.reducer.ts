@@ -36,6 +36,8 @@ export interface ServiceDetailState {
   loadingHistory: boolean;
   renaming: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
   metersFromSocket: SubscriptionMeterSummary[] | null;
 }
 
@@ -50,6 +52,7 @@ export const initialServiceDetailState: ServiceDetailState = {
   loadingHistory: false,
   renaming: false,
   error: null,
+  mutationError: null,
   metersFromSocket: null,
 };
 
@@ -108,18 +111,18 @@ export const serviceDetailReducer = createReducer(
   on(updateDisplayName, (state) => ({
     ...state,
     renaming: true,
-    error: null,
+    mutationError: null,
   })),
   on(updateDisplayNameSuccess, (state, { displayName }) => ({
     ...state,
     renaming: false,
     detail: state.detail ? { ...state.detail, displayName } : state.detail,
-    error: null,
+    mutationError: null,
   })),
   on(updateDisplayNameFailure, (state, { error }) => ({
     ...state,
     renaming: false,
-    error,
+    mutationError: error,
   })),
   on(markServiceDetailSshAccessGranted, (state) => ({
     ...state,

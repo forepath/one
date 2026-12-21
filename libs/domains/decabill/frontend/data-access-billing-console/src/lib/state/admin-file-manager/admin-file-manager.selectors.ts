@@ -12,6 +12,10 @@ export const selectAdminFileManagerViewTenantId = createSelector(
 );
 
 export const selectAdminFileManagerError = createSelector(selectAdminFileManagerState, (state) => state.error);
+export const selectAdminFileManagerDownloadError = createSelector(
+  selectAdminFileManagerState,
+  (state) => state.downloadError,
+);
 
 export const selectAdminFileManagerDownloadLoading = createSelector(
   selectAdminFileManagerState,

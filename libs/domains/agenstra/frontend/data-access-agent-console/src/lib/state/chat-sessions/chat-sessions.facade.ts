@@ -12,6 +12,7 @@ import {
   updateChatSession,
 } from './chat-sessions.actions';
 import {
+  selectChatSessionMutationError,
   selectChatSessionsError,
   selectChatSessionsForAgent,
   selectIsCreatingChatSession,
@@ -65,6 +66,11 @@ export class ChatSessionsFacade {
 
   isDeletingChatSession$(clientId: string, agentId: string, chatId: string): Observable<boolean> {
     return this.store.select(selectIsDeletingChatSession(clientId, agentId, chatId));
+  }
+
+  /** Failure of the last rename / delete of the chat session (the list load error is `getChatSessionsError$`). */
+  getChatSessionMutationError$(clientId: string, agentId: string, chatId: string): Observable<string | null> {
+    return this.store.select(selectChatSessionMutationError(clientId, agentId, chatId));
   }
 
   getChatSessionsError$(clientId: string, agentId: string): Observable<string | null> {

@@ -89,15 +89,15 @@ describe('addonsReducer', () => {
 
     expect(creating.creating).toBe(true);
     expect(created.entities).toEqual([addon]);
-    expect(createFailed.error).toBe('Create failed');
+    expect(createFailed.mutationError).toBe('Create failed');
     expect(updating.updating).toBe(true);
     expect(updated.entities).toEqual([updatedAddon]);
     expect(updated.selectedAddon).toEqual(updatedAddon);
-    expect(updateFailed.error).toBe('Update failed');
+    expect(updateFailed.mutationError).toBe('Update failed');
     expect(deleting.deleting).toBe(true);
     expect(deleted.entities).toEqual([]);
     expect(deleted.selectedAddon).toBeNull();
-    expect(deleteFailed.error).toBe('Delete failed');
+    expect(deleteFailed.mutationError).toBe('Delete failed');
     expect(cleared.selectedAddon).toBeNull();
   });
 });

@@ -57,7 +57,10 @@ export interface IdentityAppsState {
   loading: boolean;
   saving: boolean;
   deleting: boolean;
+  /** Failure of the last apps load (the page shows it inline). */
   error: string | null;
+  /** Failure of the last create / update / regenerate / delete (inline in the open form, otherwise a toast). */
+  mutationError: string | null;
   /** Plaintext secret after create/rotate; shown once. */
   lastSecret: string | null;
   grantsAppId: string | null;
@@ -69,6 +72,8 @@ export interface IdentityAppsState {
   ownGrantsLoading: boolean;
   ownGrantsRevoking: boolean;
   ownGrantsError: string | null;
+  /** Failure of the last own grant revocation (a toast; `ownGrantsError` is for the load). */
+  ownGrantsMutationError: string | null;
 }
 
 export const initialIdentityAppsState: IdentityAppsState = {
@@ -77,6 +82,7 @@ export const initialIdentityAppsState: IdentityAppsState = {
   saving: false,
   deleting: false,
   error: null,
+  mutationError: null,
   lastSecret: null,
   grantsAppId: null,
   grants: [],
@@ -87,6 +93,7 @@ export const initialIdentityAppsState: IdentityAppsState = {
   ownGrantsLoading: false,
   ownGrantsRevoking: false,
   ownGrantsError: null,
+  ownGrantsMutationError: null,
 };
 
 export const identityAppsReducer = createReducer(
@@ -97,36 +104,36 @@ export const identityAppsReducer = createReducer(
   on(createIdentityApp, updateIdentityApp, rotateIdentityAppSecret, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
   })),
   on(createIdentityAppSuccess, rotateIdentityAppSecretSuccess, (state, { app }) => ({
     ...state,
     saving: false,
     apps: upsert(state.apps, app),
     lastSecret: app.secret ?? null,
-    error: null,
+    mutationError: null,
   })),
   on(updateIdentityAppSuccess, (state, { app }) => ({
     ...state,
     saving: false,
     apps: upsert(state.apps, app),
-    error: null,
+    mutationError: null,
   })),
   on(createIdentityAppFailure, updateIdentityAppFailure, rotateIdentityAppSecretFailure, (state, { error }) => ({
     ...state,
     saving: false,
-    error,
+    mutationError: error,
   })),
-  on(deleteIdentityApp, (state) => ({ ...state, deleting: true, error: null })),
+  on(deleteIdentityApp, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteIdentityAppSuccess, (state, { id }) => ({
     ...state,
     deleting: false,
     apps: state.apps.filter((app) => app.id !== id),
-    error: null,
+    mutationError: null,
   })),
-  on(deleteIdentityAppFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteIdentityAppFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(clearIdentityAppSecret, (state) => ({ ...state, lastSecret: null })),
-  on(clearIdentityAppsError, (state) => ({ ...state, error: null })),
+  on(clearIdentityAppsError, (state) => ({ ...state, error: null, mutationError: null })),
   on(loadIdentityAppGrants, (state, { appId }) => ({
     ...state,
     grantsAppId: appId,
@@ -168,11 +175,15 @@ export const identityAppsReducer = createReducer(
     ownGrantsError: null,
   })),
   on(loadOwnAppGrantsFailure, (state, { error }) => ({ ...state, ownGrantsLoading: false, ownGrantsError: error })),
-  on(revokeOwnAppGrant, (state) => ({ ...state, ownGrantsRevoking: true, ownGrantsError: null })),
+  on(revokeOwnAppGrant, (state) => ({ ...state, ownGrantsRevoking: true, ownGrantsMutationError: null })),
   on(revokeOwnAppGrantSuccess, (state, { grantId }) => ({
     ...state,
     ownGrantsRevoking: false,
     ownGrants: state.ownGrants.filter((grant) => grant.id !== grantId),
   })),
-  on(revokeOwnAppGrantFailure, (state, { error }) => ({ ...state, ownGrantsRevoking: false, ownGrantsError: error })),
+  on(revokeOwnAppGrantFailure, (state, { error }) => ({
+    ...state,
+    ownGrantsRevoking: false,
+    ownGrantsMutationError: error,
+  })),
 );

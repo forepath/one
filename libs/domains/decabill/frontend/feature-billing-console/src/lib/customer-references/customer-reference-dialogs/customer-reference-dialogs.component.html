@@ -6,7 +6,7 @@
   data-testid="customer-reference-create"
 >
   @if (error(); as message) {
-    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   <fpc-item-card class="d-block mb-3" i18n-title="@@featureCustomerReferences-createReferenceCard" title="Reference">
     <div class="row">
@@ -135,7 +135,7 @@
 >
   @if (detailsItem(); as item) {
     @if (error(); as message) {
-      <fpc-alert variant="danger" class="mb-3" [message]="message" />
+      <fpc-alert flush variant="danger" [message]="message" />
     }
     <fpc-item-card class="d-block mb-3" i18n-title="@@featureCustomerReferences-createReferenceCard" title="Reference">
       <div class="d-flex flex-wrap gap-2 mb-2">

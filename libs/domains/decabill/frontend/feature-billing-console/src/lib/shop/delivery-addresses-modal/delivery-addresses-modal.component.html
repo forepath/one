@@ -10,7 +10,7 @@
   @if (view() === 'list') {
     <div class="d-flex flex-column gap-3" data-testid="delivery-addresses-list">
       @if (error$ | async; as err) {
-        <fpc-alert class="mb-0" variant="danger" [message]="err" />
+        <fpc-alert flush variant="danger" [message]="err" />
       }
       <p class="form-text fpc-form-text--wrap mb-0" i18n="@@featureShop-deliveryAddressesHint">
         Goods ship to the default delivery address unless another saved address is chosen when ordering.
@@ -89,7 +89,7 @@
   } @else {
     <form class="d-flex flex-column gap-3" (ngSubmit)="submit()" data-testid="delivery-address-form">
       @if (error$ | async; as err) {
-        <fpc-alert class="mb-0" variant="danger" [message]="err" />
+        <fpc-alert flush variant="danger" [message]="err" />
       }
       @if (canCopyFromBillingProfile()) {
         <fpc-button

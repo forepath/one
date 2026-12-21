@@ -143,7 +143,7 @@
 <fpc-modal [(open)]="carrierOpen" size="lg" [title]="editCarrierLabel" data-testid="admin-shipment-carrier-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" />
+      <fpc-alert flush variant="danger" [message]="message" />
     }
     <framework-shipment-carrier-fields idPrefix="shipmentEdit" [(form)]="carrierForm" />
   </div>
@@ -164,7 +164,7 @@
 <fpc-modal [(open)]="costOpen" size="lg" [title]="carrierCostLabel" data-testid="admin-shipment-cost-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" />
+      <fpc-alert flush variant="danger" [message]="message" />
     }
     <p class="small text-body-secondary mb-0" i18n="@@featureShipmentsAdmin-carrierCostHint">
       What the delivery service charged for this shipment (net). It is booked as an expense in cost accounting on the
@@ -242,7 +242,7 @@
 <fpc-modal [(open)]="shipOpen" size="lg" [title]="shipLabel" data-testid="admin-shipment-ship-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" />
+      <fpc-alert flush variant="danger" [message]="message" />
     }
     <p class="small text-body-secondary mb-0" i18n="@@featureShipmentsAdmin-shipHint">
       The shipment is locked afterwards. The customer receives an e-mail with the tracking link.
@@ -265,10 +265,10 @@
 <fpc-modal [(open)]="addOpen" size="lg" [title]="addRequestsLabel" data-testid="admin-shipment-add-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" />
+      <fpc-alert flush variant="danger" [message]="message" />
     }
     @if (candidatesError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="admin-shipment-candidates-error" />
+      <fpc-alert flush variant="danger" [message]="message" data-testid="admin-shipment-candidates-error" />
     } @else {
       <fpc-item-card
         class="d-block"

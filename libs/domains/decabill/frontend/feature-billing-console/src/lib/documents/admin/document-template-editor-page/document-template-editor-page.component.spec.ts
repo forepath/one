@@ -70,6 +70,7 @@ describe('DocumentTemplateEditorPageComponent', () => {
       getSaving$: jest.fn(() => saving),
       getPublishing$: jest.fn(() => of(false)),
       getError$: jest.fn(() => of(null)),
+      getMutationError$: jest.fn(() => of(null)),
       getVersions$: jest.fn(() => of([])),
       getVersionsLoading$: jest.fn(() => of(false)),
       load: jest.fn(),

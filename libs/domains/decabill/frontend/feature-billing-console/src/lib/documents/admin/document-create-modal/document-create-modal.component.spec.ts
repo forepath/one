@@ -23,6 +23,7 @@ describe('DocumentCreateModalComponent', () => {
     facade = {
       getCreating$: jest.fn(() => of(false)),
       getError$: jest.fn(() => of(null)),
+      getMutationError$: jest.fn(() => of(null)),
       getLastCreatedId$: jest.fn(() => lastCreated),
       create: jest.fn(),
     };

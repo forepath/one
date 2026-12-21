@@ -47,6 +47,8 @@ export interface ProjectTicketsState {
   loadingDetail: boolean;
   saving: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialProjectTicketsState: ProjectTicketsState = {
@@ -60,6 +62,7 @@ export const initialProjectTicketsState: ProjectTicketsState = {
   loadingDetail: false,
   saving: false,
   error: null,
+  mutationError: null,
 };
 
 function mergeTicketInList(list: ProjectTicketResponse[], ticket: ProjectTicketResponse): ProjectTicketResponse[] {
@@ -149,7 +152,7 @@ export const projectTicketsReducer = createReducer(
     comments: [],
     activity: [],
   })),
-  on(createProjectTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(createProjectTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(createProjectTicketSuccess, (state, { ticket }) => {
     const list = mergeTicketInList(state.list, ticket);
     const detail = mergeCreatedChildIntoDetail(state.detail, ticket);
@@ -157,8 +160,8 @@ export const projectTicketsReducer = createReducer(
 
     return { ...state, saving: false, list: enriched.list, detail: enriched.detail };
   }),
-  on(createProjectTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(updateProjectTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(createProjectTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(updateProjectTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(updateProjectTicketSuccess, (state, { ticket, activity }) => {
     const list = mergeTicketInList(state.list, ticket);
     const detail =
@@ -175,8 +178,8 @@ export const projectTicketsReducer = createReducer(
       activity: state.selectedTicketId === ticket.id ? activity : state.activity,
     };
   }),
-  on(updateProjectTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(deleteProjectTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(updateProjectTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(deleteProjectTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(deleteProjectTicketSuccess, (state, { id }) => {
     const list = state.list.filter((t) => t.id !== id);
     const selectedTicketId = state.selectedTicketId === id ? null : state.selectedTicketId;
@@ -185,8 +188,8 @@ export const projectTicketsReducer = createReducer(
 
     return { ...state, saving: false, list: enriched.list, detail: enriched.detail, selectedTicketId };
   }),
-  on(deleteProjectTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(addProjectTicketComment, (state) => ({ ...state, saving: true, error: null })),
+  on(deleteProjectTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(addProjectTicketComment, (state) => ({ ...state, saving: true, mutationError: null })),
   on(addProjectTicketCommentSuccess, (state, { comment, activity }) => {
     const comments = state.comments.some((c) => c.id === comment.id)
       ? state.comments.map((c) => (c.id === comment.id ? comment : c))
@@ -199,7 +202,7 @@ export const projectTicketsReducer = createReducer(
       activity: state.selectedTicketId === comment.ticketId ? activity : state.activity,
     };
   }),
-  on(addProjectTicketCommentFailure, (state, { error }) => ({ ...state, saving: false, error })),
+  on(addProjectTicketCommentFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
   on(projectTicketAttachmentAdded, (state, { ticketId, attachment }) => {
     const append = (attachments: NonNullable<ProjectTicketResponse['attachments']>) => {
       const withoutDup = attachments.filter((a) => a.id !== attachment.id);
@@ -221,7 +224,7 @@ export const projectTicketsReducer = createReducer(
 
     return { ...state, list: enriched.list, detail: enriched.detail };
   }),
-  on(clearProjectTicketsError, (state) => ({ ...state, error: null })),
+  on(clearProjectTicketsError, (state) => ({ ...state, error: null, mutationError: null })),
   on(projectBoardTicketUpsert, (state, { ticket }) => {
     const list = mergeTicketInList(state.list, ticket);
     const detail =

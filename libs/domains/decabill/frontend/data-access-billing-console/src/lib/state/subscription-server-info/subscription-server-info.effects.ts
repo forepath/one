@@ -1,9 +1,10 @@
 import { inject } from '@angular/core';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
-import { Observable, catchError, forkJoin, from, map, mergeMap, of, switchMap, take } from 'rxjs';
+import { Observable, catchError, forkJoin, from, map, mergeMap, of, switchMap, take, tap } from 'rxjs';
 
 import { AdminBillingService } from '../../services/admin-billing.service';
 import { SubscriptionItemsService } from '../../services/subscription-items.service';
@@ -328,4 +329,14 @@ export const restartServer$ = createEffect(
     environment = inject<Environment>(ENVIRONMENT),
   ) => restartServerEffect(actions$, subscriptionItemsService, adminBillingService, environment),
   { functional: true },
+);
+
+/** Start / stop / restart run from row actions and page buttons (no dialog): a failure is an error toast. */
+export const serverActionFailureToast$ = createEffect(
+  (actions$ = inject(Actions), notify = inject(NotifyService)) =>
+    actions$.pipe(
+      ofType(startServerFailure, stopServerFailure, restartServerFailure),
+      tap(({ error }) => notify.error(error)),
+    ),
+  { functional: true, dispatch: false },
 );

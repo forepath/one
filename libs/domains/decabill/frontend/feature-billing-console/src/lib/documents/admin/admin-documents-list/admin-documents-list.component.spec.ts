@@ -5,7 +5,8 @@ import {
   AdminDocumentsService,
   type AdminDocumentListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { AdminDocumentsListComponent } from './admin-documents-list.component';
 
@@ -54,16 +55,30 @@ const row = (patch: Partial<AdminDocumentListItem> = {}): AdminDocumentListItem 
 describe('AdminDocumentsListComponent', () => {
   let facade: Record<string, jest.Mock>;
   let service: Record<string, jest.Mock>;
+  let notify: Record<string, jest.Mock>;
+  let acting$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   function create(query: Record<string, string> = {}) {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    acting$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     facade = {
       getItems$: jest.fn(() =>
         of([row(), row({ id: 'd2', status: 'draft', partyCounts: { signers: 0, signed: 0, cc: 0 } })]),
       ),
       getTotal$: jest.fn(() => of(2)),
       getLoading$: jest.fn(() => of(false)),
-      getActing$: jest.fn(() => of(false)),
+      getActing$: jest.fn(() => acting$),
       getError$: jest.fn(() => of(null)),
+      getMutationError$: jest.fn(() => mutationError$),
       loadList: jest.fn(),
       void: jest.fn(),
       delete: jest.fn(),
@@ -78,6 +93,7 @@ describe('AdminDocumentsListComponent', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
         { provide: AdminDocumentsFacade, useValue: facade },
         { provide: AdminDocumentsService, useValue: service },
+        { provide: NotifyService, useValue: notify },
       ],
     });
 
@@ -95,6 +111,24 @@ describe('AdminDocumentsListComponent', () => {
     expect(facade['loadList']).toHaveBeenCalledWith(expect.objectContaining({ page: 1, status: null }));
     expect(element.textContent).toContain('Service agreement');
     expect(element.textContent).toContain('1 / 2');
+  });
+
+  it('toasts the outcome of void / delete (the list error is for loads only)', () => {
+    const { component } = create();
+
+    component.deleteTarget.set(row());
+    component.confirmDelete();
+    acting$.next(true);
+    mutationError$.next('Forbidden');
+    acting$.next(false);
+    expect(notify['error']).toHaveBeenCalledWith('Forbidden');
+    expect(component.error()).toBeNull();
+
+    component.confirmDelete();
+    acting$.next(true);
+    mutationError$.next(null);
+    acting$.next(false);
+    expect(notify['success']).toHaveBeenCalledWith('Document deleted.');
   });
 
   it('filters by status', async () => {

@@ -38,6 +38,15 @@ describe('resolveApiWebsocketUrl', () => {
     );
   });
 
+  it('derives the notifications namespace from clients and billing primaries', () => {
+    expect(resolveApiWebsocketUrl('http://localhost:3100/socket/clients', 'notifications')).toBe(
+      'http://localhost:3100/socket/notifications',
+    );
+    expect(resolveApiWebsocketUrl('http://localhost:3200/socket/billing', 'notifications')).toBe(
+      'http://localhost:3200/socket/notifications',
+    );
+  });
+
   it('prefers explicit object endpoints', () => {
     expect(
       resolveApiWebsocketUrl(

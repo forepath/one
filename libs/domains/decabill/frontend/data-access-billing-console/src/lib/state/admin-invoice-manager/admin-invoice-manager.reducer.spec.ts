@@ -117,14 +117,15 @@ describe('adminInvoiceManagerReducer', () => {
     expect(state.invoices[0].invoiceNumber).toBe('INV-2026-00001');
   });
 
-  it('stores error on create failure', () => {
+  it('stores create failures as mutation error (not as load error)', () => {
     const state = adminInvoiceManagerReducer(
       { ...initialAdminInvoiceManagerState, creating: true },
       createManualInvoiceFailure({ error: 'Create failed' }),
     );
 
     expect(state.creating).toBe(false);
-    expect(state.error).toBe('Create failed');
+    expect(state.mutationError).toBe('Create failed');
+    expect(state.error).toBeNull();
   });
 
   it('upserts invoice on update success', () => {
@@ -144,7 +145,8 @@ describe('adminInvoiceManagerReducer', () => {
     );
 
     expect(state.updating).toBe(false);
-    expect(state.error).toBe('Update failed');
+    expect(state.mutationError).toBe('Update failed');
+    expect(state.error).toBeNull();
   });
 
   it('upserts invoice on issue success', () => {
@@ -193,7 +195,7 @@ describe('adminInvoiceManagerReducer', () => {
 
     const failed = adminInvoiceManagerReducer(loading, adminInvoiceManagerSendFailure({ error: 'no email' }));
 
-    expect(failed).toEqual(expect.objectContaining({ actionLoading: false, error: 'no email' }));
+    expect(failed).toEqual(expect.objectContaining({ actionLoading: false, mutationError: 'no email', error: null }));
   });
 
   it('stores error on issue failure', () => {
@@ -203,7 +205,8 @@ describe('adminInvoiceManagerReducer', () => {
     );
 
     expect(state.issuing).toBe(false);
-    expect(state.error).toBe('Issue failed');
+    expect(state.mutationError).toBe('Issue failed');
+    expect(state.error).toBeNull();
   });
 
   it('removes invoice on delete success', () => {
@@ -223,7 +226,8 @@ describe('adminInvoiceManagerReducer', () => {
     );
 
     expect(state.deleting).toBe(false);
-    expect(state.error).toBe('Delete failed');
+    expect(state.mutationError).toBe('Delete failed');
+    expect(state.error).toBeNull();
   });
 
   it('sets actionLoading on void', () => {
@@ -253,7 +257,8 @@ describe('adminInvoiceManagerReducer', () => {
     );
 
     expect(state.actionLoading).toBe(false);
-    expect(state.error).toBe('Void failed');
+    expect(state.mutationError).toBe('Void failed');
+    expect(state.error).toBeNull();
   });
 
   it('upserts invoice on mark paid success', () => {
@@ -272,7 +277,8 @@ describe('adminInvoiceManagerReducer', () => {
       adminInvoiceManagerMarkUnpaidFailure({ error: 'Mark unpaid failed' }),
     );
 
-    expect(state.error).toBe('Mark unpaid failed');
+    expect(state.mutationError).toBe('Mark unpaid failed');
+    expect(state.error).toBeNull();
   });
 
   it('sets actionLoading on mark paid and mark unpaid', () => {
@@ -341,7 +347,8 @@ describe('adminInvoiceManagerReducer', () => {
     );
 
     expect(state.actionLoading).toBe(false);
-    expect(state.error).toBe('Write-off failed');
+    expect(state.mutationError).toBe('Write-off failed');
+    expect(state.error).toBeNull();
   });
 
   describe('settlements', () => {

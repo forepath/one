@@ -6,6 +6,7 @@ import {
   type CollectionCase,
   type DunningCaseListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminDunningPageComponent, dunningInvoiceLink } from './admin-dunning-page.component';
@@ -54,6 +55,7 @@ describe('AdminDunningPageComponent', () => {
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let queryParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let component: AdminDunningPageComponent;
+  let notify: Record<string, jest.Mock>;
 
   beforeEach(() => {
     service = {
@@ -95,9 +97,18 @@ describe('AdminDunningPageComponent', () => {
     params = new BehaviorSubject(convertToParamMap({ section: 'cases' }));
     queryParams = new BehaviorSubject(convertToParamMap({}));
     Object.assign(URL, { createObjectURL: jest.fn(() => 'blob:x'), revokeObjectURL: jest.fn() });
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     TestBed.configureTestingModule({
       providers: [
         { provide: AdminDunningService, useValue: service },
+        { provide: NotifyService, useValue: notify },
         { provide: BillingCapabilitiesFacade, useValue: { postalDeliveryAvailable$: of(false) } },
         { provide: Router, useValue: router },
         {
@@ -148,7 +159,7 @@ describe('AdminDunningPageComponent', () => {
 
     component.onCaseAction(caseRow({ status: 'paused' }), 'resume');
     expect(service['resume']).toHaveBeenCalledWith('inv-1');
-    expect(component.notice()?.tone).toBe('success');
+    expect(notify['success']).toHaveBeenCalledWith('Dunning resumed.');
   });
 
   it('releases the selected notice proposals and reports failures per invoice', () => {
@@ -165,13 +176,16 @@ describe('AdminDunningPageComponent', () => {
     component.release();
 
     expect(service['releaseProposals']).toHaveBeenCalledWith({ invoiceIds: ['inv-1', 'inv-2'], channel: 'none' });
-    expect(component.notice()).toEqual({ tone: 'warning', message: '1 notices issued, 1 failed (R-2: Paused).' });
+    expect(notify['result']).toHaveBeenCalledWith({
+      tone: 'warning',
+      message: '1 notices issued, 1 failed (R-2: Paused).',
+    });
     expect(component.selectedProposals()).toEqual([]);
   });
 
   it('runs the collection row actions and opens deep-linked cases', () => {
     component.onCollectionAction(collectionRow(), 'retry');
-    expect(component.notice()).toEqual({ tone: 'danger', message: 'Provider down' });
+    expect(notify['error']).toHaveBeenCalledWith('Provider down');
 
     component.onCollectionAction(collectionRow(), 'file-json');
     expect(service['downloadCaseFile']).toHaveBeenCalledWith('cc-1', 'json');

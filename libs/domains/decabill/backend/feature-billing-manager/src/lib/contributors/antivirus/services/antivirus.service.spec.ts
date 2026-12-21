@@ -42,6 +42,7 @@ describe('AntivirusService', () => {
     findById: jest.fn(),
     findAnyById: jest.fn(),
     listByItem: jest.fn(),
+    hasOpenFindings: jest.fn().mockResolvedValue(false),
     findRunningByItem: jest.fn(),
     claimNotification: jest.fn(),
     claimResult: jest.fn(),
@@ -57,6 +58,12 @@ describe('AntivirusService', () => {
     canReach: jest.fn().mockResolvedValue(true),
   };
   const setup = { runningTask: jest.fn(), startInstall: jest.fn() };
+  const notify = Object.assign(jest.fn(), { resolve: jest.fn() });
+  const sink = {
+    forModule: jest.fn(() => notify),
+    resolveServiceCondition: jest.fn().mockResolvedValue(1),
+    signalStateChange: jest.fn(),
+  };
   const service = new AntivirusService(
     subscriptionsRepository as never,
     subscriptionItemsRepository as never,
@@ -70,6 +77,7 @@ describe('AntivirusService', () => {
     summariesRepository as never,
     host as never,
     setup as never,
+    sink as never,
   );
   const item = {
     id: 'item-1',
@@ -113,6 +121,7 @@ describe('AntivirusService', () => {
     scansRepository.create.mockImplementation(async (input) => ({ ...input }));
     scansRepository.findRunningByItem.mockResolvedValue([]);
     scansRepository.listByItem.mockResolvedValue([]);
+    scansRepository.hasOpenFindings.mockResolvedValue(false);
     scansRepository.claimNotification.mockResolvedValue(true);
     scansRepository.claimResult.mockResolvedValue(true);
     scansRepository.saveFindings.mockResolvedValue(undefined);
@@ -160,6 +169,32 @@ describe('AntivirusService', () => {
     expect(summariesRepository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ itemId: 'item-1', installed: false }),
     );
+  });
+
+  it('resolves the scanner notice when the resident scanner runs again and stores the daemon mode', async () => {
+    summariesRepository.findByItemId.mockResolvedValue({
+      installed: true,
+      daemonActive: false,
+      daemonExpected: true,
+      signaturesUpdatedAt: null,
+      lastCollectedAt: new Date(),
+    });
+    host.run.mockResolvedValue({
+      code: 0,
+      stdout: statusOutput().replace('quarantine=0', 'quarantine=0\nclamd_active=1\nscanner_mode=daemon'),
+      transport: 'ssh',
+    });
+
+    await service.getOverview('sub-1', 'item-1', { userId: 'user-1' });
+
+    expect(summariesRepository.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ daemonActive: true, daemonExpected: true }),
+    );
+    expect(notify).not.toHaveBeenCalled();
+    expect(notify.resolve).toHaveBeenCalledWith(
+      expect.objectContaining({ code: 'antivirus.daemon_inactive', recovery: expect.any(Object) }),
+    );
+    expect(sink.signalStateChange).toHaveBeenCalledTimes(1);
   });
 
   it('turns an unreadable status into a generic conflict', async () => {
@@ -399,6 +434,27 @@ describe('AntivirusService', () => {
         expect.objectContaining({ id: 'f-1', state: 'quarantined', quarantineId: expect.any(String) }),
       );
       expect(auditLog.log).toHaveBeenCalledWith(expect.objectContaining({ process: 'antivirus.finding.quarantine' }));
+    });
+
+    it('resolves the threat condition once no open findings remain', async () => {
+      scansRepository.findById.mockResolvedValue({ id: SCAN_ID, status: 'completed', findings: [finding()] });
+      host.run.mockResolvedValue({ code: 0, stdout: '@@quarantined', transport: 'ssh' });
+      // Another finding is still open: nothing is resolved.
+      scansRepository.hasOpenFindings.mockResolvedValueOnce(true);
+      await service.handleFinding('sub-1', 'item-1', SCAN_ID, 'f-1', 'quarantine', { userId: 'user-1' });
+      expect(sink.resolveServiceCondition).not.toHaveBeenCalled();
+
+      scansRepository.findById.mockResolvedValue({ id: SCAN_ID, status: 'completed', findings: [finding()] });
+      scansRepository.hasOpenFindings.mockResolvedValueOnce(false);
+      await service.handleFinding('sub-1', 'item-1', SCAN_ID, 'f-1', 'delete', { userId: 'user-1' });
+
+      expect(sink.resolveServiceCondition).toHaveBeenCalledWith('antivirus', 'antivirus_threat:item-1', {
+        subscriptionId: 'sub-1',
+        itemId: 'item-1',
+        recoveryCode: 'antivirus.threats.resolved',
+        recovery: { defaultMessage: expect.objectContaining({ en: 'No open threats remain on this server.' }) },
+      });
+      expect(sink.signalStateChange).toHaveBeenCalled();
     });
 
     it('refuses findings without identity, with control characters or already handled', async () => {

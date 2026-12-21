@@ -45,6 +45,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -95,6 +96,7 @@ import { BILLING_CHART_RESPONSIVE, billingChartTimeAxis } from '../billing-chart
 import { hideBillingModal, showBillingModal } from '../billing-modal';
 import { getProvisioningStatusBadgeTone, getProvisioningStatusLabel } from '../billing-status-labels';
 import { DB_DL_SUSPEND, DB_DL_UNSUSPEND } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 
 import { NodeAgentSectionComponent } from './node-agent-section/node-agent-section.component';
@@ -206,6 +208,7 @@ export class ServiceDetailPageComponent implements OnInit {
   private readonly datePipe = inject(DatePipe);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly notify = inject(NotifyService);
 
   readonly isAdminView = signal(false);
   readonly backTarget = signal<ServiceDetailBackTarget>('dashboard');
@@ -249,6 +252,7 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly loadingDetail$ = this.facade.loadingDetail$;
   readonly renaming$ = this.facade.renaming$;
   readonly error$ = this.facade.error$;
+  readonly mutationError$ = this.facade.mutationError$;
   readonly displayLabel$ = this.facade.displayLabel$;
   readonly serverActionInProgressMap$ = this.serverInfoFacade.getServerActionInProgressMap$();
 
@@ -358,6 +362,7 @@ export class ServiceDetailPageComponent implements OnInit {
   readonly suspendedActionTitle = computed(() => suspendedServiceMessage(this.detail()?.suspensionCause));
   readonly suspendModalOpen = signal(false);
   readonly suspendBusy = signal(false);
+  /** Failure of Suspend, shown inside the open suspend dialog (Lift suspension failures are toasts). */
   readonly suspendError = signal<string | null>(null);
   suspendReason = '';
 
@@ -372,6 +377,14 @@ export class ServiceDetailPageComponent implements OnInit {
   private socketEnabled = false;
 
   ngOnInit(): void {
+    // A failed rename (inline title edit) becomes an error toast; the page-top alert is for load errors only.
+    watchMutationFeedback({
+      loading$: this.renaming$,
+      error$: this.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
+
     const context = this.readServiceContext();
     const { subscriptionId, itemId, viewMode } = context;
 
@@ -768,14 +781,18 @@ export class ServiceDetailPageComponent implements OnInit {
 
     this.runSuspension(
       this.adminBillingService.suspendAdminSubscriptionItem(this.subscriptionId, this.itemId, reason ? { reason } : {}),
+      $localize`:@@featureServiceDetail-suspendedToast:Service suspended.`,
     );
   }
 
   unsuspend(): void {
-    this.runSuspension(this.adminBillingService.unsuspendAdminSubscriptionItem(this.subscriptionId, this.itemId));
+    this.runSuspension(
+      this.adminBillingService.unsuspendAdminSubscriptionItem(this.subscriptionId, this.itemId),
+      $localize`:@@featureServiceDetail-unsuspendedToast:Suspension lifted.`,
+    );
   }
 
-  private runSuspension(request: Observable<unknown>): void {
+  private runSuspension(request: Observable<unknown>, successMessage: string): void {
     if (!this.isAdminView() || !this.subscriptionId || !this.itemId) return;
 
     this.suspendBusy.set(true);
@@ -788,10 +805,19 @@ export class ServiceDetailPageComponent implements OnInit {
       .subscribe({
         next: () => {
           this.suspendModalOpen.set(false);
+          this.notify.success(successMessage);
           this.facade.enter(this.subscriptionId, this.itemId, true);
         },
-        error: (error: { error?: { message?: string }; message?: string }) =>
-          this.suspendError.set(error.error?.message ?? error.message ?? 'Request failed'),
+        error: (error: { error?: { message?: string }; message?: string }) => {
+          const message = error.error?.message ?? error.message ?? 'Request failed';
+
+          // Suspend runs from its dialog (error stays inline there); Lift suspension is a page button (toast).
+          if (this.suspendModalOpen()) {
+            this.suspendError.set(message);
+          } else {
+            this.notify.error(message);
+          }
+        },
       });
   }
 

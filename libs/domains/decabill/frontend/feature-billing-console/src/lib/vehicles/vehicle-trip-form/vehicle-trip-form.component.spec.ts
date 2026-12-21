@@ -10,6 +10,7 @@ import {
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthService } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { VehicleTripFormComponent } from './vehicle-trip-form.component';
@@ -29,6 +30,10 @@ const facadeStub = (values: Record<string, unknown>) =>
   });
 
 describe('VehicleTripFormComponent', () => {
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
+
+  beforeEach(() => jest.clearAllMocks());
+
   let facade: Record<string, unknown> & { mutate: jest.Mock };
 
   function create(inputs: Record<string, unknown> = {}, resources: Record<string, unknown> = {}) {
@@ -50,6 +55,7 @@ describe('VehicleTripFormComponent', () => {
         { provide: AdminCostCentersService, useValue: anyService([]) },
         { provide: AdminInventoryService, useValue: anyService() },
         { provide: AuthService, useValue: { listUsers: jest.fn(() => of([])) } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
 
@@ -126,5 +132,21 @@ describe('VehicleTripFormComponent', () => {
     expect(other.componentInstance.driverLocked()).toBe(false);
     expect(other.componentInstance.form.driverUserId).toBe('u2');
     expect(has(other, '[data-testid="vehicle-trip-driver-card"]')).toBe(true);
+  });
+
+  it('toasts the saved trip after its own submit closed the dialog', () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+    const last = facade['lastMutation$'] as BehaviorSubject<unknown>;
+
+    last.next({ kind: 'createTrip', result: {} });
+    fixture.detectChanges();
+    expect(notify.success).not.toHaveBeenCalled();
+
+    component.submitted.set(true);
+    last.next({ kind: 'createTrip', result: {} });
+    fixture.detectChanges();
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(component.open()).toBe(false);
   });
 });

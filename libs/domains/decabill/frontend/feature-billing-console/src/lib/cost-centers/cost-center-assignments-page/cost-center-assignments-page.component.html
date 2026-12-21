@@ -25,9 +25,6 @@
         <fpc-tab [id]="target" [label]="targetLabel(target)" />
       }
     </fpc-tab-group>
-    @if (mutationError(); as error) {
-      <fpc-alert [flush]="true" variant="danger" [message]="error" />
-    }
     <fpc-data-table
       class="flex-grow-1 min-h-0"
       [ariaLabel]="tableTitle"

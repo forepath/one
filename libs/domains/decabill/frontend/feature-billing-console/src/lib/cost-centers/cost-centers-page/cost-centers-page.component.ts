@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,6 +22,7 @@ import {
   CostCentersFacade,
   type CostCenterStatistics,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -46,6 +57,7 @@ import { accountingMoney, accountingToday, accountingYearStart } from '../../acc
 import { formatBillingDateRange } from '../../billing-format';
 import { showBillingModal } from '../../billing-modal';
 import { DB_DL_DELETE, DB_DL_EDIT, DB_DL_OPEN, dbCopyIdItem } from '../../shared/data-list';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { ThemeService } from '../../theme.service';
 import { CostCenterChartComponent } from '../cost-center-chart/cost-center-chart.component';
 import {
@@ -181,6 +193,8 @@ export class CostCentersPageComponent implements OnInit {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly router = inject(Router);
   private readonly theme = inject(ThemeService);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
   readonly statisticsTitle = $localize`:@@featureCostCenters-statistics:Statistics`;
@@ -348,7 +362,6 @@ export class CostCentersPageComponent implements OnInit {
   readonly rebuildOpen = signal(false);
   rebuildFrom = accountingYearStart();
   rebuildTo = accountingToday();
-  readonly notice = signal<string | null>(null);
 
   constructor() {
     effect(() => {
@@ -362,6 +375,14 @@ export class CostCentersPageComponent implements OnInit {
     this.capabilities.loadCapabilities();
     this.facade.clearMutation();
     this.loadPeriod();
+    // Failures of page actions (sync) become toasts; the dialogs show theirs inline.
+    watchMutationFeedback({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => this.formOpen() || this.rebuildOpen() || this.confirmDeleteOpen(),
+    });
   }
 
   loadPeriod(): void {
@@ -465,7 +486,6 @@ export class CostCentersPageComponent implements OnInit {
   }
 
   sync(): void {
-    this.notice.set(null);
     this.facade.mutate({ kind: 'sync' });
   }
 
@@ -517,7 +537,7 @@ export class CostCentersPageComponent implements OnInit {
       resetCostCenterOptionsCache();
     } else if (kind === 'rebuild') {
       this.rebuildOpen.set(false);
-      this.notice.set(
+      this.notify.success(
         $localize`:@@featureCostCenters-rebuildDone:The period was rebuilt with the current assignments.`,
       );
     } else if (kind === 'sync') {
@@ -525,7 +545,7 @@ export class CostCentersPageComponent implements OnInit {
         ((result as { result?: Record<string, number> | null })?.result ?? {}) as Record<string, number>,
       ).reduce((s, v) => s + (Number(v) || 0), 0);
 
-      this.notice.set($localize`:@@featureCostCenters-syncDone:${booked}:count: new document events booked.`);
+      this.notify.success($localize`:@@featureCostCenters-syncDone:${booked}:count: new document events booked.`);
     }
   }
 }

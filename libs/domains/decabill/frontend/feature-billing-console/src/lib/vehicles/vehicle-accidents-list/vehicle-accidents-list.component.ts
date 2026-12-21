@@ -8,8 +8,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -33,11 +33,13 @@ import { VehicleBadgeRowComponent } from '../vehicle-badge-row/vehicle-badge-row
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
 import {
   accidentFaultLabel,
+  accidentStatusChangedMessage,
   accidentStatusLabel,
   accidentStatusState,
   emptyVehicleResource,
   saveVehicleBlob,
   VEHICLE_ACCIDENT_STATUSES,
+  vehicleMutationSuccessMessage,
   VEHICLES_ALL_TENANTS,
 } from '../vehicles-ui';
 
@@ -69,7 +71,6 @@ function nextStatus(status: string): string | null {
     VehicleBadgeRowComponent,
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -105,6 +106,7 @@ export class VehicleAccidentsListComponent {
   });
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminVehiclesService);
 
   readonly tableTitle = $localize`:@@featureVehiclesAccidents-title:Accidents`;
@@ -266,7 +268,8 @@ export class VehicleAccidentsListComponent {
   readonly formId = signal<string | null>(null);
   readonly confirmDeleteOpen = signal(false);
   readonly deleteTarget = signal<VehicleAccident | null>(null);
-  readonly downloadError = signal<string | null>(null);
+  /** Target status of the row-menu status step in flight (its result is toasted). */
+  private advancingTo: string | null = null;
 
   constructor() {
     effect(() => {
@@ -274,8 +277,33 @@ export class VehicleAccidentsListComponent {
 
       if (last?.kind === 'deleteAccident') {
         untracked(() => {
+          if (this.confirmDeleteOpen()) this.notify.success(vehicleMutationSuccessMessage(last.kind));
+
           this.confirmDeleteOpen.set(false);
           this.deleteTarget.set(null);
+        });
+      } else if (last?.kind === 'updateAccident') {
+        untracked(() => {
+          const status = this.advancingTo;
+
+          if (status) {
+            this.advancingTo = null;
+            this.notify.success(accidentStatusChangedMessage(status));
+          }
+        });
+      }
+    });
+
+    // A status step runs from the row menu (no dialog): its failure is a toast.
+    effect(() => {
+      const error = this.mutationError();
+
+      if (error) {
+        untracked(() => {
+          if (this.advancingTo) {
+            this.advancingTo = null;
+            this.notify.error(error);
+          }
         });
       }
     });
@@ -304,6 +332,7 @@ export class VehicleAccidentsListComponent {
 
       if (next) {
         this.facade.clearMutation();
+        this.advancingTo = next;
         this.facade.mutate({ kind: 'updateAccident', id: row.id, dto: { status: next } });
       }
     } else if (action === 'delete') {
@@ -320,14 +349,12 @@ export class VehicleAccidentsListComponent {
   }
 
   private async downloadReport(row: VehicleAccident): Promise<void> {
-    this.downloadError.set(null);
-
     try {
       const blob = await firstValueFrom(this.service.downloadAccidentReport(row.id, this.viewTenantId() ?? undefined));
 
       saveVehicleBlob(blob, `accident-report-${row.accidentNumber}.pdf`);
     } catch (error) {
-      this.downloadError.set(billingDownloadErrorMessage(error));
+      this.notify.error(billingDownloadErrorMessage(error));
     }
   }
 }

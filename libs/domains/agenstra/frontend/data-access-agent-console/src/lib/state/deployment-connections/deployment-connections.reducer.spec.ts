@@ -75,8 +75,12 @@ describe('deploymentConnectionsReducer', () => {
       saveDeploymentConnectionFailure({ error: 'Connection is used by 2 deployment workflows' }),
     );
 
-    expect(state).toMatchObject({ saving: false, error: 'Connection is used by 2 deployment workflows' });
-    expect(deploymentConnectionsReducer(state, clearDeploymentConnectionsError()).error).toBeNull();
+    expect(state).toMatchObject({
+      saving: false,
+      mutationError: 'Connection is used by 2 deployment workflows',
+      error: null,
+    });
+    expect(deploymentConnectionsReducer(state, clearDeploymentConnectionsError()).mutationError).toBeNull();
   });
 
   it('tracks tests and mirrors the persisted result on the row', () => {
@@ -98,6 +102,6 @@ describe('deploymentConnectionsReducer', () => {
 
     state = deploymentConnectionsReducer(state, testDeploymentConnection({ id: 'k1' }));
     state = deploymentConnectionsReducer(state, testDeploymentConnectionFailure({ id: 'k1', error: 'boom' }));
-    expect(state).toMatchObject({ testingIds: [], error: 'boom' });
+    expect(state).toMatchObject({ testingIds: [], mutationError: 'boom' });
   });
 });

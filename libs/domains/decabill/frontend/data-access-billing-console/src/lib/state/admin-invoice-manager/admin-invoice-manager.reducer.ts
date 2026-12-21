@@ -46,6 +46,7 @@ import {
   updateManualInvoice,
   updateManualInvoiceFailure,
   updateManualInvoiceSuccess,
+  clearAdminInvoiceManagerMutationError,
 } from './admin-invoice-manager.actions';
 
 export interface AdminInvoiceManagerState {
@@ -56,7 +57,10 @@ export interface AdminInvoiceManagerState {
   issuing: boolean;
   deleting: boolean;
   actionLoading: boolean;
+  /** Load failures of the list (page-level alert). */
   error: string | null;
+  /** Failures of create / update / issue / delete / invoice actions (shown in the open dialog or as a toast). */
+  mutationError: string | null;
   /** Replace-page paging: total of the server list, 1-based page and its size. */
   total: number;
   page: number;
@@ -78,6 +82,7 @@ export const initialAdminInvoiceManagerState: AdminInvoiceManagerState = {
   deleting: false,
   actionLoading: false,
   error: null,
+  mutationError: null,
   total: 0,
   page: 1,
   pageSize: BILLING_LIST_PAGE_SIZE,
@@ -175,34 +180,34 @@ export const adminInvoiceManagerReducer = createReducer(
     loading: false,
     error,
   })),
-  on(createManualInvoice, (state) => ({ ...state, creating: true, error: null })),
+  on(createManualInvoice, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createManualInvoiceSuccess, (state, { invoice }) => ({
     ...state,
     creating: false,
     invoices: upsertInvoice(state.invoices, mapDetailToListItem(invoice)),
   })),
-  on(createManualInvoiceFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateManualInvoice, (state) => ({ ...state, updating: true, error: null })),
+  on(createManualInvoiceFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateManualInvoice, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateManualInvoiceSuccess, (state, { invoice }) => ({
     ...state,
     updating: false,
     invoices: upsertInvoice(state.invoices, mapDetailToListItem(invoice)),
   })),
-  on(updateManualInvoiceFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(issueManualInvoice, (state) => ({ ...state, issuing: true, error: null })),
+  on(updateManualInvoiceFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(issueManualInvoice, (state) => ({ ...state, issuing: true, mutationError: null })),
   on(issueManualInvoiceSuccess, (state, { invoice }) => ({
     ...state,
     issuing: false,
     invoices: upsertInvoice(state.invoices, mapDetailToListItem(invoice)),
   })),
-  on(issueManualInvoiceFailure, (state, { error }) => ({ ...state, issuing: false, error })),
-  on(deleteManualInvoice, (state) => ({ ...state, deleting: true, error: null })),
+  on(issueManualInvoiceFailure, (state, { error }) => ({ ...state, issuing: false, mutationError: error })),
+  on(deleteManualInvoice, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteManualInvoiceSuccess, (state, { invoiceRefId }) => ({
     ...state,
     deleting: false,
     invoices: state.invoices.filter((invoice) => invoice.id !== invoiceRefId),
   })),
-  on(deleteManualInvoiceFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteManualInvoiceFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(
     adminInvoiceManagerVoid,
     adminInvoiceManagerSend,
@@ -215,7 +220,7 @@ export const adminInvoiceManagerReducer = createReducer(
     (state) => ({
       ...state,
       actionLoading: true,
-      error: null,
+      mutationError: null,
     }),
   ),
   on(
@@ -242,7 +247,7 @@ export const adminInvoiceManagerReducer = createReducer(
     adminInvoiceManagerMarkUnpaidFailure,
     adminInvoiceManagerWriteOffFailure,
     adminInvoiceManagerRefundFailure,
-    (state, { error }) => ({ ...state, actionLoading: false, error }),
+    (state, { error }) => ({ ...state, actionLoading: false, mutationError: error }),
   ),
   on(loadAdminInvoiceSettlements, (state, { invoiceRefId }) => ({
     ...state,
@@ -256,4 +261,5 @@ export const adminInvoiceManagerReducer = createReducer(
   on(loadAdminInvoiceSettlementsFailure, (state, { invoiceRefId }) =>
     state.settlementsInvoiceId === invoiceRefId ? { ...state, settlements: [], settlementsLoading: false } : state,
   ),
+  on(clearAdminInvoiceManagerMutationError, (state) => ({ ...state, mutationError: null })),
 );

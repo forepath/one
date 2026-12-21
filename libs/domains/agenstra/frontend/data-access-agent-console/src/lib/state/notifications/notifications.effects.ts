@@ -2,10 +2,13 @@ import { inject } from '@angular/core';
 import type { Environment } from '@forepath/agenstra/frontend/util-configuration';
 import { ENVIRONMENT } from '@forepath/agenstra/frontend/util-configuration';
 import { createSocketAuthOption, OidcAuthService, resolveAuthorizationHeader$ } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { filter, fromEvent, map, merge, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
+
+import { selectAgentsEntities } from '../agents/agents.selectors';
 
 import { resolveStatusWebsocketUrl } from './notifications-websocket-url';
 import {
@@ -28,7 +31,12 @@ import {
   statusSnapshotReceived,
 } from './notifications.actions';
 import { selectActiveEnvironment } from './notifications.selectors';
-import type { StatusPatchPayload, StatusSnapshotPayload } from './notifications.types';
+import type {
+  ActiveEnvironment,
+  EnvironmentStatus,
+  StatusPatchPayload,
+  StatusSnapshotPayload,
+} from './notifications.types';
 import { STATUS_SOCKET_EVENTS } from './status-socket.constants';
 
 export { resolveStatusWebsocketUrl } from './notifications-websocket-url';
@@ -268,6 +276,13 @@ export const reassertActiveChatAfterSnapshot$ = createEffect(
   { functional: true, dispatch: false },
 );
 
+/** Environments of a patch that got unread messages and are not the one in view (sound + notification). */
+function unreadOutsideActive(patch: StatusPatchPayload, active: ActiveEnvironment | null): EnvironmentStatus[] {
+  return (patch.environments ?? []).filter(
+    (env) => env.hasUnreadMessages && (!active || active.clientId !== env.clientId || active.agentId !== env.agentId),
+  );
+}
+
 export const playUnreadNotificationSound$ = createEffect(
   (actions$ = inject(Actions), store = inject(Store)) =>
     actions$.pipe(
@@ -302,6 +317,36 @@ export const playUnreadSoundEffect$ = createEffect(
     actions$.pipe(
       ofType(playUnreadNotificationSound),
       tap(() => playNotificationSound()),
+    ),
+  { functional: true, dispatch: false },
+);
+
+/**
+ * Unread messages in an environment that is not in view also become an info entry (toast + notification center)
+ * linking to that environment's chat, one per environment (merged while it repeats). The sound stays separate.
+ */
+export const notifyUnreadMessages$ = createEffect(
+  (actions$ = inject(Actions), store = inject(Store), notify = inject(NotifyService)) =>
+    actions$.pipe(
+      ofType(statusPatchReceived),
+      withLatestFrom(store.select(selectActiveEnvironment), store.select(selectAgentsEntities)),
+      tap(([{ patch }, active, agentsByClient]) => {
+        for (const env of unreadOutsideActive(patch, active)) {
+          const name = agentsByClient?.[env.clientId]?.find((agent) => agent.id === env.agentId)?.name?.trim();
+
+          notify.info(
+            name
+              ? $localize`:@@featureAgentConsoleNotifications-unreadMessageIn:New message in ${name}:name:`
+              : $localize`:@@featureAgentConsoleNotifications-unreadMessage:New message in an environment`,
+            {
+              type: 'agenstra.chat_message.unread',
+              link: { commands: ['/clients', env.clientId, 'agents', env.agentId] },
+              dedupeKey: `agenstra-unread|${env.clientId}|${env.agentId}`,
+              toast: true,
+            },
+          );
+        }
+      }),
     ),
   { functional: true, dispatch: false },
 );

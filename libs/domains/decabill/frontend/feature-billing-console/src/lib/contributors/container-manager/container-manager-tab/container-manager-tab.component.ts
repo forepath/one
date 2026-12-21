@@ -19,6 +19,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import type { MetricRange } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FPC_CHART_AREA_FILL,
   FPC_CHART_AXIS,
@@ -69,6 +70,7 @@ import { BILLING_CHART_RESPONSIVE } from '../../../billing-chart';
 import { MonacoEditorWrapperComponent } from '../../../monaco-editor-wrapper/monaco-editor-wrapper.component';
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
 import { MetricRangeSelectorComponent } from '../../../shared/metric-range-selector/metric-range-selector.component';
+import { toastContributorFeedback } from '../../contributor-feedback';
 import type {
   ContainerManagerComposeProject,
   ContainerManagerContainer,
@@ -166,6 +168,7 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
   private readonly facade = inject(ContainerManagerFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly logsViewport = viewChild<ElementRef<HTMLPreElement>>('logsViewport');
   private readonly locale = inject(LOCALE_ID);
 
@@ -293,6 +296,14 @@ export class ContainerManagerTabComponent implements OnInit, OnChanges {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.facade.clear());
+    // Failed actions become error toasts; while the compose editor is open its errors stay inline above it.
+    toastContributorFeedback({
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      error$: this.facade.actionError$,
+      clear: () => this.facade.clearActionError(),
+      inline: () => this.composeEditor() !== null,
+    });
 
     // Fill the editor once the files of an existing project arrived.
     effect(() => {

@@ -270,7 +270,8 @@ describe('agentGraphsReducer', () => {
     state = agentGraphsReducer(state, refreshAgentGraph({ clientId: 'c1', agentId: 'a1', layer: 'code' }));
     state = agentGraphsReducer(state, refreshAgentGraphFailure({ clientId: 'c1', agentId: 'a1', error: 'down' }));
     expect(state.refreshingKey).toBeNull();
-    expect(state.error).toBe('down');
+    expect(state.mutationError).toBe('down');
+    expect(state.error).toBeNull();
   });
 
   it('keeps the last loaded node detail only', () => {

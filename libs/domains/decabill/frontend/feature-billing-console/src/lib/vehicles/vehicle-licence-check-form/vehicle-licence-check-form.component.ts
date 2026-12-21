@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, model, signa
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { type VehicleDriver, VehiclesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -19,6 +20,7 @@ import {
   textOrNull,
   VEHICLE_LICENCE_METHODS,
   VEHICLE_LICENCE_RESULTS,
+  vehicleMutationSuccessMessage,
   vehicleToday,
 } from '../vehicles-ui';
 
@@ -63,6 +65,7 @@ export class VehicleLicenceCheckFormComponent {
   readonly driver = input<VehicleDriver | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly title = $localize`:@@featureVehiclesDrivers-recordCheck:Record licence check`;
   readonly methods = VEHICLE_LICENCE_METHODS;
@@ -94,6 +97,7 @@ export class VehicleLicenceCheckFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             this.open.set(false);
           }
         });

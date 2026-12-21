@@ -51,6 +51,7 @@ import {
   selectSelectedDeploymentWorkflowLoading,
   selectSyncingDeploymentWorkflowIds,
   selectWorkspaceDeploymentsError,
+  selectWorkspaceDeploymentsMutationError,
   selectWorkspaceDeploymentsSaving,
   selectWorkspaceDeploymentsTriggering,
 } from './workspace-deployments.selectors';
@@ -98,7 +99,10 @@ export class WorkspaceDeploymentsFacade {
   readonly syncingWorkflowIds$: Observable<string[]> = this.store.select(selectSyncingDeploymentWorkflowIds);
   readonly approvingWorkflowIds$: Observable<string[]> = this.store.select(selectApprovingDeploymentWorkflowIds);
   readonly cancellingRunIds$: Observable<string[]> = this.store.select(selectCancellingDeploymentRunIds);
+  /** Load failures (workflows, runs, connection options): inline page state. */
   readonly error$: Observable<string | null> = this.store.select(selectWorkspaceDeploymentsError);
+  /** Failure of the last save / delete / approve / trigger / sync / cancel. */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectWorkspaceDeploymentsMutationError);
 
   loadWorkflows(clientId: string, query: DeploymentWorkflowsQuery = {}): void {
     this.store.dispatch(loadDeploymentWorkflows({ clientId, query }));

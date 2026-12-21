@@ -8,6 +8,7 @@ import {
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthService } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { VehicleTripFormComponent } from '../vehicle-trip-form/vehicle-trip-form.component';
@@ -29,6 +30,10 @@ const facadeStub = (values: Record<string, unknown>) =>
   });
 
 describe('VehicleTripsListComponent', () => {
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
+
+  beforeEach(() => jest.clearAllMocks());
+
   let facade: Record<string, unknown> & { load: jest.Mock };
 
   function create(inputs: Record<string, unknown> = {}) {
@@ -49,6 +54,7 @@ describe('VehicleTripsListComponent', () => {
         { provide: AdminAccountingService, useValue: anyService() },
         { provide: AdminInventoryService, useValue: anyService() },
         { provide: AuthService, useValue: { listUsers: jest.fn(() => of([])) } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
 

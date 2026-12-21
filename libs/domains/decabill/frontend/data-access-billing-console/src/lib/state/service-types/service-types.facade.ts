@@ -34,6 +34,7 @@ import {
   selectServiceTypesDeleting,
   selectServiceTypesEntities,
   selectServiceTypesError,
+  selectServiceTypesMutationError,
   selectServiceTypesLoading,
   selectServiceTypesLoadingAny,
   selectServiceTypesUpdating,
@@ -139,6 +140,11 @@ export class ServiceTypesFacade {
    */
   getServiceTypesError$(): Observable<string | null> {
     return this.store.select(selectServiceTypesError);
+  }
+
+  /** Failure of the last create / update / delete (`getServiceTypesError$` covers loads only). */
+  getServiceTypesMutationError$(): Observable<string | null> {
+    return this.store.select(selectServiceTypesMutationError);
   }
 
   /**

@@ -7,15 +7,6 @@
   @if (overview().error; as err) {
     <fpc-alert [flush]="true" variant="danger" [message]="err" />
   }
-  @if (mutationError(); as err) {
-    <fpc-alert
-      [flush]="true"
-      variant="danger"
-      [message]="err"
-      [dismissible]="true"
-      data-testid="accounting-overview-mutation-error"
-    />
-  }
 
   <fpc-summary-bar [columns]="globalAccess() ? 4 : 3">
     <fpc-summary-card
@@ -278,9 +269,6 @@
       }
 
       @case ('issues') {
-        @if (catchUpResult(); as result) {
-          <fpc-alert flush variant="success" [message]="catchUpSummary(result)" [dismissible]="true" />
-        }
         <fpc-data-table
           [ariaLabel]="pageTitle"
           [columns]="issueColumns"
@@ -317,15 +305,6 @@
       }
 
       @case ('fx') {
-        @if (ecbResult() !== null) {
-          <fpc-alert
-            flush
-            variant="success"
-            [dismissible]="true"
-            i18n-message="@@featureAccountingOverview-ecbStored"
-            message="ECB reference rates fetched: {{ ecbResult() }} rates stored."
-          />
-        }
         <fpc-data-table
           [ariaLabel]="pageTitle"
           [columns]="fxColumns"
@@ -497,7 +476,7 @@
     }
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mt-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !chartFormValid()" (clicked)="submitChart()">
@@ -546,7 +525,7 @@
     </fpc-form-field>
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !fxFormValid()" (clicked)="submitFxRate()">
@@ -599,10 +578,11 @@
     @if (closePreview().loading) {
       <fpc-empty-state size="sm" loading />
     } @else if (closePreview().error; as err) {
-      <fpc-alert variant="danger" [message]="err" />
+      <fpc-alert flush variant="danger" [message]="err" />
     } @else if (closePreview().data; as preview) {
       @if (preview.unmapped.length > 0) {
         <fpc-alert
+          flush
           variant="warning"
           i18n-message="@@featureAccountingOverview-unmapped"
           message="Accounts without a target in the next chart: {{ preview.unmapped.join(', ') }}. Map them below."
@@ -668,7 +648,7 @@
       </fpc-item-card>
     }
     @if (mutationError(); as err) {
-      <fpc-alert variant="danger" [message]="err" />
+      <fpc-alert flush variant="danger" [message]="err" />
     }
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">

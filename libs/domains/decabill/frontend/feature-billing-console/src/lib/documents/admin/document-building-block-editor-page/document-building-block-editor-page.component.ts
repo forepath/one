@@ -20,6 +20,7 @@ import {
   type DocumentLocalizedRole,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -100,6 +101,7 @@ export class DocumentBuildingBlockEditorPageComponent implements DocumentUnsaved
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('id') ?? '',
@@ -113,7 +115,10 @@ export class DocumentBuildingBlockEditorPageComponent implements DocumentUnsaved
   readonly loadingDetail = toSignal(this.facade.getLoadingDetail$(), { initialValue: false });
   readonly saving = toSignal(this.facade.getSaving$(), { initialValue: false });
   readonly publishing = toSignal(this.facade.getPublishing$(), { initialValue: false });
-  readonly error = toSignal(this.facade.getError$(), { initialValue: null });
+  private readonly loadError = toSignal(this.facade.getError$(), { initialValue: null });
+  private readonly mutationError = toSignal(this.facade.getMutationError$(), { initialValue: null });
+  /** The editor is the open form: load failures and failed saves / publishes stay inline above it. */
+  readonly error = computed(() => this.loadError() ?? this.mutationError());
   readonly versions = toSignal(this.facade.getVersions$(), { initialValue: [] });
   readonly versionsLoading = toSignal(this.facade.getVersionsLoading$(), { initialValue: false });
   readonly isAdmin = toSignal(this.authFacade.canAccessAdminOnlyAdministration$, { initialValue: false });
@@ -196,7 +201,18 @@ export class DocumentBuildingBlockEditorPageComponent implements DocumentUnsaved
 
         this.pendingSnapshot = null;
 
-        if (pending !== null && !this.error()) this.savedSnapshot.set(pending);
+        if (pending !== null && !this.mutationError()) {
+          this.savedSnapshot.set(pending);
+          this.notify.success($localize`:@@featureDocumentsAuthoring-blockSavedToast:Building block saved.`);
+        }
+      });
+
+    this.facade
+      .getPublishing$()
+      .pipe(distinctUntilChanged(), pairwise(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(([was, is]) => {
+        if (was && !is && !this.mutationError())
+          this.notify.success($localize`:@@featureDocumentsAuthoring-blockPublishedToast:Building block published.`);
       });
   }
 

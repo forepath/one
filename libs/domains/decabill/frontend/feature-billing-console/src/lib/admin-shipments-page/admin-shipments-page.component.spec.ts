@@ -4,7 +4,8 @@ import {
   AdminShipmentsService,
   type Shipment,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { of, Subject } from 'rxjs';
 
 import { AdminShipmentsPageComponent } from './admin-shipments-page.component';
 
@@ -25,9 +26,14 @@ const shipment = (overrides: Partial<Shipment> = {}): Shipment =>
 
 describe('AdminShipmentsPageComponent (embedded mode)', () => {
   let facade: Record<string, unknown>;
+  let mutated$: Subject<{ kind: string; id: string | null; shipment: Shipment | null }>;
+  let notify: { success: jest.Mock; error: jest.Mock };
 
   beforeEach(() => {
+    mutated$ = new Subject();
+    notify = { success: jest.fn(), error: jest.fn() };
     facade = {
+      mutated$,
       shipments$: of([]),
       total$: of(0),
       loading$: of(false),
@@ -44,6 +50,7 @@ describe('AdminShipmentsPageComponent (embedded mode)', () => {
       providers: [
         { provide: AdminShipmentsFacade, useValue: facade },
         { provide: AdminShipmentsService, useValue: {} },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     // The input is set through a component ref; the template is not under test here.
@@ -95,5 +102,12 @@ describe('AdminShipmentsPageComponent (embedded mode)', () => {
     expect(page.deliverOpen()).toBe(true);
     page.runDeliver();
     expect(facade['mutate']).toHaveBeenCalledWith({ kind: 'deliver', id: 's1' });
+
+    mutated$.next({ kind: 'deliver', id: 's1', shipment: null });
+    expect(notify.success).toHaveBeenCalledWith('The shipment was marked as delivered.');
+
+    // Writes another component started are not reported here.
+    mutated$.next({ kind: 'create', id: 's2', shipment: null });
+    expect(notify.success).toHaveBeenCalledTimes(1);
   });
 });

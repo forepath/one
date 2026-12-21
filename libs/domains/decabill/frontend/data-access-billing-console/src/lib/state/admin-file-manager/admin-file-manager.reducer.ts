@@ -42,6 +42,8 @@ export interface AdminFileManagerState {
   loadingPath: string | null;
   error: string | null;
   downloadLoading: boolean;
+  /** Failed file / archive download (a toast on the page); `error` holds listing errors only. */
+  downloadError: string | null;
   verifyLoading: boolean;
   verifyResult: AdminFileVerifyResponse | null;
   verifyError: string | null;
@@ -58,6 +60,7 @@ export const initialAdminFileManagerState: AdminFileManagerState = {
   loadingPath: null,
   error: null,
   downloadLoading: false,
+  downloadError: null,
   verifyLoading: false,
   verifyResult: null,
   verifyError: null,
@@ -122,19 +125,19 @@ export const adminFileManagerReducer = createReducer(
     loadingPath: null,
     error,
   })),
-  on(downloadAdminFileManagerFile, (state) => ({ ...state, downloadLoading: true, error: null })),
+  on(downloadAdminFileManagerFile, (state) => ({ ...state, downloadLoading: true, downloadError: null })),
   on(downloadAdminFileManagerFileSuccess, (state) => ({ ...state, downloadLoading: false })),
   on(downloadAdminFileManagerFileFailure, (state, { error }) => ({
     ...state,
     downloadLoading: false,
-    error,
+    downloadError: error,
   })),
-  on(downloadAdminFileManagerArchive, (state) => ({ ...state, downloadLoading: true, error: null })),
+  on(downloadAdminFileManagerArchive, (state) => ({ ...state, downloadLoading: true, downloadError: null })),
   on(downloadAdminFileManagerArchiveSuccess, (state) => ({ ...state, downloadLoading: false })),
   on(downloadAdminFileManagerArchiveFailure, (state, { error }) => ({
     ...state,
     downloadLoading: false,
-    error,
+    downloadError: error,
   })),
   on(verifyAdminFileManagerFile, (state) => ({
     ...state,

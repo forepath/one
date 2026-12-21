@@ -22,7 +22,9 @@ import {
   type OrderHandling,
   type ShopArticleHighlight,
   type ShopArticleSpecification,
+  type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -54,6 +56,7 @@ import { getOrderHandlingLabel } from '../../shop/shop-labels';
 import { InventoryBarcodeComponent } from '../inventory-barcode/inventory-barcode.component';
 import { InventoryCompartmentSelectComponent } from '../inventory-compartment-select/inventory-compartment-select.component';
 import { inventoryUnitLabel } from '../inventory-labels';
+import { type InventoryMutationKind, watchInventoryModalSuccess } from '../inventory-mutation-feedback';
 import {
   InventorySerialInputComponent,
   type InventorySerialSelection,
@@ -159,6 +162,7 @@ export class InventoryArticleFormComponent {
   readonly saved = output<void>();
 
   private readonly facade = inject(InventoryFacade);
+  private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly units = INVENTORY_ARTICLE_UNITS;
@@ -208,7 +212,18 @@ export class InventoryArticleFormComponent {
     return Boolean(article && (article.totalQuantity > 0 || article.lentQuantity > 0));
   }
 
+  /** The write this component started last (names its success toast). */
+  private lastMutationKind: InventoryMutationKind | null = null;
+
   constructor() {
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.open,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
@@ -425,7 +440,7 @@ export class InventoryArticleFormComponent {
     this.submitted = true;
 
     if (article) {
-      this.facade.mutate({ kind: 'saveArticle', id: article.id, dto });
+      this.mutate({ kind: 'saveArticle', id: article.id, dto });
     } else {
       dto.placements = this.placements().map((row) =>
         this.form.serialTracking
@@ -436,7 +451,7 @@ export class InventoryArticleFormComponent {
             }
           : { compartmentId: row.compartment!.id, quantity: Number(row.quantity ?? 0) },
       );
-      this.facade.mutate({ kind: 'saveArticle', dto });
+      this.mutate({ kind: 'saveArticle', dto });
     }
   }
 
@@ -512,5 +527,10 @@ export class InventoryArticleFormComponent {
       shopMaxQuantityPerOrder: article.shopMaxQuantityPerOrder ?? null,
       orderHandling: article.orderHandling ?? 'instant',
     };
+  }
+
+  private mutate(mutation: InventoryMutation): void {
+    this.lastMutationKind = mutation.kind;
+    this.facade.mutate(mutation);
   }
 }

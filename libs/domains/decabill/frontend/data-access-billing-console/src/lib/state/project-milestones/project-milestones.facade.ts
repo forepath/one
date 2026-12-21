@@ -13,6 +13,7 @@ import {
 import {
   selectProjectMilestones,
   selectProjectMilestonesError,
+  selectProjectMilestonesMutationError,
   selectProjectMilestonesLoading,
   selectProjectMilestonesSaving,
 } from './project-milestones.selectors';
@@ -25,6 +26,8 @@ export class ProjectMilestonesFacade {
   readonly loading$ = this.store.select(selectProjectMilestonesLoading);
   readonly saving$ = this.store.select(selectProjectMilestonesSaving);
   readonly error$ = this.store.select(selectProjectMilestonesError);
+  /** Failure of the last milestone create / update / lock / delete (`error$` covers loads only). */
+  readonly mutationError$ = this.store.select(selectProjectMilestonesMutationError);
 
   load(projectId: string): void {
     this.store.dispatch(loadProjectMilestones({ projectId }));

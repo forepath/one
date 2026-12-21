@@ -9,6 +9,7 @@ import {
   type DocumentTemplateListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -22,11 +23,12 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { filter, skip } from 'rxjs';
+import { filter, skip, type Observable } from 'rxjs';
 
 import { formatBillingDateTime } from '../../../billing-format';
 import { consoleOutputLanguage } from '../../../document-delivery/output-language-field/output-language-field.component';
 import { DB_DL_ARCHIVE, DB_DL_EDIT, dbCopyIdItem } from '../../../shared/data-list';
+import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { dbServerPaging } from '../../../shared/server-paging';
 import {
   documentAuthoringState,
@@ -64,6 +66,9 @@ export class AdminDocumentTemplatesListComponent {
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  /** The row archive action that is running (names the success toast). */
+  private pendingArchive: 'archive' | 'unarchive' | null = null;
+  private readonly notify = inject(NotifyService);
 
   readonly includeArchived = signal(false);
   readonly paging = dbServerPaging(
@@ -91,7 +96,6 @@ export class AdminDocumentTemplatesListComponent {
   readonly versionsOpen = signal(false);
   readonly versionsTitle = signal('');
   readonly versionsTemplateId = signal<string | null>(null);
-  readonly downloadError = signal<string | null>(null);
   private awaitingCreate = false;
 
   readonly listLabel = $localize`:@@featureDocumentsTemplates-title:Templates`;
@@ -167,6 +171,32 @@ export class AdminDocumentTemplatesListComponent {
   readonly canCreate = computed(() => this.createName().trim().length > 0 && !this.creating());
 
   constructor() {
+    // The create dialog and the row actions show no inline error (`error` is for loads only): failures and finished
+    // row actions are toasted.
+    const feedback = (loading$: Observable<boolean>, success?: () => string | null): void =>
+      watchMutationFeedback({
+        loading$,
+        error$: this.facade.getMutationError$(),
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+        success,
+      });
+
+    feedback(this.facade.getCreating$());
+    feedback(
+      this.facade.getPublishing$(),
+      () => $localize`:@@featureDocumentsAuthoring-templatePublishedToast:Template published.`,
+    );
+    feedback(this.facade.getArchiving$(), () => {
+      const action = this.pendingArchive;
+
+      this.pendingArchive = null;
+
+      if (action === 'archive') return $localize`:@@featureDocumentsTemplates-archivedToast:Template archived.`;
+
+      return action === 'unarchive' ? $localize`:@@featureDocumentsTemplates-restoredToast:Template restored.` : null;
+    });
+
     this.facade
       .getLastCreatedId$()
       .pipe(
@@ -218,9 +248,11 @@ export class AdminDocumentTemplatesListComponent {
         this.openVersions(row);
         break;
       case 'archive':
+        this.pendingArchive = 'archive';
         this.facade.archive(row.id);
         break;
       case 'unarchive':
+        this.pendingArchive = 'unarchive';
         this.facade.unarchive(row.id);
         break;
     }
@@ -239,11 +271,10 @@ export class AdminDocumentTemplatesListComponent {
 
     if (!id) return;
 
-    this.downloadError.set(null);
     this.service.downloadSpecimen(id, event.versionId, event.language).subscribe({
       next: (blob) =>
         saveDocumentBlob(blob, `${version?.number ?? 'template'}-v${version?.version ?? ''}-${event.language}.pdf`),
-      error: (error: unknown) => this.downloadError.set(documentRequestErrorMessage(error, this.specimenFailedText)),
+      error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.specimenFailedText)),
     });
   }
 }

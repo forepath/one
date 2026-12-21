@@ -1,11 +1,11 @@
 <fpc-modal [(open)]="open" [title]="editing ? entryTitle : createTitle" size="lg" data-testid="vehicle-fuel-form-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
 
   @if (entry(); as e) {
     @if (e.voidedAt) {
-      <fpc-alert class="d-block mb-3" variant="secondary" [message]="e.voidReason" />
+      <fpc-alert flush variant="secondary" [message]="e.voidReason" />
     }
     <fpc-item-card
       class="d-block mb-3"

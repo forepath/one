@@ -1,10 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   AdminUpdatesFacade,
+  triggerAdminUpdateCheckFailure,
   UPDATES_ADMIN_ENVIRONMENT,
   type UpdatesFullState,
 } from '@forepath/shared/frontend/data-access-updates';
-import { BehaviorSubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { type Action } from '@ngrx/store';
+import { BehaviorSubject, Subject } from 'rxjs';
 
 import { fpcIsContainerHostname, UpdatesManagerComponent } from './updates-manager.component';
 
@@ -27,6 +31,8 @@ function fullState(overrides: Partial<UpdatesFullState> = {}): UpdatesFullState 
 describe('UpdatesManagerComponent', () => {
   let fixture: ComponentFixture<UpdatesManagerComponent>;
   let facade: Record<string, unknown>;
+  let actions$: Subject<Action>;
+  let notify: { error: jest.Mock };
 
   beforeAll(() => {
     // jsdom has no matchMedia (the summary bar watches breakpoints).
@@ -57,12 +63,17 @@ describe('UpdatesManagerComponent', () => {
       instances$: new BehaviorSubject(state.instances),
       loadFull: jest.fn(),
       triggerCheck: jest.fn(),
+      clearError: jest.fn(),
     };
+    actions$ = new Subject<Action>();
+    notify = { error: jest.fn() };
 
     await TestBed.configureTestingModule({
       imports: [UpdatesManagerComponent],
       providers: [
         { provide: AdminUpdatesFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
+        provideMockActions(() => actions$),
         { provide: UPDATES_ADMIN_ENVIRONMENT, useValue: { apiUrl: 'https://api.example.com', updatesBasePath: 'u' } },
       ],
     }).compileComponents();
@@ -134,5 +145,14 @@ describe('UpdatesManagerComponent', () => {
 
     expect(state.tone).toBe('danger');
     expect(state.icon).toBe('exclamation-octagon');
+  });
+
+  it('toasts a failed "Check now" and clears it from the page error', async () => {
+    await setup(fullState());
+
+    actions$.next(triggerAdminUpdateCheckFailure({ error: 'GitHub unreachable' }));
+
+    expect(notify.error).toHaveBeenCalledWith('GitHub unreachable');
+    expect(facade['clearError']).toHaveBeenCalled();
   });
 });

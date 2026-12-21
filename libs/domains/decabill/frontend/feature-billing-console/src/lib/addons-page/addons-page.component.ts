@@ -33,6 +33,7 @@ import {
   type ProviderDetail,
   type UpdateAddonDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -102,6 +103,7 @@ import {
   saveMeterAttachments,
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   loadOsImageCatalogsByProvider,
   OsImagePatternsFieldComponent,
@@ -205,6 +207,7 @@ export class AddonsPageComponent implements OnInit {
   private readonly serviceTypesFacade = inject(ServiceTypesFacade);
   private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** OS image catalogs of the providers with OS image support (preview of the compatibility input). */
   readonly osImageCatalogs = signal<Record<string, OsImage[]>>({});
@@ -235,6 +238,7 @@ export class AddonsPageComponent implements OnInit {
   readonly updating$ = this.facade.getAddonsUpdating$();
   readonly deleting$ = this.facade.getAddonsDeleting$();
   readonly error$ = this.facade.getAddonsError$();
+  readonly mutationError$ = this.facade.getAddonsMutationError$();
   readonly implementationTypes: AddonImplementationType[] = ['module', 'script'];
   readonly intervalTypes: BillingIntervalType[] = ['hour', 'day', 'month', 'year'];
   readonly minRandomDefaultLength = MIN_RANDOM_DEFAULT_LENGTH;
@@ -309,7 +313,6 @@ export class AddonsPageComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedAddons = computed(() => {
     const ids = new Set(this.selected());
 
@@ -816,7 +819,7 @@ export class AddonsPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.list.reload();
   }
@@ -1195,12 +1198,23 @@ export class AddonsPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
+    // The add-on modals show no inline store error: failed saves / deletes become error toasts (the modal stays open).
+    for (const loading$ of [this.creating$, this.updating$, this.deleting$]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.mutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAddons-createdToast:Add-on created.`);
         const pendingMeters = [...this.createAttachedMeters];
 
         this.createForm = this.defaultForm();
@@ -1213,10 +1227,11 @@ export class AddonsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAddons-savedToast:Add-on saved.`);
         this.editForm = { ...this.defaultForm(), id: '' };
         this.setEditAttachedMeters([]);
         this.addonMeterAttachError = null;
@@ -1225,10 +1240,11 @@ export class AddonsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAddons-deletedToast:Add-on deleted.`);
         this.addonToDelete = null;
         this.list.reload();
       },

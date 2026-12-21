@@ -29,6 +29,7 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -65,7 +66,6 @@ import {
   dbBulkSummary,
   dbCopyIdItem,
   dbOpenItem,
-  type DbBulkResult,
   DB_DL_START,
   DB_DL_STOP,
   DB_DL_RESTART,
@@ -112,6 +112,7 @@ export class OverviewComponent implements OnInit {
   private readonly billingDashboardSocketFacade = inject(BillingDashboardSocketFacade);
   private readonly environment = inject<Environment>(ENVIRONMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly backordersFacade = inject(BackordersFacade);
   private readonly projectsFacade = inject(ProjectsFacade);
   private readonly customerProfileFacade = inject(CustomerProfileFacade);
@@ -233,7 +234,6 @@ export class OverviewComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkStop = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   private readonly selectedInstances = computed(() => {
     const ids = new Set(this.selected());
 
@@ -492,7 +492,7 @@ export class OverviewComponent implements OnInit {
           : this.subscriptionItemsService.restartServer(item.subscription.id, item.itemId);
     const result = await fpcRunBulk(targets, (item) => firstValueFrom(call(item)));
 
-    this.bulkResult.set(dbBulkSummary(result, (item) => this.instanceDisplayTitle(item)));
+    this.notify.result(dbBulkSummary(result, (item) => this.instanceDisplayTitle(item)));
     this.selected.set([]);
     this.serverInfoFacade.loadOverviewServerInfo();
   }

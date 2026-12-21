@@ -46,3 +46,8 @@ export const selectAdminEmployeeProfilesPageSize = createSelector(
   selectAdminEmployeeProfilesState,
   (state) => state.pageSize,
 );
+
+export const selectAdminEmployeeProfilesMutationError = createSelector(
+  selectAdminEmployeeProfilesState,
+  (state) => state.mutationError,
+);

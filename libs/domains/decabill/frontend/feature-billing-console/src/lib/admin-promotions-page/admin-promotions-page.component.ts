@@ -25,6 +25,7 @@ import {
   type PromotionRedemptionResponse,
   type PromotionSubscriptionEligibility,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -65,7 +66,8 @@ import {
   catalogPricesPayload,
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
-import { dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import { dbBulkSummary, dbCopyIdItem, DB_DL_EDIT } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { activeState, redemptionState } from '../shared/table-states';
 
@@ -106,6 +108,7 @@ export class AdminPromotionsPageComponent implements OnInit {
   readonly searchPlaceholder = $localize`:@@featureAdminPromotions-searchPlaceholder:Search promotions`;
 
   private readonly facade = inject(AdminPromotionsFacade);
+  private readonly notify = inject(NotifyService);
   private readonly promotionsService = inject(AdminPromotionsService);
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly serviceTypesFacade = inject(ServiceTypesFacade);
@@ -128,6 +131,9 @@ export class AdminPromotionsPageComponent implements OnInit {
     map(([creating, updating, deactivating]) => creating || updating || deactivating),
   );
   readonly error$ = this.facade.getError$();
+  /** Failed create / update / deactivate (inline in the open modal, else a toast). */
+  readonly mutationError$ = this.facade.getMutationError$();
+  readonly mutationError = toSignal(this.mutationError$, { initialValue: null as string | null });
   readonly redemptions = toSignal(this.facade.getRedemptions$(), {
     initialValue: [] as PromotionRedemptionResponse[],
   });
@@ -240,7 +246,6 @@ export class AdminPromotionsPageComponent implements OnInit {
   readonly bulkDeactivateTitle = $localize`:@@featureAdminPromotions-bulkDeactivateTitle:Deactivate promotions?`;
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDeactivate = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedPromotions = computed(() => {
     const ids = new Set(this.selected());
 
@@ -297,7 +302,7 @@ export class AdminPromotionsPageComponent implements OnInit {
 
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -308,9 +313,33 @@ export class AdminPromotionsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
+    });
+    // Create / update errors stay in their modal; deactivate runs from the row menu (toast).
+    watchMutationFeedback({
+      loading$: this.creating$,
+      error$: this.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: $localize`:@@featureAdminPromotions-toastCreated:The promotion was created.`,
+      inline: () => this.createModalOpen(),
+    });
+    watchMutationFeedback({
+      loading$: this.updating$,
+      error$: this.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: $localize`:@@featureAdminPromotions-toastSaved:The promotion was saved.`,
+      inline: () => this.editModalOpen(),
+    });
+    watchMutationFeedback({
+      loading$: this.deactivating$,
+      error$: this.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: $localize`:@@featureAdminPromotions-toastDeactivated:The promotion was deactivated.`,
     });
   }
 
@@ -318,6 +347,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     this.createForm = this.emptyForm();
     this.selectedArticleOptions.set([]);
     this.createCurrencyPrices = [];
+    this.facade.clearMutationError();
     showBillingModal(this.createModalOpen);
   }
 
@@ -362,6 +392,7 @@ export class AdminPromotionsPageComponent implements OnInit {
     );
     this.editCurrencyPrices = catalogPriceRows(promotion.prices);
     this.onAdvantageTypeChange(this.editForm);
+    this.facade.clearMutationError();
     showBillingModal(this.editModalOpen);
   }
 
@@ -404,7 +435,7 @@ export class AdminPromotionsPageComponent implements OnInit {
       firstValueFrom(this.promotionsService.deactivate(promotion.id)),
     );
 
-    this.bulkResult.set(dbBulkSummary(result, (promotion) => promotion.name));
+    this.notify.result(dbBulkSummary(result, (promotion) => promotion.name));
     this.selected.set([]);
     this.paging.reload();
   }

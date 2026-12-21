@@ -31,6 +31,7 @@ import {
   type UsageAttachmentType,
   type UsageMeterEntryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -87,6 +88,7 @@ import {
   DB_DL_CANCEL_SUBSCRIPTION,
   DB_DL_RESUME,
 } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { provisioningState, subscriptionState, suspendedState } from '../shared/table-states';
 
@@ -162,6 +164,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   readonly deleteEntryModalOpen = signal(false);
 
   readonly facade = inject(AdminSubscriptionsFacade);
+  private readonly notify = inject(NotifyService);
   private readonly adminBillingFacade = inject(AdminBillingFacade);
   private readonly metersFacade = inject(MetersFacade);
   private readonly subscriptionMetersFacade = inject(SubscriptionMetersFacade);
@@ -356,7 +359,6 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
   readonly expandedId = signal<string | null>(null);
   readonly selected = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   /** True while the cancel dialog confirms the selection (bulk) instead of one contract. */
   readonly bulkCancel = signal(false);
   private readonly selectedSubscriptions = computed(() => {
@@ -409,7 +411,10 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   readonly instantCanceling$ = this.facade.instantCanceling$;
   readonly resuming$ = this.facade.resuming$;
   readonly deciding$ = this.facade.deciding$;
+  /** Load failures of the list (page-level). */
   readonly error$ = this.facade.error$;
+  /** Failures of cancel / withdraw / resume / confirm / decline: shown as toasts (the dialogs close on confirm). */
+  readonly mutationError$ = this.facade.mutationError$;
   readonly metersError$ = this.subscriptionMetersFacade.error$;
   readonly creatingEntry$ = this.subscriptionMetersFacade.creating$;
   readonly deletingEntry$ = this.subscriptionMetersFacade.deleting$;
@@ -440,6 +445,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
 
     this.metersFacade.loadMeters();
     this.registerModalCloseWatchers();
+    this.registerMutationToasts();
 
     this.creatingEntry$
       .pipe(
@@ -574,7 +580,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   >();
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.paging.reload();
   }
@@ -825,6 +831,9 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     return $localize`:@@featureShopAdmin-declinePlanOrderMessage:The order of ${plan}:plan: by ${customer}:customer: is declined and the subscription is cancelled. Nothing was billed.`;
   }
 
+  /** The last plan-order decision: names its success toast. */
+  private decision: 'confirm' | 'decline' = 'confirm';
+
   openConfirmOrder(sub: AdminSubscriptionListItem): void {
     this.subscriptionToDecide = sub;
     showBillingModal(this.confirmOrderModalOpen);
@@ -833,6 +842,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   confirmOrder(): void {
     if (!this.subscriptionToDecide) return;
 
+    this.decision = 'confirm';
     this.facade.confirmSubscription(this.subscriptionToDecide.id);
   }
 
@@ -845,6 +855,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
   declineOrder(): void {
     if (!this.subscriptionToDecide) return;
 
+    this.decision = 'decline';
     this.facade.declineSubscription(this.subscriptionToDecide.id, this.declineNote.trim() || null);
   }
 
@@ -920,10 +931,44 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
 
+  /** Toasts the outcome of the subscription actions (their confirm dialogs close when confirmed). */
+  private registerMutationToasts(): void {
+    const base = { error$: this.mutationError$, notify: this.notify, destroyRef: this.destroyRef };
+
+    watchMutationFeedback({
+      ...base,
+      loading$: this.canceling$,
+      success: $localize`:@@featureAdminSubscriptions-toastCancelled:The subscription was cancelled. It remains active until the end of its current period.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.withdrawing$,
+      success: $localize`:@@featureAdminSubscriptions-toastWithdrawn:The subscription was withdrawn.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.instantCanceling$,
+      success: $localize`:@@featureAdminSubscriptions-toastInstantCancelled:The subscription was cancelled immediately.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.resuming$,
+      success: $localize`:@@featureAdminSubscriptions-toastResumed:The subscription was resumed.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.deciding$,
+      success: () =>
+        this.decision === 'confirm'
+          ? $localize`:@@featureAdminSubscriptions-toastOrderConfirmed:The order was confirmed.`
+          : $localize`:@@featureAdminSubscriptions-toastOrderDeclined:The order was declined.`,
+    });
+  }
+
   private registerModalCloseWatchers(): void {
     watchBillingMutationModalClose({
       loading$: this.canceling$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.cancelSubscriptionModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -932,7 +977,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.withdrawing$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.withdrawSubscriptionModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -941,7 +986,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.instantCanceling$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.instantCancelSubscriptionModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -950,7 +995,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.resuming$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.resumeConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -959,7 +1004,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.deciding$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.confirmOrderModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -968,7 +1013,7 @@ export class AdminSubscriptionsPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.deciding$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.declineOrderModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {

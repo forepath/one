@@ -13,6 +13,7 @@ import {
   selectInvoicesCreating,
   selectInvoicesEntities,
   selectInvoicesError,
+  selectInvoicesMutationError,
   selectInvoicesLoading,
   selectInvoicesLoadingAny,
   selectInvoicesState,
@@ -208,6 +209,14 @@ describe('Invoices Selectors', () => {
       const rootState = { invoices: state };
 
       expect(selectInvoicesError(rootState as never)).toBe('Test error');
+    });
+  });
+
+  describe('selectInvoicesMutationError', () => {
+    it('should return the mutation error', () => {
+      const state = createState({ mutationError: 'Save failed' });
+
+      expect(selectInvoicesMutationError({ invoices: state } as never)).toBe('Save failed');
     });
   });
 

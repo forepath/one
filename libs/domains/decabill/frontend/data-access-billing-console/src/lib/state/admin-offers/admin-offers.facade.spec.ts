@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import {
   acceptAdminOffer,
   archiveAdminOffer,
+  clearAdminOffersMutationError,
   declineAdminOffer,
   loadAdminOffers,
   revokeAdminOffer,
@@ -29,6 +30,11 @@ describe('AdminOffersFacade', () => {
   it('dispatches loadOffers', () => {
     facade.loadOffers({ search: 'abc' });
     expect(store.dispatch).toHaveBeenCalledWith(loadAdminOffers({ search: 'abc', userId: undefined }));
+  });
+
+  it('dispatches clearMutationError', () => {
+    facade.clearMutationError();
+    expect(store.dispatch).toHaveBeenCalledWith(clearAdminOffersMutationError());
   });
 
   it('dispatches archiveOffer', () => {

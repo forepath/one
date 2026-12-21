@@ -36,6 +36,16 @@ Live to-dos for admins and managers (see [Action Center](../features/action-cent
 | `ACTION_CENTER_REFRESH_INTERVAL_MS`            | Full recompute of watched scopes for time-based to-dos (10000–3600000)          | `60000` |
 | `ACTION_CENTER_SESSION_REVALIDATE_INTERVAL_MS` | Re-validation of connected sessions (10000–600000)                              | `60000` |
 
+### In-app notifications
+
+Server events of the notification center (see [Notifications](../features/notifications.md)) are stored per recipient.
+
+| Variable                             | Description                                                | Default                |
+| ------------------------------------ | ---------------------------------------------------------- | ---------------------- |
+| `NOTIFICATIONS_WEBSOCKET_NAMESPACE`  | Socket.IO namespace of the in-app notifications            | `socket/notifications` |
+| `IN_APP_NOTIFICATION_RETENTION_DAYS` | Days a stored notification is kept (cleanup every 6 hours) | `30`                   |
+| `IN_APP_NOTIFICATION_MAX_PER_USER`   | Stored notifications per user; older ones are dropped      | `500`                  |
+
 ### Database Configuration
 
 - `DB_HOST` - Database host (default: `localhost`)

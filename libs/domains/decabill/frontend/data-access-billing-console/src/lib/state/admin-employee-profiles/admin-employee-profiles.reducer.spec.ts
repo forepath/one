@@ -1,6 +1,9 @@
 import type { AdminEmployeeProfileDetail, AdminEmployeeProfileListItem } from '../../types/employees.types';
 
 import {
+  clearAdminEmployeeProfilesMutationError,
+  deleteAdminEmployeeProfileFailure,
+  createAdminEmployeeProfile,
   createAdminEmployeeProfileSuccess,
   deleteAdminEmployeeProfileSuccess,
   loadAdminEmployeeProfiles,
@@ -71,5 +74,24 @@ describe('adminEmployeeProfilesReducer', () => {
     );
 
     expect(state.profiles).toEqual([]);
+  });
+
+  it('keeps write errors apart from load errors and clears them', () => {
+    const loadFailed = adminEmployeeProfilesReducer(
+      initialAdminEmployeeProfilesState,
+      loadAdminEmployeeProfilesFailure({ error: 'Load failed' }),
+    );
+    const writeFailed = adminEmployeeProfilesReducer(
+      loadFailed,
+      deleteAdminEmployeeProfileFailure({ error: 'Delete failed' }),
+    );
+
+    expect(writeFailed).toEqual(expect.objectContaining({ error: 'Load failed', mutationError: 'Delete failed' }));
+    expect(
+      adminEmployeeProfilesReducer(writeFailed, createAdminEmployeeProfile({ dto: { userId: 'u-1' } as never })),
+    ).toEqual(expect.objectContaining({ error: 'Load failed', mutationError: null }));
+    expect(
+      adminEmployeeProfilesReducer(writeFailed, clearAdminEmployeeProfilesMutationError()).mutationError,
+    ).toBeNull();
   });
 });

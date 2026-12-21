@@ -1,6 +1,7 @@
 import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { ContributorJobRunsRepository } from '../repositories/contributor-job-runs.repository';
 
 import { ContributorJobRegistryService } from './contributor-job-registry.service';
@@ -14,6 +15,7 @@ export class ContributorCollectJobHandler {
   constructor(
     private readonly jobRegistry: ContributorJobRegistryService,
     private readonly jobRunsRepository: ContributorJobRunsRepository,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   async processTenant(tenantId: string, now: Date = new Date()): Promise<void> {
@@ -59,6 +61,7 @@ export class ContributorCollectJobHandler {
               now,
               source: registered.source,
               sourceKey: registered.sourceKey,
+              notify: this.notificationSink?.forModule(registered.sourceKey),
             });
             await this.jobRunsRepository.upsertRun({
               source: registered.source,

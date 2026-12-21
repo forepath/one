@@ -28,6 +28,7 @@ Agenstra bietet einen vollständigen Funktionsumfang, um eine verteilte Infrastr
 - **Nutzungsstatistiken** Nutzungs- und Filtermetriken aus dem Controller (unabhängig von den Container-Statistiken)
 - **[Admin-Übersicht](./admin-overview.md)** Dashboard der Instanz für Admins und Manager: Aktivität, Tickets, Läufe und Sicherheit, gesamt oder pro Workspace
 - **[Aufgabenzentrale](./action-center.md)** Live-Aufgabenliste in einer Seitenleiste für Admins und Manager: Freigaben, fehlgeschlagene Automatisierungen und Deployments, defekte Integrationen und Einrichtungsvorschläge, mit Stummschalten
+- **[Benachrichtigungen](./notifications.md)** Toasts für jedes Ergebnis und Live-Ereignis, eine Benachrichtigungszentrale hinter der Glocke (Ereignisse des Servers 30 Tage pro Benutzer gespeichert) und optionale Desktop-Benachrichtigungen
 - **Nachrichtenfilter** Mehrstufige Regex-Richtlinien für den Chat-Verkehr
 - **Egress-Filterung** Filterung des Web-Traffics pro Umgebung über einen Egress-Guard-Sidecar
 - **Container-Isolationsstufen** Wahl pro Umgebung zwischen Standard-Docker (`runc`), einer gVisor-Sandbox, gVisor auf KVM und einer KVM-microVM, abgesichert durch Runtime-Prüfungen
@@ -249,6 +250,17 @@ Live-Aufgabenliste über alle Workspaces in einer Seitenleiste rechts, geöffnet
 - Vorgeschlagene Einrichtungsschritte oben, Aufgaben pro Bereich als Kartenstapel mit Direktlinks in den passenden Workspace
 - Live über Socket.IO (HTTP-Änderungen, Worker-Ereignisse, Valkey-Revisionen); Stummschalten für sich selbst oder (Admins) für alle
 - PAT-Scope `action_center:admin` (PATs sehen nur die Workspaces ihres Benutzers)
+
+### [Benachrichtigungen](./notifications.md)
+
+Toasts für Ergebnisse und Live-Ereignisse, aufbewahrt in einer Benachrichtigungszentrale hinter der Glocke in der oberen Leiste (alle angemeldeten Personen; Ereignisse des Servers werden 30 Tage pro Benutzer gespeichert, eigene Rückmeldungen bleiben im aktuellen Tab).
+
+**Wichtige Funktionen**:
+
+- Live-Ereignisse aus Workspaces und Plattform über Socket.IO `socket/notifications`, Empfänger werden auf dem Server bestimmt
+- Optionale Desktop-Benachrichtigungen für Warnungen und Fehler, solange der Tab im Hintergrund ist
+- Lesestatus live über Tabs und Geräte abgeglichen; Verlaufs-API `/in-app-notifications` (PAT-Scopes `notifications:read` / `notifications:write`)
+- Provider-Plugins können Hinweise senden (`provider.notice`), ohne Empfänger zu wählen
 
 ### [Nachrichtenfilter](./message-filters.md)
 

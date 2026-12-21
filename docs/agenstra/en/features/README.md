@@ -28,6 +28,7 @@ Agenstra provides a complete set of features for managing distributed AI agent i
 - **Usage Statistics** Controller-backed usage and filter metrics (distinct from container stats)
 - **[Admin Overview](./admin-overview.md)** Admin and manager dashboard of the instance: activity, tickets, runs and security, combined or per workspace
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: approvals, failed automation and deployments, broken integrations and setup suggestions, with silencing
+- **[Notifications](./notifications.md)** Toasts for every result and live event, a notification center behind the bell (server events stored per user for 30 days) and optional desktop notifications
 - **Message Filters** Layered regex policies for chat traffic
 - **Egress Filtering** Per-environment web traffic filtering via an egress guard sidecar
 - **Container Isolation Levels** Per-environment choice between standard Docker (`runc`), a gVisor sandbox, gVisor on KVM and a KVM microVM, validated by runtime probes
@@ -249,6 +250,17 @@ Live to-do list across all workspaces in a right-hand sidebar, opened from the l
 - Suggested setup steps on top, to-dos per area as card stacks with deep links into the right workspace
 - Live over Socket.IO (HTTP changes, worker events, Valkey revisions); silencing for oneself or (admins) everyone
 - PAT scope `action_center:admin` (PATs only see their user's workspaces)
+
+### [Notifications](./notifications.md)
+
+Toasts for results and live events, kept in a notification center behind the bell in the top bar (every signed-in user; server events are stored per user for 30 days, own feedback stays in the current tab).
+
+**Key Capabilities**:
+
+- Live workspace and platform events over Socket.IO `socket/notifications`, recipients resolved on the server
+- Optional desktop notifications for warnings and errors while the tab is in the background
+- Read state synchronized live across tabs and devices; history API `/in-app-notifications` (PAT scopes `notifications:read` / `notifications:write`)
+- Provider plugins can send notices (`provider.notice`) without choosing recipients
 
 ### [Message Filters](./message-filters.md)
 

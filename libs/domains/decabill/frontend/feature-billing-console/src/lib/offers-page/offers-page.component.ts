@@ -20,6 +20,7 @@ import {
   type CustomerOfferListItem,
   type OffersSummaryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -71,7 +72,8 @@ import { DocumentNoteSummaryComponent } from '../document-note/document-note-sum
 import { DocumentTermsSummaryComponent } from '../document-terms/document-terms-summary/document-terms-summary.component';
 import { getUnnumberedOfferLabel } from '../named-label.util';
 import { formatOfferInvoicing } from '../offer-invoicing/offer-invoicing.util';
-import { dbBulkSummary, type DbBulkResult, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
+import { dbBulkSummary, DB_DL_PREVIEW, DB_DL_DOWNLOAD_PDF } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
 
@@ -132,6 +134,9 @@ export class OffersPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly offersFacade = inject(OffersFacade);
   private readonly datePipe = inject(DatePipe);
+  private readonly notify = inject(NotifyService);
+  /** Which response is running (picks the success toast). */
+  private lastResponse: 'accept' | 'decline' | null = null;
 
   readonly activeTab = signal<CustomerOffersTab>('pending');
   readonly searchPendingPlaceholder = $localize`:@@featureOffers-searchPending:Search pending offers`;
@@ -174,7 +179,6 @@ export class OffersPageComponent implements OnInit {
   ];
   readonly downloadConfirmationLabel = $localize`:@@featureOffers-downloadConfirmation:Download order confirmation`;
   readonly selected = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedOffers = computed(() => {
     const ids = new Set(this.selected());
     const rows = this.activeTab() === 'pending' ? this.pendingList() : this.historyList();
@@ -222,6 +226,7 @@ export class OffersPageComponent implements OnInit {
   readonly offerDetailsLoading$ = this.offersFacade.getOfferDetailsLoading$();
   readonly respondingOfferId$ = this.offersFacade.getRespondingOfferId$();
   readonly offersError$ = this.offersFacade.getOffersError$();
+  readonly offersMutationError$ = this.offersFacade.getOffersMutationError$();
   readonly pageTitle = $localize`:@@featureOffers-title:Offers`;
   readonly pendingCountLabel = $localize`:@@featureOffers-pendingCount:Pending offers`;
   readonly actionRequiredCountLabel = $localize`:@@featureOffers-actionRequiredCount:Action required`;
@@ -233,9 +238,24 @@ export class OffersPageComponent implements OnInit {
   ngOnInit(): void {
     this.offersFacade.loadOffersSummary();
 
+    const responding$ = this.respondingOfferId$.pipe(map((id) => id !== null));
+
+    // The preview shows no inline error: a failed accept / decline becomes an error toast (the preview stays open).
+    watchMutationFeedback({
+      loading$: responding$,
+      error$: this.offersMutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: () =>
+        this.lastResponse === 'decline'
+          ? $localize`:@@featureOffers-declinedToast:Offer declined.`
+          : this.lastResponse === 'accept'
+            ? $localize`:@@featureOffers-acceptedToast:Offer accepted.`
+            : null,
+    });
     watchBillingMutationModalClose({
-      loading$: this.respondingOfferId$.pipe(map((id) => id !== null)),
-      error$: this.offersError$,
+      loading$: responding$,
+      error$: this.offersMutationError$,
       open: this.previewOfferModalOpen,
       destroyRef: this.destroyRef,
     });
@@ -280,7 +300,7 @@ export class OffersPageComponent implements OnInit {
       1,
     );
 
-    this.bulkResult.set(dbBulkSummary(result, (offer) => this.offerDisplayTitle(offer)));
+    this.notify.result(dbBulkSummary(result, (offer) => this.offerDisplayTitle(offer)));
     this.selected.set([]);
   }
 
@@ -327,6 +347,7 @@ export class OffersPageComponent implements OnInit {
     const document = this.acceptDocument();
     const accept = () => {
       this.acceptModalOpen.set(false);
+      this.lastResponse = 'accept';
       this.offersFacade.acceptOffer(target.id, references);
     };
 
@@ -358,6 +379,7 @@ export class OffersPageComponent implements OnInit {
   confirmDecline(): void {
     if (!this.pendingDeclineOfferId) return;
 
+    this.lastResponse = 'decline';
     this.offersFacade.declineOffer(this.pendingDeclineOfferId);
     this.pendingDeclineOfferId = null;
   }
@@ -390,7 +412,13 @@ export class OffersPageComponent implements OnInit {
   }
 
   private downloadPdfBlob(source: ReturnType<OffersFacade['downloadOfferPdf']>, filename: string): void {
-    source.subscribe({ next: (blob) => this.saveBlob(blob, filename) });
+    source.subscribe({
+      next: (blob) => this.saveBlob(blob, filename),
+      error: (error: unknown) =>
+        this.notify.error(error, {
+          fallback: $localize`:@@featureOffers-downloadFailedToast:The PDF could not be downloaded.`,
+        }),
+    });
   }
 
   private saveBlob(blob: Blob, filename: string): void {

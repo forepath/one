@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 
-import { loadAdminPromotionRedemptions, loadAdminPromotions } from './admin-promotions.actions';
+import {
+  clearAdminPromotionsMutationError,
+  loadAdminPromotionRedemptions,
+  loadAdminPromotions,
+} from './admin-promotions.actions';
 import { AdminPromotionsFacade } from './admin-promotions.facade';
 import { initialAdminPromotionsState } from './admin-promotions.reducer';
 
@@ -41,5 +45,11 @@ describe('AdminPromotionsFacade (replace-page)', () => {
     expect(store.dispatch).toHaveBeenCalledWith(
       loadAdminPromotionRedemptions({ promotionId: 'promo-1', page: 2, pageSize: 25 }),
     );
+  });
+
+  it('clearMutationError resets the last write error', () => {
+    facade.clearMutationError();
+
+    expect(store.dispatch).toHaveBeenCalledWith(clearAdminPromotionsMutationError());
   });
 });

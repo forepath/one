@@ -7,7 +7,8 @@ import {
   type AddonResponse,
   type ScriptResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ScriptsPageComponent } from './scripts-page.component';
 
@@ -64,8 +65,23 @@ describe('ScriptsPageComponent (data list)', () => {
   let addonsFacade: { getActiveAddons$: jest.Mock; loadAddons: jest.Mock };
   let serviceTypesService: { getProviderDetails: jest.Mock; getProviderOsImages: jest.Mock };
   let component: ScriptsPageComponent;
+  let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let creating$: BehaviorSubject<boolean>;
+  let deleting$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    creating$ = new BehaviorSubject(false);
+    deleting$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     serviceTypesService = {
       getProviderDetails: jest.fn(() =>
         of([
@@ -100,10 +116,11 @@ describe('ScriptsPageComponent (data list)', () => {
     };
     facade = {
       getScriptsLoadingAny$: jest.fn(() => of(false)),
-      getScriptsCreating$: jest.fn(() => of(false)),
+      getScriptsCreating$: jest.fn(() => creating$),
       getScriptsUpdating$: jest.fn(() => of(false)),
-      getScriptsDeleting$: jest.fn(() => of(false)),
+      getScriptsDeleting$: jest.fn(() => deleting$),
       getScriptsError$: jest.fn(() => of(null)),
+      getScriptsMutationError$: jest.fn(() => mutationError$),
       loadScripts: jest.fn(),
       createScript: jest.fn(),
       updateScript: jest.fn(),
@@ -114,6 +131,7 @@ describe('ScriptsPageComponent (data list)', () => {
         { provide: ScriptsService, useValue: service },
         { provide: AddonsFacade, useValue: addonsFacade },
         { provide: ServiceTypesService, useValue: serviceTypesService },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ScriptsPageComponent());
@@ -150,10 +168,26 @@ describe('ScriptsPageComponent (data list)', () => {
     component.selected.set(['c1', 'c2']);
     await component.deleteSelected();
     expect(service.deleteScript).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tone: 'warning', message: expect.stringContaining('1 not allowed') }),
+    );
     // Each bulk run reloads the shown page (initial load + two reloads).
     expect(service.listScripts).toHaveBeenCalledTimes(3);
     expect(facade['loadScripts']).not.toHaveBeenCalled();
+  });
+
+  it('toasts a failed delete (load errors stay in the table) and a successful create', () => {
+    component.ngOnInit();
+
+    deleting$.next(true);
+    mutationError$.next('Script is in use');
+    deleting$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Script is in use');
+
+    mutationError$.next(null);
+    creating$.next(true);
+    creating$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Script created.');
   });
 
   it('sends the child addon selection on create', () => {

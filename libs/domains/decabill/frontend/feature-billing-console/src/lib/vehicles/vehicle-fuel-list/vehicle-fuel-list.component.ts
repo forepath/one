@@ -7,8 +7,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcDataTableComponent,
@@ -35,6 +35,7 @@ import {
   formatVehicleNumber,
   fuelKindLabel,
   paymentMethodLabel,
+  vehicleMutationSuccessMessage,
   VEHICLES_ALL_TENANTS,
 } from '../vehicles-ui';
 
@@ -73,7 +74,6 @@ export function fuelEntryState(row: VehicleFuelEntry): FpcTableState {
   imports: [
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
@@ -98,6 +98,7 @@ export class VehicleFuelListComponent {
   readonly driverName = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly tableTitle = $localize`:@@featureVehiclesFuel-title:Fuel and charging`;
   readonly searchPlaceholder = $localize`:@@featureVehiclesFuel-search:Search entry, station or driver`;
@@ -255,6 +256,8 @@ export class VehicleFuelListComponent {
 
       if (last?.kind === 'voidFuel') {
         untracked(() => {
+          if (this.voidOpen()) this.notify.success(vehicleMutationSuccessMessage(last.kind));
+
           this.voidOpen.set(false);
           this.voidTarget.set(null);
         });

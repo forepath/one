@@ -35,18 +35,8 @@
       </fpc-empty-state>
     }
   } @else {
-    @if (error() && !editorOpen() && !triggerOpen()) {
+    @if (error()) {
       <fpc-alert variant="danger" [flush]="true" [dismissible]="true" [message]="error()" (closed)="onDismissError()" />
-    }
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="deployments-bulk-result"
-      />
     }
 
     <!-- Phones (like tasks / plans): the list runs full width; an open workflow or run replaces it (back = close). -->
@@ -700,7 +690,7 @@
   [workflow]="editorWorkflow()"
   [agents]="agents()"
   [busy]="saving()"
-  [error]="editorOpen() ? error() : null"
+  [error]="editorOpen() ? mutationError() : null"
   (saved)="onSaveWorkflow($event)"
 />
 
@@ -711,7 +701,7 @@
   [agents]="agents()"
   [canManage]="canManage()"
   [busy]="triggering()"
-  [error]="triggerOpen() ? error() : null"
+  [error]="triggerOpen() ? mutationError() : null"
   (triggered)="onTrigger($event)"
 />
 
@@ -764,7 +754,7 @@
     </fpc-button>
   </div>
   @if (logsError()) {
-    <fpc-alert variant="danger" [message]="logsError()" />
+    <fpc-alert flush variant="danger" [message]="logsError()" />
   } @else if (logsLoading() && !logs()) {
     <div class="d-flex justify-content-center p-4">
       <fpc-spinner size="sm" variant="primary" i18n-label="@@featureDeployments-loadingLogs" label="Loading logs…" />

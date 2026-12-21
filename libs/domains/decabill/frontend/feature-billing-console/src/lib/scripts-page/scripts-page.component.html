@@ -1,17 +1,6 @@
 <div class="scripts-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="scripts-bulk-result"
-    />
-  }
-
   <!--
     One data list of admin scripts and integrated scripts (mode "Module (integrated)"): state, script, mode, image,
     env vars; row menu Edit, Delete (admin scripts only), Copy ID; bulk Activate, Deactivate, Delete skip integrated ones.
@@ -406,6 +395,7 @@
     @if (editForm.integrated) {
       <div class="mb-3">
         <fpc-alert
+          flush
           variant="info"
           data-testid="script-integrated-hint"
           i18n-message="@@featureScripts-integratedHint"
@@ -413,7 +403,7 @@
         />
         @if (!editForm.moduleAvailable) {
           <fpc-alert
-            class="d-block mt-2"
+            flush
             variant="warning"
             data-testid="script-integrated-unavailable"
             i18n-message="@@featureScripts-integratedUnavailableHint"

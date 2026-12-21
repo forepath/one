@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject } from 'rxjs';
 
 import type { AntivirusOverview, AntivirusSelection } from '../antivirus.types';
@@ -12,6 +13,7 @@ describe('AntivirusTabComponent', () => {
   const selection$ = new BehaviorSubject<AntivirusSelection | null>(null);
   const scan$ = new BehaviorSubject(null as unknown);
   const quarantine$ = new BehaviorSubject(null as unknown);
+  const notify = { success: jest.fn(), error: jest.fn(), info: jest.fn(), warning: jest.fn(), result: jest.fn() };
   const facade = {
     overview$,
     selection$,
@@ -23,6 +25,7 @@ describe('AntivirusTabComponent', () => {
     pendingKey$: new BehaviorSubject<string | null>(null),
     actionError$: new BehaviorSubject<string | null>(null),
     notice$: new BehaviorSubject<string | null>(null),
+    sectionError$: new BehaviorSubject<string | null>(null),
     error$: new BehaviorSubject<string | null>(null),
     setupRunning$: new BehaviorSubject(false),
     scanRunning$: new BehaviorSubject(false),
@@ -38,7 +41,10 @@ describe('AntivirusTabComponent', () => {
   function render() {
     TestBed.configureTestingModule({
       imports: [AntivirusTabComponent],
-      providers: [{ provide: AntivirusFacade, useValue: facade }],
+      providers: [
+        { provide: AntivirusFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
+      ],
     });
 
     const fixture = TestBed.createComponent(AntivirusTabComponent);
@@ -60,6 +66,26 @@ describe('AntivirusTabComponent', () => {
     selection$.next(null);
     scan$.next(null);
     quarantine$.next(null);
+    facade.actionError$.next(null);
+    facade.notice$.next(null);
+    facade.sectionError$.next(null);
+  });
+
+  it('toasts action results and failures once, and shows section load errors inline', () => {
+    overview$.next(OVERVIEW);
+    selection$.next({ type: 'quarantine' });
+
+    const fixture = render();
+
+    facade.notice$.next('Settings saved.');
+    facade.actionError$.next('Restart failed');
+    facade.sectionError$.next('Quarantine could not be loaded');
+    fixture.detectChanges();
+
+    expect(notify.success).toHaveBeenCalledWith('Settings saved.');
+    expect(notify.error).toHaveBeenCalledWith('Restart failed');
+    expect(facade.clearNotice).toHaveBeenCalledTimes(2);
+    expect(query(fixture, 'antivirus-section-error')?.textContent).toContain('Quarantine could not be loaded');
   });
 
   it('offers the install when ClamAV is missing', () => {

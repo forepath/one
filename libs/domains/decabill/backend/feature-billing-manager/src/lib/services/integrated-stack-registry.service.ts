@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { MigrationInterface } from 'typeorm';
 
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
+import type { BillingNotificationSink } from '../utils/billing-notification-sink.types';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import {
   canonicalizeIntegratedProvisioningService,
@@ -15,6 +16,8 @@ export interface IntegratedStackProvisionContext {
   hostname: string;
   baseDomain: string;
   effectiveConfig: Record<string, unknown>;
+  /** Module sink bound to the stack key (`addon.notice`; no service exists yet: notices go to admins). Optional. */
+  notify?: BillingNotificationSink;
 }
 
 /** Values of the `authenticationMethod` product field. */

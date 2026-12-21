@@ -11,10 +11,11 @@ Agenstra uses WebSocket (Socket.IO) for real-time bidirectional communication. T
 - **Frontend ↔ Controller (`socket/clients` namespace)**: Workspace selection (`setClient`), `forward` to remote agent-managers, and controller-originated ticket hints for chat
 - **Frontend ↔ Controller (`socket/tickets` namespace)**: Ticket board and automation realtime for subscribers
 - **Frontend ↔ Controller (`socket/status` namespace)**: Per-user workspace/environment notification state (git dirty, unread chat) without `setClient`
+- **Frontend ↔ Controller (`socket/notifications` namespace)**: In-app notifications of the console (toasts and notification center)
 - **Controller ↔ Manager**: Event forwarding to remote agent-managers
 - **Manager ↔ Agent Containers**: Real-time chat and container communication
 
-On the controller, Socket.IO namespaces **`socket/clients`**, **`socket/tickets`**, **`socket/pages`** (knowledge), and **`socket/status`** share the HTTP **`PORT`** (default 3100) with REST (`/api/`) and VNC (`/socket/vnc`). Engine.IO path is `/socket.io/`.
+On the controller, Socket.IO namespaces **`socket/clients`**, **`socket/tickets`**, **`socket/pages`** (knowledge), **`socket/status`** and **`socket/notifications`** share the HTTP **`PORT`** (default 3100) with REST (`/api/`) and VNC (`/socket/vnc`). Engine.IO path is `/socket.io/`.
 
 ## Authentication
 
@@ -41,6 +42,16 @@ The agent console opens a dedicated Socket.IO connection to **`socket/status`** 
 - **Unread** is computed per visible chat session (latest agent message in that session; automation activity attributes to the primary session only). Environment `hasUnreadMessages` is the OR of those sessions. Per-session cursors live in `user_chat_session_read_state`; `user_environment_read_state` remains for env-level helpers.
 
 See `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml` and `libs/domains/agenstra/frontend/data-access-agent-console/docs/notifications-state.mmd`.
+
+### In-app notifications (`socket/notifications` namespace)
+
+The agent console opens a Socket.IO connection to **`socket/notifications`** (override via `NOTIFICATIONS_WEBSOCKET_NAMESPACE` on the server). It delivers what happened on the server (a deployment finished, a plan failed, an egress request was blocked, a provider reported a notice) as toasts and entries in the notification center.
+
+- **Authentication**: interactive console sessions only. Personal access tokens, app tokens, the static API key / client certificate and locked users are rejected with `connect_error` "Unauthorized". Sessions are re-validated every 60 s (token expiry, lock state, current role) and after membership or role changes.
+- **Rooms** are joined on the server only: the user's own room, one room per workspace the user is a member or creator of, and a staff room for admins and managers (they may access every workspace, so workspace events reach them through it). Personal outcomes (for example the result of a chat plan or a deployment someone triggered) go to that user only.
+- **Server → Client**: `notification` with `{ id, type, severity, occurredAt, params, source, defaultMessage? }`. `severity` is `success`, `info`, `warning` or `danger`; `params` holds ids, names, statuses and counts only (never prompts, chat content, secrets or raw error texts); `source` is `platform` or the provider key of a `provider.notice`; `defaultMessage` (`{ en, de }`) is the plain-text fallback of provider notices. The console renders the texts from `type` and `params`.
+- **Server → Client**: `notificationState` with `{ action, ids? }` when the user's stored notifications change (`read` / `removed` / `resolved` with ids, `read_all`, `cleared`), sent to all the user's own sockets so other tabs and devices follow. Events are stored per recipient for 30 days (at most 500 per user) and served by `GET /api/in-app-notifications` (see [Notifications](./notifications.md#history-api)).
+- **Client → Server**: none (the namespace accepts no inbound events).
 
 ## Connection Flow
 

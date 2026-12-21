@@ -7,6 +7,7 @@ import {
   type VehicleFuelEntry,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -41,8 +42,8 @@ import {
   defaultEnergyUnit,
   energyTypeLabel,
   energyUnitLabel,
-  formatVehicleNumber,
   formatKm,
+  formatVehicleNumber,
   fromLocalInput,
   fuelKindLabel,
   paymentMethodLabel,
@@ -52,6 +53,7 @@ import {
   VEHICLE_ENERGY_UNITS,
   VEHICLE_FUEL_KINDS,
   VEHICLE_PAYMENT_METHODS,
+  vehicleMutationSuccessMessage,
 } from '../vehicles-ui';
 
 interface FuelForm {
@@ -146,6 +148,7 @@ export class VehicleFuelFormComponent {
   readonly presetDriverName = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminVehiclesService);
 
   readonly createTitle = $localize`:@@featureVehiclesFuel-create:Record refuelling or charging`;
@@ -206,6 +209,7 @@ export class VehicleFuelFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             this.open.set(false);
           }
         });

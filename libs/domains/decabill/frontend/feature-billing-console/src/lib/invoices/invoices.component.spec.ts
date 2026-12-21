@@ -8,7 +8,8 @@ import {
   SubscriptionsFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { InvoicesComponent } from './invoices.component';
 
@@ -39,8 +40,41 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
   let facade: Record<string, unknown>;
   let invoicesService: Record<string, jest.Mock>;
   let component: InvoicesComponent;
+  let notify: Record<string, jest.Mock>;
+  let creating$: BehaviorSubject<boolean>;
+  let paying$: BehaviorSubject<string | null>;
+  let mutationError$: BehaviorSubject<string | null>;
+  let queryParams: Record<string, string>;
+  const create = () => {
+    TestBed.configureTestingModule({
+      providers: [
+        DatePipe,
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } },
+        { provide: Router, useValue: { navigate: jest.fn(() => Promise.resolve(true)) } },
+        { provide: InvoicesFacade, useValue: facade },
+        { provide: InvoicesService, useValue: invoicesService },
+        { provide: SubscriptionsFacade, useValue: stub() },
+        { provide: AuthenticationFacade, useValue: stub({ users$: of([]) }) },
+        { provide: NotifyService, useValue: notify },
+      ],
+    });
+    component = TestBed.runInInjectionContext(() => new InvoicesComponent());
+  };
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    creating$ = new BehaviorSubject(false);
+    paying$ = new BehaviorSubject<string | null>(null);
+    mutationError$ = new BehaviorSubject<string | null>(null);
+    queryParams = {};
     Object.assign(URL, { createObjectURL: jest.fn(() => 'blob:x'), revokeObjectURL: jest.fn() });
     facade = stub({
       getOpenOverdueList$: jest.fn(() =>
@@ -51,6 +85,10 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
         ]),
       ),
       downloadInvoicePdf: jest.fn(),
+      getInvoicesCreating$: jest.fn(() => creating$),
+      getPayingInvoiceRefId$: jest.fn(() => paying$),
+      getInvoicesMutationError$: jest.fn(() => mutationError$),
+      getInvoicesError$: jest.fn(() => of(null)),
     });
     invoicesService = {
       getInvoiceDunning: jest.fn(() =>
@@ -58,19 +96,7 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
       ),
       downloadDunningNoticePdf: jest.fn(() => of(new Blob(['%PDF']))),
     };
-    TestBed.configureTestingModule({
-      providers: [
-        DatePipe,
-        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
-        { provide: Router, useValue: { navigate: jest.fn(() => Promise.resolve(true)) } },
-        { provide: InvoicesFacade, useValue: facade },
-        { provide: InvoicesService, useValue: invoicesService },
-        { provide: SubscriptionsFacade, useValue: stub() },
-        { provide: AuthenticationFacade, useValue: stub({ users$: of([]) }) },
-      ],
-    });
-    component = TestBed.runInInjectionContext(() => new InvoicesComponent());
+    create();
   });
 
   it('downloads one PDF per selected downloadable invoice with per-item results (incl. denied)', async () => {
@@ -82,8 +108,39 @@ describe('InvoicesComponent (bulk Download PDFs)', () => {
 
     expect(facade['downloadInvoicePdf']).toHaveBeenCalledTimes(2);
     expect(facade['downloadInvoicePdf']).toHaveBeenCalledWith('s1', 'i1');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    const summary = notify['result'].mock.calls[0][0];
+
+    expect(summary.message).toContain('1 done');
+    expect(summary.message).toContain('1 not allowed');
+  });
+
+  it('toasts create / payment start failures and a created invoice (load errors stay inline)', () => {
+    component.ngOnInit();
+
+    creating$.next(true);
+    mutationError$.next('Create failed');
+    creating$.next(false);
+    expect(notify['error']).toHaveBeenCalledWith('Create failed');
+
+    paying$.next('i1');
+    mutationError$.next('Provider down');
+    paying$.next(null);
+    expect(notify['error']).toHaveBeenCalledWith('Provider down');
+
+    mutationError$.next(null);
+    creating$.next(true);
+    creating$.next(false);
+    expect(notify['success']).toHaveBeenCalledWith('Invoice created.');
+  });
+
+  it('toasts a canceled payment return instead of an inline alert', () => {
+    TestBed.resetTestingModule();
+    queryParams = { payment: 'cancel' };
+    create();
+    component.ngOnInit();
+
+    expect(notify['warning']).toHaveBeenCalledWith(expect.stringContaining('Payment was canceled'));
+    expect(component.paymentReturnFeedback).toBeNull();
   });
 
   it("uses the server-side minimum check (EUR at today's rate) for foreign-currency invoices", () => {

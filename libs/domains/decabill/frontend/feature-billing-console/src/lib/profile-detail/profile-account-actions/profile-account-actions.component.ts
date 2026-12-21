@@ -9,6 +9,7 @@ import {
   getUserRoleLabel,
   type UserRole,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -64,16 +65,13 @@ export class ProfileAccountActionsComponent {
   private readonly authService = inject(AuthService);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly authEnvironment = inject(IDENTITY_AUTH_ENVIRONMENT);
+  private readonly notify = inject(NotifyService);
 
   readonly account = input<AccountSecuritySummary | null>(null);
   readonly kind = input.required<ProfileKind>();
   /** Any account change (reload the overview). */
   readonly changed = output<ProfileAccountAction>();
   readonly accountDeleted = output<void>();
-  /** Success message of the last action (shown by the account panel). */
-  readonly notified = output<string>();
-  /** Error message of the last action (shown by the account panel). */
-  readonly failed = output<string>();
 
   private readonly currentUser = toSignal(this.authFacade.user$, { initialValue: null });
   readonly usersAuth = this.authEnvironment.authentication.type === 'users';
@@ -204,7 +202,7 @@ export class ProfileAccountActionsComponent {
       next: () => {
         this.busy.set(false);
         this.pendingAction.set(null);
-        this.notified.emit(this.successMessage(action));
+        this.notify.success(this.successMessage(action));
 
         if (action === 'delete-account') {
           this.accountDeleted.emit();
@@ -215,7 +213,7 @@ export class ProfileAccountActionsComponent {
       error: (error: unknown) => {
         this.busy.set(false);
         this.pendingAction.set(null);
-        this.failed.emit(
+        this.notify.error(
           profileActionErrorMessage(
             error,
             $localize`:@@featureProfileAccount-failed:The action could not be completed.`,

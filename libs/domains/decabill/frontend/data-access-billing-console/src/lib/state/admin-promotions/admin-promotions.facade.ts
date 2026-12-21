@@ -5,6 +5,7 @@ import { take } from 'rxjs';
 import type { CreateAdminPromotionDto, UpdateAdminPromotionDto } from '../../types/promotions.types';
 
 import {
+  clearAdminPromotionsMutationError,
   createAdminPromotion,
   deactivateAdminPromotion,
   loadAdminPromotionRedemptions,
@@ -18,6 +19,7 @@ import {
   selectAdminPromotionsCreating,
   selectAdminPromotionsDeactivating,
   selectAdminPromotionsError,
+  selectAdminPromotionsMutationError,
   selectAdminPromotionsLoading,
   selectAdminPromotionsPage,
   selectAdminPromotionsPageSize,
@@ -77,6 +79,15 @@ export class AdminPromotionsFacade {
 
   getError$() {
     return this.store.select(selectAdminPromotionsError);
+  }
+
+  /** Failed create / update / deactivate; `getError$()` holds load errors only. */
+  getMutationError$() {
+    return this.store.select(selectAdminPromotionsMutationError);
+  }
+
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminPromotionsMutationError());
   }
 
   /** Loads page 1 (or the given page) of the filtered promotions; the page replaces the current rows. */

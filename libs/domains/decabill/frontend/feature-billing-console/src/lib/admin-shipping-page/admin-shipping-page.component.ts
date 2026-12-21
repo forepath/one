@@ -8,6 +8,7 @@ import {
   type ShippingZone,
   type ShippingZoneInput,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -284,6 +285,7 @@ export function shippingCountryOptions(
 })
 export class AdminShippingPageComponent implements OnInit {
   private readonly facade = inject(AdminShippingZonesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
   // One section with the shipments page (tabs): same page title.
@@ -395,8 +397,6 @@ export class AdminShippingPageComponent implements OnInit {
   readonly validationError = signal<string | null>(null);
   /** Error of the last save / delete (modal, confirm dialog). */
   readonly mutationError = signal<string | null>(null);
-  /** Error of an activate / deactivate from the row menu. */
-  readonly listMutationError = signal<string | null>(null);
 
   readonly countryOptions = computed(() =>
     shippingCountryOptions(BILLING_COUNTRY_OPTIONS, this.zones(), this.editingId()),
@@ -412,14 +412,22 @@ export class AdminShippingPageComponent implements OnInit {
 
   /** Which modal a mutation belongs to: the editor, the delete confirm or the row menu (activate). */
   private pending: 'modal' | 'delete' | 'list' | null = null;
+  /** Success text of the pending mutation (toast once it succeeded). */
+  private pendingSuccess: string | null = null;
 
   ngOnInit(): void {
     this.facade.load();
 
     this.facade.mutated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result) => {
       const target = this.pending;
+      const success = this.pendingSuccess;
 
       this.pending = null;
+      this.pendingSuccess = null;
+
+      if (result.ok && success) {
+        this.notify.success(success);
+      }
 
       if (target === 'modal') {
         if (result.ok) {
@@ -435,7 +443,7 @@ export class AdminShippingPageComponent implements OnInit {
           this.mutationError.set(result.error ?? null);
         }
       } else if (target === 'list' && !result.ok) {
-        this.listMutationError.set(result.error ?? null);
+        this.notify.error(result.error ?? null);
       }
     });
   }
@@ -467,8 +475,11 @@ export class AdminShippingPageComponent implements OnInit {
         break;
       case 'activate':
       case 'deactivate':
-        this.listMutationError.set(null);
         this.pending = 'list';
+        this.pendingSuccess =
+          action === 'activate'
+            ? $localize`:@@featureShipping-toastActivated:The shipping zone ${zone.name}:name: was activated.`
+            : $localize`:@@featureShipping-toastDeactivated:The shipping zone ${zone.name}:name: was deactivated.`;
         this.facade.update(zone.id, shippingZoneActivePayload(zone, action === 'activate'));
         break;
       case 'delete':
@@ -489,6 +500,7 @@ export class AdminShippingPageComponent implements OnInit {
 
     this.mutationError.set(null);
     this.pending = 'delete';
+    this.pendingSuccess = $localize`:@@featureShipping-toastDeleted:The shipping zone ${zone.name}:name: was deleted.`;
     this.facade.delete(zone.id);
   }
 
@@ -501,6 +513,7 @@ export class AdminShippingPageComponent implements OnInit {
 
     this.mutationError.set(null);
     this.pending = 'modal';
+    this.pendingSuccess = $localize`:@@featureShipping-toastSaved:The shipping zone was saved.`;
 
     const payload = shippingZonePayload(this.form);
     const id = this.editingId();

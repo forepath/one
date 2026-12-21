@@ -1,9 +1,10 @@
 import { runWithTenantId } from '@forepath/shared/backend';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 
 import type { DeclaredMeterDefinition } from '../dto/declared-meter.dto';
 import { METER_COLLECT_USAGE_SOURCE, type MeterCollectSample } from '../dto/meter-collect.types';
 import type { UsageAttachmentType } from '../entities/usage-record.entity';
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { AddonMetersRepository } from '../repositories/addon-meters.repository';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -45,6 +46,7 @@ export class MeterCollectJobHandler {
     private readonly providerModuleRegistry: ProviderModuleRegistryService,
     private readonly providerRegistry: ProviderRegistryService,
     private readonly addonModuleRegistry: AddonModuleRegistryService,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   async processTenant(tenantId: string, now: Date = new Date()): Promise<void> {
@@ -169,6 +171,7 @@ export class MeterCollectJobHandler {
         meterKeys: [window.meterKey],
         periodStart: window.periodStart,
         periodEnd: window.periodEnd,
+        notify: this.notificationSink?.forModule(providerId, { subscriptionId, itemId: item.id }),
       });
 
       await this.persistSamples({
@@ -259,6 +262,9 @@ export class MeterCollectJobHandler {
             meterKeys: [window.meterKey],
             periodStart: window.periodStart,
             periodEnd: window.periodEnd,
+            notify: addon.moduleKey
+              ? this.notificationSink?.forModule(addon.moduleKey, { subscriptionId, itemId: item?.id })
+              : undefined,
           });
 
           await this.persistSamples({

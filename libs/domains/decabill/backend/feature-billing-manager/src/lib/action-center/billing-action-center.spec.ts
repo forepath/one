@@ -19,6 +19,7 @@ import { BillingDocumentsActionSource } from './billing-documents.action-source'
 import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
+import { BillingServicesActionSource } from './billing-services.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
 import { BillingSignaturesActionSource } from './billing-signatures.action-source';
 import { BillingVehiclesActionSource } from './billing-vehicles.action-source';
@@ -87,6 +88,7 @@ describe('Decabill action center sources', () => {
       new BillingCostCentersActionSource(runner as never),
       new BillingVehiclesActionSource(runner as never),
       new BillingSignaturesActionSource(runner as never),
+      new BillingServicesActionSource(runner as never),
       setupSource(runner, { accounting: true, datev: true, global: true }),
       new PlatformWebhooksActionSource(runner),
       new PlatformEmailDeliveryActionSource(runner),
@@ -123,10 +125,63 @@ describe('Decabill action center sources', () => {
       new BillingCostCentersActionSource(runner as never),
       new BillingVehiclesActionSource(runner as never),
       new BillingSignaturesActionSource(runner as never),
+      new BillingServicesActionSource(runner as never),
       setupSource(runner),
     ].flatMap((source) => source.types);
 
     expect([...declared].sort()).toEqual([...Object.values(DECABILL_ACTION_TYPES)].sort());
+  });
+
+  it('lists services with open threats, a stopped scanner, old signatures, a pending reboot or security updates', async () => {
+    const row = (id: string, count: number | null) => ({
+      id,
+      subscription_id: 'sub-1',
+      number: 'SUB-1',
+      label: 'web-1',
+      customer: 'ACME',
+      count,
+      at: new Date('2026-12-22T08:00:00Z'),
+      total: '1',
+    });
+    const { runner, captured } = recordingRunner((sql) =>
+      sql.includes('jsonb_array_elements')
+        ? [row('item-1', 3)]
+        : sql.includes('security_count > 0')
+          ? [row('item-2', 4)]
+          : sql.includes('reboot_required')
+            ? [row('item-3', null)]
+            : [],
+    );
+    const groups = await new BillingServicesActionSource(runner as never).collect(context);
+
+    expect(groups.map((group) => [group.type, group.severity, group.category, group.total])).toEqual([
+      ['decabill.services.antivirus_threats', 'danger', 'subscriptions', 1],
+      ['decabill.services.reboot_required', 'warning', 'subscriptions', 1],
+      ['decabill.services.security_updates_pending', 'warning', 'subscriptions', 1],
+    ]);
+    expect(groups[0].items[0]).toEqual({
+      id: 'item-1',
+      occurredAt: '2026-12-22T08:00:00.000Z',
+      params: {
+        subscriptionId: 'sub-1',
+        itemId: 'item-1',
+        number: 'SUB-1',
+        label: 'web-1',
+        customer: 'ACME',
+        count: 3,
+      },
+    });
+    expect(groups[1].items[0].params).not.toHaveProperty('count');
+
+    // Only services of live subscriptions with the active add-on count; superseded findings never do.
+    const threats = captured.find(({ sql }) => sql.includes('jsonb_array_elements'))?.sql ?? '';
+
+    expect(threats).toContain("ad.module_key = 'antivirus'");
+    expect(threats).toContain("later.paths = '[]'::jsonb");
+    expect(captured.find(({ sql }) => sql.includes('daemon_expected = true'))?.sql).toContain('daemon_active = false');
+    expect(captured.find(({ sql }) => sql.includes('reboot_required'))?.sql).toContain(
+      "ad.module_key = 'update-manager'",
+    );
   });
 
   it('lists failed spool jobs and letters that need attention', async () => {
@@ -586,6 +641,8 @@ describe('BillingActionCenterRegistrar', () => {
       publish: jest.fn(),
       addListener: jest.fn((listener) => ((publishListener = listener), () => undefined)),
     };
+    let stateListener: ((scopeKey: string) => void) | undefined;
+    const sink = { onStateChange: jest.fn((listener) => ((stateListener = listener), () => undefined)) };
     const registrar = new BillingActionCenterRegistrar(
       registry as never,
       actionCenter as never,
@@ -598,6 +655,11 @@ describe('BillingActionCenterRegistrar', () => {
       {} as never,
       {} as never,
       {} as never,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      sink as never,
     );
 
     registrar.onModuleInit();
@@ -607,6 +669,9 @@ describe('BillingActionCenterRegistrar', () => {
     expect(registry.register).toHaveBeenCalledTimes(1);
     expect(publisher.addListener).toHaveBeenCalledTimes(1);
     expect(registry.register.mock.calls[0]).toHaveLength(9);
+    expect(sink.onStateChange).toHaveBeenCalledTimes(1);
+    stateListener?.('tenant-b');
+    expect(actionCenter.signalChange).toHaveBeenCalledWith('tenant-b');
     publishListener?.('invoice.issued', 'tenant-a');
     expect(actionCenter.signalChange).toHaveBeenCalledWith('tenant-a');
 

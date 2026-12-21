@@ -23,7 +23,7 @@
           />
         </div>
         @if (articlesError$ | async; as err) {
-          <fpc-alert class="mb-0" variant="danger" [message]="err" />
+          <fpc-alert flush variant="danger" [message]="err" />
         }
         <framework-shipping-preview mode="terms" />
         @if (articlesLoading() && articles().length === 0) {
@@ -113,7 +113,7 @@
             </div>
           </div>
           @if (!isOrderable(article)) {
-            <fpc-alert class="mb-0" variant="warning">
+            <fpc-alert flush variant="warning">
               <span i18n="@@featureShop-articleNotOrderable">This article cannot be ordered right now.</span>
             </fpc-alert>
           } @else {
@@ -157,7 +157,7 @@
                   >
                 }
                 @if (detailExceedsStock()) {
-                  <fpc-alert class="mb-0" variant="info" data-testid="article-order-exceeds-stock">
+                  <fpc-alert flush variant="info" data-testid="article-order-exceeds-stock">
                     <span i18n="@@featureShop-articleExceedsStockHint"
                       >More than is in stock: the order becomes a backorder and ships as soon as stock is
                       available.</span
@@ -165,7 +165,7 @@
                   </fpc-alert>
                 }
                 @if (article.stockStatus === 'backorder') {
-                  <fpc-alert class="mb-0" variant="info">
+                  <fpc-alert flush variant="info">
                     <span i18n="@@featureShop-articleBackorderHint"
                       >This article is not in stock. It can be ordered as a backorder and ships as soon as stock is
                       available.</span

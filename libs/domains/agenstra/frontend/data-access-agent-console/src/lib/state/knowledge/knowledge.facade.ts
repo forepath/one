@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
+import type { Observable } from 'rxjs';
 
 import * as KnowledgeActions from './knowledge.actions';
 import {
   selectKnowledgeActivity,
   selectKnowledgeActivityLoading,
   selectKnowledgeError,
+  selectKnowledgeMutationError,
   selectKnowledgeLoading,
   selectKnowledgeMutatingIds,
   selectKnowledgeRelations,
@@ -30,7 +32,10 @@ export class KnowledgeFacade {
   readonly tree$ = this.store.select(selectKnowledgeTree);
   readonly loading$ = this.store.select(selectKnowledgeLoading);
   readonly mutatingIds$ = this.store.select(selectKnowledgeMutatingIds);
+  /** Load failures (page alert). */
   readonly error$ = this.store.select(selectKnowledgeError);
+  /** Failure of the last create / upload / update / duplicate / delete / relation change (a toast). */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectKnowledgeMutationError);
   readonly relations$ = this.store.select(selectKnowledgeRelations);
   readonly relationsLoading$ = this.store.select(selectKnowledgeRelationsLoading);
   readonly activity$ = this.store.select(selectKnowledgeActivity);

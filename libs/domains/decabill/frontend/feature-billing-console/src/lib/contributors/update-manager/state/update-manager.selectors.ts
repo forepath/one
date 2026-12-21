@@ -35,6 +35,10 @@ export const selectUpdateManagerPendingAction = createSelector(
   (state) => state.pendingAction,
 );
 export const selectUpdateManagerActionError = createSelector(selectUpdateManagerState, (state) => state.actionError);
+export const selectUpdateManagerRunDetailError = createSelector(
+  selectUpdateManagerState,
+  (state) => state.runDetailError,
+);
 export const selectUpdateManagerHistoryError = createSelector(selectUpdateManagerState, (state) => state.historyError);
 export const selectUpdateManagerRebootScheduledAt = createSelector(
   selectUpdateManagerState,

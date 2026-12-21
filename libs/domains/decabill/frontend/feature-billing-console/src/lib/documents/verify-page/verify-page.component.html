@@ -96,12 +96,12 @@
 <ng-template #results>
   <div class="verify-page__results mt-3" aria-live="polite">
     @if (error(); as errorText) {
-      <fpc-alert variant="danger" [message]="errorText" data-testid="verify-error" />
+      <fpc-alert flush variant="danger" [message]="errorText" data-testid="verify-error" />
     }
 
     @if (fileResult(); as result) {
       <section data-testid="verify-file-result">
-        <fpc-alert [variant]="verdictVariant(result.verdict)" [message]="verdictMessage(result.verdict)" />
+        <fpc-alert flush [variant]="verdictVariant(result.verdict)" [message]="verdictMessage(result.verdict)" />
         <dl class="row small mb-3">
           @if (fileName()) {
             <dt class="col-sm-4" i18n="@@featureDocumentVerify-file">File</dt>
@@ -158,12 +158,13 @@
     @if (lookupResult(); as lookup) {
       <section data-testid="verify-lookup-result">
         @if (lookup.found) {
-          <fpc-alert variant="success" [message]="lookupFoundMessage(lookup)" />
+          <fpc-alert flush variant="success" [message]="lookupFoundMessage(lookup)" />
           <p class="small text-body-secondary mb-0" i18n="@@featureDocumentVerify-lookupUploadHint">
             To check that your copy is unchanged, upload the file.
           </p>
         } @else {
           <fpc-alert
+            flush
             variant="warning"
             i18n-message="@@featureDocumentVerify-lookupNotFound"
             message="No document with this ID is registered here."

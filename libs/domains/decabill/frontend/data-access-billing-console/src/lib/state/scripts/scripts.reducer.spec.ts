@@ -149,11 +149,11 @@ describe('scriptsReducer', () => {
 
   describe('createScript', () => {
     it('sets creating to true and clears error', () => {
-      const state: ScriptsState = { ...initialScriptsState, error: 'Previous error' };
+      const state: ScriptsState = { ...initialScriptsState, mutationError: 'Previous error' };
       const newState = scriptsReducer(state, createScript({ script: {} as never }));
 
       expect(newState.creating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -177,18 +177,18 @@ describe('scriptsReducer', () => {
       const state: ScriptsState = { ...initialScriptsState, creating: true };
       const newState = scriptsReducer(state, createScriptFailure({ error: 'Create failed' }));
 
-      expect(newState.error).toBe('Create failed');
+      expect(newState.mutationError).toBe('Create failed');
       expect(newState.creating).toBe(false);
     });
   });
 
   describe('updateScript', () => {
     it('sets updating to true and clears error', () => {
-      const state: ScriptsState = { ...initialScriptsState, error: 'Previous error' };
+      const state: ScriptsState = { ...initialScriptsState, mutationError: 'Previous error' };
       const newState = scriptsReducer(state, updateScript({ id: 'cfg-1', script: {} }));
 
       expect(newState.updating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -228,18 +228,18 @@ describe('scriptsReducer', () => {
       const state: ScriptsState = { ...initialScriptsState, updating: true };
       const newState = scriptsReducer(state, updateScriptFailure({ error: 'Update failed' }));
 
-      expect(newState.error).toBe('Update failed');
+      expect(newState.mutationError).toBe('Update failed');
       expect(newState.updating).toBe(false);
     });
   });
 
   describe('deleteScript', () => {
     it('sets deleting to true and clears error', () => {
-      const state: ScriptsState = { ...initialScriptsState, error: 'Previous error' };
+      const state: ScriptsState = { ...initialScriptsState, mutationError: 'Previous error' };
       const newState = scriptsReducer(state, deleteScript({ id: 'cfg-1' }));
 
       expect(newState.deleting).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -277,7 +277,7 @@ describe('scriptsReducer', () => {
       const state: ScriptsState = { ...initialScriptsState, deleting: true };
       const newState = scriptsReducer(state, deleteScriptFailure({ error: 'Delete failed' }));
 
-      expect(newState.error).toBe('Delete failed');
+      expect(newState.mutationError).toBe('Delete failed');
       expect(newState.deleting).toBe(false);
     });
   });

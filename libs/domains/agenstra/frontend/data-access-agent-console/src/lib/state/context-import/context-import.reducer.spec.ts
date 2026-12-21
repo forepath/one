@@ -100,7 +100,8 @@ describe('atlassianContextImportReducer', () => {
 
     s = atlassianContextImportReducer(s, createAtlassianConnectionFailure({ error: 'e1' }));
     expect(s.saving).toBe(false);
-    expect(s.error).toBe('e1');
+    expect(s.mutationError).toBe('e1');
+    expect(s.error).toBeNull();
 
     s = atlassianContextImportReducer(
       { ...s, error: null, connections: [cEarly] },
@@ -113,7 +114,8 @@ describe('atlassianContextImportReducer', () => {
     expect(s.deleting).toBe(false);
 
     s = atlassianContextImportReducer(s, deleteAtlassianConnectionFailure({ error: 'd1' }));
-    expect(s.error).toBe('d1');
+    expect(s.mutationError).toBe('d1');
+    expect(s.error).toBeNull();
   });
 
   it('handles external import config create/update/delete and marker clear', () => {
@@ -145,7 +147,8 @@ describe('atlassianContextImportReducer', () => {
     expect(s.saving).toBe(false);
 
     s = atlassianContextImportReducer(s, updateExternalImportConfigFailure({ error: 'u1' }));
-    expect(s.error).toBe('u1');
+    expect(s.mutationError).toBe('u1');
+    expect(s.error).toBeNull();
 
     s = atlassianContextImportReducer({ ...s, error: null }, deleteExternalImportConfig({ id: 'n1' }));
     expect(s.deleting).toBe(true);
@@ -154,7 +157,8 @@ describe('atlassianContextImportReducer', () => {
     expect(s.deleting).toBe(false);
 
     s = atlassianContextImportReducer(s, deleteExternalImportConfigFailure({ error: 'df' }));
-    expect(s.error).toBe('df');
+    expect(s.mutationError).toBe('df');
+    expect(s.error).toBeNull();
   });
 
   it('handles connection test and run failure', () => {
@@ -173,12 +177,14 @@ describe('atlassianContextImportReducer', () => {
     expect(s.lastConnectionTest?.result.ok).toBe(true);
 
     s = atlassianContextImportReducer(s, testAtlassianConnectionFailure({ error: 't1' }));
-    expect(s.error).toBe('t1');
+    expect(s.mutationError).toBe('t1');
+    expect(s.error).toBeNull();
 
     s = atlassianContextImportReducer({ ...s, error: null }, runExternalImportConfig({ id: 'f1' }));
     s = atlassianContextImportReducer(s, runExternalImportConfigFailure({ error: 'r1' }));
     expect(s.runningConfigId).toBeNull();
-    expect(s.error).toBe('r1');
+    expect(s.mutationError).toBe('r1');
+    expect(s.error).toBeNull();
   });
 
   it('mirrors a connection test result onto the connection row', () => {
@@ -210,17 +216,20 @@ describe('atlassianContextImportReducer', () => {
     expect(s.clearingMarkersId).toBeNull();
 
     s = atlassianContextImportReducer(s, clearExternalImportMarkersFailure({ error: 'm1' }));
-    expect(s.error).toBe('m1');
+    expect(s.mutationError).toBe('m1');
+    expect(s.error).toBeNull();
 
     s = atlassianContextImportReducer(
       {
         ...s,
         error: 'x',
+        mutationError: 'y',
         lastConnectionTest: { connectionId: 'c', result: { ok: true, testedAt: '2024-02-01T00:00:00Z' } },
       },
       clearAtlassianContextImportError(),
     );
     expect(s.error).toBeNull();
+    expect(s.mutationError).toBeNull();
 
     s = atlassianContextImportReducer(s, clearAtlassianConnectionTestResult());
     expect(s.lastConnectionTest).toBeNull();

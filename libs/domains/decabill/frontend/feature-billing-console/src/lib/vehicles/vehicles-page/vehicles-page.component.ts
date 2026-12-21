@@ -10,8 +10,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -38,9 +38,10 @@ import {
   formatKm,
   VEHICLE_STATUSES,
   VEHICLE_TYPES,
-  VEHICLES_ALL_TENANTS,
   vehicleFuelTypeLabel,
+  vehicleMutationSuccessMessage,
   vehicleOwnershipLabel,
+  VEHICLES_ALL_TENANTS,
   vehicleStatusBadge,
   vehicleStatusLabel,
   vehicleTypeIcon,
@@ -58,7 +59,6 @@ import {
     VehicleBadgeRowComponent,
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -79,6 +79,7 @@ import {
 })
 export class VehiclesPageComponent implements OnInit {
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly router = inject(Router);
 
@@ -224,6 +225,8 @@ export class VehiclesPageComponent implements OnInit {
 
       if (last?.kind === 'deleteVehicle') {
         untracked(() => {
+          if (this.confirmDeleteOpen()) this.notify.success(vehicleMutationSuccessMessage(last.kind));
+
           this.confirmDeleteOpen.set(false);
           this.deleteTarget.set(null);
           resetVehicleOptionsCache();

@@ -14,6 +14,8 @@ export const selectMetersCreating = createSelector(selectMetersState, (state) =>
 export const selectMetersUpdating = createSelector(selectMetersState, (state) => state.updating);
 export const selectMetersDeleting = createSelector(selectMetersState, (state) => state.deleting);
 export const selectMetersError = createSelector(selectMetersState, (state) => state.error);
+
+export const selectMetersMutationError = createSelector(selectMetersState, (state) => state.mutationError);
 export const selectMetersLoadingAny = createSelector(
   selectMetersState,
   (state) => state.loading || state.loadingMeter || state.creating || state.updating || state.deleting,

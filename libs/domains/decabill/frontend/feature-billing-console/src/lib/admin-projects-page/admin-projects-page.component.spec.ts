@@ -6,7 +6,8 @@ import {
   type AdminProjectListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminProjectsPageComponent } from './admin-projects-page.component';
 
@@ -24,27 +25,36 @@ const project = (id: string, status = 'active'): AdminProjectListItem =>
   }) as AdminProjectListItem;
 
 describe('AdminProjectsPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   const projects$ = of([project('p1'), project('p2'), project('p3', 'archived')]);
   let service: { update: jest.Mock; delete: jest.Mock; getById: jest.Mock };
   let facade: Record<string, unknown>;
   let component: AdminProjectsPageComponent;
+  let updating$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { update: jest.fn(), delete: jest.fn(), getById: jest.fn() };
+    updating$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     facade = {
       adminProjects$: projects$,
       adminTotal$: of(3),
       loading$: of(false),
       creating$: of(false),
-      updating$: of(false),
+      updating$,
       deleting$: of(false),
       error$: of(null),
+      mutationError$,
       loadAdminProjects: jest.fn(),
       createAdminProject: jest.fn(),
       updateAdminProject: jest.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         { provide: ProjectsFacade, useValue: facade },
         { provide: AdminProjectsService, useValue: service },
         { provide: AuthenticationFacade, useValue: { users$: of([]), loadUsers: jest.fn() } },
@@ -117,6 +127,30 @@ describe('AdminProjectsPageComponent (data list)', () => {
     expect(facade['loadAdminProjects']).toHaveBeenLastCalledWith(expect.objectContaining({ userId: 'user-1' }));
   });
 
+  it('toasts a saved project once the edit modal closed', () => {
+    const page = render(null);
+
+    page.editModalOpen.set(true);
+    updating$.next(true);
+    updating$.next(false);
+
+    expect(page.editModalOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith('The project was saved.');
+  });
+
+  it('toasts a failed save and keeps the edit modal open', () => {
+    const page = render(null);
+
+    page.editModalOpen.set(true);
+    updating$.next(true);
+    mutationError$.next('Save failed');
+    updating$.next(false);
+
+    expect(page.editModalOpen()).toBe(true);
+    expect(notify.error).toHaveBeenCalledWith('Save failed');
+    expect(notify.success).not.toHaveBeenCalled();
+  });
+
   it('has a State column first, the project name as required name column, and no raw id column', () => {
     expect(component.columns[0]).toEqual(expect.objectContaining({ id: 'status', type: 'state' }));
     expect(component.columns[1]).toEqual(expect.objectContaining({ id: 'name', required: true, priority: 1 }));
@@ -135,7 +169,7 @@ describe('AdminProjectsPageComponent (data list)', () => {
 
     expect(service.update).toHaveBeenCalledTimes(2);
     expect(service.update).toHaveBeenCalledWith('p1', { status: 'archived' });
-    expect(component.bulkResult()).toEqual(
+    expect(lastResult()).toEqual(
       expect.objectContaining({ tone: 'warning', message: expect.stringContaining('1 not allowed') }),
     );
     expect(component.selected()).toEqual([]);
@@ -150,8 +184,8 @@ describe('AdminProjectsPageComponent (data list)', () => {
     await component.deleteSelected();
 
     expect(service.delete).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 failed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 failed');
   });
 
   it('create sends the pricing model and drops the limit for hourly projects', () => {

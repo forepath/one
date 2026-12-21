@@ -2,17 +2,6 @@
   <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
     <fpc-page-header [title]="pageTitle" />
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="admin-supplier-profiles-bulk-result"
-      />
-    }
-
     <!-- One data list: State (complete) · Supplier · facts; ⋮ Custom data / Edit / Delete / Copy ID; bulk Delete. -->
     <fpc-data-table
       class="flex-grow-1 min-h-0"
@@ -91,6 +80,9 @@
   i18n-title="@@featureAdminSupplierProfiles-createTitle"
   title="Create supplier profile"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
   <ng-container *ngTemplateOutlet="profileFields; context: { form: createForm, prefix: 'create' }"></ng-container>
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -110,6 +102,9 @@
   i18n-title="@@featureAdminSupplierProfiles-editTitle"
   title="Edit supplier profile"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
   <ng-container
     *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit', identityTop: editIdentityFields }"
   ></ng-container>
@@ -178,6 +173,9 @@
   [busy]="(deleting$ | async) === true"
   (confirmed)="confirmDelete()"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
   <p i18n="@@featureAdminSupplierProfiles-deleteConfirm">Delete this supplier profile?</p>
   <p class="text-danger mb-0">
     <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
@@ -191,6 +189,9 @@
   i18n-title="@@featureAdminSupplierProfiles-customDataTitle"
   title="Custom data"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-supplier-profiles-mutation-error" />
+  }
   @if (customDataProfile) {
     <fpc-item-card
       class="d-block mb-3"

@@ -91,3 +91,7 @@ export const selectCancellingDeploymentRunIds = createSelector(
 );
 
 export const selectWorkspaceDeploymentsError = createSelector(selectWorkspaceDeploymentsState, (s) => s.error);
+export const selectWorkspaceDeploymentsMutationError = createSelector(
+  selectWorkspaceDeploymentsState,
+  (s) => s.mutationError,
+);

@@ -8,7 +8,11 @@ import {
   type AgentGraphDocument,
   type AgentGraphReferencesResponse,
   type AgentGraphStatus,
+  refreshAgentGraphFailure,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { type Action } from '@ngrx/store';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 
 import { AgentGraphCanvasComponent } from '../agent-graph-canvas/agent-graph-canvas.component';
@@ -104,6 +108,8 @@ describe('AgentGraphsPageComponent', () => {
     document$: BehaviorSubject<AgentGraphDocument | null>;
     status$: BehaviorSubject<AgentGraphStatus | null>;
   };
+  let actions$: Subject<Action>;
+  let notify: { error: jest.Mock };
 
   async function create(
     queryParams: Record<string, string>,
@@ -126,6 +132,8 @@ describe('AgentGraphsPageComponent', () => {
     };
     const document = state.document ?? null;
 
+    actions$ = new Subject<Action>();
+    notify = { error: jest.fn() };
     graphsFacade = autoMock({
       document$: new BehaviorSubject(document),
       documentLoading$: new BehaviorSubject(false),
@@ -159,6 +167,8 @@ describe('AgentGraphsPageComponent', () => {
       imports: [AgentGraphsPageComponent],
       providers: [
         provideRouter([]),
+        provideMockActions(() => actions$),
+        { provide: NotifyService, useValue: notify },
         { provide: ActivatedRoute, useValue: route },
         { provide: AgentGraphsFacade, useValue: graphsFacade },
         {
@@ -207,6 +217,14 @@ describe('AgentGraphsPageComponent', () => {
       expect.objectContaining({ queryParams: { agentId: 'agent-1' }, replaceUrl: true }),
     );
     navigate.mockRestore();
+  });
+
+  it('toasts failed graph actions instead of the page alert', async () => {
+    await create({ agentId: 'agent-1' });
+
+    actions$.next(refreshAgentGraphFailure({ clientId: 'client-1', agentId: 'agent-1', error: 'Indexer busy' }));
+
+    expect(notify.error).toHaveBeenCalledWith('Indexer busy');
   });
 
   it('loads status and document of the selected environment', async () => {

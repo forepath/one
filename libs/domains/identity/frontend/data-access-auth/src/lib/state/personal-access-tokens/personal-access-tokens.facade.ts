@@ -27,6 +27,7 @@ import {
   selectPersonalAccessTokenScopesLoading,
   selectPersonalAccessTokens,
   selectPersonalAccessTokensError,
+  selectPersonalAccessTokensMutationError,
   selectPersonalAccessTokensLoading,
   selectPersonalAccessTokensRevoking,
   selectPersonalAccessTokensSaving,
@@ -42,7 +43,10 @@ export class PersonalAccessTokensFacade {
 
   readonly tokens$: Observable<PersonalAccessTokenResponseDto[]> = this.store.select(selectPersonalAccessTokens);
   readonly loading$: Observable<boolean> = this.store.select(selectPersonalAccessTokensLoading);
+  /** Load failure of the token list. */
   readonly error$: Observable<string | null> = this.store.select(selectPersonalAccessTokensError);
+  /** Failure of the last create / update / revoke. */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectPersonalAccessTokensMutationError);
   readonly saving$: Observable<boolean> = this.store.select(selectPersonalAccessTokensSaving);
   readonly revoking$: Observable<boolean> = this.store.select(selectPersonalAccessTokensRevoking);
   readonly scopes$: Observable<PersonalAccessTokenScopeDto[]> = this.store.select(selectPersonalAccessTokenScopes);

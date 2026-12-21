@@ -3,6 +3,7 @@ import {
   loadHistoryFailure,
   loadOverviewFailure,
   loadOverviewSuccess,
+  loadRunDetailFailure,
   loadRunDetailSuccess,
   loadRunsSuccess,
   pollRunSuccess,
@@ -75,6 +76,9 @@ describe('updateManagerReducer', () => {
 
   it('records failures, reboots and history errors', () => {
     expect(updateManagerReducer(entered, taskFailure({ error: 'busy' })).actionError).toBe('busy');
+    expect(updateManagerReducer(entered, loadRunDetailFailure({ error: 'gone' }))).toEqual(
+      expect.objectContaining({ runDetailError: 'gone', actionError: null }),
+    );
     expect(updateManagerReducer(entered, rebootScheduled({ scheduledAt: 't' })).rebootScheduledAt).toBe('t');
     expect(updateManagerReducer(entered, loadHistoryFailure({ error: 'no' }))).toEqual(
       expect.objectContaining({ history: [], historyError: 'no' }),

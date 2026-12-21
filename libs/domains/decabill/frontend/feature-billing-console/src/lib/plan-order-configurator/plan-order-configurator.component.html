@@ -126,7 +126,7 @@
             <span i18n="@@featureSubscriptions-loadingProvisioningOptions">Loading provisioning options...</span>
           </div>
         } @else if (provisioningOptionsError) {
-          <fpc-alert class="py-2 mb-0 small" variant="danger"
+          <fpc-alert flush class="small" variant="danger"
             ><span i18n="@@featureSubscriptions-provisioningOptionsError"
               >Could not load provisioning options for this plan.</span
             ></fpc-alert
@@ -201,7 +201,7 @@
                 <span i18n="@@featureSubscriptions-loadingCustomOrderFields">Loading configuration fields...</span>
               </div>
             } @else if (customOrderFieldsError) {
-              <fpc-alert class="py-2 mb-0 small" variant="danger"
+              <fpc-alert flush class="small" variant="danger"
                 ><span i18n="@@featureSubscriptions-customOrderFieldsError"
                   >Could not load configuration fields for this option.</span
                 ></fpc-alert

@@ -10,6 +10,7 @@ const NAMESPACE_SUFFIX: Record<string, string> = {
   pages: '/pages',
   clients: '/clients',
   'action-center': '/action-center',
+  notifications: '/notifications',
 };
 
 function primaryWebsocketUrl<E extends string>(config: ApiWebsocketConfig<E>): string {
@@ -33,7 +34,8 @@ function swapNamespaceSuffix(base: string, fromSuffix: string, toSuffix: string)
 /**
  * Resolves a websocket URL from the string | endpoints union.
  * String form returns the primary URL for `default`, or derives named endpoints by swapping
- * known `/socket/*` suffixes (clients → tickets/status/vnc/…/action-center; billing → projects/inventory/action-center).
+ * known `/socket/*` suffixes (clients → tickets/status/vnc/…/action-center/notifications; billing →
+ * projects/inventory/action-center/notifications).
  */
 export function resolveApiWebsocketUrl<E extends string>(
   config: ApiWebsocketConfig<E> | undefined | null,
@@ -78,7 +80,12 @@ export function resolveApiWebsocketUrl<E extends string>(
   }
 
   if (primary.endsWith('/billing') || primary.includes('/socket/billing')) {
-    if (endpoint === 'projects' || endpoint === 'inventory' || endpoint === 'action-center') {
+    if (
+      endpoint === 'projects' ||
+      endpoint === 'inventory' ||
+      endpoint === 'action-center' ||
+      endpoint === 'notifications'
+    ) {
       return swapNamespaceSuffix(primary, '/billing', toSuffix);
     }
   }

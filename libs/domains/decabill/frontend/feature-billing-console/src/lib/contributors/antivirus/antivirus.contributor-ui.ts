@@ -6,6 +6,11 @@ import { ANTIVIRUS_SETTING_LABELS } from './antivirus-settings-labels';
 import { AntivirusTabComponent } from './antivirus-tab/antivirus-tab.component';
 import { ANTIVIRUS_FEATURE_KEY, ANTIVIRUS_TAB_ID } from './antivirus.constants';
 import {
+  antivirusNoticePresenters,
+  antivirusNotificationPresenters,
+  antivirusNotificationSources,
+} from './antivirus.notifications';
+import {
   loadAntivirusOnEnter$,
   loadAntivirusOverview$,
   loadAntivirusQuarantine$,
@@ -43,6 +48,9 @@ export const antivirusContributorUi: ContributorUiModule = {
     },
   },
   settingLabels: ANTIVIRUS_SETTING_LABELS,
+  notificationPresenters: antivirusNotificationPresenters,
+  noticePresenters: antivirusNoticePresenters,
+  notificationSources: antivirusNotificationSources,
   routes: {
     customer: [],
     admin: [],

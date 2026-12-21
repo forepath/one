@@ -18,16 +18,6 @@
       </fpc-form-control>
     </fpc-page-header>
   }
-  @if (downloadError(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="danger"
-      [message]="message"
-      dismissible
-      (closed)="downloadError.set(null)"
-      data-testid="download-error"
-    />
-  }
 
   @if (!embedded()) {
     <fpc-tab-group
@@ -38,17 +28,6 @@
       <fpc-tab id="customer" [label]="customerTabLabel" />
       <fpc-tab id="supplier" [label]="supplierTabLabel" />
     </fpc-tab-group>
-  }
-
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="admin-billing-bulk-result"
-    />
   }
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 overflow-hidden">
@@ -700,14 +679,7 @@
     }
   </fpc-item-card>
   @if (billNowError$ | async; as err) {
-    <fpc-alert class="mt-3" variant="danger" [message]="err" />
-  }
-  @if (billNowResult$ | async; as result) {
-    <fpc-alert class="mt-3" variant="info">
-      <span i18n="@@featureAdminBilling-billNowResult"
-        >Billing queued for {{ result.userCount }} customer(s). Request ID: {{ result.requestId }}.</span
-      >
-    </fpc-alert>
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -733,7 +705,7 @@
   @if (pendingAction() === 'refund') {
     @if (pendingInvoice(); as refundInvoice) {
       <fpc-alert
-        class="d-block mb-3"
+        flush
         variant="info"
         i18n-message="@@featureAdminBilling-refundCustomerCredit"
         message="Customer credit on this invoice: {{
@@ -744,7 +716,7 @@
   }
   @if (pendingAction() === 'writeOff') {
     <fpc-alert
-      class="d-block mb-3"
+      flush
       variant="warning"
       i18n-message="@@featureAdminBilling-writeOffHint"
       message="The amount is booked as an uncollectible receivable (bad debt). Leave the amount empty to write off the full open balance."
@@ -906,8 +878,8 @@
       </fpc-form-field>
     }
   </fpc-item-card>
-  @if (pendingSupplierInvoice() ? (supplierInvoicesError$ | async) : (actionError$ | async); as err) {
-    <fpc-alert class="mt-2" variant="danger" [message]="err" />
+  @if (pendingSupplierInvoice() ? supplierMutationError() : invoicesMutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -1398,7 +1370,7 @@
         }
       </fpc-form-field>
       @if (supplierParseError$ | async; as parseErr) {
-        <fpc-alert class="mt-2" variant="warning" [message]="parseErr" />
+        <fpc-alert flush variant="warning" [message]="parseErr" />
       }
     </fpc-item-card>
     @for (line of createSupplierLineItems; track $index; let i = $index) {
@@ -1419,6 +1391,9 @@
       <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
       <span i18n="@@featureAdminInvoices-addLineItem">Add line item</span>
     </fpc-button>
+  }
+  @if (createInvoiceType === 'supplier' ? supplierMutationError() : invoicesMutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-invoice-create-error" />
   }
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     <framework-pricing-totals-summary
@@ -1588,6 +1563,9 @@
       <framework-customer-references-fields prefix="editInvoiceRefs" [(value)]="editReferences" />
     </fpc-item-card>
   }
+  @if (editSupplierInvoiceId ? supplierMutationError() : invoicesMutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-invoice-edit-error" />
+  }
   <div *fpcModalFooter class="d-flex flex-column align-items-stretch gap-3 w-100">
     <framework-pricing-totals-summary
       variant="primary"
@@ -1710,6 +1688,9 @@
       }
     </fpc-item-card>
   }
+  @if (issueSupplierInvoiceId ? supplierMutationError() : invoicesMutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-invoice-issue-error" />
+  }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="success"
@@ -1742,6 +1723,9 @@
     <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
     <span i18n="@@featureAdminInvoices-cannotUndo">This action cannot be undone.</span>
   </p>
+  @if (deleteSupplierInvoice ? supplierMutationError() : invoicesMutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-invoice-delete-error" />
+  }
 </fpc-confirm-dialog>
 
 <ng-template

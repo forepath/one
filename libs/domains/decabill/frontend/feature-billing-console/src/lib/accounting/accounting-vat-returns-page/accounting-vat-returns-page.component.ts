@@ -25,6 +25,7 @@ import {
   type AccountingVatStatistics,
   spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -55,6 +56,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { formatBillingDate, formatBillingDateRange, formatBillingDateTime } from '../../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import {
   accountingMoney,
@@ -129,6 +131,7 @@ export class AccountingVatReturnsPageComponent implements OnInit {
   private readonly service = inject(AdminAccountingService);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** Stable main title of the accounting section (the tabs name the page). */
   readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
@@ -168,7 +171,6 @@ export class AccountingVatReturnsPageComponent implements OnInit {
   readonly periodType = signal<AccountingVatPeriod>('month');
   readonly year = signal(lastCompletedVatPeriod('month').year);
   readonly periodIndex = signal(lastCompletedVatPeriod('month').index);
-  readonly downloadError = signal<string | null>(null);
 
   readonly definition = computed((): AccountingVatReturnDefinition | null => {
     const defs = this.definitions().data ?? [];
@@ -290,6 +292,8 @@ export class AccountingVatReturnsPageComponent implements OnInit {
 
     watchBillingMutationModalClose({ ...base, open: this.submitOpen });
     watchBillingMutationModalClose({ ...base, open: this.payOpen });
+    // Failures of page actions (compute) become toasts; the submit / pay dialogs show theirs inline.
+    watchMutationFeedback({ ...base, notify: this.notify, inline: () => this.submitOpen() || this.payOpen() });
   }
 
   onTabChange(id: string | null): void {
@@ -469,14 +473,12 @@ export class AccountingVatReturnsPageComponent implements OnInit {
 
     if (!row) return;
 
-    this.downloadError.set(null);
-
     try {
       const blob = await firstValueFrom(this.service.downloadVatReturnCsv(row.id));
 
       saveAccountingBlob(blob, `${row.definitionKey}_${row.periodStart}_${row.periodEnd}.csv`);
     } catch (error) {
-      this.downloadError.set(
+      this.notify.error(
         spoolJobErrorMessage(error) ??
           $localize`:@@featureAccountingVat-downloadFailed:The CSV could not be created. Please try again.`,
       );

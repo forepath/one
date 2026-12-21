@@ -1,15 +1,4 @@
 <div class="section__content-wrapper d-flex flex-column h-100">
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="milestones-bulk-result"
-    />
-  }
-
   <!-- Table: State · Milestone · progress · open / done tickets · target date; ⋮ Edit / Lock / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"

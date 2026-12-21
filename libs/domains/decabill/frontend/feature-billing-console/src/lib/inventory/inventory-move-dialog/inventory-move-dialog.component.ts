@@ -22,7 +22,9 @@ import {
   type InventoryMovementReason,
   type InventoryMovementType,
   type InventoryStock,
+  type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -49,6 +51,7 @@ import {
   inventoryUnitLabel,
 } from '../inventory-labels';
 import { InventoryLocationChipComponent } from '../inventory-location-chip/inventory-location-chip.component';
+import { type InventoryMutationKind, watchInventoryModalSuccess } from '../inventory-mutation-feedback';
 import {
   InventoryReferenceSelectComponent,
   type InventoryReferenceOption,
@@ -120,6 +123,7 @@ export class InventoryMoveDialogComponent {
   readonly presetBorrowerUserId = input<string | null>(null);
 
   private readonly facade = inject(InventoryFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminInventoryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade, { optional: true });
@@ -230,7 +234,18 @@ export class InventoryMoveDialogComponent {
     return this.suggestionRows().find((row) => row.compartment.id === id)?.id ?? null;
   });
 
+  /** The write this component started last (names its success toast). */
+  private lastMutationKind: InventoryMutationKind | null = null;
+
   constructor() {
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.open,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
@@ -428,7 +443,7 @@ export class InventoryMoveDialogComponent {
 
     switch (this.mode()) {
       case 'putaway':
-        this.facade.mutate({
+        this.mutate({
           kind: 'putaway',
           dto: {
             ...common,
@@ -439,7 +454,7 @@ export class InventoryMoveDialogComponent {
         });
         break;
       case 'transfer':
-        this.facade.mutate({
+        this.mutate({
           kind: 'transfer',
           dto: {
             ...common,
@@ -449,7 +464,7 @@ export class InventoryMoveDialogComponent {
         });
         break;
       case 'lending':
-        this.facade.mutate({
+        this.mutate({
           kind: 'lend',
           dto: {
             ...common,
@@ -462,7 +477,7 @@ export class InventoryMoveDialogComponent {
         });
         break;
       default:
-        this.facade.mutate({
+        this.mutate({
           kind: 'withdraw',
           dto: {
             ...common,
@@ -486,5 +501,10 @@ export class InventoryMoveDialogComponent {
     }
 
     return valuation;
+  }
+
+  private mutate(mutation: InventoryMutation): void {
+    this.lastMutationKind = mutation.kind;
+    this.facade.mutate(mutation);
   }
 }

@@ -5,7 +5,7 @@
   data-testid="vehicle-maintenance-item-modal"
 >
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block mb-3"

@@ -4,6 +4,8 @@ import {
   collapseAdminFileManagerPath,
   downloadAdminFileManagerByDocumentId,
   downloadAdminFileManagerByDocumentIdFailure,
+  downloadAdminFileManagerFile,
+  downloadAdminFileManagerFileFailure,
   downloadAdminFileManagerByDocumentIdSuccess,
   expandAdminFileManagerPath,
   listAdminFileManagerDirectorySuccess,
@@ -125,5 +127,22 @@ describe('adminFileManagerReducer', () => {
 
     expect(cleared.documentIdLookupError).toBeNull();
     expect(cleared.documentIdLookupSuccess).toBe(false);
+  });
+
+  it('keeps download failures apart from listing errors', () => {
+    const downloading = adminFileManagerReducer(
+      { ...initialAdminFileManagerState, error: 'listing', downloadError: 'old' },
+      downloadAdminFileManagerFile({ params: { path: 'a.pdf' } as never }),
+    );
+
+    expect(downloading).toEqual(
+      expect.objectContaining({ downloadLoading: true, downloadError: null, error: 'listing' }),
+    );
+
+    const failed = adminFileManagerReducer(downloading, downloadAdminFileManagerFileFailure({ error: 'Gone' }));
+
+    expect(failed).toEqual(
+      expect.objectContaining({ downloadLoading: false, downloadError: 'Gone', error: 'listing' }),
+    );
   });
 });

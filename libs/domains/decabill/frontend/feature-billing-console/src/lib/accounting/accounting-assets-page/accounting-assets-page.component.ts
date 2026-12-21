@@ -15,6 +15,7 @@ import {
   type AccountingFixedAssetMethod,
   type AccountingPage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -120,6 +121,7 @@ export class AccountingAssetsPageComponent implements OnInit {
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   /** Functional currency of the books (asset values are booked in it). */
   readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
 
@@ -301,7 +303,6 @@ export class AccountingAssetsPageComponent implements OnInit {
   readonly detailOpen = signal(false);
   readonly disposeOpen = signal(false);
   readonly showFullPlan = signal(false);
-  readonly depreciationResult = signal<AccountingDepreciationRunResult | null>(null);
 
   form: AssetForm = this.emptyForm();
   depreciationMonth = accountingPreviousMonth();
@@ -494,7 +495,6 @@ export class AccountingAssetsPageComponent implements OnInit {
 
   openDepreciation(): void {
     this.depreciationMonth = accountingPreviousMonth();
-    this.depreciationResult.set(null);
     this.facade.clearMutation();
     showBillingModal(this.depreciationOpen);
   }
@@ -566,11 +566,16 @@ export class AccountingAssetsPageComponent implements OnInit {
 
     watchBillingMutationModalClose({ ...base, open: this.createOpen });
     watchBillingMutationModalClose({ ...base, open: this.disposeOpen });
-    // The depreciation dialog stays open to show the run result.
+    // The depreciation dialog closes after the run; its result becomes a toast.
     this.facade.lastMutation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((last) => {
-      if (last?.kind === 'runDepreciation' && this.depreciationOpen()) {
-        this.depreciationResult.set(last.result as AccountingDepreciationRunResult);
-      }
+      if (last?.kind !== 'runDepreciation' || !this.depreciationOpen()) return;
+
+      const result = last.result as AccountingDepreciationRunResult;
+
+      this.depreciationOpen.set(false);
+      this.notify.success(
+        $localize`:@@featureAccountingAssets-depreciationDone:Depreciation booked for ${result.assets}:INTERPOLATION: assets: ${this.money(result.amount)}:INTERPOLATION_1:.`,
+      );
     });
   }
 }

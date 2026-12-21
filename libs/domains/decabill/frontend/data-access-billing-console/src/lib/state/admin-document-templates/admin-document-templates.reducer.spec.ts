@@ -120,7 +120,8 @@ describe('adminDocumentTemplatesReducer', () => {
     expect(published.publishing).toBe(false);
     expect(published.versions.map((version) => version.id)).toEqual(['v2', 'v1']);
     expect(
-      adminDocumentTemplatesReducer(publishing, publishAdminDocumentTemplateFailure({ error: 'Forbidden' })).error,
+      adminDocumentTemplatesReducer(publishing, publishAdminDocumentTemplateFailure({ error: 'Forbidden' }))
+        .mutationError,
     ).toBe('Forbidden');
   });
 

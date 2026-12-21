@@ -91,11 +91,11 @@ describe('backordersReducer', () => {
 
   describe('retryBackorder', () => {
     it('should set retrying to true and clear error', () => {
-      const state: BackordersState = { ...initialBackordersState, error: 'Previous error' };
+      const state: BackordersState = { ...initialBackordersState, mutationError: 'Previous error' };
       const newState = backordersReducer(state, retryBackorder({ id: 'bo-1' }));
 
       expect(newState.retrying).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -121,18 +121,18 @@ describe('backordersReducer', () => {
       const state: BackordersState = { ...initialBackordersState, retrying: true };
       const newState = backordersReducer(state, retryBackorderFailure({ error: 'Retry failed' }));
 
-      expect(newState.error).toBe('Retry failed');
+      expect(newState.mutationError).toBe('Retry failed');
       expect(newState.retrying).toBe(false);
     });
   });
 
   describe('cancelBackorder', () => {
     it('should set canceling to true and clear error', () => {
-      const state: BackordersState = { ...initialBackordersState, error: 'Previous error' };
+      const state: BackordersState = { ...initialBackordersState, mutationError: 'Previous error' };
       const newState = backordersReducer(state, cancelBackorder({ id: 'bo-1' }));
 
       expect(newState.canceling).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -158,7 +158,7 @@ describe('backordersReducer', () => {
       const state: BackordersState = { ...initialBackordersState, canceling: true };
       const newState = backordersReducer(state, cancelBackorderFailure({ error: 'Cancel failed' }));
 
-      expect(newState.error).toBe('Cancel failed');
+      expect(newState.mutationError).toBe('Cancel failed');
       expect(newState.canceling).toBe(false);
     });
   });

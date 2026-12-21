@@ -6,6 +6,7 @@ import {
   type InventoryStock,
   type InventoryWithdrawalRequest,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { InventoryRequestsPageComponent } from './inventory-requests-page.component';
@@ -14,6 +15,7 @@ import { InventoryRequestsPageComponent } from './inventory-requests-page.compon
 jest.mock('../../billing-country-options', () => ({ getCountryDisplayName: (code: string) => code }));
 
 describe('InventoryRequestsPageComponent allocation', () => {
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
   const facade = {
     requests$: new BehaviorSubject({ items: [], total: 0, loading: false, error: null }),
     summary$: new BehaviorSubject(null),
@@ -48,6 +50,7 @@ describe('InventoryRequestsPageComponent allocation', () => {
       imports: [InventoryRequestsPageComponent],
       providers: [
         { provide: InventoryFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         { provide: AdminInventoryService, useValue: service },
         { provide: Router, useValue: { navigate: jest.fn(), navigateByUrl: jest.fn() } },
       ],

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AdminDunningService, type DunningCaseListItem } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of } from 'rxjs';
 
 import { CustomerDunningCasesComponent } from './customer-dunning-cases.component';
@@ -29,6 +30,14 @@ const row = (overrides: Partial<DunningCaseListItem> = {}): DunningCaseListItem 
 describe('CustomerDunningCasesComponent', () => {
   let service: Record<string, jest.Mock>;
   let component: CustomerDunningCasesComponent;
+  const notify = {
+    success: jest.fn(),
+    error: jest.fn(),
+    info: jest.fn(),
+    warning: jest.fn(),
+    result: jest.fn(),
+    notify: jest.fn(),
+  };
 
   beforeEach(() => {
     service = {
@@ -36,7 +45,11 @@ describe('CustomerDunningCasesComponent', () => {
       resume: jest.fn().mockReturnValue(of({})),
     };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AdminDunningService, useValue: service }],
+      providers: [
+        provideRouter([]),
+        { provide: AdminDunningService, useValue: service },
+        { provide: NotifyService, useValue: notify },
+      ],
     });
     // Logic only: the dunning / collection modals need the app's facades.
     TestBed.overrideComponent(CustomerDunningCasesComponent, { set: { template: '' } });
@@ -73,7 +86,7 @@ describe('CustomerDunningCasesComponent', () => {
 
     component.onRowAction(row({ status: 'paused' }), 'resume');
     expect(service['resume']).toHaveBeenCalledWith('i1');
-    expect(component.notice()?.tone).toBe('success');
+    expect(notify.success).toHaveBeenCalledWith('Dunning resumed.');
 
     component.onRowAction(row({ collectionCaseId: 'cc1' }), 'collection');
     expect(component.collectionOpen()).toBe(true);

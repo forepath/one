@@ -1,17 +1,6 @@
 <div class="token-manager-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="token-manager-bulk-result"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -112,7 +101,7 @@
   (closed)="onCreateDone()"
 >
   @if (lastCreatedPlaintext(); as plaintext) {
-    <fpc-alert variant="warning">
+    <fpc-alert flush variant="warning">
       <div class="fw-semibold mb-2" i18n="@@featureTokenManager-plaintextTitle">Token value</div>
       <p class="mb-2" i18n="@@featureTokenManager-plaintextHint">Copy this token now. It will not be shown again.</p>
       <code class="d-block p-2 bg-body-tertiary rounded user-select-all text-break">{{ plaintext }}</code>
@@ -129,7 +118,7 @@
   } @else {
     <form (ngSubmit)="onSubmitCreateToken()">
       @if (stepUpRequired() && isSaml) {
-        <fpc-alert class="d-block mb-3" variant="warning" data-testid="create-token-step-up">
+        <fpc-alert flush variant="warning" data-testid="create-token-step-up">
           <p class="mb-2" i18n="@@featureTokenManager-stepUpRequired">
             For security reasons, sign in again before creating a token.
           </p>
@@ -137,8 +126,8 @@
             <span i18n="@@featureTokenManager-signInAgain">Sign in again</span>
           </fpc-button>
         </fpc-alert>
-      } @else if (error()) {
-        <fpc-alert class="d-block mb-3" variant="danger" data-testid="create-token-error">{{ error() }}</fpc-alert>
+      } @else if (mutationError()) {
+        <fpc-alert flush variant="danger" data-testid="create-token-error">{{ mutationError() }}</fpc-alert>
       }
       <fpc-item-card
         class="d-block mb-3"
@@ -312,6 +301,9 @@
   (closed)="cancelEditToken()"
 >
   <form (ngSubmit)="onSubmitEditToken()">
+    @if (mutationError(); as error) {
+      <fpc-alert flush variant="danger" [message]="error" data-testid="edit-token-error" />
+    }
     <fpc-item-card
       class="d-block mb-3"
       title="Details"

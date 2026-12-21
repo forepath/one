@@ -48,6 +48,7 @@ import {
   updateAdminOffer,
   updateAdminOfferFailure,
   updateAdminOfferSuccess,
+  clearAdminOffersMutationError,
 } from './admin-offers.actions';
 
 export interface AdminOffersState {
@@ -67,7 +68,10 @@ export interface AdminOffersState {
   responding: boolean;
   /** Issuing or rescheduling an invoice held for an accepted offer. */
   invoicing: boolean;
+  /** Load failures of the list (page-level). */
   error: string | null;
+  /** Failures of create / update / delete / archive / send / invoice / revoke / accept / decline. */
+  mutationError: string | null;
   search: string | null;
   userId: string | null;
   statistics: OfferStatisticsResponse | null;
@@ -95,6 +99,7 @@ export const initialAdminOffersState: AdminOffersState = {
   responding: false,
   invoicing: false,
   error: null,
+  mutationError: null,
   search: null,
   userId: null,
   statistics: null,
@@ -164,38 +169,38 @@ export const adminOffersReducer = createReducer(
     statisticsLoading: false,
     statisticsError: error,
   })),
-  on(createAdminOffer, (state) => ({ ...state, creating: true, error: null })),
+  on(createAdminOffer, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAdminOfferSuccess, (state, { offer }) => ({
     ...state,
     creating: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(createAdminOfferFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminOffer, (state) => ({ ...state, updating: true, error: null })),
+  on(createAdminOfferFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminOffer, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAdminOfferSuccess, (state, { offer }) => ({
     ...state,
     updating: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(updateAdminOfferFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteAdminOffer, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateAdminOfferFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteAdminOffer, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteAdminOfferSuccess, (state, { id }) => ({
     ...state,
     deleting: false,
     offers: state.offers.filter((offer) => offer.id !== id),
   })),
-  on(deleteAdminOfferFailure, (state, { error }) => ({ ...state, deleting: false, error })),
-  on(archiveAdminOffer, (state) => ({ ...state, archiving: true, error: null })),
+  on(deleteAdminOfferFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
+  on(archiveAdminOffer, (state) => ({ ...state, archiving: true, mutationError: null })),
   on(archiveAdminOfferSuccess, (state, { offer }) => ({
     ...state,
     archiving: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(archiveAdminOfferFailure, (state, { error }) => ({ ...state, archiving: false, error })),
+  on(archiveAdminOfferFailure, (state, { error }) => ({ ...state, archiving: false, mutationError: error })),
   on(sendAdminOffer, markAdminOfferSent, sendAdminOfferConfirmation, (state) => ({
     ...state,
     sending: true,
-    error: null,
+    mutationError: null,
   })),
   on(sendAdminOfferSuccess, markAdminOfferSentSuccess, sendAdminOfferConfirmationSuccess, (state, { offer }) => ({
     ...state,
@@ -205,33 +210,37 @@ export const adminOffersReducer = createReducer(
   on(sendAdminOfferFailure, markAdminOfferSentFailure, sendAdminOfferConfirmationFailure, (state, { error }) => ({
     ...state,
     sending: false,
-    error,
+    mutationError: error,
   })),
   on(issueAdminOfferHeldInvoice, rescheduleAdminOfferHeldInvoice, (state) => ({
     ...state,
     invoicing: true,
-    error: null,
+    mutationError: null,
   })),
   on(updateAdminOfferHeldInvoiceSuccess, (state, { offer }) => ({
     ...state,
     invoicing: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(updateAdminOfferHeldInvoiceFailure, (state, { error }) => ({ ...state, invoicing: false, error })),
-  on(revokeAdminOffer, (state) => ({ ...state, revoking: true, error: null })),
+  on(updateAdminOfferHeldInvoiceFailure, (state, { error }) => ({ ...state, invoicing: false, mutationError: error })),
+  on(revokeAdminOffer, (state) => ({ ...state, revoking: true, mutationError: null })),
   on(revokeAdminOfferSuccess, (state, { offer }) => ({
     ...state,
     revoking: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(revokeAdminOfferFailure, (state, { error }) => ({ ...state, revoking: false, error })),
-  on(acceptAdminOffer, declineAdminOffer, (state) => ({ ...state, responding: true, error: null })),
+  on(revokeAdminOfferFailure, (state, { error }) => ({ ...state, revoking: false, mutationError: error })),
+  on(acceptAdminOffer, declineAdminOffer, (state) => ({ ...state, responding: true, mutationError: null })),
   on(acceptAdminOfferSuccess, declineAdminOfferSuccess, (state, { offer }) => ({
     ...state,
     responding: false,
     offers: upsertOffer(state.offers, offer),
   })),
-  on(acceptAdminOfferFailure, declineAdminOfferFailure, (state, { error }) => ({ ...state, responding: false, error })),
+  on(acceptAdminOfferFailure, declineAdminOfferFailure, (state, { error }) => ({
+    ...state,
+    responding: false,
+    mutationError: error,
+  })),
   on(loadAdminOfferAuditLogs, (state) => ({
     ...state,
     auditLogsLoading: true,
@@ -249,4 +258,5 @@ export const adminOffersReducer = createReducer(
     auditLogsLoading: false,
     auditLogsError: error,
   })),
+  on(clearAdminOffersMutationError, (state) => ({ ...state, mutationError: null })),
 );

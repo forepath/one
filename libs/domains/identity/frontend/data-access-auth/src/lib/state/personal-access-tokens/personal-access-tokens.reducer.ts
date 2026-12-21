@@ -36,7 +36,10 @@ export interface PersonalAccessTokensState {
   loading: boolean;
   saving: boolean;
   revoking: boolean;
+  /** Load failure of the token list (inline page state). */
   error: string | null;
+  /** Failure of the last create / update / revoke (inline in the open form, otherwise a toast). */
+  mutationError: string | null;
   scopes: PersonalAccessTokenScopeDto[];
   scopesLoading: boolean;
   scopesError: string | null;
@@ -58,6 +61,7 @@ export const initialPersonalAccessTokensState: PersonalAccessTokensState = {
   saving: false,
   revoking: false,
   error: null,
+  mutationError: null,
   scopes: [],
   scopesLoading: false,
   scopesError: null,
@@ -103,7 +107,7 @@ export const personalAccessTokensReducer = createReducer(
   on(createPersonalAccessToken, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
     stepUpRequired: false,
   })),
   on(createPersonalAccessTokenSuccess, (state, { token }) => {
@@ -114,51 +118,51 @@ export const personalAccessTokensReducer = createReducer(
       saving: false,
       tokens: sortTokens([...state.tokens.filter((item) => item.id !== listItem.id), listItem]),
       lastCreatedPlaintext: plaintext ?? null,
-      error: null,
+      mutationError: null,
       secondFactorChallenge: null,
     };
   }),
   on(createPersonalAccessTokenFailure, (state, { error, stepUpRequired, secondFactorChallenge }) => ({
     ...state,
     saving: false,
-    error: isSecondFactorRequest(secondFactorChallenge) ? null : error,
+    mutationError: isSecondFactorRequest(secondFactorChallenge) ? null : error,
     stepUpRequired: stepUpRequired === true,
     secondFactorChallenge: secondFactorChallenge ?? null,
   })),
   on(updatePersonalAccessToken, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
   })),
   on(updatePersonalAccessTokenSuccess, (state, { token }) => ({
     ...state,
     saving: false,
     tokens: sortTokens([...state.tokens.filter((item) => item.id !== token.id), token]),
-    error: null,
+    mutationError: null,
     secondFactorChallenge: null,
   })),
   on(updatePersonalAccessTokenFailure, (state, { error, secondFactorChallenge }) => ({
     ...state,
     saving: false,
-    error: isSecondFactorRequest(secondFactorChallenge) ? null : error,
+    mutationError: isSecondFactorRequest(secondFactorChallenge) ? null : error,
     secondFactorChallenge: secondFactorChallenge ?? null,
   })),
   on(clearPersonalAccessTokenSecondFactor, (state) => ({ ...state, secondFactorChallenge: null })),
   on(revokePersonalAccessToken, (state) => ({
     ...state,
     revoking: true,
-    error: null,
+    mutationError: null,
   })),
   on(revokePersonalAccessTokenSuccess, (state, { id }) => ({
     ...state,
     revoking: false,
     tokens: state.tokens.filter((item) => item.id !== id),
-    error: null,
+    mutationError: null,
   })),
   on(revokePersonalAccessTokenFailure, (state, { error }) => ({
     ...state,
     revoking: false,
-    error,
+    mutationError: error,
   })),
   on(clearCreatedPersonalAccessTokenPlaintext, (state) => ({
     ...state,
@@ -168,5 +172,6 @@ export const personalAccessTokensReducer = createReducer(
   on(clearPersonalAccessTokensError, (state) => ({
     ...state,
     error: null,
+    mutationError: null,
   })),
 );

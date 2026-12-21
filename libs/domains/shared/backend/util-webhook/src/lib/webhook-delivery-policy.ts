@@ -9,6 +9,11 @@ export const WEBHOOK_SENSITIVE_EVENT_TYPES = new Set([
   'message_filter.triggered',
   'egress.blocked',
   'egress.observed',
+  // Module / provider notices carry texts and params supplied by (external) modules.
+  'addon.notice',
+  'addon.notice_resolved',
+  'provider.notice',
+  'provider.notice_resolved',
   'user.created',
   'user.updated',
   'user.deleted',

@@ -13,6 +13,8 @@ export interface AntivirusSummaryInput {
   signatureVersion: string | null;
   signaturesUpdatedAt: Date | null;
   daemonActive: boolean;
+  /** The host runs in daemon mode (absent: kept). */
+  daemonExpected?: boolean;
   quarantineCount: number;
   lastCollectedAt: Date;
   /** Only set when a scan finished (keeps the previous values otherwise). */
@@ -49,6 +51,11 @@ export class AntivirusSummariesRepository {
     entity.signatureVersion = input.signatureVersion;
     entity.signaturesUpdatedAt = input.signaturesUpdatedAt;
     entity.daemonActive = input.daemonActive;
+
+    if (input.daemonExpected !== undefined) {
+      entity.daemonExpected = input.daemonExpected;
+    }
+
     entity.quarantineCount = input.quarantineCount;
     entity.lastCollectedAt = input.lastCollectedAt;
 

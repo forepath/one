@@ -4,7 +4,9 @@ import {
   declineAdminOffer,
   declineAdminOfferSuccess,
   archiveAdminOfferSuccess,
+  clearAdminOffersMutationError,
   createAdminOfferSuccess,
+  loadAdminOffersFailure,
   loadAdminOffersSuccess,
   loadAdminOfferStatisticsSuccess,
   sendAdminOffer,
@@ -90,7 +92,7 @@ describe('adminOffersReducer', () => {
 
     const failed = adminOffersReducer(sending, sendAdminOfferFailure({ error: 'no billing email' }));
 
-    expect(failed).toEqual(expect.objectContaining({ sending: false, error: 'no billing email' }));
+    expect(failed).toEqual(expect.objectContaining({ sending: false, error: null, mutationError: 'no billing email' }));
   });
 
   it('tracks recording the customer answer (responding flag, upsert, error)', () => {
@@ -118,7 +120,9 @@ describe('adminOffersReducer', () => {
 
     const failed = adminOffersReducer(responding, acceptAdminOfferFailure({ error: 'Offer has expired' }));
 
-    expect(failed).toEqual(expect.objectContaining({ responding: false, error: 'Offer has expired' }));
+    expect(failed).toEqual(
+      expect.objectContaining({ responding: false, error: null, mutationError: 'Offer has expired' }),
+    );
   });
 
   it('tracks confirmation sends and held invoice actions and upserts the returned offer', () => {
@@ -141,7 +145,7 @@ describe('adminOffersReducer', () => {
 
     expect(invoicing.invoicing).toBe(true);
     expect(adminOffersReducer(invoicing, updateAdminOfferHeldInvoiceFailure({ error: 'boom' }))).toEqual(
-      expect.objectContaining({ invoicing: false, error: 'boom' }),
+      expect.objectContaining({ invoicing: false, error: null, mutationError: 'boom' }),
     );
     expect(
       adminOffersReducer(
@@ -149,5 +153,22 @@ describe('adminOffersReducer', () => {
         updateAdminOfferHeldInvoiceSuccess({ offer: { ...offer, status: 'accepted', heldInvoices: [] } as never }),
       ).invoicing,
     ).toBe(false);
+  });
+
+  it('keeps load errors and mutation errors apart', () => {
+    const loadFailed = adminOffersReducer(initialAdminOffersState, loadAdminOffersFailure({ error: 'load failed' }));
+    const sending = adminOffersReducer(loadFailed, sendAdminOffer({ id: 'offer-1' }));
+
+    // A mutation leaves the page-level load error alone ...
+    expect(sending).toEqual(expect.objectContaining({ error: 'load failed', mutationError: null }));
+
+    const failed = adminOffersReducer(sending, sendAdminOfferFailure({ error: 'no billing email' }));
+
+    // ... and its failure never shows up as a load error.
+    expect(failed).toEqual(expect.objectContaining({ error: 'load failed', mutationError: 'no billing email' }));
+    expect(adminOffersReducer(failed, sendAdminOffer({ id: 'offer-1' })).mutationError).toBeNull();
+    expect(adminOffersReducer(failed, clearAdminOffersMutationError())).toEqual(
+      expect.objectContaining({ error: 'load failed', mutationError: null }),
+    );
   });
 });

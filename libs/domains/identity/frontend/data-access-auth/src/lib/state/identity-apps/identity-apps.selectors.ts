@@ -9,6 +9,7 @@ export const selectIdentityAppsLoading = createSelector(selectIdentityAppsState,
 export const selectIdentityAppsSaving = createSelector(selectIdentityAppsState, (state) => state.saving);
 export const selectIdentityAppsDeleting = createSelector(selectIdentityAppsState, (state) => state.deleting);
 export const selectIdentityAppsError = createSelector(selectIdentityAppsState, (state) => state.error);
+export const selectIdentityAppsMutationError = createSelector(selectIdentityAppsState, (state) => state.mutationError);
 export const selectIdentityAppLastSecret = createSelector(selectIdentityAppsState, (state) => state.lastSecret);
 
 export const selectIdentityAppGrants = createSelector(selectIdentityAppsState, (state) => state.grants);
@@ -20,3 +21,7 @@ export const selectOwnAppGrants = createSelector(selectIdentityAppsState, (state
 export const selectOwnAppGrantsLoading = createSelector(selectIdentityAppsState, (state) => state.ownGrantsLoading);
 export const selectOwnAppGrantsRevoking = createSelector(selectIdentityAppsState, (state) => state.ownGrantsRevoking);
 export const selectOwnAppGrantsError = createSelector(selectIdentityAppsState, (state) => state.ownGrantsError);
+export const selectOwnAppGrantsMutationError = createSelector(
+  selectIdentityAppsState,
+  (state) => state.ownGrantsMutationError,
+);

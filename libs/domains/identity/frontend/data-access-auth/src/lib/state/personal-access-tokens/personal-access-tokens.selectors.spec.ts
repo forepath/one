@@ -30,6 +30,7 @@ describe('personalAccessTokens selectors', () => {
     ],
     loading: true,
     error: 'boom',
+    mutationError: null,
     saving: true,
     revoking: true,
     scopes: [{ scope: 'usage:write' }],

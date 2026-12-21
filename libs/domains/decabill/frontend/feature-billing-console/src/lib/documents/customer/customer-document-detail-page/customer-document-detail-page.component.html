@@ -49,15 +49,6 @@
   @if (error(); as errorText) {
     <fpc-alert [flush]="true" variant="danger" [message]="errorText" data-testid="customer-document-error" />
   }
-  @if (downloadError(); as downloadErrorText) {
-    <fpc-alert
-      [flush]="true"
-      variant="danger"
-      [message]="downloadErrorText"
-      dismissible
-      (closed)="downloadError.set(null)"
-    />
-  }
 
   @if (loading() && !detail()) {
     <fpc-empty-state size="sm" loading />

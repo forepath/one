@@ -166,7 +166,8 @@ describe('projectTicketsReducer', () => {
     );
 
     expect(state.saving).toBe(false);
-    expect(state.error).toBe('create failed');
+    expect(state.mutationError).toBe('create failed');
+    expect(state.error).toBeNull();
   });
 
   it('updates selected ticket and activity', () => {
@@ -194,7 +195,8 @@ describe('projectTicketsReducer', () => {
     );
 
     expect(state.saving).toBe(false);
-    expect(state.error).toBe('update failed');
+    expect(state.mutationError).toBe('update failed');
+    expect(state.error).toBeNull();
   });
 
   it('deletes ticket and clears selection', () => {
@@ -220,7 +222,8 @@ describe('projectTicketsReducer', () => {
       deleteProjectTicketFailure({ error: 'delete failed' }),
     );
 
-    expect(state.error).toBe('delete failed');
+    expect(state.mutationError).toBe('delete failed');
+    expect(state.error).toBeNull();
   });
 
   it('adds comment to selected ticket', () => {
@@ -258,7 +261,8 @@ describe('projectTicketsReducer', () => {
       addProjectTicketCommentFailure({ error: 'comment failed' }),
     );
 
-    expect(state.error).toBe('comment failed');
+    expect(state.mutationError).toBe('comment failed');
+    expect(state.error).toBeNull();
   });
 
   it('sets saving on mutations', () => {
@@ -276,9 +280,13 @@ describe('projectTicketsReducer', () => {
   });
 
   it('clears error', () => {
-    const state = projectTicketsReducer({ ...initialProjectTicketsState, error: 'x' }, clearProjectTicketsError());
+    const state = projectTicketsReducer(
+      { ...initialProjectTicketsState, error: 'x', mutationError: 'y' },
+      clearProjectTicketsError(),
+    );
 
     expect(state.error).toBeNull();
+    expect(state.mutationError).toBeNull();
   });
 
   it('merges socket upsert', () => {

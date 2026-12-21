@@ -17,6 +17,7 @@ import {
   DOCUMENT_LANGUAGES,
   DOCUMENT_VOID_REASON_MAX_LENGTH,
   DocumentSigningFacade,
+  type AdminDocumentAction,
   type AdminDocumentDeliveryChannel,
   type AdminDocumentDetail,
   type AdminDocumentLink,
@@ -28,6 +29,7 @@ import {
   type TemplateDefinition,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -44,9 +46,10 @@ import {
   FpcTabComponent,
   FpcTabGroupComponent,
 } from '@forepath/shared/frontend/ui-components';
-import { debounceTime, distinctUntilChanged, map, pairwise, type Observable } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, pairwise, skip, type Observable } from 'rxjs';
 
 import { BillingAdminUserSelectComponent } from '../../../billing-admin-user-select/billing-admin-user-select.component';
+import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { documentRequestErrorMessage, saveDocumentBlob } from '../../authoring/document-authoring.util';
 import { UnsavedChangesPrompt, type DocumentUnsavedChanges } from '../../authoring/unsaved-changes/unsaved-changes';
 import { UnsavedChangesDialogComponent } from '../../authoring/unsaved-changes-dialog/unsaved-changes-dialog.component';
@@ -158,6 +161,7 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly leavePrompt = new UnsavedChangesPrompt();
   readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
@@ -172,8 +176,9 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
   readonly loadingDetail = toSignal(this.facade.getLoadingDetail$(), { initialValue: false });
   readonly saving = toSignal(this.facade.getSaving$(), { initialValue: false });
   readonly acting = toSignal(this.facade.getActing$(), { initialValue: false });
+  /** Load failure (page top); failed saves and actions are toasted. */
   readonly error = toSignal(this.facade.getError$(), { initialValue: null });
-  readonly lastAction = toSignal(this.facade.getLastAction$(), { initialValue: null });
+  private readonly mutationError = toSignal(this.facade.getMutationError$(), { initialValue: null });
   private readonly user = toSignal(this.authFacade.user$, { initialValue: null });
   readonly paperSubmitting = toSignal(this.signingFacade.submitting$, { initialValue: false });
   readonly paperError = toSignal(this.signingFacade.error$, { initialValue: null });
@@ -188,8 +193,6 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
   readonly previewLoading = signal(false);
   readonly previewError = signal<string | null>(null);
   readonly content = signal<ArrayBuffer | null>(null);
-  readonly downloadError = signal<string | null>(null);
-  readonly printQueued = signal(false);
 
   readonly voidOpen = signal(false);
   readonly voidReason = signal('');
@@ -274,8 +277,9 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
       own: !!party && field.roleKey === party.roleKey,
     }));
   });
-  readonly feedback = computed(() => {
-    switch (this.lastAction()) {
+  /** Success toast of a document action (send, void, resend, replace, deliver). */
+  private actionFeedback(action: AdminDocumentAction | null): string | null {
+    switch (action) {
       case 'send':
         return $localize`:@@featureDocumentsAdmin-feedbackSent:The document was sent for signature.`;
       case 'void':
@@ -289,7 +293,7 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
       default:
         return null;
     }
-  });
+  }
   readonly languages = DOCUMENT_LANGUAGES.map((language) => ({ id: language, label: documentLanguageLabel(language) }));
   readonly replaceKinds = (['customer', 'employee', 'external'] as const).map((kind) => ({
     id: kind,
@@ -363,7 +367,30 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
 
         this.pendingSnapshot = null;
 
-        if (pending !== null && !this.error()) this.savedSnapshot.set(pending);
+        if (pending !== null && !this.mutationError()) {
+          this.savedSnapshot.set(pending);
+          this.notify.success($localize`:@@featureDocumentsAdmin-savedToast:Document saved.`);
+        }
+      });
+
+    // Saves and the actions (send, void, resend, replace, links, deliver, delete) show no inline error.
+    for (const loading$ of [this.facade.getSaving$(), this.facade.getActing$()]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.facade.getMutationError$(),
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
+    // The store keeps the last action: only a change while this page is open is toasted.
+    this.facade
+      .getLastAction$()
+      .pipe(skip(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((action) => {
+        const message = this.actionFeedback(action);
+
+        if (message) this.notify.success(message);
       });
 
     this.facade
@@ -372,6 +399,7 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
       .subscribe((id) => {
         if (id && id === this.id()) {
           this.savedSnapshot.set(JSON.stringify(this.draft()));
+          this.notify.success($localize`:@@featureDocumentsAdmin-deletedToast:Document deleted.`);
           void this.router.navigate(['/administration/documents']);
         }
       });
@@ -382,6 +410,7 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
       .subscribe(([was, is]) => {
         if (was && !is && this.paperOpen() && !this.paperError()) {
           this.paperOpen.set(false);
+          this.notify.success($localize`:@@featureDocumentsAdmin-paperRecordedToast:The paper signature was recorded.`);
           this.facade.load(this.id());
         }
       });
@@ -486,11 +515,9 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
   }
 
   print(): void {
-    this.printQueued.set(false);
-    this.downloadError.set(null);
     this.service.spoolPdf(this.id(), 'final').subscribe({
-      next: () => this.printQueued.set(true),
-      error: (error: unknown) => this.downloadError.set(documentRequestErrorMessage(error, this.downloadFailedText)),
+      next: () => this.notify.success(this.printQueuedText),
+      error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.downloadFailedText)),
     });
   }
 
@@ -648,10 +675,9 @@ export class DocumentDetailPageComponent implements DocumentUnsavedChanges {
   }
 
   private download(source: Observable<Blob>, fileName: string): void {
-    this.downloadError.set(null);
     source.subscribe({
       next: (blob) => saveDocumentBlob(blob, fileName),
-      error: (error: unknown) => this.downloadError.set(documentRequestErrorMessage(error, this.downloadFailedText)),
+      error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.downloadFailedText)),
     });
   }
 }

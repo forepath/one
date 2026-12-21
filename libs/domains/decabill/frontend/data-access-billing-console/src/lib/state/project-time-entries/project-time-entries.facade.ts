@@ -19,6 +19,7 @@ import {
   selectProjectTicketTimeEntriesTotal,
   selectProjectTimeEntries,
   selectProjectTimeEntriesError,
+  selectProjectTimeEntriesMutationError,
   selectProjectTimeEntriesLoading,
   selectProjectTimeEntriesPage,
   selectProjectTimeEntriesPageSize,
@@ -36,6 +37,8 @@ export class ProjectTimeEntriesFacade {
   readonly loading$ = this.store.select(selectProjectTimeEntriesLoading);
   readonly saving$ = this.store.select(selectProjectTimeEntriesSaving);
   readonly error$ = this.store.select(selectProjectTimeEntriesError);
+  /** Failure of the last create / update / delete (`error$` covers loads only). */
+  readonly mutationError$ = this.store.select(selectProjectTimeEntriesMutationError);
   readonly total$ = this.store.select(selectProjectTimeEntriesTotal);
   readonly page$ = this.store.select(selectProjectTimeEntriesPage);
   readonly pageSize$ = this.store.select(selectProjectTimeEntriesPageSize);

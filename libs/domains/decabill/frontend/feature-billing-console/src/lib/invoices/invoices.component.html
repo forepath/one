@@ -9,20 +9,6 @@
         </span></fpc-alert
       >
     }
-    @if (paymentReturnFeedback === 'confirmed') {
-      <fpc-alert [flush]="true" variant="success"
-        ><span i18n="@@featureInvoices-paymentConfirmed"
-          >Payment confirmed. Your invoice is marked as paid.</span
-        ></fpc-alert
-      >
-    }
-    @if (paymentReturnFeedback === 'canceled') {
-      <fpc-alert [flush]="true" variant="warning"
-        ><span i18n="@@featureInvoices-paymentCanceled"
-          >Payment was canceled. You can try again from an open invoice.</span
-        ></fpc-alert
-      >
-    }
     @if (invoicesError$ | async; as err) {
       <fpc-alert [flush]="true" variant="danger" [message]="err" />
     }
@@ -83,16 +69,6 @@
       <fpc-tab id="history" [label]="mobilePanelLabel('history')" />
     </fpc-tab-group>
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="invoices-bulk-result"
-      />
-    }
     <!-- Tabs instead of two stacked lanes: one invoices table per tab (only the active one renders). -->
     @switch (mobilePanel()) {
       @case ('openOverdue') {
@@ -266,6 +242,7 @@
 
         @if (previewDunningError(); as message) {
           <fpc-alert
+            flush
             variant="danger"
             [message]="message"
             [dismissible]="true"

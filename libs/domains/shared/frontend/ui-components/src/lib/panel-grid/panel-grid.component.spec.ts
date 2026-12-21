@@ -36,4 +36,31 @@ describe('FpcPanelGridComponent', () => {
     fixture.detectChanges();
     expect(host.style.getPropertyValue('--fpc-panel-grid-row-height')).toBe('96px');
   });
+
+  it('stretches only the last panel to the free height (stretchLast)', () => {
+    fixture.componentRef.setInput('stretchLast', true);
+    fixture.detectChanges();
+
+    const grid = host.querySelector('.fpc-panel-grid__grid') as HTMLElement;
+    const first = document.createElement('fpc-panel');
+    const last = document.createElement('fpc-panel');
+
+    grid.append(first, last);
+    first.style.minHeight = '99px';
+    const parent = document.createElement('div');
+
+    parent.append(host);
+    parent.getBoundingClientRect = () => ({ bottom: 900 }) as DOMRect;
+    last.getBoundingClientRect = () => ({ top: 400 }) as DOMRect;
+    (fixture.componentInstance as unknown as { stretchLastPanel(): void }).stretchLastPanel();
+
+    expect(host.classList).toContain('fpc-panel-grid--stretch-last');
+    expect(last.style.minHeight).toBe('500px');
+    expect(first.style.minHeight).toBe('');
+
+    // Content taller than the area: no minimum.
+    last.getBoundingClientRect = () => ({ top: 1000 }) as DOMRect;
+    (fixture.componentInstance as unknown as { stretchLastPanel(): void }).stretchLastPanel();
+    expect(last.style.minHeight).toBe('');
+  });
 });

@@ -40,6 +40,10 @@ export const selectAdminInvoiceManagerActionLoading = createSelector(
 );
 
 export const selectAdminInvoiceManagerError = createSelector(selectAdminInvoiceManagerState, (state) => state.error);
+export const selectAdminInvoiceManagerMutationError = createSelector(
+  selectAdminInvoiceManagerState,
+  (state) => state.mutationError,
+);
 
 export const selectAdminInvoiceManagerTotal = createSelector(selectAdminInvoiceManagerState, (state) => state.total);
 

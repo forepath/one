@@ -60,9 +60,6 @@
     (drop)="onDropRoot($event)"
     (click)="onTreeBackgroundClick($event)"
   >
-    @if (batchError(); as err) {
-      <fpc-alert variant="danger" class="small mb-2" [message]="err" />
-    }
     @if (shouldShowInitialLoadingSpinner()) {
       <div class="d-flex justify-content-center align-items-center p-4 flex-grow-1">
         <fpc-spinner size="sm" variant="primary" />

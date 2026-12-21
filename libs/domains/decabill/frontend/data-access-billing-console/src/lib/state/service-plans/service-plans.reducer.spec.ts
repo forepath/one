@@ -177,11 +177,11 @@ describe('servicePlansReducer', () => {
 
   describe('createServicePlan', () => {
     it('should set creating to true and clear error', () => {
-      const state: ServicePlansState = { ...initialServicePlansState, error: 'Previous error' };
+      const state: ServicePlansState = { ...initialServicePlansState, mutationError: 'Previous error' };
       const newState = servicePlansReducer(state, createServicePlan({ servicePlan: {} as never }));
 
       expect(newState.creating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -205,18 +205,18 @@ describe('servicePlansReducer', () => {
       const state: ServicePlansState = { ...initialServicePlansState, creating: true };
       const newState = servicePlansReducer(state, createServicePlanFailure({ error: 'Create failed' }));
 
-      expect(newState.error).toBe('Create failed');
+      expect(newState.mutationError).toBe('Create failed');
       expect(newState.creating).toBe(false);
     });
   });
 
   describe('updateServicePlan', () => {
     it('should set updating to true and clear error', () => {
-      const state: ServicePlansState = { ...initialServicePlansState, error: 'Previous error' };
+      const state: ServicePlansState = { ...initialServicePlansState, mutationError: 'Previous error' };
       const newState = servicePlansReducer(state, updateServicePlan({ id: 'sp-1', servicePlan: {} }));
 
       expect(newState.updating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -242,18 +242,18 @@ describe('servicePlansReducer', () => {
       const state: ServicePlansState = { ...initialServicePlansState, updating: true };
       const newState = servicePlansReducer(state, updateServicePlanFailure({ error: 'Update failed' }));
 
-      expect(newState.error).toBe('Update failed');
+      expect(newState.mutationError).toBe('Update failed');
       expect(newState.updating).toBe(false);
     });
   });
 
   describe('deleteServicePlan', () => {
     it('should set deleting to true and clear error', () => {
-      const state: ServicePlansState = { ...initialServicePlansState, error: 'Previous error' };
+      const state: ServicePlansState = { ...initialServicePlansState, mutationError: 'Previous error' };
       const newState = servicePlansReducer(state, deleteServicePlan({ id: 'sp-1' }));
 
       expect(newState.deleting).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -278,7 +278,7 @@ describe('servicePlansReducer', () => {
       const state: ServicePlansState = { ...initialServicePlansState, deleting: true };
       const newState = servicePlansReducer(state, deleteServicePlanFailure({ error: 'Delete failed' }));
 
-      expect(newState.error).toBe('Delete failed');
+      expect(newState.mutationError).toBe('Delete failed');
       expect(newState.deleting).toBe(false);
     });
   });

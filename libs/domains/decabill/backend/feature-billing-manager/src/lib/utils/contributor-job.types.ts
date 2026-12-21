@@ -1,3 +1,5 @@
+import type { BillingNotificationSink } from './billing-notification-sink.types';
+
 export type ContributorJobSource = 'addon' | 'integrated' | 'script' | 'provider';
 
 export interface ContributorJobContext {
@@ -5,6 +7,11 @@ export interface ContributorJobContext {
   now: Date;
   source: ContributorJobSource;
   sourceKey: string;
+  /**
+   * Module sink bound to `sourceKey`: pass `subscriptionId` / `itemId` in the notice to reach the service owner;
+   * without a target the notice goes to admins and managers. Optional: absent in tests and older hosts.
+   */
+  notify?: BillingNotificationSink;
 }
 
 export interface ContributorJobDefinition {

@@ -54,6 +54,8 @@ export interface InvoicesState {
   historyPage: number;
   historyPageSize: number;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialInvoicesState: InvoicesState = {
@@ -81,6 +83,7 @@ export const initialInvoicesState: InvoicesState = {
   historyPage: 1,
   historyPageSize: BILLING_LIST_PAGE_SIZE,
   error: null,
+  mutationError: null,
 };
 
 export const invoicesReducer = createReducer(
@@ -174,17 +177,17 @@ export const invoicesReducer = createReducer(
   on(createInvoice, (state) => ({
     ...state,
     creating: true,
-    error: null,
+    mutationError: null,
   })),
   on(createInvoiceSuccess, (state) => ({
     ...state,
     creating: false,
-    error: null,
+    mutationError: null,
   })),
   on(createInvoiceFailure, (state, { error }) => ({
     ...state,
     creating: false,
-    error,
+    mutationError: error,
   })),
   on(loadInvoiceDetails, (state, { silent }) =>
     silent
@@ -209,7 +212,7 @@ export const invoicesReducer = createReducer(
   on(initiatePayment, (state, { invoiceRefId }) => ({
     ...state,
     payingInvoiceRefId: invoiceRefId,
-    error: null,
+    mutationError: null,
   })),
   on(initiatePaymentSuccess, (state) => ({
     ...state,
@@ -218,7 +221,7 @@ export const invoicesReducer = createReducer(
   on(initiatePaymentFailure, (state, { error }) => ({
     ...state,
     payingInvoiceRefId: null,
-    error,
+    mutationError: error,
   })),
   on(clearInvoices, () => initialInvoicesState),
 );

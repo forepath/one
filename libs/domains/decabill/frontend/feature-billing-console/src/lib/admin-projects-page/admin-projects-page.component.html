@@ -4,17 +4,6 @@
   }
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="admin-projects-bulk-result"
-      />
-    }
-
     <!-- Phone: one column at a time; md and up show Statistics and Projects side by side (as offers). Embedded: the
          list only (the statistics count all customers). -->
     @if (!embedded()) {

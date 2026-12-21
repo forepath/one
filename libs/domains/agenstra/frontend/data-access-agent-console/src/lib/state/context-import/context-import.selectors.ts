@@ -10,6 +10,10 @@ export const selectAtlassianConnections = createSelector(selectAtlassianContextI
 export const selectAtlassianContextImportLoading = createSelector(selectAtlassianContextImportState, (s) => s.loading);
 
 export const selectAtlassianContextImportError = createSelector(selectAtlassianContextImportState, (s) => s.error);
+export const selectAtlassianContextImportMutationError = createSelector(
+  selectAtlassianContextImportState,
+  (s) => s.mutationError,
+);
 
 export const selectAtlassianContextImportSaving = createSelector(selectAtlassianContextImportState, (s) => s.saving);
 

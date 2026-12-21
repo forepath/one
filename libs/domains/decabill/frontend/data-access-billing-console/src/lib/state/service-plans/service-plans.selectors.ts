@@ -21,6 +21,8 @@ export const selectServicePlansDeleting = createSelector(selectServicePlansState
 
 export const selectServicePlansError = createSelector(selectServicePlansState, (state) => state.error);
 
+export const selectServicePlansMutationError = createSelector(selectServicePlansState, (state) => state.mutationError);
+
 // Combined loading selector
 export const selectServicePlansLoadingAny = createSelector(
   selectServicePlansLoading,

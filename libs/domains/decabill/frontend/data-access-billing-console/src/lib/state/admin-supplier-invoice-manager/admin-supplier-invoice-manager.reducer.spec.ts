@@ -1,5 +1,10 @@
 import {
+  adminSupplierInvoiceManagerVoid,
+  adminSupplierInvoiceManagerVoidFailure,
+  createSupplierInvoice,
+  createSupplierInvoiceFailure,
   createSupplierInvoiceSuccess,
+  loadAdminSupplierInvoiceManagerFailure,
   loadAdminSupplierInvoiceManager,
   loadAdminSupplierInvoiceManagerSuccess,
   loadAdminSupplierInvoiceSummarySuccess,
@@ -100,5 +105,40 @@ describe('adminSupplierInvoiceManagerReducer', () => {
 
     expect(state.creating).toBe(false);
     expect(state.invoices[0].id).toBe('inv-1');
+  });
+
+  it('keeps mutation failures apart from the list load error', () => {
+    const loaded = adminSupplierInvoiceManagerReducer(
+      initialAdminSupplierInvoiceManagerState,
+      loadAdminSupplierInvoiceManagerFailure({ error: 'Load failed' }),
+    );
+
+    expect(loaded.error).toBe('Load failed');
+    expect(loaded.mutationError).toBeNull();
+
+    const creating = adminSupplierInvoiceManagerReducer(
+      { ...initialAdminSupplierInvoiceManagerState, mutationError: 'old' },
+      createSupplierInvoice({ formData: new FormData() }),
+    );
+
+    expect(creating.mutationError).toBeNull();
+
+    const failed = adminSupplierInvoiceManagerReducer(
+      creating,
+      createSupplierInvoiceFailure({ error: 'Create failed' }),
+    );
+
+    expect(failed).toEqual(expect.objectContaining({ creating: false, mutationError: 'Create failed', error: null }));
+
+    const voiding = adminSupplierInvoiceManagerReducer(failed, adminSupplierInvoiceManagerVoid({ invoiceId: 'inv-1' }));
+    const voidFailed = adminSupplierInvoiceManagerReducer(
+      voiding,
+      adminSupplierInvoiceManagerVoidFailure({ error: 'Void failed' }),
+    );
+
+    expect(voiding.mutationError).toBeNull();
+    expect(voidFailed).toEqual(
+      expect.objectContaining({ actionLoading: false, mutationError: 'Void failed', error: null }),
+    );
   });
 });

@@ -205,6 +205,11 @@ Payload: `{ silenceId, itemType, itemId, audience: "everyone", until, actorUserI
 
 These events are instance-wide (no `client_id`).
 
+### Provider notices
+
+- `provider.notice`: a pluggable provider (provisioning provider, context import provider) reported something worth knowing, for example a quota that is running low. `code` is always qualified with the provider key (`<providerKey>.<code>`), `severity` is `success`, `info`, `warning` or `danger`. The notice is also shown in the console (toast and notification center); notices are rate limited per provider and workspace
+- `provider.notice_resolved`: the provider reported that the condition behind an earlier `warning` or `danger` notice cleared (same `code` and workspace). Sent only when an open notice was resolved; the console marks the notice as resolved
+
 ## Payload examples
 
 ### `ticket.comment.created`
@@ -670,6 +675,35 @@ For a sandboxed-kvm environment `isolationLevel` is `sandboxed-kvm`, `runtime` i
 
 Delete events may omit `variable` and timestamps when only identifiers are available.
 
+### `provider.notice`
+
+```json
+{
+  "providerKey": "hetzner",
+  "code": "hetzner.quota_low",
+  "severity": "warning",
+  "clientId": null,
+  "params": { "remaining": 2 },
+  "defaultMessage": { "en": "Only 2 servers left in the project quota.", "de": "Nur noch 2 Server im Projektkontingent." }
+}
+```
+
+`clientId` is `null` when the notice does not belong to a workspace (for example while a new workspace is being provisioned). `params` holds primitive values only; `defaultMessage` is optional.
+
+### `provider.notice_resolved`
+
+```json
+{
+  "providerKey": "hetzner",
+  "code": "hetzner.quota_low",
+  "clientId": null,
+  "resolveKey": "provider:hetzner.quota_low:instance",
+  "resolvedCount": 1
+}
+```
+
+`resolveKey` is `provider:<code>:<clientId>` (`instance` without a workspace); `resolvedCount` is the number of stored notifications (one per recipient) that were resolved.
+
 ## GET endpoints
 
 Endpoints that use `GET` receive the event as query parameters. They cannot subscribe to events that carry user content or personal data (`WEBHOOK_SENSITIVE_EVENT_TYPES`):
@@ -684,6 +718,7 @@ Endpoints that use `GET` receive the event as query parameters. They cannot subs
 - Settings: `setting.*` (keys can hint at credentials)
 - Configuration: `agent_config.updated`, `agent_config.sync_failed`, `agent.autonomy_updated` (acting user, file paths, MCP server names)
 - Workspaces and isolation: `client.*` (names, descriptions, endpoints), `isolation.*` and `agent.isolation_overridden` (workspace and agent names), `egress.policy_failed` (raw error text)
+- Provider notices: `provider.notice`, `provider.notice_resolved` (codes and texts supplied by providers)
 
 `chat_message.created`, `ticket.comment.created` and `message_filter.triggered` are the documented exceptions to thin payloads: they carry the message or comment text (`message`, `body`, `messagePreview`) and are only delivered via `POST`.
 

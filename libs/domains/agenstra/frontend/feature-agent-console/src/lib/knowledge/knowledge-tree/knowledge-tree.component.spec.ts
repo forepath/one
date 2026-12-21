@@ -1,6 +1,7 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KnowledgeFacade, type KnowledgeNodeDto } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { Actions } from '@ngrx/effects';
 import { Subject } from 'rxjs';
 
@@ -11,6 +12,7 @@ describe('KnowledgeTreeComponent selection', () => {
   let fixture: ComponentFixture<KnowledgeTreeComponent>;
   let component: KnowledgeTreeComponent;
   let selectNodeSpy: jest.Mock;
+  const notify = { error: jest.fn(), warning: jest.fn() };
   const knowledgeFacadeStub = {
     deleteNode: jest.fn(),
     duplicateNode: jest.fn(),
@@ -55,6 +57,7 @@ describe('KnowledgeTreeComponent selection', () => {
       providers: [
         { provide: KnowledgeFacade, useValue: knowledgeFacadeStub },
         { provide: Actions, useValue: new Subject() },
+        { provide: NotifyService, useValue: notify },
         KnowledgeTreeClipboardService,
       ],
     })
@@ -76,6 +79,15 @@ describe('KnowledgeTreeComponent selection', () => {
 
     selectNodeSpy = jest.fn();
     component.selectNode.subscribe(selectNodeSpy);
+  });
+
+  it('reports rejected upload files as a warning toast instead of an inline alert', async () => {
+    await (
+      component as unknown as { uploadFilesToParent(files: File[], parentId: string | null): Promise<void> }
+    ).uploadFilesToParent([new File(['x'], 'tool.exe')], null);
+
+    expect(notify.warning).toHaveBeenCalledWith(expect.stringContaining('tool.exe'));
+    expect(knowledgeFacadeStub.uploadTextFiles).not.toHaveBeenCalled();
   });
 
   it('plain page click selects and emits selectNode', () => {

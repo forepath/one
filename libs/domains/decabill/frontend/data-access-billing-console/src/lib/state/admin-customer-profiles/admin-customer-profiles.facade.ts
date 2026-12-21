@@ -12,6 +12,7 @@ import {
   recomputeAdminCustomerProfileTrustScore,
   saveAdminCustomerProfileCustomData,
   updateAdminCustomerProfile,
+  clearAdminCustomerProfilesMutationError,
 } from './admin-customer-profiles.actions';
 import {
   selectAdminCustomerProfiles,
@@ -22,6 +23,7 @@ import {
   selectAdminCustomerProfileTrustScoreRefreshing,
   selectAdminCustomerProfilesDeleting,
   selectAdminCustomerProfilesError,
+  selectAdminCustomerProfilesMutationError,
   selectAdminCustomerProfilesLoading,
   selectAdminCustomerProfilesPage,
   selectAdminCustomerProfilesPageSize,
@@ -41,6 +43,8 @@ export class AdminCustomerProfilesFacade {
   readonly deleting$ = this.store.select(selectAdminCustomerProfilesDeleting);
   readonly customDataSaving$ = this.store.select(selectAdminCustomerProfilesCustomDataSaving);
   readonly error$ = this.store.select(selectAdminCustomerProfilesError);
+  /** Failed writes (create / update / delete / custom data); `error$` holds load errors only. */
+  readonly mutationError$ = this.store.select(selectAdminCustomerProfilesMutationError);
   readonly trustScoreDetail$ = this.store.select(selectAdminCustomerProfileTrustScoreDetail);
   readonly trustScoreLoading$ = this.store.select(selectAdminCustomerProfileTrustScoreLoading);
   readonly trustScoreRefreshing$ = this.store.select(selectAdminCustomerProfileTrustScoreRefreshing);
@@ -94,5 +98,9 @@ export class AdminCustomerProfilesFacade {
 
   saveCustomData(id: string, original: Record<string, string>, next: Record<string, string>): void {
     this.store.dispatch(saveAdminCustomerProfileCustomData({ id, original, next }));
+  }
+
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminCustomerProfilesMutationError());
   }
 }

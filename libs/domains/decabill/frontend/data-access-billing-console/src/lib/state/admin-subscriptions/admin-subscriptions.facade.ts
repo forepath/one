@@ -10,12 +10,14 @@ import {
   adminResumeSubscription,
   adminWithdrawSubscription,
   loadAdminSubscriptions,
+  clearAdminSubscriptionsMutationError,
 } from './admin-subscriptions.actions';
 import {
   selectAdminSubscriptions,
   selectAdminSubscriptionsCanceling,
   selectAdminSubscriptionsDeciding,
   selectAdminSubscriptionsError,
+  selectAdminSubscriptionsMutationError,
   selectAdminSubscriptionsInstantCanceling,
   selectAdminSubscriptionsLoading,
   selectAdminSubscriptionsPage,
@@ -38,10 +40,18 @@ export class AdminSubscriptionsFacade {
   readonly resuming$ = this.store.select(selectAdminSubscriptionsResuming);
   /** Confirming or declining a plan order that waits for confirmation. */
   readonly deciding$ = this.store.select(selectAdminSubscriptionsDeciding);
+  /** Load failures of the list. */
   readonly error$ = this.store.select(selectAdminSubscriptionsError);
+  /** Failures of mutations (cancel, withdraw, instant cancel, resume, confirm, decline). */
+  readonly mutationError$ = this.store.select(selectAdminSubscriptionsMutationError);
   readonly total$ = this.store.select(selectAdminSubscriptionsTotal);
   readonly page$ = this.store.select(selectAdminSubscriptionsPage);
   readonly pageSize$ = this.store.select(selectAdminSubscriptionsPageSize);
+
+  /** Clears the last mutation failure (e.g. before a dialog opens again). */
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminSubscriptionsMutationError());
+  }
 
   /** Loads page 1 (or the given page) of the filtered list; the page replaces the current rows. */
   loadSubscriptions(params?: { search?: string; userId?: string; page?: number; pageSize?: number }): void {

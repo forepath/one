@@ -21,6 +21,7 @@ export const selectAntivirusLoadingQuarantine = createSelector(
 );
 export const selectAntivirusPendingKey = createSelector(selectAntivirusState, (state) => state.pendingKey);
 export const selectAntivirusActionError = createSelector(selectAntivirusState, (state) => state.actionError);
+export const selectAntivirusSectionError = createSelector(selectAntivirusState, (state) => state.sectionError);
 export const selectAntivirusNotice = createSelector(selectAntivirusState, (state) => state.notice);
 export const selectAntivirusError = createSelector(selectAntivirusState, (state) => state.error);
 /** ClamAV is being installed or removed (started here or reported by the server). */

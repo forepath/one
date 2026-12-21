@@ -26,6 +26,7 @@ import {
   type InvoicesSummaryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -84,7 +85,6 @@ import { NextBillingDayPipe } from '../pipes/next-billing-day.pipe';
 import {
   dbBulkSummary,
   dbCopyIdItem,
-  type DbBulkResult,
   DB_DL_PREVIEW,
   DB_DL_PAY,
   DB_DL_DOWNLOAD,
@@ -95,12 +95,14 @@ import {
 } from '../shared/data-list';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceSummaryItems, invoiceTaxItems } from '../shared/invoice-totals';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagerTotal, dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { invoiceState } from '../shared/table-states';
 
 type CustomerBillingMobilePanel = 'openOverdue' | 'history';
 
-type PaymentReturnFeedback = 'waiting' | 'confirmed' | 'canceled';
+/** Inline while the payment provider has not confirmed yet; the outcome (confirmed / canceled) is a toast. */
+type PaymentReturnFeedback = 'waiting';
 
 @Component({
   selector: 'framework-billing-invoices',
@@ -146,6 +148,7 @@ export class InvoicesComponent implements OnInit {
   readonly previewInvoiceModalOpen = signal(false);
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -203,6 +206,7 @@ export class InvoicesComponent implements OnInit {
 
   readonly invoicesCreating$ = this.invoicesFacade.getInvoicesCreating$();
   readonly invoicesError$ = this.invoicesFacade.getInvoicesError$();
+  readonly invoicesMutationError$ = this.invoicesFacade.getInvoicesMutationError$();
   readonly payingInvoiceRefId$ = this.invoicesFacade.getPayingInvoiceRefId$();
   readonly invoiceDetailsLoading$ = this.invoicesFacade.getInvoiceDetailsLoading$();
   readonly invoicesSummary$ = this.invoicesFacade.getInvoicesSummary$();
@@ -239,7 +243,6 @@ export class InvoicesComponent implements OnInit {
 
   readonly selectedOpen = signal<readonly string[]>([]);
   readonly selectedHistory = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
 
   readonly invoiceMenu = (inv: InvoiceResponse): FpcMenuItem[] => {
     const menu: FpcMenuItem[] = [];
@@ -316,13 +319,24 @@ export class InvoicesComponent implements OnInit {
 
     watchBillingMutationModalClose({
       loading$: this.invoicesCreating$,
-      error$: this.invoicesError$,
+      error$: this.invoicesMutationError$,
       open: this.createInvoiceModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.createInvoiceDescription = '';
+        this.notify.success($localize`:@@featureInvoices-createdToast:Invoice created.`);
       },
     });
+
+    // Neither the create dialog nor the pay button shows the error inline: failures are toasts.
+    for (const loading$ of [this.invoicesCreating$, this.payingInvoiceRefId$.pipe(map((id) => id !== null))]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.invoicesMutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
   }
 
   private handlePaymentReturnQueryParams(): void {
@@ -335,7 +349,9 @@ export class InvoicesComponent implements OnInit {
       this.paymentReturnFeedback = 'waiting';
       this.startPaymentConfirmationPoll(subscriptionId, invoiceRefId);
     } else if (paymentParam === 'cancel') {
-      this.paymentReturnFeedback = 'canceled';
+      this.notify.warning(
+        $localize`:@@featureInvoices-paymentCanceled:Payment was canceled. You can try again from an open invoice.`,
+      );
     }
 
     if (paymentParam) {
@@ -374,7 +390,10 @@ export class InvoicesComponent implements OnInit {
       )
       .subscribe(() => {
         if (this.paymentReturnFeedback === 'waiting') {
-          this.paymentReturnFeedback = 'confirmed';
+          this.paymentReturnFeedback = null;
+          this.notify.success(
+            $localize`:@@featureInvoices-paymentConfirmed:Payment confirmed. Your invoice is marked as paid.`,
+          );
           this.cdr.detectChanges();
         }
       });
@@ -634,7 +653,7 @@ export class InvoicesComponent implements OnInit {
       this.saveBlob(blob, `${inv.invoiceNumber ?? inv.id}.pdf`);
     });
 
-    this.bulkResult.set(dbBulkSummary(result, (inv) => this.invoiceDisplayTitle(inv)));
+    this.notify.result(dbBulkSummary(result, (inv) => this.invoiceDisplayTitle(inv)));
     this.selectedOpen.set([]);
     this.selectedHistory.set([]);
   }

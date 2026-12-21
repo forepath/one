@@ -4,7 +4,8 @@ import {
   ProjectMilestonesService,
   type ProjectMilestoneResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ProjectMilestonesPanelComponent } from './project-milestones-panel.component';
 
@@ -23,20 +24,36 @@ describe('ProjectMilestonesPanelComponent (data table)', () => {
   let service: { lock: jest.Mock; delete: jest.Mock };
   let facade: { load: jest.Mock } & Record<string, unknown>;
   let component: ProjectMilestonesPanelComponent;
+  let notify: Record<string, jest.Mock>;
+  let saving$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
     service = { lock: jest.fn(), delete: jest.fn() };
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    saving$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     facade = {
       milestones$: of([milestone('m1'), milestone('m2'), milestone('m3', { lockedAt: '2026-10-01T00:00:00Z' })]),
       loading$: of(false),
-      saving$: of(false),
+      saving$,
       error$: of(null),
+      mutationError$,
       load: jest.fn(),
+      lock: jest.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
         { provide: ProjectMilestonesFacade, useValue: facade },
         { provide: ProjectMilestonesService, useValue: service },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ProjectMilestonesPanelComponent());
@@ -68,7 +85,31 @@ describe('ProjectMilestonesPanelComponent (data table)', () => {
 
     expect(service.lock).toHaveBeenCalledTimes(2);
     expect(service.lock).toHaveBeenCalledWith('p1', 'm1');
-    expect(component.bulkResult()?.message).toMatch(/1 done\. 1 not allowed/);
+    expect(notify['result']).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/1 done\. 1 not allowed/) }),
+    );
     expect(facade.load).toHaveBeenCalledWith('p1');
+  });
+
+  it('toasts dialog and row Lock outcomes (failures keep the dialog open)', () => {
+    component.ngOnInit();
+
+    component.editModalOpen.set(true);
+    saving$.next(true);
+    mutationError$.next('Saving failed');
+    saving$.next(false);
+    expect(notify['error']).toHaveBeenCalledWith('Saving failed');
+    expect(component.editModalOpen()).toBe(true);
+
+    saving$.next(true);
+    mutationError$.next(null);
+    saving$.next(false);
+    expect(notify['success']).toHaveBeenLastCalledWith('Milestone saved.');
+    expect(component.editModalOpen()).toBe(false);
+
+    component.lockMilestone('m1');
+    saving$.next(true);
+    saving$.next(false);
+    expect(notify['success']).toHaveBeenLastCalledWith('Milestone locked.');
   });
 });

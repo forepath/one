@@ -31,6 +31,7 @@ import {
   selectProjectsCreating,
   selectProjectsDeleting,
   selectProjectsError,
+  selectProjectsMutationError,
   selectProjectsLoading,
   selectProjectsLoadingDetail,
   selectProjectsLoadingSummary,
@@ -62,6 +63,8 @@ export class ProjectsFacade {
   /** Result of the last successful bill effort run (null until billed, reset when another project loads). */
   readonly lastBillResult$ = this.store.select(selectProjectsLastBillResult);
   readonly error$ = this.store.select(selectProjectsError);
+  /** Failure of the last admin create / update / delete or bill effort run (`error$` covers loads only). */
+  readonly mutationError$ = this.store.select(selectProjectsMutationError);
   readonly total$ = this.store.select(selectProjectsTotal);
   readonly page$ = this.store.select(selectProjectsPage);
   readonly pageSize$ = this.store.select(selectProjectsPageSize);

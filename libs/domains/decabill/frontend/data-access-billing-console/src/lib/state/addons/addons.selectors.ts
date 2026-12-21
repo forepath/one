@@ -14,6 +14,8 @@ export const selectAddonsCreating = createSelector(selectAddonsState, (state) =>
 export const selectAddonsUpdating = createSelector(selectAddonsState, (state) => state.updating);
 export const selectAddonsDeleting = createSelector(selectAddonsState, (state) => state.deleting);
 export const selectAddonsError = createSelector(selectAddonsState, (state) => state.error);
+
+export const selectAddonsMutationError = createSelector(selectAddonsState, (state) => state.mutationError);
 export const selectAddonsLoadingAny = createSelector(
   selectAddonsState,
   (state) => state.loading || state.loadingAddon || state.creating || state.updating || state.deleting,

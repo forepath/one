@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
@@ -11,6 +20,7 @@ import {
   type AdminFileVerifyResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -29,6 +39,7 @@ import {
 import { combineLatest, map } from 'rxjs';
 
 import { hideBillingModal, showBillingModal } from '../billing-modal';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   BillingTenantSwitchComponent,
   type BillingTenantSwitchOption,
@@ -66,6 +77,7 @@ interface TreeNodeView {
 })
 export class AdminFileManagerPageComponent implements OnInit {
   private readonly facade = inject(AdminFileManagerFacade);
+  private readonly notify = inject(NotifyService);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
@@ -88,6 +100,7 @@ export class AdminFileManagerPageComponent implements OnInit {
   readonly verifyFileInputKey = signal(0);
   readonly documentIdInput = signal('');
 
+  private readonly destroyRef = inject(DestroyRef);
   readonly view$ = this.facade.view$;
   readonly viewTenantId$ = this.facade.viewTenantId$;
   readonly error$ = this.facade.error$;
@@ -120,6 +133,13 @@ export class AdminFileManagerPageComponent implements OnInit {
   private readonly verifyResult = toSignal(this.verifyResult$, { initialValue: null });
 
   constructor() {
+    // Downloads from the tree run without a dialog: a failure becomes an error toast.
+    watchMutationFeedback({
+      loading$: this.facade.downloadLoading$,
+      error$: this.facade.downloadError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     effect(() => {
       if (!this.verifyResult()) {
         return;

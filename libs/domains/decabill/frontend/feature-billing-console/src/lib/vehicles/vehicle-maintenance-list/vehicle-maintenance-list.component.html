@@ -1,9 +1,3 @@
-@if (mutationError(); as error) {
-  @if (!itemFormOpen() && !recordFormOpen() && !confirmDeleteOpen()) {
-    <fpc-alert [flush]="true" variant="danger" [message]="error" />
-  }
-}
-
 @if (vehicleId()) {
   <!-- Maintenance state of the vehicle: stays the same when the schedule / history tab changes, and keeps the detail
        tab row and this tab row apart. -->

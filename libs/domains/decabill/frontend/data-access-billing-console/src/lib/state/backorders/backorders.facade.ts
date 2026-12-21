@@ -17,6 +17,7 @@ import {
   selectBackordersCount,
   selectBackordersEntities,
   selectBackordersError,
+  selectBackordersMutationError,
   selectBackordersHasMore,
   selectBackordersLoading,
   selectBackordersLoadingAny,
@@ -58,6 +59,11 @@ export class BackordersFacade {
 
   getBackordersError$(): Observable<string | null> {
     return this.store.select(selectBackordersError);
+  }
+
+  /** Failure of the last retry / cancel (`getBackordersError$` covers loads only). */
+  getBackordersMutationError$(): Observable<string | null> {
+    return this.store.select(selectBackordersMutationError);
   }
 
   getBackordersCount$(): Observable<number> {

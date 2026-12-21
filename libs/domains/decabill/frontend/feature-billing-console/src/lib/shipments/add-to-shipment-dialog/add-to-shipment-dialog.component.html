@@ -1,10 +1,10 @@
 <fpc-modal size="lg" [(open)]="open" [title]="title" data-testid="add-to-shipment-modal">
   <div class="d-flex flex-column gap-3">
     @if (mutationError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="add-to-shipment-error" />
+      <fpc-alert flush variant="danger" [message]="message" data-testid="add-to-shipment-error" />
     }
     @if (loadError(); as message) {
-      <fpc-alert class="d-block" variant="danger" [message]="message" data-testid="add-to-shipment-load-error" />
+      <fpc-alert flush variant="danger" [message]="message" data-testid="add-to-shipment-load-error" />
     }
     @if (request(); as current) {
       <fpc-item-card

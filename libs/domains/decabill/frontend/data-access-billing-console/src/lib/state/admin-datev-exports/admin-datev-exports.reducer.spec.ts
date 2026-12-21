@@ -1,4 +1,6 @@
 import {
+  downloadDatevExport,
+  downloadDatevExportFailure,
   loadAdminDatevExports,
   loadAdminDatevExportsSuccess,
   resolveQueuedDatevExports,
@@ -197,5 +199,18 @@ describe('selectAdminDatevExportDisplayItems', () => {
     expect(items[0]).toEqual(
       expect.objectContaining({ kind: 'queued', scope: 'unified', periodYear: 2026, periodMonth: 1 }),
     );
+  });
+
+  it('keeps download failures apart from load errors', () => {
+    const downloading = adminDatevExportsReducer(
+      { ...initialAdminDatevExportsState, downloadError: 'old' },
+      downloadDatevExport({ exportId: 'exp-1' }),
+    );
+
+    expect(downloading).toEqual(expect.objectContaining({ downloadLoading: true, downloadError: null }));
+
+    const failed = adminDatevExportsReducer(downloading, downloadDatevExportFailure({ error: 'Gone' }));
+
+    expect(failed).toEqual(expect.objectContaining({ downloadLoading: false, downloadError: 'Gone', error: null }));
   });
 });

@@ -84,10 +84,13 @@ describe('metersReducer', () => {
 
     expect(created.entities).toEqual([meter]);
     expect(createFailed.creating).toBe(false);
+    expect(createFailed.mutationError).toBe('Create failed');
+    expect(createFailed.error).toBeNull();
     expect(updated.entities[0].name).toBe('Updated');
     expect(updateFailed.updating).toBe(false);
     expect(deleted.entities).toEqual([]);
     expect(deleteFailed.deleting).toBe(false);
+    expect(deleteFailed.mutationError).toBe('Delete failed');
     expect(cleared.selectedMeter).toBeNull();
   });
 });

@@ -27,11 +27,17 @@ import {
   usesStaticCredential,
 } from '@forepath/identity/frontend';
 import { ActionCenterFacade } from '@forepath/shared/frontend/data-access-action-center';
+import { NotificationCenterFacade } from '@forepath/shared/frontend/data-access-notification-center';
 import { AdminUpdatesFacade } from '@forepath/shared/frontend/data-access-updates';
 import {
   ActionCenterPanelComponent,
   ActionCenterToggleComponent,
 } from '@forepath/shared/frontend/feature-action-center';
+import {
+  NotificationCenterPanelComponent,
+  NotificationCenterToggleComponent,
+  NotificationToastHostComponent,
+} from '@forepath/shared/frontend/feature-notification-center';
 import {
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -57,6 +63,7 @@ import { CartToggleComponent } from '../cart/cart-toggle/cart-toggle.component';
 import { collectContributorNavItems } from '../contributors/contributor-ui.registry';
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
+import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
 import { ThemeService } from '../theme.service';
 
 import { CONSOLE_MODE_HOME, isAppsAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
@@ -80,6 +87,10 @@ import { contributorNavLinkActive } from './nav-link-active';
     FpcThemeSwitcherComponent,
     ActionCenterPanelComponent,
     ActionCenterToggleComponent,
+    NotificationCenterPanelComponent,
+    CustomerEventsPreferenceComponent,
+    NotificationCenterToggleComponent,
+    NotificationToastHostComponent,
     CartPanelComponent,
     CartToggleComponent,
   ],
@@ -97,6 +108,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   private readonly offersFacade = inject(OffersFacade);
   private readonly adminUpdatesFacade = inject(AdminUpdatesFacade);
   private readonly actionCenterFacade = inject(ActionCenterFacade);
+  private readonly notificationCenterFacade = inject(NotificationCenterFacade);
   private readonly cartFacade = inject(CartFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
@@ -250,6 +262,8 @@ export class BillingConsoleContainerComponent implements OnInit {
     initialValue: false,
   });
   readonly actionCenterOpen = toSignal(this.actionCenterFacade.panelOpen$, { initialValue: false });
+  /** The notification center (top-bar bell + right sidebar) for every signed-in user. */
+  readonly notificationCenterOpen = toSignal(this.notificationCenterFacade.panelOpen$, { initialValue: false });
   /** The cart (top-bar toggle + right sidebar) for every signed-in user; it never shares the sidebar with the to-dos. */
   readonly signedIn = toSignal(this.authenticationFacade.isAuthenticated$, { initialValue: false });
   readonly cartOpen = toSignal(this.cartFacade.panelOpen$, { initialValue: false });
@@ -536,21 +550,44 @@ export class BillingConsoleContainerComponent implements OnInit {
       });
     this.destroyRef.onDestroy(() => this.cartFacade.disconnect());
 
-    // Cart and to-dos share the right-hand sidebar: the one opened last closes the other.
-    let cartWasOpen = false;
-
-    combineLatest([this.cartFacade.panelOpen$, this.actionCenterFacade.panelOpen$])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([cartOpen, actionCenterOpen]) => {
-        if (cartOpen && actionCenterOpen) {
-          if (cartWasOpen) {
-            this.cartFacade.close();
-          } else {
-            this.actionCenterFacade.setPanelOpen(false);
-          }
+    // Live notifications (toasts + notification center) for every signed-in user; sign-out forgets them.
+    this.authenticationFacade.isAuthenticated$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((isAuthenticated) => {
+        if (isAuthenticated) {
+          this.notificationCenterFacade.connect();
+        } else {
+          this.notificationCenterFacade.disconnect();
         }
+      });
+    this.destroyRef.onDestroy(() => this.notificationCenterFacade.disconnect());
 
-        cartWasOpen = cartOpen;
+    // Cart, to-dos and notifications share the right-hand sidebar: the one opened last closes the others.
+    let previouslyOpen: readonly boolean[] = [false, false, false];
+    const closers = [
+      () => this.cartFacade.close(),
+      () => this.actionCenterFacade.setPanelOpen(false),
+      () => this.notificationCenterFacade.setPanelOpen(false),
+    ];
+
+    combineLatest([
+      this.cartFacade.panelOpen$,
+      this.actionCenterFacade.panelOpen$,
+      this.notificationCenterFacade.panelOpen$,
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((open) => {
+        const opened = open.findIndex((isOpen, index) => isOpen && !previouslyOpen[index]);
+
+        previouslyOpen = open;
+
+        if (opened >= 0) {
+          open.forEach((isOpen, index) => {
+            if (isOpen && index !== opened) {
+              closers[index]();
+            }
+          });
+        }
       });
 
     // On the checkout page the cart sidebar stays closed (opening it there, e.g. from the top bar, does nothing).

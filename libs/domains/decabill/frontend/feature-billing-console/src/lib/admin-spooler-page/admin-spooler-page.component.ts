@@ -16,8 +16,8 @@ import {
   type SpoolJobStatus,
   type SpoolOutputTarget,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   fpcCopyText,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
@@ -91,18 +91,13 @@ const STATUS_STATES: Record<SpoolJobStatus, FpcTableState> = {
   selector: 'framework-admin-spooler-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    FpcAlertComponent,
-    FpcDataTableComponent,
-    FpcEmptyStateComponent,
-    FpcPageHeaderComponent,
-    FpcTableCellDirective,
-  ],
+  imports: [FpcDataTableComponent, FpcEmptyStateComponent, FpcPageHeaderComponent, FpcTableCellDirective],
   templateUrl: './admin-spooler-page.component.html',
 })
 export class AdminSpoolerPageComponent implements OnInit {
   private readonly spooler = inject(AdminSpoolerService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureAdminSpooler-title:Spooler`;
   readonly views: FpcTableView[] = [
@@ -119,7 +114,6 @@ export class AdminSpoolerPageComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   /** Result of the last row action (retry, cancel, download). */
-  readonly notice = signal<{ tone: 'success' | 'danger'; message: string } | null>(null);
   readonly hasActiveJobs = computed(() =>
     this.items().some((job) => job.status === 'queued' || job.status === 'processing'),
   );
@@ -245,7 +239,7 @@ export class AdminSpoolerPageComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (blob) => this.saveBlob(blob, job.fileName ?? `${job.id}.pdf`),
-        error: (error: Error) => this.notice.set({ tone: 'danger', message: error.message }),
+        error: (error: unknown) => this.notify.error(error),
       });
   }
 
@@ -254,17 +248,14 @@ export class AdminSpoolerPageComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.notice.set({
-            tone: 'success',
-            message:
-              action === 'retry'
-                ? $localize`:@@featureAdminSpooler-retried:The job was queued again.`
-                : $localize`:@@featureAdminSpooler-cancelled:The job was cancelled.`,
-          });
+          this.notify.success(
+            action === 'retry'
+              ? $localize`:@@featureAdminSpooler-retried:The job was queued again.`
+              : $localize`:@@featureAdminSpooler-cancelled:The job was cancelled.`,
+          );
           this.paging.reload();
         },
-        error: (error: { error?: { message?: string }; message?: string }) =>
-          this.notice.set({ tone: 'danger', message: error.error?.message ?? error.message ?? 'Request failed' }),
+        error: (error: unknown) => this.notify.error(error),
       });
   }
 

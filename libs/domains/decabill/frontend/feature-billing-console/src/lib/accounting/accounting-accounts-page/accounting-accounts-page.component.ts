@@ -10,7 +10,7 @@ import {
   untracked,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AccountingFacade,
@@ -26,6 +26,7 @@ import {
   type AccountingTaxCodeKind,
   type AccountingTrialBalanceRow,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -60,6 +61,7 @@ import { NgApexchartsModule } from 'ng-apexcharts';
 import { formatBillingDate, formatBillingDateRange } from '../../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { DB_DL_DELETE, DB_DL_EDIT } from '../../shared/data-list';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -155,6 +157,7 @@ export class AccountingAccountsPageComponent implements OnInit {
   private readonly facade = inject(AccountingFacade);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   /** Functional currency of the books (trial balance and ledger amounts). */
   readonly functionalCurrency = toSignal(this.facade.functionalCurrency$, { initialValue: null as string | null });
 
@@ -179,9 +182,6 @@ export class AccountingAccountsPageComponent implements OnInit {
   });
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
   readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
-  readonly lastMutation = toSignal(this.facade.lastMutation$, {
-    initialValue: null,
-  });
 
   readonly selectedChartId = signal('');
   readonly chartFiltersOpen = signal(false);
@@ -288,11 +288,6 @@ export class AccountingAccountsPageComponent implements OnInit {
 
   readonly importModalOpen = signal(false);
   readonly importFile = signal<File | null>(null);
-  readonly importResult = computed<AccountingAccountImportResult | null>(() => {
-    const last = this.lastMutation();
-
-    return last?.kind === 'importAccounts' ? (last.result as AccountingAccountImportResult) : null;
-  });
 
   // ---- Tax codes ----
 
@@ -460,6 +455,24 @@ export class AccountingAccountsPageComponent implements OnInit {
         destroyRef: this.destroyRef,
       });
     }
+
+    // Failures of row actions (activate, deactivate, delete) become toasts; open modals show theirs inline.
+    watchMutationFeedback({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => this.accountModalOpen() || this.taxCodeModalOpen() || this.importModalOpen(),
+    });
+    this.facade.lastMutation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((last) => {
+      if (last?.kind !== 'importAccounts') return;
+
+      const result = last.result as AccountingAccountImportResult;
+
+      this.notify.success(
+        $localize`:@@featureAccountingAccounts-importResult:Import finished: ${result.created}:INTERPOLATION: created, ${result.updated}:INTERPOLATION_1: updated, ${result.skipped}:INTERPOLATION_2: skipped.`,
+      );
+    });
   }
 
   onChartFiltersOpenChange(open: boolean): void {

@@ -10,14 +10,14 @@
       </div>
 
       @if (!isUsersAuth) {
-        <fpc-alert variant="info">
+        <fpc-alert flush variant="info">
           <ng-container i18n="@@featureLogin2fa-authNotAvailable"
             >Two-factor login is not available for this authentication method.</ng-container
           >
           <a routerLink="/login" class="alert-link" i18n="@@featureLogin2fa-returnToLogin">Return to login</a>
         </fpc-alert>
       } @else if (missingPassword || !email) {
-        <fpc-alert variant="warning">
+        <fpc-alert flush variant="warning">
           <ng-container i18n="@@featureLogin2fa-sessionExpired"
             >Your sign-in session expired. Please sign in again.</ng-container
           >
@@ -26,7 +26,7 @@
       } @else {
         <form (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
           @if (error$ | async; as error) {
-            <fpc-alert variant="danger" [message]="error" />
+            <fpc-alert flush variant="danger" [message]="error" />
           }
 
           <p class="mb-3" i18n="@@featureLogin2fa-intro">

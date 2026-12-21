@@ -43,6 +43,7 @@ import {
   type TaxPreviewRates,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, AuthService, type UserResponseDto } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -127,14 +128,8 @@ import {
   hasProjectTargetHours,
   type ProjectSummaryProgressBar,
 } from '../project-summary-progress.utils';
-import {
-  dbBulkSummary,
-  dbCopyIdItem,
-  type DbBulkResult,
-  DB_DL_EDIT,
-  DB_DL_DELETE,
-  DB_DL_VOID,
-} from '../shared/data-list';
+import { dbBulkSummary, dbCopyIdItem, DB_DL_EDIT, DB_DL_DELETE, DB_DL_VOID } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { timeEntryBillingState } from '../shared/table-states';
 import { VehicleTripFormComponent } from '../vehicles/vehicle-trip-form/vehicle-trip-form.component';
 import { VehicleVoidDialogComponent } from '../vehicles/vehicle-void-dialog/vehicle-void-dialog.component';
@@ -233,6 +228,7 @@ export class ProjectDetailPageComponent implements OnInit {
   private readonly timeEntriesFacade = inject(ProjectTimeEntriesFacade);
   private readonly socketFacade = inject(ProjectBoardSocketFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly authService = inject(AuthService);
 
@@ -267,13 +263,15 @@ export class ProjectDetailPageComponent implements OnInit {
   readonly billing$ = this.projectsFacade.billing$;
   readonly lastBillResult$ = this.projectsFacade.lastBillResult$;
   /** Success message of the last bill effort run that the user closed (hidden until the next run). */
-  readonly dismissedBillResult = signal<BillProjectTimeResponse | null>(null);
   readonly error$ = this.projectsFacade.error$;
+  /** Failure of the last bill effort run (inline in the bill dialog). */
+  readonly billError$ = this.projectsFacade.mutationError$;
 
   readonly timeEntries$ = this.timeEntriesFacade.entries$;
   readonly timeLoading$ = this.timeEntriesFacade.loading$;
   readonly timeSaving$ = this.timeEntriesFacade.saving$;
   readonly timeError$ = this.timeEntriesFacade.error$;
+  readonly timeMutationError$ = this.timeEntriesFacade.mutationError$;
   private readonly timeEntriesService = inject(ProjectTimeEntriesService);
   readonly timeEntries = toSignal(this.timeEntriesFacade.entries$, { initialValue: [] as ProjectTimeEntryResponse[] });
   readonly timeLoading = toSignal(this.timeEntriesFacade.loading$, { initialValue: false });
@@ -369,7 +367,6 @@ export class ProjectDetailPageComponent implements OnInit {
 
   readonly selectedTimeEntries = signal<readonly string[]>([]);
   readonly confirmTimeBulkDelete = signal(false);
-  readonly timeBulkResult = signal<DbBulkResult | null>(null);
   /** Billed entries are locked: only unbilled ones can be deleted. */
   readonly deletableTimeSelection = computed(() => {
     const ids = new Set(this.selectedTimeEntries());
@@ -787,8 +784,9 @@ export class ProjectDetailPageComponent implements OnInit {
         showBillingModal(this.billTimeModalOpen);
         queueMicrotask(() => this.billTimeSubscriptionSelect?.reset());
       },
-      error: () => {
+      error: (error: unknown) => {
         this.billBoundsLoading.set(false);
+        this.notify.error(error, { fallback: this.boundsLoadFailedMessage() });
       },
     });
   }
@@ -813,8 +811,9 @@ export class ProjectDetailPageComponent implements OnInit {
         this.effortReportBoundsLoading.set(false);
         showBillingModal(this.effortReportModalOpen);
       },
-      error: () => {
+      error: (error: unknown) => {
         this.effortReportBoundsLoading.set(false);
+        this.notify.error(error, { fallback: this.boundsLoadFailedMessage() });
       },
     });
   }
@@ -851,6 +850,10 @@ export class ProjectDetailPageComponent implements OnInit {
           );
         },
       });
+  }
+
+  private boundsLoadFailedMessage(): string {
+    return $localize`:@@featureProjectDetail-boundsLoadFailedToast:The unbilled effort of the project could not be loaded.`;
   }
 
   isEffortReportFormValid(): boolean {
@@ -902,7 +905,6 @@ export class ProjectDetailPageComponent implements OnInit {
       dto.note = note;
     }
 
-    this.dismissedBillResult.set(null);
     this.projectsFacade.billProjectTime(this.projectId, dto, this.billDeliveryChoice() === 'letter');
   }
 
@@ -950,11 +952,6 @@ export class ProjectDetailPageComponent implements OnInit {
     return parts.join(' ');
   }
 
-  /** Shows the success message of the last run until it is closed. */
-  visibleBillResult(result: BillProjectTimeResponse | null | undefined): BillProjectTimeResponse | null {
-    return result && result !== this.dismissedBillResult() ? result : null;
-  }
-
   openTripsLogbook(): void {
     if (!this.projectId || !this.isAdminView()) return;
 
@@ -977,7 +974,7 @@ export class ProjectDetailPageComponent implements OnInit {
         this.tripFormTrip.set(trip);
         this.tripFormOpen.set(true);
       },
-      error: () => this.tripsError.set($localize`:@@featureProjectDetail-tripLoadFailed:Failed to load the trip.`),
+      error: () => this.notify.error($localize`:@@featureProjectDetail-tripLoadFailed:Failed to load the trip.`),
     });
   }
 
@@ -1009,6 +1006,7 @@ export class ProjectDetailPageComponent implements OnInit {
         next: () => {
           this.tripVoidOpen.set(false);
           this.tripVoidTarget = null;
+          this.notify.success($localize`:@@featureProjectDetail-tripVoidedToast:Trip voided.`);
           this.onTripSaved();
         },
         error: (error: unknown) => {
@@ -1235,7 +1233,7 @@ export class ProjectDetailPageComponent implements OnInit {
       firstValueFrom(this.timeEntriesService.delete(projectId, entry.id)),
     );
 
-    this.timeBulkResult.set(dbBulkSummary(result, (entry) => this.timeEntryTitle(entry)));
+    this.notify.result(dbBulkSummary(result, (entry) => this.timeEntryTitle(entry)));
     this.selectedTimeEntries.set([]);
     this.reloadTimeEntries();
   }
@@ -1461,16 +1459,34 @@ export class ProjectDetailPageComponent implements OnInit {
   }
 
   private registerTimeEntryModalCloseWatchers(): void {
+    // Registered before the close watchers (which close the dialog): the open dialog names the outcome. The time
+    // dialogs show no inline error, so failures become error toasts while the dialog stays open; mutations of the
+    // embedded board (same store slice) are left to the board.
+    watchMutationFeedback({
+      loading$: this.timeSaving$,
+      error$: this.timeMutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => !this.timeModalOpen(),
+      success: () =>
+        this.createTimeModalOpen()
+          ? $localize`:@@featureProjectDetail-timeEntryCreatedToast:Time entry added.`
+          : this.editTimeModalOpen()
+            ? $localize`:@@featureProjectDetail-timeEntrySavedToast:Time entry saved.`
+            : this.deleteTimeModalOpen()
+              ? $localize`:@@featureProjectDetail-timeEntryDeletedToast:Time entry deleted.`
+              : null,
+    });
     watchBillingMutationModalClose({
       loading$: this.timeSaving$,
-      error$: this.timeError$,
+      error$: this.timeMutationError$,
       open: this.createTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => this.resetTimeForm(),
     });
     watchBillingMutationModalClose({
       loading$: this.timeSaving$,
-      error$: this.timeError$,
+      error$: this.timeMutationError$,
       open: this.editTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -1479,7 +1495,7 @@ export class ProjectDetailPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.timeSaving$,
-      error$: this.timeError$,
+      error$: this.timeMutationError$,
       open: this.deleteTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -1488,13 +1504,21 @@ export class ProjectDetailPageComponent implements OnInit {
     });
   }
 
+  private timeModalOpen(): boolean {
+    return this.createTimeModalOpen() || this.editTimeModalOpen() || this.deleteTimeModalOpen();
+  }
+
   private registerBillTimeModalCloseWatcher(): void {
+    // Failures stay inline in the bill dialog; the result of a successful run becomes a success toast.
     watchBillingMutationModalClose({
       loading$: this.billing$,
-      error$: this.error$,
+      error$: this.billError$,
       open: this.billTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.lastBillResult$.pipe(take(1)).subscribe((result) => {
+          if (result) this.notify.success(this.billResultMessage(result));
+        });
         this.resetBillTimeCustomFields();
 
         if (this.projectId && this.activeTab() === 'time') {

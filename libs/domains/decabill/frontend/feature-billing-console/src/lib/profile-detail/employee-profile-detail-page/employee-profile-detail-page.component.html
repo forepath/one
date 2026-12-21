@@ -84,9 +84,6 @@
   @if (error(); as message) {
     <fpc-alert [flush]="true" variant="danger" [message]="message" />
   }
-  @if (notice(); as message) {
-    <fpc-alert [flush]="true" variant="success" [message]="message" [dismissible]="true" (closed)="notice.set(null)" />
-  }
 
   @if (overview(); as o) {
     <fpc-summary-bar [columns]="6" data-testid="profile-detail-kpis">
@@ -173,16 +170,10 @@
                           [account]="o.account ?? null"
                           (changed)="onAccountChanged()"
                           (accountDeleted)="onAccountChanged()"
-                          (notified)="accountNotice.set($event); accountError.set(null)"
-                          (failed)="accountError.set($event); accountNotice.set(null)"
                         />
                       }
                       @if (overview(); as o) {
-                        <framework-profile-account-panel
-                          [account]="o.account ?? null"
-                          [(notice)]="accountNotice"
-                          [(error)]="accountError"
-                        />
+                        <framework-profile-account-panel [account]="o.account ?? null" />
                       } @else {
                         <fpc-empty-state size="sm" loading />
                       }

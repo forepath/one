@@ -193,7 +193,7 @@
 
 <fpc-modal [(open)]="odometerOpen" size="lg" [title]="odometerLabel" data-testid="vehicle-odometer-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <p class="small text-body-secondary" i18n="@@featureVehicleDetail-odometerHint">
     For example at a handover or inspection. Only a higher reading than the current one can be recorded.
@@ -250,7 +250,7 @@
 
 <fpc-modal [(open)]="logbookOpen" size="lg" [title]="logbookLabel" data-testid="vehicle-logbook-modal">
   @if (downloadError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <p class="small text-body-secondary" i18n="@@featureVehicleDetail-logbookHint">
     The logbook of a calendar year with every trip, correction and void, as kept for the tax office.

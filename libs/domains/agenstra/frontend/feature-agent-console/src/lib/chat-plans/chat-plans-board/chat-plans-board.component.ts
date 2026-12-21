@@ -27,6 +27,7 @@ import {
   type ChatPlanResponse,
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -55,6 +56,7 @@ import { chatPlanStateBadgeColor, chatPlanStateLabel } from '../../chat/chat-pla
 import { resolveNamedDisplayLabel } from '../../display-name.util';
 import { KnowledgeEditorComponent } from '../../knowledge/knowledge-editor/knowledge-editor.component';
 import { agCopyIdItem, agOpenItem } from '../../shared/data-list';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-chip.component';
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import {
@@ -211,6 +213,7 @@ export class ChatPlansBoardComponent implements AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly locale = inject(LOCALE_ID);
   private readonly markdownParser = signal<MarkdownParser | null>(null);
@@ -242,7 +245,10 @@ export class ChatPlansBoardComponent implements AfterViewInit {
   readonly selectedPlan = toSignal(this.chatPlansFacade.selectedPlan$, { initialValue: null });
   readonly selectedPlanLoading = toSignal(this.chatPlansFacade.selectedPlanLoading$, { initialValue: false });
   readonly saving = toSignal(this.chatPlansFacade.saving$, { initialValue: false });
+  /** Load failures (page alert). */
   readonly error = toSignal(this.chatPlansFacade.error$, { initialValue: null });
+  /** Failure of the last save; a conflict stays inline next to the editor, other failures are toasts. */
+  readonly mutationError = toSignal(this.chatPlansFacade.mutationError$, { initialValue: null });
   readonly conflict = toSignal(this.chatPlansFacade.conflict$, { initialValue: false });
   readonly activityLoadingPlanId = toSignal(this.chatPlansFacade.activityLoadingPlanId$, { initialValue: null });
 
@@ -342,6 +348,14 @@ export class ChatPlansBoardComponent implements AfterViewInit {
 
   constructor() {
     this.clientsFacade.loadClients();
+    watchMutationFeedback({
+      loading$: this.chatPlansFacade.saving$,
+      error$: this.chatPlansFacade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: $localize`:@@featureChatPlans-planSaved:Plan saved.`,
+      inline: () => this.conflict(),
+    });
     void import('marked').then((module) => this.markdownParser.set(module.marked));
 
     toObservable(this.workspaceSwitchSearch)

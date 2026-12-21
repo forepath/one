@@ -11,16 +11,6 @@
     @if (articleOrdersError$ | async; as err) {
       <fpc-alert [flush]="true" variant="danger" [message]="err" />
     }
-    @if (articleOrderWithdrawalNotice(); as notice) {
-      <fpc-alert
-        [flush]="true"
-        variant="success"
-        [message]="notice"
-        [dismissible]="true"
-        (closed)="articleOrderWithdrawalNotice.set(null)"
-        data-testid="article-order-withdrawal-notice"
-      />
-    }
 
     <fpc-summary-bar [columns]="7">
       <fpc-summary-card icon="stack" [label]="summaryTotalLabel">
@@ -139,16 +129,6 @@
       </fpc-alert>
     }
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="subscriptions-bulk-result"
-      />
-    }
     <!-- Routed tabs: Subscriptions | Article orders (both server paging) | Backorders (plans and articles) | Shipments. -->
     @switch (mobilePanel()) {
       @case ('subscriptions') {
@@ -758,13 +738,13 @@
                             <framework-plan-goods-list [articles]="planArticles.articles" />
                           }
                           @if (orderGoodsOutOfStock()) {
-                            <fpc-alert class="mb-0" variant="danger">
+                            <fpc-alert flush variant="danger">
                               <span i18n="@@featureShop-planGoodsOutOfStock"
                                 >Goods of this plan are out of stock. The plan cannot be ordered right now.</span
                               >
                             </fpc-alert>
                           } @else if (orderGoodsOnBackorder()) {
-                            <fpc-alert class="mb-0" variant="info">
+                            <fpc-alert flush variant="info">
                               <span i18n="@@featureShop-planGoodsBackorderCart"
                                 >Goods of this plan are not in stock. The order becomes a backorder and starts as soon
                                 as stock is available.</span
@@ -774,7 +754,7 @@
                         </div>
                       }
                       @if (orderPlanNeedsConfirmation(selectedPlan)) {
-                        <fpc-alert class="mt-3 mb-0" variant="info">
+                        <fpc-alert flush variant="info">
                           <span i18n="@@featureShop-planNeedsConfirmation"
                             >The provider confirms this order before it starts. Nothing is billed until then.</span
                           >
@@ -947,7 +927,7 @@
                             >
                           </div>
                         } @else if (orderProvisioningOptionsError) {
-                          <fpc-alert class="py-2 mb-0 small" variant="danger"
+                          <fpc-alert flush class="small" variant="danger"
                             ><span i18n="@@featureSubscriptions-provisioningOptionsError"
                               >Could not load provisioning options for this plan. Choose another plan or try
                               again.</span
@@ -997,7 +977,7 @@
                                 >
                               </div>
                             } @else if (orderCustomOrderFieldsError) {
-                              <fpc-alert class="py-2 mb-0 small" variant="danger"
+                              <fpc-alert flush class="small" variant="danger"
                                 ><span i18n="@@featureSubscriptions-customOrderFieldsError"
                                   >Could not load configuration fields for this option.</span
                                 ></fpc-alert
@@ -1763,14 +1743,14 @@
                           </div>
                         }
                         @if (orderPlanNeedsConfirmation(plan)) {
-                          <fpc-alert class="mb-3" variant="info">
+                          <fpc-alert flush variant="info">
                             <span i18n="@@featureShop-planNeedsConfirmation"
                               >The provider confirms this order before it starts. Nothing is billed until then.</span
                             >
                           </fpc-alert>
                         }
                         @if ((isCustomerProfileComplete$ | async) !== true) {
-                          <fpc-alert class="mb-0" variant="warning"
+                          <fpc-alert flush variant="warning"
                             ><span i18n="@@featureSubscriptions-completeProfileToOrder"
                               >Complete your billing profile to place an order.</span
                             >
@@ -1938,7 +1918,7 @@
             <span i18n="@@featureSubscriptions-configChangeLoadingEligibility">Checking available changes...</span>
           </div>
         } @else if (configChangeEligibilityMessage(); as eligibilityMessage) {
-          <fpc-alert class="mb-0" variant="warning" [message]="eligibilityMessage" />
+          <fpc-alert flush variant="warning" [message]="eligibilityMessage" />
         } @else {
           <div class="row g-4 order-wizard__layout">
             <div class="col-lg-8 order-wizard__main">
@@ -2260,7 +2240,7 @@
                     </p>
                     @if (configChangeSubmitFailed()) {
                       <fpc-alert
-                        class="mb-0 mt-3"
+                        flush
                         variant="danger"
                         [message]="configChangeErrorMessage(configChangeSubmitErrorCode())"
                         aria-live="polite"
@@ -2484,7 +2464,7 @@
 >
   <form (ngSubmit)="onSubmitProfile()">
     @if (customerProfileError$ | async; as err) {
-      <fpc-alert class="mb-3" variant="danger" [message]="err" />
+      <fpc-alert flush variant="danger" [message]="err" />
     }
     <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureSubscriptions-editProfileHint">
       First name, last name, email, address line 1, city and country are required for invoicing.
@@ -2729,21 +2709,21 @@
           data-testid="auto-billing-card"
         >
           @if (autoBillingSetupFeedback === 'waiting') {
-            <fpc-alert class="py-2 small mb-3" variant="success"
+            <fpc-alert flush class="small" variant="success"
               ><span i18n="@@featureSubscriptions-autoBillingSetupWaiting">
                 Payment method submitted. Waiting for confirmation from the payment provider...
               </span></fpc-alert
             >
           }
           @if (autoBillingSetupFeedback === 'confirmed') {
-            <fpc-alert class="py-2 small mb-3" variant="success"
+            <fpc-alert flush class="small" variant="success"
               ><span i18n="@@featureSubscriptions-autoBillingSetupConfirmed">
                 Payment method confirmed and saved.
               </span></fpc-alert
             >
           }
           @if (autoBillingSetupFeedback === 'canceled') {
-            <fpc-alert class="py-2 small mb-3" variant="warning"
+            <fpc-alert flush class="small" variant="warning"
               ><span i18n="@@featureSubscriptions-autoBillingSetupCanceled">
                 Payment method setup was canceled.
               </span></fpc-alert

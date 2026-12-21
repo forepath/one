@@ -7,6 +7,7 @@ import { ServicePlanEntity } from '../entities/service-plan.entity';
 import { SubscriptionAddonEntity } from '../entities/subscription-addon.entity';
 import { SubscriptionItemEntity } from '../entities/subscription-item.entity';
 import { SubscriptionEntity } from '../entities/subscription.entity';
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../repositories/addons.repository';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
@@ -70,6 +71,7 @@ export class AddonLifecycleService {
     private readonly provisioningDispatchService: ProvisioningDispatchService,
     private readonly nodeExecution: NodeExecutionService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   /**
@@ -493,6 +495,14 @@ export class AddonLifecycleService {
       providerReference: params.item?.providerReference,
       configSnapshot: params.row.configSnapshot,
       hostname: params.item?.hostname,
+      ...(this.notificationSink && params.addon.moduleKey
+        ? {
+            notify: this.notificationSink.forModule(params.addon.moduleKey, {
+              subscriptionId: params.subscriptionId,
+              itemId: params.item?.id,
+            }),
+          }
+        : {}),
     };
   }
 

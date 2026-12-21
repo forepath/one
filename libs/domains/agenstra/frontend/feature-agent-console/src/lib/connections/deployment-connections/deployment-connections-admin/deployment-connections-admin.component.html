@@ -1,7 +1,7 @@
 <div class="section__content-wrapper deployment-connections d-flex flex-column">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (error() && !editorOpen()) {
+  @if (error()) {
     <fpc-alert
       [flush]="true"
       variant="danger"
@@ -9,35 +9,6 @@
       [message]="error()"
       (closed)="onDismissError()"
       data-testid="deployment-connections-error"
-    />
-  }
-  @if (lastTest(); as test) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="test.result.ok ? 'success' : 'warning'"
-      [dismissible]="true"
-      (closed)="onDismissTest()"
-      data-testid="deployment-connections-test-result"
-    >
-      <strong>{{ lastTestConnection()?.label }}</strong>
-      @if (test.result.ok) {
-        <span class="ms-1" i18n="@@featureDeploymentConnections-testResultOk">Connection works.</span>
-      } @else {
-        <span class="ms-1" i18n="@@featureDeploymentConnections-testResultFailed">Connection test failed.</span>
-      }
-      @if (test.result.message) {
-        <div class="small mt-1 text-break">{{ test.result.message }}</div>
-      }
-    </fpc-alert>
-  }
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="deployment-connections-bulk-result"
     />
   }
 
@@ -179,8 +150,8 @@
 </div>
 
 <fpc-modal [(open)]="editorOpen" size="lg" [scrollable]="true" [title]="editing() ? editTitle : createTitle">
-  @if (error()) {
-    <fpc-alert variant="danger" class="mb-3" [message]="error()" />
+  @if (mutationError()) {
+    <fpc-alert flush variant="danger" [message]="mutationError()" />
   }
   @let f = form();
   <fpc-item-card

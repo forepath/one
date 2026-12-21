@@ -24,6 +24,8 @@ export const selectScriptsDeleting = createSelector(selectScriptsState, (state) 
 
 export const selectScriptsError = createSelector(selectScriptsState, (state) => state.error);
 
+export const selectScriptsMutationError = createSelector(selectScriptsState, (state) => state.mutationError);
+
 export const selectScriptsLoadingAny = createSelector(
   selectScriptsState,
   (state) => state.loading || state.loadingScript || state.creating || state.updating || state.deleting,

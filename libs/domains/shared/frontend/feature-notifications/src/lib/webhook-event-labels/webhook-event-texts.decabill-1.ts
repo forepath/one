@@ -147,6 +147,14 @@ export function decabillWebhookEventTextsPart1(): Record<string, WebhookEventTex
       label: $localize`:@@webhookEvent-addon-action_performed-label:Add-on action performed`,
       description: $localize`:@@webhookEvent-addon-action_performed-description:An action of a module add-on was performed on a service (e.g. a container restart, a scan or a firewall change).`,
     },
+    'addon.notice': {
+      label: $localize`:@@webhookEvent-addon-notice-label:Module notice`,
+      description: $localize`:@@webhookEvent-addon-notice-description:An add-on, provider, stack or script module reported a state change of a service (e.g. pending security updates or outdated virus signatures).`,
+    },
+    'addon.notice_resolved': {
+      label: $localize`:@@webhookEvent-addon-notice_resolved-label:Module notice resolved`,
+      description: $localize`:@@webhookEvent-addon-notice_resolved-description:A condition a module notice reported is over (e.g. the virus scanner runs again or no security updates are pending anymore).`,
+    },
     'antivirus_scan.completed': {
       label: $localize`:@@webhookEvent-antivirus_scan-completed-label:Antivirus scan completed`,
       description: $localize`:@@webhookEvent-antivirus_scan-completed-description:An antivirus scan of a service finished.`,

@@ -56,6 +56,8 @@ export interface AdminDocumentBlocksState {
   publishing: boolean;
   archiving: boolean;
   error: string | null;
+  /** Failure of the last mutation (toast, or inline in the open dialog); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialAdminDocumentBlocksState: AdminDocumentBlocksState = {
@@ -77,6 +79,7 @@ export const initialAdminDocumentBlocksState: AdminDocumentBlocksState = {
   publishing: false,
   archiving: false,
   error: null,
+  mutationError: null,
 };
 
 /** The list row of a detail response (the list keeps rows light). */
@@ -130,7 +133,7 @@ export const adminDocumentBlocksReducer = createReducer(
   })),
   on(loadAdminDocumentBlockSuccess, (state, { block }) => ({ ...state, loadingDetail: false, selected: block })),
   on(loadAdminDocumentBlockFailure, (state, { error }) => ({ ...state, loadingDetail: false, error })),
-  on(createAdminDocumentBlock, (state) => ({ ...state, creating: true, error: null, lastCreatedId: null })),
+  on(createAdminDocumentBlock, (state) => ({ ...state, creating: true, mutationError: null, lastCreatedId: null })),
   on(createAdminDocumentBlockSuccess, (state, { block }) => ({
     ...state,
     creating: false,
@@ -139,20 +142,24 @@ export const adminDocumentBlocksReducer = createReducer(
     selected: block,
     lastCreatedId: block.id,
   })),
-  on(createAdminDocumentBlockFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminDocumentBlock, (state) => ({ ...state, saving: true, error: null })),
+  on(createAdminDocumentBlockFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminDocumentBlock, (state) => ({ ...state, saving: true, mutationError: null })),
   on(updateAdminDocumentBlockSuccess, (state, { block }) => ({ ...upsert(state, block), saving: false })),
-  on(updateAdminDocumentBlockFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(publishAdminDocumentBlock, (state) => ({ ...state, publishing: true, error: null })),
+  on(updateAdminDocumentBlockFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(publishAdminDocumentBlock, (state) => ({ ...state, publishing: true, mutationError: null })),
   on(publishAdminDocumentBlockSuccess, (state, { version, block }) => ({
     ...upsert(state, block),
     publishing: false,
     versions: state.versionsId === block.id ? [version, ...state.versions] : state.versions,
   })),
-  on(publishAdminDocumentBlockFailure, (state, { error }) => ({ ...state, publishing: false, error })),
-  on(archiveAdminDocumentBlock, unarchiveAdminDocumentBlock, (state) => ({ ...state, archiving: true, error: null })),
+  on(publishAdminDocumentBlockFailure, (state, { error }) => ({ ...state, publishing: false, mutationError: error })),
+  on(archiveAdminDocumentBlock, unarchiveAdminDocumentBlock, (state) => ({
+    ...state,
+    archiving: true,
+    mutationError: null,
+  })),
   on(archiveAdminDocumentBlockSuccess, (state, { block }) => ({ ...upsert(state, block), archiving: false })),
-  on(archiveAdminDocumentBlockFailure, (state, { error }) => ({ ...state, archiving: false, error })),
+  on(archiveAdminDocumentBlockFailure, (state, { error }) => ({ ...state, archiving: false, mutationError: error })),
   on(loadAdminDocumentBlockVersions, (state, { id }) => ({
     ...state,
     loadingVersions: true,

@@ -12,6 +12,7 @@ import {
   type VehicleTrip,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -56,9 +57,10 @@ import {
   toLocalInput,
   tripPeriodLabel,
   tripTypeBadge,
-  VEHICLES_ALL_TENANTS,
   vehicleFuelTypeLabel,
+  vehicleMutationSuccessMessage,
   vehicleOwnershipLabel,
+  VEHICLES_ALL_TENANTS,
   vehicleStatusBadge,
   vehicleTypeLabel,
 } from '../vehicles-ui';
@@ -111,6 +113,7 @@ const TABS: readonly DetailTab[] = ['details', 'logbook', 'fuel', 'maintenance',
 })
 export class VehicleDetailPageComponent {
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminVehiclesService);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly route = inject(ActivatedRoute);
@@ -351,6 +354,7 @@ export class VehicleDetailPageComponent {
 
       if (last?.kind === 'recordOdometer' && this.odometerSubmitted) {
         untracked(() => {
+          this.notify.success(vehicleMutationSuccessMessage(last.kind));
           this.odometerSubmitted = false;
           this.odometerOpen.set(false);
         });

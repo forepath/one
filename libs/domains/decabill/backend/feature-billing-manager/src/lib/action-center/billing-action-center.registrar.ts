@@ -10,6 +10,7 @@ import {
 import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 
 import { BillingCostCentersActionSource } from './billing-cost-centers.action-source';
@@ -18,6 +19,7 @@ import { BillingDocumentsActionSource } from './billing-documents.action-source'
 import { BillingDunningActionSource } from './billing-dunning.action-source';
 import { BillingOperationsActionSource } from './billing-operations.action-source';
 import { BillingPartnersActionSource } from './billing-partners.action-source';
+import { BillingServicesActionSource } from './billing-services.action-source';
 import { BillingSetupActionSource } from './billing-setup.action-source';
 import { BillingSignaturesActionSource } from './billing-signatures.action-source';
 import { BillingVehiclesActionSource } from './billing-vehicles.action-source';
@@ -46,6 +48,8 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
     @Optional() private readonly costCenters?: BillingCostCentersActionSource,
     @Optional() private readonly vehicles?: BillingVehiclesActionSource,
     @Optional() private readonly signatures?: BillingSignaturesActionSource,
+    @Optional() private readonly services?: BillingServicesActionSource,
+    @Optional() private readonly sink?: BillingNotificationSinkService,
   ) {}
 
   onModuleInit(): void {
@@ -64,6 +68,7 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
       ...(this.costCenters ? [this.costCenters] : []),
       ...(this.vehicles ? [this.vehicles] : []),
       ...(this.signatures ? [this.signatures] : []),
+      ...(this.services ? [this.services] : []),
       new PlatformUpdatesActionSource(() => this.updatesQuery.getStatusSummary()),
       new PlatformWebhooksActionSource(this.dataSource),
       // SMTP settings are tenant settings on the admin-only settings page.
@@ -75,6 +80,8 @@ export class BillingActionCenterRegistrar implements OnModuleInit, OnModuleDestr
           this.actionCenter.signalChange(scopeKey);
         }
       }),
+      // Module state changes without an event (Antivirus / Update Manager summaries) refresh the service to-dos.
+      ...(this.sink ? [this.sink.onStateChange((scopeKey) => this.actionCenter.signalChange(scopeKey))] : []),
       // Silence changes become webhook events (`action_center.silence.*`) of the request tenant.
       // Only silences for everyone: personal silences stay private (the API hides them from other users, too).
       this.actionCenter.onSilenceChange((change) => {

@@ -44,7 +44,10 @@ export interface AtlassianContextImportState {
   runningConfigId: string | null;
   testingConnectionId: string | null;
   clearingMarkersId: string | null;
+  /** Failure of the last connections load (inline page state). */
   error: string | null;
+  /** Failure of the last create / update / delete / test / run / clear markers (inline in the open dialog or a toast). */
+  mutationError: string | null;
   lastConnectionTest: { connectionId: string; result: AtlassianConnectionTestResultDto } | null;
 }
 
@@ -57,6 +60,7 @@ export const initialAtlassianContextImportState: AtlassianContextImportState = {
   testingConnectionId: null,
   clearingMarkersId: null,
   error: null,
+  mutationError: null,
   lastConnectionTest: null,
 };
 
@@ -83,57 +87,57 @@ export const atlassianContextImportReducer = createReducer(
     updateAtlassianConnection,
     createExternalImportConfig,
     updateExternalImportConfig,
-    (state) => ({ ...state, saving: true, error: null }),
+    (state) => ({ ...state, saving: true, mutationError: null }),
   ),
   on(createAtlassianConnectionSuccess, (state, { connection }) => ({
     ...state,
     saving: false,
     connections: [...state.connections, connection].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
-    error: null,
+    mutationError: null,
   })),
   on(updateAtlassianConnectionSuccess, (state, { connection }) => ({
     ...state,
     saving: false,
     connections: state.connections.map((c) => (c.id === connection.id ? connection : c)),
-    error: null,
+    mutationError: null,
   })),
   on(createExternalImportConfigSuccess, updateExternalImportConfigSuccess, (state) => ({
     ...state,
     saving: false,
-    error: null,
+    mutationError: null,
   })),
   on(
     createAtlassianConnectionFailure,
     updateAtlassianConnectionFailure,
     createExternalImportConfigFailure,
     updateExternalImportConfigFailure,
-    (state, { error }) => ({ ...state, saving: false, error }),
+    (state, { error }) => ({ ...state, saving: false, mutationError: error }),
   ),
   on(deleteAtlassianConnection, deleteExternalImportConfig, (state) => ({
     ...state,
     deleting: true,
-    error: null,
+    mutationError: null,
   })),
   on(deleteAtlassianConnectionSuccess, (state, { id }) => ({
     ...state,
     deleting: false,
     connections: state.connections.filter((c) => c.id !== id),
-    error: null,
+    mutationError: null,
   })),
   on(deleteExternalImportConfigSuccess, (state) => ({
     ...state,
     deleting: false,
-    error: null,
+    mutationError: null,
   })),
   on(deleteAtlassianConnectionFailure, deleteExternalImportConfigFailure, (state, { error }) => ({
     ...state,
     deleting: false,
-    error,
+    mutationError: error,
   })),
   on(testAtlassianConnection, (state, { id }) => ({
     ...state,
     testingConnectionId: id,
-    error: null,
+    mutationError: null,
     lastConnectionTest: null,
   })),
   on(testAtlassianConnectionSuccess, (state, { connectionId, result }) => ({
@@ -151,43 +155,43 @@ export const atlassianContextImportReducer = createReducer(
           }
         : c,
     ),
-    error: null,
+    mutationError: null,
   })),
   on(testAtlassianConnectionFailure, (state, { error }) => ({
     ...state,
     testingConnectionId: null,
-    error,
+    mutationError: error,
   })),
   on(runExternalImportConfig, (state, { id }) => ({
     ...state,
     runningConfigId: id,
-    error: null,
+    mutationError: null,
   })),
   on(runExternalImportConfigSuccess, (state) => ({
     ...state,
     runningConfigId: null,
-    error: null,
+    mutationError: null,
   })),
   on(runExternalImportConfigFailure, (state, { error }) => ({
     ...state,
     runningConfigId: null,
-    error,
+    mutationError: error,
   })),
   on(clearExternalImportMarkers, (state, { id }) => ({
     ...state,
     clearingMarkersId: id,
-    error: null,
+    mutationError: null,
   })),
   on(clearExternalImportMarkersSuccess, (state) => ({
     ...state,
     clearingMarkersId: null,
-    error: null,
+    mutationError: null,
   })),
   on(clearExternalImportMarkersFailure, (state, { error }) => ({
     ...state,
     clearingMarkersId: null,
-    error,
+    mutationError: error,
   })),
-  on(clearAtlassianContextImportError, (state) => ({ ...state, error: null })),
+  on(clearAtlassianContextImportError, (state) => ({ ...state, error: null, mutationError: null })),
   on(clearAtlassianConnectionTestResult, (state) => ({ ...state, lastConnectionTest: null })),
 );

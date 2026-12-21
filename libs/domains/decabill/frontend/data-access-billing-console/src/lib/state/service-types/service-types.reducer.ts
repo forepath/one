@@ -37,6 +37,8 @@ export interface ServiceTypesState {
   updating: boolean;
   deleting: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialServiceTypesState: ServiceTypesState = {
@@ -51,6 +53,7 @@ export const initialServiceTypesState: ServiceTypesState = {
   updating: false,
   deleting: false,
   error: null,
+  mutationError: null,
 };
 
 export const serviceTypesReducer = createReducer(
@@ -126,55 +129,55 @@ export const serviceTypesReducer = createReducer(
   on(createServiceType, (state) => ({
     ...state,
     creating: true,
-    error: null,
+    mutationError: null,
   })),
   on(createServiceTypeSuccess, (state, { serviceType }) => ({
     ...state,
     entities: [...state.entities, serviceType],
     selectedServiceType: serviceType,
     creating: false,
-    error: null,
+    mutationError: null,
   })),
   on(createServiceTypeFailure, (state, { error }) => ({
     ...state,
     creating: false,
-    error,
+    mutationError: error,
   })),
   // Update Service Type
   on(updateServiceType, (state) => ({
     ...state,
     updating: true,
-    error: null,
+    mutationError: null,
   })),
   on(updateServiceTypeSuccess, (state, { serviceType }) => ({
     ...state,
     entities: state.entities.map((st) => (st.id === serviceType.id ? serviceType : st)),
     selectedServiceType: state.selectedServiceType?.id === serviceType.id ? serviceType : state.selectedServiceType,
     updating: false,
-    error: null,
+    mutationError: null,
   })),
   on(updateServiceTypeFailure, (state, { error }) => ({
     ...state,
     updating: false,
-    error,
+    mutationError: error,
   })),
   // Delete Service Type
   on(deleteServiceType, (state) => ({
     ...state,
     deleting: true,
-    error: null,
+    mutationError: null,
   })),
   on(deleteServiceTypeSuccess, (state, { id }) => ({
     ...state,
     entities: state.entities.filter((st) => st.id !== id),
     selectedServiceType: state.selectedServiceType?.id === id ? null : state.selectedServiceType,
     deleting: false,
-    error: null,
+    mutationError: null,
   })),
   on(deleteServiceTypeFailure, (state, { error }) => ({
     ...state,
     deleting: false,
-    error,
+    mutationError: error,
   })),
   // Clear Selected Service Type
   on(clearSelectedServiceType, (state) => ({

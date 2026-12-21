@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { AdminVehiclesService, VehiclesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { type BillingModalSwapState } from '../../billing-modal';
@@ -30,8 +31,10 @@ describe('VehicleAttachmentsComponent', () => {
     mutate: jest.Mock;
     clearMutation: jest.Mock;
   };
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
 
   function create(inputs: Record<string, unknown> = {}) {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     facade = {
       attachments$: new BehaviorSubject<unknown>({ data: [saved], loading: false, error: null }),
       mutating$: new BehaviorSubject(false),
@@ -47,6 +50,7 @@ describe('VehicleAttachmentsComponent', () => {
       imports: [VehicleAttachmentsComponent],
       providers: [
         { provide: VehiclesFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         {
           provide: AdminVehiclesService,
           useValue: { previewAttachment: jest.fn(() => of(new Blob())), downloadAttachment: jest.fn() },
@@ -123,4 +127,45 @@ describe('VehicleAttachmentsComponent', () => {
     expect(hostOpen()).toBe(true);
     expect(hostSwap.restoring).toBe(true);
   }));
+
+  it('toasts a finished upload', () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+
+    pick(component);
+    component.upload();
+    facade.lastMutation$.next({ kind: 'uploadAttachment', result: saved });
+    fixture.detectChanges();
+
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(component.draft()).toBeNull();
+  });
+
+  it('toasts a failed upload on a page (no host modal)', () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+
+    pick(component);
+    component.upload();
+    facade.mutationKind$.next('uploadAttachment');
+    facade.mutationError$.next('Too large');
+    fixture.detectChanges();
+
+    expect(notify.error).toHaveBeenCalledWith('Too large');
+    expect(component.error()).toBeNull();
+  });
+
+  it('keeps a failed upload inline inside a form dialog', () => {
+    const fixture = create({ hostModalOpen: signal(true) });
+    const component = fixture.componentInstance;
+
+    pick(component);
+    component.upload();
+    facade.mutationKind$.next('uploadAttachment');
+    facade.mutationError$.next('Too large');
+    fixture.detectChanges();
+
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(component.error()).toBe('Too large');
+  });
 });

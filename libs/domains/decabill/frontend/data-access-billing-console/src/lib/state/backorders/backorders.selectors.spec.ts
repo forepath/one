@@ -8,6 +8,7 @@ import {
   selectBackordersCount,
   selectBackordersEntities,
   selectBackordersError,
+  selectBackordersMutationError,
   selectBackordersLoading,
   selectBackordersLoadingAny,
   selectBackordersRetrying,
@@ -107,6 +108,14 @@ describe('Backorders Selectors', () => {
       const rootState = { backorders: state };
 
       expect(selectBackordersError(rootState as never)).toBe('Test error');
+    });
+  });
+
+  describe('selectBackordersMutationError', () => {
+    it('should return the mutation error', () => {
+      const state = createState({ mutationError: 'Save failed' });
+
+      expect(selectBackordersMutationError({ backorders: state } as never)).toBe('Save failed');
     });
   });
 

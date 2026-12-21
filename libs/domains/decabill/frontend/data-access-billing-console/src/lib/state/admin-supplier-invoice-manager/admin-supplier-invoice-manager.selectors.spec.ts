@@ -2,6 +2,7 @@ import { initialAdminSupplierInvoiceManagerState } from './admin-supplier-invoic
 import {
   selectAdminSupplierInvoiceManagerInvoices,
   selectAdminSupplierInvoiceManagerLoading,
+  selectAdminSupplierInvoiceManagerMutationError,
   selectAdminSupplierInvoiceSummary,
 } from './admin-supplier-invoice-manager.selectors';
 
@@ -70,5 +71,15 @@ describe('adminSupplierInvoiceManagerSelectors', () => {
         loading: true,
       }),
     ).toBe(true);
+  });
+
+  it('selectAdminSupplierInvoiceManagerMutationError returns the mutation error', () => {
+    expect(
+      selectAdminSupplierInvoiceManagerMutationError.projector({
+        ...initialAdminSupplierInvoiceManagerState,
+        error: 'load',
+        mutationError: 'save',
+      }),
+    ).toBe('save');
   });
 });

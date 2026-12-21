@@ -11,8 +11,8 @@ import {
   type AdminBackorderRow,
   type AdminBackorderStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -58,7 +58,6 @@ function backorderRowState(row: AdminBackorderRow): FpcTableState {
   standalone: true,
   imports: [
     FormsModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -78,6 +77,7 @@ export class AdminBackordersPageComponent implements OnInit {
   private readonly facade = inject(AdminBackordersFacade);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureShopAdmin-backorders:Backorders`;
   readonly searchPlaceholder = $localize`:@@featureBackordersAdmin-search:Search customer, plan, order number, article`;
@@ -133,9 +133,6 @@ export class AdminBackordersPageComponent implements OnInit {
 
     return this.rows().filter((row) => ids.has(this.rowId(row)) && isAdminBackorderRetryable(row));
   });
-
-  /** Result of the last action (page-level, dismissible). */
-  readonly result = signal<DbBulkResult | null>(null);
 
   readonly columns: FpcTableColumn<AdminBackorderRow>[] = [
     {
@@ -243,7 +240,7 @@ export class AdminBackordersPageComponent implements OnInit {
     return $localize`:@@featureShopAdmin-declineArticleOrderMessage:Order ${number}:number: is declined and its reserved stock is released. Nothing was invoiced.`;
   });
 
-  /** The row of the last single-row action (names it in the result alert). */
+  /** The row of the last single-row action (names it in the result toast). */
   private actionRow: AdminBackorderRow | null = null;
 
   constructor() {
@@ -263,7 +260,7 @@ export class AdminBackordersPageComponent implements OnInit {
 
     this.facade.mutated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ kind, outcome, bulk }) => {
       if (bulk) {
-        this.result.set(dbBulkSummary(bulk, (row) => this.rowName(row)));
+        this.notify.result(dbBulkSummary(bulk, (row) => this.rowName(row)));
         this.selected.set([]);
 
         return;
@@ -271,13 +268,13 @@ export class AdminBackordersPageComponent implements OnInit {
 
       const row = this.actionRow;
 
-      if (row) this.result.set(this.outcomeResult(kind, row, outcome));
+      if (row) this.notify.result(this.outcomeResult(kind, row, outcome));
     });
 
-    // Retries run without a dialog: their errors go to the page alert (dialogs show their own errors).
+    // Retries run without a dialog: their errors become a toast (dialogs show their own errors).
     this.facade.mutationFailed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ kind, error }) => {
       if (kind === 'retryPlan' || kind === 'retryArticle' || kind === 'bulkRetry') {
-        this.result.set({ tone: 'danger', message: error });
+        this.notify.error(error);
       }
     });
   }
@@ -346,7 +343,6 @@ export class AdminBackordersPageComponent implements OnInit {
       case 'retry':
         if (!isAdminBackorderRetryable(row)) return;
 
-        this.result.set(null);
         this.actionRow = row;
         this.facade.mutate(
           row.kind === 'plan' ? { kind: 'retryPlan', id: row.id } : { kind: 'retryArticle', id: row.id },
@@ -383,13 +379,12 @@ export class AdminBackordersPageComponent implements OnInit {
     }
   }
 
-  /** Bulk "Retry now": one retry per selected retryable row; each row is reported in the result alert. */
+  /** Bulk "Retry now": one retry per selected retryable row; each row is reported in the result toast. */
   retrySelected(): void {
     const rows = this.retryableSelection();
 
     if (rows.length === 0) return;
 
-    this.result.set(null);
     this.facade.mutate({ kind: 'bulkRetry', rows });
   }
 

@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -48,6 +49,7 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { highlightLogLine } from '../../../shared/log-output/log-highlight';
+import { toastContributorFeedback } from '../../contributor-feedback';
 import { UpdateManagerFacade } from '../state/update-manager.facade';
 import type {
   UpdateManagerAutomaticMode,
@@ -126,6 +128,7 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
 
   private readonly facade = inject(UpdateManagerFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly locale = inject(LOCALE_ID);
   private readonly logsViewport = viewChild<ElementRef<HTMLPreElement>>('logsViewport');
 
@@ -152,7 +155,7 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
   readonly loadingHistory = toSignal(this.facade.loadingHistory$, { initialValue: false });
   readonly loadingRunDetail = toSignal(this.facade.loadingRunDetail$, { initialValue: false });
   readonly pendingAction = toSignal(this.facade.pendingAction$, { initialValue: null as string | null });
-  readonly actionError = toSignal(this.facade.actionError$, { initialValue: null as string | null });
+  readonly runDetailError = toSignal(this.facade.runDetailError$, { initialValue: null as string | null });
   readonly rebootScheduledAt = toSignal(this.facade.rebootScheduledAt$, { initialValue: null as string | null });
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
 
@@ -360,6 +363,13 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.facade.clear());
+    // A task or reboot that could not be started becomes an error toast.
+    toastContributorFeedback({
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      error$: this.facade.actionError$,
+      clear: () => this.facade.dismissActionError(),
+    });
 
     // The table selection belongs to one package manager.
     effect(() => {
@@ -434,10 +444,6 @@ export class UpdateManagerTabComponent implements OnInit, OnChanges {
 
   isPending(key: string): boolean {
     return this.pendingAction() === key;
-  }
-
-  dismissActionError(): void {
-    this.facade.dismissActionError();
   }
 
   checkForUpdates(manager?: UpdateManagerPackageManager): void {

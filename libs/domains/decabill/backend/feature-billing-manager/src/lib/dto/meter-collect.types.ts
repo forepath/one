@@ -1,3 +1,5 @@
+import type { BillingNotificationSink } from '../utils/billing-notification-sink.types';
+
 /** Context passed to provider / addon module collectMeters implementations. */
 export interface MeterCollectContext {
   subscriptionId: string;
@@ -11,6 +13,8 @@ export interface MeterCollectContext {
   meterKeys: string[];
   periodStart: Date;
   periodEnd: Date;
+  /** Module sink bound to the module and this service (`addon.notice`). Optional. */
+  notify?: BillingNotificationSink;
 }
 
 /** One sample returned by collectMeters for a declared meter key. */

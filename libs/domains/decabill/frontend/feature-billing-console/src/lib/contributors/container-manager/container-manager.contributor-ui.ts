@@ -55,6 +55,10 @@ export const containerManagerContributorUi: ContributorUiModule = {
     },
   },
   settingLabels: CONTAINER_MANAGER_SETTING_LABELS,
+  // Display name of the module's live notifications (`addon.notice`, `addon.action_performed`).
+  notificationSources: () => ({
+    'container-manager': $localize`:@@decabillNotifications-sourceContainerManager:Container Manager`,
+  }),
   routes: {
     customer: [],
     admin: [],

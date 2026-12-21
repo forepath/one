@@ -35,6 +35,7 @@ import {
   type SecondFactorChallenge,
   type WebAuthnAssertion,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -131,6 +132,7 @@ export class DocumentSigningComponent {
   private readonly signingService = inject(DocumentSigningService);
   private readonly documentsService = inject(DocumentsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** Who signs (customer / employee account or external link token). */
   readonly target = input.required<DocumentSigningTarget>();
@@ -165,7 +167,6 @@ export class DocumentSigningComponent {
   readonly contentError = signal(false);
   readonly viewerWidth = signal(720);
   readonly downloading = signal(false);
-  readonly downloadError = signal<string | null>(null);
 
   // Values of the own fields.
   readonly textValues = signal<Record<string, string>>({});
@@ -498,7 +499,6 @@ export class DocumentSigningComponent {
     if (target.kind !== 'customer' || !session) return;
 
     this.downloading.set(true);
-    this.downloadError.set(null);
     this.documentsService
       .downloadFinal(target.documentId)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -509,7 +509,7 @@ export class DocumentSigningComponent {
         },
         error: () => {
           this.downloading.set(false);
-          this.downloadError.set(
+          this.notify.error(
             $localize`:@@featureDocumentSigning-downloadFailed:The signed document could not be downloaded. Please try again.`,
           );
         },

@@ -145,6 +145,7 @@
           <div class="d-flex flex-column gap-3">
             @if (current.shopEnabled && current.salesPriceNet === null) {
               <fpc-alert
+                flush
                 variant="warning"
                 i18n-message="@@featureShopAdmin-shopNeedsSalesPrice"
                 message="Articles in the shop need a sales price."
@@ -345,7 +346,7 @@
 
 <fpc-modal [(open)]="addLocationOpen" size="lg" [title]="addLocationLabel" data-testid="inventory-add-location-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block"

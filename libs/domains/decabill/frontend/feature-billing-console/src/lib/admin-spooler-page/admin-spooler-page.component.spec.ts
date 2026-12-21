@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AdminSpoolerService, type SpoolJob } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
 
 import { AdminSpoolerPageComponent } from './admin-spooler-page.component';
@@ -31,8 +32,10 @@ const job = (id: string, patch: Partial<SpoolJob> = {}): SpoolJob =>
 describe('AdminSpoolerPageComponent', () => {
   let service: Record<string, jest.Mock>;
   let component: AdminSpoolerPageComponent;
+  let notify: { success: jest.Mock; error: jest.Mock };
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn() };
     service = {
       list: jest.fn(() => of({ items: [job('j1')], total: 1, limit: 25, offset: 0, counts: {} })),
       downloadFile: jest.fn(() => of(new Blob(['%PDF']))),
@@ -40,7 +43,12 @@ describe('AdminSpoolerPageComponent', () => {
       cancel: jest.fn(() => throwError(() => ({ error: { message: 'Only queued spool jobs can be cancelled' } }))),
     };
     Object.assign(URL, { createObjectURL: jest.fn(() => 'blob:x'), revokeObjectURL: jest.fn() });
-    TestBed.configureTestingModule({ providers: [{ provide: AdminSpoolerService, useValue: service }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AdminSpoolerService, useValue: service },
+        { provide: NotifyService, useValue: notify },
+      ],
+    });
     component = TestBed.runInInjectionContext(() => new AdminSpoolerPageComponent());
   });
 
@@ -66,10 +74,12 @@ describe('AdminSpoolerPageComponent', () => {
 
     component.onRowAction(job('j2', { status: 'failed', canRetry: true }), 'retry');
     expect(service['retry']).toHaveBeenCalledWith('j2');
-    expect(component.notice()?.tone).toBe('success');
+    expect(notify.success).toHaveBeenCalledWith('The job was queued again.');
 
     component.onRowAction(job('j3', { status: 'queued', canCancel: true }), 'cancel');
-    expect(component.notice()).toEqual({ tone: 'danger', message: 'Only queued spool jobs can be cancelled' });
+    expect(notify.error).toHaveBeenCalledWith(
+      expect.objectContaining({ error: { message: 'Only queued spool jobs can be cancelled' } }),
+    );
 
     // Not allowed by the row state: nothing is requested.
     component.onRowAction(job('j4', { canRetry: false }), 'retry');

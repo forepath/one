@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, computed, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
@@ -8,6 +8,7 @@ import {
   type CustomerDocumentParty,
   type DocumentSigningTarget,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -66,6 +67,7 @@ export class CustomerDocumentDetailPageComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly documentId = toSignal<string | null, null>(
     this.route.paramMap.pipe(
@@ -78,7 +80,6 @@ export class CustomerDocumentDetailPageComponent implements OnDestroy {
   readonly detail = toSignal(this.facade.detail$, { initialValue: null as CustomerDocumentDetail | null });
   readonly loading = toSignal(this.facade.detailLoading$, { initialValue: false });
   readonly error = toSignal(this.facade.detailError$, { initialValue: null as string | null });
-  readonly downloadError = signal<string | null>(null);
 
   /** Signers sign here (the signing component shows their state); others only read. */
   private readonly isSigner = computed(() => {
@@ -190,14 +191,12 @@ export class CustomerDocumentDetailPageComponent implements OnDestroy {
 
     if (!detail) return;
 
-    this.downloadError.set(null);
-
     const request$ = kind === 'final' ? this.service.downloadFinal(detail.id) : this.service.downloadContent(detail.id);
 
     request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => saveDocumentBlob(blob, kind === 'final' ? `${detail.number}-signed.pdf` : `${detail.number}.pdf`),
       error: () =>
-        this.downloadError.set(
+        this.notify.error(
           $localize`:@@featureDocuments-downloadFailedGeneric:The document could not be downloaded. Please try again.`,
         ),
     });

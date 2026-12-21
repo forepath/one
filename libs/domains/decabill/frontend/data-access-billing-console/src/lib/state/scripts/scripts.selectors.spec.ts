@@ -7,6 +7,7 @@ import {
   selectScriptsDeleting,
   selectScriptsEntities,
   selectScriptsError,
+  selectScriptsMutationError,
   selectScriptsLoading,
   selectScriptsLoadingAny,
   selectScriptsUpdating,
@@ -67,6 +68,7 @@ describe('scriptsSelectors', () => {
       updating: false,
       deleting: false,
       error: 'Load failed',
+      mutationError: 'Save failed',
     },
   };
 
@@ -96,6 +98,10 @@ describe('scriptsSelectors', () => {
 
   it('selects error', () => {
     expect(selectScriptsError(state)).toBe('Load failed');
+  });
+
+  it('selects the mutation error', () => {
+    expect(selectScriptsMutationError(state)).toBe('Save failed');
   });
 
   it('selects config by id', () => {

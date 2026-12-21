@@ -27,6 +27,7 @@ import {
   loadAdminSubscriptions,
   loadAdminSubscriptionsFailure,
   loadAdminSubscriptionsSuccess,
+  clearAdminSubscriptionsMutationError,
 } from './admin-subscriptions.actions';
 
 export interface AdminSubscriptionsState {
@@ -38,7 +39,10 @@ export interface AdminSubscriptionsState {
   resuming: boolean;
   /** Confirming or declining a plan order that waits for confirmation. */
   deciding: boolean;
+  /** Load failures of the list (page-level). */
   error: string | null;
+  /** Failures of cancel / withdraw / instant cancel / resume / confirm / decline. */
+  mutationError: string | null;
   /** Replace-page paging: total of the server list, 1-based page and its size. */
   total: number;
   page: number;
@@ -56,6 +60,7 @@ export const initialAdminSubscriptionsState: AdminSubscriptionsState = {
   resuming: false,
   deciding: false,
   error: null,
+  mutationError: null,
   total: 0,
   page: 1,
   pageSize: BILLING_LIST_PAGE_SIZE,
@@ -108,82 +113,82 @@ export const adminSubscriptionsReducer = createReducer(
   on(adminCancelSubscription, (state) => ({
     ...state,
     canceling: true,
-    error: null,
+    mutationError: null,
   })),
   on(adminCancelSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
     canceling: false,
     subscriptions: upsertSubscription(state.subscriptions, subscription),
-    error: null,
+    mutationError: null,
   })),
   on(adminCancelSubscriptionFailure, (state, { error }) => ({
     ...state,
     canceling: false,
-    error,
+    mutationError: error,
   })),
   on(adminWithdrawSubscription, (state) => ({
     ...state,
     withdrawing: true,
-    error: null,
+    mutationError: null,
   })),
   on(adminWithdrawSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
     withdrawing: false,
     subscriptions: upsertSubscription(state.subscriptions, subscription),
-    error: null,
+    mutationError: null,
   })),
   on(adminWithdrawSubscriptionFailure, (state, { error }) => ({
     ...state,
     withdrawing: false,
-    error,
+    mutationError: error,
   })),
   on(adminInstantCancelSubscription, (state) => ({
     ...state,
     instantCanceling: true,
-    error: null,
+    mutationError: null,
   })),
   on(adminInstantCancelSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
     instantCanceling: false,
     subscriptions: upsertSubscription(state.subscriptions, subscription),
-    error: null,
+    mutationError: null,
   })),
   on(adminInstantCancelSubscriptionFailure, (state, { error }) => ({
     ...state,
     instantCanceling: false,
-    error,
+    mutationError: error,
   })),
   on(adminResumeSubscription, (state) => ({
     ...state,
     resuming: true,
-    error: null,
+    mutationError: null,
   })),
   on(adminResumeSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
     resuming: false,
     subscriptions: upsertSubscription(state.subscriptions, subscription),
-    error: null,
+    mutationError: null,
   })),
   on(adminResumeSubscriptionFailure, (state, { error }) => ({
     ...state,
     resuming: false,
-    error,
+    mutationError: error,
   })),
   on(adminConfirmSubscription, adminDeclineSubscription, (state) => ({
     ...state,
     deciding: true,
-    error: null,
+    mutationError: null,
   })),
   on(adminConfirmSubscriptionSuccess, adminDeclineSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
     deciding: false,
     subscriptions: upsertSubscription(state.subscriptions, subscription),
-    error: null,
+    mutationError: null,
   })),
   on(adminConfirmSubscriptionFailure, adminDeclineSubscriptionFailure, (state, { error }) => ({
     ...state,
     deciding: false,
-    error,
+    mutationError: error,
   })),
   on(updateDisplayNameSuccess, (state, { subscriptionId, itemId, displayName }) => ({
     ...state,
@@ -193,4 +198,5 @@ export const adminSubscriptionsReducer = createReducer(
         : subscription,
     ),
   })),
+  on(clearAdminSubscriptionsMutationError, (state) => ({ ...state, mutationError: null })),
 );

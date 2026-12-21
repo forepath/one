@@ -6,7 +6,7 @@
   data-testid="inventory-article-form"
 >
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" data-testid="inventory-article-form-error" />
+    <fpc-alert flush variant="danger" [message]="message" data-testid="inventory-article-form-error" />
   }
 
   <fpc-item-card
@@ -455,7 +455,12 @@
         data-testid="inventory-article-shop-enabled"
       />
       @if (shopPriceMissing()) {
-        <fpc-alert variant="warning" [message]="shopPriceError" data-testid="inventory-article-shop-price-missing" />
+        <fpc-alert
+          flush
+          variant="warning"
+          [message]="shopPriceError"
+          data-testid="inventory-article-shop-price-missing"
+        />
       }
       <fpc-form-field
         forId="inventoryArticleShopTitle"

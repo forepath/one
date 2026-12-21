@@ -32,6 +32,7 @@ import {
   selectInvoicesCountBySubscriptionId,
   selectInvoicesCreating,
   selectInvoicesError,
+  selectInvoicesMutationError,
   selectInvoicesLoading,
   selectInvoicesLoadingAny,
   selectInvoicesSummary,
@@ -69,6 +70,11 @@ export class InvoicesFacade {
 
   getInvoicesError$(): Observable<string | null> {
     return this.store.select(selectInvoicesError);
+  }
+
+  /** Failure of the last create / payment start (`getInvoicesError$` covers loads only). */
+  getInvoicesMutationError$(): Observable<string | null> {
+    return this.store.select(selectInvoicesMutationError);
   }
 
   getPayingInvoiceRefId$(): Observable<string | null> {

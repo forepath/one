@@ -20,6 +20,7 @@ import {
   type DunningNotice,
   type InvoiceDunning,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -73,6 +74,7 @@ export class AdminInvoiceDunningModalComponent {
   private readonly service = inject(AdminDunningService);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly open = model(false);
   readonly invoiceId = input<string | null>(null);
@@ -94,7 +96,6 @@ export class AdminInvoiceDunningModalComponent {
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
   readonly form = signal<InvoiceDunningForm | null>(null);
 
   // Form values (template-driven).
@@ -125,7 +126,6 @@ export class AdminInvoiceDunningModalComponent {
 
       untracked(() => {
         this.form.set(this.startWith());
-        this.success.set(null);
         this.error.set(null);
         this.resetForms();
         this.load(invoiceId);
@@ -135,7 +135,6 @@ export class AdminInvoiceDunningModalComponent {
 
   showForm(form: InvoiceDunningForm | null): void {
     this.error.set(null);
-    this.success.set(null);
     this.form.set(form);
   }
 
@@ -289,7 +288,7 @@ export class AdminInvoiceDunningModalComponent {
       )
       .subscribe({
         next: (response) => {
-          this.success.set(message);
+          this.notify.success(message);
           this.form.set(null);
           this.resetForms();
 

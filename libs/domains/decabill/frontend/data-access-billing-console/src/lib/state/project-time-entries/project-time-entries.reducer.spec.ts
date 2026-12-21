@@ -226,19 +226,19 @@ describe('projectTimeEntriesReducer', () => {
       projectTimeEntriesReducer(
         { ...initialProjectTimeEntriesState, saving: true },
         createProjectTimeEntryFailure({ error: 'create failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('create failed');
     expect(
       projectTimeEntriesReducer(
         { ...initialProjectTimeEntriesState, saving: true },
         updateProjectTimeEntryFailure({ error: 'update failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('update failed');
     expect(
       projectTimeEntriesReducer(
         { ...initialProjectTimeEntriesState, saving: true },
         deleteProjectTimeEntryFailure({ error: 'delete failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('delete failed');
   });
 

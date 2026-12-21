@@ -17,8 +17,8 @@ import {
   ReferenceComboboxComponent,
   type ReferenceComboboxOption,
 } from '@forepath/agenstra/frontend/feature-agent-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
@@ -48,7 +48,6 @@ export type GitBranchTab = 'local' | 'remote';
   imports: [
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
@@ -73,6 +72,7 @@ export class GitBranchModalComponent {
   private readonly vcsFacade = inject(VcsFacade);
   private readonly vcsService = inject(VcsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   clientId = input.required<string>();
   agentId = input.required<string>();
@@ -136,7 +136,6 @@ export class GitBranchModalComponent {
   readonly selectedLocalNames = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkDeleteOpen = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
 
   readonly visibleLocalBranches = computed(() => this.searchBranches(this.localBranches(), this.localQuery()));
   readonly visibleRemoteBranches = computed(() => this.searchBranches(this.remoteBranches(), this.remoteQuery()));
@@ -434,14 +433,13 @@ export class GitBranchModalComponent {
     const agentId = this.agentId();
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(branches, (branch) =>
         firstValueFrom(this.vcsService.deleteBranch(clientId, agentId, branch.name)),
       );
 
-      this.bulkResult.set(agBulkSummary(result, (branch) => branch.name));
+      this.notify.result(agBulkSummary(result, (branch) => branch.name));
       this.selectedLocalNames.set(result.failed.concat(result.denied).map((branch) => this.branchRowId(branch)));
       this.loadBranches();
     } finally {

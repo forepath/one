@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
@@ -10,6 +20,7 @@ import {
   type CostCenterListItem,
   CostCentersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -40,6 +51,7 @@ import { accountingMoney } from '../../accounting/accounting-ui';
 import { formatBillingDateTime } from '../../billing-format';
 import { showBillingModal } from '../../billing-modal';
 import { DB_DL_DELETE, DB_DL_EDIT, dbCopyIdItem } from '../../shared/data-list';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
 import { CostCenterSelectComponent } from '../cost-center-select/cost-center-select.component';
 import { CostCentersNavComponent } from '../cost-centers-nav/cost-centers-nav.component';
@@ -105,6 +117,8 @@ function percentValue(value: number | string): number {
 })
 export class CostCenterAllocationsPageComponent implements OnInit {
   private readonly facade = inject(CostCentersFacade);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Stable main title of the cost accounting section (the tabs name the page). */
   readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
@@ -311,6 +325,14 @@ export class CostCenterAllocationsPageComponent implements OnInit {
     this.facade.clearMutation();
     this.facade.load({ key: 'options' });
     this.facade.load({ key: 'allocationKeys' });
+    // Failures outside the dialogs become toasts; open dialogs show theirs inline.
+    watchMutationFeedback({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => this.keyOpen() || this.runOpen() || this.confirmDeleteOpen() || this.confirmReverseOpen(),
+    });
   }
 
   reload(): void {

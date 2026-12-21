@@ -71,3 +71,6 @@ export const saveAdminSupplierProfileCustomDataFailure = createAction(
   '[AdminSupplierProfiles] Save Custom Data Failure',
   props<{ error: string }>(),
 );
+
+/** Clears the last create / update / delete error (a dialog opens fresh). */
+export const clearAdminSupplierProfilesMutationError = createAction('[AdminSupplierProfiles] Clear Mutation Error');

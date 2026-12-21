@@ -18,38 +18,6 @@
     />
   }
 
-  @if (lastConnectionTest$ | async; as test) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="test.result.ok ? 'success' : 'warning'"
-      [dismissible]="true"
-      [closeAriaLabel]="dismissAriaLabel"
-      (closed)="onClearTestResult()"
-    >
-      <strong i18n="@@featureAtlassianImportAdmin-connectionTestLabel">Connection test:</strong>
-      @if (test.result.ok) {
-        <span i18n="@@featureAtlassianImportAdmin-connectionTestOk">OK</span>
-      } @else {
-        <span i18n="@@featureAtlassianImportAdmin-connectionTestFailed">Failed</span>
-      }
-      @if (test.result.message) {
-        <div class="small mt-1 text-break">{{ test.result.message }}</div>
-      }
-    </fpc-alert>
-  }
-
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      [closeAriaLabel]="dismissAriaLabel"
-      (closed)="bulkResult.set(null)"
-      data-testid="atlassian-import-bulk-result"
-    />
-  }
-
   @switch (selectedLane()) {
     @case ('connections') {
       @if (connectionsPage.error(); as listError) {
@@ -274,7 +242,7 @@
               class="atlassian-import-admin__config-query small bg-body-secondary border rounded p-2"
             ><code class="text-body">{{ configQuery(row) }}</code></pre>
             @if (row.lastError) {
-              <fpc-alert variant="danger" [message]="row.lastError" />
+              <fpc-alert flush variant="danger" [message]="row.lastError" />
             }
           </div>
         </ng-template>
@@ -318,6 +286,9 @@
     [closeOnBackdrop]="false"
     (closed)="onCreateConnectionModalHidden()"
   >
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-create-connection-error" />
+    }
     @let newErrors = newConnectionErrors();
     <fpc-item-card
       class="d-block mb-3"
@@ -473,6 +444,9 @@
     [closeOnBackdrop]="false"
     (closed)="onCreateConfigModalHidden()"
   >
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-create-config-error" />
+    }
     <fpc-item-card
       class="d-block mb-3"
       title="General"
@@ -761,6 +735,9 @@
     size="lg"
     (closed)="onEditConnectionModalHidden()"
   >
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-edit-connection-error" />
+    }
     @if (connectionToEdit) {
       @let editErrors = editConnectionErrors();
       @let switching = editConnectionSwitchesAuthType();
@@ -944,6 +921,9 @@
       <span fpcModalTitle i18n="@@featureAtlassianImportAdmin-editConfigHeading">
         Edit import config ({{ cfg.importKind }})
       </span>
+    }
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-edit-config-error" />
     }
     @if (configToEdit) {
       <fpc-item-card
@@ -1231,6 +1211,9 @@
     (confirmed)="executeDeleteConnection()"
     (cancelled)="onDeleteConnectionModalHidden()"
   >
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-delete-connection-error" />
+    }
     @if (connectionPendingDelete; as pending) {
       <p i18n="@@featureAtlassianImportAdmin-deleteConnectionBody">
         Delete connection "{{ connectionLabel(pending) }}"? Related import configs may stop working.
@@ -1253,6 +1236,9 @@
     (confirmed)="executeDeleteConfig()"
     (cancelled)="onDeleteConfigModalHidden()"
   >
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-delete-config-error" />
+    }
     @if (configPendingDelete; as pending) {
       <p i18n="@@featureAtlassianImportAdmin-deleteConfigBody">
         Delete {{ pending.importKind }} import config for workspace {{ clientName(pending.clientId) }}?
@@ -1274,6 +1260,9 @@
     (confirmed)="executeClearMarkers()"
     (cancelled)="onClearMarkersModalHidden()"
   >
+    @if (dialogError(); as dialogErr) {
+      <fpc-alert flush variant="danger" [message]="dialogErr" data-testid="atlassian-clear-markers-error" />
+    }
     @if (configPendingClearMarkers; as pending) {
       <p class="mb-0" i18n="@@featureAtlassianImportAdmin-clearMarkersBody">
         Clear all sync markers for this {{ pending.importKind }} config? External items may be re-imported as

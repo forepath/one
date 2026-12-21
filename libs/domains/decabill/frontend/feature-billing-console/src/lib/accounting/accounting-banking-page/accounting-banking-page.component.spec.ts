@@ -7,7 +7,8 @@ import {
   type AccountingBankTransaction,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
-import { BehaviorSubject, of } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import {
   AccountingBankingPageComponent,
@@ -137,8 +138,10 @@ describe('buildMatchInput', () => {
 describe('AccountingBankingPageComponent', () => {
   let facade: Record<string, unknown> & { load: jest.Mock; mutate: jest.Mock };
   const router = { navigate: jest.fn(), navigateByUrl: jest.fn() };
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
 
   function create() {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     facade = {
       overview$: resource(),
       bankStatistics$: resource(),
@@ -180,6 +183,7 @@ describe('AccountingBankingPageComponent', () => {
           useValue: { downloadImportFile: jest.fn().mockReturnValue(of(new Blob())) },
         },
         { provide: Router, useValue: router },
+        { provide: NotifyService, useValue: notify },
         { provide: ENVIRONMENT, useValue: { billing: { tenantId: 'default', urls: { restApi: 'http://api' } } } },
       ],
     });
@@ -229,6 +233,52 @@ describe('AccountingBankingPageComponent', () => {
       ?.formatter;
 
     expect(formatter?.(10)).toContain('CHF');
+  });
+
+  it('toasts the processor sync result (warning when an account failed)', () => {
+    const page = create();
+
+    page.ngOnInit();
+    (facade['lastMutation$'] as BehaviorSubject<unknown>).next({
+      kind: 'runProcessorSync',
+      result: [
+        { accountId: 'a1', imported: 2, error: null },
+        { accountId: 'a2', imported: 0, error: 'Token expired' },
+      ],
+    });
+
+    expect(notify.result).toHaveBeenCalledWith({
+      tone: 'warning',
+      message: expect.stringContaining('Processor sync imported 2 transactions.'),
+    });
+  });
+
+  it('toasts mutation failures outside dialogs only', () => {
+    const page = create();
+    const mutating$ = facade['mutating$'] as BehaviorSubject<boolean>;
+    const mutationError$ = facade['mutationError$'] as BehaviorSubject<string | null>;
+
+    page.ngOnInit();
+    mutating$.next(true);
+    mutationError$.next('Rule in use');
+    mutating$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Rule in use');
+
+    notify.error.mockClear();
+    page.ruleOpen.set(true);
+    mutating$.next(true);
+    mutating$.next(false);
+    expect(notify.error).not.toHaveBeenCalled();
+  });
+
+  it('toasts a failed statement download', async () => {
+    const page = create();
+    const service = TestBed.inject(AdminAccountingService) as unknown as { downloadImportFile: jest.Mock };
+
+    service.downloadImportFile.mockReturnValue(throwError(() => new Error('Gone')));
+    await page.downloadImport({ id: 'i1', fileName: 'x.csv' } as never);
+
+    expect(notify.error).toHaveBeenCalled();
   });
 
   it('matches a transaction with the learn flag', () => {

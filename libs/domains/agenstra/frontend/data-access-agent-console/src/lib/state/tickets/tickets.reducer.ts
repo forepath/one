@@ -53,7 +53,10 @@ export interface TicketsState {
   loadingList: boolean;
   loadingDetail: boolean;
   saving: boolean;
+  /** Failure of the last list / detail load (inline page state). */
   error: string | null;
+  /** Failure of the last create / update / move / delete / comment (a toast, or inline in the open move dialog). */
+  mutationError: string | null;
 }
 
 export const initialTicketsState: TicketsState = {
@@ -66,6 +69,7 @@ export const initialTicketsState: TicketsState = {
   loadingDetail: false,
   saving: false,
   error: null,
+  mutationError: null,
 };
 
 function mergeTicketInList(list: TicketResponseDto[], ticket: TicketResponseDto): TicketResponseDto[] {
@@ -230,7 +234,7 @@ export const ticketsReducer = createReducer(
     comments: [],
     activity: [],
   })),
-  on(createTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(createTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(createTicketSuccess, (state, { ticket }) => {
     const list = mergeTicketInList(state.list, ticket);
     const detail = mergeCreatedChildIntoDetail(state.detail, ticket);
@@ -238,8 +242,8 @@ export const ticketsReducer = createReducer(
 
     return { ...state, saving: false, list: enriched.list, detail: enriched.detail };
   }),
-  on(createTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(updateTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(createTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(updateTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(updateTicketSuccess, (state, { ticket, activity }) => {
     const list = mergeTicketInList(state.list, ticket);
     const detail =
@@ -260,8 +264,8 @@ export const ticketsReducer = createReducer(
       activity: state.selectedTicketId === ticket.id ? activity : state.activity,
     };
   }),
-  on(updateTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(migrateTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(updateTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(migrateTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(migrateTicketSuccess, (state, { rootTicket, migratedTicketIds, requestedTicketId }) => {
     let list = state.list.filter((t) => !migratedTicketIds.includes(t.id));
 
@@ -287,11 +291,11 @@ export const ticketsReducer = createReducer(
       saving: false,
       list: enriched.list,
       detail: enriched.detail,
-      error: null,
+      mutationError: null,
     };
   }),
-  on(migrateTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(deleteTicket, (state) => ({ ...state, saving: true, error: null })),
+  on(migrateTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(deleteTicket, (state) => ({ ...state, saving: true, mutationError: null })),
   on(deleteTicketSuccess, (state, { id }) => {
     const list = state.list.filter((t) => t.id !== id);
     const selectedTicketId = state.selectedTicketId === id ? null : state.selectedTicketId;
@@ -306,8 +310,8 @@ export const ticketsReducer = createReducer(
       selectedTicketId,
     };
   }),
-  on(deleteTicketFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(addTicketComment, (state) => ({ ...state, saving: true, error: null })),
+  on(deleteTicketFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(addTicketComment, (state) => ({ ...state, saving: true, mutationError: null })),
   on(addTicketCommentSuccess, (state, { comment, activity }) => {
     const idx = state.comments.findIndex((c) => c.id === comment.id);
     const comments = idx >= 0 ? state.comments.map((c, i) => (i === idx ? comment : c)) : [...state.comments, comment];
@@ -319,7 +323,7 @@ export const ticketsReducer = createReducer(
       activity: state.selectedTicketId === comment.ticketId ? activity : state.activity,
     };
   }),
-  on(addTicketCommentFailure, (state, { error }) => ({ ...state, saving: false, error })),
+  on(addTicketCommentFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
   on(ticketAttachmentAdded, (state, { ticketId, attachment }) => {
     const append = (attachments: NonNullable<TicketResponseDto['attachments']>) => {
       const withoutDup = attachments.filter((a) => a.id !== attachment.id);
@@ -341,7 +345,7 @@ export const ticketsReducer = createReducer(
 
     return { ...state, list: enriched.list, detail: enriched.detail };
   }),
-  on(clearTicketsError, (state) => ({ ...state, error: null })),
+  on(clearTicketsError, (state) => ({ ...state, error: null, mutationError: null })),
   on(prependTicketDetailActivity, (state, { activity }) => {
     if (state.selectedTicketId !== activity.ticketId) {
       return state;

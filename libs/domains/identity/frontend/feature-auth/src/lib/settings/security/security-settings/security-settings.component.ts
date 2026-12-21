@@ -19,6 +19,7 @@ import {
   IDENTITY_AUTH_ENVIRONMENT,
   type TotpSetup,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -82,6 +83,7 @@ export class IdentitySecuritySettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureSecuritySettings-title:Security settings`;
   readonly loadingLabel = $localize`:@@featureSecuritySettings-loading:Loading...`;
@@ -90,9 +92,6 @@ export class IdentitySecuritySettingsComponent implements OnInit {
   readonly status = toSignal(this.authFacade.twoFactorStatus$, { initialValue: null });
   readonly loading = toSignal(this.authFacade.twoFactorLoading$, { initialValue: false });
   readonly error = toSignal(this.authFacade.twoFactorError$, { initialValue: null as string | null });
-  readonly successMessage = toSignal(this.authFacade.twoFactorSuccessMessage$, {
-    initialValue: null as string | null,
-  });
   readonly totpSetup = toSignal(this.authFacade.totpSetup$, { initialValue: null as TotpSetup | null });
 
   readonly email2faPending = signal(false);
@@ -147,6 +146,17 @@ export class IdentitySecuritySettingsComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       this.authFacade.clearTwoFactorMessages();
     });
+
+    // Done security changes (2FA on / off, passkeys, password) are toasts; errors stay inline next to the forms.
+    this.authFacade.twoFactorSuccessMessage$
+      .pipe(
+        filter((message): message is string => !!message),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((message) => {
+        this.notify.success(message);
+        this.authFacade.clearTwoFactorMessages();
+      });
 
     this.actions$.pipe(ofType(enableEmail2faSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(({ pending }) => {
       if (pending) {

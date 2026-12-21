@@ -22,6 +22,11 @@ import { updateManagerReducer } from './state/update-manager.reducer';
 import { UPDATE_MANAGER_SETTING_LABELS } from './update-manager-settings-labels';
 import { UpdateManagerTabComponent } from './update-manager-tab/update-manager-tab.component';
 import { UPDATE_MANAGER_FEATURE_KEY, UPDATE_MANAGER_TAB_ID } from './update-manager.constants';
+import {
+  updateManagerNoticePresenters,
+  updateManagerNotificationPresenters,
+  updateManagerNotificationSources,
+} from './update-manager.notifications';
 
 /**
  * Console side of the Update Manager add-on: the service tab with the package managers, pending updates and update
@@ -51,6 +56,9 @@ export const updateManagerContributorUi: ContributorUiModule = {
     },
   },
   settingLabels: UPDATE_MANAGER_SETTING_LABELS,
+  notificationPresenters: updateManagerNotificationPresenters,
+  noticePresenters: updateManagerNoticePresenters,
+  notificationSources: updateManagerNotificationSources,
   routes: {
     customer: [],
     admin: [],

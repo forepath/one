@@ -28,7 +28,7 @@
 
 <div class="inventory-article-images d-flex flex-column gap-3" data-testid="inventory-article-images">
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" dismissible (closed)="error.set(null)" />
+    <fpc-alert flush variant="danger" [message]="message" dismissible (closed)="error.set(null)" />
   }
   @if (loading() && images().length === 0) {
     <fpc-empty-state size="sm" loading />

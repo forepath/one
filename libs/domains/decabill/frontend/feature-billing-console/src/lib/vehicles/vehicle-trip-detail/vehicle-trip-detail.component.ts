@@ -19,6 +19,7 @@ import {
   type VehicleTripRevision,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -43,6 +44,7 @@ import {
   tripSourceLabel,
   tripStatusState,
   tripTypeBadge,
+  vehicleMutationSuccessMessage,
 } from '../vehicles-ui';
 
 /**
@@ -76,6 +78,7 @@ export class VehicleTripDetailComponent {
   readonly voidTrip = output<VehicleTrip>();
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly trackInput = viewChild<ElementRef<HTMLInputElement>>('trackInput');
 
   readonly title = $localize`:@@featureVehiclesTripDetail-title:Trip`;
@@ -102,6 +105,9 @@ export class VehicleTripDetailComponent {
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
   readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
   readonly mutationKind = toSignal(this.facade.mutationKind$, { initialValue: null });
+  private readonly lastMutation = toSignal(this.facade.lastMutation$, { initialValue: null });
+  /** A track upload of this dialog is in flight (its success is toasted; failures show in the dialog). */
+  private trackPending = false;
 
   readonly loading = computed(() => this.tripResource().loading && !this.current());
   readonly error = computed(() => this.tripResource().error);
@@ -265,6 +271,19 @@ export class VehicleTripDetailComponent {
         });
       }
     });
+
+    effect(() => {
+      const last = this.lastMutation();
+
+      if (last?.kind === 'attachTrack' && this.trackPending) {
+        this.trackPending = false;
+        untracked(() => this.notify.success(vehicleMutationSuccessMessage(last.kind)));
+      }
+    });
+
+    effect(() => {
+      if (this.mutationError()) this.trackPending = false;
+    });
   }
 
   revisionFields(revision: VehicleTripRevision): string {
@@ -285,6 +304,7 @@ export class VehicleTripDetailComponent {
     if (!file || !trip) return;
 
     this.facade.clearMutation();
+    this.trackPending = true;
     this.facade.mutate({ kind: 'attachTrack', id: trip.id, file });
   }
 }

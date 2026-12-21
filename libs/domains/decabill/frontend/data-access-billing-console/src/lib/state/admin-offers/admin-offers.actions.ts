@@ -172,3 +172,6 @@ export const loadAdminOfferAuditLogsFailure = createAction(
   '[AdminOffers] Load Audit Logs Failure',
   props<{ error: string }>(),
 );
+
+/** Clears the last mutation failure (e.g. when a dialog opens again). */
+export const clearAdminOffersMutationError = createAction('[AdminOffers] Clear Mutation Error');

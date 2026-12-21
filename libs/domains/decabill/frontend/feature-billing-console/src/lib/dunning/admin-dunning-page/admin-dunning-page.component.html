@@ -13,16 +13,6 @@
       data-testid="dunning-off"
     />
   }
-  @if (notice(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="notice.set(null)"
-      data-testid="dunning-notice"
-    />
-  }
 
   <fpc-summary-bar [columns]="5" data-testid="dunning-counters">
     <fpc-summary-card

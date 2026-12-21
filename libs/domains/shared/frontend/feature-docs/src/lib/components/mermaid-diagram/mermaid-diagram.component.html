@@ -1,3 +1,11 @@
 <div class="mermaid-diagram-container">
+  @if (renderError; as error) {
+    <fpc-alert flush variant="warning" message="Failed to render diagram. Please check the syntax.">
+      <details>
+        <summary class="small">Error details</summary>
+        <pre class="small mb-0">{{ error }}</pre>
+      </details>
+    </fpc-alert>
+  }
   <div #mermaidContainer class="mermaid-content"></div>
 </div>

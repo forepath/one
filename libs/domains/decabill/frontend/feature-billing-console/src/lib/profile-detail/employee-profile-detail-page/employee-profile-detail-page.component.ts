@@ -7,6 +7,7 @@ import {
   type EmployeeProfileOverview,
   type ProfileTrustScoreDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -95,6 +96,7 @@ const LIST_ROOT = '/administration/employee-profiles';
 export class EmployeeProfileDetailPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(PROFILE_DETAIL_HOST, { optional: true });
   private readonly profilesService = inject(AdminEmployeeProfilesService);
@@ -112,9 +114,6 @@ export class EmployeeProfileDetailPageComponent {
   readonly trustRefreshing = signal(false);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly accountNotice = signal<string | null>(null);
-  readonly accountError = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
 
   readonly backLabel = $localize`:@@featureProfileDetail-back:Back to the list`;
   readonly editLabel = $localize`:@@featureProfileDetail-edit:Edit`;
@@ -197,7 +196,7 @@ export class EmployeeProfileDetailPageComponent {
         void this.router.navigateByUrl(LIST_ROOT);
       } else {
         if (event.type === 'revalued') {
-          this.notice.set($localize`:@@featureProfileDetail-revalued:The hours of the employee were valued again.`);
+          this.notify.success($localize`:@@featureProfileDetail-revalued:The hours of the employee were valued again.`);
         }
 
         this.loadAll(event.id);

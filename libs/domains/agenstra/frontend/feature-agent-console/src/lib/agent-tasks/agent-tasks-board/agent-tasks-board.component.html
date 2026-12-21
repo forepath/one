@@ -35,30 +35,8 @@
       </fpc-empty-state>
     }
   } @else {
-    @if (error() && !editorOpen() && !deleteConfirmOpen()) {
+    @if (error()) {
       <fpc-alert variant="danger" [flush]="true" [dismissible]="true" [message]="error()" (closed)="onDismissError()" />
-    }
-    @if (lastRunNow(); as runNow) {
-      @if (!runNow.queued) {
-        <fpc-alert
-          variant="info"
-          [flush]="true"
-          [dismissible]="true"
-          i18n-message="@@featureAgentTasks-runAlreadyInProgress"
-          message="A run of this task is already in progress."
-        />
-      }
-    }
-
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="agent-tasks-bulk-result"
-      />
     }
 
     <!-- Phones (AG-02): the list runs full width; an open task replaces it as its own view (back = close). -->
@@ -264,9 +242,8 @@
             </div>
           </fpc-page-header>
           @if (task.approvalStatus === 'pending') {
-            <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 m-3 mb-0" role="status">
-              <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
-              <span class="flex-grow-1">
+            <fpc-alert flush variant="warning" icon="shield-exclamation" data-testid="agent-task-pending-approval">
+              <span>
                 <span i18n="@@featureAgentTasks-pendingApprovalHint"
                   >The agent created or changed this task. Runs are unattended with every permission allowed, so the
                   task only runs after you reviewed its prompt, model and schedule and approved it.</span
@@ -296,11 +273,11 @@
                   }
                 }
               </span>
-              <fpc-button variant="warning" [disabled]="saving()" (clicked)="onApprove(task)">
+              <fpc-button fpcAlertActions variant="warning" [disabled]="saving()" (clicked)="onApprove(task)">
                 <i class="bi bi-check2-circle me-1" aria-hidden="true"></i
                 ><span i18n="@@featureAgentTasks-approve">Approve</span>
               </fpc-button>
-            </div>
+            </fpc-alert>
           }
 
           <div class="agent-tasks-detail__info p-3">
@@ -459,7 +436,7 @@
                     >
                   }
                   @if (run.failureMessage) {
-                    <fpc-alert variant="danger" [message]="run.failureMessage" />
+                    <fpc-alert flush variant="danger" [message]="run.failureMessage" />
                   }
                 </div>
               </ng-template>
@@ -484,8 +461,8 @@
   [scrollable]="true"
   [title]="editorMode() === 'create' ? newTaskTitle : editTitle"
 >
-  @if (error()) {
-    <fpc-alert variant="danger" class="mb-3" [message]="error()" />
+  @if (mutationError()) {
+    <fpc-alert flush variant="danger" [message]="mutationError()" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -715,6 +692,9 @@
   (confirmed)="onConfirmDelete()"
   (cancelled)="onCancelDelete()"
 >
+  @if (mutationError()) {
+    <fpc-alert flush variant="danger" [message]="mutationError()" data-testid="agent-task-delete-error" />
+  }
   @if (taskPendingDelete(); as pending) {
     <p class="mb-0" i18n="@@featureAgentTasks-deleteConfirmMessage">
       Delete "{{ pending.title }}" and its run history? The agent stops running it.

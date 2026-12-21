@@ -12,7 +12,8 @@ import {
   ServiceTypesService,
   type ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, firstValueFrom, of, throwError } from 'rxjs';
 
 import { ServicePlansPageComponent } from './service-plans-page.component';
 
@@ -101,8 +102,23 @@ describe('ServicePlansPageComponent (data list)', () => {
   let plansFacade: Record<string, unknown>;
   let dnsZones: { listZones: jest.Mock; getPlanZoneOffers: jest.Mock; setPlanZoneOffers: jest.Mock };
   let component: ServicePlansPageComponent;
+  let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let creating$: BehaviorSubject<boolean>;
+  let deleting$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    creating$ = new BehaviorSubject(false);
+    deleting$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     service = {
       listServicePlans: jest.fn(() => of([plan('p1'), plan('p2'), plan('p3', false)])),
       updateServicePlan: jest.fn(),
@@ -110,6 +126,10 @@ describe('ServicePlansPageComponent (data list)', () => {
     };
     plansFacade = facadeStub({
       getServicePlansError$: jest.fn(() => of(null)),
+      getServicePlansMutationError$: jest.fn(() => mutationError$),
+      getServicePlansCreating$: jest.fn(() => creating$),
+      getServicePlansUpdating$: jest.fn(() => of(false)),
+      getServicePlansDeleting$: jest.fn(() => deleting$),
       loadServicePlans: jest.fn(),
     });
     dnsZones = {
@@ -146,6 +166,7 @@ describe('ServicePlansPageComponent (data list)', () => {
         { provide: ServiceTypesService, useValue: facadeStub() },
         { provide: AdminBillingService, useValue: facadeStub() },
         { provide: AdminDnsZonesService, useValue: dnsZones },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ServicePlansPageComponent());
@@ -248,10 +269,26 @@ describe('ServicePlansPageComponent (data list)', () => {
     component.selected.set(['p1', 'p2']);
     await component.deleteSelected();
     expect(service.deleteServicePlan).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tone: 'warning', message: expect.stringContaining('1 not allowed') }),
+    );
     // The current page is reloaded (not the whole list).
     expect(reload).toHaveBeenCalledTimes(2);
     expect(plansFacade['loadServicePlans']).not.toHaveBeenCalled();
+  });
+
+  it('toasts a failed delete (load errors stay in the table) and a successful create', () => {
+    component.ngOnInit();
+
+    deleting$.next(true);
+    mutationError$.next('Plan is in use');
+    deleting$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Plan is in use');
+
+    mutationError$.next(null);
+    creating$.next(true);
+    creating$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Service plan created.');
   });
 
   it('articles per billing period: add / remove rows, validate and restore them when editing', () => {

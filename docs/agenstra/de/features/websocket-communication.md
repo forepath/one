@@ -11,10 +11,11 @@ Agenstra nutzt WebSocket (Socket.IO) für die bidirektionale Echtzeitkommunikati
 - **Frontend ↔ Controller (Namespace `socket/clients`)**: Workspace-Auswahl (`setClient`), `forward` an entfernte Agent-Manager und vom Controller ausgehende Ticket-Hinweise für den Chat
 - **Frontend ↔ Controller (Namespace `socket/tickets`)**: Echtzeit-Updates für Ticket-Board und Automatisierung an Abonnenten
 - **Frontend ↔ Controller (Namespace `socket/status`)**: Benachrichtigungsstatus pro Benutzer für Workspaces und Umgebungen (ungespeicherte Git-Änderungen, ungelesene Chats) ohne `setClient`
+- **Frontend ↔ Controller (Namespace `socket/notifications`)**: In-App-Benachrichtigungen der Konsole (Toasts und Benachrichtigungscenter)
 - **Controller ↔ Manager**: Weiterleitung von Events an entfernte Agent-Manager
 - **Manager ↔ Agent-Container**: Echtzeit-Chat und Kommunikation mit den Containern
 
-Auf dem Controller teilen sich die Socket.IO-Namespaces **`socket/clients`**, **`socket/tickets`**, **`socket/pages`** (Wissen) und **`socket/status`** den HTTP-**`PORT`** (Standard 3100) mit REST (`/api/`) und VNC (`/socket/vnc`). Der Engine.IO-Pfad lautet `/socket.io/`.
+Auf dem Controller teilen sich die Socket.IO-Namespaces **`socket/clients`**, **`socket/tickets`**, **`socket/pages`** (Wissen), **`socket/status`** und **`socket/notifications`** den HTTP-**`PORT`** (Standard 3100) mit REST (`/api/`) und VNC (`/socket/vnc`). Der Engine.IO-Pfad lautet `/socket.io/`.
 
 ## Authentifizierung
 
@@ -41,6 +42,16 @@ Die Agent-Konsole öffnet eine eigene Socket.IO-Verbindung zu **`socket/status`*
 - **Ungelesen** wird pro sichtbarer Chat-Sitzung berechnet (neueste Agent-Nachricht in dieser Sitzung; Automatisierungsaktivität wird nur der primären Sitzung zugeordnet). `hasUnreadMessages` einer Umgebung ist die ODER-Verknüpfung dieser Sitzungen. Die Lesepositionen pro Sitzung liegen in `user_chat_session_read_state`; `user_environment_read_state` bleibt für Hilfsfunktionen auf Umgebungsebene bestehen.
 
 Siehe `libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml` und `libs/domains/agenstra/frontend/data-access-agent-console/docs/notifications-state.mmd`.
+
+### In-App-Benachrichtigungen (Namespace `socket/notifications`)
+
+Die Agent-Konsole öffnet eine Socket.IO-Verbindung zu **`socket/notifications`** (auf dem Server über `NOTIFICATIONS_WEBSOCKET_NAMESPACE` überschreibbar). Darüber kommt, was auf dem Server passiert ist (ein Deployment ist fertig, ein Plan ist fehlgeschlagen, eine Egress-Anfrage wurde blockiert, ein Provider hat einen Hinweis gemeldet), als Toast und Eintrag im Benachrichtigungscenter an.
+
+- **Authentifizierung**: nur interaktive Konsolensitzungen. Persönliche Zugriffstokens, App-Tokens, der statische API-Schlüssel bzw. das Client-Zertifikat und gesperrte Benutzer werden mit `connect_error` „Unauthorized“ abgewiesen. Sitzungen werden alle 60 s (Tokenablauf, Sperrstatus, aktuelle Rolle) und nach Änderungen von Mitgliedschaft oder Rolle erneut geprüft.
+- **Räume** werden ausschließlich auf dem Server betreten: der eigene Raum des Benutzers, ein Raum pro Workspace, in dem der Benutzer Mitglied oder Ersteller ist, und ein Staff-Raum für Admins und Manager (sie dürfen auf jeden Workspace zugreifen und erhalten Workspace-Ereignisse über diesen Raum). Persönliche Ergebnisse (zum Beispiel das Ergebnis eines Chat-Plans oder eines selbst ausgelösten Deployments) gehen nur an diesen Benutzer.
+- **Server → Client**: `notification` mit `{ id, type, severity, occurredAt, params, source, defaultMessage? }`. `severity` ist `success`, `info`, `warning` oder `danger`; `params` enthält nur IDs, Namen, Status und Anzahlen (nie Prompts, Chat-Inhalte, Geheimnisse oder rohe Fehlertexte); `source` ist `platform` oder der Provider-Schlüssel eines `provider.notice`; `defaultMessage` (`{ en, de }`) ist der Klartext-Fallback von Provider-Hinweisen. Die Konsole erzeugt die Texte aus `type` und `params`.
+- **Server → Client**: `notificationState` mit `{ action, ids? }`, wenn sich die gespeicherten Benachrichtigungen der Person ändern (`read` / `removed` / `resolved` mit IDs, `read_all`, `cleared`), an alle eigenen Sockets der Person, damit andere Tabs und Geräte folgen. Ereignisse werden pro Empfänger 30 Tage gespeichert (höchstens 500 pro Benutzer) und von `GET /api/in-app-notifications` geliefert (siehe [Benachrichtigungen](./notifications.md#verlaufs-api)).
+- **Client → Server**: keine (der Namespace nimmt keine eingehenden Events an).
 
 ## Verbindungsablauf
 

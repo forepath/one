@@ -7,6 +7,7 @@ import {
   type DocumentBuildingBlockListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -21,11 +22,12 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
-import { filter, skip } from 'rxjs';
+import { filter, skip, type Observable } from 'rxjs';
 
 import { formatBillingDateTime } from '../../../billing-format';
 import { consoleOutputLanguage } from '../../../document-delivery/output-language-field/output-language-field.component';
 import { DB_DL_ARCHIVE, DB_DL_EDIT, dbCopyIdItem } from '../../../shared/data-list';
+import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { dbServerPaging } from '../../../shared/server-paging';
 import {
   documentAuthoringState,
@@ -61,6 +63,9 @@ export class AdminDocumentBlocksListComponent {
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  /** The row archive action that is running (names the success toast). */
+  private pendingArchive: 'archive' | 'unarchive' | null = null;
+  private readonly notify = inject(NotifyService);
 
   readonly includeArchived = signal(false);
   readonly paging = dbServerPaging(
@@ -169,6 +174,34 @@ export class AdminDocumentBlocksListComponent {
   readonly canCreate = computed(() => this.createName().trim().length > 0 && !this.creating());
 
   constructor() {
+    // The create dialog and the row actions show no inline error (`error` is for loads only): failures and finished
+    // row actions are toasted.
+    const feedback = (loading$: Observable<boolean>, success?: () => string | null): void =>
+      watchMutationFeedback({
+        loading$,
+        error$: this.facade.getMutationError$(),
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+        success,
+      });
+
+    feedback(this.facade.getCreating$());
+    feedback(
+      this.facade.getPublishing$(),
+      () => $localize`:@@featureDocumentsAuthoring-blockPublishedToast:Building block published.`,
+    );
+    feedback(this.facade.getArchiving$(), () => {
+      const action = this.pendingArchive;
+
+      this.pendingArchive = null;
+
+      if (action === 'archive') return $localize`:@@featureDocumentsBlocks-archivedToast:Building block archived.`;
+
+      return action === 'unarchive'
+        ? $localize`:@@featureDocumentsBlocks-restoredToast:Building block restored.`
+        : null;
+    });
+
     this.facade
       .getLastCreatedId$()
       .pipe(
@@ -222,9 +255,11 @@ export class AdminDocumentBlocksListComponent {
         this.openVersions(row);
         break;
       case 'archive':
+        this.pendingArchive = 'archive';
         this.facade.archive(row.id);
         break;
       case 'unarchive':
+        this.pendingArchive = 'unarchive';
         this.facade.unarchive(row.id);
         break;
     }

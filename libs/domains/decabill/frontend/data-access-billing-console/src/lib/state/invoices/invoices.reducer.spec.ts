@@ -114,11 +114,11 @@ describe('invoicesReducer', () => {
 
   describe('createInvoice', () => {
     it('should set creating to true and clear error', () => {
-      const state: InvoicesState = { ...initialInvoicesState, error: 'Previous error' };
+      const state: InvoicesState = { ...initialInvoicesState, mutationError: 'Previous error' };
       const newState = invoicesReducer(state, createInvoice({ subscriptionId }));
 
       expect(newState.creating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -134,7 +134,7 @@ describe('invoicesReducer', () => {
       );
 
       expect(newState.creating).toBe(false);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -143,7 +143,7 @@ describe('invoicesReducer', () => {
       const state: InvoicesState = { ...initialInvoicesState, creating: true };
       const newState = invoicesReducer(state, createInvoiceFailure({ error: 'Create failed' }));
 
-      expect(newState.error).toBe('Create failed');
+      expect(newState.mutationError).toBe('Create failed');
       expect(newState.creating).toBe(false);
     });
   });
@@ -181,11 +181,11 @@ describe('invoicesReducer', () => {
 
   describe('initiatePayment', () => {
     it('should set payingInvoiceRefId and clear error', () => {
-      const state: InvoicesState = { ...initialInvoicesState, error: 'Previous error' };
+      const state: InvoicesState = { ...initialInvoicesState, mutationError: 'Previous error' };
       const newState = invoicesReducer(state, initiatePayment({ subscriptionId, invoiceRefId: 'ref-1' }));
 
       expect(newState.payingInvoiceRefId).toBe('ref-1');
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -210,7 +210,7 @@ describe('invoicesReducer', () => {
       const newState = invoicesReducer(state, initiatePaymentFailure({ error: 'Payment failed' }));
 
       expect(newState.payingInvoiceRefId).toBeNull();
-      expect(newState.error).toBe('Payment failed');
+      expect(newState.mutationError).toBe('Payment failed');
     });
   });
 

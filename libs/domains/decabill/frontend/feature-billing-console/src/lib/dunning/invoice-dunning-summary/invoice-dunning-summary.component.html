@@ -9,6 +9,7 @@
   <div class="p-3 d-flex flex-column gap-3">
     @if (dunning().collection; as collection) {
       <fpc-alert
+        flush
         [variant]="collection.status === 'closed' ? 'secondary' : 'warning'"
         [message]="collectionMessage()"
         data-testid="invoice-dunning-collection"

@@ -21,6 +21,7 @@ import {
   selectAtlassianContextImportClearingMarkersId,
   selectAtlassianContextImportDeleting,
   selectAtlassianContextImportError,
+  selectAtlassianContextImportMutationError,
   selectAtlassianContextImportLoading,
   selectAtlassianContextImportRunningConfigId,
   selectAtlassianContextImportSaving,
@@ -43,7 +44,10 @@ export class AtlassianContextImportFacade {
 
   readonly connections$ = this.store.select(selectAtlassianConnections);
   readonly loading$ = this.store.select(selectAtlassianContextImportLoading);
+  /** Failure of the last connections load. */
   readonly error$ = this.store.select(selectAtlassianContextImportError);
+  /** Failure of the last create / update / delete / test / run / clear markers. */
+  readonly mutationError$ = this.store.select(selectAtlassianContextImportMutationError);
   readonly saving$ = this.store.select(selectAtlassianContextImportSaving);
   readonly deleting$ = this.store.select(selectAtlassianContextImportDeleting);
   readonly runningConfigId$ = this.store.select(selectAtlassianContextImportRunningConfigId);

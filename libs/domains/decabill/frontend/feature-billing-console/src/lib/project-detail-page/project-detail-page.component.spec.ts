@@ -13,7 +13,8 @@ import {
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, AuthService } from '@forepath/identity/frontend';
-import { EMPTY, of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, EMPTY, of, throwError } from 'rxjs';
 
 import { ProjectDetailPageComponent } from './project-detail-page.component';
 import { parseProjectDetailTab } from './project-detail-tabs';
@@ -77,10 +78,25 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
   let timeFacade: Record<string, unknown>;
   let authService: { getUser: jest.Mock };
   let component: ProjectDetailPageComponent;
+  let notify: Record<string, jest.Mock>;
+  let timeSaving$: BehaviorSubject<boolean>;
+  let timeMutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
     service = { delete: jest.fn() };
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    timeSaving$ = new BehaviorSubject(false);
+    timeMutationError$ = new BehaviorSubject<string | null>(null);
     timeFacade = stub({
+      saving$: timeSaving$,
+      mutationError$: timeMutationError$,
       entries$: of([entry('t1'), entry('t2'), entry('t3', true)]),
       load: jest.fn(),
       create: jest.fn(),
@@ -115,6 +131,7 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
           useValue: { user$: of({ id: 'u1', email: 'u1@example.com', role: 'admin' }) },
         },
         { provide: AuthService, useValue: authService },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ProjectDetailPageComponent());
@@ -132,10 +149,34 @@ describe('ProjectDetailPageComponent (time entries bulk Delete)', () => {
 
     expect(service['delete']).toHaveBeenCalledTimes(2);
     expect(service['delete']).not.toHaveBeenCalledWith('pr1', 't3');
-    expect(component.timeBulkResult()?.message).toContain('1 done');
-    expect(component.timeBulkResult()?.message).toContain('1 not allowed');
+    expect(notify['result']).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/1 done.*1 not allowed|1 not allowed.*1 done/s) }),
+    );
     // Reloads the current page (replace-page), not page 1 / an append.
     expect(timeFacade['load']).toHaveBeenLastCalledWith('pr1', 1, 25, '');
+  });
+
+  it('toasts time entry outcomes of its own dialogs only (failures keep the dialog open)', () => {
+    component['registerTimeEntryModalCloseWatchers']();
+
+    // A mutation of the embedded board (no time dialog of the page open): no toast here.
+    timeSaving$.next(true);
+    timeMutationError$.next('Board failure');
+    timeSaving$.next(false);
+    expect(notify['error']).not.toHaveBeenCalled();
+
+    component.editTimeModalOpen.set(true);
+    timeSaving$.next(true);
+    timeMutationError$.next('Saving failed');
+    timeSaving$.next(false);
+    expect(notify['error']).toHaveBeenCalledWith('Saving failed');
+    expect(component.editTimeModalOpen()).toBe(true);
+
+    timeSaving$.next(true);
+    timeMutationError$.next(null);
+    timeSaving$.next(false);
+    expect(notify['success']).toHaveBeenCalledWith('Time entry saved.');
+    expect(component.editTimeModalOpen()).toBe(false);
   });
 
   it('switches the board view from the page header (table by default, URL view= like the board)', () => {

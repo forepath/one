@@ -30,6 +30,7 @@ import {
   type KnowledgeRelationDto,
   type TicketResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -50,6 +51,7 @@ import {
   type FpcBadgeTone,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions } from '@ngrx/effects';
 import {
   EMPTY,
   catchError,
@@ -70,6 +72,8 @@ import { WorkspaceChipComponent } from '../../shared/workspace-chip/workspace-ch
 import { WorkspaceSwitchTableComponent } from '../../shared/workspace-switch-table/workspace-switch-table.component';
 import { KnowledgeEditorComponent } from '../knowledge-editor/knowledge-editor.component';
 import { KnowledgeTreeComponent } from '../knowledge-tree/knowledge-tree.component';
+
+import { watchKnowledgeBoardFeedback } from './knowledge-board-feedback';
 
 @Component({
   selector: 'framework-knowledge-board',
@@ -128,6 +132,11 @@ export class KnowledgeBoardComponent implements AfterViewInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngZone = inject(NgZone);
+  private readonly feedback = watchKnowledgeBoardFeedback({
+    actions$: inject(Actions),
+    notify: inject(NotifyService),
+    destroyRef: inject(DestroyRef),
+  });
   readonly workspaceSwitchModalOpen = signal(false);
   readonly relationsModalOpen = signal(false);
 
@@ -558,10 +567,12 @@ export class KnowledgeBoardComponent implements AfterViewInit, OnDestroy {
   }
 
   onRenameNode(event: { id: string; title: string }): void {
+    this.feedback.trackUpdate(event.id);
     this.knowledgeFacade.updateNode(event.id, { title: event.title });
   }
 
   onMoveNode(event: { id: string; parentId: string | null }): void {
+    this.feedback.trackUpdate(event.id);
     this.knowledgeFacade.updateNode(event.id, { parentId: event.parentId });
   }
 
@@ -585,6 +596,7 @@ export class KnowledgeBoardComponent implements AfterViewInit, OnDestroy {
     }
 
     this.pendingSelectedNodeTitleRename.set({ nodeId: selected.id, sentTitle: title });
+    this.feedback.trackUpdate(selected.id);
     this.knowledgeFacade.updateNode(selected.id, { title });
   }
 
@@ -616,6 +628,7 @@ export class KnowledgeBoardComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
+    this.feedback.trackUpdate(selected.id);
     this.knowledgeFacade.updateNode(selected.id, { content: this.editContent() });
   }
 

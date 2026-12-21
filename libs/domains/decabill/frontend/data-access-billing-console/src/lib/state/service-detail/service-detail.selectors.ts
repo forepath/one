@@ -25,6 +25,10 @@ export const selectServiceDetailLoadingHistory = createSelector(
 );
 export const selectServiceDetailRenaming = createSelector(selectServiceDetailState, (state) => state.renaming);
 export const selectServiceDetailError = createSelector(selectServiceDetailState, (state) => state.error);
+export const selectServiceDetailMutationError = createSelector(
+  selectServiceDetailState,
+  (state) => state.mutationError,
+);
 export const selectServiceDetailMetersFromSocket = createSelector(
   selectServiceDetailState,
   (state) => state.metersFromSocket,

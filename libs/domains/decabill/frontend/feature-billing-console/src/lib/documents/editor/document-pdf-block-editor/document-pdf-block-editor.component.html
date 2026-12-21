@@ -31,10 +31,10 @@
   }
 </div>
 @if (error(); as message) {
-  <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
+  <fpc-alert flush variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
 }
 @if (pageCountMismatch()) {
-  <fpc-alert variant="warning" [message]="mismatchText" data-testid="doc-pdf-page-mismatch" />
+  <fpc-alert flush variant="warning" [message]="mismatchText" data-testid="doc-pdf-page-mismatch" />
 }
 @if (file()) {
   <framework-document-pdf-fields-editor

@@ -8,3 +8,7 @@ export const selectProjectMilestones = createSelector(selectProjectMilestonesSta
 export const selectProjectMilestonesLoading = createSelector(selectProjectMilestonesState, (s) => s.loading);
 export const selectProjectMilestonesSaving = createSelector(selectProjectMilestonesState, (s) => s.saving);
 export const selectProjectMilestonesError = createSelector(selectProjectMilestonesState, (s) => s.error);
+export const selectProjectMilestonesMutationError = createSelector(
+  selectProjectMilestonesState,
+  (s) => s.mutationError,
+);

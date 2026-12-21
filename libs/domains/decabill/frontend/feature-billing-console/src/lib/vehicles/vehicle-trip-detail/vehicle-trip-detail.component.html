@@ -2,22 +2,17 @@
   @if (loading()) {
     <fpc-empty-state size="sm" loading />
   } @else if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   } @else if (current(); as t) {
     @if (t.voidedAt) {
-      <fpc-alert
-        class="d-block mb-3"
-        variant="secondary"
-        [heading]="statusState('voided').label"
-        [message]="t.voidReason"
-      />
+      <fpc-alert flush variant="secondary" [heading]="statusState('voided').label" [message]="t.voidReason" />
     }
     @if (missing()) {
-      <fpc-alert class="d-block mb-3" variant="warning" [heading]="missingLabel" [message]="missing()" />
+      <fpc-alert flush variant="warning" [heading]="missingLabel" [message]="missing()" />
     }
     @if (mutationError(); as message) {
       @if (mutationKind() === 'attachTrack') {
-        <fpc-alert class="d-block mb-3" variant="danger" [message]="message" />
+        <fpc-alert flush variant="danger" [message]="message" />
       }
     }
 

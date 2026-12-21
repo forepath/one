@@ -24,17 +24,6 @@
     </fpc-summary-bar>
   }
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="admin-subscriptions-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Contract · customer · number · period · next billing · price; services and usage meters
        as nested tables in the row detail; ⋮ actions; bulk Cancel / Resume. -->
   <fpc-data-table
@@ -99,7 +88,7 @@
     >
 
     <ng-template fpcTableRowDetail let-row>
-      <div class="d-flex flex-column gap-3">
+      <div class="fpc-detail-stack">
         @if (subscriptionItems(row).length > 0) {
           <fpc-data-table
             nested
@@ -197,7 +186,7 @@
     </fpc-item-card>
   }
   @if (metersError$ | async; as metersError) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="metersError" />
+    <fpc-alert flush variant="danger" [message]="metersError" />
   }
   <div class="row g-4">
     <div class="col-lg-5">
@@ -237,7 +226,7 @@
     <div class="col-lg-7">
       @if (entryBulkResult(); as result) {
         <fpc-alert
-          class="mb-2"
+          flush
           [variant]="result.tone"
           [message]="result.message"
           [dismissible]="true"
@@ -460,7 +449,7 @@
   [(open)]="confirmOrderModalOpen"
   i18n-title="@@featureShopAdmin-confirmPlanOrderTitle"
   title="Confirm order?"
-  [message]="(error$ | async) ?? (subscriptionToDecide ? confirmPlanOrderMessage(subscriptionToDecide) : null)"
+  [message]="subscriptionToDecide ? confirmPlanOrderMessage(subscriptionToDecide) : null"
   [confirmLabel]="confirmOrderLabel"
   [busy]="(deciding$ | async) === true"
   (confirmed)="confirmOrder()"
@@ -470,7 +459,7 @@
   [(open)]="declineOrderModalOpen"
   i18n-title="@@featureShopAdmin-declinePlanOrderTitle"
   title="Decline order?"
-  [message]="(error$ | async) ?? (subscriptionToDecide ? declinePlanOrderMessage(subscriptionToDecide) : null)"
+  [message]="subscriptionToDecide ? declinePlanOrderMessage(subscriptionToDecide) : null"
   [confirmLabel]="declineOrderLabel"
   danger
   [busy]="(deciding$ | async) === true"

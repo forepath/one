@@ -4,8 +4,13 @@ import {
   ClientsFacade,
   DeploymentConnectionsFacade,
   DeploymentConnectionsService,
+  saveDeploymentConnectionFailure,
+  testDeploymentConnectionSuccess,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import type { DeploymentConnectionSummary } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { type Action } from '@ngrx/store';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 
 import { DeploymentConnectionsAdminComponent } from './deployment-connections-admin.component';
@@ -58,6 +63,8 @@ describe('DeploymentConnectionsAdminComponent', () => {
   let fixture: ComponentFixture<DeploymentConnectionsAdminComponent>;
   let facade: Record<string, jest.Mock> & { saving$: BehaviorSubject<boolean>; error$: BehaviorSubject<string | null> };
   let service: Record<string, jest.Mock>;
+  let actions$: Subject<Action>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; notify: jest.Mock };
 
   beforeEach(async () => {
     facade = autoMock({
@@ -68,19 +75,25 @@ describe('DeploymentConnectionsAdminComponent', () => {
       testingIds$: new BehaviorSubject([]),
       lastTest$: new BehaviorSubject(null),
       error$: new BehaviorSubject<string | null>(null),
+      mutationError$: new BehaviorSubject<string | null>(null),
       load: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
       test: jest.fn(),
       clearError: jest.fn(),
+      clearTestResult: jest.fn(),
     }) as typeof facade;
+    actions$ = new Subject<Action>();
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), notify: jest.fn() };
     service = { test: jest.fn(() => of({ ok: true, testedAt: 't' })), delete: jest.fn(() => of(undefined)) };
 
     await TestBed.configureTestingModule({
       imports: [DeploymentConnectionsAdminComponent],
       providers: [
         provideRouter([]),
+        provideMockActions(() => actions$),
+        { provide: NotifyService, useValue: notify },
         { provide: DeploymentConnectionsFacade, useValue: facade },
         { provide: DeploymentConnectionsService, useValue: service },
         {
@@ -157,9 +170,31 @@ describe('DeploymentConnectionsAdminComponent', () => {
     await fixture.whenStable();
     expect(service['test']).toHaveBeenCalledWith('k1');
 
+    expect(notify.result).toHaveBeenCalledWith(expect.objectContaining({ tone: 'success' }));
+
     component.onRequestDelete(connection());
     expect(component.deleteConfirmOpen()).toBe(true);
     component.onConfirmDelete();
     expect(facade.delete).toHaveBeenCalledWith('k1');
+  });
+
+  it('toasts test results and failed row actions, keeps editor failures inline', () => {
+    const component = fixture.componentInstance;
+
+    actions$.next(
+      testDeploymentConnectionSuccess({ id: 'k1', result: { ok: false, message: 'Bad credentials' } as never }),
+    );
+    expect(notify.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'warning', title: 'Connection test failed.' }),
+    );
+    expect(notify.notify.mock.calls[0][0].message).toContain('Bad credentials');
+    expect(facade.clearTestResult).toHaveBeenCalled();
+
+    actions$.next(saveDeploymentConnectionFailure({ error: 'Used by 2 workflows' }));
+    expect(notify.error).toHaveBeenCalledWith('Used by 2 workflows');
+
+    component.editorOpen.set(true);
+    actions$.next(saveDeploymentConnectionFailure({ error: 'Bad token' }));
+    expect(notify.error).toHaveBeenCalledTimes(1);
   });
 });

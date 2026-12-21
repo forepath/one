@@ -20,6 +20,7 @@ import {
   type ValidatePromotionRequest,
   type PromotionValidationResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -94,6 +95,7 @@ export class PromotionsPageComponent implements OnInit {
   private readonly servicePlansFacade = inject(ServicePlansFacade);
   private readonly datePipe = inject(DatePipe);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featurePromotions-pageTitle:Promotions`;
 
@@ -317,6 +319,7 @@ export class PromotionsPageComponent implements OnInit {
       open: this.applyModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featurePromotions-appliedToast:Promotion code applied.`);
         this.resetApplyForm();
         this.reloadCurrentTab();
       },

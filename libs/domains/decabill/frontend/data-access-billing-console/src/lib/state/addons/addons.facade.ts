@@ -12,6 +12,7 @@ import {
   selectAddonsDeleting,
   selectAddonsEntities,
   selectAddonsError,
+  selectAddonsMutationError,
   selectAddonsLoading,
   selectAddonsLoadingAny,
   selectAddonsUpdating,
@@ -62,6 +63,11 @@ export class AddonsFacade {
 
   getAddonsError$(): Observable<string | null> {
     return this.store.select(selectAddonsError);
+  }
+
+  /** Failure of the last create / update / delete (`getAddonsError$` covers loads only). */
+  getAddonsMutationError$(): Observable<string | null> {
+    return this.store.select(selectAddonsMutationError);
   }
 
   loadAddons(params?: ListParams): void {

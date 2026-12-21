@@ -14,6 +14,7 @@ import {
   AdminSupplierProfilesService,
   AdminVehiclesService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 
 import { CustomerProfileDetailPageComponent } from './customer-profile-detail-page/customer-profile-detail-page.component';
@@ -40,6 +41,14 @@ const trust = {
 };
 
 describe('profile detail pages', () => {
+  const notify = {
+    success: jest.fn(),
+    error: jest.fn(),
+    info: jest.fn(),
+    warning: jest.fn(),
+    result: jest.fn(),
+    notify: jest.fn(),
+  };
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let mutations: Subject<ProfileMutationEvent>;
   let host: { runProfileAction: jest.Mock; profileMutations: Subject<ProfileMutationEvent> };
@@ -106,6 +115,7 @@ describe('profile detail pages', () => {
         { provide: AdminSupplierProfilesService, useValue: services['suppliers'] },
         { provide: AdminEmployeeProfilesService, useValue: services['employees'] },
         { provide: AdminBillingService, useValue: services['billing'] },
+        { provide: NotifyService, useValue: notify },
         ...[
           AdminOffersService,
           AdminArticleOrdersService,
@@ -192,6 +202,6 @@ describe('profile detail pages', () => {
     expect(page.trustLevelLabel()).toBe('High risk');
 
     mutations.next({ type: 'revalued', id: 'p1' });
-    expect(page.notice()).toBeTruthy();
+    expect(notify.success).toHaveBeenCalledWith('The hours of the employee were valued again.');
   });
 });

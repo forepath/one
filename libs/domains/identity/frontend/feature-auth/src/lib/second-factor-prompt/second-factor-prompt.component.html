@@ -1,6 +1,6 @@
 @if (usableMethods().length === 0 && webauthnUnavailableHere()) {
   <fpc-alert
-    class="mb-0"
+    flush
     variant="warning"
     [message]="unavailableOnlyMessage"
     data-testid="second-factor-webauthn-unavailable"
@@ -18,7 +18,7 @@
             Confirm with your security key, Windows Hello, Touch ID or passkey.
           </p>
           @if (promptError(); as message) {
-            <fpc-alert class="mb-0" variant="danger" [message]="message" />
+            <fpc-alert flush variant="danger" [message]="message" />
           }
           <div>
             <fpc-button

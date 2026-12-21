@@ -4,6 +4,7 @@ import {
   BillingCapabilitiesFacade,
   type InvoiceDunning,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of } from 'rxjs';
 
 import { AdminInvoiceDunningModalComponent } from './admin-invoice-dunning-modal.component';
@@ -47,9 +48,18 @@ describe('AdminInvoiceDunningModalComponent', () => {
   let service: Record<string, jest.Mock>;
   let postal: boolean;
   let component: AdminInvoiceDunningModalComponent;
+  let notify: Record<string, jest.Mock>;
 
   beforeEach(() => {
     postal = true;
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     service = {
       getInvoiceDunning: jest.fn(() => of(view())),
       issueNotice: jest.fn(() =>
@@ -66,6 +76,7 @@ describe('AdminInvoiceDunningModalComponent', () => {
       providers: [
         { provide: AdminDunningService, useValue: service },
         { provide: BillingCapabilitiesFacade, useValue: { postalDeliveryAvailable$: of(postal) } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new AdminInvoiceDunningModalComponent());
@@ -87,7 +98,7 @@ describe('AdminInvoiceDunningModalComponent', () => {
     expect(service['pause']).toHaveBeenCalledWith('inv-1', { until: '2026-12-31' });
     expect(component.dunning()?.status).toBe('paused');
     expect(component.form()).toBeNull();
-    expect(component.success()).toBe('Dunning paused.');
+    expect(notify['success']).toHaveBeenCalledWith('Dunning paused.');
   });
 
   it('issues a letter notice without email, then sends the new notice as a letter', () => {
@@ -127,6 +138,6 @@ describe('AdminInvoiceDunningModalComponent', () => {
 
     expect(service['setCustomerBlocked']).toHaveBeenCalledWith('u-1', true);
     expect(component.customerBlocked()).toBe(true);
-    expect(component.success()).toBe('The customer is excluded from dunning.');
+    expect(notify['success']).toHaveBeenCalledWith('The customer is excluded from dunning.');
   });
 });

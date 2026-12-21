@@ -1,0 +1,175 @@
+<fpc-side-panel [panelId]="panelId" [ariaLabel]="panelTitle">
+  <fpc-page-header fpcSidePanelHeader class="notification-center__header" [title]="panelTitle">
+    <fpc-button
+      fpcPageHeaderActions
+      variant="link"
+      size="sm"
+      iconOnly
+      [title]="markAllReadLabel"
+      [ariaLabel]="markAllReadLabel"
+      [disabled]="unreadCount() === 0"
+      (clicked)="markAllRead()"
+      data-testid="notification-center-mark-all-read"
+    >
+      <i class="bi bi-check2-all" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      fpcPageHeaderActions
+      variant="link"
+      size="sm"
+      iconOnly
+      [title]="clearLabel"
+      [ariaLabel]="clearLabel"
+      [disabled]="entries().length === 0"
+      (clicked)="clear()"
+      data-testid="notification-center-clear"
+    >
+      <i class="bi bi-trash" aria-hidden="true"></i>
+    </fpc-button>
+    <fpc-button
+      fpcPageHeaderActions
+      variant="link"
+      size="sm"
+      iconOnly
+      [title]="closeLabel"
+      [ariaLabel]="closeLabel"
+      (clicked)="close()"
+      data-testid="notification-center-close"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </fpc-button>
+  </fpc-page-header>
+
+  <fpc-list-toolbar
+    fpcSidePanelHeader
+    class="notification-center__toolbar"
+    [(open)]="filtersOpen"
+    [title]="filtersTitle"
+    [activeCount]="activeFilterCount()"
+    (cleared)="clearFilters()"
+    data-testid="notification-center-toolbar"
+  >
+    <fpc-search-field
+      fpcListToolbarLead
+      inputId="notification-center-search"
+      name="notification-center-search"
+      [bordered]="false"
+      [placeholder]="searchPlaceholder"
+      [ariaLabel]="searchPlaceholder"
+      [value]="search()"
+      (valueChange)="search.set($event)"
+      data-testid="notification-center-search"
+    />
+    <div class="fpc-filter-grid">
+      <fpc-form-field forId="notification-center-filter-severity" [label]="severityLabel">
+        <fpc-form-control
+          controlType="select"
+          controlId="notification-center-filter-severity"
+          name="notification-center-filter-severity"
+          [ngModel]="severity() ?? ''"
+          (ngModelChange)="setSeverity($event)"
+          data-testid="notification-center-filter-severity"
+        >
+          <option value="">{{ anyLabel }}</option>
+          @for (option of severityOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </fpc-form-control>
+      </fpc-form-field>
+      <fpc-form-switch
+        switchId="notification-center-filter-unread"
+        [label]="unreadOnlyLabel"
+        [checked]="unreadOnly()"
+        (checkedChange)="unreadOnly.set($event)"
+        data-testid="notification-center-filter-unread"
+      />
+    </div>
+  </fpc-list-toolbar>
+
+  <div class="notification-center__body">
+    @if (entries().length === 0) {
+      <fpc-empty-state icon="bell" [title]="emptyTitle" [message]="emptyMessage" size="sm" />
+    } @else if (visibleEntries().length === 0) {
+      <fpc-empty-state icon="search" [title]="noMatchTitle" [message]="noMatchMessage" size="sm" />
+    } @else {
+      <ul class="notification-center__list" data-testid="notification-center-list">
+        @for (entry of visibleEntries(); track entry.id) {
+          <li
+            class="notification-center__entry"
+            [class.notification-center__entry--unread]="!entry.read"
+            [class.notification-center__entry--resolved]="entry.resolved"
+            [attr.data-severity]="entry.severity"
+            (mouseenter)="markRead(entry)"
+            (focusin)="markRead(entry)"
+            data-testid="notification-center-entry"
+          >
+            <i class="bi bi-{{ icon(entry) }} notification-center__icon" aria-hidden="true"></i>
+            <div class="notification-center__text">
+              @if (entry.title) {
+                <div class="notification-center__title">{{ entry.title }}</div>
+              }
+              <div class="notification-center__message">{{ entry.message }}</div>
+              <div class="notification-center__meta">
+                @if (entry.resolved) {
+                  <fpc-badge size="sm" color="success" data-testid="notification-center-resolved">{{
+                    resolvedLabel
+                  }}</fpc-badge>
+                }
+                @if (!entry.read) {
+                  <span class="visually-hidden">{{ unreadLabel }}</span>
+                }
+                <time [attr.datetime]="entry.occurredAt">{{ time(entry) }}</time>
+                @if (entry.count > 1) {
+                  <span>{{ entry.count }}×</span>
+                }
+                @if (sourceLabel(entry); as source) {
+                  <span>{{ source }}</span>
+                }
+              </div>
+            </div>
+            <div class="notification-center__actions">
+              @if (entry.link) {
+                <fpc-button
+                  variant="link"
+                  size="sm"
+                  iconOnly
+                  [title]="openLabel"
+                  [ariaLabel]="openLabel"
+                  (clicked)="open(entry)"
+                  data-testid="notification-center-open"
+                >
+                  <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                </fpc-button>
+              }
+              <fpc-button
+                variant="link"
+                size="sm"
+                iconOnly
+                [title]="removeLabel"
+                [ariaLabel]="removeLabel"
+                (clicked)="remove(entry)"
+                data-testid="notification-center-remove"
+              >
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </fpc-button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div fpcSidePanelFooter class="notification-center__footer">
+    <fpc-form-switch
+      switchId="notification-center-desktop"
+      [label]="desktopLabel"
+      [hint]="desktopHintText()"
+      [disabled]="desktopPermission() === 'denied' || desktopPermission() === 'unsupported'"
+      [checked]="desktopEnabled()"
+      (checkedChange)="setDesktopEnabled($event)"
+      data-testid="notification-center-desktop"
+    />
+    <!-- Product-specific personal preferences (e.g. Decabill "Customer events" for admins and managers). -->
+    <ng-content select="[sharedNotificationCenterPreferences]" />
+  </div>
+</fpc-side-panel>

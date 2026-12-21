@@ -13203,6 +13203,432 @@
       <trans-unit id="identityPatScope-network-description" datatype="html">
         <source>Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)</source>
       </trans-unit>
+      <trans-unit id="agenstraNotifications-aWorkspace" datatype="html">
+        <source>a workspace</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-automationEndedTitle" datatype="html">
+        <source>Ticket automation ended</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-automationEscalatedTitle" datatype="html">
+        <source>Ticket automation needs attention</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-automationFailedTitle" datatype="html">
+        <source>Ticket automation failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-automationMessage" datatype="html">
+        <source>An automation run on a ticket ended<x id="workspace" equiv-text="inWorkspace(event)"/> (<x id="status" equiv-text="param(event, &#x27;status&#x27;)"/>).</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-automationSucceededTitle" datatype="html">
+        <source>Ticket automation succeeded</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-configSyncFailedMessage" datatype="html">
+        <source>The agent configuration could not be applied to an environment<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-configSyncFailedTitle" datatype="html">
+        <source>Configuration not applied</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-connectionTestFailedMessage" datatype="html">
+        <source>The connection to <x id="provider" equiv-text="param(event, &#x27;provider&#x27;)"/> could not be verified.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-connectionTestFailedTitle" datatype="html">
+        <source>Connection test failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deploymentCancelledTitle" datatype="html">
+        <source>Pipeline run cancelled</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deploymentCompletedMessage" datatype="html">
+        <source><x id="workflow" equiv-text="param(event, &#x27;workflowName&#x27;) || param(event, &#x27;workflowId&#x27;)"/><x id="workspace" equiv-text="inWorkspace(event)"/> finished (<x id="conclusion" equiv-text="param(event, &#x27;conclusion&#x27;) || param(event, &#x27;status&#x27;)"/>).</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deploymentCompletedTitle" datatype="html">
+        <source>Pipeline run finished</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deploymentFailedTitle" datatype="html">
+        <source>Pipeline run failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deploymentSucceededTitle" datatype="html">
+        <source>Pipeline run succeeded</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deprovisionFailedMessage" datatype="html">
+        <source>The server <x id="server" equiv-text="param(event, &#x27;serverId&#x27;)"/> of a deleted workspace could not be deleted at <x id="provider" equiv-text="param(event, &#x27;providerType&#x27;)"/>. Remove it there to stop costs.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-deprovisionFailedTitle" datatype="html">
+        <source>Server not deleted</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressBlockedHostMessage" datatype="html">
+        <source>An environment tried to reach <x id="host" equiv-text="param(event, &#x27;host&#x27;)"/><x id="workspace" equiv-text="inWorkspace(event)"/>; the egress policy blocked it (<x id="count" equiv-text="notificationNumberParam(event, &#x27;count&#x27;)"/>x).</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressBlockedMessage" datatype="html">
+        <source>The egress policy blocked outbound requests of an environment<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressBlockedTitle" datatype="html">
+        <source>Outbound request blocked</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressGuardFailedMessage" datatype="html">
+        <source>The egress guard of an environment<x id="workspace" equiv-text="inWorkspace(event)"/> failed; outbound traffic may not be controlled.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressGuardFailedTitle" datatype="html">
+        <source>Egress guard failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressPolicyFailedMessage" datatype="html">
+        <source>The egress policy could not be applied to an environment<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressPolicyFailedTitle" datatype="html">
+        <source>Egress policy not applied</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-graphBuildFailedMessage" datatype="html">
+        <source>The graph of <x id="workspace" equiv-text="workspaceName(event)"/> could not be built; the previous graph stays available.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-graphBuildFailedTitle" datatype="html">
+        <source>Graph not updated</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-handoffDeliveryFailedMessage" datatype="html">
+        <source>The answer of a handed-off task could not be delivered to the requesting environment<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-handoffDeliveryFailedTitle" datatype="html">
+        <source>Handoff answer not delivered</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-importFailedMessage" datatype="html">
+        <source>An import from <x id="provider" equiv-text="param(event, &#x27;provider&#x27;)"/><x id="workspace" equiv-text="inWorkspace(event)"/> failed.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-importFailedTitle" datatype="html">
+        <source>Import failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-importRecoveredMessage" datatype="html">
+        <source>The import from <x id="provider" equiv-text="param(event, &#x27;provider&#x27;)"/><x id="workspace" equiv-text="inWorkspace(event)"/> completed again.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-importRecoveredTitle" datatype="html">
+        <source>Import working again</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-inWorkspace" datatype="html">
+        <source> in <x id="workspace" equiv-text="name"/></source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-isolationBaselineFailedMessage" datatype="html">
+        <source>The standard container isolation is not ready on the host of <x id="workspace" equiv-text="workspaceName(event)"/>; new environments cannot start safely.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-isolationBaselineFailedTitle" datatype="html">
+        <source>Workspace isolation failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-isolationUnavailableMessage" datatype="html">
+        <source>The <x id="level" equiv-text="param(event, &#x27;level&#x27;)"/> isolation is no longer available on the host of <x id="workspace" equiv-text="workspaceName(event)"/>. New environments of that level cannot start.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-isolationUnavailableTitle" datatype="html">
+        <source>Isolation unavailable</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-planExecutedMessage" datatype="html">
+        <source>Your plan was executed<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-planExecutedTitle" datatype="html">
+        <source>Plan executed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-planFailedMessage" datatype="html">
+        <source>Your plan could not be completed<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-planFailedTitle" datatype="html">
+        <source>Plan failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-providerNoticeFallback" datatype="html">
+        <source>Notice <x id="code" equiv-text="param(event, &#x27;code&#x27;)"/></source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-sandboxCreationFailedMessage" datatype="html">
+        <source>The isolated environment <x id="name" equiv-text="param(event, &#x27;agentName&#x27;)"/> could not be created<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-sandboxCreationFailedTitle" datatype="html">
+        <source>Environment not created</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-sessionFailedMessage" datatype="html">
+        <source>The agent session of an environment failed<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-sessionFailedTitle" datatype="html">
+        <source>Agent session failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-taskRunFailedMessage" datatype="html">
+        <source>A task run failed<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-taskRunFailedTitle" datatype="html">
+        <source>Scheduled task failed</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-taskRunSucceededMessage" datatype="html">
+        <source>A task run finished successfully<x id="workspace" equiv-text="inWorkspace(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-taskRunSucceededTitle" datatype="html">
+        <source>Task run finished</source>
+        </trans-unit>
+      <trans-unit id="featureAgentConfig-saved" datatype="html">
+        <source>Configuration saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAgentConsoleNotifications-unreadMessage" datatype="html">
+        <source>New message in an environment</source>
+        </trans-unit>
+      <trans-unit id="featureAgentConsoleNotifications-unreadMessageIn" datatype="html">
+        <source>New message in <x id="name" equiv-text="name"/></source>
+        </trans-unit>
+      <trans-unit id="featureAgentTasks-runStarted" datatype="html">
+        <source>Run started.</source>
+        </trans-unit>
+      <trans-unit id="featureAgentTasks-taskDeleted" datatype="html">
+        <source>Task deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAgentTasks-taskSaved" datatype="html">
+        <source>Task saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAppManager-appDeleted" datatype="html">
+        <source>App deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAppManager-appSaved" datatype="html">
+        <source>App saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-configDeleted" datatype="html">
+        <source>Import config deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-configSaved" datatype="html">
+        <source>Import config saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-connectionDeleted" datatype="html">
+        <source>Connection deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-connectionSaved" datatype="html">
+        <source>Connection saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-connectionTestFailedToast" datatype="html">
+        <source>Connection test failed.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-connectionTestOkToast" datatype="html">
+        <source>Connection test succeeded.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-importStarted" datatype="html">
+        <source>Import started.</source>
+        </trans-unit>
+      <trans-unit id="featureAtlassianImportAdmin-markersCleared" datatype="html">
+        <source>Sync markers cleared.</source>
+        </trans-unit>
+      <trans-unit id="featureAuthorizedApps-revoked" datatype="html">
+        <source>Access revoked.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-autonomySaved" datatype="html">
+        <source>Autonomy settings saved.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-chatSessionDeleted" datatype="html">
+        <source>Chat session deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-chatSessionRenamed" datatype="html">
+        <source>Chat session renamed.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentCreated" datatype="html">
+        <source>Environment created.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentDeleted" datatype="html">
+        <source>Environment deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-environmentSaved" datatype="html">
+        <source>Environment saved.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-workspaceCreated" datatype="html">
+        <source>Workspace created.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-workspaceDeleted" datatype="html">
+        <source>Workspace deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureChat-workspaceSaved" datatype="html">
+        <source>Workspace saved.</source>
+        </trans-unit>
+      <trans-unit id="featureChatPlans-planSaved" datatype="html">
+        <source>Plan saved.</source>
+        </trans-unit>
+      <trans-unit id="featureDeploymentConnections-deleted" datatype="html">
+        <source>Connection deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureDeploymentConnections-saved" datatype="html">
+        <source>Connection saved.</source>
+        </trans-unit>
+      <trans-unit id="featureDeployments-runCancelled" datatype="html">
+        <source>Run cancelled.</source>
+        </trans-unit>
+      <trans-unit id="featureDeployments-workflowApproved" datatype="html">
+        <source>Pipeline approved.</source>
+        </trans-unit>
+      <trans-unit id="featureDeployments-workflowDeleted" datatype="html">
+        <source>Pipeline deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureDeployments-workflowSaved" datatype="html">
+        <source>Pipeline saved.</source>
+        </trans-unit>
+      <trans-unit id="featureGitManager-fetchFailed" datatype="html">
+        <source>Fetch failed</source>
+        </trans-unit>
+      <trans-unit id="featureGitManager-pullFailed" datatype="html">
+        <source>Pull failed</source>
+        </trans-unit>
+      <trans-unit id="featureGitManager-pushFailed" datatype="html">
+        <source>Push failed</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-clear" datatype="html">
+        <source>Clear all notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-close" datatype="html">
+        <source>Close notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopDenied" datatype="html">
+        <source>System notifications are blocked for this site. Allow them in the browser settings to use them.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopHint" datatype="html">
+        <source>Show warnings and errors as system notifications while this tab is in the background.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopLabel" datatype="html">
+        <source>Desktop notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopUnsupported" datatype="html">
+        <source>This browser does not support system notifications.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-emptyMessage" datatype="html">
+        <source>Events and messages appear here. Events are kept for 30 days on all your devices; messages about your own actions stay in this browser tab only.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-emptyTitle" datatype="html">
+        <source>No notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-fallbackMessage" datatype="html">
+        <source>New event: <x id="type" equiv-text="event.type"/></source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-filterAny" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-filterSeverity" datatype="html">
+        <source>Type</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-filtersTitle" datatype="html">
+        <source>Filter notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-markAllRead" datatype="html">
+        <source>Mark all as read</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-noMatchMessage" datatype="html">
+        <source>Change the search or the filters.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-noMatchTitle" datatype="html">
+        <source>No matching notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-open" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-remove" datatype="html">
+        <source>Remove notification</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-searchPlaceholder" datatype="html">
+        <source>Search notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severityDanger" datatype="html">
+        <source>Errors</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severityInfo" datatype="html">
+        <source>Info</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severitySuccess" datatype="html">
+        <source>Successes</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severityWarning" datatype="html">
+        <source>Warnings</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-title" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toastClose" datatype="html">
+        <source>Close notification</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toastOpen" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toastQueued" datatype="html">
+        <source>+<x id="count" equiv-text="count"/> more</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toggleTitleNone" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toggleTitleOne" datatype="html">
+        <source>Notifications: {count} unread</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toggleTitleOther" datatype="html">
+        <source>Notifications: {count} unread</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-unread" datatype="html">
+        <source>Unread</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-unreadOnly" datatype="html">
+        <source>Unread only</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-webhookDeleted" datatype="html">
+        <source>Webhook deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-webhookSaved" datatype="html">
+        <source>Webhook saved.</source>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-ticketCreated" datatype="html">
+        <source>Ticket created.</source>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-ticketDeleted" datatype="html">
+        <source>Ticket deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureTicketsBoard-ticketMoved" datatype="html">
+        <source>Ticket moved.</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-tokenRevoked" datatype="html">
+        <source>Token revoked.</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-tokenSaved" datatype="html">
+        <source>Token saved.</source>
+        </trans-unit>
+      <trans-unit id="featureUserManager-userCreated" datatype="html">
+        <source>User created.</source>
+        </trans-unit>
+      <trans-unit id="featureUserManager-userDeleted" datatype="html">
+        <source>User deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureUserManager-userSaved" datatype="html">
+        <source>User saved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice-description" datatype="html">
+        <source>An add-on, provider, stack or script module reported a state change of a service (e.g. pending security updates or outdated virus signatures).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice-label" datatype="html">
+        <source>Module notice</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice-description" datatype="html">
+        <source>A provisioning or import provider reported a notice, for example a quota that is running low.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice-label" datatype="html">
+        <source>Provider notice</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-notifications-description" datatype="html">
+        <source>Your own notification history: read, mark as read and remove</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-notifications-label" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressPolicyAppliedMessage" datatype="html">
+        <source>The egress policy was applied to the environment<x id="workspace" equiv-text="inWorkspace(event)"/> again.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-egressPolicyAppliedTitle" datatype="html">
+        <source>Egress policy applied again</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-isolationAvailableMessage" datatype="html">
+        <source>The <x id="level" equiv-text="param(event, &#x27;level&#x27;)"/> isolation is available again on the host of <x id="workspace" equiv-text="workspaceName(event)"/>.</source>
+        </trans-unit>
+      <trans-unit id="agenstraNotifications-isolationAvailableTitle" datatype="html">
+        <source>Isolation available again</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-resolved" datatype="html">
+        <source>Resolved</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice_resolved-description" datatype="html">
+        <source>A condition a module notice reported is over (e.g. the virus scanner runs again or no security updates are pending anymore).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice_resolved-label" datatype="html">
+        <source>Module notice resolved</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice_resolved-description" datatype="html">
+        <source>A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
+        <source>Provider notice resolved</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

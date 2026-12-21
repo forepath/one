@@ -4,6 +4,7 @@ import { BILLING_LIST_PAGE_SIZE, billingPageWindow } from '../../constants/list-
 import type { AdminSupplierProfileListItem } from '../../types/suppliers.types';
 
 import {
+  clearAdminSupplierProfilesMutationError,
   createAdminSupplierProfile,
   createAdminSupplierProfileFailure,
   createAdminSupplierProfileSuccess,
@@ -33,6 +34,8 @@ export interface AdminSupplierProfilesState {
   deleting: boolean;
   customDataSaving: boolean;
   error: string | null;
+  /** Last failed write (create / update / delete / custom data): shown in the open dialog or as a toast. Not a load error. */
+  mutationError: string | null;
   search: string | null;
 }
 
@@ -47,6 +50,7 @@ export const initialAdminSupplierProfilesState: AdminSupplierProfilesState = {
   deleting: false,
   customDataSaving: false,
   error: null,
+  mutationError: null,
   search: null,
 };
 
@@ -106,14 +110,14 @@ export const adminSupplierProfilesReducer = createReducer(
     loading: false,
     error,
   })),
-  on(createAdminSupplierProfile, (state) => ({ ...state, creating: true, error: null })),
+  on(createAdminSupplierProfile, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAdminSupplierProfileSuccess, (state, { profile }) => ({
     ...state,
     creating: false,
     profiles: [mapDetailToListItem(profile), ...state.profiles],
   })),
-  on(createAdminSupplierProfileFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminSupplierProfile, (state) => ({ ...state, updating: true, error: null })),
+  on(createAdminSupplierProfileFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminSupplierProfile, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAdminSupplierProfileSuccess, (state, { profile }) => ({
     ...state,
     updating: false,
@@ -132,27 +136,28 @@ export const adminSupplierProfilesReducer = createReducer(
         : item,
     ),
   })),
-  on(updateAdminSupplierProfileFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteAdminSupplierProfile, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateAdminSupplierProfileFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteAdminSupplierProfile, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteAdminSupplierProfileSuccess, (state, { id }) => ({
     ...state,
     deleting: false,
     profiles: state.profiles.filter((profile) => profile.id !== id),
   })),
-  on(deleteAdminSupplierProfileFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteAdminSupplierProfileFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(saveAdminSupplierProfileCustomData, (state) => ({
     ...state,
     customDataSaving: true,
-    error: null,
+    mutationError: null,
   })),
   on(saveAdminSupplierProfileCustomDataSuccess, (state) => ({
     ...state,
     customDataSaving: false,
-    error: null,
+    mutationError: null,
   })),
   on(saveAdminSupplierProfileCustomDataFailure, (state, { error }) => ({
     ...state,
     customDataSaving: false,
-    error,
+    mutationError: error,
   })),
+  on(clearAdminSupplierProfilesMutationError, (state) => ({ ...state, mutationError: null })),
 );

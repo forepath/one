@@ -54,6 +54,8 @@ export interface ShopState {
   ordersTotal: number;
   ordersLoading: boolean;
   ordersError: string | null;
+  /** Failure of the last cancel / withdraw (toast); `ordersError` is for the order list load only. */
+  ordersMutationError: string | null;
   ordersSummary: ArticleOrdersSummary | null;
   placing: boolean;
   placeError: string | null;
@@ -82,6 +84,7 @@ export const initialShopState: ShopState = {
   ordersTotal: 0,
   ordersLoading: false,
   ordersError: null,
+  ordersMutationError: null,
   ordersSummary: null,
   placing: false,
   placeError: null,
@@ -146,20 +149,24 @@ export const shopReducer = createReducer(
   on(placeArticleOrderSuccess, (state, { order }) => ({ ...state, placing: false, placedOrder: order })),
   on(placeArticleOrderFailure, (state, { error }) => ({ ...state, placing: false, placeError: error })),
   on(clearPlacedArticleOrder, (state) => ({ ...state, placedOrder: null, placeError: null })),
-  on(cancelArticleOrder, (state) => ({ ...state, canceling: true, ordersError: null })),
+  on(cancelArticleOrder, (state) => ({ ...state, canceling: true, ordersMutationError: null })),
   on(cancelArticleOrderSuccess, (state, { order }) => ({
     ...state,
     canceling: false,
     orders: replaceOrder(state.orders, order),
   })),
-  on(cancelArticleOrderFailure, (state, { error }) => ({ ...state, canceling: false, ordersError: error })),
-  on(withdrawArticleOrder, (state) => ({ ...state, withdrawing: true, ordersError: null })),
+  on(cancelArticleOrderFailure, (state, { error }) => ({ ...state, canceling: false, ordersMutationError: error })),
+  on(withdrawArticleOrder, (state) => ({ ...state, withdrawing: true, ordersMutationError: null })),
   on(withdrawArticleOrderSuccess, (state, { response }) => ({
     ...state,
     withdrawing: false,
     orders: replaceOrder(state.orders, response),
   })),
-  on(withdrawArticleOrderFailure, (state, { error }) => ({ ...state, withdrawing: false, ordersError: error })),
+  on(withdrawArticleOrderFailure, (state, { error }) => ({
+    ...state,
+    withdrawing: false,
+    ordersMutationError: error,
+  })),
   on(loadDeliveryAddresses, (state) => ({ ...state, deliveryAddressesLoading: true, deliveryAddressesError: null })),
   on(loadDeliveryAddressesSuccess, (state, { response }) => ({
     ...state,

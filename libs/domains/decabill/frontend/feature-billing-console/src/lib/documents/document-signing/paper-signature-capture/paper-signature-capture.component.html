@@ -29,7 +29,7 @@
   </fpc-item-card>
 
   @if (fileError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
 
   @if (file()) {

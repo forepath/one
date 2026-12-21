@@ -1,9 +1,6 @@
 <fpc-modal [(open)]="open" size="lg" [title]="title()" data-testid="admin-invoice-dunning-modal">
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
-  }
-  @if (success(); as message) {
-    <fpc-alert variant="success" [message]="message" [dismissible]="true" (closed)="success.set(null)" />
+    <fpc-alert flush variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
   }
 
   @if (loading() && !dunning()) {
@@ -17,6 +14,7 @@
         </p>
         @if (!actions()?.canIssueNotice) {
           <fpc-alert
+            flush
             variant="warning"
             i18n-message="@@featureDunningModal-issueNotAllowed"
             message="No further notice can be issued for this invoice (paused, in collection, closed or all levels issued)."
@@ -99,6 +97,7 @@
       }
       @case ('handover') {
         <fpc-alert
+          flush
           variant="warning"
           i18n-message="@@featureDunningModal-handoverIntro"
           message="The claim and the customer's data are transferred to the collection provider. No further notices are issued; payments arriving later are recorded on the collection case."
@@ -141,6 +140,7 @@
       @default {
         @if (customerBlocked()) {
           <fpc-alert
+            flush
             variant="info"
             i18n-message="@@featureDunningModal-customerBlockedHint"
             message="This customer is excluded from dunning: no new cases are opened and open cases do not advance."

@@ -19,29 +19,12 @@
           </fpc-button>
         </div>
 
-        @if (actionError(); as err) {
-          <fpc-alert
-            [flush]="true"
-            variant="danger"
-            [message]="err"
-            [dismissible]="true"
-            (closed)="dismissMessages()"
-            data-testid="antivirus-action-error"
-          />
-        }
-        @if (notice(); as text) {
-          <fpc-alert
-            [flush]="true"
-            variant="success"
-            [message]="text"
-            [dismissible]="true"
-            (closed)="dismissMessages()"
-            data-testid="antivirus-notice"
-          />
+        @if (sectionError(); as err) {
+          <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="antivirus-section-error" />
         }
 
         <div class="antivirus-tab__main-body overflow-auto">
-          <fpc-panel-grid class="antivirus-tab__panels" [columns]="2" data-testid="antivirus-panels">
+          <fpc-panel-grid stretchLast class="antivirus-tab__panels" [columns]="2" data-testid="antivirus-panels">
             @switch (selection()?.type) {
               @case ('status') {
                 @if (status(); as st) {
@@ -202,8 +185,8 @@
                     </div>
                     @if (sc.warnings) {
                       <fpc-alert
+                        flush
                         variant="warning"
-                        class="d-block mb-3"
                         i18n-message="@@featureAntivirus-scanWarnings"
                         message="Some files could not be read during the scan (permissions or files that changed). The result covers the rest."
                       />

@@ -1,6 +1,11 @@
 import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
 
 import type {
+  DecabillNotificationContext,
+  DecabillNotificationPresenters,
+} from '../notifications/decabill-notification.types';
+
+import type {
   ContributorNavItem,
   ContributorNgrxRegistration,
   ContributorUiModule,
@@ -62,4 +67,34 @@ export function withContributorSettingLabels(
     ...labels,
     settings: Object.assign({}, ...modules.map((module) => module.settingLabels ?? {}), labels.settings),
   };
+}
+
+/** Live notification presenters, module notice presenters and source labels of all contributors (first wins). */
+export function collectContributorNotificationPresenters(
+  modules: readonly ContributorUiModule[],
+  context: DecabillNotificationContext,
+): {
+  types: DecabillNotificationPresenters;
+  notices: DecabillNotificationPresenters;
+  sources: Record<string, string>;
+} {
+  const types: Record<string, DecabillNotificationPresenters[string]> = {};
+  const notices: Record<string, DecabillNotificationPresenters[string]> = {};
+  const sources: Record<string, string> = {};
+
+  for (const module of modules) {
+    for (const [type, presenter] of Object.entries(module.notificationPresenters?.(context) ?? {})) {
+      types[type] ??= presenter;
+    }
+
+    for (const [code, presenter] of Object.entries(module.noticePresenters?.(context) ?? {})) {
+      notices[code] ??= presenter;
+    }
+
+    for (const [source, label] of Object.entries(module.notificationSources?.() ?? {})) {
+      sources[source] ??= label;
+    }
+  }
+
+  return { types, notices, sources };
 }

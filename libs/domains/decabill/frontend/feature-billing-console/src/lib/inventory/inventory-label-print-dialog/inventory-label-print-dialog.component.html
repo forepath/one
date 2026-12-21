@@ -1,7 +1,7 @@
 <fpc-modal [(open)]="open" size="lg" [title]="title" data-testid="inventory-label-dialog">
   <p class="small text-body-secondary mb-3">{{ selectionLabel() }}</p>
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" data-testid="inventory-label-error" />
+    <fpc-alert flush variant="danger" [message]="message" data-testid="inventory-label-error" />
   }
   <fpc-item-card
     class="d-block mb-3"

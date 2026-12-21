@@ -6,6 +6,7 @@ import {
   selectServiceDetailDisplayLabel,
   selectServiceDetailLoadingAny,
   selectServiceDetailMetersFromSocket,
+  selectServiceDetailMutationError,
 } from './service-detail.selectors';
 
 describe('serviceDetailSelectors', () => {
@@ -28,6 +29,12 @@ describe('serviceDetailSelectors', () => {
       metersFromSocket: [],
     },
   };
+
+  it('selects the rename failure apart from load errors', () => {
+    const failed = { serviceDetail: { ...state.serviceDetail, mutationError: 'Rename failed' } };
+
+    expect(selectServiceDetailMutationError(failed)).toBe('Rename failed');
+  });
 
   it('selects detail and loading state', () => {
     expect(selectServiceDetail(state)).toEqual(detail);

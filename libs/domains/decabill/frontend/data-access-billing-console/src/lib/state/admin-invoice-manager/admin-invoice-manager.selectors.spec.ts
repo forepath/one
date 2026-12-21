@@ -4,6 +4,7 @@ import {
   selectAdminInvoiceManagerCreating,
   selectAdminInvoiceManagerDeleting,
   selectAdminInvoiceManagerError,
+  selectAdminInvoiceManagerMutationError,
   selectAdminInvoiceManagerInvoices,
   selectAdminInvoiceManagerIssuing,
   selectAdminInvoiceManagerLoading,
@@ -24,6 +25,7 @@ describe('adminInvoiceManagerSelectors', () => {
     deleting: true,
     actionLoading: true,
     error: 'err',
+    mutationError: 'mut',
     settlementsInvoiceId: 'inv-1',
     settlements: [
       {
@@ -59,6 +61,7 @@ describe('adminInvoiceManagerSelectors', () => {
 
   it('selects error', () => {
     expect(selectAdminInvoiceManagerError(rootState as never)).toBe('err');
+    expect(selectAdminInvoiceManagerMutationError(rootState as never)).toBe('mut');
   });
 
   it('selects settlements', () => {

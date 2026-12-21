@@ -197,3 +197,6 @@ export const loadAdminInvoiceSettlementsFailure = createAction(
   '[AdminInvoiceManager] Load Settlements Failure',
   props<{ invoiceRefId: string; error: string }>(),
 );
+
+/** Clears the failure of the last create / update / issue / delete / invoice action (a dialog opens). */
+export const clearAdminInvoiceManagerMutationError = createAction('[AdminInvoiceManager] Clear Mutation Error');

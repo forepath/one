@@ -335,5 +335,13 @@ export function agenstraWebhookEventTexts(): Record<string, WebhookEventText> {
       label: $localize`:@@webhookEvent-setting-deleted-label:Setting reset`,
       description: $localize`:@@webhookEvent-setting-deleted-description:An instance setting or a workspace override of a setting was reset to its default.`,
     },
+    'provider.notice': {
+      label: $localize`:@@webhookEvent-provider-notice-label:Provider notice`,
+      description: $localize`:@@webhookEvent-provider-notice-description:A provisioning or import provider reported a notice, for example a quota that is running low.`,
+    },
+    'provider.notice_resolved': {
+      label: $localize`:@@webhookEvent-provider-notice_resolved-label:Provider notice resolved`,
+      description: $localize`:@@webhookEvent-provider-notice_resolved-description:A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.`,
+    },
   };
 }

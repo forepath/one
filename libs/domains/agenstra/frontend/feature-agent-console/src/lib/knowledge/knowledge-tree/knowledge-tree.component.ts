@@ -23,8 +23,8 @@ import {
   uploadKnowledgeTextFilesFailure,
   uploadKnowledgeTextFilesSuccess,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcButtonComponent,
   FpcButtonGroupComponent,
   FpcConfirmDialogComponent,
@@ -71,7 +71,6 @@ const ALLOWED_UPLOAD_EXTENSIONS = new Set(['.md', '.mmd', '.txt']);
   imports: [
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcButtonComponent,
     FpcButtonGroupComponent,
     FpcConfirmDialogComponent,
@@ -159,7 +158,7 @@ export class KnowledgeTreeComponent implements OnChanges {
   readonly itemsToDelete = signal<KnowledgeNodeDto[]>([]);
   readonly releaseExternalSyncMarkerOnDelete = signal(false);
   readonly hasLoadedWorkspaceTree = signal(false);
-  readonly batchError = signal<string | null>(null);
+  private readonly notify = inject(NotifyService);
   readonly pendingUploads = signal<PendingKnowledgeUpload[]>([]);
   readonly uploadTargetParentId = signal<string | null>(null);
   readonly dragOverParentId = signal<string | null | undefined>(undefined);
@@ -174,7 +173,6 @@ export class KnowledgeTreeComponent implements OnChanges {
       this.clearTreeSelection();
       this.clipboardService.clearClipboard();
       this.pendingUploads.set([]);
-      this.batchError.set(null);
       this.dragOverParentId.set(undefined);
     }
 
@@ -795,7 +793,7 @@ export class KnowledgeTreeComponent implements OnChanges {
       const error = this.clipboardService.lastError();
 
       if (error) {
-        this.batchError.set(error);
+        this.notify.error(error);
       }
     });
   }
@@ -1027,7 +1025,7 @@ export class KnowledgeTreeComponent implements OnChanges {
         const error = this.clipboardService.lastError();
 
         if (error) {
-          this.batchError.set(error);
+          this.notify.error(error);
         }
       },
     );
@@ -1159,7 +1157,7 @@ export class KnowledgeTreeComponent implements OnChanges {
     }
 
     if (rejectedNames.length > 0) {
-      this.batchError.set(
+      this.notify.warning(
         $localize`:@@featureKnowledgeTree-uploadUnsupported:Unsupported file type (only .md, .mmd, and .txt allowed): ${rejectedNames.join(', ')}:names:`,
       );
     }
@@ -1167,8 +1165,6 @@ export class KnowledgeTreeComponent implements OnChanges {
     if (allowed.length === 0) {
       return;
     }
-
-    this.batchError.set(null);
 
     if (parentId) {
       this.expandPathToNode(parentId, true);
@@ -1256,7 +1252,7 @@ export class KnowledgeTreeComponent implements OnChanges {
         const outcome = await this.awaitUploadTextFiles(dto);
 
         if (outcome.ok === false) {
-          this.batchError.set(outcome.error);
+          this.notify.error(outcome.error);
 
           return;
         }
@@ -1267,12 +1263,12 @@ export class KnowledgeTreeComponent implements OnChanges {
       }
 
       if (rejectedMessages.length > 0) {
-        this.batchError.set(rejectedMessages.join('\n'));
+        this.notify.warning(rejectedMessages.join('\n'));
       }
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : String(error);
 
-      this.batchError.set(message);
+      this.notify.error(message);
     } finally {
       const tempIds = new Set(pendingEntries.map((entry) => entry.tempId));
 

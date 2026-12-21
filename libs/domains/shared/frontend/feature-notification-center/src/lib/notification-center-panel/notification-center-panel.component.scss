@@ -1,0 +1,123 @@
+// The notification center: the shared right-hand sidebar (`fpc-side-panel`), like the to-dos and the cart.
+:host {
+  display: contents;
+  --fpc-side-panel-inset-start: var(--notification-center-inset-start, 0px);
+}
+
+.notification-center__header {
+  flex: 0 0 auto;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.notification-center__toolbar {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 3;
+}
+
+.notification-center__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notification-center__body > fpc-empty-state {
+  padding: 1rem;
+}
+
+.notification-center__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-center__entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+  border-inline-start: 3px solid transparent;
+}
+
+.notification-center__entry--unread {
+  border-inline-start-color: var(--bs-primary);
+  background-color: var(--bs-tertiary-bg);
+}
+
+.notification-center__entry--resolved {
+  .notification-center__icon,
+  .notification-center__title,
+  .notification-center__message {
+    opacity: 0.6;
+  }
+}
+
+.notification-center__icon {
+  flex: 0 0 auto;
+  margin-top: 0.125rem;
+}
+
+[data-severity='success'] > .notification-center__icon {
+  color: var(--bs-success);
+}
+
+[data-severity='info'] > .notification-center__icon {
+  color: var(--bs-info);
+}
+
+[data-severity='warning'] > .notification-center__icon {
+  color: var(--bs-warning);
+}
+
+[data-severity='danger'] > .notification-center__icon {
+  color: var(--bs-danger);
+}
+
+.notification-center__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notification-center__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.notification-center__message {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.notification-center__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.notification-center__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.notification-center__footer {
+  padding: 0.75rem 1rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+// The switch hints explain permissions and recipients: show them in full instead of truncated.
+.notification-center__footer ::ng-deep .fpc-form-switch__hint {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}

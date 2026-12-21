@@ -26,6 +26,11 @@ export const selectSubscriptionsResuming = createSelector(selectSubscriptionsSta
 
 export const selectSubscriptionsError = createSelector(selectSubscriptionsState, (state) => state.error);
 
+export const selectSubscriptionsMutationError = createSelector(
+  selectSubscriptionsState,
+  (state) => state.mutationError,
+);
+
 export const selectSubscriptionsSummary = createSelector(selectSubscriptionsState, (state) => state.summary);
 
 export const selectSubscriptionsSummaryLoading = createSelector(

@@ -6,6 +6,7 @@ import {
   type VehicleInput,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -30,6 +31,7 @@ import {
   VEHICLE_STATUSES,
   VEHICLE_TYPES,
   vehicleFuelTypeLabel,
+  vehicleMutationSuccessMessage,
   vehicleOwnershipLabel,
   vehicleStatusLabel,
   vehicleTypeLabel,
@@ -176,6 +178,7 @@ export class VehicleFormComponent {
   readonly vehicle = input<Vehicle | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly createTitle = $localize`:@@featureVehicles-create:New vehicle`;
   readonly editTitle = $localize`:@@featureVehicles-edit:Edit vehicle`;
@@ -218,6 +221,7 @@ export class VehicleFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             resetVehicleOptionsCache();
             this.open.set(false);
           }

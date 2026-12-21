@@ -125,7 +125,7 @@
   </fpc-item-card>
 
   @if (validationPreview(); as preview) {
-    <fpc-alert class="mt-3 mb-0" [variant]="preview.valid ? 'success' : 'danger'">
+    <fpc-alert flush [variant]="preview.valid ? 'success' : 'danger'">
       @if (preview.valid) {
         <div i18n="@@featurePromotions-validMessage">This code can be applied.</div>
         <div class="small mt-1">{{ advantageText(preview) }}</div>
@@ -172,11 +172,11 @@
       }
     </fpc-alert>
   } @else if (validationError(); as validationError) {
-    <fpc-alert class="mt-3 mb-0" variant="danger" [message]="validationError" aria-live="polite" />
+    <fpc-alert flush variant="danger" [message]="validationError" aria-live="polite" />
   }
 
   @if (redeemError$ | async; as redeemError) {
-    <fpc-alert class="mt-3 mb-0" variant="danger" [message]="redeemError" />
+    <fpc-alert flush variant="danger" [message]="redeemError" />
   }
 
   <div *fpcModalFooter class="d-flex flex-wrap justify-content-between gap-2 w-100">

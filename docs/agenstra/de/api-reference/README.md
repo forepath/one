@@ -25,6 +25,7 @@ Die HTTP-API des Agent Controllers bietet:
 - Wissensbaum und Beziehungen (`/knowledge/*`) für Seiten und Ordner des Workspaces
 - Nutzungsstatistiken (`/clients/:id/statistics/*`, `/statistics/*`)
 - Admin-Übersicht der Instanz für Admins und Manager (`/admin/overview`, Scope `statistics:admin`)
+- Gespeicherte In-App-Benachrichtigungen der angemeldeten Person: auflisten, als gelesen markieren, entfernen, leeren (`/in-app-notifications`, Scopes `notifications:read` / `notifications:write`)
 - Status des Web-Traffics (Egress) der Agenten, Auswertung der Richtlinien und Event-Statistiken (`/clients/:id/agents/:agentId/egress`, `/clients/:id/statistics/egress-events`)
 - Übersicht der Container-Isolation und erneute Prüfung der Workspace-Hosts (`/clients/:id/isolation`, `/clients/:id/isolation/probe`)
 - Atlassian-Verbindungen und Importkonfigurationen für Administratoren (`/connections/atlassian/*`, Scope `connections:admin`)
