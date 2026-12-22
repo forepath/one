@@ -6,6 +6,7 @@ import {
   inject,
   OnInit,
   PLATFORM_ID,
+  RESPONSE_INIT,
   signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
@@ -80,6 +81,8 @@ export class DocsPageComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   /** Server rendering only: titles and summaries from the generated index (no page content load during SSR). */
   private readonly ssrPageIndex = inject(DOCS_SSR_PAGE_INDEX, { optional: true });
+  /** Server rendering only (`null` in the browser and during prerendering): status of the response. */
+  private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
   protected readonly mascotBrand = DOCS_MASCOT_BRANDS[this.environment.application.productName.toLowerCase()] ?? null;
 
   private get contentRoot(): string {
@@ -325,6 +328,11 @@ export class DocsPageComponent implements OnInit {
     // Canonical, hreflang and og:url follow the route (provideCanonicalUrl); a missing page has none.
     if (notFound) {
       this.canonicalUrl.suppress();
+    }
+
+    // A missing page answers with 404 during server rendering (the page still shows its not-found message).
+    if (this.responseInit) {
+      this.responseInit.status = notFound ? 404 : 200;
     }
   }
 

@@ -172,7 +172,8 @@ export async function sendIndexHtmlWithRuntimeConfig(
 }
 
 /**
- * Serves an HTML string (e.g. CommonEngine SSR output) with warm CONFIG inlined.
+ * Serves an HTML string (e.g. CommonEngine SSR output) with warm CONFIG inlined, with the given status (default 200;
+ * a not-found render sends 404).
  */
 export async function sendHtmlStringWithRuntimeConfig(
   res: Response,
@@ -180,13 +181,14 @@ export async function sendHtmlStringWithRuntimeConfig(
   html: string,
   mtimeMs: number = Date.now(),
   req?: StaticCacheRequestHeaders,
+  status = 200,
   env: FetchRuntimeConfigEnv = process.env as unknown as FetchRuntimeConfigEnv,
   logger: RuntimeConfigHtmlLogger = console,
 ): Promise<void> {
   const injected = await buildHtmlCachedFileWithRuntimeConfig(absolutePathForCacheKey, html, mtimeMs, env, logger);
 
   markOtelRouteGroup(res, 'ssr');
-  sendCachedStaticFile(res, injected, req);
+  sendCachedStaticFile(res, injected, req, { status });
 }
 
 /**

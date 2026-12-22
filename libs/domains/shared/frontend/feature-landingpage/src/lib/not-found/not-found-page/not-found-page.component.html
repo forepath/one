@@ -1,0 +1,40 @@
+<section
+  id="hero"
+  class="py-10 py-lg-6 bg-body text-body-emphasis position-relative overflow-hidden grid-section grid-section--deep not-found-hero"
+>
+  <!-- The brand mark stack, as on the home heroes (it runs off the top-right corner). -->
+  <shared-mark-stack [brand]="brand" />
+  <!-- The brand character peeking up from the hero's bottom edge, at the content's right edge. -->
+  <shared-hero-mascot [brand]="brand" pose="peek-point" class="shared-hero-mascot--section-end" />
+  <div class="container grid-section__container">
+    <div class="text-center text-lg-start">
+      <p class="text-primary fw-semibold mb-2" i18n="@@sharedFeatureLandingpageNotFound-eyebrow">Error 404</p>
+      <h1 class="display-4 fw-semibold mb-4 hero-title" i18n="@@sharedFeatureLandingpageNotFound-heroTitle">
+        Page <span class="text-primary">not found</span>
+      </h1>
+      <p class="lead mb-5 mx-auto mx-lg-0 hero-lead" i18n="@@sharedFeatureLandingpageNotFound-heroLead">
+        The page you are looking for does not exist or has moved. Check the address, or continue on the home page.
+      </p>
+      <div class="d-flex gap-3 justify-content-center justify-content-lg-start flex-wrap">
+        <fpc-button
+          variant="primary"
+          size="xl"
+          btnClass="rounded-3"
+          routerLink="/"
+          i18n="@@sharedFeatureLandingpageNotFound-homeCta"
+        >
+          <i class="bi bi-house" aria-hidden="true"></i>Go to home page
+        </fpc-button>
+        <fpc-button
+          variant="dark"
+          size="xl"
+          btnClass="rounded-3"
+          routerLink="/contact"
+          i18n="@@sharedFeatureLandingpageNotFound-contactCta"
+        >
+          <i class="bi bi-envelope" aria-hidden="true"></i>Contact us
+        </fpc-button>
+      </div>
+    </div>
+  </div>
+</section>

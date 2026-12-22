@@ -48,6 +48,11 @@ export interface StaticCacheHeaderOptions {
    * Non-fingerprinted assets always revalidate regardless of this flag.
    */
   immutableAssets?: boolean;
+  /**
+   * Response status (default 200), e.g. 404 for a server-rendered not-found page. Any other status than 200 is
+   * always sent with its body: conditional requests (`If-None-Match`, `If-Modified-Since`) only get a 304 for 200.
+   */
+  status?: number;
 }
 
 /** Minimal request surface for conditional GET / HEAD. */
@@ -297,8 +302,9 @@ export function sendCachedStaticFile(
   options: StaticCacheHeaderOptions = {},
 ): void {
   const noncedBody = resolveNoncedHtmlBody(res, cached);
+  const status = options.status ?? 200;
 
-  if (req && isNotModified(req, cached.etag, cached.mtimeMs)) {
+  if (status === 200 && req && isNotModified(req, cached.etag, cached.mtimeMs)) {
     res.status(304);
     const baseHeaders = buildStaticCacheHeadersFor304(cached, options);
     const headers = noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, true) : baseHeaders;
@@ -312,7 +318,7 @@ export function sendCachedStaticFile(
     return;
   }
 
-  res.status(200);
+  res.status(status);
   const baseHeaders = buildStaticCacheHeaders(cached, options);
   const headers = noncedBody ? applyNoncedHtmlHeaders(res, baseHeaders, noncedBody, false) : baseHeaders;
 

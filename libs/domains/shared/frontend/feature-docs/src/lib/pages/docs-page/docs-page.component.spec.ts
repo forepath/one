@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { LOCALE_ID, PLATFORM_ID, signal } from '@angular/core';
+import { LOCALE_ID, PLATFORM_ID, RESPONSE_INIT, type ResponseInit, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -26,9 +26,14 @@ const environment = {
 } as never;
 
 /** Server rendering of a docs page: metadata from the generated index, no content load. */
-async function renderOnServer(url: string, manifest: DocsPageLocalesManifest | null = null): Promise<Document> {
+async function renderOnServer(
+  url: string,
+  manifest: DocsPageLocalesManifest | null = null,
+  responseInit: ResponseInit = {},
+): Promise<Document> {
   TestBed.configureTestingModule({
     providers: [
+      { provide: RESPONSE_INIT, useValue: responseInit },
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: DOCS_PAGE_LOCALES, useValue: manifest },
@@ -84,6 +89,25 @@ describe('DocsPageComponent (server rendering)', () => {
     );
     expect(TestBed.inject(DocsContentService).loadContent).not.toHaveBeenCalled();
   });
+
+  it('answers unknown pages with status 404', async () => {
+    const responseInit: ResponseInit = {};
+
+    await renderOnServer('/docs/does-not-exist', null, responseInit);
+
+    expect(responseInit.status).toBe(404);
+  });
+
+  it.each(['/docs/ai-agents', '/agenstra/ai-agents', '/docs/ai-agents/README', '/docs/ai-agents/'])(
+    'answers the known page %p with status 200',
+    async (url) => {
+      const responseInit: ResponseInit = {};
+
+      await renderOnServer(url, null, responseInit);
+
+      expect(responseInit.status).toBe(200);
+    },
+  );
 
   it('marks unknown pages noindex without a canonical', async () => {
     const doc = await renderOnServer('/docs/does-not-exist');
