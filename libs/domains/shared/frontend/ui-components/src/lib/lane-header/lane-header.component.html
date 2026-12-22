@@ -1,5 +1,6 @@
 <div class="fpc-lane-header__row">
   <div class="fpc-lane-header__title min-w-0">
+    <span class="fpc-lane-header__title-prefix"><ng-content select="[fpcLaneHeaderTitlePrefix]" /></span>
     @if (title()) {
       <span class="fpc-lane-header__title-text">{{ title() }}</span>
     }

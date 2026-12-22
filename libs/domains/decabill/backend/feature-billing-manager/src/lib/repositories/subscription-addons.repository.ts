@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 
 import { SubscriptionAddonEntity, SubscriptionAddonStatus } from '../entities/subscription-addon.entity';
+import { LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES } from '../utils/subscription-live-access.utils';
+import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 @Injectable()
 export class SubscriptionAddonsRepository {
@@ -64,6 +66,73 @@ export class SubscriptionAddonsRepository {
 
   async save(entity: SubscriptionAddonEntity): Promise<SubscriptionAddonEntity> {
     return await this.repository.save(entity);
+  }
+
+  /**
+   * Module keys (of `candidates`) with at least one pending or active add-on row on a subscription of `userId` whose
+   * catalog add-on is a module add-on of the current tenant. Used for add-on navigation entry visibility.
+   */
+  async findActiveModuleKeysForUser(userId: string, candidates: readonly string[]): Promise<string[]> {
+    if (!userId || candidates.length === 0) {
+      return [];
+    }
+
+    const rows: { moduleKey: string | null }[] = await this.repository
+      .createQueryBuilder('sa')
+      .innerJoin('sa.subscription', 'subscription')
+      .innerJoin('sa.addon', 'addon')
+      .select('DISTINCT addon.module_key', 'moduleKey')
+      .where('subscription.user_id = :userId', { userId })
+      .andWhere('addon.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere("addon.implementation_type = 'module'")
+      .andWhere('addon.module_key IN (:...candidates)', { candidates: [...candidates] })
+      .andWhere('sa.status IN (:...statuses)', { statuses: ['pending', 'active'] as SubscriptionAddonStatus[] })
+      .getRawMany();
+
+    return rows.map((row) => row.moduleKey).filter((key): key is string => typeof key === 'string' && key.length > 0);
+  }
+
+  /** Module keys (of `candidates`) with at least one pending / active subscription add-on in the current tenant. */
+  async findActiveModuleKeysInTenant(candidates: readonly string[]): Promise<string[]> {
+    if (candidates.length === 0) {
+      return [];
+    }
+
+    const rows: { moduleKey: string | null }[] = await this.repository
+      .createQueryBuilder('sa')
+      .innerJoin('sa.addon', 'addon')
+      .select('DISTINCT addon.module_key', 'moduleKey')
+      .where('addon.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere("addon.implementation_type = 'module'")
+      .andWhere('addon.module_key IN (:...candidates)', { candidates: [...candidates] })
+      .andWhere('sa.status IN (:...statuses)', { statuses: ['pending', 'active'] as SubscriptionAddonStatus[] })
+      .getRawMany();
+
+    return rows.map((row) => row.moduleKey).filter((key): key is string => typeof key === 'string' && key.length > 0);
+  }
+
+  /**
+   * Active add-on rows (with their catalog add-on) of one module on live subscriptions of `userId` in the current
+   * tenant (module-wide customer settings such as Interconnect's read-only access).
+   */
+  async findActiveModuleRowsForUser(userId: string, moduleKey: string): Promise<SubscriptionAddonEntity[]> {
+    if (!userId || !moduleKey) {
+      return [];
+    }
+
+    return await this.repository
+      .createQueryBuilder('sa')
+      .innerJoin('sa.subscription', 'subscription')
+      .innerJoinAndSelect('sa.addon', 'addon')
+      .where('subscription.user_id = :userId', { userId })
+      .andWhere('subscription.status IN (:...live)', { live: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
+      .andWhere('addon.tenant_id = :tenantId', { tenantId: getRequiredTenantId() })
+      .andWhere("addon.implementation_type = 'module'")
+      .andWhere('addon.module_key = :moduleKey', { moduleKey })
+      .andWhere('sa.status = :status', { status: 'active' as SubscriptionAddonStatus })
+      .orderBy('sa.created_at', 'ASC')
+      .take(500)
+      .getMany();
   }
 
   async countByAddonId(addonId: string): Promise<number> {

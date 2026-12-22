@@ -155,6 +155,13 @@
                           <i class="bi bi-plus-lg" aria-hidden="true"></i>
                         </fpc-button>
                       }
+                      <ng-template fpcTableCell="owner" let-row>
+                        @if (row.owner) {
+                          <fpc-badge size="sm" tone="info" data-testid="network-manager-rule-owner"
+                            ><i class="bi bi-lock me-1" aria-hidden="true"></i>{{ row.owner.label }}</fpc-badge
+                          >
+                        }
+                      </ng-template>
                       <span fpcDataTableEmpty>
                         <fpc-empty-state
                           size="sm"
@@ -194,7 +201,15 @@
                 @if (view.type === 'interface') {
                   @if (selectedInterface(); as iface) {
                     <fpc-panel [title]="iface.name" [span]="2" data-testid="network-manager-interface">
-                      @if (writable() && !iface.loopback) {
+                      @if (iface.owner; as owner) {
+                        <fpc-alert
+                          flush
+                          variant="info"
+                          [message]="ownedTitle(owner)"
+                          data-testid="network-manager-interface-owner"
+                        />
+                      }
+                      @if (writable() && !iface.loopback && !iface.owner) {
                         <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="actionsLabel">
                           @if (iface.state === 'DOWN') {
                             <fpc-button
@@ -237,7 +252,7 @@
                         emptyIcon="geo"
                         data-testid="network-manager-addresses"
                       >
-                        @if (writable() && !iface.loopback) {
+                        @if (writable() && !iface.loopback && !iface.owner) {
                           <fpc-button
                             fpcDataTableToolbar
                             variant="dark"
@@ -262,6 +277,92 @@
                       </fpc-data-table>
                     </fpc-panel>
                   }
+                }
+
+                <!-- Bonds and VLANs (system ones read-only) -->
+                @if (view.type === 'links') {
+                  <fpc-panel
+                    title="Bonds"
+                    i18n-title="@@featureNetworkManager-bondsTitle"
+                    [span]="2"
+                    flush
+                    data-testid="network-manager-bonds"
+                  >
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.links"
+                      [columns]="bondColumns"
+                      [rows]="ov.bonds ?? []"
+                      [rowId]="bondRowId"
+                      [rowMenu]="bondMenu"
+                      (rowAction)="onBondAction($event.row, $event.item.id)"
+                      emptyIcon="diagram-3"
+                    >
+                      @if (writable()) {
+                        <fpc-button
+                          fpcDataTableToolbar
+                          variant="dark"
+                          iconOnly
+                          [disabled]="busy()"
+                          [title]="createBondLabel"
+                          [ariaLabel]="createBondLabel"
+                          (clicked)="openCreateBond()"
+                          data-testid="network-manager-create-bond"
+                        >
+                          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="diagram-3"
+                          i18n-message="@@featureNetworkManager-noBonds"
+                          message="No bonds yet."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
+                  <fpc-panel
+                    title="VLANs"
+                    i18n-title="@@featureNetworkManager-vlansTitle"
+                    [span]="2"
+                    flush
+                    data-testid="network-manager-vlans"
+                  >
+                    <fpc-data-table
+                      nested
+                      [ariaLabel]="listLabels.views.links"
+                      [columns]="vlanColumns"
+                      [rows]="ov.vlans ?? []"
+                      [rowId]="vlanRowId"
+                      [rowMenu]="vlanMenu"
+                      (rowAction)="onVlanAction($event.row, $event.item.id)"
+                      emptyIcon="tags"
+                    >
+                      @if (writable()) {
+                        <fpc-button
+                          fpcDataTableToolbar
+                          variant="dark"
+                          iconOnly
+                          [disabled]="busy()"
+                          [title]="createVlanLabel"
+                          [ariaLabel]="createVlanLabel"
+                          (clicked)="openCreateVlan()"
+                          data-testid="network-manager-create-vlan"
+                        >
+                          <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                        </fpc-button>
+                      }
+                      <span fpcDataTableEmpty>
+                        <fpc-empty-state
+                          size="sm"
+                          icon="tags"
+                          i18n-message="@@featureNetworkManager-noVlans"
+                          message="No VLANs yet."
+                        />
+                      </span>
+                    </fpc-data-table>
+                  </fpc-panel>
                 }
 
                 <!-- Routing table -->
@@ -340,7 +441,7 @@
                         i18n-label="@@featureNetworkManager-forwardIpv4"
                         label="Forward IPv4 packets between interfaces"
                         [checked]="ov.forwarding.ipv4"
-                        [disabled]="!writable() || busy()"
+                        [disabled]="!writable() || busy() || !!forwardingOwner('ipv4')"
                         (checkedChange)="setForwarding('ipv4', $event)"
                         data-testid="network-manager-forward-ipv4"
                       />
@@ -349,10 +450,18 @@
                         i18n-label="@@featureNetworkManager-forwardIpv6"
                         label="Forward IPv6 packets between interfaces"
                         [checked]="ov.forwarding.ipv6"
-                        [disabled]="!writable() || busy()"
+                        [disabled]="!writable() || busy() || !!forwardingOwner('ipv6')"
                         (checkedChange)="setForwarding('ipv6', $event)"
                         data-testid="network-manager-forward-ipv6"
                       />
+                      @for (family of ['ipv4', 'ipv6']; track family) {
+                        @if (forwardingOwner($any(family)); as owner) {
+                          <p class="small text-body-secondary mb-0" data-testid="network-manager-forwarding-owner">
+                            <i class="bi bi-lock me-1" aria-hidden="true"></i>{{ familyLabels[family] }}:
+                            {{ ownedTitle(owner) }}
+                          </p>
+                        }
+                      }
                     </div>
                   </fpc-panel>
                   <fpc-panel title="NAT (masquerade)" i18n-title="@@featureNetworkManager-natTitle" [span]="2" flush>
@@ -628,7 +737,7 @@
           />
         </fpc-form-field>
       </div>
-      @if (!ruleSource.trim()) {
+      @if (!ruleSource.trim() && !ruleDestination.trim()) {
         <div class="col-sm-6">
           <fpc-form-field forId="nmRuleFamily" i18n-label="@@featureNetworkManager-colFamily" label="Family">
             <fpc-form-control
@@ -639,6 +748,47 @@
             >
               @for (option of familyOptions; track option.value) {
                 <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmRuleDestination"
+          i18n-label="@@featureNetworkManager-colDestinationNetwork"
+          label="Destination network"
+          i18n-hint="@@featureNetworkManager-destinationHint"
+          hint="One of the server's addresses or networks; empty for any destination."
+        >
+          <fpc-form-control
+            controlId="nmRuleDestination"
+            name="nmRuleDestination"
+            [(ngModel)]="ruleDestination"
+            placeholder="10.0.0.2"
+            data-testid="network-manager-rule-destination"
+          />
+        </fpc-form-field>
+      </div>
+      @if (ruleInterfaceSupported()) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="nmRuleInterface"
+            i18n-label="@@featureNetworkManager-colInterface"
+            label="Interface"
+            i18n-hint="@@featureNetworkManager-interfaceHint"
+            hint="Only traffic arriving on this interface (e.g. a private network)."
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="nmRuleInterface"
+              name="nmRuleInterface"
+              [(ngModel)]="ruleInterface"
+              data-testid="network-manager-rule-interface"
+            >
+              <option value="">{{ anyInterfaceLabel }}</option>
+              @for (name of ruleInterfaceNames(); track name) {
+                <option [value]="name">{{ name }}</option>
               }
             </fpc-form-control>
           </fpc-form-field>
@@ -862,3 +1012,17 @@
     </fpc-button>
   </div>
 </fpc-modal>
+
+<!-- Create / edit bond and VLAN -->
+<framework-network-bond-modal
+  [(open)]="bondOpen"
+  [overview]="overview()"
+  [bond]="bondEditing()"
+  (submitted)="submitLinkChange($event)"
+/>
+<framework-network-vlan-modal
+  [(open)]="vlanOpen"
+  [overview]="overview()"
+  [vlan]="vlanEditing()"
+  (submitted)="submitLinkChange($event)"
+/>

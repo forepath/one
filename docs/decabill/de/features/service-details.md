@@ -13,7 +13,7 @@ Ansichten für Kunden und Admins zu einer bereitgestellten Abonnementposition (C
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}`       |
 | Admin      | `/administration/subscriptions/{subscriptionId}/services/{itemId}/{tab}` |
 
-Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager`, `dns-manager`, `antivirus`, `update-manager` oder `network-manager`). Unbekannte Tabs fallen auf `details` zurück.
+Ein leerer Tab-Pfad leitet auf `details` um. Gültige Werte für `:tab` stammen aus `tabs[].id` der Elementdetails (das eingebaute `details` plus von Add-ons registrierte IDs wie `container-manager`, `dns-manager`, `antivirus`, `update-manager`, `network-manager` oder `interconnect`). Unbekannte Tabs fallen auf `details` zurück.
 
 Deep Links für Kunden kommen auch aus der Spalte mit den Cloud-Instanzen im Dashboard. Admins gelangen über den Unterabschnitt mit den verschachtelten Services in der Abonnementliste (`/administration/subscriptions`) hierher; das Admin-Dashboard verlinkt keine einzelnen Services. Live bereitgestellte Elemente bleiben geöffnet, solange die Entfernung nur geplant ist (`pending_cancel`, `pending_withdrawal`, `pending_instant_cancel` und andere nicht endgültige Live-Status). Elemente **gekündigter** Abonnements, fehlgeschlagene Elemente und aktive Elemente ohne Live-Provider werden als **Entfernt** angezeigt (bzw. **Wird entfernt**, solange der Rückbau in der Queue steht, die Provider-Referenz aber noch existiert) und können diese Seite **nicht** mehr öffnen, sobald die Instanz weg ist (die Oberfläche blendet die Aktion aus; die API liefert 404). Das Kunden-Dashboard listet dieselben Live-Instanzen weiterhin auf, bis sie abgebaut sind.
 
@@ -77,9 +77,9 @@ Die optionalen Hooks `suspendServer` / `unsuspendServer` des Providers erledigen
 ### Was eine Sperrung blockiert
 
 - Kunden sehen den Service als gesperrt mit seiner Ursache: `suspensionCause` ist `payment` (Mahnwesen) oder `administrative` (Admin); den Begründungstext des Admins sehen sie nie.
-- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
-- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Kündigen).
-- Hintergrund-Jobs, die den Server per SSH erreichen (Updates integrierter Stacks, Datenerfassung von Container Manager, Antivirus, Update Manager und Network Manager), überspringen gesperrte Services.
+- Jede Serviceaktion des Kunden wird mit 403 abgelehnt („This service is suspended. Please contact support.“): Energieaktionen (Starten, Stoppen, Neustarten), Umbenennen, Anzeigen des SSH-Schlüssels, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Interconnect und für das gesamte Abonnement das Zurücknehmen einer geplanten Kündigung sowie Konfigurationsänderungen. Kündigen und Widerrufen bleiben möglich: Das sind vertragliche Rechte (Kündigungsbutton, gesetzlicher Widerruf), keine Serviceaktionen.
+- Admins behalten über die Admin-Routen vollen Zugriff (Energieaktionen, Umbenennen, Container Manager, DNS Manager, Antivirus, Update Manager, Network Manager, Interconnect, Kündigen).
+- Hintergrund-Jobs, die den Server per SSH erreichen (Updates integrierter Stacks, Datenerfassung von Container Manager, Antivirus, Update Manager und Network Manager), überspringen gesperrte Services. Interconnect lässt die Mesh-Verbindungen eines gesperrten Service bestehen und markiert seine Mitglieder als `unreachable`, bis die Sperrung aufgehoben ist.
 
 ### Quellen und Aufhebung
 
@@ -122,6 +122,10 @@ Ist das Modul-Add-on `container-manager` aktiv, zeigt die Detailseite den Tab `c
 ### Tab „DNS Manager“
 
 Ist das Modul-Add-on `dns-manager` aktiv, zeigt die Detailseite den Tab `dns-manager` (Bezeichnung `DNS Manager`, Reihenfolge `110`, `source: addon`). Er listet die dem Service freigegebenen Zonen und Subdomains; Kunden beanspruchen dort Subdomains, fügen eigene Domains hinzu (sofern erlaubt) und verwalten Einträge. Admins geben zusätzlich Zonen frei, schalten den Zugriff um und entfernen Freigaben. Bei gesperrten Services ist der Tab für Kunden gesperrt (403); Admins behalten den Zugriff. Siehe [DNS Manager](./dns-manager.md).
+
+### Tab „Interconnect“
+
+Ist das Modul-Add-on `interconnect` aktiv, zeigt die Detailseite den Tab `interconnect` (Bezeichnung `Interconnect`, Reihenfolge `150`, `source: addon`). Er zeigt die Interconnect-Werkzeuge, die Bereitschaft des benötigten Network Managers (**Wartet auf Network Manager**, solange er installiert wird), den öffentlichen Schlüssel des Servers, die Verfügbarkeit von WireGuard und FRR, die Netze, in denen der Service Mitglied ist, seine Verbindungen mit Zustand und den Synchronisationsstatus, mit Aktualisieren und erneut versuchen. Die Netze selbst werden im Bereich **Netzwerke** der Seitenleiste verwaltet. Kundenänderungen werden abgelehnt (403), solange der Service gesperrt ist; Admins behalten den Zugriff. Siehe [Interconnect](./interconnect.md).
 
 ## Contributor-Jobs
 
@@ -168,5 +172,6 @@ Container Manager verwendet derzeit REST-Polling; ein optionaler künftiger Push
 - [Add-ons](./addons.md)
 - [Container Manager](./container-manager.md)
 - [DNS Manager](./dns-manager.md)
+- [Interconnect](./interconnect.md)
 - [Nutzungszähler](./usage-meters.md)
 - [Abrechnungsverwaltung](./billing-administration.md)

@@ -1,4 +1,4 @@
-import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
+import type { SettingsAdminLabels, SettingsCategoryLabel } from '@forepath/shared/frontend/feature-settings';
 
 import { currencyOptionLabel } from '../shared/currency-options';
 
@@ -14,8 +14,32 @@ function outputLanguageOptionLabel(value: string): string {
   }
 }
 
+/** Category prefix of add-on module settings (`addons_<moduleKey>`, one category per module). */
+const ADDON_SETTINGS_CATEGORY_PREFIX = 'addons_';
+
+/**
+ * Label of a per-module add-on category (Administration → Settings → Add-ons → <module display name>): the module's
+ * display name (the group of its settings), the module key without one.
+ */
+export function billingSettingsCategoryFallback(
+  id: string,
+  settings: readonly { group?: string | null }[],
+): SettingsCategoryLabel | undefined {
+  if (!id.startsWith(ADDON_SETTINGS_CATEGORY_PREFIX)) {
+    return undefined;
+  }
+
+  return {
+    icon: 'puzzle',
+    section: $localize`:@@featureBillingSettings-section-addons:Add-ons`,
+    label: settings.find((setting) => setting.group)?.group ?? id.slice(ADDON_SETTINGS_CATEGORY_PREFIX.length),
+    hideGroupHeadings: true,
+  };
+}
+
 /** Localized labels of the backend settings catalog (Administration → Settings). */
 export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
+  categoryFallback: billingSettingsCategoryFallback,
   categories: {
     issuer: {
       icon: 'building',
@@ -121,11 +145,6 @@ export const BILLING_SETTINGS_LABELS: SettingsAdminLabels = {
       icon: 'briefcase',
       section: $localize`:@@featureBillingSettings-section-providers:Providers`,
       label: $localize`:@@featureBillingSettings-category-providers_collection:Collection`,
-    },
-    providers_addon: {
-      icon: 'puzzle',
-      section: $localize`:@@featureBillingSettings-section-providers:Providers`,
-      label: $localize`:@@featureBillingSettings-category-providers_addon:Add-ons`,
     },
     files: {
       icon: 'folder2-open',

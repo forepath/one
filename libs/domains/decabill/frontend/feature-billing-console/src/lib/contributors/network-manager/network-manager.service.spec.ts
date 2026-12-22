@@ -82,6 +82,47 @@ describe('NetworkManagerService', () => {
       '/interfaces/enp7s0/state',
       { state: 'down' },
     ],
+    [
+      { type: 'createBond', bond: { name: 'bond1', mode: 'active-backup', members: ['dummy0'] } },
+      'POST',
+      '/bonds',
+      { name: 'bond1', mode: 'active-backup', members: ['dummy0'] },
+    ],
+    [
+      {
+        type: 'updateBond',
+        entryId: 'b1',
+        bond: {
+          mode: '802.3ad',
+          members: ['dummy0'],
+          miimon: 100,
+          primary: null,
+          lacpRate: 'fast',
+          xmitHashPolicy: '',
+          mtu: null,
+        },
+      },
+      'PATCH',
+      '/bonds/b1',
+      {
+        mode: '802.3ad',
+        members: ['dummy0'],
+        miimon: 100,
+        primary: null,
+        lacpRate: 'fast',
+        xmitHashPolicy: '',
+        mtu: null,
+      },
+    ],
+    [{ type: 'deleteBond', entryId: 'b1' }, 'DELETE', '/bonds/b1', null],
+    [{ type: 'createVlan', vlan: { parent: 'bond1', vlanId: 10 } }, 'POST', '/vlans', { parent: 'bond1', vlanId: 10 }],
+    [
+      { type: 'updateVlan', entryId: 'v1', vlan: { vlanId: 11, mtu: 1400 } },
+      'PATCH',
+      '/vlans/v1',
+      { vlanId: 11, mtu: 1400 },
+    ],
+    [{ type: 'deleteVlan', entryId: 'v1' }, 'DELETE', '/vlans/v1', null],
   ])('sends %o', (change, method, path, body) => {
     service.applyChange('sub-1', 'item-1', change).subscribe();
 

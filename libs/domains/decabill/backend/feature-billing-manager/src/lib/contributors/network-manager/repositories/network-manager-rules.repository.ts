@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { NetworkManagerRuleEntity } from '../entities/network-manager-rule.entity';
@@ -37,6 +37,8 @@ export class NetworkManagerRulesRepository {
     spec: NetworkFirewallRuleSpec;
     isProtected?: boolean;
     id?: string;
+    ownerModule?: string | null;
+    ownerRef?: string | null;
   }): NetworkManagerRuleEntity {
     return this.repository.create({
       ...(params.id ? { id: params.id } : {}),
@@ -46,6 +48,8 @@ export class NetworkManagerRulesRepository {
       backend: params.backend,
       spec: params.spec,
       isProtected: params.isProtected ?? false,
+      ownerModule: params.ownerModule ?? null,
+      ownerRef: params.ownerRef ?? null,
     });
   }
 
@@ -55,8 +59,36 @@ export class NetworkManagerRulesRepository {
     }
   }
 
+  async deleteByIds(ids: readonly string[]): Promise<void> {
+    if (ids.length > 0) {
+      await this.repository.delete({ id: In([...ids]), tenantId: getRequiredTenantId() });
+    }
+  }
+
   async deleteById(id: string): Promise<void> {
     await this.repository.delete({ id, tenantId: getRequiredTenantId() });
+  }
+
+  /** Rows of an owning module on one service (optionally one reference only). */
+  async findByItemIdAndOwner(
+    itemId: string,
+    ownerModule: string,
+    ownerRef?: string,
+  ): Promise<NetworkManagerRuleEntity[]> {
+    return await this.repository.find({
+      where: { itemId, ownerModule, ...(ownerRef !== undefined ? { ownerRef } : {}), tenantId: getRequiredTenantId() },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  /** DB only (subscription teardown: the server is deleted right after). */
+  async deleteByItemIdAndOwner(itemId: string, ownerModule: string, ownerRef?: string): Promise<void> {
+    await this.repository.delete({
+      itemId,
+      ownerModule,
+      ...(ownerRef !== undefined ? { ownerRef } : {}),
+      tenantId: getRequiredTenantId(),
+    });
   }
 
   async deleteBySubscriptionId(subscriptionId: string): Promise<void> {

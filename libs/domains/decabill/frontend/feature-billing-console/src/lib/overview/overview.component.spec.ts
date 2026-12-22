@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import {
+  ContributorNavigationFacade,
   BackordersFacade,
   BillingDashboardSocketFacade,
   CustomerProfileFacade,
@@ -78,6 +79,8 @@ describe('OverviewComponent (cloud instances bulk actions)', () => {
         DatePipe,
         { provide: ENVIRONMENT, useValue: { billing: {} } },
         { provide: Router, useValue: { navigateByUrl: jest.fn(), navigate: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+        { provide: ContributorNavigationFacade, useValue: { customerEntries$: of([]) } },
         { provide: SubscriptionItemsService, useValue: stub(service) },
         {
           provide: SubscriptionServerInfoFacade,
@@ -139,6 +142,8 @@ describe('OverviewComponent (instances pager, X-12)', () => {
         DatePipe,
         { provide: ENVIRONMENT, useValue: { billing: {} } },
         { provide: Router, useValue: { navigateByUrl: jest.fn(), navigate: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({})) } },
+        { provide: ContributorNavigationFacade, useValue: { customerEntries$: of([]) } },
         { provide: SubscriptionItemsService, useValue: stub() },
         {
           provide: SubscriptionServerInfoFacade,

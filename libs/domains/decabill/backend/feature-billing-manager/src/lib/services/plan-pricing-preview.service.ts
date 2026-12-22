@@ -1,5 +1,5 @@
 import { DEFAULT_CURRENCY } from '@forepath/shared/shared/util-currency';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 
 import type { PricingPreviewDto } from '../dto/pricing-preview.dto';
 import type { AddonEntity } from '../entities/addon.entity';
@@ -16,6 +16,7 @@ import { resolveDefaultServerTypeForProvider } from '../utils/provider-server-ty
 import { resolveServerTypePriceMonthly } from '../utils/server-type-billing.utils';
 
 import { AddonChildrenService } from './addon-children.service';
+import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
 import { CustomerCatalogPricingService } from './customer-catalog-pricing.service';
 import { InvoiceTaxContextService } from './invoice-tax-context.service';
@@ -40,6 +41,7 @@ export class PlanPricingPreviewService {
     private readonly addonService: AddonService,
     private readonly customerCatalogPricing: CustomerCatalogPricingService,
     private readonly addonChildren: AddonChildrenService,
+    @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
   ) {}
 
   async preview(userId: string, dto: { planId: string } & Pick<PricingPreviewDto, 'requestedConfig' | 'addonIds'>) {
@@ -116,6 +118,9 @@ export class PlanPricingPreviewService {
             dto.requestedConfig,
             plan,
           );
+
+    // Same runtime guards as the order: required modules must be part of the compatible selection.
+    await this.runtimeGuard?.assertSelectionCanActivate({ addons: compatible, phase: 'order', userId });
     // Prices in the ordering customer's billing currency (explicit, else derived from EUR); EUR stays unchanged.
     const currency = await this.customerCatalogPricing.currencyForUser(userId);
 

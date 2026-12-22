@@ -1,0 +1,190 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.title"
+  [columns]="columns"
+  [rows]="detail().members"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  persistKey="decabill-interconnect-members"
+  emptyIcon="hdd-network"
+  data-testid="interconnect-members"
+>
+  @if (writable()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="primary"
+      iconOnly
+      [disabled]="busy()"
+      [title]="t.addServer"
+      [ariaLabel]="t.addServer"
+      (clicked)="openAddServer()"
+      data-testid="interconnect-add-server"
+    >
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  @if (writable()) {
+    <fpc-button
+      fpcDataTableToolbar
+      variant="dark"
+      iconOnly
+      [disabled]="busy() || !canAddExternal()"
+      [title]="canAddExternal() ? t.addExternal : t.needsTransit"
+      [ariaLabel]="t.addExternal"
+      (clicked)="externalOpen.set(true)"
+      data-testid="interconnect-add-external"
+    >
+      <i class="bi bi-laptop" aria-hidden="true"></i>
+    </fpc-button>
+  }
+  <ng-template fpcTableCell="name" let-row>
+    <span class="d-inline-flex align-items-center gap-2">
+      <i
+        class="bi text-body-secondary"
+        [class.bi-hdd-network]="row.kind === 'server'"
+        [class.bi-laptop]="row.kind === 'external'"
+        aria-hidden="true"
+      ></i>
+      <span class="fw-medium">{{ row.name }}</span>
+    </span>
+  </ng-template>
+  <ng-template fpcTableCell="sync" let-row>
+    <fpc-badge size="sm" [tone]="syncStatusBadge(row.syncStatus).tone" [icon]="syncStatusBadge(row.syncStatus).icon">{{
+      syncStatusBadge(row.syncStatus).label
+    }}</fpc-badge>
+  </ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="hdd-network" [message]="t.empty" />
+  </span>
+</fpc-data-table>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="t.remove"
+  [message]="t.removeText"
+  [confirmLabel]="t.remove"
+  [danger]="true"
+  (confirmed)="confirmRemove()"
+  (cancelled)="cancelRemove()"
+  data-testid="interconnect-remove-member-confirm"
+/>
+
+<framework-interconnect-external-member-modal [(open)]="externalOpen" [networkId]="detail().id" />
+<framework-interconnect-external-config-modal
+  [(open)]="configOpen"
+  [member]="configMember()"
+  [adminMode]="adminMode()"
+/>
+
+<fpc-modal size="lg" [(open)]="serverOpen" [title]="t.addServer" data-testid="interconnect-server-modal">
+  @if (servicesLoading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (services().length === 0) {
+    <fpc-empty-state size="sm" icon="hdd-network" [message]="adminMode() ? t.noOwnerServices : t.noServices" />
+  } @else {
+    <fpc-item-card class="d-block" [title]="t.membership">
+      <div class="row g-3">
+        <div class="col-12">
+          <fpc-form-field forId="icServerService" [label]="t.service" [hint]="t.serviceHint" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="icServerService"
+              name="icServerService"
+              [(ngModel)]="serviceKey"
+              data-testid="interconnect-server-service"
+            >
+              @for (service of services(); track keyOf(service)) {
+                <option [value]="keyOf(service)">
+                  {{ service.suspended ? service.label + ' (' + t.suspended + ')' : service.label }}
+                </option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="icServerRole" [label]="t.role" [hint]="t.roleHint" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="icServerRole"
+              name="icServerRole"
+              [(ngModel)]="serverRole"
+              data-testid="interconnect-server-role"
+            >
+              @for (option of roleOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="icServerName" [label]="t.name" [hint]="t.nameHint">
+            <fpc-form-control
+              controlId="icServerName"
+              name="icServerName"
+              [(ngModel)]="serverName"
+              [maxLength]="maxNameLength"
+              data-testid="interconnect-server-name"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!serviceKey || busy()"
+      (clicked)="submitServer()"
+      data-testid="interconnect-server-submit"
+    >
+      {{ t.add }}
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal size="lg" [(open)]="editOpen" [title]="t.edit" data-testid="interconnect-member-modal">
+  @if (editMember(); as member) {
+    <fpc-item-card class="d-block" [title]="t.membership">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field forId="icMemberName" [label]="t.colName" required>
+            <fpc-form-control
+              controlId="icMemberName"
+              name="icMemberName"
+              [(ngModel)]="editName"
+              [maxLength]="maxNameLength"
+              data-testid="interconnect-member-name"
+            />
+          </fpc-form-field>
+        </div>
+        @if (member.kind === 'server') {
+          <div class="col-sm-6">
+            <fpc-form-field forId="icMemberRole" [label]="t.role" [hint]="t.roleHint" required>
+              <fpc-form-control
+                controlType="select"
+                controlId="icMemberRole"
+                name="icMemberRole"
+                [(ngModel)]="editRole"
+                data-testid="interconnect-member-role"
+              >
+                @for (option of roleOptions; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!editValid() || busy()"
+      (clicked)="submitEdit()"
+      data-testid="interconnect-member-submit"
+    >
+      {{ t.save }}
+    </fpc-button>
+  </div>
+</fpc-modal>

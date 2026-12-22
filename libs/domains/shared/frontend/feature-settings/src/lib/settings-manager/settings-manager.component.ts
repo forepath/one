@@ -34,6 +34,8 @@ interface SettingsCategoryView {
   label: string;
   section: string | undefined;
   icon: string | undefined;
+  /** Shows the group sub-headings of the settings (off for one-provider categories). */
+  groupHeadings: boolean;
   settings: SettingStateView[];
 }
 
@@ -153,16 +155,16 @@ export class SettingsManagerComponent implements OnInit {
 
     return overview.categories
       .map((id) => {
-        const label = this.labels.categories[id];
+        const all = overview.settings.filter((setting) => setting.category === id);
+        const label = this.labels.categories[id] ?? this.labels.categoryFallback?.(id, all);
 
         return {
           id,
           label: label?.label ?? id,
           section: label?.section,
           icon: label?.icon,
-          settings: sortSettingsByGroup(
-            overview.settings.filter((setting) => setting.category === id && (!query || this.matches(setting, query))),
-          ),
+          groupHeadings: !label?.hideGroupHeadings,
+          settings: sortSettingsByGroup(all.filter((setting) => !query || this.matches(setting, query))),
         };
       })
       .filter((category) => category.settings.length > 0);

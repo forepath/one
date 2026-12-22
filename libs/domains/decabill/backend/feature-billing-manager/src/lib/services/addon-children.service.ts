@@ -20,6 +20,7 @@ import {
   type DeclaredChildAddon,
   type ExpandedAddonSelection,
 } from '../utils/addon-children.utils';
+import { normalizeRequiredModuleKeys } from '../utils/addon-runtime-guard.utils';
 import { normalizeOsImagePatterns } from '../utils/os-image.utils';
 import {
   parsePlanAllowedAddonIds,
@@ -107,10 +108,40 @@ export class AddonChildrenService {
     }
 
     const module = this.addonModuleRegistry.get(addon.moduleKey);
-
-    return module?.childAddons?.length
+    const declared = module?.childAddons?.length
       ? await this.resolveDeclaredChildAddons(module.childAddons, `Addon module "${addon.moduleKey}"`)
       : [];
+    const dependencies = module ? await this.resolveRequiredModuleLinks(module.requiredModules, module.key) : [];
+
+    return dependencies.length > 0 ? mergeChildAddonLinks(declared, dependencies) : declared;
+  }
+
+  /**
+   * Required modules of a module (`requiredModules`, by module key) as dependency links: the tenant's active catalog
+   * add-on of each module, the integrated one first. Modules without an active catalog add-on are skipped (the
+   * runtime guard then refuses the dependent).
+   */
+  async resolveRequiredModuleLinks(
+    requiredModules: readonly { moduleKey: string }[] | undefined,
+    ownModuleKey: string,
+  ): Promise<ChildAddonLink[]> {
+    const links: ChildAddonLink[] = [];
+
+    for (const moduleKey of normalizeRequiredModuleKeys(requiredModules, ownModuleKey)) {
+      const candidates = (await this.addonsRepository.findByModuleKey(moduleKey)).filter((row) => row.isActive);
+      const addon = candidates.find((row) => row.isIntegrated) ?? candidates[0];
+
+      if (!addon) {
+        this.logger.warn(
+          `Addon module "${ownModuleKey}" requires module "${moduleKey}" which has no active catalog addon`,
+        );
+        continue;
+      }
+
+      links.push({ addonId: addon.id, mandatory: true, declared: true, dependency: true });
+    }
+
+    return links;
   }
 
   async childLinksForAddon(addon: AddonEntity): Promise<ChildAddonLink[]> {

@@ -1,8 +1,13 @@
 import {
+  buildContributorPageRoutes,
   collectContributorNavItems,
   collectContributorNgrx,
+  collectContributorPages,
   collectContributorRoutes,
   collectContributorTabComponents,
+  contributorPageLink,
+  contributorAreaRows,
+  contributorPageNavItems,
 } from './contributor-ui.registry';
 import type { ContributorUiModule } from './contributor-ui.types';
 
@@ -76,5 +81,142 @@ describe('contributor UI registry merge', () => {
     expect(routes.admin).toEqual([{ path: 'extra-admin' }]);
     expect(nav.customer).toHaveLength(1);
     expect(nav.admin).toHaveLength(1);
+  });
+
+  describe('add-on pages (navigation entries)', () => {
+    const page = class NetworksPage {};
+    const adminPage = class AdminNetworksPage {};
+    const mesh: ContributorUiModule = {
+      pages: {
+        networks: { area: 'customer', label: 'Networks (localized)', routes: [{ path: '', component: page }] },
+        'mesh-admin': { area: 'admin', routes: [{ path: '', component: adminPage }] },
+        'Bad Id': { area: 'customer', routes: [] },
+      },
+    };
+    const later: ContributorUiModule = {
+      pages: { networks: { area: 'customer', label: 'Other', routes: [] } },
+    };
+    const guard = () => true;
+
+    it('collects pages per area (first wins, invalid ids skipped)', () => {
+      const pages = collectContributorPages([mesh, later, extra]);
+
+      expect(Object.keys(pages.customer)).toEqual(['networks']);
+      expect(pages.customer['networks'].label).toBe('Networks (localized)');
+      expect(Object.keys(pages.admin)).toEqual(['mesh-admin']);
+    });
+
+    it('collects one page per area under the same entry id', () => {
+      const both: ContributorUiModule = {
+        pages: {
+          networks: [
+            { area: 'customer', label: 'Customer', routes: [{ path: '', component: page }] },
+            { area: 'admin', label: 'Admin', routes: [{ path: '', component: adminPage }] },
+            { area: 'admin', label: 'Second admin page (ignored)', routes: [] },
+          ],
+        },
+      };
+      const pages = collectContributorPages([both]);
+
+      expect(pages.customer['networks'].label).toBe('Customer');
+      expect(pages.admin['networks'].label).toBe('Admin');
+    });
+
+    it('builds guarded addons/<id> (customer) and extensions/<id> (admin) routes carrying the entry id and area', () => {
+      const pages = collectContributorPages([mesh]);
+      const title = jest.fn(() => 'Title');
+      const customer = buildContributorPageRoutes(pages.customer, 'customer', [guard], title);
+      const admin = buildContributorPageRoutes(pages.admin, 'admin', [guard]);
+
+      expect(customer).toEqual([
+        {
+          path: 'addons/networks',
+          canActivate: [guard],
+          data: { contributorPageId: 'networks', contributorPageArea: 'customer' },
+          title: 'Title',
+          children: [{ path: '', component: page }],
+        },
+      ]);
+      expect(admin).toEqual([
+        {
+          path: 'extensions/mesh-admin',
+          canActivate: [guard],
+          data: { contributorPageId: 'mesh-admin', contributorPageArea: 'admin' },
+          children: [{ path: '', component: adminPage }],
+        },
+      ]);
+      expect(contributorPageLink('customer', 'networks')).toEqual(['/addons', 'networks']);
+      expect(contributorPageLink('admin', 'mesh-admin')).toEqual(['/administration', 'extensions', 'mesh-admin']);
+    });
+
+    it('renders only entries the backend lists AND the console has a page for (page label wins)', () => {
+      const pages = collectContributorPages([mesh]);
+      const entries = [
+        { id: 'networks', label: 'Networks', icon: 'diagram-3', order: 10, moduleKey: 'mesh', moduleName: 'Mesh' },
+        { id: 'no-page', label: 'No page', icon: 'x', order: 20, moduleKey: 'mesh', moduleName: 'Mesh' },
+      ];
+
+      expect(contributorPageNavItems(entries, pages.customer, 'customer')).toEqual([
+        {
+          routerLink: ['/addons', 'networks'],
+          activePaths: ['/addons/networks'],
+          icon: 'bi-diagram-3',
+          navKey: 'addon-networks',
+          label: 'Networks (localized)',
+          title: 'Networks (localized)',
+        },
+      ]);
+      expect(contributorPageNavItems([], pages.customer, 'customer')).toEqual([]);
+    });
+
+    it('builds dashboard rows (label, icon, add-on name, link) only for areas with a page', () => {
+      const pages = collectContributorPages([mesh]);
+      const entries = [
+        { id: 'no-page', label: 'No page', icon: 'x', order: 5, moduleKey: 'other', moduleName: 'Other' },
+        { id: 'networks', label: 'Networks', icon: 'diagram-3', order: 10, moduleKey: 'mesh', moduleName: 'Mesh' },
+      ];
+
+      expect(contributorAreaRows(entries, pages.customer, 'customer')).toEqual([
+        {
+          id: 'networks',
+          label: 'Networks (localized)',
+          icon: 'bi-diagram-3',
+          moduleName: 'Mesh',
+          link: '/addons/networks',
+        },
+      ]);
+    });
+
+    it('falls back to the backend label and a default icon for unsafe icon names', () => {
+      const pages = collectContributorPages([mesh]);
+      const items = contributorPageNavItems(
+        [{ id: 'mesh-admin', label: 'Mesh', icon: 'x" onclick="', order: 1, moduleKey: 'mesh', moduleName: 'mesh' }],
+        pages.admin,
+        'admin',
+      );
+
+      expect(items).toEqual([
+        {
+          routerLink: ['/administration', 'extensions', 'mesh-admin'],
+          activePaths: ['/administration/extensions/mesh-admin'],
+          icon: 'bi-puzzle',
+          navKey: 'addon-mesh-admin',
+          label: 'Mesh',
+          title: 'Mesh',
+        },
+      ]);
+    });
+
+    it('ignores entries named like inherited object keys', () => {
+      const pages = collectContributorPages([mesh]);
+
+      expect(
+        contributorPageNavItems(
+          [{ id: 'constructor', label: 'X', icon: 'x', order: 1, moduleKey: 'mesh', moduleName: 'mesh' }],
+          pages.customer,
+          'customer',
+        ),
+      ).toEqual([]);
+    });
   });
 });

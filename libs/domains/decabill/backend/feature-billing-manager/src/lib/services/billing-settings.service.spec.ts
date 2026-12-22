@@ -66,6 +66,42 @@ describe('BillingSettingsService', () => {
       expect(overview.settings.some((setting) => setting.key === 'BILLING_SCHEDULER_INTERVAL')).toBe(true);
     });
 
+    it('lists one add-on category per module after the provider categories, sorted by display name', async () => {
+      await service.addProviderDefinitions([
+        {
+          key: 'EXAMPLE_UPDATE_INTERVAL',
+          category: 'addons_update-manager',
+          type: 'duration',
+          scope: 'global',
+          group: 'Update Manager',
+        },
+        {
+          key: 'EXAMPLE_ANTIVIRUS_INTERVAL',
+          category: 'addons_antivirus',
+          type: 'duration',
+          scope: 'global',
+          group: 'Antivirus',
+        },
+        {
+          key: 'EXAMPLE_ANTIVIRUS_RETENTION',
+          category: 'addons_antivirus',
+          type: 'integer',
+          scope: 'global',
+          group: 'Antivirus',
+        },
+      ]);
+
+      const { categories, settings } = await asOperator(() => service.getOverview());
+      const collection = categories.indexOf('providers_collection');
+
+      expect(categories).not.toContain('providers_addon');
+      expect(categories.slice(collection + 1, collection + 3)).toEqual(['addons_antivirus', 'addons_update-manager']);
+      expect(categories.filter((category) => category.startsWith('addons_'))).toHaveLength(2);
+      expect(settings.find((setting) => setting.key === 'EXAMPLE_ANTIVIRUS_RETENTION')?.category).toBe(
+        'addons_antivirus',
+      );
+    });
+
     it('configures all tenants and any configured tenant', async () => {
       await asOperator(() => service.upsert('BILLING_ISSUER_NAME', 'Operator GmbH', 'global', undefined));
       await asOperator(() => service.upsert('BILLING_ISSUER_NAME', 'Acme Ltd', 'tenant', 'acme'));

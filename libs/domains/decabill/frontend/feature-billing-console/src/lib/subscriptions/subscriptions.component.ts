@@ -4341,6 +4341,7 @@ export class SubscriptionsComponent implements OnInit {
       this.configChangeSelectedAddonIds,
       this.configChangeAddons,
       this.configChangeEligibility()?.provisioningChildAddons,
+      this.configChangeEligibility()?.lockedAddons,
     );
   }
 
@@ -4570,6 +4571,8 @@ export class SubscriptionsComponent implements OnInit {
         return $localize`:@@featureSubscriptions-configChangeErrorAddonConfigImmutable:The configuration of an add-on that is already active cannot be changed here.`;
       case 'CONFIG_CHANGE_FAILED':
         return $localize`:@@featureSubscriptions-configChangeErrorFailed:The configuration change could not be applied. Please try again later.`;
+      case 'ADDON_GUARD_REFUSED':
+        return $localize`:@@featureSubscriptions-configChangeErrorAddonGuardRefused:One of the selected add-ons cannot be added or removed right now, for example because it needs another add-on or is still in use.`;
       default:
         return $localize`:@@featureSubscriptions-configChangeErrorGeneric:The configuration change could not be processed. Please try again.`;
     }

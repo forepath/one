@@ -132,7 +132,7 @@ Der Contributor-Job `collect-status` des Add-on-Moduls `antivirus` läuft wie de
 | `BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS` | `90`     | Ältere Scans (mit Funden) werden gelöscht, auch die Scan-Dateien auf den Servern                 |
 | `BILLING_ANTIVIRUS_DATABASE_MIRROR`     | leer     | HTTPS-URL eines eigenen ClamAV-Mirrors (freshclam `PrivateMirror`), gilt für neue Installationen |
 
-Die Einstellungen stehen unter **Administration → Einstellungen → Provider → Add-ons → Antivirus**. Jeder Lauf wendet zuerst die Aufbewahrung auf den ganzen Mandanten an (auch auf Scans von Services, deren Add-on oder Abonnement geendet hat), liest dann den Status jedes Service, übernimmt geplante Scans und schließt beendete Scans ab (Funde, Webhooks, E-Mail). Das Öffnen des Tabs tut dasselbe für diesen Service, sodass Ergebnisse ohne Warten auf den Job erscheinen. Nur ein Leser schließt einen Scan ab (atomarer Statuswechsel von `running`); Ergebnisse werden pro Scan genau einmal gemeldet.
+Die Einstellungen stehen unter **Administration → Einstellungen → Add-ons → Antivirus**. Jeder Lauf wendet zuerst die Aufbewahrung auf den ganzen Mandanten an (auch auf Scans von Services, deren Add-on oder Abonnement geendet hat), liest dann den Status jedes Service, übernimmt geplante Scans und schließt beendete Scans ab (Funde, Webhooks, E-Mail). Das Öffnen des Tabs tut dasselbe für diesen Service, sodass Ergebnisse ohne Warten auf den Job erscheinen. Nur ein Leser schließt einen Scan ab (atomarer Statuswechsel von `running`); Ergebnisse werden pro Scan genau einmal gemeldet.
 
 ## Sicherheit
 

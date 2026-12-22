@@ -26,7 +26,7 @@ export interface MetricChart {
 }
 
 export interface ServiceMetricsSource {
-  sourceType: 'provider' | 'addon';
+  sourceType: 'provider' | 'node-agent' | 'addon';
   sourceKey: string;
   title: string;
   status: 'ok' | 'unavailable';

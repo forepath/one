@@ -101,6 +101,13 @@ describe('decabillActionCenterPresenters', () => {
       commands: ['/administration/subscriptions', 'sub-1', 'services', 'item-1', 'update-manager'],
       queryParams: undefined,
     });
+    expect(set.types['decabill.services.interconnect_link_down'].itemLink?.(item(service), {} as never)).toEqual({
+      commands: ['/administration/subscriptions', 'sub-1', 'services', 'item-1', 'interconnect'],
+      queryParams: undefined,
+    });
+    expect(
+      set.types['decabill.services.interconnect_link_down'].itemMeta?.(item({ ...service, count: 2 }), {} as never),
+    ).toBe('2 links down, SUB-1, ACME');
     expect(set.types['decabill.services.antivirus_scanner_down'].itemTitle?.(item(service), {} as never)).toBe('web-1');
     expect(
       set.types['decabill.services.security_updates_pending'].itemMeta?.(item({ ...service, count: 4 }), {} as never),

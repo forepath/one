@@ -7,6 +7,7 @@ import { BillingIntervalType, type ServicePlanEntity } from '../../entities/serv
 import { ServicePlansRepository } from '../../repositories/service-plans.repository';
 import { ServiceTypesRepository } from '../../repositories/service-types.repository';
 import { AddonChildrenService } from '../../services/addon-children.service';
+import { AddonRuntimeGuardService } from '../../services/addon-runtime-guard.service';
 import { AddonService } from '../../services/addon.service';
 import { AvailabilityService } from '../../services/availability.service';
 import { CustomerProfilesService } from '../../services/customer-profiles.service';
@@ -132,6 +133,7 @@ export class SubscriptionOrderPreparationService {
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly osImageSelection?: OsImageSelectionService,
     @Optional() private readonly integratedStackRegistry?: IntegratedStackRegistryService,
+    @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
   ) {}
 
   /**
@@ -334,6 +336,10 @@ export class SubscriptionOrderPreparationService {
       dto.requestedConfig,
       plan,
     );
+
+    // Runtime guards: required modules must be part of the compatible selection, module guards may refuse.
+    await this.runtimeGuard?.assertSelectionCanActivate({ addons: selectedAddons, phase: 'order', userId });
+
     const compatibleAddonIds = new Set(selectedAddons.map((addon) => addon.id));
     const filteredAddonConfigs =
       dto.addonConfigs == null

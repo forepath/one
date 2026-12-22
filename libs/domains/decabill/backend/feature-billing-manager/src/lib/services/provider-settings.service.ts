@@ -6,7 +6,11 @@ import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
 import { CollectionProviderFactory } from '../dunning/collection-providers/collection-provider.factory';
 import { PaymentProcessorFactory } from '../payment-processors/payment-processor.factory';
 import { PostalProviderFactory } from '../postal-providers/postal-provider.factory';
-import type { ProviderSettingDefinition, ProviderSettingsKind } from '../utils/provider-settings.types';
+import {
+  addonSettingsCategory,
+  type ProviderSettingDefinition,
+  type ProviderSettingsKind,
+} from '../utils/provider-settings.types';
 
 import { AddonModuleRegistryService } from './addon-module-registry.service';
 import { BillingSettingsService } from './billing-settings.service';
@@ -77,12 +81,15 @@ export interface ProviderSettingsSource {
   kind: ProviderSettingsKind;
   /** Provider display name (group heading in the console). */
   group: string;
+  /** Add-on module key (`kind: 'addon'`): the module's settings get their own category `addons_<moduleKey>`. */
+  moduleKey?: string;
   settings: readonly ProviderSettingDefinition[] | undefined;
 }
 
 /**
  * Registers console settings declared by providers (built-in or `DYNAMIC_*` plugins) under Administration → Settings
- * → Providers, one category per provider kind and one group per provider. The static catalog wins on key conflicts;
+ * → Providers, one category per provider kind and one group per provider, and settings declared by add-on modules
+ * under Administration → Settings → Add-ons, one category per module (`addons_<moduleKey>`). The static catalog wins on key conflicts;
  * reserved keys are refused. Runs after all provider factories registered their providers.
  */
 @Injectable()
@@ -152,7 +159,7 @@ export class ProviderSettingsService implements OnApplicationBootstrap {
     }
 
     for (const module of this.addonModules.list()) {
-      sources.push({ kind: 'addon', group: module.displayName, settings: module.settings });
+      sources.push({ kind: 'addon', group: module.displayName, moduleKey: module.key, settings: module.settings });
     }
 
     return sources;
@@ -188,7 +195,7 @@ export function buildProviderSettingDefinitions(
 
       result.set(key, {
         key,
-        category: `providers_${source.kind}`,
+        category: settingsCategory(source),
         type: raw.type,
         scope: raw.scope === 'global' ? 'global' : 'tenant',
         group: source.group.slice(0, 100),
@@ -207,6 +214,10 @@ export function buildProviderSettingDefinitions(
   }
 
   return [...result.values()];
+}
+
+function settingsCategory(source: ProviderSettingsSource): string {
+  return source.kind === 'addon' ? addonSettingsCategory(source.moduleKey ?? source.group) : `providers_${source.kind}`;
 }
 
 function isDeniedKey(key: string): boolean {

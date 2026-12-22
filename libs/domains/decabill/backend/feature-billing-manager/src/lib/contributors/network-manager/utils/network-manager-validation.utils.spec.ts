@@ -1,5 +1,6 @@
 import {
   formatRulePort,
+  interfaceMatches,
   ipv6ToBytes,
   isValidationError,
   normalizeAddress,
@@ -12,6 +13,7 @@ import {
   ruleBlocksProtectedPort,
   validateInterfaceName,
   validateRuleComment,
+  validateRuleInterface,
   type NetworkFirewallRuleSpec,
 } from './network-manager-validation.utils';
 
@@ -53,6 +55,9 @@ describe('network-manager-validation.utils', () => {
     expect(ipv6ToBytes('::ffff:10.0.0.1')).toEqual([...Array(10).fill(0), 0xff, 0xff, 10, 0, 0, 1]);
     expect(ipv6ToBytes('1:2:3:4:5:6:7:8:9')).toBeNull();
     expect(ipv6ToBytes('1::2::3')).toBeNull();
+    expect(ipv6ToBytes('64:ff9b::192.0.2.33')).toEqual([0, 0x64, 0xff, 0x9b, ...Array(8).fill(0), 192, 0, 2, 33]);
+    // Linear on hostile input (formerly a polynomial regex): long digit runs finish at once and stay invalid.
+    expect(ipv6ToBytes(`::${'0'.repeat(50_000)}.`)).toBeNull();
   });
 
   it('parses ports and ranges', () => {
@@ -178,5 +183,138 @@ describe('network-manager-validation.utils', () => {
       family: 'ipv4',
     });
     expect(isValidationError(normalizeMasquerade({ interface: 'eth0', source: '10.0.0.1/16' }))).toBe(true);
+  });
+
+  describe('interfaces, chains, destinations, gre / esp', () => {
+    function error(result: { value: unknown } | { error: string }): string {
+      return isValidationError(result) ? result.error : '';
+    }
+
+    it('keeps plain input rules in the stored shape of earlier rows', () => {
+      expect(value(normalizeFirewallRule({ action: 'allow', protocol: 'tcp', port: '443' }))).toEqual({
+        action: 'allow',
+        protocol: 'tcp',
+        portFrom: 443,
+        portTo: 443,
+        source: null,
+        family: 'both',
+        comment: '',
+      });
+    });
+
+    it('lets customers set an exact incoming interface and a destination on input rules', () => {
+      expect(
+        value(
+          normalizeFirewallRule({
+            action: 'allow',
+            protocol: 'tcp',
+            port: '5432',
+            inInterface: 'enp7s0',
+            source: '10.0.0.0/16',
+            destination: '10.0.0.2',
+          }),
+        ),
+      ).toEqual({
+        action: 'allow',
+        protocol: 'tcp',
+        portFrom: 5432,
+        portTo: 5432,
+        source: '10.0.0.0/16',
+        family: 'ipv4',
+        comment: '',
+        chain: 'input',
+        inInterface: 'enp7s0',
+        outInterface: null,
+        destination: '10.0.0.2/32',
+      });
+    });
+
+    it('reserves the forward chain, outgoing interfaces and wildcards for modules', () => {
+      expect(error(normalizeFirewallRule({ action: 'allow', protocol: 'any', chain: 'forward' }))).toBe(
+        'Forward rules are not supported',
+      );
+      expect(error(normalizeFirewallRule({ action: 'allow', protocol: 'any', inInterface: 'dic-*' }))).toBe(
+        'Interface wildcards are not supported',
+      );
+      expect(
+        error(normalizeFirewallRule({ action: 'allow', protocol: 'any', chain: 'input', outInterface: 'eth0' })),
+      ).toBe('An outgoing interface needs the forward chain');
+      expect(
+        value(
+          normalizeFirewallRule(
+            { action: 'allow', protocol: 'any', chain: 'forward', inInterface: 'dic-+', outInterface: 'dic-*' },
+            { scope: 'module' },
+          ),
+        ),
+      ).toMatchObject({ chain: 'forward', inInterface: 'dic-*', outInterface: 'dic-*', destination: null });
+      expect(
+        error(
+          normalizeFirewallRule(
+            { action: 'allow', protocol: 'any', chain: 'input', outInterface: 'eth0' },
+            { scope: 'module' },
+          ),
+        ),
+      ).toBe('An outgoing interface needs the forward chain');
+      expect(error(normalizeFirewallRule({ action: 'allow', chain: 'output' }, { scope: 'module' }))).toBe(
+        'chain must be one of input, forward',
+      );
+    });
+
+    it('validates interface names (no shell metacharacters, no loopback, wildcard prefix length)', () => {
+      expect(value(validateRuleInterface('dic-+', { allowWildcard: true }))).toBe('dic-*');
+      expect(value(validateRuleInterface('eth0'))).toBe('eth0');
+      expect(error(validateRuleInterface('lo'))).toContain('loopback');
+      expect(error(validateRuleInterface('eth0;reboot'))).toBe('Invalid interface name');
+      expect(error(validateRuleInterface('"dic-*"', { allowWildcard: true }))).toBe('Invalid interface name');
+      expect(error(validateRuleInterface('abcdefghijklmno*', { allowWildcard: true }))).toBe('Invalid interface name');
+      expect(error(validateRuleInterface('*', { allowWildcard: true }))).toBe('Invalid interface name');
+      expect(interfaceMatches('dic-*', 'dic-0a1b2c3d')).toBe(true);
+      expect(interfaceMatches('dic-*', 'eth0')).toBe(false);
+      expect(interfaceMatches('eth0', 'eth0')).toBe(true);
+      expect(interfaceMatches(null, 'eth0')).toBe(true);
+    });
+
+    it('accepts gre and esp without ports and checks source / destination families', () => {
+      expect(value(normalizeFirewallRule({ action: 'allow', protocol: 'gre', source: '198.51.100.7' }))).toMatchObject({
+        protocol: 'gre',
+        source: '198.51.100.7/32',
+        family: 'ipv4',
+      });
+      expect(error(normalizeFirewallRule({ action: 'allow', protocol: 'esp', port: '500' }))).toBe(
+        'Ports need the protocol tcp or udp',
+      );
+      expect(
+        error(normalizeFirewallRule({ action: 'allow', protocol: 'any', source: '10.0.0.0/8', destination: '::1' })),
+      ).toBe('Source and destination must be of the same family');
+      expect(
+        error(normalizeFirewallRule({ action: 'allow', protocol: 'any', destination: '::1', family: 'ipv4' })),
+      ).toBe('family does not match the destination');
+      expect(
+        value(normalizeFirewallRule({ action: 'allow', protocol: 'any', destination: '0.0.0.0/0' })).destination ??
+          null,
+      ).toBeNull();
+      expect(error(normalizeFirewallRule({ action: 'allow', protocol: 'sctp' }))).toContain('gre, esp');
+    });
+
+    it('protects SSH only on the primary interface and never in the forward chain', () => {
+      const deny: NetworkFirewallRuleSpec = {
+        action: 'deny',
+        protocol: 'tcp',
+        portFrom: 22,
+        portTo: 22,
+        source: null,
+        family: 'both',
+        comment: '',
+      };
+
+      expect(ruleBlocksProtectedPort(deny, [22], 'eth0')).toBe(true);
+      expect(ruleBlocksProtectedPort({ ...deny, inInterface: 'eth0' }, [22], 'eth0')).toBe(true);
+      expect(ruleBlocksProtectedPort({ ...deny, inInterface: 'eth*' }, [22], 'eth0')).toBe(true);
+      expect(ruleBlocksProtectedPort({ ...deny, inInterface: 'enp7s0' }, [22], 'eth0')).toBe(false);
+      // Unknown primary interface: conservative.
+      expect(ruleBlocksProtectedPort({ ...deny, inInterface: 'enp7s0' }, [22], null)).toBe(true);
+      expect(ruleBlocksProtectedPort({ ...deny, chain: 'forward' }, [22], 'eth0')).toBe(false);
+      expect(ruleAllowsProtectedPort({ ...deny, action: 'allow', inInterface: 'enp7s0' }, [22])).toBe(false);
+    });
   });
 });

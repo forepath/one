@@ -56,15 +56,32 @@ export type NetworkHostChangeOutcome =
 @Injectable()
 export class NetworkManagerHostService {
   private readonly logger = new Logger(NetworkManagerHostService.name);
-  /** Items with a tooling install / uninstall in progress (per process). */
-  private readonly toolingBusy = new Set<string>();
+  /** Tooling installs / uninstalls in progress (per process), awaitable by dependents (module readiness). */
+  private readonly toolingRuns = new Map<string, { kind: 'install' | 'uninstall'; promise: Promise<void> }>();
+  /** Last failed install per item (cleared by the next install start or success). */
+  private readonly toolingFailures = new Map<string, { at: Date; message: string }>();
   /** Items with a change in progress (per process): one change at a time per server. */
   private readonly changeBusy = new Set<string>();
 
   constructor(private readonly nodeExecution: NodeExecutionService) {}
 
   isToolingBusy(itemId: string): boolean {
-    return this.toolingBusy.has(itemId);
+    return this.toolingRuns.has(itemId);
+  }
+
+  /** Kind of the tooling run in progress for the item, null when none. */
+  toolingRunKind(itemId: string): 'install' | 'uninstall' | null {
+    return this.toolingRuns.get(itemId)?.kind ?? null;
+  }
+
+  /** Resolves when the tooling run in progress ends (immediately when none runs); never rejects. */
+  async waitForTooling(itemId: string): Promise<void> {
+    await this.toolingRuns.get(itemId)?.promise;
+  }
+
+  /** Last failed install of the item (this process), null when the last install did not fail. */
+  toolingFailure(itemId: string): { at: Date; message: string } | null {
+    return this.toolingFailures.get(itemId) ?? null;
   }
 
   /** Throws the client errors of an unreachable host (no agent; no SSH key or public IP). */
@@ -81,12 +98,20 @@ export class NetworkManagerHostService {
   async run(
     item: SubscriptionItemEntity,
     command: string,
-    options: { timeoutMs: number; purpose?: string; mode?: 'interactive' | 'durable'; waitForSshMs?: number },
+    options: {
+      timeoutMs: number;
+      purpose?: string;
+      mode?: 'interactive' | 'durable';
+      waitForSshMs?: number;
+      /** The script carries secrets (owned changes with transit-only keys): never stored by the node agent path. */
+      sensitive?: boolean;
+    },
   ): Promise<NodeExecResult> {
     const base = {
       purpose: options.purpose ?? NETWORK_MANAGER_PURPOSE,
       timeoutMs: options.timeoutMs,
       ...(options.mode ? { mode: options.mode } : {}),
+      ...(options.sensitive ? { sensitive: true } : {}),
     };
 
     if (await this.nodeExecution.usesAgent(item)) {
@@ -143,6 +168,8 @@ export class NetworkManagerHostService {
       files: readonly NetworkChangeFile[];
       apply: string;
       rollback: string;
+      /** Files carry secrets: the stored node action payload is purged (see NodeExecOptions.sensitive). */
+      sensitive?: boolean;
     },
   ): Promise<{ outcome: NetworkHostChangeOutcome; error?: string }> {
     const script = buildNetworkChangeScript(change);
@@ -150,7 +177,10 @@ export class NetworkManagerHostService {
 
     try {
       // Interactive, not durable: a change must never be redelivered after a reconnect (it would run unconfirmed).
-      applied = await this.run(item, script, { timeoutMs: CHANGE_TIMEOUT_MS });
+      applied = await this.run(item, script, {
+        timeoutMs: CHANGE_TIMEOUT_MS,
+        ...(change.sensitive ? { sensitive: true } : {}),
+      });
     } catch (error: unknown) {
       // The connection may have dropped mid-change: never confirm, the host rolls back by itself.
       this.logger.warn(`Network change ${change.changeId} on item ${item.id} interrupted: ${errorMessage(error)}`);
@@ -222,12 +252,15 @@ export class NetworkManagerHostService {
    */
   async applyDirect(
     item: SubscriptionItemEntity,
-    change: { files: readonly NetworkChangeFile[]; apply: string },
+    change: { files: readonly NetworkChangeFile[]; apply: string; sensitive?: boolean },
   ): Promise<{ outcome: 'applied' | 'failed' | 'busy'; error?: string }> {
     let result: NodeExecResult;
 
     try {
-      result = await this.run(item, buildNetworkDirectChangeScript(change), { timeoutMs: CHANGE_TIMEOUT_MS });
+      result = await this.run(item, buildNetworkDirectChangeScript(change), {
+        timeoutMs: CHANGE_TIMEOUT_MS,
+        ...(change.sensitive ? { sensitive: true } : {}),
+      });
     } catch (error: unknown) {
       this.logger.warn(`Network change on item ${item.id} not run: ${errorMessage(error)}`);
 
@@ -268,15 +301,28 @@ export class NetworkManagerHostService {
     kind: 'install' | 'uninstall',
     onFailure?: (error: unknown) => Promise<void> | void,
   ): boolean {
-    if (this.toolingBusy.has(item.id)) return false;
+    if (this.toolingRuns.has(item.id)) return false;
 
-    this.toolingBusy.add(item.id);
-    void this.runTooling(item, kind)
+    if (kind === 'install') this.toolingFailures.delete(item.id);
+
+    const promise = this.runTooling(item, kind)
+      .then(() => {
+        if (kind === 'install') this.toolingFailures.delete(item.id);
+      })
       .catch(async (error: unknown) => {
         this.logger.warn(`Network tooling ${kind} failed for item ${item.id}: ${errorMessage(error)}`);
-        await onFailure?.(error);
+
+        if (kind === 'install') this.toolingFailures.set(item.id, { at: new Date(), message: errorMessage(error) });
+
+        try {
+          await onFailure?.(error);
+        } catch (callbackError: unknown) {
+          this.logger.warn(`Network tooling failure callback failed: ${errorMessage(callbackError)}`);
+        }
       })
-      .finally(() => this.toolingBusy.delete(item.id));
+      .finally(() => this.toolingRuns.delete(item.id));
+
+    this.toolingRuns.set(item.id, { kind, promise });
 
     return true;
   }

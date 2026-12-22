@@ -1,7 +1,7 @@
 import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
 
 /**
- * Console settings of the Container Manager (Administration → Settings → Providers → Add-ons → Container Manager).
+ * Console settings of the Container Manager (Administration → Settings → Add-ons → Container Manager).
  * Labels are localized by the Container Manager console module; `title` / `description` are the API fallbacks.
  */
 export const CONTAINER_MANAGER_SETTINGS: readonly ProviderSettingDefinition[] = [

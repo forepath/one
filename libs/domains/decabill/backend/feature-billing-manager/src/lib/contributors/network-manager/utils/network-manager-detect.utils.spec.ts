@@ -14,6 +14,9 @@ import {
 } from './__fixtures__/network-detect.fixtures';
 import {
   NETWORK_DETECT_SCRIPT,
+  cidrContainsAddress,
+  isPrivateAddress,
+  networkOfAddress,
   parseFirewallBackends,
   parseFirewalldListAll,
   parseIpAddrJson,
@@ -30,8 +33,15 @@ import {
   resolvePrimaryInterface,
   splitDetectSections,
 } from './network-manager-detect.utils';
+import { clearNetworkInterfaceOwners, registerNetworkInterfaceOwner } from './network-manager-interface-owners.utils';
+import { parseNetworkHostState, withProviderPrivateIp } from './network-manager-overview.utils';
 
 describe('network-manager-detect.utils', () => {
+  it('probes firewalld once through systemd (firewall-cmd --state blocks ~10 s while firewalld is stopped)', () => {
+    expect(NETWORK_DETECT_SCRIPT).not.toContain('firewall-cmd --state');
+    expect(NETWORK_DETECT_SCRIPT.match(/systemctl is-active --quiet firewalld/g)).toHaveLength(1);
+  });
+
   it('is a valid read-only bash script', () => {
     const result = spawnSync('bash', ['-n'], { input: NETWORK_DETECT_SCRIPT, encoding: 'utf-8' });
 
@@ -137,6 +147,7 @@ describe('network-manager-detect.utils', () => {
     expect(parseFirewalldListAll(FIREWALLD_LIST_ALL)).toEqual({
       zone: 'public',
       target: 'default',
+      interfaces: ['eth0'],
       services: ['cockpit', 'dhcpv6-client', 'ssh'],
       ports: ['443/tcp', '51820/udp'],
       richRules: [
@@ -168,7 +179,7 @@ describe('network-manager-detect.utils', () => {
       'ufw reject from 10.0.0.0/8',
     ].join('\n');
 
-    expect(parseUfwAdded(raw)).toEqual([
+    expect(parseUfwAdded(raw)).toMatchObject([
       {
         line: `ufw allow 443/tcp comment 'decabill:${RULE_ID} HTTPS'`,
         action: 'allow',
@@ -203,5 +214,136 @@ describe('network-manager-detect.utils', () => {
         comment: null,
       },
     ]);
+  });
+
+  it('parses ufw route rules, interfaces, gre / esp and destinations (ufw show added)', () => {
+    const raw = [
+      `ufw route allow in on dic-+ out on dic-+ from any to any comment 'decabill:${RULE_ID}'`,
+      'ufw allow in on enp7s0 from 10.0.0.0/16 to any',
+      'ufw allow proto gre from 198.51.100.7 to any',
+      'ufw deny proto esp from any to 10.0.0.2',
+    ].join('\n');
+
+    expect(parseUfwAdded(raw)).toEqual([
+      {
+        line: `ufw route allow in on dic-+ out on dic-+ from any to any comment 'decabill:${RULE_ID}'`,
+        action: 'allow',
+        port: null,
+        protocol: 'any',
+        source: null,
+        comment: `decabill:${RULE_ID}`,
+        route: true,
+        inInterface: 'dic-*',
+        outInterface: 'dic-*',
+        destination: null,
+      },
+      {
+        line: 'ufw allow in on enp7s0 from 10.0.0.0/16 to any',
+        action: 'allow',
+        port: null,
+        protocol: 'any',
+        source: '10.0.0.0/16',
+        comment: null,
+        route: false,
+        inInterface: 'enp7s0',
+        outInterface: null,
+        destination: null,
+      },
+      expect.objectContaining({ protocol: 'gre', source: '198.51.100.7', route: false }),
+      expect.objectContaining({ action: 'deny', protocol: 'esp', destination: '10.0.0.2' }),
+    ]);
+  });
+
+  it('parses the interfaces of the Decabill firewalld zone and the rich rules of a policy', () => {
+    const zone = parseFirewalldListAll(
+      ['decabill-ic (active)', '  target: ACCEPT', '  interfaces: dic-0a1b2c3d dic-4e5f6a7b', '  rich rules: '].join(
+        '\n',
+      ),
+    );
+    const policy = parseFirewalldListAll(
+      [
+        'decabill-ic-fwd (active)',
+        '  priority: -1',
+        '  target: CONTINUE',
+        '  ingress-zones: decabill-ic',
+        '  egress-zones: ANY',
+        '  rich rules: ',
+        '\trule accept',
+      ].join('\n'),
+    );
+
+    expect(zone).toMatchObject({ zone: 'decabill-ic', target: 'ACCEPT', interfaces: ['dic-0a1b2c3d', 'dic-4e5f6a7b'] });
+    expect(policy).toMatchObject({ zone: 'decabill-ic-fwd', interfaces: [], richRules: ['rule accept'] });
+  });
+
+  describe('private networks', () => {
+    afterEach(() => clearNetworkInterfaceOwners());
+
+    it('classifies the Hetzner private network (/32 on the interface, subnet from the route)', () => {
+      const state = parseNetworkHostState(detectOutput());
+
+      expect(state.privateNetworks).toEqual([
+        {
+          interface: 'enp7s0',
+          cidr: '10.0.0.0/16',
+          address: '10.0.0.2',
+          family: 'ipv4',
+          source: 'address',
+          providerMatch: false,
+        },
+        {
+          interface: 'enp7s0',
+          cidr: '10.20.0.0/16',
+          address: null,
+          family: 'ipv4',
+          source: 'route',
+          providerMatch: false,
+        },
+      ]);
+      expect(withProviderPrivateIp(state, '10.0.0.2').privateNetworks[0].providerMatch).toBe(true);
+    });
+
+    it('ignores the primary interface, public and link-local addresses, virtual and owned interfaces', () => {
+      registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect');
+
+      const iface = (name: string, local: string, prefixlen: number, family = 'inet') => ({
+        ifname: name,
+        flags: ['UP'],
+        operstate: 'UP',
+        addr_info: [{ family, local, prefixlen, scope: 'global' }],
+      });
+      const state = parseNetworkHostState(
+        detectOutput({
+          addr: JSON.stringify([
+            iface('eth0', '10.1.0.5', 24),
+            iface('docker0', '172.17.0.1', 16),
+            iface('dic-0a1b2c3d', '10.200.0.1', 32),
+            iface('eth1', '192.168.10.4', 24),
+            iface('eth2', '198.51.100.20', 24),
+            iface('eth3', 'fd12:3456:789a::4', 64, 'inet6'),
+          ]),
+          route4: JSON.stringify([{ dst: 'default', gateway: '10.1.0.1', dev: 'eth0' }]),
+          route6: '[]',
+        }),
+      );
+
+      expect(state.privateNetworks.map((network) => [network.interface, network.cidr])).toEqual([
+        ['eth1', '192.168.10.0/24'],
+        ['eth3', 'fd12:3456:789a::/64'],
+      ]);
+      // The provider's private IP is included even on an interface that would be ignored.
+      expect(
+        withProviderPrivateIp(state, '172.17.0.1').privateNetworks.find((network) => network.providerMatch),
+      ).toMatchObject({ interface: 'docker0', cidr: '172.17.0.0/16' });
+    });
+
+    it('computes networks and containment (IPv4, IPv6, CGNAT)', () => {
+      expect(networkOfAddress('10.0.3.7', 16)).toBe('10.0.0.0/16');
+      expect(networkOfAddress('2001:db8:1:2::5', 64)).toBe('2001:db8:1:2::/64');
+      expect(cidrContainsAddress('100.64.0.0/10', '100.127.255.1')).toBe(true);
+      expect(cidrContainsAddress('100.64.0.0/10', '100.128.0.1')).toBe(false);
+      expect(isPrivateAddress('fd00::1')).toBe(true);
+      expect(isPrivateAddress('172.32.0.1')).toBe(false);
+    });
   });
 });

@@ -25,23 +25,24 @@ Admins and managers see a second switch, **Customer events**, below it: with it 
 
 Besides the console's own feedback, the billing manager pushes events over the Socket.IO namespace `socket/notifications` (see [API reference](../api-reference/README.md)). Customers receive the events of their own services, invoices and documents; admins and managers receive operations events and, with **Customer events** on, the customer events.
 
-| Event                                                                                                                 | Shown as                          | Who                               |
-| --------------------------------------------------------------------------------------------------------------------- | --------------------------------- | --------------------------------- |
-| `antivirus_threat.detected`                                                                                           | Error                             | Customer, staff (customer events) |
-| `antivirus_scan.completed` / `antivirus_scan.failed`                                                                  | Success / warning                 | Customer, staff (customer events) |
-| `system_update.completed` / `system_update.failed`                                                                    | Success / error                   | Customer, staff (customer events) |
-| `network_change.applied` / `network_change.rolled_back`, `firewall_rule.created` / `.deleted`                         | Success / warning, info           | Customer, staff (customer events) |
-| `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`                             | Success, info, error              | Customer, staff (customer events) |
-| `addon.action_performed` (failed background actions only)                                                             | Error                             | Customer, staff (customer events) |
-| `subscription.provisioned` / `.provision_failed`, `subscription.config_changed` / `.config_change_failed`             | Success / error                   | Customer, staff (customer events) |
-| `subscription.service.suspended` / `.unsuspended`                                                                     | Warning / success                 | Customer, staff (customer events) |
-| `payment.succeeded` / `payment.failed`, `invoice.issued`, `offer.sent`, `document.completed`                          | Success / error, info             | Customer, staff (customer events) |
-| `document.party.invited`                                                                                              | Info (signature requested)        | The invited signer                |
-| `addon.notice`                                                                                                        | As sent by the add-on (see below) | Customer, staff (customer events) |
-| `node_agent.offline` / `.online`, `node_action.failed`                                                                | Warning / success, error          | Admins and managers               |
-| `datev_export.completed` / `.failed`, `datev.debtor_range_exhausted`, `datev.creditor_range_exhausted`                | Success / error                   | Admins and managers               |
-| `accounting.bank_import.failed`, `accounting.financial_account.sync_failed`, `spool_job.failed`                       | Error, warning                    | Admins and managers               |
-| `search.reindex.failed`, `oss.threshold_exceeded`, `application.dependency_health_changed`, `addon.collection_failed` | Success / error, warning          | Admins and managers               |
+| Event                                                                                                                 | Shown as                          | Who                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- |
+| `antivirus_threat.detected`                                                                                           | Error                             | Customer, staff (customer events)                    |
+| `antivirus_scan.completed` / `antivirus_scan.failed`                                                                  | Success / warning                 | Customer, staff (customer events)                    |
+| `system_update.completed` / `system_update.failed`                                                                    | Success / error                   | Customer, staff (customer events)                    |
+| `network_change.applied` / `network_change.rolled_back`, `firewall_rule.created` / `.deleted`                         | Success / warning, info           | Customer, staff (customer events)                    |
+| `interconnect_peering.requested` / `.accepted` / `.revoked`                                                           | Info                              | Network owners (both sides), staff (customer events) |
+| `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`                             | Success, info, error              | Customer, staff (customer events)                    |
+| `addon.action_performed` (failed background actions only)                                                             | Error                             | Customer, staff (customer events)                    |
+| `subscription.provisioned` / `.provision_failed`, `subscription.config_changed` / `.config_change_failed`             | Success / error                   | Customer, staff (customer events)                    |
+| `subscription.service.suspended` / `.unsuspended`                                                                     | Warning / success                 | Customer, staff (customer events)                    |
+| `payment.succeeded` / `payment.failed`, `invoice.issued`, `offer.sent`, `document.completed`                          | Success / error, info             | Customer, staff (customer events)                    |
+| `document.party.invited`                                                                                              | Info (signature requested)        | The invited signer                                   |
+| `addon.notice`                                                                                                        | As sent by the add-on (see below) | Customer, staff (customer events)                    |
+| `node_agent.offline` / `.online`, `node_action.failed`                                                                | Warning / success, error          | Admins and managers                                  |
+| `datev_export.completed` / `.failed`, `datev.debtor_range_exhausted`, `datev.creditor_range_exhausted`                | Success / error                   | Admins and managers                                  |
+| `accounting.bank_import.failed`, `accounting.financial_account.sync_failed`, `spool_job.failed`                       | Error, warning                    | Admins and managers                                  |
+| `search.reindex.failed`, `oss.threshold_exceeded`, `application.dependency_health_changed`, `addon.collection_failed` | Success / error, warning          | Admins and managers                                  |
 
 Events carry ids, names, numbers and statuses only (no emails, addresses, error texts, scan paths or logs). Each event is delivered live to the connected tabs and stored for its recipients (see [Stored history](#stored-history)); [webhooks](./webhooks.md), emails (with their [notification routing](./email-notifications.md)) and the action center keep their own delivery.
 
@@ -83,18 +84,21 @@ A problem that is stored only after its cause was already reported as gone (both
 
 Conditions without an own "back to normal" event send a short recovery notice (success) when they end: "No open threats remain on this server.", "The resident virus scanner (clamd) is running again.", "The virus signatures are up to date again.", "No security updates are pending anymore." and "The server no longer needs a reboot.". Nothing is sent when no problem notification was open.
 
-While a condition lasts, admins and managers also find the affected services among the to-dos of the [Action Center](./action-center.md) (open threats, stopped virus scanner, outdated signatures, reboot required, security updates pending); these entries disappear on their own once the condition is over.
+While a condition lasts, admins and managers also find the affected services among the to-dos of the [Action Center](./action-center.md) (open threats, stopped virus scanner, outdated signatures, reboot required, security updates pending, Interconnect links down); these entries disappear on their own once the condition is over.
 
 ## Add-on notices
 
 Add-ons and providers report findings without choosing recipients. The integrated add-ons send these notices when a state changes:
 
-| Code                                      | Shown as | When                                                  |
-| ----------------------------------------- | -------- | ----------------------------------------------------- |
-| `update_manager.security_updates_pending` | Warning  | Security updates became available (with their number) |
-| `update_manager.reboot_required`          | Warning  | The server needs a reboot after updates               |
-| `antivirus.daemon_inactive`               | Error    | The ClamAV daemon stopped (daemon mode)               |
-| `antivirus.signatures_outdated`           | Warning  | The virus signatures are older than 3 days            |
+| Code                                      | Shown as | When                                                                          |
+| ----------------------------------------- | -------- | ----------------------------------------------------------------------------- |
+| `update_manager.security_updates_pending` | Warning  | Security updates became available (with their number)                         |
+| `update_manager.reboot_required`          | Warning  | The server needs a reboot after updates                                       |
+| `antivirus.daemon_inactive`               | Error    | The ClamAV daemon stopped (daemon mode)                                       |
+| `antivirus.signatures_outdated`           | Warning  | The virus signatures are older than 3 days                                    |
+| `interconnect.join_failed`                | Error    | The server could not join its Interconnect network                            |
+| `interconnect.link_down`                  | Warning  | An Interconnect link of the server went down (ends when all its links are up) |
+| `interconnect.wireguard_unavailable`      | Warning  | WireGuard is not available on the server (kernel module, e.g. RHEL-84185)     |
 
 Modules of [dynamic provider plugins](./dynamic-provider-plugins.md) (add-on, provider, integrated stack and script modules) receive an optional `notify` sink in their lifecycle, job, meter and metrics contexts; first-party contributors inject `BillingNotificationSink`:
 

@@ -9,6 +9,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Req,
@@ -18,12 +19,16 @@ import { Throttle } from '@nestjs/throttler';
 import { getUserFromRequest, type RequestWithUser } from '../../../utils/billing-access.utils';
 import {
   NetworkAddressCreateDto,
+  NetworkBondCreateDto,
+  NetworkBondUpdateDto,
   NetworkFirewallEnableDto,
   NetworkFirewallRuleCreateDto,
   NetworkForwardingDto,
   NetworkLinkStateDto,
   NetworkMasqueradeCreateDto,
   NetworkRouteCreateDto,
+  NetworkVlanCreateDto,
+  NetworkVlanUpdateDto,
   type NetworkChangeResultDto,
   type NetworkManagerOverviewDto,
 } from '../dto/network-manager.dto';
@@ -216,6 +221,92 @@ export class NetworkManagerController {
     @Req() req?: RequestWithUser,
   ): Promise<NetworkChangeResultDto> {
     return await this.networkManager.removeMasquerade(subscriptionId, itemId, entryId, customerOptions(req));
+  }
+
+  /** Creates a bond of free physical or dummy interfaces (never the primary interface; kept after reboots). */
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @Post('bonds')
+  @HttpCode(HttpStatus.OK)
+  async createBond(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Body() dto: NetworkBondCreateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.networkManager.createBond(subscriptionId, itemId, dto, customerOptions(req));
+  }
+
+  /** Updates a bond created by Decabill (system bonds are read-only). */
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @Patch('bonds/:entryId')
+  @HttpCode(HttpStatus.OK)
+  async updateBond(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Param('entryId', new ParseUUIDPipe({ version: '4' })) entryId: string,
+    @Body() dto: NetworkBondUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.networkManager.updateBond(subscriptionId, itemId, entryId, dto, customerOptions(req));
+  }
+
+  /** Removes a bond created by Decabill (refused while addresses, routes, NAT rules or VLANs use it). */
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @Delete('bonds/:entryId')
+  @HttpCode(HttpStatus.OK)
+  async deleteBond(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Param('entryId', new ParseUUIDPipe({ version: '4' })) entryId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.networkManager.deleteBond(subscriptionId, itemId, entryId, customerOptions(req));
+  }
+
+  /** Creates a VLAN on a physical interface, a bond or a Layer-2 tunnel (kept after reboots). */
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @Post('vlans')
+  @HttpCode(HttpStatus.OK)
+  async createVlan(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Body() dto: NetworkVlanCreateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.networkManager.createVlan(subscriptionId, itemId, dto, customerOptions(req));
+  }
+
+  /** Updates a VLAN created by Decabill (system VLANs are read-only). */
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @Patch('vlans/:entryId')
+  @HttpCode(HttpStatus.OK)
+  async updateVlan(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Param('entryId', new ParseUUIDPipe({ version: '4' })) entryId: string,
+    @Body() dto: NetworkVlanUpdateDto,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.networkManager.updateVlan(subscriptionId, itemId, entryId, dto, customerOptions(req));
+  }
+
+  /** Removes a VLAN created by Decabill (refused while addresses, routes or NAT rules use it). */
+  @RequireScopes('network:write')
+  @Throttle(NETWORK_MANAGER_WRITE_THROTTLE)
+  @Delete('vlans/:entryId')
+  @HttpCode(HttpStatus.OK)
+  async deleteVlan(
+    @Param('subscriptionId', new ParseUUIDPipe({ version: '4' })) subscriptionId: string,
+    @Param('itemId', new ParseUUIDPipe({ version: '4' })) itemId: string,
+    @Param('entryId', new ParseUUIDPipe({ version: '4' })) entryId: string,
+    @Req() req?: RequestWithUser,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.networkManager.deleteVlan(subscriptionId, itemId, entryId, customerOptions(req));
   }
 
   /** Brings an interface up or down (not the primary interface; not kept after reboots). */

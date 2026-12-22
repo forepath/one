@@ -1,0 +1,165 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="editing() ? editTitle : createTitle"
+  data-testid="network-manager-bond-modal"
+>
+  <fpc-item-card class="d-block" title="Bond" i18n-title="@@featureNetworkManager-bondCardTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmBondName" i18n-label="@@featureNetworkManager-colName" label="Name" required>
+          <fpc-form-control
+            controlId="nmBondName"
+            name="nmBondName"
+            maxLength="15"
+            placeholder="bond1"
+            [disabled]="editing()"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            data-testid="network-manager-bond-name"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmBondMode" i18n-label="@@featureNetworkManager-colMode" label="Mode" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="nmBondMode"
+            name="nmBondMode"
+            [ngModel]="mode()"
+            (ngModelChange)="setMode($event)"
+            data-testid="network-manager-bond-mode"
+          >
+            @for (option of modes; track option) {
+              <option [value]="option">{{ modeLabels[option] }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-label forId="nmBondMembers">{{ membersLabel }}</fpc-label>
+        <fpc-check-picker
+          idPrefix="nmBondMembers"
+          [items]="memberItems()"
+          [selected]="members()"
+          [selectAll]="false"
+          [emptyText]="noMembersText"
+          emptyIcon="hdd-network"
+          maxHeight="12rem"
+          (selectedChange)="setMembers($event)"
+          data-testid="network-manager-bond-members"
+        />
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmBondMiimon"
+          i18n-label="@@featureNetworkManager-bondMiimon"
+          label="Link monitoring (ms)"
+        >
+          <fpc-form-control
+            controlId="nmBondMiimon"
+            name="nmBondMiimon"
+            inputType="number"
+            min="0"
+            max="10000"
+            [ngModel]="miimon()"
+            (ngModelChange)="miimon.set($event)"
+            data-testid="network-manager-bond-miimon"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmBondMtu" label="MTU">
+          <fpc-form-control
+            controlId="nmBondMtu"
+            name="nmBondMtu"
+            inputType="number"
+            min="576"
+            max="9216"
+            placeholder="1500"
+            [ngModel]="mtu()"
+            (ngModelChange)="mtu.set($event)"
+            data-testid="network-manager-bond-mtu"
+          />
+        </fpc-form-field>
+      </div>
+      @if (fields().primary) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="nmBondPrimary"
+            i18n-label="@@featureNetworkManager-bondPrimary"
+            label="Preferred member"
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="nmBondPrimary"
+              name="nmBondPrimary"
+              [ngModel]="primary()"
+              (ngModelChange)="primary.set($event)"
+              data-testid="network-manager-bond-primary"
+            >
+              <option value="" i18n="@@featureNetworkManager-bondPrimaryNone">None</option>
+              @for (member of members(); track member) {
+                <option [value]="member">{{ member }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @if (fields().lacpRate) {
+        <div class="col-sm-6">
+          <fpc-form-field forId="nmBondLacp" i18n-label="@@featureNetworkManager-bondLacpRate" label="LACP rate">
+            <fpc-form-control
+              controlType="select"
+              controlId="nmBondLacp"
+              name="nmBondLacp"
+              [ngModel]="lacpRate()"
+              (ngModelChange)="lacpRate.set($event)"
+              data-testid="network-manager-bond-lacp"
+            >
+              <option value="" i18n="@@featureNetworkManager-bondDefault">Default</option>
+              <option value="slow" i18n="@@featureNetworkManager-bondLacpSlow">Slow (every 30 s)</option>
+              <option value="fast" i18n="@@featureNetworkManager-bondLacpFast">Fast (every second)</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+      @if (fields().xmitHashPolicy) {
+        <div class="col-sm-6">
+          <fpc-form-field
+            forId="nmBondHash"
+            i18n-label="@@featureNetworkManager-bondHashPolicy"
+            label="Transmit hash policy"
+          >
+            <fpc-form-control
+              controlType="select"
+              controlId="nmBondHash"
+              name="nmBondHash"
+              [ngModel]="xmitHashPolicy()"
+              (ngModelChange)="xmitHashPolicy.set($event)"
+              data-testid="network-manager-bond-hash"
+            >
+              <option value="" i18n="@@featureNetworkManager-bondDefault">Default</option>
+              @for (policy of hashPolicies; track policy) {
+                <option [value]="policy">{{ policy }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+      }
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@featureNetworkManager-bondHint">
+    The primary interface and members of other bonds cannot join. Bonds are kept after reboots; the change is rolled
+    back automatically if the server cannot be reached afterwards.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="primary" [disabled]="!valid()" (clicked)="submit()" data-testid="network-manager-bond-submit">
+      @if (editing()) {
+        <span i18n="@@featureNetworkManager-save">Save</span>
+      } @else {
+        <span i18n="@@featureNetworkManager-createBond">Create bond</span>
+      }
+    </fpc-button>
+  </div>
+</fpc-modal>

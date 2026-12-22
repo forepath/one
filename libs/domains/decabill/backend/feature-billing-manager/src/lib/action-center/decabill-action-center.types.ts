@@ -47,12 +47,13 @@ export const DECABILL_ACTION_TYPES = {
   backordersFailed: 'decabill.subscriptions.backorder_failed',
   servicesSuspended: 'decabill.subscriptions.services_suspended',
   subscriptionsConfirmationPending: 'decabill.subscriptions.confirmation_pending',
-  // services (host management add-ons: Antivirus, Update Manager)
+  // services (host management add-ons: Antivirus, Update Manager, Interconnect)
   servicesAntivirusThreats: 'decabill.services.antivirus_threats',
   servicesAntivirusScannerDown: 'decabill.services.antivirus_scanner_down',
   servicesAntivirusSignaturesOutdated: 'decabill.services.antivirus_signatures_outdated',
   servicesRebootRequired: 'decabill.services.reboot_required',
   servicesSecurityUpdatesPending: 'decabill.services.security_updates_pending',
+  servicesInterconnectLinkDown: 'decabill.services.interconnect_link_down',
   // shop
   articleOrdersConfirmationPending: 'decabill.orders.confirmation_pending',
   // inventory

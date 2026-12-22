@@ -3,8 +3,40 @@ import type { ChildAddonLink, PlanAddonOptionDto } from '../types/billing.types'
 /** Maximum nesting of child addons (mirrors the backend MAX_CHILD_ADDON_DEPTH). */
 export const MAX_CHILD_ADDON_DEPTH = 5;
 
-/** Why an addon is locked: required by the plan, the provisioning option or a selected parent addon. */
-export type AddonRequirement = { kind: 'plan' } | { kind: 'provisioning' } | { kind: 'addon'; addonId: string };
+/**
+ * Why an addon is locked: required by the plan, the provisioning option, a selected parent addon (mandatory child),
+ * a selected addon whose module requires it (`dependency`: never removed together with that addon) or the server
+ * (`guard`: config change locks with a display reason).
+ */
+export type AddonRequirement =
+  | { kind: 'plan' }
+  | { kind: 'provisioning' }
+  | { kind: 'addon'; addonId: string }
+  | { kind: 'dependency'; addonId: string }
+  | { kind: 'guard'; code: string; reason: string };
+
+/** Requirement on another addon (mandatory child or required module). */
+export function isAddonParentRequirement(
+  requirement: AddonRequirement,
+): requirement is { kind: 'addon' | 'dependency'; addonId: string } {
+  return requirement.kind === 'addon' || requirement.kind === 'dependency';
+}
+
+function sameRequirement(a: AddonRequirement, b: AddonRequirement): boolean {
+  if (a.kind !== b.kind) {
+    return false;
+  }
+
+  if (isAddonParentRequirement(a) && isAddonParentRequirement(b)) {
+    return a.addonId === b.addonId;
+  }
+
+  if (a.kind === 'guard' && b.kind === 'guard') {
+    return a.code === b.code && a.reason === b.reason;
+  }
+
+  return true;
+}
 
 export interface OrderAddonSelection {
   /** Selected addon ids: required ones first, then the customer's picks, parents before their children. */
@@ -42,13 +74,7 @@ export function resolveOrderAddonSelection(input: ResolveOrderAddonSelectionInpu
   const lock = (addonId: string, requirement: AddonRequirement): void => {
     const list = locked.get(addonId) ?? [];
 
-    if (
-      !list.some(
-        (entry) =>
-          entry.kind === requirement.kind &&
-          (entry.kind !== 'addon' || requirement.kind !== 'addon' || entry.addonId === requirement.addonId),
-      )
-    ) {
+    if (!list.some((entry) => sameRequirement(entry, requirement))) {
       list.push(requirement);
     }
 
@@ -68,7 +94,7 @@ export function resolveOrderAddonSelection(input: ResolveOrderAddonSelectionInpu
 
     for (const link of byId.get(addonId)?.childAddons ?? []) {
       if (link.mandatory) {
-        lock(link.addonId, { kind: 'addon', addonId });
+        lock(link.addonId, link.dependency ? { kind: 'dependency', addonId } : { kind: 'addon', addonId });
         visit(link.addonId, depth + 1);
       } else if (newlyChecked.has(addonId) || selected.has(link.addonId)) {
         if (byId.get(link.addonId)?.onlyAsChild !== true) {

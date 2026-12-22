@@ -3163,8 +3163,36 @@
         <target state="translated">Paddle deckt als Merchant of Record die Checkout-Bedingungen ab, bietet aber keine Vertragserstellung oder Unterschriftensammlung für eigene Vereinbarungen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howPointServerTools" datatype="html">
-        <source>Servers come with containers, antivirus, system updates and firewall management built in</source>
-        <target>Server bringen Container-, Antivirus-, Update- und Firewall-Verwaltung direkt mit</target>
+        <source>Servers come with containers, antivirus, system updates, firewall management and private networking built in</source>
+        <target>Server bringen Container-, Antivirus-, Update- und Firewall-Verwaltung sowie private Netzwerke direkt mit</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshBadge" datatype="html">
+        <source>Interconnect add-on</source>
+        <target>Interconnect-Add-on</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshTitle" datatype="html">
+        <source>Private mesh networking between servers</source>
+        <target>Private Mesh-Netzwerke zwischen Servern</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshLead" datatype="html">
+        <source>Servers you sell can join an encrypted WireGuard mesh, across regions and providers, without any setup at the provider.</source>
+        <target>Die Server, die Sie verkaufen, verbinden sich zu einem verschlüsselten WireGuard-Mesh, über Regionen und Anbieter hinweg, ganz ohne Einrichtung beim Anbieter.</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint1" datatype="html">
+        <source>Hub and gateway roles, with subnets announced into the mesh</source>
+        <target>Hub- und Gateway-Rollen, mit Subnetzen, die ins Mesh angekündigt werden</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint2" datatype="html">
+        <source>Laptops and other external devices join through a downloadable configuration or QR code</source>
+        <target>Laptops und andere externe Geräte treten über eine herunterladbare Konfiguration oder einen QR-Code bei</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint3" datatype="html">
+        <source>Optional dynamic routing with OSPF and BGP, and peering with networks of other customers</source>
+        <target>Optionales dynamisches Routing mit OSPF und BGP sowie Peering mit Netzwerken anderer Kunden</target>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint4" datatype="html">
+        <source>Firewall rules are applied for you, with an automatic rollback if a change cuts the connection</source>
+        <target>Firewall-Regeln werden automatisch gesetzt, mit automatischem Rollback, falls eine Änderung die Verbindung trennt</target>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
         <source>Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>

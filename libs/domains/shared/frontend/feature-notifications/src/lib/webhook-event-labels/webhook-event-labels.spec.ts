@@ -59,6 +59,25 @@ describe('webhook-event-labels', () => {
     expect(view.description).toBeTruthy();
   });
 
+  it.each([
+    'interconnect_network.created',
+    'interconnect_network.updated',
+    'interconnect_network.deleted',
+    'interconnect_member.joined',
+    'interconnect_member.left',
+    'interconnect_member.failed',
+    'interconnect_link.up',
+    'interconnect_link.down',
+    'interconnect_peering.requested',
+    'interconnect_peering.accepted',
+    'interconnect_peering.revoked',
+  ])('has a label and description for the Interconnect event %s', (type) => {
+    const view = toWebhookEventView(type);
+
+    expect(view.known).toBe(true);
+    expect(view.description).toBeTruthy();
+  });
+
   it('humanizes unknown event types and has no description', () => {
     expect(toWebhookEventView('acme.widget_comment.created')).toEqual({
       type: 'acme.widget_comment.created',

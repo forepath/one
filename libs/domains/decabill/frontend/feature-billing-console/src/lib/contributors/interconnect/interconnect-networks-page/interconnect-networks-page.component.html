@@ -1,0 +1,103 @@
+<div class="border-top d-flex flex-column flex-grow-1 min-h-0" data-testid="interconnect-networks-page">
+  <fpc-page-header [title]="adminMode ? t.adminTitle : t.title">
+    <!-- Customers open add-on areas from the dashboard's Add-ons tab (admins from the sidebar's Extensions). -->
+    @if (!adminMode) {
+      <a
+        fpcPageHeaderBreadcrumbs
+        routerLink="/dashboard"
+        [queryParams]="{ tab: 'addons' }"
+        class="small text-decoration-none d-inline-flex align-items-center"
+        data-testid="interconnect-networks-back"
+      >
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+        <span>{{ t.backToDashboard }}</span>
+      </a>
+    }
+  </fpc-page-header>
+
+  @if (readOnly() && !adminMode) {
+    <fpc-alert [flush]="true" variant="info" [message]="t.readOnly" data-testid="interconnect-networks-read-only" />
+  } @else if (limitReached()) {
+    <fpc-alert [flush]="true" variant="info" [message]="t.limitReached" data-testid="interconnect-networks-limit" />
+  }
+
+  @if (adminMode) {
+    <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom" data-testid="interconnect-networks-filter">
+      <label class="small text-body-secondary mb-0" for="icNetworksCustomer">{{ t.filterCustomer }}</label>
+      <framework-billing-admin-user-select
+        class="flex-grow-1"
+        inputId="icNetworksCustomer"
+        [selectedUserId]="userFilter()"
+        (selectedUserIdChange)="onUserFilter($event)"
+      />
+    </div>
+  }
+
+  <fpc-data-table
+    class="flex-grow-1 min-h-0"
+    [ariaLabel]="adminMode ? t.adminTitle : t.title"
+    [columns]="columns"
+    [rows]="networks()"
+    paging="client"
+    [persistKey]="adminMode ? 'decabill-interconnect-admin-networks' : 'decabill-interconnect-networks'"
+    [(query)]="searchQuery"
+    [searchPlaceholder]="t.search"
+    [loading]="loading()"
+    refreshable
+    (refresh)="reload()"
+    [error]="error()"
+    [rowMenu]="rowMenu"
+    (rowAction)="onRowAction($event.row, $event.item.id)"
+    (rowActivate)="openNetwork($event)"
+    emptyIcon="diagram-3"
+    data-testid="interconnect-networks-list"
+  >
+    @if (canCreate()) {
+      <fpc-button
+        fpcDataTableToolbar
+        variant="primary"
+        iconOnly
+        [disabled]="pending() !== null"
+        [title]="t.create"
+        [ariaLabel]="t.create"
+        (clicked)="createOpen.set(true)"
+        data-testid="interconnect-networks-create"
+      >
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      </fpc-button>
+    }
+
+    <ng-template fpcTableCell="name" let-row>
+      <div class="d-flex flex-column">
+        <span class="fw-medium">{{ row.name }}</span>
+        @if (row.description) {
+          <small class="text-body-secondary text-truncate">{{ row.description }}</small>
+        }
+      </div>
+    </ng-template>
+    <ng-template fpcTableCell="links" let-row>
+      <fpc-badge
+        size="sm"
+        [tone]="row.linkCount === 0 ? 'neutral' : row.linksUp === row.linkCount ? 'success' : 'warning'"
+        >{{ row.linksUp }} / {{ row.linkCount }}</fpc-badge
+      >
+    </ng-template>
+
+    <span fpcDataTableEmpty>
+      <fpc-empty-state size="sm" icon="diagram-3" [message]="t.empty" />
+    </span>
+  </fpc-data-table>
+</div>
+
+<framework-interconnect-network-form-modal [(open)]="createOpen" />
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="t.delete"
+  [message]="t.deleteText"
+  [confirmLabel]="t.delete"
+  [danger]="true"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+  data-testid="interconnect-networks-delete-confirm"
+/>

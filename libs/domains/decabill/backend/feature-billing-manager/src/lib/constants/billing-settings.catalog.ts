@@ -63,12 +63,17 @@ export const BILLING_SETTINGS_CATEGORIES = [
   'providers_payment',
   'providers_postal',
   'providers_collection',
-  'providers_addon',
   'files',
   'background_jobs',
 ] as const;
 
 export type BillingSettingsCategory = (typeof BILLING_SETTINGS_CATEGORIES)[number];
+
+/**
+ * Static category after which the overview inserts the per-module add-on categories (`addons_<moduleKey>`, sorted by
+ * module display name) as one contiguous block (Administration → Settings → Add-ons).
+ */
+export const ADDON_SETTINGS_CATEGORIES_AFTER: BillingSettingsCategory = 'providers_collection';
 
 type Extra = Partial<Omit<SettingDefinition, 'key' | 'category' | 'type' | 'scope'>>;
 

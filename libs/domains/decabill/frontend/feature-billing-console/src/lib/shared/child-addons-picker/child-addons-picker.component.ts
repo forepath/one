@@ -11,6 +11,8 @@ import { type ChildAddonSelection, toggleChildAddon, toggleMandatoryChildAddon }
 
 /** Default hint on children declared by the parent's code module. */
 export const CHILD_ADDON_DECLARED_BY_MODULE = $localize`:@@featureChildAddonsPicker-declaredByModule:Declared by module`;
+/** Hint on required modules of the parent's code module (installed first, kept when the parent is removed). */
+export const CHILD_ADDON_REQUIRED_MODULE = $localize`:@@featureChildAddonsPicker-requiredModule:Required by the module (installed first, kept when this add-on is removed)`;
 
 interface ChildAddonRow {
   addon: AddonResponse;
@@ -42,6 +44,7 @@ export class ChildAddonsPickerComponent {
   /** Prefix of the check ids (unique per form). */
   readonly idPrefix = input('childAddon');
   readonly declaredHint = input(CHILD_ADDON_DECLARED_BY_MODULE);
+  readonly requiredModuleHint = CHILD_ADDON_REQUIRED_MODULE;
 
   readonly selectionChange = output<ChildAddonSelection>();
 

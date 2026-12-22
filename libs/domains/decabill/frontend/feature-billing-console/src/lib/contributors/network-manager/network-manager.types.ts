@@ -3,7 +3,14 @@
 export type NetworkFirewallBackend = 'ufw' | 'firewalld' | 'nftables';
 export type NetworkFamily = 'ipv4' | 'ipv6';
 export type NetworkRuleAction = 'allow' | 'deny' | 'reject';
-export type NetworkRuleProtocol = 'tcp' | 'udp' | 'icmp' | 'any';
+export type NetworkRuleProtocol = 'tcp' | 'udp' | 'icmp' | 'gre' | 'esp' | 'any';
+export type NetworkRuleChain = 'input' | 'forward';
+
+/** Add-on module that created and manages a row (not removable here). */
+export interface NetworkRowOwner {
+  module: string;
+  label: string;
+}
 export type NetworkChangeStatus = 'pending' | 'applied' | 'rollback_pending' | 'rolled_back' | 'failed';
 
 export interface NetworkFirewallBackendInfo {
@@ -18,17 +25,23 @@ export interface NetworkFirewallRule {
   managed: boolean;
   protected: boolean;
   backend: NetworkFirewallBackend;
-  direction: 'in';
+  direction: 'in' | 'forward';
+  chain: NetworkRuleChain;
   action: NetworkRuleAction | 'limit';
   protocol: NetworkRuleProtocol;
   port: string | null;
   source: string | null;
+  destination: string | null;
+  /** Incoming interface; a trailing `*` is a prefix wildcard (`dic-*`). */
+  inInterface: string | null;
+  outInterface: string | null;
   family: NetworkFamily | 'both';
   comment: string | null;
   raw: string;
   missing: boolean;
   /** False while the firewall is off: stored, takes effect when it is enabled. */
   inEffect: boolean;
+  owner: NetworkRowOwner | null;
 }
 
 export interface NetworkAddress {
@@ -40,20 +53,108 @@ export interface NetworkAddress {
   managed: boolean;
   entryId: string | null;
   protected: boolean;
+  owner: NetworkRowOwner | null;
 }
+
+/** Created by the system / provider / other tools (read-only) or by the Network Manager (manageable). */
+export type NetworkInterfaceOrigin = 'system' | 'decabill';
 
 export interface NetworkInterface {
   name: string;
+  /** `physical`, `bond`, `vlan`, `bridge`, `dummy`, `wireguard`, `vxlan`, `gretap`, ... */
+  kind?: string;
+  origin?: NetworkInterfaceOrigin;
+  /** Bond (or bridge) the interface is a member of. */
+  master?: string | null;
+  vlanId?: number | null;
+  parent?: string | null;
   state: string;
   mac: string | null;
   mtu: number | null;
   loopback: boolean;
   primary: boolean;
+  /** Module that manages the interface (e.g. Interconnect links `dic-*`). */
+  owner: NetworkRowOwner | null;
   addresses: NetworkAddress[];
   rxBytes: number | null;
   txBytes: number | null;
   rxPackets: number | null;
   txPackets: number | null;
+}
+
+export type NetworkBondMode =
+  | 'balance-rr'
+  | 'active-backup'
+  | 'balance-xor'
+  | 'broadcast'
+  | '802.3ad'
+  | 'balance-tlb'
+  | 'balance-alb';
+export type NetworkBondLacpRate = 'slow' | 'fast';
+export type NetworkBondHashPolicy = 'layer2' | 'layer2+3' | 'layer3+4' | 'encap2+3' | 'encap3+4';
+
+/** A bond of the server: system-provided (read-only) or created by the Network Manager. */
+export interface NetworkBond {
+  name: string;
+  origin: NetworkInterfaceOrigin;
+  entryId: string | null;
+  mode: string | null;
+  members: string[];
+  miimon: number | null;
+  primary: string | null;
+  lacpRate: string | null;
+  xmitHashPolicy: string | null;
+  mtu: number | null;
+  status: 'present' | 'missing';
+  state: string | null;
+}
+
+/** A VLAN of the server: system-provided (read-only) or created by the Network Manager. */
+export interface NetworkVlan {
+  name: string;
+  origin: NetworkInterfaceOrigin;
+  entryId: string | null;
+  parent: string | null;
+  vlanId: number | null;
+  mtu: number | null;
+  /** `waiting_parent`: the parent (e.g. a tunnel) does not exist yet; the VLAN is created once it is up. */
+  status: 'present' | 'waiting_parent' | 'parent_unsupported' | 'missing';
+  state: string | null;
+}
+
+export interface NetworkBondInput {
+  name: string;
+  mode: NetworkBondMode;
+  members: string[];
+  miimon?: number;
+  primary?: string;
+  lacpRate?: NetworkBondLacpRate;
+  xmitHashPolicy?: NetworkBondHashPolicy;
+  mtu?: number;
+}
+
+/** Bond update: the name stays; empty strings / null clear an option. */
+export interface NetworkBondUpdateInput {
+  mode: NetworkBondMode;
+  members: string[];
+  miimon: number;
+  primary: string | null;
+  lacpRate: NetworkBondLacpRate | '';
+  xmitHashPolicy: NetworkBondHashPolicy | '';
+  mtu: number | null;
+}
+
+export interface NetworkVlanInput {
+  parent: string;
+  vlanId: number;
+  name?: string;
+  mtu?: number;
+}
+
+export interface NetworkVlanUpdateInput {
+  vlanId: number;
+  name?: string;
+  mtu: number | null;
 }
 
 export interface NetworkRoute {
@@ -65,6 +166,7 @@ export interface NetworkRoute {
   family: NetworkFamily;
   managed: boolean;
   entryId: string | null;
+  owner: NetworkRowOwner | null;
 }
 
 export interface NetworkPolicyRule {
@@ -79,6 +181,7 @@ export interface NetworkMasquerade {
   interface: string;
   source: string;
   family: NetworkFamily;
+  owner: NetworkRowOwner | null;
 }
 
 export interface NetworkListeningPort {
@@ -123,9 +226,14 @@ export interface NetworkManagerOverview {
   networkStack: string[];
   primaryInterface: string | null;
   interfaces: NetworkInterface[];
+  /** Bonds and VLANs (system and Network Manager ones). */
+  bonds?: NetworkBond[];
+  vlans?: NetworkVlan[];
   routes: NetworkRoute[];
   policyRules: NetworkPolicyRule[];
   forwarding: { ipv4: boolean; ipv6: boolean };
+  /** Module that needs forwarding of a family (cannot be switched off). */
+  forwardingOwners?: { ipv4: NetworkRowOwner | null; ipv6: NetworkRowOwner | null };
   masquerades: NetworkMasquerade[];
   listeningPorts: NetworkListeningPort[];
   changes: NetworkChange[];
@@ -143,6 +251,9 @@ export interface NetworkFirewallRuleInput {
   source?: string;
   family?: NetworkFamily | 'both';
   comment?: string;
+  /** Exact name of a detected interface (input rules). */
+  inInterface?: string;
+  destination?: string;
 }
 
 export interface NetworkRouteInput {
@@ -165,13 +276,20 @@ export type NetworkChangeRequest =
   | { type: 'setForwarding'; family: NetworkFamily; enabled: boolean }
   | { type: 'addMasquerade'; interface: string; source: string }
   | { type: 'removeMasquerade'; entryId: string }
-  | { type: 'setLinkState'; interface: string; state: 'up' | 'down' };
+  | { type: 'setLinkState'; interface: string; state: 'up' | 'down' }
+  | { type: 'createBond'; bond: NetworkBondInput }
+  | { type: 'updateBond'; entryId: string; bond: NetworkBondUpdateInput }
+  | { type: 'deleteBond'; entryId: string }
+  | { type: 'createVlan'; vlan: NetworkVlanInput }
+  | { type: 'updateVlan'; entryId: string; vlan: NetworkVlanUpdateInput }
+  | { type: 'deleteVlan'; entryId: string };
 
 /** Entry of the left list. */
 export type NetworkManagerViewType =
   | 'firewall'
   | 'ports'
   | 'interface'
+  | 'links'
   | 'routes'
   | 'policy'
   | 'forwarding'

@@ -24,6 +24,17 @@ export class ConfigChangeEligibilityDto {
    * cannot be removed.
    */
   provisioningChildAddons!: ChildAddonLinkDto[];
+  /**
+   * Active add-ons that cannot be removed on their own: required by another active module (`CONFIG_CHANGE_ADDON_REQUIRED`)
+   * or refused by the module's removal guard (`ADDON_GUARD_REFUSED`). `reason` is display text.
+   */
+  lockedAddons!: ConfigChangeLockedAddonDto[];
+}
+
+export class ConfigChangeLockedAddonDto {
+  addonId!: string;
+  code!: ConfigChangeErrorCode;
+  reason!: string;
 }
 
 export class ConfigChangeAmountsDto {

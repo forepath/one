@@ -36,6 +36,11 @@ export interface NodeExecOptions {
    */
   sshHost?: string;
   waitForSshMs?: number;
+  /**
+   * The command carries secrets (e.g. pre-shared keys relayed once): the node agent path runs it interactively (never
+   * redelivered) and the stored action payload is purged as soon as the wait ends. SSH stores nothing.
+   */
+  sensitive?: boolean;
 }
 
 export type NodeTransport = 'agent' | 'ssh';

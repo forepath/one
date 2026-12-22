@@ -18,6 +18,7 @@ import {
   type ServiceMetricsSource,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import {
+  FpcBadgeComponent,
   FPC_CHART_AXIS,
   FPC_CHART_LABEL_STYLE,
   FPC_CHART_LINE_STROKE,
@@ -98,6 +99,7 @@ export function renderMetricChart(chart: MetricChart): RenderedMetricChart {
   imports: [
     CommonModule,
     NgApexchartsModule,
+    FpcBadgeComponent,
     FpcAlertComponent,
     FpcEmptyStateComponent,
     FpcPanelComponent,
@@ -160,18 +162,28 @@ export class ServiceMetricsSectionComponent implements OnChanges {
   );
 
   /**
-   * Every chart of every source in one continuous two-column grid (all half width); the source name is part of the
-   * title so equal charts of different sources (two CPU charts) stay distinguishable.
+   * Every chart of every source in one continuous two-column grid (all half width); a source badge in front of the
+   * title keeps equal charts of different sources (two CPU charts) distinguishable.
    */
-  readonly gridCharts = computed<Array<RenderedMetricChart & { trackKey: string }>>(() =>
+  readonly gridCharts = computed<Array<RenderedMetricChart & { trackKey: string; sourceLabel: string }>>(() =>
     (this.data()?.sources ?? [])
       .filter((source) => source.status === 'ok')
       .flatMap((source) =>
         source.charts.map((chart) => ({
           ...renderMetricChart(chart),
-          title: `${chart.title} (${source.title})`,
+          sourceLabel: this.sourceLabel(source),
           trackKey: `${source.sourceType}-${source.sourceKey}-${chart.key}`,
         })),
       ),
   );
+
+  /**
+   * Badge / note label of a source: the provider's base metrics are the service's own ("Service", not the provider
+   * implementation such as "Hetzner Cloud-Init"); node agent and add-ons keep their name.
+   */
+  sourceLabel(source: ServiceMetricsSource): string {
+    return source.sourceType === 'provider' ? this.serviceSourceLabel : source.title;
+  }
+
+  private readonly serviceSourceLabel = $localize`:@@featureServiceMetrics-sourceService:Service`;
 }

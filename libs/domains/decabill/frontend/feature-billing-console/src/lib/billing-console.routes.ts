@@ -48,6 +48,11 @@ import {
   AdminInvoiceManagerFacade,
   AdminSubscriptionsFacade,
   BillingCapabilitiesFacade,
+  CONTRIBUTOR_NAVIGATION_FEATURE_KEY,
+  ContributorNavigationFacade,
+  contributorNavigationReducer,
+  loadContributorNavigation$,
+  refreshContributorNavigationOnServerEvent$,
   AdminOverviewFacade,
   adminOverviewReducer,
   loadAdminOverview$,
@@ -488,8 +493,11 @@ import {
 } from './action-center/decabill-action-center.presenters';
 import { CONSOLE_MODE_HOME } from './container/console-mode';
 import {
+  buildContributorPageRoutes,
   collectContributorNgrx,
+  collectContributorPages,
   collectContributorRoutes,
+  type ContributorPagesByArea,
   withContributorSettingLabels,
 } from './contributors/contributor-ui.registry';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from './contributors/first-party-contributor-ui.modules';
@@ -500,6 +508,7 @@ import {
 import { documentUnsavedChangesGuard } from './documents/authoring/unsaved-changes/unsaved-changes';
 import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/accounting-enabled.guard';
 import { billingAdminGuard } from './guards/billing-admin.guard';
+import { contributorPageGuard } from './guards/contributor-page.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
 import { publicWithdrawalAccessGuard } from './guards/public-withdrawal-access.guard';
 import { provideDecabillNotificationPresenters } from './notifications/decabill-notification.presenters';
@@ -507,6 +516,10 @@ import { BILLING_SETTINGS_LABELS } from './settings/billing-settings-labels';
 
 const contributorNgrx = collectContributorNgrx(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
 const contributorRoutes = collectContributorRoutes(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+/** Pages of add-on navigation entries (`/addons/<id>`, `/administration/extensions/<id>`), shown while the backend lists the entry. */
+const contributorPages: ContributorPagesByArea = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+const contributorPageTitle = (page: { title?: string; label?: string }) => () =>
+  buildPageTitle(page.title ?? page.label ?? '');
 /** Fleet state (facade, reducer, effects): provided once on the console root, see the providers below. */
 const VEHICLE_STATE_PROVIDERS = [
   VehiclesFacade,
@@ -751,6 +764,12 @@ export const billingConsoleRoutes: Route[] = [
         ],
       },
       ...contributorRoutes.customer,
+      ...buildContributorPageRoutes(
+        contributorPages.customer,
+        'customer',
+        [authGuard, contributorPageGuard],
+        contributorPageTitle,
+      ),
       {
         path: 'administration',
         children: [
@@ -1423,6 +1442,12 @@ export const billingConsoleRoutes: Route[] = [
           },
           ...createSettingsAdminRoutes([authGuard, adminOnlyGuard], 'settings'),
           ...contributorRoutes.admin,
+          ...buildContributorPageRoutes(
+            contributorPages.admin,
+            'admin',
+            [authGuard, billingAdminGuard, contributorPageGuard],
+            contributorPageTitle,
+          ),
         ],
       },
       {
@@ -1465,6 +1490,7 @@ export const billingConsoleRoutes: Route[] = [
       AdminDatevExportsFacade,
       AdminFileManagerFacade,
       BillingCapabilitiesFacade,
+      ContributorNavigationFacade,
       AdminInvoiceManagerFacade,
       AdminCustomerProfilesFacade,
       AdminSupplierProfilesFacade,
@@ -1503,6 +1529,7 @@ export const billingConsoleRoutes: Route[] = [
       provideState('invoices', invoicesReducer),
       provideState('adminBilling', adminBillingReducer),
       provideState('billingCapabilities', billingCapabilitiesReducer),
+      provideState(CONTRIBUTOR_NAVIGATION_FEATURE_KEY, contributorNavigationReducer),
       provideState('adminDatevExports', adminDatevExportsReducer),
       provideState('adminFileManager', adminFileManagerReducer),
       provideState('adminInvoiceManager', adminInvoiceManagerReducer),
@@ -1651,6 +1678,8 @@ export const billingConsoleRoutes: Route[] = [
         clearServiceDetail$,
         restoreServiceDetailMetersSubscription$,
         ...contributorNgrx.effects,
+        loadContributorNavigation$,
+        refreshContributorNavigationOnServerEvent$,
         subscribeBillingSubscriptionMeters$,
         unsubscribeBillingSubscriptionMeters$,
         loadServicePlans$,

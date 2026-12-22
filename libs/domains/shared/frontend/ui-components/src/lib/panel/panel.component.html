@@ -1,5 +1,6 @@
 @if (title()) {
   <fpc-lane-header class="fpc-panel__header" [title]="title()" flush>
+    <ng-container ngProjectAs="[fpcLaneHeaderTitlePrefix]"><ng-content select="[fpcPanelTitlePrefix]" /></ng-container>
     <ng-container ngProjectAs="[fpcLaneHeaderActions]"><ng-content select="[fpcPanelActions]" /></ng-container>
   </fpc-lane-header>
 }

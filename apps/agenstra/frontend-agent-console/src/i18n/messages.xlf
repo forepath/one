@@ -13629,6 +13629,78 @@
       <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
         <source>Provider notice resolved</source>
         </trans-unit>
+      <trans-unit id="identityPatScope-interconnect-label" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-interconnect-description" datatype="html">
+        <source>Private networks across services: members, links, routing and peerings (Interconnect add-on)</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-created-label" datatype="html">
+        <source>Interconnect network created</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-created-description" datatype="html">
+        <source>Sent when a customer creates a private Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-updated-label" datatype="html">
+        <source>Interconnect network updated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-updated-description" datatype="html">
+        <source>Sent when the name, defaults or routing of an Interconnect network are changed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-deleted-label" datatype="html">
+        <source>Interconnect network deleted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-deleted-description" datatype="html">
+        <source>Sent when an Interconnect network is deleted together with its members and links.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-joined-label" datatype="html">
+        <source>Interconnect member joined</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-joined-description" datatype="html">
+        <source>Sent when a server finished joining an Interconnect network or an external device was added.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-left-label" datatype="html">
+        <source>Interconnect member left</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-left-description" datatype="html">
+        <source>Sent when a server or external device left an Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-failed-label" datatype="html">
+        <source>Interconnect member failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-failed-description" datatype="html">
+        <source>Sent when a server could not join its Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-up-label" datatype="html">
+        <source>Interconnect link up</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-up-description" datatype="html">
+        <source>Sent when a link between two members of an Interconnect network comes up.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-down-label" datatype="html">
+        <source>Interconnect link down</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-down-description" datatype="html">
+        <source>Sent when a link between two members of an Interconnect network goes down.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-requested-label" datatype="html">
+        <source>Interconnect peering requested</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-requested-description" datatype="html">
+        <source>Sent when a peering invitation is created for an Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-accepted-label" datatype="html">
+        <source>Interconnect peering accepted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-accepted-description" datatype="html">
+        <source>Sent to both network owners when a peering invitation is accepted.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-revoked-label" datatype="html">
+        <source>Interconnect peering revoked</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-revoked-description" datatype="html">
+        <source>Sent to both network owners when a peering is revoked.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

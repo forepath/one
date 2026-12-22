@@ -26,6 +26,21 @@ export interface ContributorNavItem {
   title: string;
 }
 
+/**
+ * Page of an add-on navigation entry (`BillingAddonModule.navigationEntries` in the backend), keyed by entry id. The
+ * host mounts `routes` below `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin) behind `contributorPageGuard`,
+ * and shows the sidebar entry only while `GET /contributor/navigation` lists the id for the user.
+ */
+export interface ContributorPage {
+  area: 'customer' | 'admin';
+  /** Child routes below the entry path (`path: ''` is the landing page). */
+  routes: Route[];
+  /** Localized sidebar label (falls back to the backend label). */
+  label?: string;
+  /** Localized tooltip and page title (falls back to the label). */
+  title?: string;
+}
+
 export interface ContributorNgrxRegistration {
   facades: Type<unknown>[];
   states: Array<{ name: string; reducer: ActionReducer<unknown> }>;
@@ -35,8 +50,21 @@ export interface ContributorNgrxRegistration {
 export interface ContributorUiModule {
   tabComponents?: Record<string, ServiceDetailTabComponent>;
   ngrx?: ContributorNgrxRegistration;
+  /**
+   * @deprecated Static routes, always registered. Use `pages` (keyed by a backend navigation entry id) for add-on
+   * areas; kept for existing contributors.
+   */
   routes?: { customer?: Route[]; admin?: Route[] };
+  /**
+   * @deprecated Static sidebar items, shown to everyone regardless of the user's add-ons. Use `pages` with a backend
+   * navigation entry instead; kept for existing contributors.
+   */
   navItems?: { customer?: ContributorNavItem[]; admin?: ContributorNavItem[] };
+  /**
+   * Pages of the module's navigation entries, keyed by entry id (like `tabComponents` by tab id). An entry id that the
+   * module declares in both areas (customer and admin) carries one page per area.
+   */
+  pages?: Record<string, ContributorPage | readonly ContributorPage[]>;
   /** Localized labels of the settings the contributor declares (Administration → Settings), keyed by setting key. */
   settingLabels?: Record<string, SettingLabel>;
   /**

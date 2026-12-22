@@ -68,4 +68,37 @@ describe('config change addon selection', () => {
 
     expect([...removeConfigChangeAddon(['a', 'b', 'c'], 'a', options, setupRequiresB)].sort()).toEqual(['b', 'c']);
   });
+
+  describe('required modules', () => {
+    const dependencyOptions = [
+      option('ic', { childAddons: [{ addonId: 'nm', mandatory: true, declared: true, dependency: true }] }),
+      option('nm'),
+    ];
+
+    it('locks the required module while the dependent stays selected', () => {
+      expect(configChangeAddonLocks(['ic', 'nm'], dependencyOptions).get('nm')).toEqual([
+        { kind: 'dependency', addonId: 'ic' },
+      ]);
+      expect(configChangeAddonLocks(['nm'], dependencyOptions).has('nm')).toBe(false);
+    });
+
+    it('never unticks the required module together with the dependent', () => {
+      expect([...removeConfigChangeAddon(['ic', 'nm'], 'ic', dependencyOptions)]).toEqual(['nm']);
+    });
+
+    it('adds module guard locks from the server but leaves "required by" locks to the links', () => {
+      const locks = configChangeAddonLocks(
+        ['ic', 'nm'],
+        dependencyOptions,
+        [],
+        [
+          { addonId: 'nm', code: 'CONFIG_CHANGE_ADDON_REQUIRED', reason: 'Required by Interconnect' },
+          { addonId: 'ic', code: 'ADDON_GUARD_REFUSED', reason: 'A change is running' },
+        ],
+      );
+
+      expect(locks.get('nm')).toEqual([{ kind: 'dependency', addonId: 'ic' }]);
+      expect(locks.get('ic')).toEqual([{ kind: 'guard', code: 'ADDON_GUARD_REFUSED', reason: 'A change is running' }]);
+    });
+  });
 });

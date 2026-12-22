@@ -21,7 +21,9 @@
             <label class="form-check-label" [for]="idPrefix() + 'ChildAddon_' + row.addon.id">
               {{ row.addon.name }}
             </label>
-            <div class="form-text" data-testid="child-addon-declared-hint">{{ declaredHint() }}</div>
+            <div class="form-text" data-testid="child-addon-declared-hint">
+              {{ link.dependency ? requiredModuleHint : declaredHint() }}
+            </div>
           </fpc-form-check>
           @if (link.mandatory) {
             <fpc-form-check

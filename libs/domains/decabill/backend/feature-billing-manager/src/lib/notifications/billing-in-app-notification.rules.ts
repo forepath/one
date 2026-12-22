@@ -110,6 +110,7 @@ const NODE_AGENT: readonly BillingInAppParamSpec[] = [
   'subscriptionId',
   'hostname',
 ];
+const INTERCONNECT_PEERING: readonly BillingInAppParamSpec[] = ['peeringId', 'networkId', 'peerNetworkId'];
 const DATEV_EXPORT: readonly BillingInAppParamSpec[] = [
   ['exportId', 'id'],
   'scope',
@@ -192,6 +193,12 @@ export const BILLING_IN_APP_NOTIFICATION_RULES: Partial<
     severity: 'info',
     params: [...SERVICE_ITEM, 'ruleId', 'backend'],
   },
+  // Interconnect (peering events to both sides). Network create / update / delete and a member leaving are confirmed
+  // by the console that triggered them; member join / failure and link up / down reach the console as resolvable
+  // add-on notices of the service (`interconnect.join_failed`, `interconnect.link_down`): webhooks only here.
+  'interconnect_peering.requested': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
+  'interconnect_peering.accepted': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
+  'interconnect_peering.revoked': { audience: 'customer', severity: 'info', params: INTERCONNECT_PEERING },
   // Add-on lifecycle.
   'addon.activated': {
     audience: 'customer',

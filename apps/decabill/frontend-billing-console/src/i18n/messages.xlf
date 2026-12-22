@@ -6274,7 +6274,7 @@
         <source> Edit profile </source>
         </trans-unit>
       <trans-unit id="featureOverview-noInstances" datatype="html">
-        <source>No cloud instances yet</source>
+        <source>No services yet</source>
         </trans-unit>
       <trans-unit id="featureOverview-sshAccessConfirmTitle" datatype="html">
         <source>Reveal SSH access key?</source>
@@ -6298,7 +6298,7 @@
         <source>Copy</source>
         </trans-unit>
       <trans-unit id="featureOverview-cloudInstances" datatype="html">
-        <source>Cloud instances</source>
+        <source>Services</source>
         </trans-unit>
       <trans-unit id="featureOverview-sshAccessGrantedBadge" datatype="html">
         <source>SSH access granted</source>
@@ -6319,7 +6319,7 @@
         <source>State</source>
         </trans-unit>
       <trans-unit id="featureOverview-colInstance" datatype="html">
-        <source>Instance</source>
+        <source>Service</source>
         </trans-unit>
       <trans-unit id="featureOverview-colService" datatype="html">
         <source>Service</source>
@@ -6343,7 +6343,7 @@
         <source>Dashboard</source>
         </trans-unit>
       <trans-unit id="featureOverview-searchInstances" datatype="html">
-        <source>Search cloud instances</source>
+        <source>Search services</source>
         </trans-unit>
       <trans-unit id="featureOverview-activePlans" datatype="html">
         <source>Active plans</source>
@@ -22003,7 +22003,7 @@
           <context context-type="linenumber">339,341</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="featureBillingSettings-category-providers_addon" datatype="html">
+      <trans-unit id="featureBillingSettings-section-addons" datatype="html">
         <source>Add-ons</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/domains/decabill/frontend/feature-billing-console/src/lib/settings/billing-settings-labels.ts</context>
@@ -29569,6 +29569,1611 @@
       <trans-unit id="decabillNotifications-systemUpdateFailedPlainMessage" datatype="html">
         <source>The update task failed.</source>
         </trans-unit>
+      <trans-unit id="featureChildAddonsPicker-requiredModule" datatype="html">
+        <source>Required by the module (installed first, kept when this add-on is removed)</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-configChangeErrorAddonGuardRefused" datatype="html">
+        <source>One of the selected add-ons cannot be added or removed right now, for example because it needs another add-on or is still in use.</source>
+        </trans-unit>
+      <trans-unit id="featureNetworkManager-anyInterface" datatype="html">
+        <source>Any interface</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-chainForward" datatype="html">
+        <source>Forward</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-chainInput" datatype="html">
+        <source>Incoming</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-ownedTitle" datatype="html">
+        <source>Managed by <x id="module" equiv-text="owner.label"/></source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colManagedBy" datatype="html">
+        <source>Managed by</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colDestinationNetwork" datatype="html">
+        <source>Destination network</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colChain" datatype="html">
+        <source>Chain</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-destinationHint" datatype="html">
+        <source>One of the server's addresses or networks; empty for any destination.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-interfaceHint" datatype="html">
+        <source>Only traffic arriving on this interface (e.g. a private network).</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-interconnect-label" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="identityPatScope-interconnect-description" datatype="html">
+        <source>Private networks across services: members, links, routing and peerings (Interconnect add-on)</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-created-label" datatype="html">
+        <source>Interconnect network created</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-created-description" datatype="html">
+        <source>Sent when a customer creates a private Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-updated-label" datatype="html">
+        <source>Interconnect network updated</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-updated-description" datatype="html">
+        <source>Sent when the name, defaults or routing of an Interconnect network are changed.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-deleted-label" datatype="html">
+        <source>Interconnect network deleted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-deleted-description" datatype="html">
+        <source>Sent when an Interconnect network is deleted together with its members and links.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-joined-label" datatype="html">
+        <source>Interconnect member joined</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-joined-description" datatype="html">
+        <source>Sent when a server finished joining an Interconnect network or an external device was added.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-left-label" datatype="html">
+        <source>Interconnect member left</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-left-description" datatype="html">
+        <source>Sent when a server or external device left an Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-failed-label" datatype="html">
+        <source>Interconnect member failed</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-failed-description" datatype="html">
+        <source>Sent when a server could not join its Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-up-label" datatype="html">
+        <source>Interconnect link up</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-up-description" datatype="html">
+        <source>Sent when a link between two members of an Interconnect network comes up.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-down-label" datatype="html">
+        <source>Interconnect link down</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-down-description" datatype="html">
+        <source>Sent when a link between two members of an Interconnect network goes down.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-requested-label" datatype="html">
+        <source>Interconnect peering requested</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-requested-description" datatype="html">
+        <source>Sent when a peering invitation is created for an Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-accepted-label" datatype="html">
+        <source>Interconnect peering accepted</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-accepted-description" datatype="html">
+        <source>Sent to both network owners when a peering invitation is accepted.</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-revoked-label" datatype="html">
+        <source>Interconnect peering revoked</source>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-revoked-description" datatype="html">
+        <source>Sent to both network owners when a peering is revoked.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectPeeringRequestedTitle" datatype="html">
+        <source>Peering invitation created</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectPeeringRequestedMessage" datatype="html">
+        <source>A peering invitation was created for one of your networks.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectPeeringAcceptedTitle" datatype="html">
+        <source>Peering accepted</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectPeeringAcceptedMessage" datatype="html">
+        <source>A network peering was accepted and is being connected.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectPeeringRevokedTitle" datatype="html">
+        <source>Peering revoked</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectPeeringRevokedMessage" datatype="html">
+        <source>A network peering was revoked and disconnected.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectJoinFailedTitle" datatype="html">
+        <source>Network join failed</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectJoinFailedMessage" datatype="html">
+        <source>The server could not join its Interconnect network. Retry in the Interconnect tab of the service.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectNoticeLinkDownTitle" datatype="html">
+        <source>Interconnect link down</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectNoticeLinkDownMessage" datatype="html">
+        <source>The Interconnect link <x id="interface" equiv-text="name"/> of this server is down.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectNoticeLinkDownPlainMessage" datatype="html">
+        <source>An Interconnect link of this server is down.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectWireguardUnavailableTitle" datatype="html">
+        <source>WireGuard unavailable</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectWireguardUnavailableMessage" datatype="html">
+        <source>WireGuard is not available on this server. WireGuard links stay down; use GRE or VXLAN instead.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectJoinResolvedTitle" datatype="html">
+        <source>Joined the network</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectJoinResolvedMessage" datatype="html">
+        <source>The server joined its Interconnect network.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectLinkDownResolvedTitle" datatype="html">
+        <source>Interconnect links up</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectLinkDownResolvedMessage" datatype="html">
+        <source>All Interconnect links of this server are up again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectWireguardResolvedTitle" datatype="html">
+        <source>WireGuard available</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-interconnectWireguardResolvedMessage" datatype="html">
+        <source>WireGuard is available on this server again.</source>
+      </trans-unit>
+      <trans-unit id="decabillNotifications-sourceInterconnect" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesInterconnectLinkDownTitle" datatype="html">
+        <source>Interconnect links down</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesInterconnectLinkDownDescription" datatype="html">
+        <source>Links of these servers to other members of their Interconnect network are down. Check the Interconnect tab of the service.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesInterconnectLinkDownCount" datatype="html">
+        <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> links down</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-navNetworks" datatype="html">
+        <source>Networks</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-navNetworksTitle" datatype="html">
+        <source>Private networks between your services</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-navAdminNetworks" datatype="html">
+        <source>Networks</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-navAdminNetworksTitle" datatype="html">
+        <source>Private networks of all customers (Interconnect)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_MAX_NETWORKS_PER_CUSTOMER" datatype="html">
+        <source>Networks per customer</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_MAX_NETWORKS_PER_CUSTOMER" datatype="html">
+        <source>Maximum number of interconnect networks a customer can create.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_MAX_MEMBERS_PER_NETWORK" datatype="html">
+        <source>Members per network</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_MAX_MEMBERS_PER_NETWORK" datatype="html">
+        <source>Maximum number of members (servers and external devices) of one network.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_MAX_EXTERNAL_MEMBERS_PER_NETWORK" datatype="html">
+        <source>External members per network</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_MAX_EXTERNAL_MEMBERS_PER_NETWORK" datatype="html">
+        <source>Maximum number of external devices (WireGuard clients) of one network.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_MAX_LINKS_PER_MEMBER" datatype="html">
+        <source>Links per member</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_MAX_LINKS_PER_MEMBER" datatype="html">
+        <source>Maximum number of mesh links of one server.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_MAX_SUBNETS_PER_MEMBER" datatype="html">
+        <source>Announced subnets per member</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_MAX_SUBNETS_PER_MEMBER" datatype="html">
+        <source>Maximum number of subnets one member announces into a network.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_MAX_PEERINGS_PER_NETWORK" datatype="html">
+        <source>Peerings per network</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_MAX_PEERINGS_PER_NETWORK" datatype="html">
+        <source>Maximum number of peerings with networks of other customers.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_OVERLAY_POOL_V4" datatype="html">
+        <source>IPv4 overlay pool</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_OVERLAY_POOL_V4" datatype="html">
+        <source>Network the IPv4 ranges of new networks are allocated from.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_NETWORK_PREFIX_LENGTH" datatype="html">
+        <source>Network prefix length</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_NETWORK_PREFIX_LENGTH" datatype="html">
+        <source>Size of the IPv4 range of a new network (prefix length).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_IPV6_ULA" datatype="html">
+        <source>IPv6 overlay (ULA)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_IPV6_ULA" datatype="html">
+        <source>Give new networks an IPv6 /64 from a unique local /48 of the tenant.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_PORT_RANGE_START" datatype="html">
+        <source>Link ports: first port</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_PORT_RANGE_START" datatype="html">
+        <source>First UDP port of WireGuard and VXLAN links on the servers.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_PORT_RANGE_END" datatype="html">
+        <source>Link ports: last port</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_PORT_RANGE_END" datatype="html">
+        <source>Last UDP port of WireGuard and VXLAN links on the servers.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_ASN_RANGE_START" datatype="html">
+        <source>Private ASNs: first ASN</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_ASN_RANGE_START" datatype="html">
+        <source>First private AS number given to networks with dynamic routing.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_ASN_RANGE_END" datatype="html">
+        <source>Private ASNs: last ASN</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_ASN_RANGE_END" datatype="html">
+        <source>Last private AS number given to networks with dynamic routing.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_DYNAMIC_ROUTING_ENABLED" datatype="html">
+        <source>Dynamic routing</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_DYNAMIC_ROUTING_ENABLED" datatype="html">
+        <source>Allow networks with dynamic routing (FRR with OSPF, BGP and BFD).</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_PEERING_ENABLED" datatype="html">
+        <source>Peering between customers</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_PEERING_ENABLED" datatype="html">
+        <source>Allow customers to connect their networks with networks of other customers.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_PEERING_INVITATION_TTL_HOURS" datatype="html">
+        <source>Peering invitations: validity (hours)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_PEERING_INVITATION_TTL_HOURS" datatype="html">
+        <source>How long a peering invitation can be accepted.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_COLLECT_INTERVAL" datatype="html">
+        <source>Link state interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_COLLECT_INTERVAL" datatype="html">
+        <source>How often link state and traffic are collected.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_COLLECT_CONCURRENCY" datatype="html">
+        <source>Link state concurrency</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_COLLECT_CONCURRENCY" datatype="html">
+        <source>Parallel link state requests.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_RECONCILE_INTERVAL" datatype="html">
+        <source>Reconcile interval (ms)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_RECONCILE_INTERVAL" datatype="html">
+        <source>How often the servers are brought in line with their networks.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_HANDSHAKE_STALE_SECONDS" datatype="html">
+        <source>Link down after (seconds)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_HANDSHAKE_STALE_SECONDS" datatype="html">
+        <source>A WireGuard link without a handshake for this long counts as down.</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-title-BILLING_INTERCONNECT_CHANGE_RETENTION_DAYS" datatype="html">
+        <source>Network change history: retention (days)</source>
+      </trans-unit>
+      <trans-unit id="featureBillingSettings-description-BILLING_INTERCONNECT_CHANGE_RETENTION_DAYS" datatype="html">
+        <source>Interconnect changes older than this are deleted from the history.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorReadOnly" datatype="html">
+        <source>Private networks are read-only for your account.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorLimitReached" datatype="html">
+        <source>The limit for this has been reached.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorAddressConflict" datatype="html">
+        <source>The address range overlaps with another network or subnet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorPoolExhausted" datatype="html">
+        <source>No free address range is left for a new network. Contact support.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorHubRequired" datatype="html">
+        <source>External devices need a server with the role hub or gateway in the network.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorDynamicRoutingDisabled" datatype="html">
+        <source>Dynamic routing is not available.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorForeignFrrConfig" datatype="html">
+        <source>A server has an FRR configuration that Decabill did not write, so dynamic routing cannot be turned on.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorPeeringDisabled" datatype="html">
+        <source>Peering between networks is not available.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorPeeringInvalid" datatype="html">
+        <source>The invitation is invalid, expired or has already been used.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorToolingMissing" datatype="html">
+        <source>The Interconnect tooling is not installed on this server yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorWaitingForNetworkManager" datatype="html">
+        <source>The server is waiting for the Network Manager to be ready.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorWireguardUnavailable" datatype="html">
+        <source>WireGuard is not available on this server. Use GRE or VXLAN links instead.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorUnexpected" datatype="html">
+        <source>An unexpected error occurred.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-transportGretap" datatype="html">
+        <source>GRE (layer 2)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-underlayPrivate" datatype="html">
+        <source>Private network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-underlayPublic" datatype="html">
+        <source>Public internet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-modeStatic" datatype="html">
+        <source>Static routes</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-modeDynamic" datatype="html">
+        <source>Dynamic routing (OSPF, BGP)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-roleMember" datatype="html">
+        <source>Member</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-roleHub" datatype="html">
+        <source>Hub</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-roleGateway" datatype="html">
+        <source>Gateway</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyDefaultAllow" datatype="html">
+        <source>Allow all traffic in the network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyDefaultDeny" datatype="html">
+        <source>Block everything not allowed by a rule</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-actionAllow" datatype="html">
+        <source>Allow</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-actionDeny" datatype="html">
+        <source>Block</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointAny" datatype="html">
+        <source>Any</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointMember" datatype="html">
+        <source>Member</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointSubnet" datatype="html">
+        <source>Announced subnet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointCidr" datatype="html">
+        <source>Address range</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-memberWaiting" datatype="html">
+        <source>Waiting for Network Manager</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-memberJoining" datatype="html">
+        <source>Joining</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-memberActive" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-memberFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-memberLeaving" datatype="html">
+        <source>Leaving</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-memberUnreachable" datatype="html">
+        <source>Unreachable (service suspended or offline)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-syncInSync" datatype="html">
+        <source>In sync</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-syncPending" datatype="html">
+        <source>Applying</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-syncFailed" datatype="html">
+        <source>Not applied</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkUp" datatype="html">
+        <source>Up</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkDown" datatype="html">
+        <source>Down</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkPending" datatype="html">
+        <source>Being set up</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkUnknown" datatype="html">
+        <source>Unknown</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringPending" datatype="html">
+        <source>Waiting for acceptance</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringActive" datatype="html">
+        <source>Active</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringRevoked" datatype="html">
+        <source>Revoked</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringExpired" datatype="html">
+        <source>Expired</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-changePending" datatype="html">
+        <source>Applying</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-changeApplied" datatype="html">
+        <source>Applied</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-changeFailed" datatype="html">
+        <source>Failed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-changeRolledBack" datatype="html">
+        <source>Rolled back</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-readinessReady" datatype="html">
+        <source>Ready</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-readinessPending" datatype="html">
+        <source>Installing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-readinessFailed" datatype="html">
+        <source>Installation failed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-unencrypted" datatype="html">
+        <source>Unencrypted</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindNetworkCreate" datatype="html">
+        <source>Network created</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindNetworkUpdate" datatype="html">
+        <source>Network changed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindMemberAdd" datatype="html">
+        <source>Member added</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindMemberUpdate" datatype="html">
+        <source>Member changed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindMemberRemove" datatype="html">
+        <source>Member removed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindLinkUpdate" datatype="html">
+        <source>Link changed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindLinkPskRotate" datatype="html">
+        <source>Pre-shared key rotated</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindSubnetCreate" datatype="html">
+        <source>Subnet announced</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindSubnetDelete" datatype="html">
+        <source>Subnet removed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindPolicyReplace" datatype="html">
+        <source>Traffic policy changed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindHostSync" datatype="html">
+        <source>Server configuration applied</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindRoutingUpdate" datatype="html">
+        <source>Routing changed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindBgpPeerCreate" datatype="html">
+        <source>BGP neighbor added</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindBgpPeerDelete" datatype="html">
+        <source>BGP neighbor removed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabTitle" datatype="html">
+        <source>Interconnect</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-actions" datatype="html">
+        <source>Actions</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-refreshLive" datatype="html">
+        <source>Check links now</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-retry" datatype="html">
+        <source>Apply again</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinNetwork" datatype="html">
+        <source>Join a network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-readOnlyService" datatype="html">
+        <source>Private networks are read-only for this service.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-nmPending" datatype="html">
+        <source>Waiting for the Network Manager: its tooling is being installed (this can take up to 20 minutes). The server joins its networks afterwards on its own.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-nmFailed" datatype="html">
+        <source>The Network Manager could not be installed on this server. Retry the installation in the Network Manager tab.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-toolingBusy" datatype="html">
+        <source>Installing the Interconnect tooling. The view refreshes on its own.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-toolingMissing" datatype="html">
+        <source>The Interconnect tooling is not installed yet. It is installed when the server joins a network, or now with "Apply again".</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-wireguardUnavailable" datatype="html">
+        <source>WireGuard is not available on this server (kernel module). WireGuard links stay down; use GRE or VXLAN links for this server.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-dockerDetected" datatype="html">
+        <source>Docker is installed: container networks are not part of the mesh unless announced as a subnet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-networksTitle" datatype="html">
+        <source>Networks</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linksTitle" datatype="html">
+        <source>Links</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noMemberships" datatype="html">
+        <source>This server is not a member of a network yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noLinks" datatype="html">
+        <source>No links.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factReadiness" datatype="html">
+        <source>Network Manager</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factTooling" datatype="html">
+        <source>Interconnect tooling</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-installed" datatype="html">
+        <source>Installed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-notInstalled" datatype="html">
+        <source>Not installed</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-installing" datatype="html">
+        <source>Installing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factPublicKey" datatype="html">
+        <source>WireGuard public key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factWireguard" datatype="html">
+        <source>WireGuard</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-available" datatype="html">
+        <source>Available</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-unavailable" datatype="html">
+        <source>Not available</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factFrr" datatype="html">
+        <source>Dynamic routing (FRR)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factLastCollected" datatype="html">
+        <source>Link state checked</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-factLastReconciled" datatype="html">
+        <source>Configuration applied</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-never" datatype="html">
+        <source>Never</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colState" datatype="html">
+        <source>State</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colNetwork" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colRole" datatype="html">
+        <source>Role</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colAddress" datatype="html">
+        <source>Overlay address</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSync" datatype="html">
+        <source>Configuration</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colError" datatype="html">
+        <source>Error</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colInterface" datatype="html">
+        <source>Interface</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colTransport" datatype="html">
+        <source>Transport</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colUnderlay" datatype="html">
+        <source>Underlay</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colEndpoints" datatype="html">
+        <source>Endpoints</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colHandshake" datatype="html">
+        <source>Last handshake</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colTraffic" datatype="html">
+        <source>Received / sent</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-openNetwork" datatype="html">
+        <source>Open network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-leaveNetwork" datatype="html">
+        <source>Leave network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-leaveNetworkText" datatype="html">
+        <source>The server leaves the network: its links are removed and the other members are updated.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinNetworkField" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinRole" datatype="html">
+        <source>Role</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinName" datatype="html">
+        <source>Name in the network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinNameHint" datatype="html">
+        <source>Empty for the service name.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinCard" datatype="html">
+        <source>Membership</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinNoNetworks" datatype="html">
+        <source>You have no network yet. Create one under Networks first.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinSubmit" datatype="html">
+        <source>Join</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joinHint" datatype="html">
+        <source>The server joins in the background; members, links and firewall openings are set up on their own.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-joined" datatype="html">
+        <source>The server joins the network.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-retried" datatype="html">
+        <source>The configuration is applied again in the background.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-left" datatype="html">
+        <source>The server leaves the network.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-pageTitle" datatype="html">
+        <source>Networks</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-adminPageTitle" datatype="html">
+        <source>Networks (all customers)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-search" datatype="html">
+        <source>Search</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-createNetwork" datatype="html">
+        <source>Create network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noNetworks" datatype="html">
+        <source>No networks yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-readOnly" datatype="html">
+        <source>Private networks are read-only for your account.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-networkLimitReached" datatype="html">
+        <source>You have reached the maximum number of networks.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colRange" datatype="html">
+        <source>Address range</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colMode" datatype="html">
+        <source>Routing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colMembers" datatype="html">
+        <source>Members</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colLinksUp" datatype="html">
+        <source>Links up</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colPeerings" datatype="html">
+        <source>Peerings</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colOwner" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-open" datatype="html">
+        <source>Open</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-deleteNetwork" datatype="html">
+        <source>Delete network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-deleteNetworkText" datatype="html">
+        <source>Every member leaves the network and all its links, subnets, rules and peerings are removed from the servers.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-networkDeleted" datatype="html">
+        <source>The network was deleted.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-networkCreated" datatype="html">
+        <source>The network was created.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-filterCustomer" datatype="html">
+        <source>Customer</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-back" datatype="html">
+        <source>Back to networks</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editNetwork" datatype="html">
+        <source>Edit network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-saved" datatype="html">
+        <source>The change was saved. The servers are updated in the background.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabMembers" datatype="html">
+        <source>Members</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabLinks" datatype="html">
+        <source>Links</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabSubnets" datatype="html">
+        <source>Subnets</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabPolicy" datatype="html">
+        <source>Policy</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabRouting" datatype="html">
+        <source>Routing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabPeerings" datatype="html">
+        <source>Peerings</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tabHistory" datatype="html">
+        <source>History</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-addServer" datatype="html">
+        <source>Add server</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-addExternal" datatype="html">
+        <source>Add external device</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noMembers" datatype="html">
+        <source>No members yet. Add servers that run the Interconnect add-on.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colKind" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colEndpoint" datatype="html">
+        <source>Reachable at</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colPublicKey" datatype="html">
+        <source>Public key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindServer" datatype="html">
+        <source>Server</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-kindExternal" datatype="html">
+        <source>External device</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editMember" datatype="html">
+        <source>Edit member</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-showConfig" datatype="html">
+        <source>Configuration</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-removeMember" datatype="html">
+        <source>Remove member</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-removeMemberText" datatype="html">
+        <source>The member leaves the network: its links are removed and the other members are updated.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-service" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-serviceHint" datatype="html">
+        <source>Services with the Interconnect add-on that are not in this network yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noJoinableServices" datatype="html">
+        <source>None of your services with the Interconnect add-on is left to add. Order the add-on for a service first.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-roleHint" datatype="html">
+        <source>Hubs carry the traffic of members and external devices; gateways also announce subnets and connect peerings.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-add" datatype="html">
+        <source>Add</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-needsTransit" datatype="html">
+        <source>External devices connect to hubs and gateways only: give at least one server the role hub or gateway first.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noPeerings" datatype="html">
+        <source>No peerings. Connect this network with a network of another customer through an invitation.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-createInvitation" datatype="html">
+        <source>Create invitation</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-acceptInvitation" datatype="html">
+        <source>Accept invitation</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colRemoteNetwork" datatype="html">
+        <source>Other network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colGateway" datatype="html">
+        <source>Gateway</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSharedPrefixes" datatype="html">
+        <source>Shared from here</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colRemotePrefixes" datatype="html">
+        <source>Shared by the other side</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colExpires" datatype="html">
+        <source>Invitation valid until</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSide" datatype="html">
+        <source>Started by</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-sideA" datatype="html">
+        <source>This network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-sideB" datatype="html">
+        <source>The other side</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-awaitingAcceptance" datatype="html">
+        <source>Not accepted yet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editPrefixes" datatype="html">
+        <source>Change shared prefixes</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-revokePeering" datatype="html">
+        <source>Revoke peering</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-revokePeeringText" datatype="html">
+        <source>The link between the two gateways is removed; the other side is informed.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringGatewayHint" datatype="html">
+        <source>The gateway of this network that connects to the other side.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-sharedPrefixes" datatype="html">
+        <source>Prefixes the other side may reach</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invitationToken" datatype="html">
+        <source>Invitation token</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invitationTokenHint" datatype="html">
+        <source>The token the other customer gave you.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invalidToken" datatype="html">
+        <source>Not a valid invitation token.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invalidPrefixes" datatype="html">
+        <source>One or more entries are not networks in CIDR notation.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringCard" datatype="html">
+        <source>Peering</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noGatewayPeering" datatype="html">
+        <source>Peerings connect through gateways: give a server the role gateway first.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tokenTitle" datatype="html">
+        <source>Invitation created</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-tokenText" datatype="html">
+        <source>Hand this token to the other customer (e.g. by email). It works once and is shown only now.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-copy" datatype="html">
+        <source>Copy</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-copied" datatype="html">
+        <source>Copied to the clipboard.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-done" datatype="html">
+        <source>Done</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noNetworkLinks" datatype="html">
+        <source>No links yet. Links are set up between the members on their own.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colEnds" datatype="html">
+        <source>Between</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colPsk" datatype="html">
+        <source>Pre-shared key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-yes" datatype="html">
+        <source>Yes</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-no" datatype="html">
+        <source>No</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editLink" datatype="html">
+        <source>Edit link</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-rotatePsk" datatype="html">
+        <source>Rotate pre-shared key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-rotatePskText" datatype="html">
+        <source>A new pre-shared key is generated and applied to both servers. The link is briefly interrupted.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkCard" datatype="html">
+        <source>Link</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-automatic" datatype="html">
+        <source>Automatic</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-networkDefault" datatype="html">
+        <source>Network default</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-underlayHint" datatype="html">
+        <source>Automatic uses a private network both servers share, else the public addresses.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-pskSwitch" datatype="html">
+        <source>Use a pre-shared key (extra protection)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-pskExternalHint" datatype="html">
+        <source>Links to external devices get their pre-shared key with "Rotate pre-shared key".</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-unencryptedWarning" datatype="html">
+        <source>This transport does not encrypt: traffic between the servers can be read on the underlying network.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-newPskTitle" datatype="html">
+        <source>New pre-shared key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-newPskText" datatype="html">
+        <source>Enter this key on the external device (line PresharedKey of the link). It is not stored by Decabill and cannot be shown again.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-pskRotated" datatype="html">
+        <source>The pre-shared key is rotated on both servers.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noChanges" datatype="html">
+        <source>No changes yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colChange" datatype="html">
+        <source>Change</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colMember" datatype="html">
+        <source>Member</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colDate" datatype="html">
+        <source>Date</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colBy" datatype="html">
+        <source>By</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-byAdmin" datatype="html">
+        <source>Administrator</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-byCustomer" datatype="html">
+        <source>Customer or system</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editRouting" datatype="html">
+        <source>Change routing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-asn" datatype="html">
+        <source>AS number</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-ospfArea" datatype="html">
+        <source>OSPF area</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-ospfAreaHint" datatype="html">
+        <source>A number or dotted notation (0.0.0.0 is the backbone).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-bfd" datatype="html">
+        <source>BFD (fast failure detection)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-on" datatype="html">
+        <source>On</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-off" datatype="html">
+        <source>Off</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-asnAssigned" datatype="html">
+        <source>Assigned with dynamic routing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-dynamicDisabled" datatype="html">
+        <source>Dynamic routing is not available on this platform.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-dynamicHint" datatype="html">
+        <source>Dynamic routing installs FRR on the members (OSPF between them, BGP to neighbors of gateways). Servers with their own FRR configuration refuse it.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-routingCard" datatype="html">
+        <source>Routing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-bgpPeers" datatype="html">
+        <source>BGP neighbors</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-bgpPeersStatic" datatype="html">
+        <source>BGP neighbors need dynamic routing.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noBgpPeers" datatype="html">
+        <source>No BGP neighbors.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-addBgpPeer" datatype="html">
+        <source>Add BGP neighbor</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editBgpPeer" datatype="html">
+        <source>Edit BGP neighbor</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-removeBgpPeer" datatype="html">
+        <source>Remove BGP neighbor</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-removeBgpPeerText" datatype="html">
+        <source>The gateway ends the BGP session with this neighbor.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peerAddress" datatype="html">
+        <source>Neighbor address</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peerAsn" datatype="html">
+        <source>Neighbor AS</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colPassword" datatype="html">
+        <source>Password</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-description" datatype="html">
+        <source>Description</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-passwordSet" datatype="html">
+        <source>Set</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-passwordNone" datatype="html">
+        <source>None</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-bgpPassword" datatype="html">
+        <source>Password (optional)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-bgpPasswordHint" datatype="html">
+        <source>Sent once to the gateway, not stored by Decabill. Empty keeps the current one.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-clearBgpPassword" datatype="html">
+        <source>Remove the password</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-bgpPeerCard" datatype="html">
+        <source>Neighbor</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noGatewayBgp" datatype="html">
+        <source>BGP neighbors connect to gateways: give a server the role gateway first.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-protocolAny" datatype="html">
+        <source>Any protocol</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyTitle" datatype="html">
+        <source>Traffic policy</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-savePolicy" datatype="html">
+        <source>Save policy</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-resetPolicy" datatype="html">
+        <source>Discard changes</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-defaultPolicy" datatype="html">
+        <source>Traffic in the network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyRules" datatype="html">
+        <source>Rules (first match wins)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-addRule" datatype="html">
+        <source>Add rule</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noRules" datatype="html">
+        <source>No rules: the default applies to all traffic.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colAction" datatype="html">
+        <source>Action</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colProtocol" datatype="html">
+        <source>Protocol</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colPort" datatype="html">
+        <source>Port</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSource" datatype="html">
+        <source>Source</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colDestination" datatype="html">
+        <source>Destination</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colComment" datatype="html">
+        <source>Comment</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyInvalid" datatype="html">
+        <source>Check the highlighted rules: ports need TCP or UDP, members and subnets must be chosen, ranges in CIDR notation.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-rule" datatype="html">
+        <source>Rule</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-policyReadOnly" datatype="html">
+        <source>The policy is applied on every member of the network.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noSubnets" datatype="html">
+        <source>No subnets announced. Gateways can announce networks behind them (e.g. a private network).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-announceSubnet" datatype="html">
+        <source>Announce subnet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noGateway" datatype="html">
+        <source>Only gateways announce subnets: give a server the role gateway first.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colSubnet" datatype="html">
+        <source>Subnet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colMetric" datatype="html">
+        <source>Metric</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-sourceDetected" datatype="html">
+        <source>Detected on the server</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-sourceManual" datatype="html">
+        <source>Entered</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-editMetric" datatype="html">
+        <source>Change metric</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-removeSubnet" datatype="html">
+        <source>Remove subnet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-removeSubnetText" datatype="html">
+        <source>The other members no longer reach this subnet through the network.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-subnetCard" datatype="html">
+        <source>Subnet</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-detectedNetwork" datatype="html">
+        <source>Network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-manualSubnet" datatype="html">
+        <source>Enter a network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-cidrHint" datatype="html">
+        <source>A network in CIDR notation (10.0.0.0/16). The default route cannot be announced.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-metricHint" datatype="html">
+        <source>Lower wins when several gateways announce the same subnet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-loadingCandidates" datatype="html">
+        <source>Looking for networks on the server...</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-announce" datatype="html">
+        <source>Announce</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-providerMatch" datatype="html">
+        <source>Provider network</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-deviceCard" datatype="html">
+        <source>Device</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-keysCard" datatype="html">
+        <source>Keys</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-keyMode" datatype="html">
+        <source>Key pair</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-keyModeGenerate" datatype="html">
+        <source>Generate keys in this browser</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-keyModePaste" datatype="html">
+        <source>Paste the public key of the device</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-publicKey" datatype="html">
+        <source>Public key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-publicKeyHint" datatype="html">
+        <source>The output of "wg pubkey" on the device (44 characters).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invalidKey" datatype="html">
+        <source>Not a WireGuard key.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointHost" datatype="html">
+        <source>Reachable at (optional)</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointHostHint" datatype="html">
+        <source>Only for devices the servers can reach (e.g. an office router with a public address). Most devices dial out and need none.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-listenPort" datatype="html">
+        <source>Port</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-pskHint" datatype="html">
+        <source>Generated in this browser and sent once to the servers; it is not stored by Decabill.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-x25519Unsupported" datatype="html">
+        <source>This browser cannot generate WireGuard keys. Generate them on the device ("wg genkey | tee private.key | wg pubkey") and paste the public key.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-privateKeyPrivacy" datatype="html">
+        <source>The private key never leaves this browser: only the public key is sent.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-configTitle" datatype="html">
+        <source>Device configuration</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-configOnceWarning" datatype="html">
+        <source>Save the configuration now: the private key is not stored anywhere and cannot be shown again.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-configTemplateHint" datatype="html">
+        <source>Insert the private key of the device into the configuration (line PrivateKey).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-downloadConfig" datatype="html">
+        <source>Download configuration</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-copyConfig" datatype="html">
+        <source>Copy configuration</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-qrAlt" datatype="html">
+        <source>QR code of the WireGuard configuration</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-qrHint" datatype="html">
+        <source>Scan it with the WireGuard app on a phone or tablet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invalidHost" datatype="html">
+        <source>A host name or an address.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-configRebuildHint" datatype="html">
+        <source>Decabill does not know the private key of the device. Paste it to complete the file: it stays in this browser and is not sent.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-privateKey" datatype="html">
+        <source>Private key of the device</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-presharedKey" datatype="html">
+        <source>Pre-shared key</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-presharedKeyHint" datatype="html">
+        <source>Only needed for links with a pre-shared key (shown when it was set or rotated).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-showQr" datatype="html">
+        <source>Show QR code</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-detailsCard" datatype="html">
+        <source>Details</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-defaultsCard" datatype="html">
+        <source>Defaults</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-addressingCard" datatype="html">
+        <source>Addressing</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-defaultTransport" datatype="html">
+        <source>Default transport</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-defaultTransportHint" datatype="html">
+        <source>WireGuard encrypts. GRE and VXLAN are unencrypted: use them only over trusted networks.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-mtu" datatype="html">
+        <source>MTU</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-mtuHint" datatype="html">
+        <source>Empty for the default of the transport.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-ipv4Range" datatype="html">
+        <source>IPv4 range</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-ipv4RangeHint" datatype="html">
+        <source>Empty for a free range from the pool. Must not overlap with your other networks.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-ipv6" datatype="html">
+        <source>Also give the network an IPv6 range</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-create" datatype="html">
+        <source>Create</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-invalidName" datatype="html">
+        <source>Letters, digits, spaces and . , : ( ) / + - _ only.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorDynamicNetworkConflict" datatype="html">
+        <source>A server can be in only one network with dynamic routing. Remove it from the other dynamic network or use static routing.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-noOwnerJoinableServices" datatype="html">
+        <source>None of the network owner's services with the Interconnect add-on is left to add.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-serviceSuspended" datatype="html">
+        <source>suspended</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningExternalWithoutHub" datatype="html">
+        <source>External devices need a server with the role hub or gateway to connect to.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningWireguardUnavailable" datatype="html">
+        <source>WireGuard is not available on this server (kernel module). WireGuard links stay down; use GRE or VXLAN links.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningForeignFrrConfig" datatype="html">
+        <source>The server has an FRR configuration that Decabill did not write, so dynamic routing is off on this server.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningFrrPending" datatype="html">
+        <source>Dynamic routing waits for FRR to be installed on this server.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningMultipleDynamicNetworks" datatype="html">
+        <source>The server is in more than one network with dynamic routing; only the first one is used.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningPskLost" datatype="html">
+        <source>The pre-shared key of link <x id="link" equiv-text="link"/> is gone. Rotate it with the external device.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningEndpointInAllowedIps" datatype="html">
+        <source>The range <x id="cidr" equiv-text="cidr"/> of link <x id="link" equiv-text="link"/> contains the address of the other end and is not routed through the link.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningNetworkMissing" datatype="html">
+        <source>The network of member <x id="member" equiv-text="member"/> no longer exists.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningPeerMissing" datatype="html">
+        <source>The other member of link <x id="link" equiv-text="link"/> no longer exists.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningPeerKeyUnknown" datatype="html">
+        <source>The public key of the other end of link <x id="link" equiv-text="link"/> is not known yet.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningServerKeyUnknown" datatype="html">
+        <source>The public key of the server of link <x id="link" equiv-text="link"/> is not known yet. Download the configuration again once the server has joined.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningUnderlayEndpointsMissing" datatype="html">
+        <source>Link <x id="link" equiv-text="link"/> (<x id="transport" equiv-text="transport"/>) needs the addresses of both ends.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-sharedPrefixesHint" datatype="html">
+        <source>Private networks in CIDR notation (inside 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10 or fc00::/7, at least /8 or /32), separated by commas or new lines: the network range or announced subnets. Extensions of an accepted peering wait for the other side's confirmation.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-privatePrefixes" datatype="html">
+        <source>Only private networks can be shared (inside 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10 or fc00::/7, at least /8 for IPv4 and /32 for IPv6).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-colProposal" datatype="html">
+        <source>Proposed change</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-confirmPrefixes" datatype="html">
+        <source>Confirm proposed prefixes</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-rejectPrefixes" datatype="html">
+        <source>Reject proposed prefixes</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-proposalAlert" datatype="html">
+        <source>The other side proposes new shared prefixes. Confirm or reject them in the row menu; until then the current prefixes stay.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-proposalSaved" datatype="html">
+        <source>The extension waits for the other side's confirmation; the current prefixes stay until then.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-proposalRemote" datatype="html">
+        <source>Proposed by the other side: <x id="prefixes" equiv-text="prefixes"/></source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-proposalOwn" datatype="html">
+        <source>Waiting for the other side: <x id="prefixes" equiv-text="prefixes"/></source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-confirmPrefixesText" datatype="html">
+        <source>This network then reaches these prefixes of the other side through the peering: <x id="prefixes" equiv-text="prefixes"/>.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-peeringLinkReadOnly" datatype="html">
+        <source>Peering link, managed by the network that created the invitation</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorPeeringLinkReadOnly" datatype="html">
+        <source>This peering link is managed by the network that created the invitation.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorPeeringNoProposal" datatype="html">
+        <source>The other side has no open prefix proposal (it may have been withdrawn or answered already).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningPeeringPrefixRejected" datatype="html">
+        <source>The prefix <x id="cidr" equiv-text="cidr"/> shared by a peering partner overlaps <x id="conflict" equiv-text="conflict"/> on this server and is not routed here.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkEndpoint" datatype="html">
+        <source>Endpoint</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkEndpointHint" datatype="html">
+        <source>Automatic follows the underlay. A selected address overrides it; the other end picks a matching address.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkEndpointPinned" datatype="html">
+        <source>Endpoint selected manually</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkEndpointStale" datatype="html">
+        <source>no longer detected</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-linkEndpointsLoading" datatype="html">
+        <source>Loading the addresses of the servers...</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointPrivate" datatype="html">
+        <source>private</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-endpointPublic" datatype="html">
+        <source>public</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorEndpointInvalid" datatype="html">
+        <source>The selected endpoint is not an address of this server. Reload the link and choose again.</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-errorEndpointUnreachable" datatype="html">
+        <source>The two ends cannot reach each other over the selected endpoints. Choose addresses of the same family (and in the same private network for private addresses).</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-warningEndpointPinStale" datatype="html">
+        <source>The pinned endpoint <x id="address" equiv-text="address"/> of link <x id="link" equiv-text="link"/> is no longer detected on the server. The endpoint is chosen automatically until you change the selection.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondCardTitle" datatype="html">
+        <source>Bond</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondDefault" datatype="html">
+        <source>Default</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondHashPolicy" datatype="html">
+        <source>Transmit hash policy</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondHint" datatype="html">
+        <source>The primary interface and members of other bonds cannot join. Bonds are kept after reboots; the change is rolled back automatically if the server cannot be reached afterwards.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondLacpFast" datatype="html">
+        <source>Fast (every second)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondLacpRate" datatype="html">
+        <source>LACP rate</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondLacpSlow" datatype="html">
+        <source>Slow (every 30 s)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondMembers" datatype="html">
+        <source>Members</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondMiimon" datatype="html">
+        <source>Link monitoring (ms)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondMode8023ad" datatype="html">
+        <source>802.3ad (LACP)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondModeActiveBackup" datatype="html">
+        <source>active-backup (failover)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondModeBalanceAlb" datatype="html">
+        <source>balance-alb (adaptive load balancing)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondModeBalanceRr" datatype="html">
+        <source>balance-rr (round robin)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondModeBalanceTlb" datatype="html">
+        <source>balance-tlb (adaptive transmit)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondModeBalanceXor" datatype="html">
+        <source>balance-xor (hash)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondModeBroadcast" datatype="html">
+        <source>broadcast (all members)</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondNoMembers" datatype="html">
+        <source>No free physical or dummy interfaces.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondPrimary" datatype="html">
+        <source>Preferred member</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondPrimaryNone" datatype="html">
+        <source>None</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-bondsTitle" datatype="html">
+        <source>Bonds</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colMode" datatype="html">
+        <source>Mode</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colName" datatype="html">
+        <source>Name</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colParent" datatype="html">
+        <source>Parent interface</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-colVlanId" datatype="html">
+        <source>VLAN ID</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-createBond" datatype="html">
+        <source>Create bond</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-createVlan" datatype="html">
+        <source>Create VLAN</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-edit" datatype="html">
+        <source>Edit</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-editBond" datatype="html">
+        <source>Edit bond</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-editVlan" datatype="html">
+        <source>Edit VLAN</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factKind" datatype="html">
+        <source>Type</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-factMaster" datatype="html">
+        <source>Member of</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindBond" datatype="html">
+        <source>Bond</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindBondCreate" datatype="html">
+        <source>Bond created</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindBondDelete" datatype="html">
+        <source>Bond removed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindBondUpdate" datatype="html">
+        <source>Bond changed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindBridge" datatype="html">
+        <source>Bridge</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindDummy" datatype="html">
+        <source>Dummy</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindPhysical" datatype="html">
+        <source>Physical</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindVlanCreate" datatype="html">
+        <source>VLAN created</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindVlanDelete" datatype="html">
+        <source>VLAN removed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-kindVlanUpdate" datatype="html">
+        <source>VLAN changed</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noBonds" datatype="html">
+        <source>No bonds yet.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-noVlans" datatype="html">
+        <source>No VLANs yet.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-originSystem" datatype="html">
+        <source>System</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeBondText" datatype="html">
+        <source>The bond is removed and its members are released. Addresses, routes and VLANs on the bond must be removed first.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeBondTitle" datatype="html">
+        <source>Remove bond</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeVlanText" datatype="html">
+        <source>The VLAN is removed from its parent interface. Addresses and routes on the VLAN must be removed first.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-removeVlanTitle" datatype="html">
+        <source>Remove VLAN</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-save" datatype="html">
+        <source>Save</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-viewLinks" datatype="html">
+        <source>Bonds and VLANs</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-vlanCardTitle" datatype="html">
+        <source>VLAN</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-vlanHint" datatype="html">
+        <source>The parent interface stays as it is. VLANs are kept after reboots; a VLAN on a tunnel that is not up yet is created as soon as the tunnel is up.</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-vlansTitle" datatype="html">
+        <source>VLANs</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-waitingParent" datatype="html">
+        <source>Waiting for the parent interface</source>
+      </trans-unit>
+      <trans-unit id="featureNetworkManager-vlanParentUnsupported" datatype="html">
+        <source>The parent interface cannot carry VLANs (Layer 3)</source>
+      </trans-unit>
+      <trans-unit id="featureServiceMetrics-sourceService" datatype="html">
+        <source>Service</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-tabServices" datatype="html">
+        <source>Services</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-tabAddons" datatype="html">
+        <source>Add-ons</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-addonAreas" datatype="html">
+        <source>Add-on areas</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-searchAddonAreas" datatype="html">
+        <source>Search add-ons</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-colAddonArea" datatype="html">
+        <source>Area</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-colAddon" datatype="html">
+        <source>Add-on</source>
+      </trans-unit>
+      <trans-unit id="featureOverview-noAddonAreas" datatype="html">
+        <source>No add-ons with their own page</source>
+      </trans-unit>
+      <trans-unit id="featureInterconnect-backToDashboard" datatype="html">
+        <source>Back to dashboard</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

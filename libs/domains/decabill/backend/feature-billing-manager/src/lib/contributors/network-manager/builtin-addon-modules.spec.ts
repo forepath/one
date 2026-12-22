@@ -91,4 +91,14 @@ describe('Network Manager createBuiltinAddonModules', () => {
       lastCollectedAt: '2026-12-21T10:00:00.000Z',
     });
   });
+
+  it('reports the readiness of the tooling (dependents wait for it)', async () => {
+    const networkManager = { readiness: jest.fn().mockResolvedValue('pending') };
+    const [module] = createBuiltinAddonModules({ networkManager: networkManager as never });
+    const ctx = { subscriptionId: 'sub-1', addonId: 'addon-1', addonKey: 'network-manager', provider: 'hetzner' };
+
+    await expect(module.readiness?.({ ...ctx, subscriptionItemId: 'item-1' })).resolves.toBe('pending');
+    expect(networkManager.readiness).toHaveBeenCalledWith('sub-1', 'item-1');
+    await expect(module.readiness?.(ctx)).resolves.toBe('ready');
+  });
 });

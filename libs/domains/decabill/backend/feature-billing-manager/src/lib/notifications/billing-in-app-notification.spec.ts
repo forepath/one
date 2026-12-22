@@ -172,6 +172,38 @@ describe('resolvable problem events', () => {
   });
 });
 
+describe('interconnect rules', () => {
+  it('announces peerings with ids only', () => {
+    expect(
+      resolveBillingInAppNotification('interconnect_peering.accepted', {
+        peeringId: 'p-1',
+        networkId: 'n-1',
+        peerNetworkId: 'n-2',
+        token: 'secret',
+      }),
+    ).toEqual({
+      type: 'interconnect_peering.accepted',
+      audience: 'customer',
+      severity: 'info',
+      params: { peeringId: 'p-1', networkId: 'n-1', peerNetworkId: 'n-2' },
+    });
+  });
+
+  it('keeps network, member and link events webhook-only (members and links notify as add-on notices)', () => {
+    for (const type of [
+      'interconnect_network.created',
+      'interconnect_member.joined',
+      'interconnect_member.failed',
+      'interconnect_member.left',
+      'interconnect_link.up',
+      'interconnect_link.down',
+    ] as const) {
+      expect(resolveBillingInAppNotification(type, { networkId: 'n-1', memberId: 'm-1', linkId: 'l-1' })).toBeNull();
+      expect(resolvedBillingConditionKey(type, { networkId: 'n-1', memberId: 'm-1', linkId: 'l-1' })).toBeNull();
+    }
+  });
+});
+
 describe('system update rules', () => {
   it('skips completed refreshes but reports upgrades', () => {
     expect(resolveBillingInAppNotification('system_update.completed', { action: 'refresh', itemId: 'i' })).toBeNull();

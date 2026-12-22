@@ -1,0 +1,224 @@
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.title"
+  [columns]="columns"
+  [rows]="rows()"
+  [rowMenu]="rowMenu"
+  (rowAction)="onRowAction($event.row, $event.item.id)"
+  persistKey="decabill-interconnect-links"
+  emptyIcon="link-45deg"
+  data-testid="interconnect-network-links"
+>
+  <ng-template fpcTableCell="ends" let-row>
+    <span class="d-inline-flex align-items-center gap-1">
+      {{ row.endA }}<i class="bi bi-arrow-left-right text-body-secondary mx-1" aria-hidden="true"></i>{{ row.endB }}
+      @if (row.readOnly) {
+        <i
+          class="bi bi-lock text-body-secondary ms-1"
+          [title]="t.peeringReadOnly"
+          [attr.aria-label]="t.peeringReadOnly"
+          role="img"
+          data-testid="interconnect-link-read-only"
+        ></i>
+      }
+    </span>
+  </ng-template>
+  <ng-template fpcTableCell="transport" let-row>
+    <span class="d-inline-flex align-items-center gap-1">
+      {{ transportLabels[row.transport] }}
+      @if (row.unencrypted) {
+        <fpc-badge
+          size="sm"
+          [tone]="unencrypted.tone"
+          [icon]="unencrypted.icon"
+          data-testid="interconnect-link-unencrypted"
+          >{{ unencrypted.label }}</fpc-badge
+        >
+      }
+    </span>
+  </ng-template>
+  <ng-template fpcTableCell="underlay" let-row>
+    <span class="d-inline-flex align-items-center gap-1">
+      {{ underlayLabels[row.underlay] }}
+      @if (linkHasEndpointPin(row)) {
+        <i
+          class="bi bi-pin-angle text-body-secondary ms-1"
+          [title]="t.endpointPinned"
+          [attr.aria-label]="t.endpointPinned"
+          role="img"
+          data-testid="interconnect-link-endpoint-pinned"
+        ></i>
+      }
+    </span>
+  </ng-template>
+  <ng-template fpcTableCell="handshake" let-row>{{
+    row.lastHandshakeAt ? (row.lastHandshakeAt | fpcDate: 'relative') : t.never
+  }}</ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="link-45deg" [message]="t.empty" />
+  </span>
+</fpc-data-table>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="t.rotate"
+  [message]="t.rotateText"
+  [confirmLabel]="t.rotate"
+  [warning]="true"
+  (confirmed)="confirmRotate()"
+  (cancelled)="cancelRotate()"
+  data-testid="interconnect-rotate-confirm"
+/>
+
+<fpc-modal size="lg" [(open)]="editOpen" [title]="t.edit" data-testid="interconnect-link-modal">
+  @if (editRow(); as row) {
+    <fpc-item-card class="d-block" [title]="row.endA + ', ' + row.endB">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field forId="icLinkTransport" [label]="t.transport">
+            <fpc-form-control
+              controlType="select"
+              controlId="icLinkTransport"
+              name="icLinkTransport"
+              [(ngModel)]="editTransport"
+              data-testid="interconnect-link-transport"
+            >
+              <option value="">{{ t.networkDefault }} ({{ transportLabels[detail().defaultTransport] }})</option>
+              @for (option of transportOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="icLinkUnderlay" [label]="t.underlay" [hint]="t.underlayHint">
+            <fpc-form-control
+              controlType="select"
+              controlId="icLinkUnderlay"
+              name="icLinkUnderlay"
+              [(ngModel)]="editUnderlay"
+              data-testid="interconnect-link-underlay"
+            >
+              <option value="">{{ t.automatic }}</option>
+              @for (option of underlayOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (endPinnable(row, 'a')) {
+          <div class="col-sm-6">
+            <fpc-form-field
+              forId="icLinkEndpointA"
+              [label]="t.endpoint + ' (' + row.endA + ')'"
+              [hint]="t.endpointHint"
+            >
+              <!-- Rendered once the candidates are there: the select picks the current value from its options. -->
+              @if (endpointCandidates()) {
+                <fpc-form-control
+                  controlType="select"
+                  controlId="icLinkEndpointA"
+                  name="icLinkEndpointA"
+                  [(ngModel)]="editEndpointA"
+                  data-testid="interconnect-link-endpoint-a"
+                >
+                  <option value="">{{ t.automatic }}</option>
+                  @for (option of endpointOptions(row, 'a'); track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </fpc-form-control>
+              } @else {
+                <fpc-form-control
+                  controlType="select"
+                  controlId="icLinkEndpointA"
+                  name="icLinkEndpointALoading"
+                  [disabled]="true"
+                  data-testid="interconnect-link-endpoint-loading"
+                >
+                  <option value="">{{ t.endpointsLoading }}</option>
+                </fpc-form-control>
+              }
+            </fpc-form-field>
+          </div>
+        }
+        @if (endPinnable(row, 'b')) {
+          <div class="col-sm-6">
+            <fpc-form-field
+              forId="icLinkEndpointB"
+              [label]="t.endpoint + ' (' + row.endB + ')'"
+              [hint]="t.endpointHint"
+            >
+              <!-- Rendered once the candidates are there: the select picks the current value from its options. -->
+              @if (endpointCandidates()) {
+                <fpc-form-control
+                  controlType="select"
+                  controlId="icLinkEndpointB"
+                  name="icLinkEndpointB"
+                  [(ngModel)]="editEndpointB"
+                  data-testid="interconnect-link-endpoint-b"
+                >
+                  <option value="">{{ t.automatic }}</option>
+                  @for (option of endpointOptions(row, 'b'); track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </fpc-form-control>
+              } @else {
+                <fpc-form-control
+                  controlType="select"
+                  controlId="icLinkEndpointB"
+                  name="icLinkEndpointBLoading"
+                  [disabled]="true"
+                  data-testid="interconnect-link-endpoint-loading"
+                >
+                  <option value="">{{ t.endpointsLoading }}</option>
+                </fpc-form-control>
+              }
+            </fpc-form-field>
+          </div>
+        }
+        @if (!editUnencrypted()) {
+          <div class="col-12">
+            <fpc-form-switch
+              switchId="icLinkPsk"
+              [label]="t.psk"
+              [hint]="externalEdit() ? t.pskExternalHint : null"
+              [disabled]="externalEdit()"
+              [(checked)]="editPsk"
+              data-testid="interconnect-link-psk"
+            />
+          </div>
+        }
+      </div>
+      @if (editUnencrypted()) {
+        <fpc-alert
+          flush
+          variant="warning"
+          [message]="t.unencryptedWarning"
+          data-testid="interconnect-link-unencrypted-warning"
+        />
+      }
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="primary" [disabled]="busy()" (clicked)="submitEdit()" data-testid="interconnect-link-submit">
+      {{ t.save }}
+    </fpc-button>
+  </div>
+</fpc-modal>
+
+<fpc-modal
+  size="md"
+  [(open)]="newPskOpen"
+  [title]="t.newPskTitle"
+  (closed)="closePsk()"
+  data-testid="interconnect-psk-modal"
+>
+  <fpc-alert flush variant="warning" [message]="t.newPskText" />
+  <pre class="small border rounded p-2 mt-3 mb-0 text-break" data-testid="interconnect-psk-value">{{ newPsk() }}</pre>
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    <fpc-button variant="secondary" (clicked)="copyPsk()" data-testid="interconnect-psk-copy">
+      <i class="bi bi-clipboard me-1" aria-hidden="true"></i>{{ t.copy }}
+    </fpc-button>
+    <fpc-button variant="primary" (clicked)="closePsk()" data-testid="interconnect-psk-done">{{ t.done }}</fpc-button>
+  </div>
+</fpc-modal>

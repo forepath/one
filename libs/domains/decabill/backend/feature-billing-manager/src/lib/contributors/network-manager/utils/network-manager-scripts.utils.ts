@@ -5,6 +5,7 @@ import {
   NETWORK_MANAGER_CHANGE_LOCK,
   NETWORK_MANAGER_DECABILL_DIR,
   NETWORK_MANAGER_INSTALL_LOG,
+  NETWORK_MANAGER_LINKS_FILE,
   NETWORK_MANAGER_FIREWALL_FILE,
   NETWORK_MANAGER_FIREWALL_UNIT,
   NETWORK_MANAGER_HOST_DIR,
@@ -16,12 +17,18 @@ import {
   NETWORK_MANAGER_STATE_FILE,
 } from '../constants/network-manager.constants';
 
-import type { NetworkAddressSpec, NetworkMasqueradeSpec, NetworkRouteSpec } from './network-manager-validation.utils';
+import type {
+  NetworkAddressSpec,
+  NetworkBondSpec,
+  NetworkMasqueradeSpec,
+  NetworkRouteSpec,
+  NetworkVlanSpec,
+} from './network-manager-validation.utils';
 
 /**
  * Host scripts of the Network Manager (pure builders, exported for tests). Everything Decabill keeps on the host lives
  * in /etc/decabill/network (root only), /usr/local/sbin/decabill-network-apply and two units:
- * - decabill-network.service applies addresses, routes, forwarding and NAT of network.conf after boot,
+ * - decabill-network.service applies bonds, VLANs, addresses, routes, forwarding and NAT of network.conf after boot,
  * - decabill-firewall.service loads firewall.nft (only when the nftables backend is in use).
  */
 
@@ -38,17 +45,51 @@ export const NETWORK_RECOVERED_MARKER = 'NETWORK_RECOVERED';
 /** Packages Decabill installed itself (removed again by the uninstall script while their firewall is inactive). */
 const INSTALLED_PACKAGES_FILE = `${NETWORK_MANAGER_HOST_DIR}/installed-packages`;
 
-/** Entries of network.conf (applied in this order). */
+/** Entries of network.conf (applied in this order: bonds, VLANs, addresses, routes, forwarding, NAT). */
 export interface NetworkStateEntries {
+  bonds?: readonly NetworkBondSpec[];
+  vlans?: readonly NetworkVlanSpec[];
   addresses: readonly NetworkAddressSpec[];
   routes: readonly NetworkRouteSpec[];
   forwarding: { ipv4: boolean; ipv6: boolean };
   masquerades: readonly NetworkMasqueradeSpec[];
 }
 
-/** network.conf: one validated entry per line (`addr`, `route`, `forward`, `masq`). */
+/** network.conf line of a bond (`bond <name> <mode> <miimon> <primary> <lacp> <hash> <mtu> <members,...>`). */
+export function renderBondLine(bond: NetworkBondSpec): string {
+  // Mode defaults are written out, so a later change back to the default is applied too.
+  const lacp = bond.mode === '802.3ad' ? (bond.lacpRate ?? 'slow') : '-';
+  const hash = ['balance-xor', '802.3ad', 'balance-tlb'].includes(bond.mode) ? (bond.xmitHashPolicy ?? 'layer2') : '-';
+
+  return [
+    'bond',
+    bond.name,
+    bond.mode,
+    String(bond.miimon),
+    bond.primary ?? '-',
+    lacp,
+    hash,
+    bond.mtu !== null ? String(bond.mtu) : '-',
+    bond.members.join(','),
+  ].join(' ');
+}
+
+/** network.conf line of a VLAN (`vlan <name> <parent> <id> <mtu>`). */
+export function renderVlanLine(vlan: NetworkVlanSpec): string {
+  return `vlan ${vlan.name} ${vlan.parent} ${vlan.vlanId} ${vlan.mtu !== null ? vlan.mtu : '-'}`;
+}
+
+/** network.conf: one validated entry per line (`bond`, `vlan`, `addr`, `route`, `forward`, `masq`). */
 export function renderNetworkStateFile(entries: NetworkStateEntries): string {
   const lines = ['# Managed by Decabill (Network Manager). Changes made here are overwritten.'];
+
+  for (const bond of entries.bonds ?? []) {
+    lines.push(renderBondLine(bond));
+  }
+
+  for (const vlan of entries.vlans ?? []) {
+    lines.push(renderVlanLine(vlan));
+  }
 
   for (const address of entries.addresses) {
     lines.push(`addr ${address.interface} ${address.address}`);
@@ -70,25 +111,156 @@ export function renderNetworkStateFile(entries: NetworkStateEntries): string {
 }
 
 /**
- * decabill-network-apply: idempotent (`replace`), rebuilds the Decabill NAT table from scratch. Reads only the
- * Decabill state file, whose entries the backend validated; values are still passed as separate arguments.
+ * decabill-network-apply: idempotent, safe to re-run at any time. Reads only the Decabill state file, whose entries
+ * the backend validated; values are still passed as separate arguments.
+ * 1. Bonds and VLANs Decabill created (listed in the links file) that network.conf no longer has are removed (VLANs
+ *    first; members of a removed bond are brought up again). Interfaces Decabill did not create are never touched.
+ * 2. Bonds: created when missing, re-created when the mode or LACP rate changed, options updated, members released
+ *    and enslaved (never a member of a bond Decabill did not create).
+ * 3. VLANs: created when missing, re-created when parent or id changed. A VLAN whose parent does not exist yet (e.g.
+ *    an Interconnect tunnel coming up after this unit) is skipped without failing, together with its addresses and
+ *    routes; the next run creates it (`--links` re-runs steps 1 to 3 with their addresses and routes only).
+ * 4. Addresses and routes (`replace`), forwarding, and the Decabill NAT table rebuilt from scratch.
  */
 export const NETWORK_APPLY_PROGRAM = `#!/bin/bash
 # Managed by Decabill (Network Manager): applies ${NETWORK_MANAGER_STATE_FILE}.
+# decabill-network-apply (version 2: bonds, VLANs)
+#   decabill-network-apply          bonds, VLANs, addresses, routes, forwarding and NAT
+#   decabill-network-apply --links  bonds and VLANs (e.g. once a tunnel parent is up) with their addresses and routes
 CONF=${NETWORK_MANAGER_STATE_FILE}
+LINKS=${NETWORK_MANAGER_LINKS_FILE}
+ONLY_LINKS=0
+[ "$1" = "--links" ] && ONLY_LINKS=1
 NAT=""
 STATUS=0
+OURS=" "
+WANT=" "
+SKIP=" "
+has() { [[ "$1" == *" $2 "* ]]; }
+link_details() { ip -d -o link show dev "$1" 2> /dev/null; }
+link_exists() { ip link show dev "$1" > /dev/null 2>&1; }
+link_members() {
+  ip -o link show master "$1" 2> /dev/null | while IFS= read -r line; do
+    line="\${line#*: }"; line="\${line%%:*}"; echo "\${line%%@*}"
+  done
+}
+save_links() { printf '%s\\n' $OURS > "$LINKS.tmp" && chmod 600 "$LINKS.tmp" && mv -f "$LINKS.tmp" "$LINKS"; }
+forget() { OURS="\${OURS/ $1 / }"; }
+remember() { has "$OURS" "$1" || OURS="$OURS$1 "; save_links; }
+bond_apply() {
+  local n="$1" mode="$2" miimon="$3" primary="$4" lacp="$5" hash="$6" mtu="$7" members="$8" info m mi other args
+  info="$(link_details "$n")"
+  if [ -n "$info" ] && ! has "$OURS" "$n"; then echo "decabill-network: $n was not created by Decabill, left alone" >&2; return 1; fi
+  if [ -n "$info" ]; then
+    if [[ "$info" != *" bond mode $mode "* ]] || { [ "$lacp" != - ] && [[ "$info" != *" lacp_rate $lacp "* ]]; } || { [ "$primary" = - ] && [[ "$info" == *" primary "* ]]; }; then
+      ip link del dev "$n" || return 1
+      info=""
+    fi
+  fi
+  if [ -z "$info" ]; then
+    args=(mode "$mode" miimon "$miimon")
+    [ "$lacp" != - ] && args+=(lacp_rate "$lacp")
+    [ "$hash" != - ] && args+=(xmit_hash_policy "$hash")
+    ip link add "$n" type bond "\${args[@]}" || return 1
+    remember "$n"
+  else
+    args=(miimon "$miimon")
+    [ "$hash" != - ] && args+=(xmit_hash_policy "$hash")
+    ip link set dev "$n" type bond "\${args[@]}" || STATUS=1
+  fi
+  for m in $(link_members "$n"); do
+    [[ ",$members," == *",$m,"* ]] && continue
+    ip link set dev "$m" nomaster || STATUS=1
+    ip link set dev "$m" up || STATUS=1
+  done
+  for m in \${members//,/ }; do
+    mi="$(link_details "$m")"
+    if [ -z "$mi" ]; then echo "decabill-network: member $m of $n not found" >&2; STATUS=1; continue; fi
+    [[ "$mi" == *" master $n "* ]] && continue
+    if [[ "$mi" == *" master "* ]]; then
+      other="\${mi#* master }"; other="\${other%% *}"
+      if ! has "$OURS" "$other"; then echo "decabill-network: $m is a member of $other, left alone" >&2; STATUS=1; continue; fi
+    fi
+    { ip link set dev "$m" down && ip link set dev "$m" master "$n"; } || STATUS=1
+  done
+  if [ "$mtu" != - ]; then ip link set dev "$n" mtu "$mtu" || STATUS=1; fi
+  ip link set dev "$n" up || STATUS=1
+  if [ "$primary" != - ]; then ip link set dev "$n" type bond primary "$primary" || STATUS=1; fi
+  return 0
+}
+vlan_apply() {
+  local n="$1" p="$2" id="$3" mtu="$4" info ident
+  if ! link_exists "$p"; then echo "decabill-network: $n waits for its parent $p" >&2; SKIP="$SKIP$n "; return 0; fi
+  info="$(link_details "$n")"
+  if [ -n "$info" ] && ! has "$OURS" "$n"; then echo "decabill-network: $n was not created by Decabill, left alone" >&2; return 1; fi
+  if [ -n "$info" ]; then
+    ident="\${info#*: }"; ident="\${ident%%:*}"
+    if [ "$ident" != "$n@$p" ] || [[ "$info" != *" vlan protocol 802.1Q id $id "* ]]; then
+      ip link del dev "$n" || return 1
+      info=""
+    fi
+  fi
+  if [ -z "$info" ]; then
+    ip link add link "$p" name "$n" type vlan id "$id" || return 1
+    remember "$n"
+  fi
+  if [ "$mtu" != - ]; then ip link set dev "$n" mtu "$mtu" || STATUS=1; fi
+  ip link set dev "$n" up || STATUS=1
+  return 0
+}
+if [ -f "$LINKS" ]; then
+  while read -r n _ <&3; do [ -n "$n" ] && OURS="$OURS$n "; done 3< "$LINKS"
+fi
 if [ -f "$CONF" ]; then
-  while read -r kind a b c d; do
+  while read -r kind a _ <&3; do
+    case "$kind" in bond|vlan) WANT="$WANT$a " ;; esac
+  done 3< "$CONF"
+fi
+for pass in vlan bond; do
+  for n in $OURS; do
+    has "$WANT" "$n" && continue
+    info="$(link_details "$n")"
+    if [ -z "$info" ]; then forget "$n"; continue; fi
+    if [[ "$info" == *" vlan protocol "* ]]; then
+      if ip link del dev "$n"; then forget "$n"; else STATUS=1; fi
+    elif [[ "$info" == *" bond mode "* ]]; then
+      [ $pass = bond ] || continue
+      released="$(link_members "$n")"
+      if ip link del dev "$n"; then
+        forget "$n"
+        for m in $released; do ip link set dev "$m" up || STATUS=1; done
+      else
+        STATUS=1
+      fi
+    elif [ $pass = bond ]; then
+      forget "$n"
+    fi
+  done
+done
+if [ -f "$LINKS" ] || [ "$OURS" != " " ]; then save_links; fi
+if [ -f "$CONF" ]; then
+  while read -r kind a b c d e f g h <&3; do
+    if [ "$kind" = bond ]; then bond_apply "$a" "$b" "$c" "$d" "$e" "$f" "$g" "$h" || STATUS=1; fi
+  done 3< "$CONF"
+  while read -r kind a b c d <&3; do
+    if [ "$kind" = vlan ]; then vlan_apply "$a" "$b" "$c" "$d" || STATUS=1; fi
+  done 3< "$CONF"
+  while read -r kind a b c d <&3; do
     case "$kind" in
-      addr) ip addr replace "$b" dev "$a" || STATUS=1 ;;
+      addr)
+        has "$SKIP" "$a" && continue
+        [ $ONLY_LINKS = 1 ] && ! has "$WANT" "$a" && continue
+        ip addr replace "$b" dev "$a" || STATUS=1 ;;
       route)
+        [ "$c" != "-" ] && has "$SKIP" "$c" && continue
+        if [ $ONLY_LINKS = 1 ] && { [ "$c" = "-" ] || ! has "$WANT" "$c"; }; then continue; fi
         args=("$a")
         [ "$b" != "-" ] && args+=(via "$b")
         [ "$c" != "-" ] && args+=(dev "$c")
         [ "$d" != "-" ] && args+=(metric "$d")
         ip route replace "\${args[@]}" || STATUS=1 ;;
       forward)
+        [ $ONLY_LINKS = 1 ] && continue
         if [ "$a" = ipv4 ]; then sysctl -qw net.ipv4.ip_forward=1 || STATUS=1; fi
         if [ "$a" = ipv6 ]; then sysctl -qw net.ipv6.conf.all.forwarding=1 || STATUS=1; fi ;;
       masq)
@@ -96,9 +268,9 @@ if [ -f "$CONF" ]; then
         NAT="$NAT    $MATCH $c oifname \\"$b\\" masquerade
 " ;;
     esac
-  done < "$CONF"
+  done 3< "$CONF"
 fi
-if command -v nft > /dev/null 2>&1; then
+if [ $ONLY_LINKS = 0 ] && command -v nft > /dev/null 2>&1; then
   if [ -n "$NAT" ]; then
     printf 'table inet ${NETWORK_MANAGER_NFT_NAT_TABLE} {}\\ndelete table inet ${NETWORK_MANAGER_NFT_NAT_TABLE}\\ntable inet ${NETWORK_MANAGER_NFT_NAT_TABLE} {\\n  chain postrouting {\\n    type nat hook postrouting priority 100; policy accept;\\n%s  }\\n}\\n' "$NAT" | nft -f - || STATUS=1
   else
@@ -108,8 +280,11 @@ fi
 exit $STATUS
 `;
 
+/** Re-run entry point for other modules (bonds and VLANs only, e.g. once their tunnel parents are up). */
+export const NETWORK_APPLY_LINKS_COMMAND = `[ -x ${NETWORK_MANAGER_APPLY_BIN} ] && ${NETWORK_MANAGER_APPLY_BIN} --links || true`;
+
 export const NETWORK_SERVICE_UNIT = `[Unit]
-Description=Decabill network configuration (addresses, routes, forwarding, NAT)
+Description=Decabill network configuration (bonds, VLANs, addresses, routes, forwarding, NAT)
 Wants=network-online.target
 After=network-online.target
 
@@ -191,6 +366,21 @@ ExecStart=${NETWORK_MANAGER_RECOVER_BIN}
 WantedBy=multi-user.target
 `;
 
+/** Creates missing directories of written files (root only) outside the Network Manager's own directory. */
+function fileDirectoryCommands(files: readonly NetworkChangeFile[]): string[] {
+  const directories = new Set<string>();
+
+  for (const file of files) {
+    const directory = file.path.slice(0, file.path.lastIndexOf('/'));
+
+    if (file.content !== null && directory && directory !== NETWORK_MANAGER_HOST_DIR) {
+      directories.add(directory);
+    }
+  }
+
+  return [...directories].map((directory) => `[ -d ${directory} ] || mkdir -p -m 700 ${directory}`);
+}
+
 function writeFileCommand(path: string, content: string, mode = '600'): string {
   const encoded = Buffer.from(content, 'utf-8').toString('base64');
 
@@ -268,9 +458,9 @@ export function buildNetworkUninstallScript(): string {
     '  [ -n "${REMOVE// /}" ] && pkg_remove $REMOVE',
     `  rm -f ${INSTALLED_PACKAGES_FILE}`,
     'fi',
-    `if ! grep -qE '^(addr|route|forward|masq) ' ${NETWORK_MANAGER_STATE_FILE} 2> /dev/null; then`,
+    `if ! grep -qE '^(bond|vlan|addr|route|forward|masq) ' ${NETWORK_MANAGER_STATE_FILE} 2> /dev/null; then`,
     `  systemctl disable ${NETWORK_MANAGER_NETWORK_UNIT} > /dev/null 2>&1 || true`,
-    `  rm -f /etc/systemd/system/${NETWORK_MANAGER_NETWORK_UNIT} ${NETWORK_MANAGER_APPLY_BIN} ${NETWORK_MANAGER_STATE_FILE}`,
+    `  rm -f /etc/systemd/system/${NETWORK_MANAGER_NETWORK_UNIT} ${NETWORK_MANAGER_APPLY_BIN} ${NETWORK_MANAGER_STATE_FILE} ${NETWORK_MANAGER_LINKS_FILE}`,
     'fi',
     `if [ ! -f ${NETWORK_MANAGER_FIREWALL_FILE} ]; then`,
     `  systemctl disable ${NETWORK_MANAGER_FIREWALL_UNIT} > /dev/null 2>&1 || true`,
@@ -295,6 +485,33 @@ export interface NetworkChangeFile {
   /** New content; null deletes the file. */
   content: string | null;
   mode?: string;
+}
+
+/** Paths an owning module may write through an owned change (its own configuration, FRR). */
+const OWNED_FILE_PATTERN = /^\/etc\/(?:decabill|frr)\/[A-Za-z0-9][A-Za-z0-9_./-]{0,200}$/;
+
+/**
+ * Validates a file of an owned change ({@link NetworkChangeFile}): below /etc/decabill or /etc/frr, no `..`, never a
+ * Network Manager file (its state, firewall file, pending changes), a 3-4 digit octal mode. Returns an error or null.
+ */
+export function validateOwnedChangeFile(file: NetworkChangeFile): string | null {
+  if (typeof file?.path !== 'string' || !OWNED_FILE_PATTERN.test(file.path) || file.path.split('/').includes('..')) {
+    return 'Invalid file path';
+  }
+
+  if (file.path === NETWORK_MANAGER_HOST_DIR || file.path.startsWith(`${NETWORK_MANAGER_HOST_DIR}/`)) {
+    return 'Network Manager files cannot be written by other modules';
+  }
+
+  if (file.mode !== undefined && !/^[0-7]{3,4}$/.test(file.mode)) {
+    return 'Invalid file mode';
+  }
+
+  if (file.content !== null && typeof file.content !== 'string') {
+    return 'Invalid file content';
+  }
+
+  return null;
 }
 
 /** Change ids are UUIDs: they end up in paths and unit names. */
@@ -352,6 +569,7 @@ export function buildNetworkChangeScript(params: {
     writeFileCommand(`${base}.rollback.sh`, `${rollbackScript}\n`),
     `touch ${base}.pending`,
     `systemd-run --quiet --collect --unit=${unit} --on-active=${seconds}s /bin/bash ${base}.rollback.sh`,
+    ...fileDirectoryCommands(params.files),
     ...params.files.map((file) =>
       file.content === null ? `rm -f ${file.path}` : writeFileCommand(file.path, file.content, file.mode ?? '600'),
     ),
@@ -384,6 +602,7 @@ export function buildNetworkDirectChangeScript(params: { files: readonly Network
     `flock -n 8 || { echo ${NETWORK_CHANGE_BUSY_MARKER}; exit 4; }`,
     `mkdir -p ${NETWORK_MANAGER_HOST_DIR}`,
     `chmod 700 ${NETWORK_MANAGER_DECABILL_DIR} ${NETWORK_MANAGER_HOST_DIR}`,
+    ...fileDirectoryCommands(params.files),
     ...params.files.map((file) =>
       file.content === null ? `rm -f ${file.path}` : writeFileCommand(file.path, file.content, file.mode ?? '600'),
     ),
@@ -441,6 +660,15 @@ export function firewallFile(content: string | null): NetworkChangeFile {
 }
 
 export const NETWORK_APPLY_COMMAND = NETWORK_MANAGER_APPLY_BIN;
+
+/**
+ * Writes the current apply program before a bond / VLAN change (hosts installed before bonds and VLANs existed). Part
+ * of the apply commands, not of the change files: a rollback keeps the new program, which handles every older
+ * network.conf too and removes the bonds and VLANs the rolled back change created.
+ */
+export function applyProgramUpgradeCommand(): string {
+  return writeFileCommand(NETWORK_MANAGER_APPLY_BIN, NETWORK_APPLY_PROGRAM, '700');
+}
 
 export function addressDeleteCommand(address: NetworkAddressSpec): string {
   return `ip addr del ${address.address} dev ${address.interface} 2> /dev/null || true`;

@@ -16,7 +16,8 @@ import { FpcLaneHeaderComponent } from '../lane-header/lane-header.component';
  * One section of an `fpc-panel-grid`: a chart, table or other statistic. The title bar is the
  * regular `fpc-lane-header` (project trailing controls such as a search field with
  * `fpcPanelActions`). The body is padded for charts; use `flush` for edge-to-edge tables. Content
- * marked `fpcPanelFooter` renders in a bottom row (e.g. pagination).
+ * marked `fpcPanelFooter` renders in a bottom row (e.g. pagination); `fpcPanelTitlePrefix` goes before the title (e.g. a
+ * source badge).
  */
 @Component({
   selector: 'fpc-panel',

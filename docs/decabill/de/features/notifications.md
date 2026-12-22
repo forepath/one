@@ -25,23 +25,24 @@ Admins und Manager sehen darunter einen zweiten Schalter, **Kundenereignisse**: 
 
 Neben den Rückmeldungen der Konsole selbst sendet der Billing Manager Ereignisse über den Socket.IO-Namespace `socket/notifications` (siehe [API-Referenz](../api-reference/README.md)). Kunden erhalten die Ereignisse ihrer eigenen Dienste, Rechnungen und Dokumente; Admins und Manager erhalten Betriebsereignisse und, mit eingeschalteten **Kundenereignissen**, die Kundenereignisse.
 
-| Ereignis                                                                                                              | Anzeige                               | Empfänger                              |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------- |
-| `antivirus_threat.detected`                                                                                           | Fehler                                | Kunde, Personal (Kundenereignisse)     |
-| `antivirus_scan.completed` / `antivirus_scan.failed`                                                                  | Erfolg / Warnung                      | Kunde, Personal (Kundenereignisse)     |
-| `system_update.completed` / `system_update.failed`                                                                    | Erfolg / Fehler                       | Kunde, Personal (Kundenereignisse)     |
-| `network_change.applied` / `network_change.rolled_back`, `firewall_rule.created` / `.deleted`                         | Erfolg / Warnung, Info                | Kunde, Personal (Kundenereignisse)     |
-| `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`                             | Erfolg, Info, Fehler                  | Kunde, Personal (Kundenereignisse)     |
-| `addon.action_performed` (nur fehlgeschlagene Hintergrundaktionen)                                                    | Fehler                                | Kunde, Personal (Kundenereignisse)     |
-| `subscription.provisioned` / `.provision_failed`, `subscription.config_changed` / `.config_change_failed`             | Erfolg / Fehler                       | Kunde, Personal (Kundenereignisse)     |
-| `subscription.service.suspended` / `.unsuspended`                                                                     | Warnung / Erfolg                      | Kunde, Personal (Kundenereignisse)     |
-| `payment.succeeded` / `payment.failed`, `invoice.issued`, `offer.sent`, `document.completed`                          | Erfolg / Fehler, Info                 | Kunde, Personal (Kundenereignisse)     |
-| `document.party.invited`                                                                                              | Info (Unterschrift angefordert)       | Die eingeladene unterzeichnende Person |
-| `addon.notice`                                                                                                        | Wie vom Add-on gesendet (siehe unten) | Kunde, Personal (Kundenereignisse)     |
-| `node_agent.offline` / `.online`, `node_action.failed`                                                                | Warnung / Erfolg, Fehler              | Admins und Manager                     |
-| `datev_export.completed` / `.failed`, `datev.debtor_range_exhausted`, `datev.creditor_range_exhausted`                | Erfolg / Fehler                       | Admins und Manager                     |
-| `accounting.bank_import.failed`, `accounting.financial_account.sync_failed`, `spool_job.failed`                       | Fehler, Warnung                       | Admins und Manager                     |
-| `search.reindex.failed`, `oss.threshold_exceeded`, `application.dependency_health_changed`, `addon.collection_failed` | Erfolg / Fehler, Warnung              | Admins und Manager                     |
+| Ereignis                                                                                                              | Anzeige                               | Empfänger                                                   |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------- |
+| `antivirus_threat.detected`                                                                                           | Fehler                                | Kunde, Personal (Kundenereignisse)                          |
+| `antivirus_scan.completed` / `antivirus_scan.failed`                                                                  | Erfolg / Warnung                      | Kunde, Personal (Kundenereignisse)                          |
+| `system_update.completed` / `system_update.failed`                                                                    | Erfolg / Fehler                       | Kunde, Personal (Kundenereignisse)                          |
+| `network_change.applied` / `network_change.rolled_back`, `firewall_rule.created` / `.deleted`                         | Erfolg / Warnung, Info                | Kunde, Personal (Kundenereignisse)                          |
+| `interconnect_peering.requested` / `.accepted` / `.revoked`                                                           | Info                                  | Netzwerkinhaber (beide Seiten), Personal (Kundenereignisse) |
+| `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`                             | Erfolg, Info, Fehler                  | Kunde, Personal (Kundenereignisse)                          |
+| `addon.action_performed` (nur fehlgeschlagene Hintergrundaktionen)                                                    | Fehler                                | Kunde, Personal (Kundenereignisse)                          |
+| `subscription.provisioned` / `.provision_failed`, `subscription.config_changed` / `.config_change_failed`             | Erfolg / Fehler                       | Kunde, Personal (Kundenereignisse)                          |
+| `subscription.service.suspended` / `.unsuspended`                                                                     | Warnung / Erfolg                      | Kunde, Personal (Kundenereignisse)                          |
+| `payment.succeeded` / `payment.failed`, `invoice.issued`, `offer.sent`, `document.completed`                          | Erfolg / Fehler, Info                 | Kunde, Personal (Kundenereignisse)                          |
+| `document.party.invited`                                                                                              | Info (Unterschrift angefordert)       | Die eingeladene unterzeichnende Person                      |
+| `addon.notice`                                                                                                        | Wie vom Add-on gesendet (siehe unten) | Kunde, Personal (Kundenereignisse)                          |
+| `node_agent.offline` / `.online`, `node_action.failed`                                                                | Warnung / Erfolg, Fehler              | Admins und Manager                                          |
+| `datev_export.completed` / `.failed`, `datev.debtor_range_exhausted`, `datev.creditor_range_exhausted`                | Erfolg / Fehler                       | Admins und Manager                                          |
+| `accounting.bank_import.failed`, `accounting.financial_account.sync_failed`, `spool_job.failed`                       | Fehler, Warnung                       | Admins und Manager                                          |
+| `search.reindex.failed`, `oss.threshold_exceeded`, `application.dependency_health_changed`, `addon.collection_failed` | Erfolg / Fehler, Warnung              | Admins und Manager                                          |
 
 Ereignisse enthalten nur IDs, Namen, Zahlen und Status (keine E-Mail-Adressen, Anschriften, Fehlertexte, Scanpfade oder Protokolle). Jedes Ereignis wird live an die verbundenen Tabs zugestellt und für seine Empfänger gespeichert (siehe [Gespeicherter Verlauf](#gespeicherter-verlauf)); [Webhooks](./webhooks.md), E-Mails (mit ihrem [Benachrichtigungsrouting](./email-notifications.md)) und die Aufgabenzentrale behalten ihre eigene Zustellung.
 
@@ -83,18 +84,21 @@ Ein Problem, das erst gespeichert wird, nachdem seine Ursache bereits als behobe
 
 Zustände ohne eigenes Entwarnungsereignis senden beim Ende einen kurzen Entwarnungshinweis (Erfolg): „Auf diesem Server sind keine offenen Bedrohungen mehr vorhanden.“, „Der residente Virenscanner (clamd) läuft wieder.“, „Die Virensignaturen sind wieder aktuell.“, „Es stehen keine Sicherheitsupdates mehr aus.“ und „Der Server muss nicht mehr neu gestartet werden.“. War keine Problembenachrichtigung offen, wird nichts gesendet.
 
-Solange ein Zustand andauert, finden Admins und Manager die betroffenen Leistungen zusätzlich bei den To-dos des [Action Centers](./action-center.md) (offene Bedrohungen, gestoppter Virenscanner, veraltete Signaturen, Neustart erforderlich, ausstehende Sicherheitsupdates); diese Einträge verschwinden von selbst, sobald der Zustand vorbei ist.
+Solange ein Zustand andauert, finden Admins und Manager die betroffenen Leistungen zusätzlich bei den To-dos des [Action Centers](./action-center.md) (offene Bedrohungen, gestoppter Virenscanner, veraltete Signaturen, Neustart erforderlich, ausstehende Sicherheitsupdates, unterbrochene Interconnect-Verbindungen); diese Einträge verschwinden von selbst, sobald der Zustand vorbei ist.
 
 ## Add-on-Hinweise
 
 Add-ons und Provider melden Befunde, ohne Empfänger zu wählen. Die integrierten Add-ons senden diese Hinweise, wenn sich ein Zustand ändert:
 
-| Code                                      | Anzeige | Wann                                                    |
-| ----------------------------------------- | ------- | ------------------------------------------------------- |
-| `update_manager.security_updates_pending` | Warnung | Sicherheitsupdates sind verfügbar geworden (mit Anzahl) |
-| `update_manager.reboot_required`          | Warnung | Der Server braucht nach Updates einen Neustart          |
-| `antivirus.daemon_inactive`               | Fehler  | Der ClamAV-Daemon wurde beendet (Daemon-Modus)          |
-| `antivirus.signatures_outdated`           | Warnung | Die Virensignaturen sind älter als 3 Tage               |
+| Code                                      | Anzeige | Wann                                                                                                 |
+| ----------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `update_manager.security_updates_pending` | Warnung | Sicherheitsupdates sind verfügbar geworden (mit Anzahl)                                              |
+| `update_manager.reboot_required`          | Warnung | Der Server braucht nach Updates einen Neustart                                                       |
+| `antivirus.daemon_inactive`               | Fehler  | Der ClamAV-Daemon wurde beendet (Daemon-Modus)                                                       |
+| `antivirus.signatures_outdated`           | Warnung | Die Virensignaturen sind älter als 3 Tage                                                            |
+| `interconnect.join_failed`                | Fehler  | Der Server konnte seinem Interconnect-Netzwerk nicht beitreten                                       |
+| `interconnect.link_down`                  | Warnung | Eine Interconnect-Verbindung des Servers ist unterbrochen (endet, wenn alle Verbindungen aktiv sind) |
+| `interconnect.wireguard_unavailable`      | Warnung | WireGuard ist auf dem Server nicht verfügbar (Kernelmodul, z. B. RHEL-84185)                         |
 
 Module [dynamischer Provider-Plugins](./dynamic-provider-plugins.md) (Add-on-, Provider-, Integrated-Stack- und Skriptmodule) erhalten in ihren Lifecycle-, Job-, Zähler- und Metrikkontexten eine optionale `notify`-Funktion; integrierte Contributor injizieren `BillingNotificationSink`:
 

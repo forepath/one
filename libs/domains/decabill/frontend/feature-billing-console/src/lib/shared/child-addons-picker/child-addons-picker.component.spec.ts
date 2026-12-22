@@ -55,6 +55,18 @@ describe('ChildAddonsPickerComponent', () => {
     expect(el.querySelector('#testChildAddonMandatory_b')).toBeNull();
   });
 
+  it('shows required modules locked with the required-module hint', () => {
+    const { fixture, host, el } = render();
+
+    host.declared.set([{ addonId: 'd', mandatory: true, declared: true, dependency: true }]);
+    fixture.detectChanges();
+
+    const hint = el.querySelector('[data-testid="child-addon-d"] [data-testid="child-addon-declared-hint"]');
+
+    expect(hint?.textContent).toContain('Required by the module');
+    expect((el.querySelector('#testChildAddon_d') as HTMLInputElement).disabled).toBe(true);
+  });
+
   it('emits the toggled selection and ignores declared children', () => {
     const { host, picker } = render();
 

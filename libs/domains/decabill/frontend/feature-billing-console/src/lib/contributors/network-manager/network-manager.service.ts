@@ -79,6 +79,18 @@ export class NetworkManagerService {
         return this.http.put<NetworkChangeResult>(`${base}/interfaces/${id(change.interface)}/state`, {
           state: change.state,
         });
+      case 'createBond':
+        return this.http.post<NetworkChangeResult>(`${base}/bonds`, change.bond);
+      case 'updateBond':
+        return this.http.patch<NetworkChangeResult>(`${base}/bonds/${id(change.entryId)}`, change.bond);
+      case 'deleteBond':
+        return this.http.delete<NetworkChangeResult>(`${base}/bonds/${id(change.entryId)}`);
+      case 'createVlan':
+        return this.http.post<NetworkChangeResult>(`${base}/vlans`, change.vlan);
+      case 'updateVlan':
+        return this.http.patch<NetworkChangeResult>(`${base}/vlans/${id(change.entryId)}`, change.vlan);
+      case 'deleteVlan':
+        return this.http.delete<NetworkChangeResult>(`${base}/vlans/${id(change.entryId)}`);
     }
   }
 }

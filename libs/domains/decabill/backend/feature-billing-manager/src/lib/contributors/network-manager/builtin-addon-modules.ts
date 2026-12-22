@@ -76,6 +76,12 @@ export function createBuiltinAddonModules(deps: NetworkManagerModuleDeps = {}): 
             },
           ]
         : [],
+      // Dependents (e.g. Interconnect) wait for the tooling: ready once installed, failed after a failed install.
+      async readiness(ctx) {
+        if (!networkManager || !ctx.subscriptionItemId) return 'ready';
+
+        return await networkManager.readiness(ctx.subscriptionId, ctx.subscriptionItemId);
+      },
       async provision(ctx): Promise<void> {
         // Background install: must not hold up provisioning; failures are reported as collection failures.
         await networkManager?.startProvisionInstall(ctx.subscriptionId, ctx.subscriptionItemId);

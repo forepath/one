@@ -78,4 +78,26 @@ describe('SubscriptionAddonsRepository', () => {
     await expect(repository.countByAddonId('a-1')).resolves.toBe(3);
     expect(typeorm.count).toHaveBeenCalledWith({ where: { addonId: 'a-1' } });
   });
+
+  it('findActiveModuleKeysForUser scopes by user, tenant, module add-ons and live statuses', async () => {
+    const qb = {
+      innerJoin: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getRawMany: jest.fn().mockResolvedValue([{ moduleKey: 'mesh' }, { moduleKey: null }]),
+    };
+    const withQb = new SubscriptionAddonsRepository({ createQueryBuilder: jest.fn().mockReturnValue(qb) } as never);
+
+    await expect(withQb.findActiveModuleKeysForUser('u-1', ['mesh', 'other'])).resolves.toEqual(['mesh']);
+    expect(qb.where).toHaveBeenCalledWith('subscription.user_id = :userId', { userId: 'u-1' });
+    expect(qb.andWhere).toHaveBeenCalledWith('addon.tenant_id = :tenantId', { tenantId: 'default' });
+    expect(qb.andWhere).toHaveBeenCalledWith("addon.implementation_type = 'module'");
+    expect(qb.andWhere).toHaveBeenCalledWith('addon.module_key IN (:...candidates)', { candidates: ['mesh', 'other'] });
+    expect(qb.andWhere).toHaveBeenCalledWith('sa.status IN (:...statuses)', { statuses: ['pending', 'active'] });
+
+    await expect(withQb.findActiveModuleKeysForUser('', ['mesh'])).resolves.toEqual([]);
+    await expect(withQb.findActiveModuleKeysForUser('u-1', [])).resolves.toEqual([]);
+    expect(qb.getRawMany).toHaveBeenCalledTimes(1);
+  });
 });

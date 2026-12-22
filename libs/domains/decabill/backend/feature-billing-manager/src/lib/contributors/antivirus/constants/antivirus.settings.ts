@@ -1,7 +1,7 @@
 import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
 
 /**
- * Console settings of the Antivirus add-on (Administration → Settings → Providers → Add-ons → Antivirus). Labels are
+ * Console settings of the Antivirus add-on (Administration → Settings → Add-ons → Antivirus). Labels are
  * localized by the Antivirus console module; `title` / `description` are the API fallbacks.
  */
 export const ANTIVIRUS_SETTINGS: readonly ProviderSettingDefinition[] = [

@@ -39,3 +39,14 @@ regexes = [
   # Cloudflare Turnstile documented always-pass test secret
   '''^1x0{33}AA$''',
 ]
+
+[[allowlists]]
+description = 'Code identifier misread as generic-api-key (X25519 key length check in the WireGuard key helper, commit f748ba0 of #848; the constant is renamed since)'
+condition = 'AND'
+paths = [
+  '''(^|/)contributors/interconnect/utils/wireguard-keys\.ts$''',
+]
+regexTarget = 'secret'
+regexes = [
+  '''^pkcs8\.length$''',
+]

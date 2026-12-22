@@ -96,7 +96,7 @@ Messwerte für die Diagramme werden **nicht** beim Öffnen des Tabs oder des sta
 | SSH-Parallelität      | `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY` (Standard `3`)                                                                                         |
 | Persistenz            | `billing_container_stats_samples` (aufbewahrt `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS`, Standard `30`) und `billing_container_stats_summaries` |
 
-Die drei Einstellungen deklariert das Add-on-Modul; sie stehen unter **Administration → Einstellungen → Anbieter → Add-ons → Container Manager**.
+Die drei Einstellungen deklariert das Add-on-Modul; sie stehen unter **Administration → Einstellungen → Add-ons → Container Manager**.
 
 Voraussetzungen (im Zweifel abgelehnt): aktiver Abonnementstatus, `provisioningStatus === active`, Provider-Referenz, literale öffentliche IPv4/IPv6, SSH-Schlüssel und ein **aktives** Modul-Add-on `container-manager`. Benutzerdefinierte script-Hosts werden nur einbezogen, wenn dieses Add-on im Abonnement enthalten ist.
 

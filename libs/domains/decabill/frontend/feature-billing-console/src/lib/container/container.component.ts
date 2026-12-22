@@ -15,6 +15,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/ro
 import {
   BillingCapabilitiesFacade,
   CartFacade,
+  ContributorNavigationFacade,
   CustomerProfileFacade,
   EmployeeProfileFacade,
   OffersFacade,
@@ -60,13 +61,18 @@ import { combineLatest, distinctUntilChanged, filter, map, startWith } from 'rxj
 
 import { CartPanelComponent } from '../cart/cart-panel/cart-panel.component';
 import { CartToggleComponent } from '../cart/cart-toggle/cart-toggle.component';
-import { collectContributorNavItems } from '../contributors/contributor-ui.registry';
+import {
+  collectContributorNavItems,
+  collectContributorPages,
+  contributorPageNavItems,
+} from '../contributors/contributor-ui.registry';
 import type { ContributorNavItem } from '../contributors/contributor-ui.types';
 import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import { CustomerEventsPreferenceComponent } from '../notifications/customer-events-preference/customer-events-preference.component';
 import { ThemeService } from '../theme.service';
 
 import { CONSOLE_MODE_HOME, isAppsAdminUrl, nextConsoleMode, type ConsoleMode } from './console-mode';
+import { extensionsNavItems, isContributorPageUrl } from './contributor-page-nav';
 import { contributorNavLinkActive } from './nav-link-active';
 
 @Component({
@@ -110,6 +116,7 @@ export class BillingConsoleContainerComponent implements OnInit {
   private readonly actionCenterFacade = inject(ActionCenterFacade);
   private readonly notificationCenterFacade = inject(NotificationCenterFacade);
   private readonly cartFacade = inject(CartFacade);
+  private readonly contributorNavigationFacade = inject(ContributorNavigationFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -152,7 +159,18 @@ export class BillingConsoleContainerComponent implements OnInit {
   /** True when Personal Access Tokens UI is available (users, oidc or saml; not api-key / mtls). */
   readonly isPatUiEnabled = !usesStaticCredential(this.authEnvironment.authentication.type);
 
+  /** @deprecated Static contributor items (`navItems`); customer add-on areas are listed in the dashboard's "Add-ons" tab. */
   readonly contributorCustomerNavItems = collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
+
+  private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
+
+  /** Add-on entries of the admin "Extensions" area. */
+  private readonly addonAdminNavItems = toSignal(
+    this.contributorNavigationFacade.adminEntries$.pipe(
+      map((entries) => contributorPageNavItems(entries, this.contributorPages.admin, 'admin')),
+    ),
+    { initialValue: [] as ContributorNavItem[] },
+  );
 
   /**
    * True when on the main clients mask (not editor, deployments, etc.)
@@ -182,6 +200,7 @@ export class BillingConsoleContainerComponent implements OnInit {
             url.includes('/settings/tokens') ||
             url.includes('/settings/apps') ||
             isAppsAdminUrl(url) ||
+            isContributorPageUrl(url) ||
             url.includes('/settings/security'),
         ),
       ),
@@ -202,6 +221,7 @@ export class BillingConsoleContainerComponent implements OnInit {
         this.router.url.includes('/settings/tokens') ||
         this.router.url.includes('/settings/apps') ||
         isAppsAdminUrl(this.router.url) ||
+        isContributorPageUrl(this.router.url) ||
         this.router.url.includes('/settings/security'),
     },
   );
@@ -478,9 +498,11 @@ export class BillingConsoleContainerComponent implements OnInit {
           }
 
           this.offersFacade.loadOffersSummary({ silent: true });
+          this.contributorNavigationFacade.load();
         } else {
           this.customerProfileFacade.clearCustomerProfile();
           this.offersFacade.clearOffers();
+          this.contributorNavigationFacade.clear();
         }
       });
 
@@ -1011,7 +1033,10 @@ export class BillingConsoleContainerComponent implements OnInit {
         icon: 'bi-plugin',
         title: $localize`:@@featureContainer-navGroupExtensionsTitle:Extensions`,
         label: $localize`:@@featureContainer-navGroupExtensions:Extensions`,
-        items: collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).admin,
+        items: extensionsNavItems(
+          collectContributorNavItems(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).admin,
+          this.addonAdminNavItems(),
+        ),
       },
       {
         key: 'system',
@@ -1036,7 +1061,7 @@ export class BillingConsoleContainerComponent implements OnInit {
     { initialValue: this.router.url },
   );
 
-  /** Orders entry: `/orders/…` and the service pages of a subscription (`/subscriptions/:id/services/:itemId`). */
+  /** Orders entry: `/orders/…`, the service pages of a subscription (`/subscriptions/:id/services/:itemId`) and add-on pages (`/addons/…`). */
   readonly isOrdersRouteActive = computed(() => this.isOrdersNavUrl(this.currentUrl()));
 
   setNavGroupOpen(key: string, open: boolean): void {
@@ -1069,7 +1094,13 @@ export class BillingConsoleContainerComponent implements OnInit {
   private isOrdersNavUrl(url: string): boolean {
     const path = url.split(/[?#]/)[0] ?? url;
 
-    return path === '/orders' || path.startsWith('/orders/') || path.startsWith('/subscriptions/');
+    // Add-on pages (`/addons/<id>`, e.g. Interconnect's networks) belong to ordered services like the service pages.
+    return (
+      path === '/orders' ||
+      path.startsWith('/orders/') ||
+      path.startsWith('/subscriptions/') ||
+      path.startsWith('/addons/')
+    );
   }
 
   private isAccountNavUrl(url: string): boolean {

@@ -1,10 +1,18 @@
-import { OVERVIEW } from '../state/network-manager.test-fixtures';
+import { LINKS_OVERVIEW, OVERVIEW, OWNED_OVERVIEW } from '../state/network-manager.test-fixtures';
 
 import {
+  bondMemberCandidates,
+  bondModeFields,
+  defaultVlanName,
+  looksLikeBondName,
+  looksLikeVlanName,
+  parseOptionalInt,
+  vlanParentCandidates,
   buildEnablePortOptions,
   buildNetworkGroups,
   changeStatusTone,
   formatBytes,
+  formatRuleInterfaces,
   looksLikeAddress,
   looksLikePort,
   sameView,
@@ -27,6 +35,7 @@ const LABELS: NetworkListLabels = {
     policy: 'Policy rules',
     forwarding: 'Forwarding and NAT',
     history: 'Recent changes',
+    links: 'Bonds and VLANs',
   },
   active: 'Active',
   inactive: 'Inactive',
@@ -37,6 +46,7 @@ const LABELS: NetworkListLabels = {
   forwardingOn: 'Forwarding on',
   forwardingOff: 'Forwarding off',
   pendingRollback: 'Rollback pending',
+  decabill: 'Decabill',
 };
 
 describe('network-manager-tab.utils', () => {
@@ -51,15 +61,16 @@ describe('network-manager-tab.utils', () => {
       state: { tone: 'success' },
     });
     expect(groups[0].rows[1].count).toBe(4);
-    expect(groups[1].rows.map((row) => row.title)).toEqual(['eth0', 'enp7s0', 'lo']);
-    expect(groups[1].rows[0]).toMatchObject({
+    expect(groups[1].rows.map((row) => row.title)).toEqual(['Bonds and VLANs', 'eth0', 'enp7s0', 'lo']);
+    expect(groups[1].rows[0]).toMatchObject({ ref: { type: 'links' }, count: 0 });
+    expect(groups[1].rows[1]).toMatchObject({
       meta: '203.0.113.10/32, 203.0.113.99/32',
       aside: 'Primary',
       count: null,
       state: { label: 'Up' },
     });
-    expect(groups[1].rows[1].state).toEqual({ label: 'Down', tone: 'neutral' });
-    expect(groups[1].rows[2].state).toBeNull();
+    expect(groups[1].rows[2].state).toEqual({ label: 'Down', tone: 'neutral' });
+    expect(groups[1].rows[3].state).toBeNull();
     expect(buildNetworkGroups(null, '', LABELS)).toEqual([]);
   });
 
@@ -67,7 +78,7 @@ describe('network-manager-tab.utils', () => {
     const groups = buildNetworkGroups(OVERVIEW, 'enp7', LABELS);
 
     expect(groups).toEqual([
-      expect.objectContaining({ type: 'interfaces', total: 3, rows: [expect.objectContaining({ title: 'enp7s0' })] }),
+      expect.objectContaining({ type: 'interfaces', total: 4, rows: [expect.objectContaining({ title: 'enp7s0' })] }),
     ]);
     expect(
       buildNetworkGroups({ ...OVERVIEW, firewall: { ...OVERVIEW.firewall, active: null } }, 'no firewall', LABELS)[0]
@@ -99,5 +110,65 @@ describe('network-manager-tab.utils', () => {
     expect(sameView({ type: 'interface', id: 'eth0' }, { type: 'interface', id: 'eth0' })).toBe(true);
     expect(sameView({ type: 'interface', id: 'eth0' }, { type: 'interface', id: 'lo' })).toBe(false);
     expect(sortInterfaces(OVERVIEW.interfaces).map((iface) => iface.name)).toEqual(['eth0', 'enp7s0', 'lo']);
+  });
+
+  it('shows the owner of module interfaces as the row chip and formats rule interfaces', () => {
+    const interfaces = buildNetworkGroups(OWNED_OVERVIEW, '', LABELS).find((group) => group.type === 'interfaces');
+
+    expect(interfaces?.rows.find((row) => row.title === 'dic-0a1b2c3d')?.aside).toBe('Interconnect');
+    expect(interfaces?.rows.find((row) => row.title === 'eth0')?.aside).toBe(LABELS.primary);
+    expect(formatRuleInterfaces({ chain: 'forward', inInterface: 'dic-*', outInterface: null }, 'Any')).toBe(
+      'dic-* > Any',
+    );
+    expect(formatRuleInterfaces({ chain: 'input', inInterface: 'enp7s0', outInterface: null }, 'Any')).toBe('enp7s0');
+    expect(formatRuleInterfaces({ chain: 'input', inInterface: null, outInterface: null }, 'Any')).toBe('Any');
+  });
+
+  describe('bonds and VLANs', () => {
+    it('lists the bonds and VLANs view first in the interfaces group and marks Decabill interfaces', () => {
+      const interfaces = buildNetworkGroups(LINKS_OVERVIEW, '', LABELS).find((group) => group.type === 'interfaces');
+
+      expect(interfaces?.rows[0]).toMatchObject({ ref: { type: 'links' }, count: 5 });
+      expect(interfaces?.rows.find((row) => row.title === 'bond1')?.aside).toBe('Decabill');
+      expect(interfaces?.rows.find((row) => row.title === 'bond0')?.aside).toBe('Primary');
+      expect(interfaces?.rows.find((row) => row.title === 'eth2')?.aside).toBeNull();
+    });
+
+    it('offers free physical / dummy members only (never the primary, enslaved, owned or tagged interfaces)', () => {
+      expect(bondMemberCandidates(LINKS_OVERVIEW, null).map((iface) => iface.name)).toEqual(['eth2', 'dummy2']);
+      expect(
+        bondMemberCandidates(LINKS_OVERVIEW, { name: 'bond1', members: ['dummy0', 'dummy1'] }).map(
+          (iface) => iface.name,
+        ),
+      ).toEqual(['eth2', 'dummy0', 'dummy1', 'dummy2']);
+    });
+
+    it('offers Ethernet-type VLAN parents incl. Layer-2 tunnels, never bond members or Layer-3 links', () => {
+      expect(vlanParentCandidates(LINKS_OVERVIEW).map((iface) => iface.name)).toEqual([
+        'bond0',
+        'eth2',
+        'dummy2',
+        'bond1',
+        'dic-0a1b2c3d',
+      ]);
+    });
+
+    it('shows mode-dependent fields and validates names and numbers', () => {
+      expect(bondModeFields('active-backup')).toEqual({ primary: true, lacpRate: false, xmitHashPolicy: false });
+      expect(bondModeFields('802.3ad')).toEqual({ primary: false, lacpRate: true, xmitHashPolicy: true });
+      expect(bondModeFields('balance-tlb')).toEqual({ primary: true, lacpRate: false, xmitHashPolicy: true });
+      expect(bondModeFields('broadcast')).toEqual({ primary: false, lacpRate: false, xmitHashPolicy: false });
+      expect(defaultVlanName('eth0', 100)).toBe('eth0.100');
+      expect(defaultVlanName('dic-0a1b2c3d', 4000)).toBeNull();
+      expect(defaultVlanName('', 5)).toBeNull();
+      expect(looksLikeBondName('bond1')).toBe(true);
+      expect(looksLikeBondName('Bond 1')).toBe(false);
+      expect(looksLikeVlanName('eth0.100')).toBe(true);
+      expect(looksLikeVlanName('a;b')).toBe(false);
+      expect(parseOptionalInt('', 1, 10)).toBeUndefined();
+      expect(parseOptionalInt('5', 1, 10)).toBe(5);
+      expect(parseOptionalInt('11', 1, 10)).toBeNull();
+      expect(parseOptionalInt('x', 1, 10)).toBeNull();
+    });
   });
 });

@@ -184,6 +184,44 @@ describe('Decabill action center sources', () => {
     );
   });
 
+  it('lists servers with Interconnect links that are down (either end, active add-on only)', async () => {
+    const { runner, captured } = recordingRunner((sql) =>
+      sql.includes('billing_interconnect_links')
+        ? [
+            {
+              id: 'item-4',
+              subscription_id: 'sub-4',
+              number: 'SUB-4',
+              label: 'db-1',
+              customer: 'ACME',
+              count: '2',
+              at: new Date('2026-12-22T09:00:00Z'),
+              total: '1',
+            },
+          ]
+        : [],
+    );
+    const groups = await new BillingServicesActionSource(runner as never).collect(context);
+
+    expect(groups.map((group) => [group.type, group.severity, group.category, group.total])).toEqual([
+      ['decabill.services.interconnect_link_down', 'warning', 'subscriptions', 1],
+    ]);
+    expect(groups[0].items[0].params).toEqual({
+      subscriptionId: 'sub-4',
+      itemId: 'item-4',
+      number: 'SUB-4',
+      label: 'db-1',
+      customer: 'ACME',
+      count: 2,
+    });
+
+    const sql = captured.find((entry) => entry.sql.includes('billing_interconnect_links'))?.sql ?? '';
+
+    expect(sql).toContain("l.status = 'down'");
+    expect(sql).toContain('m.id = l.member_a_id OR m.id = l.member_b_id');
+    expect(sql).toContain("ad.module_key = 'interconnect'");
+  });
+
   it('lists failed spool jobs and letters that need attention', async () => {
     const { runner } = recordingRunner((sql) =>
       sql.includes('billing_spool_jobs')

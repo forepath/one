@@ -72,6 +72,7 @@ export class AddonsController {
       key: string;
       displayName: string;
       childAddons: Array<{ addonKey: string; mandatory: boolean }>;
+      requiredModules: Array<{ moduleKey: string }>;
       meters: Array<{
         key: string;
         name: string;

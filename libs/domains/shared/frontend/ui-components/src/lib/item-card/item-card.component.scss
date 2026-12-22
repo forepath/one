@@ -109,3 +109,26 @@
     margin-bottom: 0;
   }
 }
+
+// Alert strips (`fpc-alert flush`) at the start / end of the body attach to the card's edge, like in other padded
+// containers (global strip rules in styles/_utilities.scss): they bleed over the body padding and drop the border on
+// that side, so the header's bottom border / the card's own border closes them (no double line, no gap around them).
+// The extra element selector outranks the `:last-child` margin reset above.
+:host ::ng-deep .fpc-item-card__body > fpc-alert.fpc-alert--flush:first-child {
+  --fpc-alert-strip-border-top: 0;
+  margin-top: -0.75rem;
+  margin-inline: -1rem;
+}
+
+:host ::ng-deep .fpc-item-card__body > fpc-alert.fpc-alert--flush:last-child {
+  --fpc-alert-strip-border-bottom: 0;
+  margin-bottom: -0.75rem !important;
+  margin-inline: -1rem;
+}
+
+// A flush body has no padding to bleed over.
+:host(.fpc-item-card--flush) ::ng-deep .fpc-item-card__body > fpc-alert.fpc-alert--flush:is(:first-child, :last-child) {
+  margin-inline: 0;
+  margin-top: 0;
+  margin-bottom: 0 !important;
+}

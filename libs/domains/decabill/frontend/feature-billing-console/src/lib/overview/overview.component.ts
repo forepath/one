@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   BackordersFacade,
   BillingDashboardSocketFacade,
@@ -26,11 +26,14 @@ import {
   type ServerInfoResponse,
   type SubscriptionResponse,
   type SubscriptionWithServerInfo,
+  ContributorNavigationFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import type { Environment } from '@forepath/decabill/frontend/util-configuration';
 import { ENVIRONMENT, resolveApiWebsocketUrl } from '@forepath/decabill/frontend/util-configuration';
 import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
+  FpcTabGroupComponent,
+  FpcTabComponent,
   FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -62,6 +65,12 @@ import {
   getProvisioningStatusBadgeTone,
   getProvisioningStatusLabel,
 } from '../billing-status-labels';
+import {
+  collectContributorPages,
+  contributorAreaRows,
+  type ContributorAreaRow,
+} from '../contributors/contributor-ui.registry';
+import { FIRST_PARTY_CONTRIBUTOR_UI_MODULES } from '../contributors/first-party-contributor-ui.modules';
 import {
   dbBulkSummary,
   dbCopyIdItem,
@@ -97,6 +106,8 @@ import { provisioningState, suspendedState } from '../shared/table-states';
     FpcSummaryBarComponent,
     FpcSummaryCardComponent,
     FpcSummaryCardValueDirective,
+    FpcTabComponent,
+    FpcTabGroupComponent,
     FpcModalComponent,
     FpcModalFooterDirective,
   ],
@@ -165,7 +176,7 @@ export class OverviewComponent implements OnInit {
     }),
   );
 
-  readonly cloudInstancesLabel = $localize`:@@featureOverview-cloudInstances:Cloud instances`;
+  readonly cloudInstancesLabel = $localize`:@@featureOverview-cloudInstances:Services`;
   readonly sshGrantedLabel = $localize`:@@featureOverview-sshAccessGrantedBadge:SSH access granted`;
   readonly startLabel = $localize`:@@featureOverview-serverStartButtonTitle:Start server`;
   readonly stopLabel = $localize`:@@featureOverview-serverStopButtonTitle:Stop server`;
@@ -179,7 +190,7 @@ export class OverviewComponent implements OnInit {
       ? `/subscriptions/${encodeURIComponent(item.subscription.id)}/services/${encodeURIComponent(item.itemId)}?from=dashboard`
       : null;
 
-  /** Cloud instances: State · Instance · service · server type / location · hostname · IPs. */
+  /** Services: state, service, plan service, server type / location, hostname, IPs. */
   readonly instanceColumns: FpcTableColumn<SubscriptionWithServerInfo>[] = [
     {
       id: 'state',
@@ -189,7 +200,7 @@ export class OverviewComponent implements OnInit {
     },
     {
       id: 'name',
-      label: $localize`:@@featureOverview-colInstance:Instance`,
+      label: $localize`:@@featureOverview-colInstance:Service`,
       value: (item) => this.instanceDisplayTitle(item),
       required: true,
       priority: 1,
@@ -206,7 +217,7 @@ export class OverviewComponent implements OnInit {
       value: (item) =>
         [item.serviceTypeName, item.serverInfo ? this.serverLocationLabel(item.serverInfo.metadata) : null]
           .filter((part): part is string => !!part)
-          .join(' · '),
+          .join(', '),
       priority: 2,
     },
     {
@@ -335,7 +346,58 @@ export class OverviewComponent implements OnInit {
   readonly isServerStatusTransitional = isBillingServerStatusTransitional;
   readonly serverLocationLabel = getBillingServerLocationLabel;
   readonly pageTitle = $localize`:@@featureOverview-title:Dashboard`;
-  readonly searchInstancesPlaceholder = $localize`:@@featureOverview-searchInstances:Search cloud instances`;
+
+  // --- Tabs: services and the add-on areas with their own page (e.g. Interconnect's networks) ---------------------
+  private readonly route = inject(ActivatedRoute);
+  private readonly contributorNavigationFacade = inject(ContributorNavigationFacade);
+  private readonly contributorPages = collectContributorPages(FIRST_PARTY_CONTRIBUTOR_UI_MODULES).customer;
+
+  /** Add-on areas the backend lists for the user that have a console page. */
+  readonly addonAreas = toSignal(
+    this.contributorNavigationFacade.customerEntries$.pipe(
+      map((entries) => contributorAreaRows(entries, this.contributorPages, 'customer')),
+    ),
+    { initialValue: [] as ContributorAreaRow[] },
+  );
+  private readonly requestedTab = toSignal(this.route.queryParamMap.pipe(map((params) => params.get('tab'))), {
+    initialValue: null,
+  });
+  /** `addons` only while there is an add-on area; the tab bar is hidden otherwise. */
+  readonly activeTab = computed<'services' | 'addons'>(() =>
+    this.requestedTab() === 'addons' && this.addonAreas().length > 0 ? 'addons' : 'services',
+  );
+  readonly servicesTabLabel = $localize`:@@featureOverview-tabServices:Services`;
+  readonly addonsTabLabel = $localize`:@@featureOverview-tabAddons:Add-ons`;
+  readonly addonAreasLabel = $localize`:@@featureOverview-addonAreas:Add-on areas`;
+  readonly searchAddonAreasPlaceholder = $localize`:@@featureOverview-searchAddonAreas:Search add-ons`;
+  readonly addonAreaRowId = (row: ContributorAreaRow): string => row.id;
+  readonly addonAreaLink = (row: ContributorAreaRow): string => row.link;
+  readonly addonAreaColumns: FpcTableColumn<ContributorAreaRow>[] = [
+    {
+      id: 'area',
+      label: $localize`:@@featureOverview-colAddonArea:Area`,
+      value: (row) => row.label,
+      sortable: true,
+      required: true,
+    },
+    {
+      id: 'addon',
+      label: $localize`:@@featureOverview-colAddon:Add-on`,
+      value: (row) => row.moduleName,
+      sortable: true,
+      priority: 1,
+    },
+  ];
+
+  onTabChange(id: string | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: id === 'addons' ? 'addons' : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+  readonly searchInstancesPlaceholder = $localize`:@@featureOverview-searchInstances:Search services`;
   readonly activePlansLabel = $localize`:@@featureOverview-activePlans:Active plans`;
   readonly activeProjectsLabel = $localize`:@@featureOverview-projects:Active projects`;
   readonly backordersLabel = $localize`:@@featureOverview-backorders:Backorders`;

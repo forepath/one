@@ -55,6 +55,17 @@ describe('NetworkManagerHostService', () => {
     expect(nodeExecution.exec.mock.calls[0][2]).not.toHaveProperty('mode');
   });
 
+  it('runs sensitive changes as sensitive executions (the confirmation carries no secrets)', async () => {
+    nodeExecution.exec
+      .mockResolvedValueOnce({ code: 0, stdout: 'NETWORK_CHANGE_APPLIED\n', transport: 'agent' })
+      .mockResolvedValueOnce({ code: 0, stdout: 'NETWORK_CHANGE_CONFIRMED\n', transport: 'agent' });
+
+    await service.applyWithConfirmation(item as never, { ...change, sensitive: true });
+
+    expect(nodeExecution.exec.mock.calls[0][2]).toMatchObject({ sensitive: true });
+    expect(nodeExecution.exec.mock.calls[1][2]).not.toHaveProperty('sensitive');
+  });
+
   it('never confirms a change whose run was interrupted', async () => {
     nodeExecution.exec.mockRejectedValueOnce(new Error('connection reset'));
 
@@ -136,5 +147,26 @@ describe('NetworkManagerHostService', () => {
     await jest.runAllTimersAsync();
 
     expect(onFailure).toHaveBeenCalledWith(expect.any(Error));
+  });
+
+  it('records install failures for the readiness and clears them on the next install', async () => {
+    const other = { ...item, id: 'item-2' };
+
+    nodeExecution.exec.mockResolvedValue({ code: 1, stdout: '', transport: 'ssh' });
+    service.startTooling(other as never, 'install');
+    expect(service.toolingRunKind('item-2')).toBe('install');
+    await service.waitForTooling('item-2');
+    await jest.runAllTimersAsync();
+
+    expect(service.toolingRunKind('item-2')).toBeNull();
+    expect(service.toolingFailure('item-2')).toMatchObject({ message: expect.stringContaining('install failed') });
+
+    nodeExecution.exec.mockResolvedValue({ code: 0, stdout: 'NETWORK_TOOLING_READY\n', transport: 'ssh' });
+    service.startTooling(other as never, 'install');
+    expect(service.toolingFailure('item-2')).toBeNull();
+    await service.waitForTooling('item-2');
+    await jest.runAllTimersAsync();
+    expect(service.toolingFailure('item-2')).toBeNull();
+    await expect(service.waitForTooling('item-2')).resolves.toBeUndefined();
   });
 });

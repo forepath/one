@@ -2,18 +2,21 @@ import {
   MAX_CHILD_ADDON_DEPTH,
   type AddonRequirement,
   type ChildAddonLink,
+  type ConfigChangeLockedAddon,
   type PlanAddonOptionDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 
 /**
  * Selected addons of a configuration change that stay required and cannot be unticked: plan-mandatory addons,
- * mandatory children of the provisioning option and mandatory children of other selected addons. Addons that are not
- * selected are never locked (the change does not add required addons the subscription lacks).
+ * mandatory children of the provisioning option, mandatory children and required modules of other selected addons
+ * and the server's locks (`lockedAddons`: module guards, with their reason). Addons that are not selected are never
+ * locked (the change does not add required addons the subscription lacks).
  */
 export function configChangeAddonLocks(
   selected: Iterable<string>,
   options: PlanAddonOptionDto[],
   provisioningChildAddons?: ChildAddonLink[],
+  lockedAddons?: ConfigChangeLockedAddon[],
 ): Map<string, AddonRequirement[]> {
   const selectedIds = new Set(selected);
   const locked = new Map<string, AddonRequirement[]>();
@@ -42,8 +45,19 @@ export function configChangeAddonLocks(
 
     for (const link of option.childAddons ?? []) {
       if (link.mandatory && link.addonId !== option.id) {
-        lock(link.addonId, { kind: 'addon', addonId: option.id });
+        lock(
+          link.addonId,
+          link.dependency ? { kind: 'dependency', addonId: option.id } : { kind: 'addon', addonId: option.id },
+        );
       }
+    }
+  }
+
+  // Server locks of the current state: "required by" locks are already covered by the links above while the dependent
+  // stays selected; module guard refusals always apply.
+  for (const entry of lockedAddons ?? []) {
+    if (entry.code !== 'CONFIG_CHANGE_ADDON_REQUIRED') {
+      lock(entry.addonId, { kind: 'guard', code: entry.code, reason: entry.reason });
     }
   }
 
@@ -89,7 +103,7 @@ export function addConfigChangeAddon(
 
 /**
  * Selection after unticking an addon: its mandatory children (transitively) are unticked too unless something else
- * still requires them (the server cascades removals the same way).
+ * still requires them (the server cascades removals the same way). Required modules (dependency links) stay ticked.
  */
 export function removeConfigChangeAddon(
   selected: Iterable<string>,
@@ -106,7 +120,7 @@ export function removeConfigChangeAddon(
     }
 
     for (const link of byId.get(id)?.childAddons ?? []) {
-      if (link.mandatory && !candidates.has(link.addonId) && link.addonId !== addonId) {
+      if (link.mandatory && !link.dependency && !candidates.has(link.addonId) && link.addonId !== addonId) {
         candidates.add(link.addonId);
         collect(link.addonId, depth + 1);
       }

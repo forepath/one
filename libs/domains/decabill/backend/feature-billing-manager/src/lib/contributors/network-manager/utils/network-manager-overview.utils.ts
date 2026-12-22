@@ -1,17 +1,23 @@
 import type { NetworkFirewallBackend } from '../constants/network-manager.constants';
 import type {
   NetworkAddressDto,
+  NetworkBondDto,
   NetworkFirewallRuleDto,
   NetworkInterfaceDto,
   NetworkMasqueradeDto,
   NetworkRouteDto,
+  NetworkVlanDto,
 } from '../dto/network-manager.dto';
 
 import {
+  ETHERNET_INTERFACE_KINDS,
+  classifyPrivateNetworks,
+  mergeLinkDetails,
   parseFirewallBackends,
   parseFirewalldListAll,
   parseForwarding,
   parseIpAddrJson,
+  parseIpLinkJson,
   parseIpRouteJson,
   parseIpRuleJson,
   parseNetworkStack,
@@ -25,21 +31,33 @@ import {
   resolveDefaultFirewallBackend,
   resolvePrimaryInterface,
   splitDetectSections,
+  ufwInterfaceName,
   type DetectedFirewallBackend,
   type DetectedInterface,
   type DetectedListeningPort,
   type DetectedPolicyRule,
+  type DetectedPrivateNetwork,
   type DetectedRoute,
   type UfwAddedRule,
   type UfwStatusRule,
 } from './network-manager-detect.utils';
-import { buildFirewalldRichRules, buildNftRule, parseNftDecabillRuleIds } from './network-manager-firewall.utils';
+import {
+  buildFirewalldRichRules,
+  buildNftRule,
+  describeFirewalldRule,
+  firewalldRuleKind,
+  parseNftDecabillRuleIds,
+} from './network-manager-firewall.utils';
+import { resolveNetworkInterfaceOwner, type NetworkRowOwner } from './network-manager-interface-owners.utils';
 import {
   formatRulePort,
+  ruleChain,
   type NetworkAddressSpec,
+  type NetworkBondSpec,
   type NetworkFirewallRuleSpec,
   type NetworkMasqueradeSpec,
   type NetworkRouteSpec,
+  type NetworkVlanSpec,
 } from './network-manager-validation.utils';
 
 /** Everything the detection script reports, parsed. */
@@ -63,6 +81,12 @@ export interface NetworkHostState {
   firewalld: ReturnType<typeof parseFirewalldListAll>;
   /** Permanent configuration of a firewalld that is not running (`firewall-offline-cmd --list-all`). */
   firewalldOffline: ReturnType<typeof parseFirewalldListAll>;
+  /** Decabill zone and policies of firewalld (runtime while it runs, else permanent). */
+  firewalldDecabill: {
+    zone: ReturnType<typeof parseFirewalldListAll>;
+    forwardPolicy: ReturnType<typeof parseFirewalldListAll>;
+    reversePolicy: ReturnType<typeof parseFirewalldListAll>;
+  };
   /** Decabill rule ids in firewall.nft (also while the table is not loaded). */
   nftFileRuleIds: string[];
   nftDecabillRuleIds: string[];
@@ -73,6 +97,11 @@ export interface NetworkHostState {
   pendingChangeIds: string[];
   rolledBackChangeIds: string[];
   confirmedChangeIds: string[];
+  /**
+   * Private subnets the server is attached to (see {@link classifyPrivateNetworks}); without the provider's private IP
+   * here, the module API adds it ({@link withProviderPrivateIp}).
+   */
+  privateNetworks: DetectedPrivateNetwork[];
 }
 
 export function parseNetworkHostState(stdout: string): NetworkHostState {
@@ -81,11 +110,13 @@ export function parseNetworkHostState(stdout: string): NetworkHostState {
   const backends = parseFirewallBackends(sections.fw);
   const markers = parsePendingMarkers(sections.pending);
   const os = sections.os?.trim() || null;
+  const interfaces = mergeLinkDetails(parseIpAddrJson(sections.addr), parseIpLinkJson(sections.link));
+  const primaryInterface = resolvePrimaryInterface(routes);
 
   return {
     os,
     toolingInstalled: sections.tooling?.trim() === 'installed',
-    interfaces: parseIpAddrJson(sections.addr),
+    interfaces,
     routes,
     policyRules: [...parseIpRuleJson(sections.rule4, 'ipv4'), ...parseIpRuleJson(sections.rule6, 'ipv6')],
     listeningPorts: parseSsListening(sections.listen),
@@ -100,6 +131,11 @@ export function parseNetworkHostState(stdout: string): NetworkHostState {
     ufwDefaultIncoming: parseUfwDefaultIncoming(sections.ufw),
     firewalld: parseFirewalldListAll(sections.firewalld),
     firewalldOffline: parseFirewalldListAll(sections.firewalldoff),
+    firewalldDecabill: {
+      zone: parseFirewalldListAll(sections.fwzone),
+      forwardPolicy: parseFirewalldListAll(sections.fwfwd),
+      reversePolicy: parseFirewalldListAll(sections.fwrev),
+    },
     nftFileRuleIds: parseNftDecabillRuleIds(sections.nftfile ?? ''),
     nftDecabillRuleIds: parseNftDecabillRuleIds(sections.nft ?? ''),
     nftTableText: sections.nft ?? '',
@@ -108,10 +144,32 @@ export function parseNetworkHostState(stdout: string): NetworkHostState {
       .map((line) => /^table\s+(\S+\s+\S+)$/.exec(line.trim())?.[1] ?? null)
       .filter((table): table is string => !!table),
     dockerDetected: sections.docker?.trim() === 'yes',
-    primaryInterface: resolvePrimaryInterface(routes),
+    primaryInterface,
     pendingChangeIds: markers.pending,
     rolledBackChangeIds: markers.rolledBack,
     confirmedChangeIds: markers.confirmed,
+    privateNetworks: classifyPrivateNetworks({
+      interfaces,
+      routes,
+      primaryInterface,
+      isOwnedInterface: (name) => !!resolveNetworkInterfaceOwner(name),
+    }),
+  };
+}
+
+/** Host state with the private networks re-classified including the provider's private IP. */
+export function withProviderPrivateIp(state: NetworkHostState, providerPrivateIp: string | null): NetworkHostState {
+  if (!providerPrivateIp) return state;
+
+  return {
+    ...state,
+    privateNetworks: classifyPrivateNetworks({
+      interfaces: state.interfaces,
+      routes: state.routes,
+      primaryInterface: state.primaryInterface,
+      providerPrivateIp,
+      isOwnedInterface: (name) => !!resolveNetworkInterfaceOwner(name),
+    }),
   };
 }
 
@@ -120,6 +178,8 @@ export interface ManagedRuleRow {
   backend: string;
   spec: NetworkFirewallRuleSpec;
   isProtected: boolean;
+  /** Owning module (rows created through the module API); null or absent = customer / admin rule. */
+  owner?: NetworkRowOwner | null;
 }
 
 /**
@@ -196,6 +256,10 @@ function listRules(
           port: line.port,
           source: line.source,
           comment: line.comment,
+          chain: line.route ? 'forward' : 'input',
+          inInterface: line.inInterface,
+          outInterface: line.outInterface,
+          destination: line.destination,
         }),
       );
     });
@@ -241,6 +305,26 @@ function listRules(
     const result: Omit<NetworkFirewallRuleDto, 'inEffect'>[] = [];
 
     for (const row of own) {
+      const kind = firewalldRuleKind(row.spec);
+      const raw = describeFirewalldRule(row.spec).join('\n');
+
+      if (kind === 'zone-interface') {
+        const present = (state.firewalldDecabill.zone?.interfaces ?? []).includes(row.spec.inInterface ?? '');
+
+        result.push(managedRuleDto(row, 'firewalld', !present, raw));
+        continue;
+      }
+
+      if (kind === 'forward-out' || kind === 'forward-in') {
+        const policy =
+          kind === 'forward-out' ? state.firewalldDecabill.forwardPolicy : state.firewalldDecabill.reversePolicy;
+        const policyRich = new Set((policy?.richRules ?? []).map(normalizeRich));
+        const present = buildFirewalldRichRules(row.spec).every((rule) => policyRich.has(normalizeRich(rule)));
+
+        result.push(managedRuleDto(row, 'firewalld', !present, raw));
+        continue;
+      }
+
       const rich = buildFirewalldRichRules(row.spec).map(normalizeRich);
       const present = rich.every((rule) => hostRich.has(rule));
 
@@ -287,47 +371,75 @@ function managedRuleDto(
   missing: boolean,
   raw: string,
 ): Omit<NetworkFirewallRuleDto, 'inEffect'> {
+  const chain = ruleChain(row.spec);
+
   return {
     id: row.id,
     managed: true,
     protected: row.isProtected,
     backend,
-    direction: 'in',
+    direction: chain === 'forward' ? 'forward' : 'in',
+    chain,
     action: row.spec.action,
     protocol: row.spec.protocol,
     port: formatRulePort(row.spec),
     source: row.spec.source,
+    destination: row.spec.destination ?? null,
+    inInterface: row.spec.inInterface ?? null,
+    outInterface: row.spec.outInterface ?? null,
     family: row.spec.family,
     comment: row.spec.comment || null,
     raw,
     missing,
+    owner: row.owner ?? null,
   };
 }
 
 function ruleRaw(row: ManagedRuleRow): string {
-  return row.backend === 'firewalld' ? buildFirewalldRichRules(row.spec).join('\n') : buildNftRule(row.spec, null);
+  return row.backend === 'firewalld' ? describeFirewalldRule(row.spec).join('\n') : buildNftRule(row.spec, null);
 }
 
 function nativeRule(
   id: string,
   backend: NetworkFirewallBackend,
   raw: string,
-  values: Partial<Pick<NetworkFirewallRuleDto, 'action' | 'protocol' | 'port' | 'source' | 'family' | 'comment'>> = {},
+  values: Partial<
+    Pick<
+      NetworkFirewallRuleDto,
+      | 'action'
+      | 'protocol'
+      | 'port'
+      | 'source'
+      | 'family'
+      | 'comment'
+      | 'chain'
+      | 'inInterface'
+      | 'outInterface'
+      | 'destination'
+    >
+  > = {},
 ): Omit<NetworkFirewallRuleDto, 'inEffect'> {
+  const chain = values.chain ?? 'input';
+
   return {
     id,
     managed: false,
     protected: false,
     backend,
-    direction: 'in',
+    direction: chain === 'forward' ? 'forward' : 'in',
+    chain,
     action: values.action ?? 'allow',
     protocol: values.protocol ?? 'any',
     port: values.port ?? null,
     source: values.source ?? null,
+    destination: values.destination ?? null,
+    inInterface: values.inInterface ?? null,
+    outInterface: values.outInterface ?? null,
     family: values.family ?? 'both',
     comment: values.comment ?? null,
     raw,
     missing: false,
+    owner: null,
   };
 }
 
@@ -335,10 +447,20 @@ function ufwLineText(line: UfwStatusRule): string {
   return `${line.to}  ${line.action} ${line.direction}  ${line.from}`.replace(/\s+/g, ' ').trim();
 }
 
+/** `Anywhere on dic-+` / `22/tcp on eth1` of `ufw status numbered`: the value and the interface. */
+function splitUfwInterface(value: string): { value: string; iface: string | null } {
+  const match = /^(.*?)\s+on\s+(\S+)$/.exec(value);
+
+  return match ? { value: match[1].trim(), iface: ufwInterfaceName(match[2]) } : { value, iface: null };
+}
+
 function ufwNativeRule(line: UfwStatusRule): Omit<NetworkFirewallRuleDto, 'inEffect'> {
-  const to = line.to.replace(/\s*\(v6\)/, '').trim();
+  const toSide = splitUfwInterface(line.to.replace(/\s*\(v6\)/, '').trim());
+  const fromSide = splitUfwInterface(line.from.replace(/\s*\(v6\)/, '').trim());
+  const to = toSide.value;
   const match = /^(\d+(?:[:,]\d+)*)(?:\/(tcp|udp))?/.exec(to);
-  const from = line.from.replace(/\s*\(v6\)/, '').trim();
+  const from = fromSide.value;
+  const forward = line.direction === 'FWD';
 
   return nativeRule(`native-${line.number}`, 'ufw', ufwLineText(line), {
     action:
@@ -354,6 +476,10 @@ function ufwNativeRule(line: UfwStatusRule): Omit<NetworkFirewallRuleDto, 'inEff
     source: /^Anywhere/i.test(from) ? null : from,
     family: line.v6 ? 'ipv6' : 'both',
     comment: line.comment,
+    chain: forward ? 'forward' : 'input',
+    // ufw prints the incoming interface on the `To` side of input rules, on the `From` side of route rules.
+    inInterface: forward ? fromSide.iface : toSide.iface,
+    outInterface: forward ? toSide.iface : null,
   });
 }
 
@@ -361,7 +487,8 @@ function firewalldNativeRich(id: string, rich: string): Omit<NetworkFirewallRule
   const action = /\breject\b/.test(rich) ? 'reject' : /\bdrop\b/.test(rich) ? 'deny' : 'allow';
   const port = /port port="([^"]+)"/.exec(rich)?.[1] ?? null;
   const protocol =
-    /protocol="(tcp|udp)"/.exec(rich)?.[1] ?? (/protocol value="(ipv6-)?icmp"/.test(rich) ? 'icmp' : 'any');
+    /protocol="(tcp|udp)"/.exec(rich)?.[1] ??
+    (/protocol value="(ipv6-)?icmp"/.test(rich) ? 'icmp' : (/protocol value="(gre|esp)"/.exec(rich)?.[1] ?? 'any'));
   const source = /source address="([^"]+)"/.exec(rich)?.[1] ?? null;
   const family = /family="ipv6"/.test(rich) ? 'ipv6' : /family="ipv4"/.test(rich) ? 'ipv4' : 'both';
 
@@ -380,8 +507,10 @@ function normalizeRich(rich: string): string {
 
 export interface ManagedEntryRow {
   id: string;
-  kind: 'address' | 'route' | 'forwarding' | 'masquerade';
+  kind: 'address' | 'route' | 'forwarding' | 'masquerade' | 'bond' | 'vlan';
   spec: Record<string, unknown>;
+  /** Owning module (rows created through the module API); null or absent = customer / admin entry. */
+  owner?: NetworkRowOwner | null;
 }
 
 export function buildInterfaceList(
@@ -389,6 +518,7 @@ export function buildInterfaceList(
   entries: readonly ManagedEntryRow[],
 ): NetworkInterfaceDto[] {
   const managedAddresses = entries.filter((entry) => entry.kind === 'address');
+  const decabillLinks = decabillLinkNames(entries);
 
   return state.interfaces.map((iface) => {
     const primary = iface.name === state.primaryInterface;
@@ -420,11 +550,18 @@ export function buildInterfaceList(
         managed: !!entry,
         entryId: entry?.id ?? null,
         protected: isProtected,
+        owner: entry?.owner ?? null,
       };
     });
 
     return {
       name: iface.name,
+      kind: iface.kind ?? (iface.loopback ? 'loopback' : 'other'),
+      origin: decabillLinks.has(iface.name) ? 'decabill' : 'system',
+      master: iface.master ?? null,
+      vlanId: iface.vlanId ?? null,
+      parent: iface.parent ?? null,
+      owner: resolveNetworkInterfaceOwner(iface.name),
       state: iface.state,
       mac: iface.mac,
       mtu: iface.mtu,
@@ -437,6 +574,123 @@ export function buildInterfaceList(
       txPackets: iface.txPackets,
     };
   });
+}
+
+/** Names of the bonds and VLANs the Network Manager created (customer / admin entries). */
+export function decabillLinkNames(entries: readonly ManagedEntryRow[]): Set<string> {
+  return new Set(
+    entries
+      .filter((entry) => (entry.kind === 'bond' || entry.kind === 'vlan') && !entry.owner)
+      .map((entry) => String(entry.spec['name'])),
+  );
+}
+
+/** Bonds: those of the server (members by `master`) merged with the Decabill entries (also when missing). */
+export function buildBondList(state: NetworkHostState, entries: readonly ManagedEntryRow[]): NetworkBondDto[] {
+  const bondEntries = entries.filter((entry) => entry.kind === 'bond' && !entry.owner);
+  const result: NetworkBondDto[] = [];
+  const seen = new Set<string>();
+
+  for (const iface of state.interfaces) {
+    if (iface.kind !== 'bond') continue;
+
+    const entry = bondEntries.find((candidate) => candidate.spec['name'] === iface.name);
+    const spec = entry?.spec as unknown as NetworkBondSpec | undefined;
+
+    seen.add(iface.name);
+    result.push({
+      name: iface.name,
+      origin: entry ? 'decabill' : 'system',
+      entryId: entry?.id ?? null,
+      mode: iface.bond?.mode ?? spec?.mode ?? null,
+      members: state.interfaces.filter((member) => member.master === iface.name).map((member) => member.name),
+      miimon: iface.bond?.miimon ?? spec?.miimon ?? null,
+      primary: iface.bond?.primary ?? spec?.primary ?? null,
+      lacpRate: spec ? spec.lacpRate : iface.bond?.mode === '802.3ad' ? (iface.bond?.lacpRate ?? null) : null,
+      xmitHashPolicy: spec ? spec.xmitHashPolicy : (iface.bond?.xmitHashPolicy ?? null),
+      mtu: iface.mtu,
+      status: 'present',
+      state: iface.state,
+    });
+  }
+
+  for (const entry of bondEntries) {
+    const spec = entry.spec as unknown as NetworkBondSpec;
+
+    if (seen.has(spec.name)) continue;
+
+    result.push({
+      name: spec.name,
+      origin: 'decabill',
+      entryId: entry.id,
+      mode: spec.mode,
+      members: [...spec.members],
+      miimon: spec.miimon,
+      primary: spec.primary,
+      lacpRate: spec.lacpRate,
+      xmitHashPolicy: spec.xmitHashPolicy,
+      mtu: spec.mtu,
+      status: 'missing',
+      state: null,
+    });
+  }
+
+  return result;
+}
+
+/**
+ * VLANs: those of the server merged with the Decabill entries. A Decabill VLAN whose parent does not exist (yet), e.g.
+ * on an Interconnect tunnel that is still coming up, is `waiting_parent`, not an error; a parent that exists but cannot
+ * carry VLANs any more (Layer 3, e.g. a tunnel switched to WireGuard) gives `parent_unsupported`.
+ */
+export function buildVlanList(state: NetworkHostState, entries: readonly ManagedEntryRow[]): NetworkVlanDto[] {
+  const vlanEntries = entries.filter((entry) => entry.kind === 'vlan' && !entry.owner);
+  const names = new Set(state.interfaces.map((iface) => iface.name));
+  // A parent that turned Layer 3 (e.g. an Interconnect link switched to WireGuard) cannot carry the VLAN.
+  const parentKinds = new Map(state.interfaces.map((iface) => [iface.name, iface.kind]));
+  const result: NetworkVlanDto[] = [];
+  const seen = new Set<string>();
+
+  for (const iface of state.interfaces) {
+    if (iface.kind !== 'vlan') continue;
+
+    const entry = vlanEntries.find((candidate) => candidate.spec['name'] === iface.name);
+
+    seen.add(iface.name);
+    result.push({
+      name: iface.name,
+      origin: entry ? 'decabill' : 'system',
+      entryId: entry?.id ?? null,
+      parent: iface.parent ?? (entry ? String(entry.spec['parent']) : null),
+      vlanId: iface.vlanId ?? (entry ? Number(entry.spec['vlanId']) : null),
+      mtu: iface.mtu,
+      status: 'present',
+      state: iface.state,
+    });
+  }
+
+  for (const entry of vlanEntries) {
+    const spec = entry.spec as unknown as NetworkVlanSpec;
+
+    if (seen.has(spec.name)) continue;
+
+    result.push({
+      name: spec.name,
+      origin: 'decabill',
+      entryId: entry.id,
+      parent: spec.parent,
+      vlanId: spec.vlanId,
+      mtu: spec.mtu,
+      status: !names.has(spec.parent)
+        ? 'waiting_parent'
+        : parentKinds.get(spec.parent) && !ETHERNET_INTERFACE_KINDS.includes(parentKinds.get(spec.parent) as never)
+          ? 'parent_unsupported'
+          : 'missing',
+      state: null,
+    });
+  }
+
+  return result;
 }
 
 export function buildRouteList(state: NetworkHostState, entries: readonly ManagedEntryRow[]): NetworkRouteDto[] {
@@ -454,6 +708,7 @@ export function buildRouteList(state: NetworkHostState, entries: readonly Manage
       family: route.family,
       managed: !!entry,
       entryId: entry?.id ?? null,
+      owner: entry?.owner ?? null,
     };
   });
 }
@@ -478,18 +733,40 @@ export function buildMasqueradeList(entries: readonly ManagedEntryRow[]): Networ
     .map((entry) => {
       const spec = entry.spec as unknown as NetworkMasqueradeSpec;
 
-      return { id: entry.id, interface: spec.interface, source: spec.source, family: spec.family };
+      return {
+        id: entry.id,
+        interface: spec.interface,
+        source: spec.source,
+        family: spec.family,
+        owner: entry.owner ?? null,
+      };
     });
+}
+
+/** Module owning the forwarding of each family (an owned forwarding entry), null when none. */
+export function buildForwardingOwners(entries: readonly ManagedEntryRow[]): {
+  ipv4: NetworkRowOwner | null;
+  ipv6: NetworkRowOwner | null;
+} {
+  const owner = (family: 'ipv4' | 'ipv6') =>
+    entries.find((entry) => entry.kind === 'forwarding' && entry.spec['family'] === family && entry.owner)?.owner ??
+    null;
+
+  return { ipv4: owner('ipv4'), ipv6: owner('ipv6') };
 }
 
 /** State file content of the managed entries (optionally with one more or one less entry). */
 export function collectStateEntries(entries: readonly ManagedEntryRow[]): {
+  bonds: NetworkBondSpec[];
+  vlans: NetworkVlanSpec[];
   addresses: NetworkAddressSpec[];
   routes: NetworkRouteSpec[];
   forwarding: { ipv4: boolean; ipv6: boolean };
   masquerades: NetworkMasqueradeSpec[];
 } {
   return {
+    bonds: entries.filter((entry) => entry.kind === 'bond').map((entry) => entry.spec as unknown as NetworkBondSpec),
+    vlans: entries.filter((entry) => entry.kind === 'vlan').map((entry) => entry.spec as unknown as NetworkVlanSpec),
     addresses: entries
       .filter((entry) => entry.kind === 'address')
       .map((entry) => entry.spec as unknown as NetworkAddressSpec),

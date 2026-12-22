@@ -69,6 +69,42 @@ describe('BillingEmailPublisher', () => {
     );
   });
 
+  it('publishes the Interconnect peering emails with network names only', async () => {
+    await publisher.publishInterconnectPeeringChanged('interconnect_peering.accepted', 'user-1', {
+      networkName: 'office-mesh',
+      peerNetworkName: 'partner-net',
+    });
+
+    expect(emailDispatcher.publish).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        eventType: 'interconnect_peering.accepted',
+        to: 'billing@example.com',
+        templateKey: 'interconnect-peering-accepted',
+        templateContext: { recipientName: 'Ada', networkName: 'office-mesh', peerNetworkName: 'partner-net' },
+      }),
+    );
+
+    await publisher.publishInterconnectPeeringChanged('interconnect_peering.revoked', 'user-1', {
+      networkName: 'office-mesh',
+      peerNetworkName: null,
+    });
+
+    expect(emailDispatcher.publish).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        eventType: 'interconnect_peering.revoked',
+        templateKey: 'interconnect-peering-revoked',
+        templateContext: { recipientName: 'Ada', networkName: 'office-mesh' },
+      }),
+    );
+
+    customerProfilesRepository.findByUserId.mockResolvedValue(null);
+    emailDispatcher.publish.mockClear();
+    await publisher.publishInterconnectPeeringChanged('interconnect_peering.revoked', 'user-2', {
+      networkName: 'x',
+    });
+    expect(emailDispatcher.publish).not.toHaveBeenCalled();
+  });
+
   it('publishes offer revoked and expired emails without attachment', async () => {
     const offer = {
       id: 'offer-1',
@@ -750,6 +786,9 @@ describe('BillingEmailPublisher', () => {
       expect(lastPublish().to).toBe('legal@example.com');
 
       await routed.publishAddonActivated({ id: 's1', userId: 'user-1' } as never, 'Plan', 'Backup');
+      expect(lastPublish()).toEqual(expect.objectContaining({ to: 'ops@example.com', cc: ['oncall@example.com'] }));
+
+      await routed.publishInterconnectPeeringChanged('interconnect_peering.accepted', 'user-1', { networkName: 'n' });
       expect(lastPublish()).toEqual(expect.objectContaining({ to: 'ops@example.com', cc: ['oncall@example.com'] }));
     });
 

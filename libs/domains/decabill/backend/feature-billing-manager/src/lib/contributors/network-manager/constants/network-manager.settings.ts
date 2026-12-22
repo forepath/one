@@ -1,7 +1,7 @@
 import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
 
 /**
- * Console settings of the Network Manager (Administration → Settings → Providers → Add-ons → Network Manager).
+ * Console settings of the Network Manager (Administration → Settings → Add-ons → Network Manager).
  * Labels are localized by the Network Manager console module; `title` / `description` are the API fallbacks.
  */
 export const NETWORK_MANAGER_SETTINGS: readonly ProviderSettingDefinition[] = [

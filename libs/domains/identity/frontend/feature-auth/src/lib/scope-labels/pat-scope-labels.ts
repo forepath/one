@@ -243,6 +243,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-network-label:Network`,
       description: $localize`:@@identityPatScope-network-description:Firewall rules, interfaces, addresses and routes of services (Network Manager add-on)`,
     },
+    interconnect: {
+      label: $localize`:@@identityPatScope-interconnect-label:Interconnect`,
+      description: $localize`:@@identityPatScope-interconnect-description:Private networks across services: members, links, routing and peerings (Interconnect add-on)`,
+    },
     cost_centers: {
       label: $localize`:@@identityPatScope-cost_centers-label:Cost centers`,
       description: $localize`:@@identityPatScope-cost_centers-description:Cost centers, budgets, journal and allocations`,
