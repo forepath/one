@@ -53,10 +53,10 @@ describe('buildSitemapXml', () => {
   it('lists every page per locale with hreflang alternates and x-default', () => {
     const xml = buildSitemapXml('https://agenstra.com', ['/', '/pricing'], ['en', 'de']);
 
-    expect(xml).toContain('<loc>https://agenstra.com/en</loc>');
+    expect(xml).toContain('<loc>https://agenstra.com/en/</loc>');
     expect(xml).toContain('<loc>https://agenstra.com/de/pricing</loc>');
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="de" href="https://agenstra.com/de/pricing"/>');
-    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://agenstra.com/"/>');
+    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://agenstra.com/en/"/>');
     expect(xml.match(/<url>/g)).toHaveLength(4);
   });
 

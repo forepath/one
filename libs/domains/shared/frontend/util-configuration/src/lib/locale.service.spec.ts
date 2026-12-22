@@ -38,7 +38,7 @@ describe('LocaleService', () => {
   it('builds language switch URLs for any build locale', () => {
     const service = createService(['en', 'de', 'fr']);
 
-    expect(service.getLanguageSwitchUrl('fr')).toBe(`${window.location.origin}/fr`);
+    expect(service.getLanguageSwitchUrl('fr')).toBe(`${window.location.origin}/fr/`);
   });
 });
 

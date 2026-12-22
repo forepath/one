@@ -16,7 +16,7 @@ describe('localizeSiteUrl', () => {
     expect(localizeSiteUrl('https://docs.agenstra.com/en/docs/x?y=1#z', 'de', locales)).toBe(
       'https://docs.agenstra.com/de/docs/x?y=1#z',
     );
-    expect(localizeSiteUrl('https://docs.agenstra.com', 'en', locales)).toBe('https://docs.agenstra.com/en');
+    expect(localizeSiteUrl('https://docs.agenstra.com', 'en', locales)).toBe('https://docs.agenstra.com/en/');
   });
 
   it('leaves non-http URLs and a missing locale alone', () => {

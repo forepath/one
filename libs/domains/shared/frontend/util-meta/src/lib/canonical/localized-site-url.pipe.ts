@@ -3,12 +3,12 @@ import { inject, LOCALE_ID, Pipe, type PipeTransform } from '@angular/core';
 import { SUPPORTED_LOCALES } from '@forepath/shared/frontend/util-configuration';
 
 import { resolveActiveLocale } from './active-locale';
-import { normalizeCanonicalOrigin, normalizeCanonicalPath } from './canonical-url.util';
+import { localizeCanonicalPath, normalizeCanonicalOrigin, normalizeCanonicalPath } from './canonical-url.util';
 
 /**
  * Absolute URL on another localized site (docs, landing) in the given locale: the locale replaces a leading locale
  * segment or is put in front of the path (`https://docs.agenstra.com/docs/x#a` + `de` →
- * `https://docs.agenstra.com/de/docs/x#a`). Query and fragment are kept. Anything that is not an absolute http(s)
+ * `https://docs.agenstra.com/de/docs/x#a`; a site home becomes its canonical `/de/`). Query and fragment are kept. Anything that is not an absolute http(s)
  * URL, or a `null` locale, returns the URL unchanged.
  */
 export function localizeSiteUrl(url: string, locale: string | null, supportedLocales: readonly string[]): string {
@@ -19,7 +19,7 @@ export function localizeSiteUrl(url: string, locale: string | null, supportedLoc
   const parsed = new URL(url);
   const path = normalizeCanonicalPath(parsed.pathname, supportedLocales);
 
-  parsed.pathname = path === '/' ? `/${locale}` : `/${locale}${path}`;
+  parsed.pathname = localizeCanonicalPath(path, locale);
 
   return parsed.href;
 }

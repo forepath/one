@@ -8,7 +8,7 @@ export interface CanonicalUrlInput {
   origin: string;
   /** Router path of the page (may still carry query, fragment, a locale prefix or a trailing slash). */
   path: string;
-  /** Locale prefix to put in front of the path; `null` for non-localized URLs (development builds, x-default). */
+  /** Locale prefix to put in front of the path; `null` for non-localized URLs (development builds). */
   locale: string | null;
   /** Known locale codes; a leading segment matching one of them is removed from `path` first. */
   supportedLocales: readonly string[];
@@ -56,8 +56,17 @@ export function normalizeCanonicalPath(path: string, supportedLocales: readonly 
 }
 
 /**
- * Absolute canonical URL: origin + optional `/{locale}` + normalized path, never a query or fragment.
- * Returns `null` when the origin is not an absolute http(s) origin.
+ * Puts the locale in front of a normalized path. The locale home keeps its trailing slash (`/` + `de` → `/de/`):
+ * it is the URL every in-app home link points to (router link `/` under `<base href="/de/">`), so the canonical
+ * matches the internal links. Every other path has no trailing slash (`/pricing` + `de` → `/de/pricing`).
+ */
+export function localizeCanonicalPath(path: string, locale: string): string {
+  return path === '/' ? `/${locale}/` : `/${locale}${path}`;
+}
+
+/**
+ * Absolute canonical URL: origin + optional `/{locale}` + normalized path, never a query or fragment (see
+ * {@link localizeCanonicalPath} for the locale home). Returns `null` when the origin is not an absolute http(s) origin.
  */
 export function buildCanonicalUrl(input: CanonicalUrlInput): string | null {
   const origin = normalizeCanonicalOrigin(input.origin);
@@ -67,7 +76,7 @@ export function buildCanonicalUrl(input: CanonicalUrlInput): string | null {
   }
 
   const path = normalizeCanonicalPath(input.path, input.supportedLocales);
-  const localizedPath = input.locale ? (path === '/' ? `/${input.locale}` : `/${input.locale}${path}`) : path;
+  const localizedPath = input.locale ? localizeCanonicalPath(path, input.locale) : path;
   // The pathname setter keeps the origin's host even for paths that look protocol-relative.
   const url = new URL(origin);
 
@@ -77,8 +86,12 @@ export function buildCanonicalUrl(input: CanonicalUrlInput): string | null {
 }
 
 /**
- * hreflang alternates for a page: one per locale plus `x-default` (the unprefixed URL, which negotiates the
- * language via Accept-Language). Empty when fewer than two locales are known.
+ * hreflang alternates for a page: one per locale plus `x-default`. Empty when fewer than two locales are known.
+ *
+ * `x-default` is the canonical URL of the first locale. The locale lists put the source locale first (build define,
+ * `project.json` i18n, server folder discovery), so that is the `/en/…` URL. It must be a canonical URL: the
+ * unprefixed URL negotiates the language and declares a locale URL as its canonical, which search engines report
+ * as hreflang to a non-canonical page.
  */
 export function buildHreflangAlternates(
   origin: string,
@@ -99,10 +112,10 @@ export function buildHreflangAlternates(
     }
   }
 
-  const xDefault = buildCanonicalUrl({ origin, path, locale: null, supportedLocales });
+  const xDefault = alternates[0];
 
-  if (xDefault && alternates.length) {
-    alternates.push({ hreflang: 'x-default', href: xDefault });
+  if (xDefault) {
+    alternates.push({ hreflang: 'x-default', href: xDefault.href });
   }
 
   return alternates;

@@ -98,7 +98,8 @@ export class LocaleService {
     const currentRoute = isFirstSegmentLocale ? pathSegments.slice(1).join('/') : pathSegments.join('/');
     const queryString = window.location.search ? window.location.search : '';
     const hash = window.location.hash ? window.location.hash : '';
-    const path = currentRoute ? `/${langCode}/${currentRoute}` : `/${langCode}`;
+    // The locale home keeps its trailing slash, like its canonical URL (`/de/`).
+    const path = currentRoute ? `/${langCode}/${currentRoute}` : `/${langCode}/`;
 
     return `${window.location.origin}${path}${queryString}${hash}`;
   }
