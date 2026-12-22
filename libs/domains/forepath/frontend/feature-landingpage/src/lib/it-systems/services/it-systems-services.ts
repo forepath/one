@@ -80,7 +80,6 @@ const LOGOS = {
 /** Distributors we source hardware and licences through (services menu, IT systems and about page). */
 export const FOREPATH_DISTRIBUTOR_LOGOS: readonly SharedLogoGridLogo[] = [
   { id: 'api', name: 'API Computerhandels GmbH', logoUrl: 'assets/images/logos/api.png' },
-  { id: 'also', name: 'ALSO', logoUrl: 'assets/images/logos/also.svg' },
   { id: 'elovade', name: 'elovade (formerly Ebertlang)', logoUrl: 'assets/images/logos/elovade.svg' },
 ];
 
