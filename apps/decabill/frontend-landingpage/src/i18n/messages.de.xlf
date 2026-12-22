@@ -3166,10 +3166,6 @@
         <source>Servers come with containers, antivirus, system updates and firewall management built in</source>
         <target>Server bringen Container-, Antivirus-, Update- und Firewall-Verwaltung direkt mit</target>
       </trans-unit>
-      <trans-unit id="sharedFeatureLandingpageNotFound-eyebrow" datatype="html">
-        <source>Error 404</source>
-        <target state="translated">Fehler 404</target>
-      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
         <source>Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
         <target state="translated">Seite <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>nicht gefunden<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>
