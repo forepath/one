@@ -47,10 +47,13 @@ describe('buildCanonicalUrl', () => {
     ).toBe('https://agenstra.com/de/cloud');
   });
 
-  it('localizes the home URL without a trailing slash (same as the URLs indexed so far)', () => {
+  it('localizes the home URL with a trailing slash, the URL the in-app home links point to', () => {
     expect(
       buildCanonicalUrl({ origin: 'https://agenstra.com', path: '/', locale: 'en', supportedLocales: LOCALES }),
-    ).toBe('https://agenstra.com/en');
+    ).toBe('https://agenstra.com/en/');
+    expect(
+      buildCanonicalUrl({ origin: 'https://agenstra.com', path: '/de', locale: 'de', supportedLocales: LOCALES }),
+    ).toBe('https://agenstra.com/de/');
   });
 
   it('builds non-localized URLs', () => {
@@ -102,7 +105,15 @@ describe('buildHreflangAlternates', () => {
     expect(buildHreflangAlternates('https://decabill.com', '/de/pricing', LOCALES)).toEqual([
       { hreflang: 'en', href: 'https://decabill.com/en/pricing' },
       { hreflang: 'de', href: 'https://decabill.com/de/pricing' },
-      { hreflang: 'x-default', href: 'https://decabill.com/pricing' },
+      { hreflang: 'x-default', href: 'https://decabill.com/en/pricing' },
+    ]);
+  });
+
+  it('points x-default at the canonical URL of the first (source) locale, never the unprefixed URL', () => {
+    expect(buildHreflangAlternates('https://decabill.com', '/', ['de', 'en'])).toEqual([
+      { hreflang: 'de', href: 'https://decabill.com/de/' },
+      { hreflang: 'en', href: 'https://decabill.com/en/' },
+      { hreflang: 'x-default', href: 'https://decabill.com/de/' },
     ]);
   });
 

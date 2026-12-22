@@ -93,7 +93,7 @@ describe('CanonicalUrlService (fixed origin, landing / docs)', () => {
     expect(tags.alternates()).toEqual([
       'en=https://agenstra.com/en/pricing',
       'de=https://agenstra.com/de/pricing',
-      'x-default=https://agenstra.com/pricing',
+      'x-default=https://agenstra.com/en/pricing',
     ]);
     expect(document.head.querySelector('meta[name="canonical"]')).toBeNull();
   });
@@ -130,10 +130,10 @@ describe('CanonicalUrlService (fixed origin, landing / docs)', () => {
     const { router, document } = setup({ config });
 
     await router.navigateByUrl('/billing');
-    expect(head(document).canonical()).toEqual(['https://agenstra.com/de']);
+    expect(head(document).canonical()).toEqual(['https://agenstra.com/de/']);
 
     await router.navigateByUrl('/does/not/exist');
-    expect(head(document).canonical()).toEqual(['https://agenstra.com/de']);
+    expect(head(document).canonical()).toEqual(['https://agenstra.com/de/']);
   });
 
   it('drops all identity tags for routes with canonical: false', async () => {
@@ -203,9 +203,9 @@ describe('CanonicalUrlService (fixed origin, landing / docs)', () => {
 
     await router.navigateByUrl('/');
     expect(head(document).alternates()).toEqual([
-      'en=https://agenstra.com/en',
-      'de=https://agenstra.com/de',
-      'x-default=https://agenstra.com/',
+      'en=https://agenstra.com/en/',
+      'de=https://agenstra.com/de/',
+      'x-default=https://agenstra.com/en/',
     ]);
   });
 
@@ -218,7 +218,7 @@ describe('CanonicalUrlService (fixed origin, landing / docs)', () => {
     expect(head(document).ogUrl()).toBeNull();
 
     await router.navigateByUrl('/');
-    expect(head(document).canonical()).toEqual(['https://agenstra.com/de']);
+    expect(head(document).canonical()).toEqual(['https://agenstra.com/de/']);
   });
 
   it('takes the locale from the build base href over LOCALE_ID (one SSR process serves every locale)', async () => {
