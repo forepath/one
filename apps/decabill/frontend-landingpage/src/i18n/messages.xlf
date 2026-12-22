@@ -533,9 +533,6 @@
       <trans-unit id="featureDecabillPortal-footerCompany" datatype="html">
         <source>Company</source>
         </trans-unit>
-      <trans-unit id="sharedFeatureLandingpageBlog-footerLink" datatype="html">
-        <source>Blog</source>
-        </trans-unit>
       <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
         <source>Currency</source>
         </trans-unit>

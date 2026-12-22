@@ -3422,10 +3422,6 @@
         <source>Contact</source>
         <target> Kontakt </target>
       </trans-unit>
-      <trans-unit id="sharedFeatureLandingpageBlog-footerLink" datatype="html">
-        <source>Blog</source>
-        <target>Blog</target>
-      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
         <source>Currency</source>
         <target>Währung</target>

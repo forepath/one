@@ -19,6 +19,7 @@ import {
   LocaleService,
   type EnvironmentWithLandingAndCommunication,
 } from '@forepath/shared/frontend/util-configuration';
+import { LocalizedSiteUrlPipe } from '@forepath/shared/frontend/util-meta';
 import { filter, map, startWith } from 'rxjs';
 
 import { FOREPATH_CONTACT, FOREPATH_SOCIAL_LINKS } from '../forepath-contact.config';
@@ -65,6 +66,7 @@ function isIndustriesDropdownRoutePath(path: string): boolean {
     LandingThemeToggleComponent,
     LandingCurrencyToggleComponent,
     SharedHeroMascotComponent,
+    LocalizedSiteUrlPipe,
   ],
   styleUrl: './container.component.scss',
   templateUrl: './container.component.html',
