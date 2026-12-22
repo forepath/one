@@ -6,22 +6,38 @@ import { join } from 'node:path';
 import { CommonEngine } from '@angular/ssr/node';
 import { fetchRuntimeConfigFromEnv } from '@forepath/shared/frontend/util-runtime-config-server';
 
-import { createSsrExpressApp } from './create-ssr-express-app';
+import { createSsrExpressApp, resolveRenderedStatus } from './create-ssr-express-app';
 import { clearStaticMemoryCache } from './static-memory-cache';
 
 jest.mock('@forepath/shared/frontend/util-runtime-config-server', () => ({
   fetchRuntimeConfigFromEnv: jest.fn(),
 }));
 
-// ESM-only package; the factory only needs the APP_BASE_HREF token from it.
+// ESM-only packages; the factory only needs the APP_BASE_HREF and RESPONSE_INIT tokens from them.
 jest.mock('@angular/common', () => ({ APP_BASE_HREF: 'APP_BASE_HREF' }));
+jest.mock('@angular/core', () => ({ RESPONSE_INIT: 'RESPONSE_INIT' }));
 
-// Stub Angular rendering: the spec is about routing between static files, redirects and SSR.
+interface RenderOptions {
+  url: string;
+  providers: { provide: unknown; useValue: unknown }[];
+}
+
+// Stub Angular rendering: the spec is about routing between static files, redirects and SSR. Like a not-found page,
+// the stub sets status 404 on RESPONSE_INIT for `/missing...` paths.
 jest.mock('@angular/ssr/node', () => ({
   CommonEngine: jest.fn().mockImplementation(() => ({
-    render: jest.fn(({ url }: { url: string }) =>
-      Promise.resolve(`<html><head></head><body>ssr:${new URL(url).pathname}</body></html>`),
-    ),
+    render: jest.fn(({ url, providers }: RenderOptions) => {
+      const pathname = new URL(url).pathname;
+      const responseInit = providers.find((provider) => provider.provide === 'RESPONSE_INIT')?.useValue as
+        | { status?: number }
+        | undefined;
+
+      if (responseInit && pathname.startsWith('/missing')) {
+        responseInit.status = 404;
+      }
+
+      return Promise.resolve(`<html><head></head><body>ssr:${pathname}</body></html>`);
+    }),
   })),
 }));
 
@@ -61,14 +77,52 @@ describe('createSsrExpressApp', () => {
     clearStaticMemoryCache();
   });
 
-  async function get(path: string): Promise<{ status: number; location: string | null; body: string }> {
+  async function get(
+    path: string,
+    headers: Record<string, string> = {},
+  ): Promise<{ status: number; location: string | null; body: string; etag: string | null }> {
     const res = await fetch(`http://127.0.0.1:${port}${path}`, {
       redirect: 'manual',
-      headers: { host: 'localhost' },
+      headers: { host: 'localhost', ...headers },
     });
 
-    return { status: res.status, location: res.headers.get('location'), body: await res.text() };
+    return {
+      status: res.status,
+      location: res.headers.get('location'),
+      body: await res.text(),
+      etag: res.headers.get('etag'),
+    };
   }
+
+  it('answers with the status the rendered page set on RESPONSE_INIT (not-found page: 404 with its HTML)', async () => {
+    const missing = await get('/missing/page');
+
+    expect(missing.status).toBe(404);
+    expect(missing.body).toContain('ssr:/missing/page');
+
+    const found = await get('/pricing');
+
+    expect(found.status).toBe(200);
+    expect(found.body).toContain('ssr:/pricing');
+  });
+
+  it('gives every render its own RESPONSE_INIT, so a 404 does not leak into the next request', async () => {
+    expect((await get('/missing')).status).toBe(404);
+    expect((await get('/docs')).status).toBe(200);
+    expect((await get('/missing')).status).toBe(404);
+  });
+
+  it('never answers a conditional request for a not-found render with 304', async () => {
+    const first = await get('/missing');
+
+    expect(first.status).toBe(404);
+    expect(first.etag).toBeTruthy();
+
+    const conditional = await get('/missing', { 'if-none-match': first.etag as string });
+
+    expect(conditional.status).toBe(404);
+    expect(conditional.body).toContain('ssr:/missing');
+  });
 
   it('renders route folders without a trailing slash via SSR instead of redirecting (keeps the locale)', async () => {
     // Behind the delegating server `/de/docs` arrives as `/docs`; a `/docs/` redirect would drop `/de`.
@@ -119,5 +173,19 @@ describe('createSsrExpressApp', () => {
     expect(engine.render).toHaveBeenCalledWith(
       expect.objectContaining({ providers: expect.arrayContaining([{ provide: 'EXTRA', useValue: 1 }]) }),
     );
+  });
+});
+
+describe('resolveRenderedStatus', () => {
+  it.each([
+    [{}, 200],
+    [{ status: 404 }, 404],
+    [{ status: 410 }, 410],
+    [{ status: 200 }, 200],
+    [{ status: 99 }, 200],
+    [{ status: 600 }, 200],
+    [{ status: 404.5 }, 200],
+  ])('maps %p to %p', (responseInit, expected) => {
+    expect(resolveRenderedStatus(responseInit)).toBe(expected);
   });
 });

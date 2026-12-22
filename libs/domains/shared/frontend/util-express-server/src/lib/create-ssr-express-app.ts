@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import { APP_BASE_HREF } from '@angular/common';
-import type { StaticProvider } from '@angular/core';
+import { RESPONSE_INIT, type ResponseInit, type StaticProvider } from '@angular/core';
 import { CommonEngine } from '@angular/ssr/node';
 import express, { type Express, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 
@@ -51,6 +51,16 @@ export interface CreateSsrExpressAppOptions {
 }
 
 export const DEFAULT_FRONTEND_OTEL_APPLICATION_ID = 'frontend-server';
+
+/**
+ * Status for a server-rendered page: the status the page set on `RESPONSE_INIT` when it is a valid HTTP status
+ * (100-599), otherwise 200.
+ */
+export function resolveRenderedStatus(responseInit: Pick<ResponseInit, 'status'>): number {
+  const { status } = responseInit;
+
+  return typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 ? status : 200;
+}
 
 export interface SsrExpressAppHandle {
   app: Express;
@@ -130,15 +140,31 @@ export function createSsrExpressApp(options: CreateSsrExpressAppOptions): SsrExp
       return;
     }
 
+    // Per request: pages set the response status on it (Angular's `RESPONSE_INIT`, e.g. 404 from a not-found page).
+    const responseInit: ResponseInit = {};
+
     commonEngine
       .render({
         bootstrap,
         documentFilePath: indexHtml,
         url: `${protocol}://${headers.host}${originalUrl}`,
         publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }, ...renderProviders],
+        providers: [
+          { provide: APP_BASE_HREF, useValue: baseUrl },
+          { provide: RESPONSE_INIT, useValue: responseInit },
+          ...renderProviders,
+        ],
       })
-      .then((html: string) => sendHtmlStringWithRuntimeConfig(res, `ssr:${originalUrl}.html`, html, Date.now(), req))
+      .then((html: string) =>
+        sendHtmlStringWithRuntimeConfig(
+          res,
+          `ssr:${originalUrl}.html`,
+          html,
+          Date.now(),
+          req,
+          resolveRenderedStatus(responseInit),
+        ),
+      )
       .catch((err: unknown) => next(err));
   });
 

@@ -1,0 +1,12 @@
+// Hero background (contour field) lives in the shared `ui-components/styles/_landing.scss`.
+
+// The page is only the hero: keep the footer below the fold on tall screens instead of directly under a short hero.
+.not-found-hero {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+}
+
+.hero-lead {
+  max-width: 42rem;
+}

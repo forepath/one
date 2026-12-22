@@ -6,7 +6,11 @@ import {
   loadServicePlansBatch$,
   servicePlansReducer,
 } from '@forepath/decabill/frontend/data-access-portal';
-import { createSharedContactRoute, createBrandContactDetails } from '@forepath/shared/frontend/feature-landingpage';
+import {
+  createSharedContactRoute,
+  createBrandContactDetails,
+  createSharedNotFoundRoute,
+} from '@forepath/shared/frontend/feature-landingpage';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
 
@@ -110,10 +114,8 @@ export const portalRoutes: Route[] = [
           websiteUrl: 'https://decabill.com',
         }),
       }),
-      {
-        path: '**',
-        redirectTo: '',
-      },
+      // Unknown URLs: the not-found page with status 404 (not the home page with 200).
+      createSharedNotFoundRoute({ brand: 'decabill' }),
     ],
   },
 ];
