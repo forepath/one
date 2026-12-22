@@ -1,3 +1,7 @@
+import { ANTIVIRUS_SETTINGS } from '../contributors/antivirus/constants/antivirus.settings';
+import { NETWORK_MANAGER_SETTINGS } from '../contributors/network-manager/constants/network-manager.settings';
+import { addonSettingsCategory } from '../utils/provider-settings.types';
+
 import { buildProviderSettingDefinitions } from './provider-settings.service';
 
 describe('buildProviderSettingDefinitions', () => {
@@ -47,5 +51,30 @@ describe('buildProviderSettingDefinitions', () => {
 
     expect(definitions.map((definition) => definition.key)).toEqual(['PAY_TOKEN']);
     expect(warnings).toHaveLength(6);
+  });
+
+  it('files each add-on module under its own category (one tab per module)', () => {
+    const definitions = buildProviderSettingDefinitions([
+      { kind: 'addon', group: 'Network Manager', moduleKey: 'network-manager', settings: NETWORK_MANAGER_SETTINGS },
+      { kind: 'addon', group: 'Antivirus', moduleKey: 'antivirus', settings: ANTIVIRUS_SETTINGS },
+    ]);
+    const categoryOf = (key: string) => definitions.find((definition) => definition.key === key)?.category;
+
+    expect(categoryOf('BILLING_NETWORK_MANAGER_COLLECT_INTERVAL')).toBe('addons_network-manager');
+    expect(categoryOf('BILLING_ANTIVIRUS_COLLECT_INTERVAL')).toBe('addons_antivirus');
+    expect(new Set(definitions.map((definition) => definition.category))).toEqual(
+      new Set(['addons_network-manager', 'addons_antivirus']),
+    );
+    expect(definitions.find((definition) => definition.category === 'addons_antivirus')?.group).toBe('Antivirus');
+  });
+});
+
+describe('addonSettingsCategory', () => {
+  it('derives a safe category id from the module key', () => {
+    expect(addonSettingsCategory('container-manager')).toBe('addons_container-manager');
+    expect(addonSettingsCategory(' My_Plugin.Addon ')).toBe('addons_my-plugin-addon');
+    expect(addonSettingsCategory('x'.repeat(80))).toBe(`addons_${'x'.repeat(64)}`);
+    expect(addonSettingsCategory('!!')).toBe('addons_-');
+    expect(addonSettingsCategory('')).toBe('addons_module');
   });
 });

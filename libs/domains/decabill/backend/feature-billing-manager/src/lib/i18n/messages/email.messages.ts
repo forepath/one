@@ -38,6 +38,20 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'The antivirus scan of {serviceName} ({subscription}) found {threatCount} infected file(s).',
     'email.antivirusThreatDetected.action':
       'Review the findings in the Antivirus tab of the service and quarantine or delete the files.',
+    'email.interconnectPeeringAccepted.subject': 'Network peering accepted: {networkName}',
+    'email.interconnectPeeringAccepted.title': 'Network peering accepted',
+    'email.interconnectPeeringAccepted.body':
+      'The peering between your Interconnect network {networkName} and the network {peerNetworkName} was accepted.',
+    'email.interconnectPeeringAccepted.bodyPlain': 'A peering of your Interconnect network {networkName} was accepted.',
+    'email.interconnectPeeringAccepted.action':
+      'The gateways are connected automatically. Review the shared prefixes in the Networks area of the console.',
+    'email.interconnectPeeringRevoked.subject': 'Network peering revoked: {networkName}',
+    'email.interconnectPeeringRevoked.title': 'Network peering revoked',
+    'email.interconnectPeeringRevoked.body':
+      'The peering between your Interconnect network {networkName} and the network {peerNetworkName} was revoked.',
+    'email.interconnectPeeringRevoked.bodyPlain': 'A peering of your Interconnect network {networkName} was revoked.',
+    'email.interconnectPeeringRevoked.action':
+      'The link between the gateways was removed. Traffic between the two networks is no longer routed.',
     'email.addonTeardownFailed.subject': 'Addon teardown failed: {addonName}',
     'email.addonTeardownFailed.title': 'Addon teardown failed',
     'email.addonTeardownFailed.body':
@@ -291,6 +305,22 @@ export const EMAIL_MESSAGES: LanguageMessageCatalogs = {
       'der Virenscan von {serviceName} ({subscription}) hat {threatCount} infizierte Datei(en) gefunden.',
     'email.antivirusThreatDetected.action':
       'Prüfen Sie die Funde im Tab „Antivirus“ des Dienstes und verschieben Sie die Dateien in die Quarantäne oder löschen Sie sie.',
+    'email.interconnectPeeringAccepted.subject': 'Netzwerk-Peering angenommen: {networkName}',
+    'email.interconnectPeeringAccepted.title': 'Netzwerk-Peering angenommen',
+    'email.interconnectPeeringAccepted.body':
+      'das Peering zwischen Ihrem Interconnect-Netzwerk {networkName} und dem Netzwerk {peerNetworkName} wurde angenommen.',
+    'email.interconnectPeeringAccepted.bodyPlain':
+      'ein Peering Ihres Interconnect-Netzwerks {networkName} wurde angenommen.',
+    'email.interconnectPeeringAccepted.action':
+      'Die Gateways werden automatisch verbunden. Prüfen Sie die freigegebenen Präfixe im Bereich „Netzwerke“ der Konsole.',
+    'email.interconnectPeeringRevoked.subject': 'Netzwerk-Peering widerrufen: {networkName}',
+    'email.interconnectPeeringRevoked.title': 'Netzwerk-Peering widerrufen',
+    'email.interconnectPeeringRevoked.body':
+      'das Peering zwischen Ihrem Interconnect-Netzwerk {networkName} und dem Netzwerk {peerNetworkName} wurde widerrufen.',
+    'email.interconnectPeeringRevoked.bodyPlain':
+      'ein Peering Ihres Interconnect-Netzwerks {networkName} wurde widerrufen.',
+    'email.interconnectPeeringRevoked.action':
+      'Die Verbindung zwischen den Gateways wurde entfernt. Datenverkehr zwischen den beiden Netzwerken wird nicht mehr geroutet.',
     'email.addonTeardownFailed.subject': 'Deaktivierung des Add-ons fehlgeschlagen: {addonName}',
     'email.addonTeardownFailed.title': 'Deaktivierung des Add-ons fehlgeschlagen',
     'email.addonTeardownFailed.body':

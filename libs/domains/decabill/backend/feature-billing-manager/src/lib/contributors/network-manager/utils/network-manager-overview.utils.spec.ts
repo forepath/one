@@ -1,7 +1,9 @@
 import { FIREWALLD_LIST_ALL, RULE_ID, detectOutput } from './__fixtures__/network-detect.fixtures';
 import { buildNftFirewallFile } from './network-manager-firewall.utils';
+import { clearNetworkInterfaceOwners, registerNetworkInterfaceOwner } from './network-manager-interface-owners.utils';
 import {
   buildFirewallRuleList,
+  buildForwardingOwners,
   buildInterfaceList,
   buildMasqueradeList,
   buildRouteList,
@@ -138,7 +140,7 @@ describe('network-manager-overview.utils', () => {
     });
     expect(routes.filter((route) => route.managed)).toHaveLength(1);
     expect(buildMasqueradeList(entries)).toEqual([
-      { id: 'm1', interface: 'eth0', source: '10.0.0.0/16', family: 'ipv4' },
+      { id: 'm1', interface: 'eth0', source: '10.0.0.0/16', family: 'ipv4', owner: null },
     ]);
     expect(collectStateEntries(entries)).toMatchObject({ forwarding: { ipv4: true, ipv6: false } });
   });
@@ -235,6 +237,137 @@ describe('network-manager-overview.utils', () => {
       expect(
         buildFirewallRuleList(parseNetworkHostState(detectOutput()), [], 'ufw').every((rule) => rule.inEffect),
       ).toBe(true);
+    });
+  });
+
+  describe('owned rows', () => {
+    const IC = { module: 'interconnect', label: 'Interconnect' };
+    const LINK_ACCEPT: NetworkFirewallRuleSpec = {
+      action: 'allow',
+      protocol: 'any',
+      portFrom: null,
+      portTo: null,
+      source: null,
+      family: 'both',
+      comment: '',
+      chain: 'input',
+      inInterface: 'dic-0a1b2c3d',
+      outInterface: null,
+      destination: null,
+    };
+    const FORWARD: NetworkFirewallRuleSpec = {
+      ...LINK_ACCEPT,
+      chain: 'forward',
+      inInterface: 'dic-0a1b2c3d',
+      outInterface: 'enp7s0',
+    };
+
+    afterEach(() => clearNetworkInterfaceOwners());
+
+    it('exposes the owner, chain, interfaces and destination of managed rules', () => {
+      const state = parseNetworkHostState(detectOutput({ fw: 'nftables installed active', ufwn: '' }));
+      const rules = buildFirewallRuleList(state, [
+        { id: RULE_ID, backend: 'nftables', spec: FORWARD, isProtected: false, owner: IC },
+        { id: MISSING_ID, backend: 'nftables', spec: SSH, isProtected: false },
+      ]);
+
+      expect(rules[1]).toMatchObject({
+        id: RULE_ID,
+        owner: IC,
+        chain: 'forward',
+        direction: 'forward',
+        inInterface: 'dic-0a1b2c3d',
+        outInterface: 'enp7s0',
+        destination: null,
+        raw: `iifname "dic-0a1b2c3d" oifname "enp7s0" accept comment "decabill:${RULE_ID}"`,
+      });
+      expect(rules[2]).toMatchObject({ owner: null, chain: 'input', direction: 'in', inInterface: null });
+    });
+
+    it('checks owned firewalld rules against the Decabill zone and policies', () => {
+      const state = parseNetworkHostState(
+        detectOutput({
+          fw: 'firewalld installed active',
+          firewalld: FIREWALLD_LIST_ALL,
+          fwzone: 'decabill-ic (active)\n  target: ACCEPT\n  interfaces: dic-0a1b2c3d',
+          fwfwd:
+            'decabill-ic-fwd (active)\n  target: CONTINUE\n  rich rules: \n\trule family="ipv4" destination address="0.0.0.0/0" accept\n\trule family="ipv6" destination address="::/0" accept',
+          ufwn: '',
+          ufw: '',
+        }),
+      );
+      const rules = buildFirewallRuleList(state, [
+        { id: RULE_ID, backend: 'firewalld', spec: LINK_ACCEPT, isProtected: false, owner: IC },
+        { id: MISSING_ID, backend: 'firewalld', spec: FORWARD, isProtected: false, owner: IC },
+        {
+          id: 'gone',
+          backend: 'firewalld',
+          spec: { ...LINK_ACCEPT, inInterface: 'dic-99999999' },
+          isProtected: false,
+          owner: IC,
+        },
+      ]);
+
+      expect(rules.slice(0, 3).map((rule) => [rule.id, rule.missing, rule.raw])).toEqual([
+        [RULE_ID, false, 'zone decabill-ic interface dic-0a1b2c3d'],
+        [
+          MISSING_ID,
+          false,
+          'policy decabill-ic-fwd rule family="ipv4" destination address="0.0.0.0/0" accept\npolicy decabill-ic-fwd rule family="ipv6" destination address="::/0" accept',
+        ],
+        ['gone', true, 'zone decabill-ic interface dic-99999999'],
+      ]);
+    });
+
+    it('reads interfaces and route rules of ufw status numbered', () => {
+      const state = parseNetworkHostState(
+        detectOutput({
+          ufwn: [
+            'Status: active',
+            '[ 1] Anywhere on enp7s0           ALLOW IN    10.0.0.0/16',
+            '[ 2] Anywhere on dic-+            ALLOW FWD   Anywhere on dic-+',
+          ].join('\n'),
+        }),
+      );
+      const rules = buildFirewallRuleList(state, []);
+
+      expect(rules[0]).toMatchObject({ chain: 'input', inInterface: 'enp7s0', source: '10.0.0.0/16' });
+      expect(rules[1]).toMatchObject({
+        chain: 'forward',
+        direction: 'forward',
+        inInterface: 'dic-*',
+        outInterface: 'dic-*',
+        source: null,
+      });
+    });
+
+    it('marks module interfaces by prefix and owned entries', () => {
+      registerNetworkInterfaceOwner('dic-', 'interconnect', 'Interconnect');
+
+      const state = parseNetworkHostState(
+        detectOutput({
+          addr: JSON.stringify([
+            { ifname: 'eth0', flags: ['UP'], operstate: 'UP', addr_info: [] },
+            { ifname: 'dic-0a1b2c3d', flags: ['UP'], operstate: 'UNKNOWN', addr_info: [] },
+          ]),
+        }),
+      );
+      const entries: ManagedEntryRow[] = [
+        { id: 'f1', kind: 'forwarding', spec: { family: 'ipv4' }, owner: IC },
+        {
+          id: 'm1',
+          kind: 'masquerade',
+          spec: { interface: 'eth0', source: '10.200.0.0/24', family: 'ipv4' },
+          owner: IC,
+        },
+      ];
+
+      expect(buildInterfaceList(state, entries).map((iface) => [iface.name, iface.owner])).toEqual([
+        ['eth0', null],
+        ['dic-0a1b2c3d', IC],
+      ]);
+      expect(buildForwardingOwners(entries)).toEqual({ ipv4: IC, ipv6: null });
+      expect(buildMasqueradeList(entries)[0].owner).toEqual(IC);
     });
   });
 });

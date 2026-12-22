@@ -89,7 +89,12 @@ describe('ServiceMetricsSectionComponent grid', () => {
 
     const charts = fixture.componentInstance.gridCharts();
 
-    expect(charts.map((c) => c.title)).toEqual(['CPU (Hetzner)', 'Disk (Hetzner)', 'CPU (Node agent)']);
+    // Plain chart titles; the source is a badge in front of them (provider metrics are the service's own).
+    expect(charts.map((c) => [c.sourceLabel, c.title])).toEqual([
+      ['Service', 'CPU'],
+      ['Service', 'Disk'],
+      ['Node agent', 'CPU'],
+    ]);
     expect(new Set(charts.map((c) => c.trackKey)).size).toBe(3);
     expect(fixture.componentInstance.notes().map((n) => n.sourceKey)).toEqual(['dns']);
   });

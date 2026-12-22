@@ -31,6 +31,11 @@ export class NodeActionsRepository {
     );
   }
 
+  /** Drops the payload (script) of an action, whatever its state (sensitive commands). */
+  async clearPayload(id: string): Promise<void> {
+    await this.repository.update({ id, tenantId: getRequiredTenantId() }, { payload: null });
+  }
+
   async findById(id: string): Promise<NodeActionEntity | null> {
     return await this.repository.findOne({ where: { id, tenantId: getRequiredTenantId() } });
   }

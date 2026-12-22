@@ -8,6 +8,7 @@ import { DECABILL_BILLING_NEST_REGISTRATION } from '../contributors/decabill-bil
 import { DIGITAL_OCEAN_NEST_REGISTRATION } from '../contributors/digital-ocean/digital-ocean.contributor.module';
 import { DNS_MANAGER_NEST_REGISTRATION } from '../contributors/dns-manager/dns-manager.contributor.module';
 import { HETZNER_NEST_REGISTRATION } from '../contributors/hetzner/hetzner.contributor.module';
+import { INTERCONNECT_NEST_REGISTRATION } from '../contributors/interconnect/interconnect.contributor.module';
 import { NETWORK_MANAGER_NEST_REGISTRATION } from '../contributors/network-manager/network-manager.contributor.module';
 import { UPDATE_MANAGER_NEST_REGISTRATION } from '../contributors/update-manager/update-manager.contributor.module';
 
@@ -21,6 +22,7 @@ const FIRST_PARTY_CONTRIBUTOR_NEST_REGISTRATIONS: RegisteredContributorNestModul
   ANTIVIRUS_NEST_REGISTRATION,
   UPDATE_MANAGER_NEST_REGISTRATION,
   NETWORK_MANAGER_NEST_REGISTRATION,
+  INTERCONNECT_NEST_REGISTRATION,
   AGENSTRA_CONTROLLER_NEST_REGISTRATION,
   AGENSTRA_MANAGER_NEST_REGISTRATION,
   DECABILL_BILLING_NEST_REGISTRATION,

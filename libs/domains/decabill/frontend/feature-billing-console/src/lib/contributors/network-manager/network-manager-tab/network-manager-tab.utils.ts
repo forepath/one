@@ -1,7 +1,10 @@
 import type { FpcBadgeTone } from '@forepath/shared/frontend/ui-components';
 
 import type {
+  NetworkBond,
+  NetworkBondMode,
   NetworkChangeStatus,
+  NetworkFirewallRule,
   NetworkInterface,
   NetworkListeningPort,
   NetworkManagerOverview,
@@ -33,6 +36,8 @@ export interface NetworkGroup {
 export interface NetworkListLabels {
   groups: Record<NetworkGroupType, string>;
   views: Record<Exclude<NetworkManagerViewType, 'interface'>, string>;
+  /** Chip of bonds and VLANs created through Decabill. */
+  decabill: string;
   active: string;
   inactive: string;
   noFirewall: string;
@@ -75,23 +80,37 @@ export function buildNetworkGroups(
         state: null,
       },
     ],
-    interfaces: sortInterfaces(overview.interfaces).map((iface) => ({
-      ref: { type: 'interface', id: iface.name },
-      title: iface.name,
-      meta:
-        iface.addresses
-          .filter((address) => address.scope !== 'link')
-          .map((address) => `${address.address}/${address.prefixLength}`)
-          .slice(0, 2)
-          .join(', ') || null,
-      aside: iface.primary ? labels.primary : null,
-      count: null,
-      state: iface.loopback
-        ? null
-        : isInterfaceUp(iface)
-          ? { label: labels.up, tone: 'success' }
-          : { label: labels.down, tone: 'neutral' },
-    })),
+    interfaces: [
+      {
+        ref: { type: 'links' },
+        title: labels.views.links,
+        meta: null,
+        aside: null,
+        count: (overview.bonds?.length ?? 0) + (overview.vlans?.length ?? 0),
+        state: null,
+      },
+      ...sortInterfaces(overview.interfaces).map(
+        (iface): NetworkRow => ({
+          ref: { type: 'interface', id: iface.name },
+          title: iface.name,
+          meta:
+            iface.addresses
+              .filter((address) => address.scope !== 'link')
+              .map((address) => `${address.address}/${address.prefixLength}`)
+              .slice(0, 2)
+              .join(', ') || null,
+          aside: iface.primary
+            ? labels.primary
+            : (iface.owner?.label ?? (iface.origin === 'decabill' ? labels.decabill : null)),
+          count: null,
+          state: iface.loopback
+            ? null
+            : isInterfaceUp(iface)
+              ? { label: labels.up, tone: 'success' }
+              : { label: labels.down, tone: 'neutral' },
+        }),
+      ),
+    ],
     routes: [
       {
         ref: { type: 'routes' },
@@ -252,4 +271,123 @@ export function looksLikePort(value: string): boolean {
   const to = Number(match[2] ?? match[1]);
 
   return from >= 1 && to <= 65535 && from <= to;
+}
+
+/** Interfaces of a rule for the table: `eth1`, `dic-* > dic-*` (forward), or the "any" label. */
+export function formatRuleInterfaces(
+  rule: Pick<NetworkFirewallRule, 'chain' | 'inInterface' | 'outInterface'>,
+  anyLabel: string,
+): string {
+  if (rule.chain === 'forward') {
+    return `${rule.inInterface ?? anyLabel} > ${rule.outInterface ?? anyLabel}`;
+  }
+
+  return rule.inInterface ?? anyLabel;
+}
+
+/** Bond modes with a preferred member, a transmit hash policy and an LACP rate (mode-dependent fields). */
+export const BOND_PRIMARY_MODES: readonly NetworkBondMode[] = ['active-backup', 'balance-tlb', 'balance-alb'];
+export const BOND_HASH_MODES: readonly NetworkBondMode[] = ['balance-xor', '802.3ad', 'balance-tlb'];
+
+export function bondModeFields(mode: NetworkBondMode): {
+  primary: boolean;
+  lacpRate: boolean;
+  xmitHashPolicy: boolean;
+} {
+  return {
+    primary: BOND_PRIMARY_MODES.includes(mode),
+    lacpRate: mode === '802.3ad',
+    xmitHashPolicy: BOND_HASH_MODES.includes(mode),
+  };
+}
+
+/** Kinds that can join a bond / carry VLANs (the API checks again). */
+const BOND_MEMBER_KINDS = ['physical', 'dummy'];
+const VLAN_PARENT_KINDS = [
+  'physical',
+  'bond',
+  'bridge',
+  'dummy',
+  'veth',
+  'macvlan',
+  'vxlan',
+  'gretap',
+  'ip6gretap',
+  'tap',
+];
+
+function kindOf(iface: Pick<NetworkInterface, 'kind' | 'loopback'>): string {
+  return iface.kind ?? (iface.loopback ? 'loopback' : 'physical');
+}
+
+/**
+ * Interfaces a bond can use: physical or dummy, not the primary interface, not managed by another add-on, not a member
+ * of another bond, without VLANs. Members of the bond being edited stay selectable.
+ */
+export function bondMemberCandidates(
+  overview: Pick<NetworkManagerOverview, 'interfaces' | 'bonds' | 'vlans'>,
+  editing: Pick<NetworkBond, 'name' | 'members'> | null,
+): NetworkInterface[] {
+  const taken = new Set(
+    (overview.bonds ?? []).filter((bond) => bond.name !== editing?.name).flatMap((bond) => bond.members),
+  );
+  const tagged = new Set((overview.vlans ?? []).map((vlan) => vlan.parent));
+
+  return overview.interfaces.filter(
+    (iface) =>
+      editing?.members.includes(iface.name) ||
+      (BOND_MEMBER_KINDS.includes(kindOf(iface)) &&
+        !iface.primary &&
+        !iface.owner &&
+        !iface.master &&
+        !taken.has(iface.name) &&
+        !tagged.has(iface.name)),
+  );
+}
+
+/** Interfaces a VLAN can be tagged on: Ethernet-type (incl. Layer-2 tunnels of other add-ons), no bond members. */
+export function vlanParentCandidates(
+  overview: Pick<NetworkManagerOverview, 'interfaces' | 'bonds'>,
+): NetworkInterface[] {
+  const bonds = new Set((overview.bonds ?? []).map((bond) => bond.name));
+
+  return overview.interfaces.filter(
+    (iface) => VLAN_PARENT_KINDS.includes(kindOf(iface)) && !(iface.master && bonds.has(iface.master)),
+  );
+}
+
+/** Default VLAN name (`<parent>.<id>`), null when it would exceed the 15 characters of an interface name. */
+export function defaultVlanName(parent: string, vlanId: number | null): string | null {
+  if (!parent || vlanId === null) return null;
+
+  const name = `${parent}.${vlanId}`;
+
+  return name.length <= 15 ? name : null;
+}
+
+/** Bond names accepted by the API (`bond1`). */
+export function looksLikeBondName(value: string): boolean {
+  return /^[a-z][a-z0-9_-]{0,14}$/.test(value.trim());
+}
+
+/** VLAN names accepted by the API. */
+export function looksLikeVlanName(value: string): boolean {
+  return /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,14}$/.test(value.trim());
+}
+
+/** Optional integer field (`''` = not set); null when invalid. */
+export function parseOptionalInt(
+  value: string | number | null | undefined,
+  min: number,
+  max: number,
+): number | null | undefined {
+  if (value === null || value === undefined || String(value).trim() === '') return undefined;
+
+  const text = String(value).trim();
+
+  if (!/^\d{1,6}$/.test(text)) return null;
+
+  const number = Number(text);
+
+  return number >= min && number <= max ? number : null;
 }

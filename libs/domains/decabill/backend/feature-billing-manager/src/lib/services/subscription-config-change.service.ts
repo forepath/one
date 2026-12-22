@@ -8,6 +8,7 @@ import type {
   ConfigChangeDisclaimerDto,
   ConfigChangeDiscountDto,
   ConfigChangeEligibilityDto,
+  ConfigChangeLockedAddonDto,
   ConfigChangePreviewResponseDto,
 } from '../dto/config-change-preview-response.dto';
 import type { ConfigChangeRequestDto } from '../dto/config-change-request.dto';
@@ -36,6 +37,7 @@ import { SubscriptionsRepository } from '../repositories/subscriptions.repositor
 import { collectRequiredAddonIds, expandAddonSelection } from '../utils/addon-children.utils';
 import { isAddonCompatibleWithProvider } from '../utils/addon-compatibility.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
+import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
 import { roundCurrencyAmount } from '../utils/currency-amount.util';
 import { isOsImageCompatible, isValidOsImageId, OS_IMAGE_CONFIG_KEY } from '../utils/os-image.utils';
 import { parsePlanAllowedAddonIds, parsePlanMandatoryAddonIds } from '../utils/plan-addons.utils';
@@ -49,6 +51,7 @@ import {
 import { extractSubscriptionCurrencyPricing } from '../utils/subscription-currency-pricing.util';
 
 import { AddonChildrenService } from './addon-children.service';
+import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { AddonService } from './addon.service';
 import { PricingService } from './pricing.service';
 import { ProviderCatalogDispatchService } from './provider-catalog-dispatch.service';
@@ -114,6 +117,7 @@ export class SubscriptionConfigChangeService {
     private readonly billingEmailPublisher: BillingEmailPublisher,
     private readonly addonChildren: AddonChildrenService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
+    @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
   ) {}
 
   async getEligibility(subscriptionId: string, userId: string): Promise<ConfigChangeEligibilityDto> {
@@ -321,7 +325,94 @@ export class SubscriptionConfigChangeService {
         addonId: link.addonId,
         mandatory: link.mandatory,
       })),
+      lockedAddons: await this.buildLockedAddons(context),
     };
+  }
+
+  /**
+   * Active module addons that cannot be removed on their own: another active module requires them (built-in) or the
+   * module's `guards.canDeactivate` refuses. Shown locked with the reason in the console.
+   */
+  private async buildLockedAddons(context: ConfigChangeContext): Promise<ConfigChangeLockedAddonDto[]> {
+    if (!this.runtimeGuard || context.subscription.status !== SubscriptionStatus.ACTIVE) {
+      return [];
+    }
+
+    const locked: ConfigChangeLockedAddonDto[] = [];
+
+    for (const row of context.activeAddons) {
+      const moduleKey = moduleKeyOfAddon(row.addon);
+
+      if (!moduleKey || !row.addon) {
+        continue;
+      }
+
+      const refusal = await this.runtimeGuard.checkCanDeactivate({
+        subscriptionId: context.subscription.id,
+        addonId: row.addonId,
+        moduleKey,
+        userId: context.subscription.userId,
+        activeModuleKeys: this.activeModuleKeys(context.activeAddons.filter((candidate) => candidate !== row)),
+        phase: 'config-change',
+      });
+
+      if (refusal) {
+        locked.push({ addonId: row.addonId, code: refusal.code, reason: refusal.message });
+      }
+    }
+
+    return locked;
+  }
+
+  private activeModuleKeys(rows: SubscriptionAddonEntity[], added: AddonEntity[] = []): string[] {
+    return [
+      ...new Set(
+        [...rows.map((row) => moduleKeyOfAddon(row.addon)), ...added.map((addon) => moduleKeyOfAddon(addon))].filter(
+          (key): key is string => key !== null,
+        ),
+      ),
+    ];
+  }
+
+  /**
+   * Runtime guards of the resolved change on the final state: removed module addons (dependents stay? module
+   * `canDeactivate`), then added ones (required modules present? module `canActivate`).
+   */
+  private async assertRuntimeGuards(
+    context: ConfigChangeContext,
+    addonsToAdd: AddonEntity[],
+    addonsToRemove: SubscriptionAddonEntity[],
+  ): Promise<void> {
+    if (!this.runtimeGuard) {
+      return;
+    }
+
+    const removing = new Set(addonsToRemove);
+    const kept = context.activeAddons.filter((row) => !removing.has(row));
+    const finalKeys = this.activeModuleKeys(kept, addonsToAdd);
+
+    for (const row of addonsToRemove) {
+      const moduleKey = moduleKeyOfAddon(row.addon);
+
+      if (moduleKey) {
+        await this.runtimeGuard.assertCanDeactivate({
+          subscriptionId: context.subscription.id,
+          addonId: row.addonId,
+          moduleKey,
+          userId: context.subscription.userId,
+          activeModuleKeys: finalKeys,
+          phase: 'config-change',
+        });
+      }
+    }
+
+    await this.runtimeGuard.assertSelectionCanActivate({
+      addons: addonsToAdd,
+      phase: 'config-change',
+      alsoActive: finalKeys,
+      subscriptionId: context.subscription.id,
+      userId: context.subscription.userId,
+    });
   }
 
   /** Cloud servers must finish first-time provisioning before mid-life config changes. */
@@ -374,12 +465,22 @@ export class SubscriptionConfigChangeService {
       );
     }
 
+    await this.assertRuntimeGuards(context, addonsToAdd, addonsToRemove);
+
+    // The worker applies the stored lists in order: required modules are added first and removed last.
+    const sortedAdd = this.runtimeGuard
+      ? this.runtimeGuard.sortByDependencies(addonsToAdd, (addon) => moduleKeyOfAddon(addon))
+      : addonsToAdd;
+    const sortedRemove = this.runtimeGuard
+      ? this.runtimeGuard.sortByDependencies(addonsToRemove, (row) => moduleKeyOfAddon(row.addon)).reverse()
+      : addonsToRemove;
+
     return {
       targetServerType: serverType.targetServerType,
       serverTypeDirection: serverType.direction,
       newInfraBaseNet: serverType.newInfraBaseNet,
-      addonsToAdd,
-      addonsToRemove,
+      addonsToAdd: sortedAdd,
+      addonsToRemove: sortedRemove,
       addonConfigs: dto.addonConfigs,
     };
   }
@@ -480,7 +581,7 @@ export class SubscriptionConfigChangeService {
 
     const active = new Set(context.activeAddons.map((row) => row.addonId));
     const removing = new Set(removeAddonIds);
-    const { childrenOf } = await this.addonChildren.buildChildResolver(addAddonIds);
+    const { childrenOf, addons } = await this.addonChildren.buildChildResolver(addAddonIds);
     const expanded = expandAddonSelection({
       roots: addAddonIds.map((addonId) => ({ addonId, mandatory: false })),
       requestedIds: addAddonIds,
@@ -488,9 +589,27 @@ export class SubscriptionConfigChangeService {
       childrenOf,
     });
     const requested = new Set(addAddonIds);
+    // Required modules already provided by another active addon of the same module are not added a second time.
+    const keptModuleKeys = new Set(
+      this.activeModuleKeys(context.activeAddons.filter((row) => !removing.has(row.addonId))),
+    );
+    const dependencyIds = new Set(
+      expanded.addonIds.flatMap((id) =>
+        childrenOf(id)
+          .filter((link) => link.dependency)
+          .map((link) => link.addonId),
+      ),
+    );
+    const providedElsewhere = (id: string): boolean => {
+      const moduleKey = moduleKeyOfAddon(addons.get(id));
+
+      return dependencyIds.has(id) && moduleKey !== null && keptModuleKeys.has(moduleKey);
+    };
     // Explicitly requested ids keep their validation (already active → error); implied children that are already
     // active or being removed in the same change are skipped (removal then fails as required).
-    const addonIds = expanded.addonIds.filter((id) => requested.has(id) || (!active.has(id) && !removing.has(id)));
+    const addonIds = expanded.addonIds.filter(
+      (id) => requested.has(id) || (!active.has(id) && !removing.has(id) && !providedElsewhere(id)),
+    );
 
     return { addonIds, impliedIds: expanded.impliedIds };
   }
@@ -601,7 +720,8 @@ export class SubscriptionConfigChangeService {
 
   /**
    * Rejects removing an addon that is still required (plan-mandatory, mandatory child of the provisioning option or
-   * of an addon that stays active) and adds mandatory children of removed addons that nothing else requires.
+   * of an addon that stays active, required module of an addon that stays active) and adds mandatory children of
+   * removed addons that nothing else requires. Required modules (dependency links) are never cascaded.
    */
   private async cascadeAddonRemoval(
     context: ConfigChangeContext,
@@ -615,7 +735,11 @@ export class SubscriptionConfigChangeService {
       ...planMandatoryIds,
       ...provisioningLinks.filter((link) => link.mandatory).map((link) => link.addonId),
     ];
-    const { childrenOf } = await this.addonChildren.buildChildResolver([...activeIds, ...addingAddonIds, ...rootIds]);
+    const { childrenOf, addons } = await this.addonChildren.buildChildResolver([
+      ...activeIds,
+      ...addingAddonIds,
+      ...rootIds,
+    ]);
     const requiredAfter = (removing: Set<string>): Set<string> =>
       collectRequiredAddonIds({
         rootIds,
@@ -627,9 +751,18 @@ export class SubscriptionConfigChangeService {
 
     for (const row of requested) {
       if (required.has(row.addonId)) {
+        const dependents = [...activeIds.filter((id) => !removing.has(id)), ...addingAddonIds]
+          .filter((id) => childrenOf(id).some((link) => link.mandatory && link.addonId === row.addonId))
+          .map(
+            (id) => addons.get(id)?.name ?? context.activeAddons.find((r) => r.addonId === id)?.addonNameSnapshot ?? id,
+          );
+        const name = row.addon?.name ?? row.addonNameSnapshot ?? row.addonId;
+
         throwConfigChangeBadRequest(
           CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED,
-          `Addon ${row.addonId} is required by another addon or the provisioning option and cannot be removed`,
+          dependents.length > 0
+            ? `${name} is required by ${[...new Set(dependents)].join(', ')} and cannot be removed while it stays active`
+            : `Addon ${row.addonId} is required by another addon or the provisioning option and cannot be removed`,
         );
       }
     }
@@ -644,8 +777,10 @@ export class SubscriptionConfigChangeService {
 
       for (const removedId of [...removing]) {
         for (const link of childrenOf(removedId)) {
+          // Required modules (dependency links) stay: removing a dependent never removes what it depends on.
           if (
             link.mandatory &&
+            !link.dependency &&
             !removing.has(link.addonId) &&
             activeIds.includes(link.addonId) &&
             !stillRequired.has(link.addonId)

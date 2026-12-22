@@ -138,3 +138,98 @@ export function detectOutput(overrides: Partial<Record<string, string>> = {}): s
 
   return [...Object.entries(sections).flatMap(([name, content]) => [`@@${name}`, content]), '@@end', ''].join('\n');
 }
+
+/** `ip -j -d link show` of the Hetzner server above (single NIC plus the private network, no link kinds). */
+export const IP_LINK_JSON = JSON.stringify([
+  { ifindex: 1, ifname: 'lo', flags: ['LOOPBACK', 'UP', 'LOWER_UP'], mtu: 65536, link_type: 'loopback' },
+  { ifindex: 2, ifname: 'eth0', flags: ['BROADCAST', 'MULTICAST', 'UP'], mtu: 1500, link_type: 'ether' },
+  { ifindex: 3, ifname: 'enp7s0', flags: ['BROADCAST', 'MULTICAST', 'UP'], mtu: 1450, link_type: 'ether' },
+]);
+
+function addrRow(ifindex: number, ifname: string, extra: Record<string, unknown> = {}, addresses: unknown[] = []) {
+  return {
+    ifindex,
+    ifname,
+    flags: ['BROADCAST', 'MULTICAST', 'UP', 'LOWER_UP'],
+    mtu: 1500,
+    operstate: 'UP',
+    link_type: 'ether',
+    address: `02:00:00:00:00:${String(ifindex).padStart(2, '0')}`,
+    addr_info: addresses,
+    stats64: { rx: { bytes: 0, packets: 0 }, tx: { bytes: 0, packets: 0 } },
+    ...extra,
+  };
+}
+
+/**
+ * Host with a system bond of two NICs carrying the default route (pre-configured by the provider), a system VLAN on
+ * it, two free dummy NICs, a third free NIC, and two Interconnect links: a gretap (Layer 2) and a WireGuard (Layer 3)
+ * tunnel.
+ */
+export const BOND_HOST_ADDR_JSON = JSON.stringify([
+  {
+    ifindex: 1,
+    ifname: 'lo',
+    flags: ['LOOPBACK', 'UP', 'LOWER_UP'],
+    mtu: 65536,
+    operstate: 'UNKNOWN',
+    link_type: 'loopback',
+    addr_info: [{ family: 'inet', local: '127.0.0.1', prefixlen: 8, scope: 'host' }],
+  },
+  addrRow(2, 'eth0', { master: 'bond0' }),
+  addrRow(3, 'eth1', { master: 'bond0' }),
+  addrRow(4, 'bond0', {}, [{ family: 'inet', local: '198.51.100.20', prefixlen: 24, scope: 'global' }]),
+  addrRow(5, 'bond0.100', { link: 'bond0' }, [{ family: 'inet', local: '10.100.0.2', prefixlen: 24, scope: 'global' }]),
+  addrRow(6, 'dummy0'),
+  addrRow(7, 'dummy1'),
+  addrRow(8, 'eth2'),
+  addrRow(9, 'dic-0a1b2c3d', { mtu: 1462 }),
+  addrRow(10, 'dic-1111aaaa', { mtu: 1420, link_type: 'none', flags: ['POINTOPOINT', 'NOARP', 'UP', 'LOWER_UP'] }),
+]);
+
+export const BOND_HOST_LINK_JSON = JSON.stringify([
+  { ifindex: 1, ifname: 'lo', flags: ['LOOPBACK', 'UP', 'LOWER_UP'], link_type: 'loopback' },
+  { ifindex: 2, ifname: 'eth0', master: 'bond0', link_type: 'ether', linkinfo: { info_slave_kind: 'bond' } },
+  { ifindex: 3, ifname: 'eth1', master: 'bond0', link_type: 'ether', linkinfo: { info_slave_kind: 'bond' } },
+  {
+    ifindex: 4,
+    ifname: 'bond0',
+    link_type: 'ether',
+    linkinfo: {
+      info_kind: 'bond',
+      info_data: { mode: '802.3ad', miimon: 100, xmit_hash_policy: 'layer3+4', ad_lacp_rate: 'fast' },
+    },
+  },
+  {
+    ifindex: 5,
+    ifname: 'bond0.100',
+    link: 'bond0',
+    link_type: 'ether',
+    linkinfo: { info_kind: 'vlan', info_data: { protocol: '802.1Q', id: 100, flags: ['REORDER_HDR'] } },
+  },
+  { ifindex: 6, ifname: 'dummy0', link_type: 'ether', linkinfo: { info_kind: 'dummy' } },
+  { ifindex: 7, ifname: 'dummy1', link_type: 'ether', linkinfo: { info_kind: 'dummy' } },
+  { ifindex: 8, ifname: 'eth2', link_type: 'ether' },
+  { ifindex: 9, ifname: 'dic-0a1b2c3d', link_type: 'ether', linkinfo: { info_kind: 'gretap', info_data: {} } },
+  { ifindex: 10, ifname: 'dic-1111aaaa', link_type: 'none', linkinfo: { info_kind: 'wireguard' } },
+]);
+
+export const BOND_HOST_ROUTE4_JSON = JSON.stringify([
+  { dst: 'default', gateway: '198.51.100.1', dev: 'bond0', protocol: 'static', flags: [] },
+  { dst: '198.51.100.0/24', dev: 'bond0', protocol: 'kernel', scope: 'link', prefsrc: '198.51.100.20', flags: [] },
+]);
+
+/** Detection output of the bond host (Debian, no firewall). */
+export function bondHostDetectOutput(overrides: Partial<Record<string, string>> = {}): string {
+  return detectOutput({
+    os: 'debian 12 ',
+    addr: BOND_HOST_ADDR_JSON,
+    link: BOND_HOST_LINK_JSON,
+    route4: BOND_HOST_ROUTE4_JSON,
+    route6: '[]',
+    fw: 'nftables installed inactive',
+    ufw: '',
+    ufwn: '',
+    ...overrides,
+  });
+}

@@ -18,10 +18,15 @@ import {
   AccountingBooksCurrencyService,
   BOOKS_CURRENCY_RELEVANT_SETTINGS,
 } from '../accounting/services/accounting-books-currency.service';
-import { BILLING_SETTINGS, BILLING_SETTINGS_CATEGORIES } from '../constants/billing-settings.catalog';
+import {
+  ADDON_SETTINGS_CATEGORIES_AFTER,
+  BILLING_SETTINGS,
+  BILLING_SETTINGS_CATEGORIES,
+} from '../constants/billing-settings.catalog';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { BillingSettingsOverridesRepository } from '../repositories/billing-settings-overrides.repository';
 import { resolveAdminViewTenant } from '../utils/admin-view-tenant.util';
+import { ADDON_SETTINGS_CATEGORY_PREFIX } from '../utils/provider-settings.types';
 import { getRequiredTenantId } from '../utils/tenant-query.utils';
 
 import { BillingTenantService } from './billing-tenant.service';
@@ -42,6 +47,8 @@ interface ResolvedSettingsTarget {
 @Injectable()
 export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
   private readonly manager: SettingsOverridesManager;
+  /** Per-module add-on categories (`addons_<moduleKey>`) with the module display name, in registration order. */
+  private readonly addonCategories = new Map<string, string>();
 
   constructor(
     repository: BillingSettingsOverridesRepository,
@@ -62,9 +69,30 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
     this.manager.stop();
   }
 
-  /** Provider-declared settings (Providers categories); returns the keys that were added. */
+  /** Provider-declared settings (Providers and Add-ons categories); returns the keys that were added. */
   async addProviderDefinitions(definitions: readonly SettingDefinition[]): Promise<string[]> {
+    for (const definition of definitions) {
+      if (
+        definition.category.startsWith(ADDON_SETTINGS_CATEGORY_PREFIX) &&
+        !this.addonCategories.has(definition.category)
+      ) {
+        this.addonCategories.set(definition.category, definition.group ?? definition.category);
+      }
+    }
+
     return await this.manager.addDefinitions(definitions);
+  }
+
+  /** Static categories with the per-module add-on categories (sorted by display name) after the provider ones. */
+  private categories(): string[] {
+    const addons = [...this.addonCategories.entries()]
+      .sort(([leftId, left], [rightId, right]) => left.localeCompare(right) || leftId.localeCompare(rightId))
+      .map(([id]) => id);
+    const categories: string[] = [...BILLING_SETTINGS_CATEGORIES];
+
+    categories.splice(categories.indexOf(ADDON_SETTINGS_CATEGORIES_AFTER) + 1, 0, ...addons);
+
+    return categories;
   }
 
   async getOverview(level?: SettingsLevel, viewTenantId?: string): Promise<SettingsOverviewResponse> {
@@ -78,7 +106,7 @@ export class BillingSettingsService implements OnModuleInit, OnModuleDestroy {
       homeTenantId,
       canManageGlobal,
       viewableTenants: canManageGlobal ? [...this.tenants.getConfiguredTenants()] : [homeTenantId],
-      categories: [...BILLING_SETTINGS_CATEGORIES],
+      categories: this.categories(),
       settings: await this.manager.list(target.level, target.tenantId, { revealInherited: canManageGlobal }),
     };
   }

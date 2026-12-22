@@ -87,8 +87,8 @@ export function childAddonSelectionPayload(
 }
 
 /**
- * Children a code module declares (by addon key), mapped to catalog addon ids. Keys without a matching addon in the
- * given list are skipped.
+ * Children a code module declares (by addon key) and its required modules (by module key), mapped to catalog addon
+ * ids. Keys without a matching addon in the given list are skipped.
  */
 export function moduleDeclaredChildAddons(
   addonModule: AddonModuleDetail | null | undefined,
@@ -102,6 +102,27 @@ export function moduleDeclaredChildAddons(
 
     if (addonId && !links.some((link) => link.addonId === addonId)) {
       links.push({ addonId, mandatory: child.mandatory === true, declared: true });
+    }
+  }
+
+  // Required modules: the active catalog add-on of each module (the integrated one first), locked as dependency.
+  for (const required of addonModule?.requiredModules ?? []) {
+    const candidates = addons.filter(
+      (addon) => addon.implementationType === 'module' && addon.moduleKey === required.moduleKey && addon.isActive,
+    );
+    const addon = candidates.find((candidate) => candidate.integrated === true) ?? candidates[0];
+
+    if (!addon) {
+      continue;
+    }
+
+    const existing = links.find((link) => link.addonId === addon.id);
+
+    if (existing) {
+      existing.mandatory = true;
+      existing.dependency = true;
+    } else {
+      links.push({ addonId: addon.id, mandatory: true, declared: true, dependency: true });
     }
   }
 

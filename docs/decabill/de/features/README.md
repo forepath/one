@@ -43,6 +43,7 @@ Decabill bietet alle Funktionen für Abonnementabrechnung, Rechnungsstellung, Za
 - **[Antivirus](./antivirus.md)** ClamAV auf dem Server: Signaturdatenbank, Scans auf Abruf und nach Zeitplan, Quarantäne
 - **[Update Manager](./update-manager.md)** Paketverwaltungen des Servers: ausstehende Updates, Upgrades, Sperren, automatische Updates und Neustarts
 - **[Network Manager](./network-manager.md)** Firewall-Regeln, Schnittstellen, Adressen, Routen und NAT des Servers mit automatischem Zurücksetzen
+- **[Interconnect](./interconnect.md)** Private Netze über die Server und Geräte eines Kunden: WireGuard-Mesh oder Hub and Spoke, dynamisches Routing, Peering zwischen Kunden
 - **[Service-Metriken](./service-metrics.md)** Standarddiagramme von Providern und Add-ons im Abschnitt Monitoring eines Services
 - **[Node-Agent](./node-agent.md)** Agent auf bereitgestellten Servern: Skripte und spätere Vorgänge über eine ausgehende, Ende-zu-Ende verschlüsselte Verbindung statt cloud-init und SSH
 - **Skripte** Von Admins gepflegte Docker-Vorlagen für die Serviceart „custom“
@@ -475,6 +476,17 @@ Firewall- und Netzwerkverwaltung des Servers eines Services.
 - Schnittstellen, zusätzliche Adressen, statische Routen, IP-Weiterleitung und NAT
 - Jede Änderung wird automatisch zurückgesetzt, wenn Decabill den Server danach nicht erreicht; SSH- und Agent-Port sind geschützt
 - Webhooks `firewall_rule.*` und `network_change.*`; Scopes `network:*`
+
+### [Interconnect](./interconnect.md)
+
+Private Netze über mehrere Services eines Kunden, in einem eigenen Bereich **Netzwerke** der Seitenleiste.
+
+**Wichtigste Funktionen**:
+
+- WireGuard als volles Mesh oder Hub and Spoke, optional GRE-, gretap- oder VXLAN-Verbindungen (als unverschlüsselt markiert); private Netze des Providers werden automatisch genutzt
+- Externe Geräte mit im Browser erzeugten Schlüsseln (Konfiguration als Download und QR-Code), Pre-Shared Keys nur auf der Durchreise
+- Geordnete Mesh-Richtlinie, angekündigte Subnetze, dynamisches Routing mit FRR (OSPF, BGP, BFD) und Peering zwischen Kunden per Einmal-Einladung
+- Setzt den Network Manager voraus (`requiredModules`, nicht blockierender Beitritt); Webhooks `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` und `interconnect_peering.*`; Scopes `interconnect:*`
 
 ### [Service-Metriken](./service-metrics.md)
 

@@ -53,19 +53,29 @@ Das Hinzufügen und Entfernen während der Laufzeit nutzt denselben Katalog wie 
 
 Die Antwort zur Berechtigung enthält `provisioningChildAddons` (`{ addonId, mandatory }`), also die Unter-Add-ons der Skript oder des integrierten Stacks des Abonnements, damit die Oberfläche die verpflichtenden sperren kann.
 
+### Modulabhängigkeiten und Laufzeit-Guards
+
+Code-Module können [benötigte Module und Laufzeit-Guards](./addons.md#modulabhängigkeiten-und-laufzeit-guards) deklarieren. Bei einer Konfigurationsänderung gilt:
+
+- **Hinzufügen:** Mit einem Modul-Add-on kommen auch die von ihm deklarierten benötigten Module hinzu (Abhängigkeits-Verknüpfungen, auch verschachtelt), benötigte Module zuerst; sie gelten als implizit erlaubt, auch wenn der Tarif sie nicht aufführt. Ein benötigtes Modul, das auf dem Service bereits aktiv ist (auch über ein anderes Katalog-Add-on desselben Moduls), wird nicht ein zweites Mal hinzugefügt.
+- **Entfernen:** Abhängigkeits-Verknüpfungen kaskadieren nie. Wird ein abhängiges Add-on entfernt (z. B. Interconnect), bleiben seine benötigten Module (z. B. Network Manager) bestehen. Das Entfernen eines benötigten Moduls, während ein davon abhängiges Modul aktiv bleibt, wird mit `400` und dem Code `CONFIG_CHANGE_ADDON_REQUIRED` abgelehnt, die Meldung nennt das abhängige Modul; stattdessen beide in derselben Änderung entfernen.
+- **Modul-Guards:** `guards.canActivate` / `guards.canDeactivate` des Moduls laufen auf dem Zustand nach der Änderung (erst Entfernungen, dann Hinzufügungen), einmal beim Annehmen der Anfrage (`phase: 'config-change'`) und erneut im Worker direkt vor dem jeweiligen Schritt (`phase: 'execution'`). Eine Ablehnung, ein Fehler oder ein Guard, der länger als 5 Sekunden braucht, lehnt die Änderung mit `400` und dem Code `ADDON_GUARD_REFUSED` ab; `message` enthält die Meldung des Moduls, ein Modul-Code im gültigen Slug-Format wird als `guardCode` zurückgegeben. Ein abhängiges Add-on, dessen benötigtes Modul im Endzustand fehlt, wird ebenfalls mit `ADDON_GUARD_REFUSED` abgelehnt.
+
+Die Antwort zur Berechtigung enthält `lockedAddons` (`[{ addonId, code, reason }]`): aktive Modul-Add-ons, die sich nicht allein entfernen lassen, weil ein aktiv bleibendes Modul sie benötigt (`CONFIG_CHANGE_ADDON_REQUIRED`) oder ihr Modul-Guard das Entfernen ablehnt (`ADDON_GUARD_REFUSED`). Für Abonnements, die nicht `active` sind, ist die Liste leer. Die Konsole zeigt diese Add-ons gesperrt mit der Begründung an.
+
 ## UI
 
 Das Modal **Upgrade oder Downgrade** in der Billing Console (Zeilenaktion **Tarif ändern**) ist wie der Assistent „Tarif bestellen“ aufgebaut: bedingte Schritte (Servertyp, Add-ons, Zusammenfassung) mit einem Live-Preisbereich und einem Abrechnungshinweis. Die Beträge in der Vorschau sind **unverbindlich**; beim Absenden berechnet der Server sie neu.
 
 ## API
 
-| Methode | Pfad                                            | Scope                 | Zweck                                                                        |
-| ------- | ----------------------------------------------- | --------------------- | ---------------------------------------------------------------------------- |
-| GET     | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Fähigkeiten, aktueller Typ, aktive Add-ons, Unter-Add-ons der Bereitstellung |
-| POST    | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Unverbindliche Differenz + Hinweis                                           |
-| POST    | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Absicht annehmen (synchroner Marker + Queue)                                 |
+| Methode | Pfad                                            | Scope                 | Zweck                                                                                           |
+| ------- | ----------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| GET     | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Fähigkeiten, aktueller Typ, aktive Add-ons, Unter-Add-ons der Bereitstellung, gesperrte Add-ons |
+| POST    | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Unverbindliche Differenz + Hinweis                                                              |
+| POST    | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Absicht annehmen (synchroner Marker + Queue)                                                    |
 
-Der Request-Body kann `serverType`, `addAddonIds`, `removeAddonIds` und `addonConfigs` (nur für neu hinzugefügte Add-ons) enthalten. Validierungsfehler liefern Nest-`400` mit `{ message, code }` (stabile Codes wie `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`, `CONFIG_CHANGE_ADDON_REQUIRED`).
+Der Request-Body kann `serverType`, `addAddonIds`, `removeAddonIds` und `addonConfigs` (nur für neu hinzugefügte Add-ons) enthalten. Validierungsfehler liefern Nest-`400` mit `{ message, code }` (stabile Codes wie `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`, `CONFIG_CHANGE_ADDON_REQUIRED`, `ADDON_GUARD_REFUSED`).
 
 ## Asynchrone Verarbeitung
 

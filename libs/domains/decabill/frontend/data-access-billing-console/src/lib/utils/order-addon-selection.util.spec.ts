@@ -100,3 +100,18 @@ describe('provisioningOptionalChildIds', () => {
     ).toEqual(['c']);
   });
 });
+
+describe('resolveOrderAddonSelection with required modules', () => {
+  it('selects the required module of a selected addon and locks it as dependency', () => {
+    const result = resolveOrderAddonSelection({
+      selected: ['ic'],
+      options: [
+        option('ic', { childAddons: [{ addonId: 'nm', mandatory: true, declared: true, dependency: true }] }),
+        option('nm'),
+      ],
+    });
+
+    expect(result.addonIds).toEqual(['ic', 'nm']);
+    expect(result.locked.get('nm')).toEqual([{ kind: 'dependency', addonId: 'ic' }]);
+  });
+});

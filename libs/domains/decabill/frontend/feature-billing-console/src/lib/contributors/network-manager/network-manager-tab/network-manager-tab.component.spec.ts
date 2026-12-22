@@ -4,7 +4,7 @@ import { BehaviorSubject, of } from 'rxjs';
 
 import type { NetworkManagerOverview, NetworkManagerViewRef } from '../network-manager.types';
 import { NetworkManagerFacade } from '../state/network-manager.facade';
-import { OVERVIEW } from '../state/network-manager.test-fixtures';
+import { LINKS_OVERVIEW, OVERVIEW, OWNED_OVERVIEW } from '../state/network-manager.test-fixtures';
 
 import { NetworkManagerTabComponent } from './network-manager-tab.component';
 
@@ -237,5 +237,172 @@ describe('NetworkManagerTabComponent', () => {
     expect(facade.apply).toHaveBeenLastCalledWith({ type: 'deleteRule', ruleId: 'rule-2' });
     expect(component.ruleMenu(OVERVIEW.firewall.rules[0])).toEqual([]);
     expect(component.ruleMenu(OVERVIEW.firewall.rules[2])).toEqual([]);
+  });
+
+  it('locks rows and interfaces owned by another add-on (badge, no row menu, no link actions)', () => {
+    overview$.next(OWNED_OVERVIEW);
+
+    const { fixture, el } = render();
+    const component = fixture.componentInstance;
+    const owned = OWNED_OVERVIEW.firewall.rules[3];
+
+    expect(component.ruleMenu(owned)).toEqual([]);
+    expect(component.ruleColumns[0].state?.(owned)).toEqual({
+      label: 'Managed by Interconnect',
+      tone: 'info',
+      icon: 'lock',
+    });
+    expect(component.ruleColumns.find((column) => column.id === 'interface')?.value?.(owned)).toBe('dic-* > dic-*');
+    expect(component.ruleColumns.find((column) => column.id === 'chain')?.hidden).toBe(true);
+    expect(testId(el, 'network-manager-rule-owner')?.textContent).toContain('Interconnect');
+    expect(
+      component.natMenu({
+        id: 'm',
+        interface: 'eth0',
+        source: '10.0.0.0/8',
+        family: 'ipv4',
+        owner: { module: 'interconnect', label: 'Interconnect' },
+      }),
+    ).toEqual([]);
+
+    selected$.next({ type: 'interface', id: 'dic-0a1b2c3d' });
+    fixture.detectChanges();
+    expect(testId(el, 'network-manager-interface-owner')).not.toBeNull();
+    expect(testId(el, 'network-manager-link-up')).toBeNull();
+    expect(testId(el, 'network-manager-link-down')).toBeNull();
+    expect(testId(el, 'network-manager-add-address')).toBeNull();
+    // The interface list shows the owner as the row chip.
+    expect(el.textContent).toContain('Interconnect');
+
+    selected$.next({ type: 'forwarding' });
+    fixture.detectChanges();
+    expect(testId(el, 'network-manager-forwarding-owner')?.textContent).toContain('Managed by Interconnect');
+  });
+
+  it('adds interface, destination and gre / esp to the rule form (owned interfaces not offered)', () => {
+    overview$.next(OWNED_OVERVIEW);
+
+    const { fixture, el } = render();
+    const component = fixture.componentInstance;
+
+    component.openAddRule();
+    fixture.detectChanges();
+    expect(
+      testId(document.body as HTMLElement, 'network-manager-rule-interface') ??
+        testId(el, 'network-manager-rule-interface'),
+    ).not.toBeNull();
+    expect(component.ruleInterfaceNames()).toEqual(['enp7s0', 'eth0']);
+    expect(component.protocolOptions.map((option) => option.value)).toEqual([
+      'tcp',
+      'udp',
+      'icmp',
+      'gre',
+      'esp',
+      'any',
+    ]);
+
+    component.ruleProtocol = 'tcp';
+    component.rulePort = '5432';
+    component.ruleSource = '10.0.0.0/16';
+    component.ruleDestination = '10.0.0.2';
+    component.ruleInterface = 'enp7s0';
+    component.submitRule();
+    expect(facade.apply).toHaveBeenLastCalledWith({
+      type: 'createRule',
+      rule: {
+        action: 'allow',
+        protocol: 'tcp',
+        port: '5432',
+        source: '10.0.0.0/16',
+        destination: '10.0.0.2',
+        inInterface: 'enp7s0',
+      },
+    });
+
+    component.openAddRule();
+    component.ruleProtocol = 'gre';
+    component.rulePort = '47';
+    expect(component.ruleValid()).toBe(false);
+    component.rulePort = '';
+    component.ruleInterface = 'dic-0a1b2c3d';
+    expect(component.ruleValid()).toBe(false);
+    component.ruleInterface = '';
+    component.submitRule();
+    expect(facade.apply).toHaveBeenLastCalledWith({
+      type: 'createRule',
+      rule: { action: 'allow', protocol: 'gre', family: 'both' },
+    });
+  });
+
+  it('does not offer the interface field on firewalld', () => {
+    overview$.next({ ...OVERVIEW, firewall: { ...OVERVIEW.firewall, active: 'firewalld', rulesBackend: 'firewalld' } });
+
+    const { fixture } = render();
+    const component = fixture.componentInstance;
+
+    component.openAddRule();
+    component.ruleInterface = 'enp7s0';
+    component.submitRule();
+    expect(facade.apply).toHaveBeenLastCalledWith({
+      type: 'createRule',
+      rule: { action: 'allow', protocol: 'tcp', family: 'both' },
+    });
+  });
+
+  it('lists bonds and VLANs with System / Decabill chips; only Decabill rows get edit and delete', () => {
+    overview$.next(LINKS_OVERVIEW);
+    selected$.next({ type: 'links' });
+
+    const { fixture, el } = render();
+    const component = fixture.componentInstance;
+
+    expect(testId(el, 'network-manager-bonds')?.textContent).toContain('bond0');
+    expect(testId(el, 'network-manager-vlans')?.textContent).toContain('tenant5');
+    expect(testId(el, 'network-manager-create-bond')).not.toBeNull();
+    expect(testId(el, 'network-manager-create-vlan')).not.toBeNull();
+
+    const [systemBond, decabillBond] = LINKS_OVERVIEW.bonds ?? [];
+    const [systemVlan, decabillVlan, waitingVlan] = LINKS_OVERVIEW.vlans ?? [];
+
+    expect(component.bondMenu(systemBond)).toEqual([]);
+    expect(component.bondMenu(decabillBond).map((item) => item.id)).toEqual(['edit', 'delete']);
+    expect(component.vlanMenu(systemVlan)).toEqual([]);
+    expect(component.vlanMenu(decabillVlan).map((item) => item.id)).toEqual(['edit', 'delete']);
+    expect(component.bondColumns[0].state?.(systemBond)).toMatchObject({ label: 'System', tone: 'neutral' });
+    expect(component.bondColumns[0].state?.(decabillBond)).toMatchObject({ label: 'Decabill', tone: 'success' });
+    expect(component.vlanColumns[0].state?.(waitingVlan)).toMatchObject({ label: 'Waiting for the parent interface' });
+
+    // System rows are locked even when an action arrives.
+    component.onBondAction(systemBond, 'delete');
+    expect(component.confirmOpen()).toBe(false);
+
+    component.onBondAction(decabillBond, 'delete');
+    expect(component.confirmOpen()).toBe(true);
+    component.confirm();
+    expect(facade.apply).toHaveBeenCalledWith({ type: 'deleteBond', entryId: 'bond-entry-1' });
+
+    component.onVlanAction(decabillVlan, 'edit');
+    expect(component.vlanOpen()).toBe(true);
+    expect(component.vlanEditing()).toBe(decabillVlan);
+
+    writable$.next(false);
+    fixture.detectChanges();
+    expect(testId(el, 'network-manager-create-bond')).toBeNull();
+    expect(component.bondMenu(decabillBond)).toEqual([]);
+  });
+
+  it('shows kind and origin of an interface', () => {
+    overview$.next(LINKS_OVERVIEW);
+    selected$.next({ type: 'interface', id: 'bond1.10' });
+
+    const { fixture } = render();
+    const facts = fixture.componentInstance.interfaceFacts(LINKS_OVERVIEW.interfaces[8]);
+
+    expect(facts.find((fact) => fact.key === 'kind')?.value).toBe('VLAN 10 (bond1)');
+    expect(facts.find((fact) => fact.key === 'origin')?.value).toBe('Decabill');
+    expect(
+      fixture.componentInstance.interfaceFacts(LINKS_OVERVIEW.interfaces[1]).find((fact) => fact.key === 'master')
+        ?.value,
+    ).toBe('bond0');
   });
 });

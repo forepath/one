@@ -8,6 +8,7 @@ import { ContainerManagerContributorModule } from './contributors/container-mana
 import { DecabillBillingContributorModule } from './contributors/decabill-billing/decabill-billing.contributor.module';
 import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
+import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
 import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
 import { UpdateManagerContributorModule } from './contributors/update-manager/update-manager.contributor.module';
 import { resolveContributorNestImports } from './utils/contributor-nest-registration';
@@ -27,6 +28,7 @@ describe('resolveContributorNestImports', () => {
         AntivirusContributorModule,
         UpdateManagerContributorModule,
         NetworkManagerContributorModule,
+        InterconnectContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,

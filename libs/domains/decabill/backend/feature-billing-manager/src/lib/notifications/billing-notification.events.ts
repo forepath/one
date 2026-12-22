@@ -113,6 +113,18 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'firewall_rule.deleted',
   'network_change.applied',
   'network_change.rolled_back',
+  // Interconnect (ids, names and statuses only, never keys, tokens or pre-shared keys).
+  'interconnect_network.created',
+  'interconnect_network.updated',
+  'interconnect_network.deleted',
+  'interconnect_member.joined',
+  'interconnect_member.left',
+  'interconnect_member.failed',
+  'interconnect_link.up',
+  'interconnect_link.down',
+  'interconnect_peering.requested',
+  'interconnect_peering.accepted',
+  'interconnect_peering.revoked',
   // Node agents (ids and hostname only, never keys, tokens or script content). node_action.failed: durable actions only.
   'node_agent.enrolled',
   'node_agent.online',

@@ -1,0 +1,160 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="step() === 'result' ? t.resultTitle : t.title"
+  data-testid="interconnect-external-modal"
+>
+  @if (step() === 'form') {
+    @if (formError(); as err) {
+      <fpc-alert flush variant="warning" [message]="err" data-testid="interconnect-external-error" />
+    } @else if (!supported()) {
+      <fpc-alert flush variant="info" [message]="t.unsupported" data-testid="interconnect-external-unsupported" />
+    }
+    <fpc-item-card class="d-block mb-3" [title]="t.device">
+      <div class="row g-3">
+        <div class="col-12">
+          <fpc-form-field forId="icExternalName" [label]="t.name" required>
+            <fpc-form-control
+              controlId="icExternalName"
+              name="icExternalName"
+              [(ngModel)]="name"
+              [maxLength]="maxNameLength"
+              data-testid="interconnect-external-name"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-8">
+          <fpc-form-field
+            forId="icExternalHost"
+            [label]="t.endpointHost"
+            [hint]="t.endpointHostHint"
+            [error]="hostValid() ? null : t.invalidHost"
+          >
+            <fpc-form-control
+              controlId="icExternalHost"
+              name="icExternalHost"
+              [(ngModel)]="endpointHost"
+              [maxLength]="maxHostLength"
+              placeholder="vpn.example.com"
+              data-testid="interconnect-external-host"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-4">
+          <fpc-form-field forId="icExternalPort" [label]="t.listenPort">
+            <fpc-form-control
+              controlId="icExternalPort"
+              name="icExternalPort"
+              inputType="number"
+              [min]="1"
+              [max]="65535"
+              [(ngModel)]="listenPort"
+              placeholder="51820"
+              [disabled]="!endpointHost.trim()"
+              data-testid="interconnect-external-port"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+    <fpc-item-card class="d-block" [title]="t.keys">
+      <div class="row g-3">
+        <div class="col-12">
+          <fpc-form-field forId="icExternalKeyMode" [label]="t.keyMode" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="icExternalKeyMode"
+              name="icExternalKeyMode"
+              [(ngModel)]="keyMode"
+              data-testid="interconnect-external-key-mode"
+            >
+              @if (supported()) {
+                <option value="generate">{{ t.generate }}</option>
+              }
+              <option value="paste">{{ t.paste }}</option>
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        @if (keyMode === 'paste') {
+          <div class="col-12">
+            <fpc-form-field
+              forId="icExternalKey"
+              [label]="t.publicKey"
+              [hint]="t.publicKeyHint"
+              required
+              [error]="pastedKey.trim() && !pastedKeyValid() ? t.invalidKey : null"
+            >
+              <fpc-form-control
+                controlId="icExternalKey"
+                name="icExternalKey"
+                [(ngModel)]="pastedKey"
+                maxLength="44"
+                autocomplete="off"
+                controlClass="font-monospace"
+                data-testid="interconnect-external-key"
+              />
+            </fpc-form-field>
+          </div>
+        }
+        <div class="col-12">
+          <fpc-form-switch
+            switchId="icExternalPsk"
+            [label]="t.psk"
+            [hint]="t.pskHint"
+            [(checked)]="usePsk"
+            data-testid="interconnect-external-psk"
+          />
+        </div>
+      </div>
+    </fpc-item-card>
+    <p class="small text-body-secondary mt-3 mb-0">{{ t.privacy }}</p>
+  } @else {
+    @if (withPrivateKey()) {
+      <fpc-alert flush variant="warning" [message]="t.resultWarning" data-testid="interconnect-external-once" />
+    } @else {
+      <fpc-alert flush variant="info" [message]="t.resultTemplate" data-testid="interconnect-external-template" />
+    }
+    @for (warning of config()?.warnings ?? []; track warning) {
+      <fpc-alert flush variant="warning" [message]="warning | interconnectWarning" />
+    }
+    <div class="row g-3 mt-1">
+      @if (qrDataUrl(); as qr) {
+        <div class="col-md-5 text-center">
+          <img [src]="qr" [alt]="t.qrAlt" class="img-fluid border rounded" data-testid="interconnect-external-qr" />
+          <p class="small text-body-secondary mt-2 mb-0">{{ t.qrHint }}</p>
+        </div>
+      }
+      <div [class.col-md-7]="!!qrDataUrl()" [class.col-12]="!qrDataUrl()">
+        <pre
+          class="small border rounded p-2 mb-0 text-break"
+          style="white-space: pre-wrap"
+          data-testid="interconnect-external-config"
+          >{{ configText() }}</pre
+        >
+      </div>
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @if (step() === 'form') {
+      <fpc-button
+        variant="primary"
+        [disabled]="!valid() || working() || pending() !== null"
+        [loading]="working()"
+        (clicked)="submit()"
+        data-testid="interconnect-external-submit"
+      >
+        {{ t.add }}
+      </fpc-button>
+    } @else {
+      <fpc-button variant="secondary" (clicked)="copy()" data-testid="interconnect-external-copy">
+        <i class="bi bi-clipboard me-1" aria-hidden="true"></i>{{ t.copy }}
+      </fpc-button>
+      <fpc-button variant="secondary" (clicked)="download()" data-testid="interconnect-external-download">
+        <i class="bi bi-download me-1" aria-hidden="true"></i>{{ t.download }}
+      </fpc-button>
+      <fpc-button variant="primary" (clicked)="close()" data-testid="interconnect-external-done">
+        {{ t.done }}
+      </fpc-button>
+    }
+  </div>
+</fpc-modal>

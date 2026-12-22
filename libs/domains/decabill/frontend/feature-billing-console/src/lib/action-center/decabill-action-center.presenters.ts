@@ -601,6 +601,20 @@ export function decabillActionCenterPresenters(): ActionCenterPresenterSet {
             paramText(item.params, 'customer'),
           ),
       },
+      'decabill.services.interconnect_link_down': {
+        icon: 'diagram-3',
+        title: $localize`:@@featureBillingActionCenter-servicesInterconnectLinkDownTitle:Interconnect links down`,
+        description: $localize`:@@featureBillingActionCenter-servicesInterconnectLinkDownDescription:Links of these servers to other members of their Interconnect network are down. Check the Interconnect tab of the service.`,
+        ...serviceItem('interconnect'),
+        itemMeta: (item) =>
+          joinParts(
+            paramText(item.params, 'count')
+              ? $localize`:@@featureBillingActionCenter-servicesInterconnectLinkDownCount:${paramText(item.params, 'count')}:count: links down`
+              : null,
+            paramText(item.params, 'number'),
+            paramText(item.params, 'customer'),
+          ),
+      },
       // --- inventory -----------------------------------------------------------------------------------------------------
       // --- shop orders --------------------------------------------------------------------------------------------------
       'decabill.orders.confirmation_pending': {

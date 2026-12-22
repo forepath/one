@@ -4,6 +4,8 @@ import { CONFIG_CHANGE_ERROR_CODES } from '../constants/config-change-error.cons
 import { BillingIntervalType } from '../entities/service-plan.entity';
 import { SubscriptionStatus } from '../entities/subscription.entity';
 
+import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { PricingService } from './pricing.service';
 import { SubscriptionConfigChangeService } from './subscription-config-change.service';
 
@@ -30,14 +32,15 @@ describe('SubscriptionConfigChangeService', () => {
   const subscriptionAddonsRepository = { findBySubscriptionId: jest.fn() };
   const addonsRepository = { findByIds: jest.fn() };
   // Child addon graph used by the add expansion and the removal cascade.
-  const childLinks = new Map<string, Array<{ addonId: string; mandatory: boolean }>>();
+  const childLinks = new Map<string, Array<{ addonId: string; mandatory: boolean; dependency?: true }>>();
+  let resolverAddons = new Map<string, unknown>();
   let provisioningChildren: Array<{ addonId: string; mandatory: boolean }> = [];
   const addonChildren = {
     childLinksForSelection: jest.fn(async () => provisioningChildren),
     buildChildResolver: jest.fn(async () => ({
       childrenOf: (id: string) => childLinks.get(id) ?? [],
       rawChildrenOf: (id: string) => childLinks.get(id) ?? [],
-      addons: new Map(),
+      addons: resolverAddons,
     })),
   };
   const configChangesRepository = { findLatestForSubscription: jest.fn(), create: jest.fn() };
@@ -73,6 +76,7 @@ describe('SubscriptionConfigChangeService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     childLinks.clear();
+    resolverAddons = new Map();
     provisioningChildren = [];
 
     subscriptionsRepository.findByIdOrThrow.mockResolvedValue({
@@ -931,6 +935,186 @@ describe('SubscriptionConfigChangeService', () => {
 
       expect(configChangesRepository.create).toHaveBeenCalledWith(
         expect.objectContaining({ requestedPayload: expect.objectContaining({ removeAddonIds: ['addon-cm'] }) }),
+      );
+    });
+  });
+
+  describe('required modules and runtime guards', () => {
+    const IC = {
+      id: 'addon-ic',
+      key: 'interconnect',
+      name: 'Interconnect',
+      implementationType: 'module',
+      moduleKey: 'interconnect',
+      isActive: true,
+      compatibleProviders: [],
+      basePrice: '2',
+    };
+    const NM = {
+      id: 'addon-nm',
+      key: 'network-manager',
+      name: 'Network Manager',
+      implementationType: 'module',
+      moduleKey: 'network-manager',
+      isActive: true,
+      compatibleProviders: [],
+      basePrice: '0',
+    };
+    const row = (addon: typeof IC) => ({
+      id: `row-${addon.id}`,
+      addonId: addon.id,
+      addon,
+      status: 'active',
+      unitPriceSnapshot: '1',
+      addonNameSnapshot: addon.name,
+    });
+    let registry: AddonModuleRegistryService;
+    let guarded: SubscriptionConfigChangeService;
+
+    beforeEach(() => {
+      registry = new AddonModuleRegistryService();
+      registry.register({
+        key: 'network-manager',
+        displayName: 'Network Manager',
+        provision: async () => undefined,
+        teardown: async () => undefined,
+      });
+      registry.register({
+        key: 'interconnect',
+        displayName: 'Interconnect',
+        requiredModules: [{ moduleKey: 'network-manager' }],
+        provision: async () => undefined,
+        teardown: async () => undefined,
+      });
+      guarded = new SubscriptionConfigChangeService(
+        subscriptionsRepository as never,
+        servicePlansRepository as never,
+        subscriptionItemsRepository as never,
+        subscriptionAddonsRepository as never,
+        addonsRepository as never,
+        configChangesRepository as never,
+        promotionRedemptionsRepository as never,
+        openPositionsRepository as never,
+        providerRegistry as never,
+        providerCatalogDispatchService as never,
+        providerServerTypesService as never,
+        new PricingService(),
+        addonService as never,
+        billingNotificationPublisher as never,
+        billingEmailPublisher as never,
+        addonChildren as never,
+        undefined,
+        new AddonRuntimeGuardService(registry),
+      );
+      childLinks.set(IC.id, [{ addonId: NM.id, mandatory: true, dependency: true }]);
+      resolverAddons.set(IC.id, IC);
+      resolverAddons.set(NM.id, NM);
+      servicePlansRepository.findByIdOrThrow.mockResolvedValue({
+        id: 'plan-1',
+        basePrice: '0',
+        marginPercent: '0',
+        marginFixed: '0',
+        billingIntervalType: BillingIntervalType.MONTH,
+        billingIntervalValue: 1,
+        providerConfigDefaults: { allowedAddonIds: [IC.id, NM.id] },
+      });
+    });
+
+    it('adds the required module first and never removes it with the dependent', async () => {
+      addonsRepository.findByIds.mockResolvedValue([IC, NM]);
+
+      await guarded.submit('sub-1', 'user-1', { addAddonIds: [IC.id] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ requestedPayload: expect.objectContaining({ addAddonIds: [NM.id, IC.id] }) }),
+      );
+
+      configChangesRepository.create.mockClear();
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(IC), row(NM)]);
+
+      await guarded.submit('sub-1', 'user-1', { removeAddonIds: [IC.id] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ requestedPayload: expect.objectContaining({ removeAddonIds: [IC.id] }) }),
+      );
+    });
+
+    it('does not add the required module again when another add-on of the module is active', async () => {
+      const otherNm = { ...NM, id: 'addon-nm-custom' };
+
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(otherNm)]);
+      addonsRepository.findByIds.mockResolvedValue([IC]);
+
+      await guarded.submit('sub-1', 'user-1', { addAddonIds: [IC.id] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ requestedPayload: expect.objectContaining({ addAddonIds: [IC.id] }) }),
+      );
+    });
+
+    it('rejects removing the required module while the dependent stays, naming the dependent', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(IC), row(NM)]);
+
+      const error = await guarded.submit('sub-1', 'user-1', { removeAddonIds: [NM.id] }).catch((caught) => caught);
+
+      expect(error.getResponse()).toEqual(
+        expect.objectContaining({
+          code: CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED,
+          message: 'Network Manager is required by Interconnect and cannot be removed while it stays active',
+        }),
+      );
+    });
+
+    it('removes dependents before the modules they require when both are removed', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(NM), row(IC)]);
+
+      await guarded.submit('sub-1', 'user-1', { removeAddonIds: [NM.id, IC.id] });
+
+      expect(configChangesRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({ requestedPayload: expect.objectContaining({ removeAddonIds: [IC.id, NM.id] }) }),
+      );
+    });
+
+    it('refuses a dependent whose required module is not part of the change', async () => {
+      childLinks.delete(IC.id);
+      addonsRepository.findByIds.mockResolvedValue([IC]);
+
+      const error = await guarded.submit('sub-1', 'user-1', { addAddonIds: [IC.id] }).catch((caught) => caught);
+
+      expect(error.getResponse()).toEqual(
+        expect.objectContaining({ code: CONFIG_CHANGE_ERROR_CODES.ADDON_GUARD_REFUSED }),
+      );
+    });
+
+    it('surfaces module guard refusals and lists locked add-ons in the eligibility', async () => {
+      registry.register({
+        key: 'network-manager',
+        displayName: 'Network Manager',
+        guards: { canDeactivate: async () => ({ allowed: false, code: 'nm.busy', message: 'A change is running' }) },
+        provision: async () => undefined,
+        teardown: async () => undefined,
+      });
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(IC), row(NM)]);
+
+      const eligibility = await guarded.getEligibility('sub-1', 'user-1');
+
+      expect(eligibility.lockedAddons).toEqual([
+        {
+          addonId: NM.id,
+          code: CONFIG_CHANGE_ERROR_CODES.ADDON_REQUIRED,
+          reason: 'Network Manager is required by Interconnect and cannot be removed while it stays active',
+        },
+      ]);
+
+      const error = await guarded
+        .submit('sub-1', 'user-1', { removeAddonIds: [IC.id, NM.id] })
+        .catch((caught) => caught);
+
+      expect(error.getResponse()).toEqual(
+        expect.objectContaining({
+          code: CONFIG_CHANGE_ERROR_CODES.ADDON_GUARD_REFUSED,
+          message: 'A change is running',
+        }),
       );
     });
   });

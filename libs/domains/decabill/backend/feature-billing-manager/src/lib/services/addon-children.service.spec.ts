@@ -70,6 +70,9 @@ describe('AddonChildrenService', () => {
     const addonsRepository = {
       findByIds: jest.fn(async (ids: string[]) => ids.map((id) => addons.get(id)).filter(Boolean)),
       findByKey: jest.fn(async (key: string) => [...addons.values()].find((row) => row.key === key) ?? null),
+      findByModuleKey: jest.fn(async (moduleKey: string) =>
+        [...addons.values()].filter((row) => row.implementationType === 'module' && row.moduleKey === moduleKey),
+      ),
       findParentsOfChildAddon: jest.fn(async (id: string) =>
         [...addons.values()].filter((row) => row.childAddonIds.includes(id)),
       ),
@@ -425,6 +428,59 @@ describe('AddonChildrenService', () => {
       const defaults = { provisioningOptions: [{ type: 'integrated', service: 'agenstra-controller' }] };
 
       expect(await service.reconcilePlanDefaults(defaults)).toBe(defaults);
+    });
+  });
+
+  describe('required modules (dependency links)', () => {
+    const IC = '00000000-0000-4000-8000-0000000000e1';
+    const NM = '00000000-0000-4000-8000-0000000000e2';
+    const NM_CUSTOM = '00000000-0000-4000-8000-0000000000e3';
+
+    beforeEach(() => {
+      addons.set(NM_CUSTOM, addon(NM_CUSTOM, { implementationType: 'module', moduleKey: 'network-manager' }));
+      addons.set(
+        NM,
+        addon(NM, { implementationType: 'module', moduleKey: 'network-manager', isIntegrated: true } as never),
+      );
+      addons.set(IC, addon(IC, { implementationType: 'module', moduleKey: 'interconnect' }));
+      addonModules.register({
+        key: 'interconnect',
+        displayName: 'Interconnect',
+        requiredModules: [{ moduleKey: 'network-manager' }, { moduleKey: 'interconnect' }, { moduleKey: ' ' }],
+        provision: async () => undefined,
+        teardown: async () => undefined,
+      });
+    });
+
+    it('resolves required modules to the integrated catalog add-on as locked dependency links', async () => {
+      expect(await service.declaredChildLinksForAddon(addons.get(IC) as AddonEntity)).toEqual([
+        { addonId: NM, mandatory: true, declared: true, dependency: true },
+      ]);
+    });
+
+    it('falls back to another active catalog add-on of the module and skips modules without one', async () => {
+      addons.delete(NM);
+      expect(await service.resolveRequiredModuleLinks([{ moduleKey: 'network-manager' }], 'interconnect')).toEqual([
+        { addonId: NM_CUSTOM, mandatory: true, declared: true, dependency: true },
+      ]);
+      expect(await service.resolveRequiredModuleLinks([{ moduleKey: 'missing' }], 'interconnect')).toEqual([]);
+    });
+
+    it('selects the required module at order time and allows it implicitly', async () => {
+      const result = await service.expandOrderSelection({
+        providerConfigDefaults: { allowedAddonIds: [IC] },
+        requestedAddonIds: [IC],
+      });
+
+      expect(result.addonIds).toEqual([IC, NM]);
+      expect(result.impliedIds).toEqual([NM]);
+      expect(result.requiredBy[NM]).toEqual([IC]);
+    });
+
+    it('makes required modules allowed on plan save', async () => {
+      const result = await service.reconcilePlanDefaults({ allowedAddonIds: [IC] });
+
+      expect(result['allowedAddonIds']).toEqual([IC, NM]);
     });
   });
 });

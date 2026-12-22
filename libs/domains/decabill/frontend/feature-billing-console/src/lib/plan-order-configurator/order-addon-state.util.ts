@@ -1,4 +1,5 @@
 import {
+  isAddonParentRequirement,
   provisioningOptionalChildIds,
   resolveOrderAddonSelection,
   type AddonRequirement,
@@ -26,7 +27,8 @@ export interface ResolveOrderAddonStateInput {
 
 /**
  * Resolves the selection from the customer's picks. Locked addons are dropped from the picks so that unticking a
- * parent (or switching the provisioning option) releases the children it required.
+ * parent (or switching the provisioning option) releases the children it required. Required modules (locked only as
+ * `dependency`) stay picks: unticking the dependent never removes them.
  */
 export function resolveOrderAddonState(input: ResolveOrderAddonStateInput): OrderAddonState {
   const { addonIds, locked } = resolveOrderAddonSelection({
@@ -37,7 +39,11 @@ export function resolveOrderAddonState(input: ResolveOrderAddonStateInput): Orde
   });
 
   return {
-    picks: new Set(addonIds.filter((id) => !locked.has(id))),
+    picks: new Set(
+      addonIds.filter(
+        (id) => !locked.has(id) || locked.get(id)?.every((requirement) => requirement.kind === 'dependency') === true,
+      ),
+    ),
     addonIds,
     locked,
   };
@@ -109,14 +115,38 @@ export function orderAddonLockHint(
     return null;
   }
 
-  const names = requirements
-    .filter((requirement): requirement is { kind: 'addon'; addonId: string } => requirement.kind === 'addon')
-    .map((requirement) => options.find((option) => option.id === requirement.addonId)?.name ?? requirement.addonId);
+  const names = [
+    ...new Set(
+      requirements
+        .filter(isAddonParentRequirement)
+        .map((requirement) => options.find((option) => option.id === requirement.addonId)?.name ?? requirement.addonId),
+    ),
+  ];
 
   if (names.length > 0) {
     const parents = names.join(', ');
 
     return $localize`:@@featureSubscriptions-addonRequiredByAddon:Required by ${parents}:parents:`;
+  }
+
+  // Server-side locks (module guards) carry their own display reason.
+  const reasons = [
+    ...new Set(
+      requirements
+        .filter(
+          (requirement): requirement is { kind: 'guard'; code: string; reason: string } => requirement.kind === 'guard',
+        )
+        .map((requirement) => requirement.reason.trim())
+        .filter((reason) => reason.length > 0),
+    ),
+  ];
+
+  if (reasons.length > 0) {
+    return reasons.join('; ');
+  }
+
+  if (!requirements.some((requirement) => requirement.kind === 'provisioning')) {
+    return null;
   }
 
   return $localize`:@@featureSubscriptions-addonRequiredByProvisioning:Required by the selected setup option`;

@@ -41,6 +41,18 @@
   flex: 1 1 auto;
 }
 
+// Content before the title (e.g. a source badge): keeps its size; gone while nothing is projected.
+.fpc-lane-header__title-prefix {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .fpc-lane-header__title-text {
   min-width: 0;
   overflow: hidden;

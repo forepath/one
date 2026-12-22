@@ -96,7 +96,7 @@ Graph samples are **not** collected when the tab or stats-history endpoint is op
 | SSH concurrency      | `BILLING_CONTAINER_MANAGER_COLLECT_CONCURRENCY` (default `3`)                                                                                   |
 | Persistence          | `billing_container_stats_samples` (kept `BILLING_CONTAINER_MANAGER_STATS_RETENTION_DAYS`, default `30`) and `billing_container_stats_summaries` |
 
-The three settings are declared by the add-on module and appear under **Administration → Settings → Providers → Add-ons → Container Manager**.
+The three settings are declared by the add-on module and appear under **Administration → Settings → Add-ons → Container Manager**.
 
 Eligibility (fail closed): live subscription status, `provisioningStatus === active`, provider reference, literal public IPv4/IPv6, SSH key, and an **active** `container-manager` module add-on. Custom script hosts are included only when that add-on is on the subscription.
 

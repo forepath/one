@@ -705,7 +705,12 @@ components:
           type:
             type: string
             description: >-
-              Event type, e.g. `antivirus_threat.detected`, `payment.failed`, `node_agent.offline` or `addon.notice`
+              Event type, e.g. `antivirus_threat.detected`, `payment.failed`, `node_agent.offline` or `addon.notice`.
+              Interconnect relays `interconnect_peering.requested` / `accepted` / `revoked` (params: peering and
+              network ids); member joins / failures and link health arrive only as its module notices
+              `interconnect.join_failed`, `interconnect.link_down` and `interconnect.wireguard_unavailable` (with
+              recovery notices `<code>.resolved`; params: network, member and link ids, `interfaceName`); the
+              `interconnect_member.*` and `interconnect_link.*` events are webhooks only
           severity:
             type: string
             enum: [success, info, warning, danger]

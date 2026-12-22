@@ -104,6 +104,7 @@ import { DecabillBillingContributorModule } from './contributors/decabill-billin
 import { DigitalOceanContributorModule } from './contributors/digital-ocean/digital-ocean.contributor.module';
 import { DnsManagerContributorModule } from './contributors/dns-manager/dns-manager.contributor.module';
 import { HetznerContributorModule } from './contributors/hetzner/hetzner.contributor.module';
+import { InterconnectContributorModule } from './contributors/interconnect/interconnect.contributor.module';
 import { NetworkManagerContributorModule } from './contributors/network-manager/network-manager.contributor.module';
 import { UpdateManagerContributorModule } from './contributors/update-manager/update-manager.contributor.module';
 import { AddonsController } from './controllers/addons.controller';
@@ -129,6 +130,7 @@ import { AdminSupplierProfilesController } from './controllers/admin-supplier-pr
 import { AdminUsageController } from './controllers/admin-usage.controller';
 import { AvailabilityController } from './controllers/availability.controller';
 import { BackordersController } from './controllers/backorders.controller';
+import { ContributorNavigationController } from './controllers/contributor-navigation.controller';
 import { CustomerAutoBillingController } from './controllers/customer-auto-billing.controller';
 import { CustomerProfilesController } from './controllers/customer-profiles.controller';
 import { CustomerReferencesController } from './controllers/customer-references.controller';
@@ -504,6 +506,7 @@ import { AddonChildrenService } from './services/addon-children.service';
 import { AddonLifecycleService } from './services/addon-lifecycle.service';
 import type { BillingAddonModule } from './services/addon-module-registry.service';
 import { AddonModuleRegistryService } from './services/addon-module-registry.service';
+import { AddonNavigationService } from './services/addon-navigation.service';
 import { AddonService } from './services/addon.service';
 import { AdminBackordersService } from './services/admin-backorders.service';
 import { AdminBillNowService } from './services/admin-bill-now.service';
@@ -749,6 +752,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AntivirusContributorModule,
     UpdateManagerContributorModule,
     NetworkManagerContributorModule,
+    InterconnectContributorModule,
     AgenstraControllerContributorModule,
     AgenstraManagerContributorModule,
     DecabillBillingContributorModule,
@@ -929,6 +933,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ServiceTypesController,
     ScriptsController,
     IntegratedStacksController,
+    ContributorNavigationController,
     AddonsController,
     MetersController,
     PublicExchangeRatesController,
@@ -1030,6 +1035,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     ScriptService,
     AddonService,
     AddonChildrenService,
+    AddonNavigationService,
     MeterService,
     MeterBillingService,
     AddonLifecycleService,
@@ -1730,6 +1736,7 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     AntivirusContributorModule,
     UpdateManagerContributorModule,
     NetworkManagerContributorModule,
+    InterconnectContributorModule,
   ],
 })
 export class BillingModule implements OnModuleInit {
@@ -1751,6 +1758,7 @@ export class BillingModule implements OnModuleInit {
         AntivirusContributorModule,
         UpdateManagerContributorModule,
         NetworkManagerContributorModule,
+        InterconnectContributorModule,
       ],
     };
   }

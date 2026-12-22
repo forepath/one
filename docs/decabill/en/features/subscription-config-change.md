@@ -53,19 +53,29 @@ Mid-life add/remove uses the same catalog as order-time addons. See [Addons](./a
 
 The eligibility response carries `provisioningChildAddons` (`{ addonId, mandatory }`), the child addons of the subscription's script or integrated stack, so the UI can lock the mandatory ones.
 
+### Module dependencies and runtime guards
+
+Code modules can declare [required modules and runtime guards](./addons.md#module-dependencies-and-runtime-guards). In a config change:
+
+- **Add:** adding a module add-on also adds the required modules it declares (dependency child links, transitively), required modules first, implicitly allowed even when the plan does not list them. A required module that is already active on the service (also through another catalog add-on of the same module) is not added a second time.
+- **Remove:** dependency links never cascade. Removing a dependent (e.g. Interconnect) keeps its required modules (e.g. Network Manager). Removing a required module while a module that depends on it stays active is rejected with `400` and code `CONFIG_CHANGE_ADDON_REQUIRED`, naming the dependent; remove both in the same change instead.
+- **Module guards:** the module's `guards.canActivate` / `guards.canDeactivate` run on the state after the change (removals first, then additions), once when the request is accepted (`phase: 'config-change'`) and again in the worker right before the step is applied (`phase: 'execution'`). A refusal, an error or a guard slower than 5 seconds rejects the change with `400` and code `ADDON_GUARD_REFUSED`; `message` carries the module's message, and a module code that is a valid slug is returned as `guardCode`. A dependent whose required module is missing from the final state is refused with `ADDON_GUARD_REFUSED` as well.
+
+The eligibility response carries `lockedAddons` (`[{ addonId, code, reason }]`): active module add-ons that cannot be removed on their own, because a module that stays active requires them (`CONFIG_CHANGE_ADDON_REQUIRED`) or their module guard refuses the removal (`ADDON_GUARD_REFUSED`). The list is empty for subscriptions that are not `active`. The console shows these add-ons locked with the reason.
+
 ## UI
 
 The billing console **Upgrade or downgrade** modal (row action **Change plan**) mirrors the Order Plan wizard: conditional steps (server type, addons, summary) with a live pricing panel and billing disclaimer. Preview amounts are **advisory**; submit recalculates server-side.
 
 ## API
 
-| Method | Path                                            | Scope                 | Purpose                                                              |
-| ------ | ----------------------------------------------- | --------------------- | -------------------------------------------------------------------- |
-| GET    | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Capabilities, current type, active addons, provisioning child addons |
-| POST   | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Advisory delta + disclaimer                                          |
-| POST   | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Accept intent (sync marker + queue)                                  |
+| Method | Path                                            | Scope                 | Purpose                                                                             |
+| ------ | ----------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------- |
+| GET    | `/subscriptions/{id}/config-change/eligibility` | `subscriptions:read`  | Capabilities, current type, active addons, provisioning child addons, locked addons |
+| POST   | `/subscriptions/{id}/config-change/preview`     | `subscriptions:read`  | Advisory delta + disclaimer                                                         |
+| POST   | `/subscriptions/{id}/config-change`             | `subscriptions:write` | Accept intent (sync marker + queue)                                                 |
 
-Request body may include `serverType`, `addAddonIds`, `removeAddonIds`, and `addonConfigs` (new adds only). Validation failures return Nest `400` with `{ message, code }` (stable codes such as `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`, `CONFIG_CHANGE_ADDON_REQUIRED`).
+Request body may include `serverType`, `addAddonIds`, `removeAddonIds`, and `addonConfigs` (new adds only). Validation failures return Nest `400` with `{ message, code }` (stable codes such as `CONFIG_CHANGE_NOT_ELIGIBLE`, `CONFIG_CHANGE_SERVER_TYPE_LATERAL_UNSUPPORTED`, `CONFIG_CHANGE_ADDON_REQUIRED`, `ADDON_GUARD_REFUSED`).
 
 ## Async processing
 

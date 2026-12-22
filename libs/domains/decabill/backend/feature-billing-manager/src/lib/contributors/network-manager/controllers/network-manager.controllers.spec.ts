@@ -1,3 +1,4 @@
+import { REQUIRE_SCOPES_KEY } from '@forepath/identity/backend';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 
@@ -24,7 +25,28 @@ describe('Network Manager controllers', () => {
 
       expect(list).toContain('POST tooling/install');
       expect(list.some((route) => route.includes('uninstall'))).toBe(false);
-      expect(list).toHaveLength(14);
+      expect(list).toHaveLength(20);
+      expect(list).toEqual(
+        expect.arrayContaining([
+          'POST bonds',
+          'PATCH bonds/:entryId',
+          'DELETE bonds/:entryId',
+          'POST vlans',
+          'PATCH vlans/:entryId',
+          'DELETE vlans/:entryId',
+        ]),
+      );
     },
   );
+
+  it('guards the bond and VLAN writes like every other write (customer: network:write + throttle, admin: network:admin)', () => {
+    for (const name of ['createBond', 'updateBond', 'deleteBond', 'createVlan', 'updateVlan', 'deleteVlan']) {
+      const customer = (NetworkManagerController.prototype as unknown as Record<string, object>)[name];
+      const admin = (AdminNetworkManagerController.prototype as unknown as Record<string, object>)[name];
+
+      expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, customer)).toEqual(['network:write']);
+      expect(Reflect.getMetadataKeys(customer).some((key) => String(key).startsWith('THROTTLER'))).toBe(true);
+      expect(Reflect.getMetadata(REQUIRE_SCOPES_KEY, admin)).toEqual(['network:admin']);
+    }
+  });
 });

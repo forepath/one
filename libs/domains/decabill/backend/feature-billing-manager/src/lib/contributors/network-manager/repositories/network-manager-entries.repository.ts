@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { getRequiredTenantId } from '../../../utils/tenant-query.utils';
 import { NetworkManagerEntryEntity, type NetworkManagerEntryKind } from '../entities/network-manager-entry.entity';
@@ -28,6 +28,8 @@ export class NetworkManagerEntriesRepository {
     itemId: string;
     kind: NetworkManagerEntryKind;
     spec: Record<string, unknown>;
+    ownerModule?: string | null;
+    ownerRef?: string | null;
   }): NetworkManagerEntryEntity {
     return this.repository.create({
       tenantId: getRequiredTenantId(),
@@ -35,6 +37,8 @@ export class NetworkManagerEntriesRepository {
       itemId: params.itemId,
       kind: params.kind,
       spec: params.spec,
+      ownerModule: params.ownerModule ?? null,
+      ownerRef: params.ownerRef ?? null,
     });
   }
 
@@ -42,8 +46,42 @@ export class NetworkManagerEntriesRepository {
     return await this.repository.save(row);
   }
 
+  async saveMany(rows: NetworkManagerEntryEntity[]): Promise<void> {
+    if (rows.length > 0) {
+      await this.repository.save(rows);
+    }
+  }
+
+  async deleteByIds(ids: readonly string[]): Promise<void> {
+    if (ids.length > 0) {
+      await this.repository.delete({ id: In([...ids]), tenantId: getRequiredTenantId() });
+    }
+  }
+
   async deleteById(id: string): Promise<void> {
     await this.repository.delete({ id, tenantId: getRequiredTenantId() });
+  }
+
+  /** Rows of an owning module on one service (optionally one reference only). */
+  async findByItemIdAndOwner(
+    itemId: string,
+    ownerModule: string,
+    ownerRef?: string,
+  ): Promise<NetworkManagerEntryEntity[]> {
+    return await this.repository.find({
+      where: { itemId, ownerModule, ...(ownerRef !== undefined ? { ownerRef } : {}), tenantId: getRequiredTenantId() },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  /** DB only (subscription teardown: the server is deleted right after). */
+  async deleteByItemIdAndOwner(itemId: string, ownerModule: string, ownerRef?: string): Promise<void> {
+    await this.repository.delete({
+      itemId,
+      ownerModule,
+      ...(ownerRef !== undefined ? { ownerRef } : {}),
+      tenantId: getRequiredTenantId(),
+    });
   }
 
   async deleteBySubscriptionId(subscriptionId: string): Promise<void> {

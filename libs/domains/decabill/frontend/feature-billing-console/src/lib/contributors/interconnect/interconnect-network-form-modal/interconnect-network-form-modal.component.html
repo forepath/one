@@ -1,0 +1,134 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="editing() ? t.editTitle : t.createTitle"
+  data-testid="interconnect-network-modal"
+>
+  @if (!editing() && actionError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="interconnect-network-modal-error" />
+  }
+  <fpc-item-card class="d-block mb-3" [title]="t.details">
+    <div class="row g-3">
+      <div class="col-12">
+        <fpc-form-field
+          forId="icNetworkName"
+          [label]="t.name"
+          required
+          [error]="name.trim() && !nameValid() ? t.invalidName : null"
+        >
+          <fpc-form-control
+            controlId="icNetworkName"
+            name="icNetworkName"
+            [(ngModel)]="name"
+            [maxLength]="maxNameLength"
+            data-testid="interconnect-network-name"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field forId="icNetworkDescription" [label]="t.description">
+          <fpc-form-control
+            controlType="textarea"
+            controlId="icNetworkDescription"
+            name="icNetworkDescription"
+            [(ngModel)]="description"
+            [maxLength]="maxDescriptionLength"
+            data-testid="interconnect-network-description"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <fpc-item-card class="d-block" [class.mb-3]="!editing()" [title]="t.defaults">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field forId="icNetworkTransport" [label]="t.transport" [hint]="t.transportHint" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="icNetworkTransport"
+            name="icNetworkTransport"
+            [(ngModel)]="defaultTransport"
+            data-testid="interconnect-network-transport"
+          >
+            @for (option of transportOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="icNetworkMtu" [label]="t.mtu" [hint]="t.mtuHint">
+          <fpc-form-control
+            controlId="icNetworkMtu"
+            name="icNetworkMtu"
+            inputType="number"
+            [min]="1280"
+            [max]="9000"
+            [(ngModel)]="mtu"
+            [placeholder]="mtuPlaceholder()"
+            data-testid="interconnect-network-mtu"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-12">
+        <fpc-form-field forId="icNetworkPolicy" [label]="t.policy" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="icNetworkPolicy"
+            name="icNetworkPolicy"
+            [(ngModel)]="defaultPolicy"
+            data-testid="interconnect-network-policy"
+          >
+            @for (option of policyOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+    </div>
+    @if (unencrypted()) {
+      <fpc-alert
+        flush
+        variant="warning"
+        [message]="t.unencryptedWarning"
+        data-testid="interconnect-network-unencrypted"
+      />
+    }
+  </fpc-item-card>
+  @if (!editing()) {
+    <fpc-item-card class="d-block" [title]="t.addressing">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field forId="icNetworkIpv4" [label]="t.ipv4" [hint]="t.ipv4Hint">
+            <fpc-form-control
+              controlId="icNetworkIpv4"
+              name="icNetworkIpv4"
+              [(ngModel)]="ipv4Cidr"
+              placeholder="10.200.1.0/24"
+              data-testid="interconnect-network-ipv4"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6 d-flex align-items-center">
+          <fpc-form-switch
+            switchId="icNetworkIpv6"
+            [label]="t.ipv6"
+            [(checked)]="ipv6"
+            data-testid="interconnect-network-ipv6"
+          />
+        </div>
+      </div>
+    </fpc-item-card>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!valid() || pending() !== null"
+      [loading]="pending() === 'createNetwork' || pending() === 'updateNetwork'"
+      (clicked)="submit()"
+      data-testid="interconnect-network-submit"
+    >
+      {{ editing() ? t.save : t.create }}
+    </fpc-button>
+  </div>
+</fpc-modal>

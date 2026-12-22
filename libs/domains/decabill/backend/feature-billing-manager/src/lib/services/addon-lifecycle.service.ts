@@ -17,10 +17,12 @@ import {
   resolveAddonConfigValues,
 } from '../utils/addon-config.utils';
 import { convertAddonPriceToPlanPeriod } from '../utils/addon-pricing.util';
+import { moduleKeyOfAddon } from '../utils/addon-runtime-guard.utils';
 import { getProvisioningCredentials } from '../utils/provider-env-defaults.utils';
 import { resolvePlainTextUserData } from '../utils/scripts/user-data.utils';
 
 import { AddonModuleRegistryService, type AddonLifecycleContext } from './addon-module-registry.service';
+import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { NodeExecutionService } from './node-execution.service';
 import { ProvisioningDispatchService } from './provisioning-dispatch.service';
 import { SubscriptionCurrencyPricingService } from './subscription-currency-pricing.service';
@@ -72,7 +74,22 @@ export class AddonLifecycleService {
     private readonly nodeExecution: NodeExecutionService,
     @Optional() private readonly subscriptionCurrencyPricing?: SubscriptionCurrencyPricingService,
     @Optional() private readonly notificationSink?: BillingNotificationSinkService,
+    @Optional() private readonly runtimeGuard?: AddonRuntimeGuardService,
   ) {}
+
+  /** Required modules first (provisioning order); entries without a module keep their position. */
+  private sortRequiredFirst<T extends { addon?: AddonEntity | null }>(rows: T[]): T[] {
+    return this.runtimeGuard ? this.runtimeGuard.sortByDependencies(rows, (row) => moduleKeyOfAddon(row.addon)) : rows;
+  }
+
+  /** Dependents first (teardown order). */
+  private sortDependentsFirst<T extends { addon?: AddonEntity | null }>(rows: T[]): T[] {
+    return this.runtimeGuard ? this.sortRequiredFirst(rows).reverse() : rows;
+  }
+
+  private moduleKeysOf(rows: Array<{ addon?: AddonEntity | null }>): string[] {
+    return [...new Set(rows.map((row) => moduleKeyOfAddon(row.addon)).filter((key): key is string => key !== null))];
+  }
 
   /**
    * Creates pending subscription addon rows with the addon price per plan period frozen in `unitPriceSnapshot`, in
@@ -200,7 +217,8 @@ export class AddonLifecycleService {
     provider: string;
   }): Promise<void> {
     const rows = await this.subscriptionAddonsRepository.findBySubscriptionId(params.subscription.id);
-    const pending = rows.filter((row) => row.status === 'pending' || row.status === 'failed');
+    // Required modules are provisioned before their dependents.
+    const pending = this.sortRequiredFirst(rows.filter((row) => row.status === 'pending' || row.status === 'failed'));
 
     for (const row of pending) {
       const addon = row.addon;
@@ -292,7 +310,21 @@ export class AddonLifecycleService {
     }
 
     const addonById = new Map(addons.map((addon) => [addon.id, addon]));
-    const rows = await this.createPendingSubscriptionAddons({
+
+    // Worker re-check right before anything is created: required modules present, module guards allow it.
+    if (this.runtimeGuard) {
+      await this.runtimeGuard.assertSelectionCanActivate({
+        addons,
+        phase: 'execution',
+        alsoActive: this.moduleKeysOf(
+          existingRows.filter((row) => row.status === 'pending' || row.status === 'active'),
+        ),
+        subscriptionId: params.subscription.id,
+        subscriptionItemId: params.item.id,
+      });
+    }
+
+    const created = await this.createPendingSubscriptionAddons({
       subscriptionId: params.subscription.id,
       addons,
       plan: params.plan,
@@ -300,6 +332,9 @@ export class AddonLifecycleService {
       currency: params.subscription.currency,
       ...(params.addonRate !== undefined ? { addonRate: params.addonRate } : {}),
     });
+    const rows = this.runtimeGuard
+      ? this.runtimeGuard.sortByDependencies(created, (row) => moduleKeyOfAddon(addonById.get(row.addonId)))
+      : created;
     const activated: SubscriptionAddonEntity[] = [];
 
     for (const row of rows) {
@@ -356,11 +391,33 @@ export class AddonLifecycleService {
 
     const rows = await this.subscriptionAddonsRepository.findBySubscriptionId(params.subscription.id);
     // Pending rows are billable too, so they must be deactivated alongside active ones.
-    const matching = rows.filter(
-      (row) =>
-        (row.status === 'active' || row.status === 'pending') &&
-        (subscriptionAddonIds.has(row.id) || addonIds.has(row.addonId)),
+    const live = rows.filter((row) => row.status === 'active' || row.status === 'pending');
+    // Dependents are torn down before the modules they require.
+    const matching = this.sortDependentsFirst(
+      live.filter((row) => subscriptionAddonIds.has(row.id) || addonIds.has(row.addonId)),
     );
+
+    // Worker re-check before anything changes: no remaining module requires a removed one, module guards allow it.
+    if (this.runtimeGuard) {
+      const removing = new Set(matching);
+      const remainingKeys = this.moduleKeysOf(live.filter((row) => !removing.has(row)));
+
+      for (const row of matching) {
+        const moduleKey = moduleKeyOfAddon(row.addon);
+
+        if (moduleKey) {
+          await this.runtimeGuard.assertCanDeactivate({
+            subscriptionId: params.subscription.id,
+            subscriptionItemId: params.item.id,
+            addonId: row.addonId,
+            moduleKey,
+            activeModuleKeys: remainingKeys,
+            phase: 'execution',
+          });
+        }
+      }
+    }
+
     const deactivated: SubscriptionAddonEntity[] = [];
 
     for (const row of matching) {
@@ -412,7 +469,8 @@ export class AddonLifecycleService {
     providerByItemId: Map<string, string>;
   }): Promise<void> {
     const rows = await this.subscriptionAddonsRepository.findBySubscriptionId(params.subscription.id);
-    const active = rows.filter((row) => row.status === 'active' || row.status === 'pending');
+    // Dependents first, required modules last; no removal guards here (the whole subscription ends).
+    const active = this.sortDependentsFirst(rows.filter((row) => row.status === 'active' || row.status === 'pending'));
 
     for (const row of active) {
       const addon = row.addon;

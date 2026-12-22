@@ -15,6 +15,7 @@ export const CONFIG_CHANGE_ERROR_CODES = [
   'CONFIG_CHANGE_ADDON_REQUIRED',
   'CONFIG_CHANGE_ADDON_CONFIG_IMMUTABLE',
   'CONFIG_CHANGE_FAILED',
+  'ADDON_GUARD_REFUSED',
 ] as const;
 
 export type ConfigChangeErrorCode = (typeof CONFIG_CHANGE_ERROR_CODES)[number];
@@ -53,6 +54,17 @@ export interface ConfigChangeEligibility {
   activeAddonIds: string[];
   /** Child addons of the subscription's provisioning option; mandatory ones cannot be removed. */
   provisioningChildAddons?: ChildAddonLink[];
+  /**
+   * Active add-ons that cannot be removed on their own (required by another active module, or refused by the module);
+   * `reason` is display text.
+   */
+  lockedAddons?: ConfigChangeLockedAddon[];
+}
+
+export interface ConfigChangeLockedAddon {
+  addonId: string;
+  code: ConfigChangeErrorCode | string;
+  reason: string;
 }
 
 export interface ConfigChangeAmounts {

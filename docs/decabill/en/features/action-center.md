@@ -63,6 +63,7 @@ The bulb and the sidebar are shown to admins and managers in both console modes 
 | Subscriptions   | `decabill.services.antivirus_signatures_outdated` | The virus signatures were older than 3 days at the last collection (warning)                                      | all    |
 | Subscriptions   | `decabill.services.reboot_required`               | The server needs a reboot to finish installing updates (Update Manager; warning)                                  | all    |
 | Subscriptions   | `decabill.services.security_updates_pending`      | Security updates are pending on the server (Update Manager, with their number; warning)                           | all    |
+| Subscriptions   | `decabill.services.interconnect_link_down`        | Interconnect links of the server are down (either end, with their number; warning)                                | all    |
 | Inventory       | `decabill.orders.confirmation_pending`            | Shop article orders that wait for an admin's confirmation                                                         | all    |
 | Inventory       | `decabill.inventory.withdrawal_pending`           | Withdrawal requests waiting for a decision                                                                        | all    |
 | Inventory       | `decabill.inventory.awaiting_shipment`            | Withdrawn articles with a delivery address not in a dispatched shipment yet                                       | all    |

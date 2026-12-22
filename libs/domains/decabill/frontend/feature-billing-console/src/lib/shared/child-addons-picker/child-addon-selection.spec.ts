@@ -68,4 +68,42 @@ describe('child addon selection', () => {
     ]);
     expect(moduleDeclaredChildAddons(undefined, addons)).toEqual([]);
   });
+
+  it('maps required modules to the integrated active catalog add-on of the module as dependency', () => {
+    const module = {
+      key: 'interconnect',
+      displayName: 'Interconnect',
+      meters: [],
+      requiredModules: [{ moduleKey: 'network-manager' }, { moduleKey: 'missing' }],
+    } as AddonModuleDetail;
+    const addons = [
+      {
+        id: 'id-nm-custom',
+        key: 'nm-custom',
+        implementationType: 'module',
+        moduleKey: 'network-manager',
+        isActive: true,
+      },
+      {
+        id: 'id-nm',
+        key: 'network-manager',
+        implementationType: 'module',
+        moduleKey: 'network-manager',
+        isActive: true,
+        integrated: true,
+      },
+      {
+        id: 'id-nm-old',
+        key: 'nm-old',
+        implementationType: 'module',
+        moduleKey: 'network-manager',
+        isActive: false,
+        integrated: true,
+      },
+    ] as AddonResponse[];
+
+    expect(moduleDeclaredChildAddons(module, addons)).toEqual([
+      { addonId: 'id-nm', mandatory: true, declared: true, dependency: true },
+    ]);
+  });
 });

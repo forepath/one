@@ -68,7 +68,7 @@
           >
             <h3 class="settings-manager__section-heading">{{ category.label }}</h3>
             @for (setting of category.settings; track setting.key) {
-              @if (groupHeading(category.settings, $index); as group) {
+              @if (category.groupHeadings ? groupHeading(category.settings, $index) : null; as group) {
                 <h4 class="settings-manager__group-heading" [attr.data-testid]="'setting-group-' + group">
                   {{ group }}
                 </h4>

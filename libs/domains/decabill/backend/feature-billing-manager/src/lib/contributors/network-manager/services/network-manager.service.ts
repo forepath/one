@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 
 import {
   BadRequestException,
@@ -17,7 +18,7 @@ import { ServicePlansRepository } from '../../../repositories/service-plans.repo
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
-import { AddonModuleRegistryService } from '../../../services/addon-module-registry.service';
+import { AddonModuleRegistryService, type AddonReadiness } from '../../../services/addon-module-registry.service';
 import { BillingAuditLogService } from '../../../services/billing-audit-log.service';
 import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
 import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
@@ -36,6 +37,8 @@ import {
 } from '../constants/network-manager.constants';
 import type {
   NetworkAddressCreateDto,
+  NetworkBondCreateDto,
+  NetworkBondUpdateDto,
   NetworkChangeResultDto,
   NetworkFirewallEnableDto,
   NetworkFirewallRuleCreateDto,
@@ -44,7 +47,10 @@ import type {
   NetworkManagerOverviewDto,
   NetworkMasqueradeCreateDto,
   NetworkRouteCreateDto,
+  NetworkVlanCreateDto,
+  NetworkVlanUpdateDto,
 } from '../dto/network-manager.dto';
+import type { NetworkManagerChangeStatus } from '../entities/network-manager-change.entity';
 import type { NetworkManagerEntryEntity, NetworkManagerEntryKind } from '../entities/network-manager-entry.entity';
 import type { NetworkManagerRuleEntity } from '../entities/network-manager-rule.entity';
 import { NetworkManagerChangesRepository } from '../repositories/network-manager-changes.repository';
@@ -52,26 +58,41 @@ import { NetworkManagerEntriesRepository } from '../repositories/network-manager
 import { NetworkManagerRulesRepository } from '../repositories/network-manager-rules.repository';
 import { NetworkManagerSummariesRepository } from '../repositories/network-manager-summaries.repository';
 import {
+  BOND_MEMBER_INTERFACE_KINDS,
+  ETHERNET_INTERFACE_KINDS,
+  interfaceKind,
+} from '../utils/network-manager-detect.utils';
+import {
   backendSupportsRule,
   buildNativeRuleCommands,
   buildFirewalldOfflineAddCommand,
   buildFirewalldOfflineDeleteCommand,
   buildNftFirewallFile,
+  buildFirewalldAddCommand,
+  buildFirewalldDeleteCommand,
   buildUfwAddCommand,
   buildUfwDeleteCommand,
 } from '../utils/network-manager-firewall.utils';
+import { resolveNetworkInterfaceOwner, type NetworkRowOwner } from '../utils/network-manager-interface-owners.utils';
 import {
+  buildBondList,
   buildFirewallRuleList,
+  buildForwardingOwners,
   resolveRulesBackend,
   buildInterfaceList,
   buildMasqueradeList,
   buildRouteList,
+  buildVlanList,
   collectStateEntries,
+  withProviderPrivateIp,
   type ManagedEntryRow,
+  type ManagedRuleRow,
   type NetworkHostState,
 } from '../utils/network-manager-overview.utils';
 import {
   NETWORK_APPLY_COMMAND,
+  applyProgramUpgradeCommand,
+  validateOwnedChangeFile,
   NFT_RELOAD_COMMAND,
   addressDeleteCommand,
   buildFirewallDisableCommands,
@@ -86,12 +107,17 @@ import {
 import {
   isValidationError,
   normalizeAddress,
+  normalizeBond,
   normalizeFirewallRule,
+  normalizeVlan,
   normalizeMasquerade,
   normalizeRoute,
   ruleBlocksProtectedPort,
   validateInterfaceName,
+  type NetworkBondSpec,
+  type NetworkFirewallRuleInput,
   type NetworkFirewallRuleSpec,
+  type NetworkVlanSpec,
   type ValidationResult,
 } from '../utils/network-manager-validation.utils';
 
@@ -113,6 +139,71 @@ interface NetworkTarget {
   item: SubscriptionItemEntity;
   ownerUserId: string;
   moduleRow: SubscriptionAddonEntity;
+}
+
+/** Live readiness result cache (a dependent polls the readiness while the tooling installs). */
+const READINESS_CACHE_MS = 60_000;
+/** Owned change kinds (`interconnect.member.join`): history and audit only. */
+const OWNED_KIND_PATTERN = /^[a-z][a-z0-9_.-]{0,63}$/;
+const OWNER_MODULE_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+const OWNER_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/;
+
+/** Module that owns rows of an owned change and the reference of the change (e.g. a member or link id). */
+export interface NetworkOwner {
+  module: string;
+  ref: string;
+}
+
+/** Owned firewall rule: unified rule input (module scope) with an optional per-row reference (default owner.ref). */
+export interface NetworkOwnedRuleInput extends NetworkFirewallRuleInput {
+  ref?: string;
+}
+
+/** Owned network entry (address, route, forwarding `{ family }`, masquerade) with an optional per-row reference. */
+export interface NetworkOwnedEntryInput {
+  kind: NetworkManagerEntryKind;
+  spec: Record<string, unknown>;
+  ref?: string;
+}
+
+/** One change of an owning module (see {@link NetworkManagerService.applyOwnedChange}). */
+export interface NetworkOwnedChangePlan {
+  /** Change kind for the history (`interconnect.member.join`). */
+  kind: string;
+  details?: Record<string, unknown>;
+  addRules?: NetworkOwnedRuleInput[];
+  /** Owned rules of these references go. */
+  removeRuleRefs?: string[];
+  addEntries?: NetworkOwnedEntryInput[];
+  /** Owned entries of these references go. */
+  removeEntryRefs?: string[];
+  /** Owner files (below /etc/decabill or /etc/frr, never Network Manager files), written with the change. */
+  files?: NetworkChangeFile[];
+  /** Owner commands after Network Manager's commands (trusted module code: values must be validated by the owner). */
+  apply?: string;
+  /** Owner rollback commands (run after the files were restored, before Network Manager's rollback commands). */
+  rollback?: string;
+  /**
+   * The owner files carry secrets relayed once (pre-shared keys, passwords): the node agent never keeps the change
+   * script after the run (NodeExecOptions.sensitive); file contents never reach the history or the audit trail.
+   */
+  sensitive?: boolean;
+  actorUserId?: string;
+  asAdmin?: boolean;
+}
+
+export interface NetworkOwnedRuleRow {
+  id: string;
+  ref: string | null;
+  backend: string;
+  spec: NetworkFirewallRuleSpec;
+}
+
+export interface NetworkOwnedEntryRow {
+  id: string;
+  ref: string | null;
+  kind: NetworkManagerEntryKind;
+  spec: Record<string, unknown>;
 }
 
 /** Catalog add-on settings of the module (admin defaults only; order-time values are never trusted). */
@@ -148,6 +239,8 @@ export function resolveNetworkManagerConfig(
 @Injectable()
 export class NetworkManagerService {
   private readonly logger = new Logger(NetworkManagerService.name);
+  /** Live readiness checks of services whose cached summary is not ready yet (short-lived, per process). */
+  private readonly readinessCache = new Map<string, { value: AddonReadiness; expiresAt: number }>();
 
   constructor(
     private readonly subscriptionsRepository: SubscriptionsRepository,
@@ -191,7 +284,8 @@ export class NetworkManagerService {
     ]);
     const agentPort = nodeAgentListenPort();
     const rulesBackend = resolveRulesBackend(state, rules);
-    const firewallRules = buildFirewallRuleList(state, rules.map(toRuleRow), rulesBackend);
+    const firewallRules = buildFirewallRuleList(state, this.ruleRows(rules), rulesBackend);
+    const entryRows = this.entryRows(entries);
 
     await this.persistSummary(target.item, state, firewallRules.length);
 
@@ -224,11 +318,14 @@ export class NetworkManagerService {
       },
       networkStack: state.networkStack,
       primaryInterface: state.primaryInterface,
-      interfaces: buildInterfaceList(state, entries.map(toEntryRow)),
-      routes: buildRouteList(state, entries.map(toEntryRow)),
+      interfaces: buildInterfaceList(state, entryRows),
+      bonds: buildBondList(state, entryRows),
+      vlans: buildVlanList(state, entryRows),
+      routes: buildRouteList(state, entryRows),
       policyRules: state.policyRules,
       forwarding: state.forwarding,
-      masquerades: buildMasqueradeList(entries.map(toEntryRow)),
+      forwardingOwners: buildForwardingOwners(entryRows),
+      masquerades: buildMasqueradeList(entryRows),
       listeningPorts: state.listeningPorts,
       changes: changes.map((change) => ({
         id: change.id,
@@ -377,6 +474,10 @@ export class NetworkManagerService {
     const spec = unwrap(normalizeFirewallRule(dto));
 
     return await this.withChange(subscriptionId, itemId, options, async (target, state) => {
+      if (spec.inInterface && !state.interfaces.some((candidate) => candidate.name === spec.inInterface)) {
+        throw new BadRequestException('Unknown interface');
+      }
+
       const backend = resolveRulesBackend(state, await this.rulesRepository.findByItemId(itemId));
 
       if (!backend) {
@@ -391,7 +492,7 @@ export class NetworkManagerService {
 
       const protectedList = protectedPorts(state, nodeAgentListenPort());
 
-      if (ruleBlocksProtectedPort(spec, protectedList)) {
+      if (ruleBlocksProtectedPort(spec, protectedList, state.primaryInterface)) {
         throw new BadRequestException(
           `This rule would block a protected port (${protectedList.join(', ')}): SSH and the node agent must stay reachable`,
         );
@@ -442,6 +543,8 @@ export class NetworkManagerService {
       if (row.isProtected) {
         throw new BadRequestException('This rule keeps SSH or the node agent reachable and cannot be removed');
       }
+
+      this.assertNotOwned(row.ownerModule);
 
       const backend = row.backend as NetworkFirewallBackend;
       const onApplied = async () => {
@@ -508,6 +611,15 @@ export class NetworkManagerService {
 
       if (!iface || iface.loopback) {
         throw new BadRequestException('Unknown interface');
+      }
+
+      this.assertNotOwned(resolveNetworkInterfaceOwner(iface.name)?.module ?? null);
+
+      if (
+        iface.master &&
+        state.interfaces.some((candidate) => candidate.name === iface.master && candidate.kind === 'bond')
+      ) {
+        throw new BadRequestException(`${iface.name} is a member of ${iface.master}: add the address to the bond`);
       }
 
       if (iface.addresses.some((address) => `${address.address}/${address.prefixLength}` === spec.address)) {
@@ -616,7 +728,16 @@ export class NetworkManagerService {
     return await this.withChange(subscriptionId, itemId, options, async (target, state) => {
       const entries = await this.entriesForChange(itemId);
       const current = state.forwarding[dto.family];
-      const existing = entries.find((entry) => entry.kind === 'forwarding' && entry.spec['family'] === dto.family);
+      const familyEntries = entries.filter(
+        (entry) => entry.kind === 'forwarding' && entry.spec['family'] === dto.family,
+      );
+      const owned = familyEntries.find((entry) => entry.ownerModule);
+
+      if (!dto.enabled && owned) {
+        this.assertNotOwned(owned.ownerModule);
+      }
+
+      const existing = familyEntries.find((entry) => !entry.ownerModule);
       let next = entries.map(toEntryRow);
       let onApplied: () => Promise<void> = async () => undefined;
 
@@ -733,6 +854,8 @@ export class NetworkManagerService {
         throw new BadRequestException('The primary interface cannot be brought down');
       }
 
+      this.assertNotOwned(resolveNetworkInterfaceOwner(name)?.module ?? null);
+
       return {
         kind: 'link.set',
         details: { interface: name, state: dto.state },
@@ -741,6 +864,219 @@ export class NetworkManagerService {
         rollback: linkStateCommand(name, dto.state === 'up' ? 'down' : 'up'),
         audit: { action: dto.state, resourceType: 'interface', resourceId: name },
       };
+    });
+  }
+
+  // ---- bonds and VLANs ----
+
+  /** Creates a bond of free (non-primary, not enslaved, not module-owned) physical or dummy interfaces. */
+  async createBond(
+    subscriptionId: string,
+    itemId: string,
+    dto: NetworkBondCreateDto,
+    options: NetworkAccessOptions,
+  ): Promise<NetworkChangeResultDto> {
+    const spec = unwrap(normalizeBond(dto));
+
+    return await this.withChange(subscriptionId, itemId, options, async (target, state) => {
+      const entries = await this.entriesForChange(itemId);
+
+      this.assertLinkNameFree(state, entries, spec.name);
+      this.assertBondMembers(state, entries, spec, null);
+
+      const row = this.entriesRepository.build({ ...this.ownerIds(target), kind: 'bond', spec: { ...spec } });
+
+      return this.linkChange({
+        kind: 'bond.create',
+        details: { name: spec.name, mode: spec.mode, members: spec.members },
+        next: [...entries.map(toEntryRow), toEntryRow(row)],
+        audit: { action: 'create', resourceType: 'bond', resourceId: spec.name },
+        onApplied: async () => {
+          await this.entriesRepository.save(row);
+        },
+      });
+    });
+  }
+
+  /** Updates a bond created by Decabill (mode, members, options; the name stays). */
+  async updateBond(
+    subscriptionId: string,
+    itemId: string,
+    entryId: string,
+    dto: NetworkBondUpdateDto,
+    options: NetworkAccessOptions,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.withChange(subscriptionId, itemId, options, async (_target, state) => {
+      const entry = await this.findLinkEntry(itemId, entryId, 'bond');
+      const current = entry.spec as unknown as NetworkBondSpec;
+      const mode = dto.mode ?? current.mode;
+      const keep = mode === current.mode;
+      const spec = unwrap(
+        normalizeBond({
+          name: current.name,
+          mode,
+          members: dto.members ?? current.members,
+          miimon: dto.miimon ?? current.miimon,
+          primary: dto.primary !== undefined ? dto.primary : keep ? current.primary : null,
+          lacpRate: dto.lacpRate !== undefined ? dto.lacpRate : keep ? current.lacpRate : null,
+          xmitHashPolicy: dto.xmitHashPolicy !== undefined ? dto.xmitHashPolicy : keep ? current.xmitHashPolicy : null,
+          mtu: dto.mtu !== undefined ? dto.mtu : current.mtu,
+        }),
+      );
+      const entries = await this.entriesRepository.findByItemId(itemId);
+
+      this.assertBondMembers(state, entries, spec, current);
+
+      return this.linkChange({
+        kind: 'bond.update',
+        details: { name: spec.name, mode: spec.mode, members: spec.members },
+        next: entries.map((candidate) =>
+          candidate.id === entry.id ? { ...toEntryRow(candidate), spec: { ...spec } } : toEntryRow(candidate),
+        ),
+        audit: { action: 'update', resourceType: 'bond', resourceId: spec.name },
+        onApplied: async () => {
+          entry.spec = { ...spec };
+          await this.entriesRepository.save(entry);
+        },
+      });
+    });
+  }
+
+  /** Removes a bond created by Decabill (refused while addresses, routes, NAT rules or VLANs use it). */
+  async deleteBond(
+    subscriptionId: string,
+    itemId: string,
+    entryId: string,
+    options: NetworkAccessOptions,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.withChange(subscriptionId, itemId, options, async (_target, state) => {
+      const entry = await this.findLinkEntry(itemId, entryId, 'bond');
+      const name = String(entry.spec['name']);
+      const entries = await this.entriesRepository.findByItemId(itemId);
+
+      if (name === state.primaryInterface) {
+        throw new BadRequestException('The primary interface cannot be removed');
+      }
+
+      this.assertNoDependents(state, entries, name);
+
+      return this.linkChange({
+        kind: 'bond.delete',
+        details: { name },
+        next: entries.filter((candidate) => candidate.id !== entry.id).map(toEntryRow),
+        audit: { action: 'delete', resourceType: 'bond', resourceId: name },
+        onApplied: async () => {
+          await this.entriesRepository.deleteById(entry.id);
+        },
+      });
+    });
+  }
+
+  /**
+   * Creates a VLAN on an Ethernet-type interface: a physical interface (the primary one included: the parent stays as
+   * it is), a bond (Decabill or system) or a Layer-2 tunnel of another module (gretap / VXLAN, the owner keeps it).
+   */
+  async createVlan(
+    subscriptionId: string,
+    itemId: string,
+    dto: NetworkVlanCreateDto,
+    options: NetworkAccessOptions,
+  ): Promise<NetworkChangeResultDto> {
+    const spec = unwrap(normalizeVlan(dto));
+
+    return await this.withChange(subscriptionId, itemId, options, async (target, state) => {
+      const entries = await this.entriesForChange(itemId);
+
+      this.assertVlanParent(state, entries, spec, null);
+      this.assertLinkNameFree(state, entries, spec.name);
+
+      const row = this.entriesRepository.build({ ...this.ownerIds(target), kind: 'vlan', spec: { ...spec } });
+
+      return this.linkChange({
+        kind: 'vlan.create',
+        details: { name: spec.name, parent: spec.parent, vlanId: spec.vlanId },
+        next: [...entries.map(toEntryRow), toEntryRow(row)],
+        audit: { action: 'create', resourceType: 'vlan', resourceId: spec.name },
+        onApplied: async () => {
+          await this.entriesRepository.save(row);
+        },
+      });
+    });
+  }
+
+  /** Updates a VLAN created by Decabill (id, name, MTU; the parent stays). */
+  async updateVlan(
+    subscriptionId: string,
+    itemId: string,
+    entryId: string,
+    dto: NetworkVlanUpdateDto,
+    options: NetworkAccessOptions,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.withChange(subscriptionId, itemId, options, async (_target, state) => {
+      const entry = await this.findLinkEntry(itemId, entryId, 'vlan');
+      const current = entry.spec as unknown as NetworkVlanSpec;
+      const vlanId = dto.vlanId ?? current.vlanId;
+      // A name that followed the default (`<parent>.<id>`) follows a new id too.
+      const defaultName = current.name === `${current.parent}.${current.vlanId}`;
+      const spec = unwrap(
+        normalizeVlan({
+          parent: current.parent,
+          vlanId,
+          name: dto.name ?? (defaultName ? undefined : current.name),
+          mtu: dto.mtu !== undefined ? dto.mtu : current.mtu,
+        }),
+      );
+      const entries = await this.entriesRepository.findByItemId(itemId);
+
+      if (spec.name !== current.name) {
+        this.assertNoDependents(state, entries, current.name);
+        this.assertLinkNameFree(state, entries, spec.name);
+      }
+
+      this.assertVlanParent(state, entries, spec, current);
+
+      return this.linkChange({
+        kind: 'vlan.update',
+        details: { name: spec.name, parent: spec.parent, vlanId: spec.vlanId },
+        next: entries.map((candidate) =>
+          candidate.id === entry.id ? { ...toEntryRow(candidate), spec: { ...spec } } : toEntryRow(candidate),
+        ),
+        audit: { action: 'update', resourceType: 'vlan', resourceId: spec.name },
+        onApplied: async () => {
+          entry.spec = { ...spec };
+          await this.entriesRepository.save(entry);
+        },
+      });
+    });
+  }
+
+  /** Removes a VLAN created by Decabill (refused while addresses, routes or NAT rules use it). */
+  async deleteVlan(
+    subscriptionId: string,
+    itemId: string,
+    entryId: string,
+    options: NetworkAccessOptions,
+  ): Promise<NetworkChangeResultDto> {
+    return await this.withChange(subscriptionId, itemId, options, async (_target, state) => {
+      const entry = await this.findLinkEntry(itemId, entryId, 'vlan');
+      const name = String(entry.spec['name']);
+      const entries = await this.entriesRepository.findByItemId(itemId);
+
+      if (name === state.primaryInterface) {
+        throw new BadRequestException('The primary interface cannot be removed');
+      }
+
+      this.assertNoDependents(state, entries, name);
+
+      return this.linkChange({
+        kind: 'vlan.delete',
+        details: { name },
+        next: entries.filter((candidate) => candidate.id !== entry.id).map(toEntryRow),
+        audit: { action: 'delete', resourceType: 'vlan', resourceId: name },
+        onApplied: async () => {
+          await this.entriesRepository.deleteById(entry.id);
+        },
+      });
     });
   }
 
@@ -806,6 +1142,443 @@ export class NetworkManagerService {
     }
   }
 
+  // ---- module API (owned rows, readiness, detection): see NetworkManagerModuleApi ----
+
+  /**
+   * Readiness of the Network Manager on one service: `ready` once the tooling is installed (cached summary, else a live
+   * detection cached for {@link READINESS_CACHE_MS}), `pending` while it installs or cannot be checked yet, `failed`
+   * after a failed install (until the next install starts). A service without tooling and without a running install
+   * (e.g. the API restarted during the install) gets the install started again.
+   */
+  async readiness(subscriptionId: string, itemId: string): Promise<AddonReadiness> {
+    if (this.host.toolingRunKind(itemId) === 'install') return 'pending';
+
+    if (this.host.toolingFailure(itemId)) return 'failed';
+
+    const summary = await this.summariesRepository.findByItemId(itemId);
+
+    if (summary?.toolingInstalled) return 'ready';
+
+    const cached = this.readinessCache.get(itemId);
+
+    if (cached && cached.expiresAt > Date.now()) return cached.value;
+
+    let target: NetworkTarget;
+
+    try {
+      target = await this.resolveTarget(subscriptionId, itemId, {}, true);
+    } catch {
+      return 'pending';
+    }
+
+    let state: NetworkHostState;
+
+    try {
+      state = await this.host.detect(target.item);
+    } catch {
+      this.cacheReadiness(itemId, 'pending');
+
+      return 'pending';
+    }
+
+    if (state.toolingInstalled) {
+      const rules = await this.rulesRepository.findByItemId(itemId);
+
+      await this.persistSummary(
+        target.item,
+        state,
+        buildFirewallRuleList(state, this.ruleRows(rules), resolveRulesBackend(state, rules)).length,
+      );
+      this.cacheReadiness(itemId, 'ready');
+
+      return 'ready';
+    }
+
+    this.host.startTooling(target.item, 'install', (error) =>
+      this.publishCollectionFailed(subscriptionId, itemId, error),
+    );
+    this.cacheReadiness(itemId, 'pending');
+
+    return 'pending';
+  }
+
+  /**
+   * Side-effect-free readiness for read paths (GET endpoints): running install, failure, cached summary and the cached
+   * live result only; no host detection and never an install start. Unknown state is `pending`.
+   */
+  async peekReadiness(itemId: string): Promise<AddonReadiness> {
+    if (this.host.toolingRunKind(itemId) === 'install') return 'pending';
+
+    if (this.host.toolingFailure(itemId)) return 'failed';
+
+    if ((await this.summariesRepository.findByItemId(itemId))?.toolingInstalled) return 'ready';
+
+    const cached = this.readinessCache.get(itemId);
+
+    return cached && cached.expiresAt > Date.now() ? cached.value : 'pending';
+  }
+
+  /** Starts the tooling install when it is missing and none runs (module retry); `started` false otherwise. */
+  async ensureTooling(subscriptionId: string, itemId: string): Promise<{ started: boolean; installed: boolean }> {
+    const target = await this.resolveTarget(subscriptionId, itemId, {}, true);
+
+    if (this.host.isToolingBusy(itemId)) return { started: false, installed: false };
+
+    let installed: boolean;
+
+    try {
+      installed = (await this.host.detect(target.item)).toolingInstalled;
+    } catch {
+      throw new ConflictException('The server could not be reached');
+    }
+
+    if (installed) return { started: false, installed: true };
+
+    this.readinessCache.delete(itemId);
+
+    return {
+      started: this.host.startTooling(target.item, 'install', (error) =>
+        this.publishCollectionFailed(subscriptionId, itemId, error),
+      ),
+      installed: false,
+    };
+  }
+
+  /** Read-only host state (interfaces, addresses, routes, firewall, private networks incl. the provider's private IP). */
+  async detectForModule(subscriptionId: string, itemId: string): Promise<NetworkHostState> {
+    const target = await this.resolveTarget(subscriptionId, itemId, {}, true);
+    let state: NetworkHostState;
+
+    try {
+      state = await this.host.detect(target.item);
+    } catch {
+      throw new ConflictException('The server could not be reached');
+    }
+
+    return withProviderPrivateIp(state, providerPrivateIp(target.item));
+  }
+
+  async listOwnedRows(
+    subscriptionId: string,
+    itemId: string,
+    ownerModule: string,
+  ): Promise<{ rules: NetworkOwnedRuleRow[]; entries: NetworkOwnedEntryRow[] }> {
+    const [rules, entries] = await Promise.all([
+      this.rulesRepository.findByItemIdAndOwner(itemId, ownerModule),
+      this.entriesRepository.findByItemIdAndOwner(itemId, ownerModule),
+    ]);
+
+    return {
+      rules: rules
+        .filter((row) => row.subscriptionId === subscriptionId)
+        .map((row) => ({ id: row.id, ref: row.ownerRef, backend: row.backend, spec: row.spec })),
+      entries: entries
+        .filter((row) => row.subscriptionId === subscriptionId)
+        .map((row) => ({ id: row.id, ref: row.ownerRef, kind: row.kind, spec: row.spec })),
+    };
+  }
+
+  /** DB only (subscription teardown: the server is deleted right after). */
+  async deleteOwnedRows(subscriptionId: string, itemId: string, ownerModule: string): Promise<void> {
+    const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);
+
+    if (!item) return;
+
+    await this.rulesRepository.deleteByItemIdAndOwner(itemId, ownerModule);
+    await this.entriesRepository.deleteByItemIdAndOwner(itemId, ownerModule);
+  }
+
+  /**
+   * One change of an owning module through the regular pipeline (busy lock, host lock, commit-confirm with automatic
+   * rollback, history, audit `network_manager.owned_change.<apply|remove>`, events). Skips ownership, customer access
+   * and suspension checks; the service must be live with Network Manager active and its tooling installed. Owned rules
+   * and entries are validated like customer input (module scope: forward chain, outgoing interfaces, wildcards); SSH
+   * and the node agent still cannot be blocked. The owner's files are written with Network Manager's, its `apply` runs
+   * after Network Manager's own commands, its `rollback` before them. A plan without any effect is a no-op
+   * (changeId null). Busy, failed and unreachable outcomes throw ConflictException like customer changes.
+   */
+  async applyOwnedChange(
+    subscriptionId: string,
+    itemId: string,
+    owner: NetworkOwner,
+    plan: NetworkOwnedChangePlan,
+    removeAll = false,
+  ): Promise<{ changeId: string | null; status: NetworkManagerChangeStatus }> {
+    const ownerModule = unwrap(validateOwnerModule(owner.module));
+    const ownerRef = unwrap(validateOwnerRef(owner.ref));
+    const kind = typeof plan.kind === 'string' && OWNED_KIND_PATTERN.test(plan.kind) ? plan.kind : null;
+
+    if (!kind) throw new BadRequestException('Invalid change kind');
+
+    if (ownerModule === NETWORK_MANAGER_MODULE_KEY) throw new BadRequestException('Invalid owner module');
+
+    const addRules = (plan.addRules ?? []).map((input) => ({
+      ref: input.ref === undefined ? ownerRef : unwrap(validateOwnerRef(input.ref)),
+      spec: unwrap(normalizeFirewallRule(input, { scope: 'module' })),
+    }));
+    const addEntries = (plan.addEntries ?? []).map((input) => ({
+      ref: input.ref === undefined ? ownerRef : unwrap(validateOwnerRef(input.ref)),
+      kind: input.kind,
+      spec: unwrap(normalizeOwnedEntry(input.kind, input.spec)),
+    }));
+    const removeRuleRefs = new Set((plan.removeRuleRefs ?? []).map((ref) => unwrap(validateOwnerRef(ref))));
+    const removeEntryRefs = new Set((plan.removeEntryRefs ?? []).map((ref) => unwrap(validateOwnerRef(ref))));
+    const ownerFiles = plan.files ?? [];
+
+    for (const file of ownerFiles) {
+      const error = validateOwnedChangeFile(file);
+
+      if (error) throw new BadRequestException(error);
+    }
+
+    const options: NetworkAccessOptions = { actorUserId: plan.actorUserId, asAdmin: !!plan.asAdmin };
+
+    return await this.runChange(
+      subscriptionId,
+      itemId,
+      options,
+      async (target, state) => {
+        const rules = await this.rulesRepository.findByItemId(itemId);
+        const entries = await this.entriesRepository.findByItemId(itemId);
+        const isOwn = (row: { ownerModule: string | null }) => row.ownerModule === ownerModule;
+        const removedRules = rules.filter(
+          (row) => isOwn(row) && (removeAll || (row.ownerRef !== null && removeRuleRefs.has(row.ownerRef))),
+        );
+        const removedEntries = entries.filter(
+          (row) => isOwn(row) && (removeAll || (row.ownerRef !== null && removeEntryRefs.has(row.ownerRef))),
+        );
+        const keptRules = rules.filter((row) => !removedRules.includes(row));
+        const keptEntries = entries.filter((row) => !removedEntries.includes(row));
+        const backend = resolveRulesBackend(state, rules);
+        const rowBackend = backend ?? state.defaultBackend;
+        const inEffect = !!backend && backend === state.activeBackend;
+        const protectedList = protectedPorts(state, nodeAgentListenPort());
+        const newRules: NetworkManagerRuleEntity[] = [];
+
+        for (const { ref, spec } of addRules) {
+          const unsupported = backend ? backendSupportsRule(backend, spec) : null;
+
+          if (unsupported) throw new BadRequestException(unsupported);
+
+          if (ruleBlocksProtectedPort(spec, protectedList, state.primaryInterface)) {
+            throw new BadRequestException('This rule would block a protected port (SSH or the node agent)');
+          }
+
+          // Idempotent: the module's rule with this reference exists already.
+          const present = [...keptRules, ...newRules].some(
+            (row) => isOwn(row) && row.ownerRef === ref && row.backend === rowBackend && sameRule(row.spec, spec),
+          );
+
+          if (!present) {
+            newRules.push(
+              this.rulesRepository.build({
+                ...this.ownerIds(target),
+                backend: rowBackend,
+                spec,
+                id: randomUUID(),
+                ownerModule,
+                ownerRef: ref,
+              }),
+            );
+          }
+        }
+
+        if (keptRules.length + newRules.length > MAX_NETWORK_RULES_PER_ITEM) {
+          throw new BadRequestException(`At most ${MAX_NETWORK_RULES_PER_ITEM} firewall rules per service`);
+        }
+
+        const newEntries: NetworkManagerEntryEntity[] = [];
+
+        for (const { ref, kind: entryKind, spec } of addEntries) {
+          const present = [...keptEntries, ...newEntries].some(
+            (row) =>
+              isOwn(row) &&
+              row.ownerRef === ref &&
+              row.kind === entryKind &&
+              JSON.stringify(row.spec) === JSON.stringify(spec),
+          );
+
+          if (!present) {
+            newEntries.push(
+              this.entriesRepository.build({
+                ...this.ownerIds(target),
+                kind: entryKind,
+                spec,
+                ownerModule,
+                ownerRef: ref,
+              }),
+            );
+          }
+        }
+
+        if (keptEntries.length + newEntries.length > MAX_NETWORK_ENTRIES_PER_ITEM) {
+          throw new BadRequestException(`At most ${MAX_NETWORK_ENTRIES_PER_ITEM} network entries per service`);
+        }
+
+        const rulesChanged = newRules.length > 0 || removedRules.length > 0;
+        const entriesChanged = newEntries.length > 0 || removedEntries.length > 0;
+        const ownerWork = ownerFiles.length > 0 || !!plan.apply?.trim();
+
+        if (!rulesChanged && !entriesChanged && !ownerWork) {
+          return { ...EMPTY_PLAN, noop: true };
+        }
+
+        const files: NetworkChangeFile[] = [];
+        const apply: string[] = [];
+        const rollback: string[] = [];
+
+        if (rulesChanged && backend) {
+          const ruleCommands = this.ownedRuleCommands({
+            backend,
+            inEffect,
+            kept: keptRules.filter((row) => row.backend === backend),
+            added: newRules,
+            removed: removedRules.filter((row) => row.backend === backend),
+            protectedList,
+          });
+
+          files.push(...ruleCommands.files);
+          apply.push(...ruleCommands.apply);
+          rollback.push(...ruleCommands.rollback);
+        }
+
+        if (entriesChanged) {
+          const keptRows = keptEntries.map(toEntryRow);
+          const remainingSpecs = new Set(keptRows.map((row) => `${row.kind} ${JSON.stringify(row.spec)}`));
+
+          files.push(networkStateFile(collectStateEntries([...keptRows, ...newEntries.map(toEntryRow)])));
+
+          // Removed addresses and routes go now (apply only replaces); forwarding stays as it is on the host.
+          for (const row of removedEntries) {
+            if (remainingSpecs.has(`${row.kind} ${JSON.stringify(row.spec)}`)) continue;
+
+            if (row.kind === 'address') apply.push(addressDeleteCommand(row.spec as never));
+
+            if (row.kind === 'route') apply.push(routeDeleteCommand(row.spec as never));
+          }
+
+          for (const row of newEntries) {
+            if (row.kind === 'address') rollback.push(addressDeleteCommand(row.spec as never));
+
+            if (row.kind === 'route') rollback.push(routeDeleteCommand(row.spec as never));
+
+            if (row.kind === 'forwarding') {
+              const family = row.spec['family'] as 'ipv4' | 'ipv6';
+
+              rollback.push(forwardingCommand(family, state.forwarding[family]));
+            }
+          }
+
+          apply.push(NETWORK_APPLY_COMMAND);
+          rollback.push(NETWORK_APPLY_COMMAND);
+        }
+
+        files.push(...ownerFiles);
+
+        if (plan.apply?.trim()) apply.push(plan.apply.trim());
+
+        const nmRollback = rollback.join('\n');
+        const fullRollback = [plan.rollback?.trim() ?? '', nmRollback].filter(Boolean).join('\n');
+        const localOnly = files.length === 0 && apply.length === 0;
+
+        return {
+          kind,
+          details: {
+            ...(plan.details ?? {}),
+            owner: ownerModule,
+            ownerRef,
+            rulesAdded: newRules.length,
+            rulesRemoved: removedRules.length,
+            entriesAdded: newEntries.length,
+            entriesRemoved: removedEntries.length,
+          },
+          files,
+          apply: apply.join('\n'),
+          rollback: fullRollback,
+          ...(localOnly ? { localOnly: true } : {}),
+          ...(plan.sensitive ? { sensitive: true } : {}),
+          audit: {
+            action: removeAll ? 'remove' : 'apply',
+            resourceType: 'owned_change',
+            resourceId: `${ownerModule}:${ownerRef}`,
+          },
+          onApplied: async () => {
+            await this.rulesRepository.saveMany(newRules);
+            await this.rulesRepository.deleteByIds(removedRules.map((row) => row.id));
+            await this.entriesRepository.saveMany(newEntries);
+            await this.entriesRepository.deleteByIds(removedEntries.map((row) => row.id));
+          },
+        };
+      },
+      () => this.resolveTarget(subscriptionId, itemId, options, true),
+    );
+  }
+
+  /** Host commands of owned rule rows (nftables file, native commands online or offline; inverse for rollback). */
+  private ownedRuleCommands(params: {
+    backend: NetworkFirewallBackend;
+    inEffect: boolean;
+    kept: readonly NetworkManagerRuleEntity[];
+    added: readonly NetworkManagerRuleEntity[];
+    removed: readonly NetworkManagerRuleEntity[];
+    protectedList: readonly number[];
+  }): { files: NetworkChangeFile[]; apply: string[]; rollback: string[] } {
+    const { backend, inEffect, kept, added, removed } = params;
+
+    if (backend === 'nftables') {
+      return {
+        files: [firewallFile(this.nftFile([...kept, ...added], params.protectedList))],
+        apply: [NFT_RELOAD_COMMAND],
+        rollback: [NFT_RELOAD_COMMAND],
+      };
+    }
+
+    const commandsOf = (spec: NetworkFirewallRuleSpec, id: string) => {
+      if (backend === 'ufw') return { add: buildUfwAddCommand(spec, id), remove: buildUfwDeleteCommand(spec) };
+
+      return inEffect
+        ? { add: buildFirewalldAddCommand(spec), remove: buildFirewalldDeleteCommand(spec) }
+        : { add: buildFirewalldOfflineAddCommand(spec), remove: buildFirewalldOfflineDeleteCommand(spec) };
+    };
+    const apply: string[] = [];
+    const rollback: string[] = [];
+
+    // A host rule shared with another row (same match) is added once and removed only with the last row.
+    for (const row of removed) {
+      if (kept.some((other) => sameRule(other.spec, row.spec))) continue;
+
+      const commands = commandsOf(row.spec, row.id);
+
+      apply.push(commands.remove);
+      rollback.unshift(commands.add);
+    }
+
+    added.forEach((row, index) => {
+      const shared = [...kept, ...added.slice(0, index)].some((other) => sameRule(other.spec, row.spec));
+
+      if (shared) return;
+
+      const commands = commandsOf(row.spec, row.id);
+
+      apply.push(commands.add);
+      rollback.unshift(commands.remove);
+    });
+
+    return { files: [], apply, rollback };
+  }
+
+  private cacheReadiness(itemId: string, value: AddonReadiness): void {
+    this.readinessCache.set(itemId, { value, expiresAt: Date.now() + READINESS_CACHE_MS });
+
+    if (this.readinessCache.size > 5000) {
+      const now = Date.now();
+
+      for (const [key, entry] of this.readinessCache) {
+        if (entry.expiresAt <= now) this.readinessCache.delete(key);
+      }
+    }
+  }
+
   // ---- collect ----
 
   /** Collect job: refreshes the summary and resolves unconfirmed changes (rolled back by the host). */
@@ -819,7 +1592,7 @@ export class NetworkManagerService {
     await this.persistSummary(
       item,
       state,
-      buildFirewallRuleList(state, rules.map(toRuleRow), resolveRulesBackend(state, rules)).length,
+      buildFirewallRuleList(state, this.ruleRows(rules), resolveRulesBackend(state, rules)).length,
     );
   }
 
@@ -835,7 +1608,26 @@ export class NetworkManagerService {
     options: NetworkAccessOptions,
     build: (target: NetworkTarget, state: NetworkHostState) => Promise<PlannedChange>,
   ): Promise<NetworkChangeResultDto> {
-    const target = await this.resolveWriteTarget(subscriptionId, itemId, options);
+    const result = await this.runChange(subscriptionId, itemId, options, build, () =>
+      this.resolveWriteTarget(subscriptionId, itemId, options),
+    );
+
+    return { changeId: result.changeId ?? '', status: result.status };
+  }
+
+  /**
+   * The change pipeline: target, per-item busy lock, detection, tooling check, pending reconciliation, plan, change row,
+   * host change (commit-confirm, direct or local only), status transition, `onApplied`, events and audit. A `noop` plan
+   * ends before the change row (changeId null).
+   */
+  private async runChange(
+    subscriptionId: string,
+    itemId: string,
+    options: NetworkAccessOptions,
+    build: (target: NetworkTarget, state: NetworkHostState) => Promise<PlannedChange>,
+    resolve: () => Promise<NetworkTarget>,
+  ): Promise<{ changeId: string | null; status: NetworkManagerChangeStatus }> {
+    const target = await resolve();
 
     if (!this.host.tryBeginChange(itemId)) {
       throw new ConflictException('Another network change is in progress for this service');
@@ -866,6 +1658,11 @@ export class NetworkManagerService {
       }
 
       const plan = await build(target, state);
+
+      if (plan.noop) {
+        return { changeId: null, status: 'applied' };
+      }
+
       const config = resolveNetworkManagerConfig(target.moduleRow.addon?.configDefaultValues);
       const change = await this.changesRepository.create({
         subscriptionId,
@@ -881,7 +1678,11 @@ export class NetworkManagerService {
       if (plan.localOnly) {
         outcome = 'applied';
       } else if (plan.direct) {
-        ({ outcome, error } = await this.host.applyDirect(target.item, { files: plan.files, apply: plan.apply }));
+        ({ outcome, error } = await this.host.applyDirect(target.item, {
+          files: plan.files,
+          apply: plan.apply,
+          ...(plan.sensitive ? { sensitive: true } : {}),
+        }));
       } else {
         ({ outcome, error } = await this.host.applyWithConfirmation(target.item, {
           changeId: change.id,
@@ -889,6 +1690,7 @@ export class NetworkManagerService {
           files: plan.files,
           apply: plan.apply,
           rollback: plan.rollback,
+          ...(plan.sensitive ? { sensitive: true } : {}),
         }));
       }
 
@@ -942,6 +1744,8 @@ export class NetworkManagerService {
         throw new NotFoundException('Entry not found');
       }
 
+      this.assertNotOwned(entry.ownerModule);
+
       const entries = await this.entriesRepository.findByItemId(itemId);
       const next = entries.filter((candidate) => candidate.id !== entry.id).map(toEntryRow);
 
@@ -980,6 +1784,11 @@ export class NetworkManagerService {
         apply: NFT_RELOAD_COMMAND,
         rollback: NFT_RELOAD_COMMAND,
       };
+    }
+
+    // Another row (e.g. an owned one) still needs the same host rule: only Decabill's row changes.
+    if (others.some((other) => sameRule(other.spec, row.spec))) {
+      return { files: [], apply: '', rollback: '' };
     }
 
     const commands = buildNativeRuleCommands(backend, row.spec, row.id);
@@ -1023,6 +1832,263 @@ export class NetworkManagerService {
       rules: rows.filter((row) => !row.isProtected).map((row) => ({ id: row.id, spec: row.spec })),
       protectedPorts: protectedList,
     });
+  }
+
+  /**
+   * Bond / VLAN change: network.conf with the next entries; the apply program is brought up to date first (hosts
+   * installed before bonds and VLANs). The rollback restores network.conf and re-applies it, which removes a new bond
+   * or VLAN, re-creates a removed one and re-attaches released members.
+   */
+  private linkChange(params: {
+    kind: string;
+    details: Record<string, unknown>;
+    next: ManagedEntryRow[];
+    audit: PlannedChange['audit'];
+    onApplied: () => Promise<void>;
+  }): PlannedChange {
+    return {
+      kind: params.kind,
+      details: params.details,
+      files: [networkStateFile(collectStateEntries(params.next))],
+      apply: [applyProgramUpgradeCommand(), NETWORK_APPLY_COMMAND].join('\n'),
+      rollback: NETWORK_APPLY_COMMAND,
+      audit: params.audit,
+      onApplied: params.onApplied,
+    };
+  }
+
+  /** Bond / VLAN entry created by the customer or an admin (system interfaces have none: they cannot be changed). */
+  private async findLinkEntry(
+    itemId: string,
+    entryId: string,
+    kind: 'bond' | 'vlan',
+  ): Promise<NetworkManagerEntryEntity> {
+    const entry = await this.entriesRepository.findByIdAndItemId(entryId, itemId);
+
+    if (!entry || entry.kind !== kind) {
+      throw new NotFoundException(kind === 'bond' ? 'Bond not found' : 'VLAN not found');
+    }
+
+    this.assertNotOwned(entry.ownerModule);
+
+    return entry;
+  }
+
+  /** A new bond / VLAN name must not exist on the server, in the entries, or in a module's name space. */
+  private assertLinkNameFree(
+    state: NetworkHostState,
+    entries: readonly NetworkManagerEntryEntity[],
+    name: string,
+  ): void {
+    const owner = resolveNetworkInterfaceOwner(name);
+
+    if (owner) {
+      throw new BadRequestException(
+        `The name ${name} is reserved for interfaces of ${this.ownerOf(owner.module).label}: choose another name`,
+      );
+    }
+
+    if (
+      state.interfaces.some((iface) => iface.name === name) ||
+      entries.some((entry) => (entry.kind === 'bond' || entry.kind === 'vlan') && entry.spec['name'] === name)
+    ) {
+      throw new ConflictException(`An interface named ${name} exists already`);
+    }
+  }
+
+  /**
+   * Members of a new or updated bond: existing physical or dummy interfaces, never the primary interface (SSH path) or
+   * one carrying a default route, not owned by another module, not a member of another bond (system or Decabill), no
+   * VLANs on them, and newly added members without Decabill addresses, routes or NAT rules (they would stop working).
+   * System NICs other than the primary one may be enslaved.
+   */
+  private assertBondMembers(
+    state: NetworkHostState,
+    entries: readonly NetworkManagerEntryEntity[],
+    spec: NetworkBondSpec,
+    current: NetworkBondSpec | null,
+  ): void {
+    for (const member of spec.members) {
+      const iface = state.interfaces.find((candidate) => candidate.name === member);
+
+      if (!iface) {
+        throw new BadRequestException(`Unknown interface ${member}`);
+      }
+
+      const kind = interfaceKind(iface);
+
+      if (!BOND_MEMBER_INTERFACE_KINDS.includes(kind)) {
+        throw new BadRequestException(`Only physical or dummy interfaces can join a bond (${member} is ${kind})`);
+      }
+
+      if (
+        member === state.primaryInterface ||
+        state.routes.some((route) => route.destination === 'default' && route.device === member)
+      ) {
+        throw new BadRequestException(`${member} carries the default route (SSH) and cannot join a bond`);
+      }
+
+      this.assertNotOwned(resolveNetworkInterfaceOwner(member)?.module ?? null);
+
+      if (iface.master && iface.master !== spec.name) {
+        throw new BadRequestException(`${member} is already a member of ${iface.master}`);
+      }
+
+      const otherBond = entries.find(
+        (entry) =>
+          entry.kind === 'bond' &&
+          entry.spec['name'] !== spec.name &&
+          Array.isArray(entry.spec['members']) &&
+          (entry.spec['members'] as unknown[]).includes(member),
+      );
+
+      if (otherBond) {
+        throw new BadRequestException(`${member} is already a member of ${String(otherBond.spec['name'])}`);
+      }
+
+      const vlans = [
+        ...state.interfaces
+          .filter((candidate) => candidate.kind === 'vlan' && candidate.parent === member)
+          .map((v) => v.name),
+        ...entries
+          .filter((entry) => entry.kind === 'vlan' && entry.spec['parent'] === member)
+          .map((e) => String(e.spec['name'])),
+      ];
+
+      if (vlans.length > 0) {
+        throw new BadRequestException(
+          `${member} carries VLANs (${[...new Set(vlans)].join(', ')}) and cannot join a bond`,
+        );
+      }
+
+      if (!current?.members.includes(member)) {
+        const used = this.dependentsOf(entries, member);
+
+        if (used.length > 0) {
+          throw new BadRequestException(
+            `${member} has addresses, routes or NAT rules managed by Decabill (${used.join(', ')}): remove them first`,
+          );
+        }
+      }
+    }
+  }
+
+  /** Parent of a VLAN: an existing Ethernet-type interface that is no bond member; one VLAN per parent and id. */
+  private assertVlanParent(
+    state: NetworkHostState,
+    entries: readonly NetworkManagerEntryEntity[],
+    spec: NetworkVlanSpec,
+    current: NetworkVlanSpec | null,
+  ): void {
+    const parent = state.interfaces.find((candidate) => candidate.name === spec.parent);
+    const decabillBond = entries.some((entry) => entry.kind === 'bond' && entry.spec['name'] === spec.parent);
+
+    // An update may keep a VLAN whose parent is gone for now (e.g. a tunnel coming up again).
+    if (!parent && !(current && current.parent === spec.parent) && !decabillBond) {
+      throw new BadRequestException(`Unknown interface ${spec.parent}`);
+    }
+
+    if (parent) {
+      const kind = interfaceKind(parent);
+
+      if (kind === 'vlan') {
+        throw new BadRequestException('VLANs on VLANs are not supported');
+      }
+
+      if (!ETHERNET_INTERFACE_KINDS.includes(kind)) {
+        throw new BadRequestException(`VLAN tagging needs an Ethernet-type interface (${spec.parent} is ${kind})`);
+      }
+
+      if (
+        parent.master &&
+        state.interfaces.some((candidate) => candidate.name === parent.master && candidate.kind === 'bond')
+      ) {
+        throw new BadRequestException(`${spec.parent} is a member of ${parent.master}: tag the bond instead`);
+      }
+    }
+
+    const taken =
+      state.interfaces.some(
+        (iface) =>
+          iface.kind === 'vlan' &&
+          iface.parent === spec.parent &&
+          iface.vlanId === spec.vlanId &&
+          iface.name !== current?.name,
+      ) ||
+      entries.some(
+        (entry) =>
+          entry.kind === 'vlan' &&
+          entry.spec['parent'] === spec.parent &&
+          entry.spec['vlanId'] === spec.vlanId &&
+          entry.spec['name'] !== current?.name,
+      );
+
+    if (taken) {
+      throw new ConflictException(`VLAN ${spec.vlanId} exists on ${spec.parent} already`);
+    }
+  }
+
+  /** Addresses, routes, NAT rules (any owner) and VLANs on an interface: a bond / VLAN with them cannot go. */
+  private assertNoDependents(
+    state: NetworkHostState,
+    entries: readonly NetworkManagerEntryEntity[],
+    name: string,
+  ): void {
+    const dependents = [
+      ...this.dependentsOf(entries, name),
+      ...entries
+        .filter((entry) => entry.kind === 'vlan' && entry.spec['parent'] === name)
+        .map((entry) => `VLAN ${String(entry.spec['name'])}`),
+      ...state.interfaces
+        .filter(
+          (iface) =>
+            iface.kind === 'vlan' &&
+            iface.parent === name &&
+            !entries.some((entry) => entry.kind === 'vlan' && entry.spec['name'] === iface.name),
+        )
+        .map((iface) => `VLAN ${iface.name}`),
+    ];
+
+    if (dependents.length > 0) {
+      throw new BadRequestException(`${name} is still in use: remove ${dependents.join(', ')} first`);
+    }
+  }
+
+  /** Decabill addresses, routes and NAT rules on an interface (labels for messages). */
+  private dependentsOf(entries: readonly NetworkManagerEntryEntity[], name: string): string[] {
+    return entries.flatMap((entry) => {
+      if (entry.spec['interface'] !== name) return [];
+
+      switch (entry.kind) {
+        case 'address':
+          return [`address ${String(entry.spec['address'])}`];
+        case 'route':
+          return [`route ${String(entry.spec['destination'])}`];
+        case 'masquerade':
+          return [`NAT ${String(entry.spec['source'])}`];
+        default:
+          return [];
+      }
+    });
+  }
+
+  /** Rows of other modules cannot be changed through the Network Manager API (400 "Managed by <label>"). */
+  private assertNotOwned(ownerModule: string | null | undefined): void {
+    if (ownerModule) {
+      throw new BadRequestException(`Managed by ${this.ownerOf(ownerModule).label}`);
+    }
+  }
+
+  private ownerOf(module: string): NetworkRowOwner {
+    return { module, label: this.addonModuleRegistry.get(module)?.displayName ?? module };
+  }
+
+  private ruleRows(rows: readonly NetworkManagerRuleEntity[]): ManagedRuleRow[] {
+    return rows.map((row) => ({ ...toRuleRow(row), owner: row.ownerModule ? this.ownerOf(row.ownerModule) : null }));
+  }
+
+  private entryRows(rows: readonly NetworkManagerEntryEntity[]): ManagedEntryRow[] {
+    return rows.map((row) => ({ ...toEntryRow(row), owner: row.ownerModule ? this.ownerOf(row.ownerModule) : null }));
   }
 
   private buildRule(
@@ -1197,15 +2263,19 @@ export class NetworkManagerService {
     return target;
   }
 
-  /** Access-checked target, reachable through its node agent or over SSH (CM access pattern). */
+  /**
+   * Access-checked target, reachable through its node agent or over SSH (CM access pattern). `internal` (module API):
+   * no ownership and suspension checks; the service must still be live, the item active and Network Manager active.
+   */
   private async resolveTarget(
     subscriptionId: string,
     itemId: string,
     options: NetworkAccessOptions,
+    internal = false,
   ): Promise<NetworkTarget> {
     const subscription = await this.subscriptionsRepository.findByIdOrThrow(subscriptionId);
 
-    if (!options.asAdmin && (!options.userId || subscription.userId !== options.userId)) {
+    if (!internal && !options.asAdmin && (!options.userId || subscription.userId !== options.userId)) {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
@@ -1235,7 +2305,7 @@ export class NetworkManagerService {
       throw new NotFoundException(`Subscription item ${itemId} not found`);
     }
 
-    if (item.suspendedAt && !options.asAdmin) {
+    if (item.suspendedAt && !options.asAdmin && !internal) {
       throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
     }
 
@@ -1291,9 +2361,13 @@ interface PlannedChange {
   localOnly?: boolean;
   /** No effect on connectivity (rules of a firewall that is off): applied once under the host lock, no rollback. */
   direct?: boolean;
+  /** The change script carries secrets (owner files): never kept by the node agent path. */
+  sensitive?: boolean;
   audit: { action: string; resourceType: string; resourceId: string };
   /** Persists the Decabill rows; runs only after the change was confirmed. */
   onApplied?: () => Promise<void>;
+  /** Nothing to change (module API: desired state reached): no change row, no host work. */
+  noop?: boolean;
 }
 
 export function protectedPorts(state: Pick<NetworkHostState, 'sshPorts'>, agentPort: number): number[] {
@@ -1304,7 +2378,7 @@ function allowPortSpec(port: number, protocol: 'tcp' | 'udp', comment: string): 
   return { action: 'allow', protocol, portFrom: port, portTo: port, source: null, family: 'both', comment };
 }
 
-/** Same match (comments ignored). */
+/** Same match (comments ignored; missing chain = input, missing interfaces / destination = any). */
 export function sameRule(a: NetworkFirewallRuleSpec, b: NetworkFirewallRuleSpec): boolean {
   return (
     a.action === b.action &&
@@ -1312,8 +2386,71 @@ export function sameRule(a: NetworkFirewallRuleSpec, b: NetworkFirewallRuleSpec)
     a.portFrom === b.portFrom &&
     a.portTo === b.portTo &&
     a.source === b.source &&
-    a.family === b.family
+    a.family === b.family &&
+    (a.chain ?? 'input') === (b.chain ?? 'input') &&
+    (a.inInterface ?? null) === (b.inInterface ?? null) &&
+    (a.outInterface ?? null) === (b.outInterface ?? null) &&
+    (a.destination ?? null) === (b.destination ?? null)
   );
+}
+
+const EMPTY_PLAN: PlannedChange = {
+  kind: 'noop',
+  details: {},
+  files: [],
+  apply: '',
+  rollback: '',
+  audit: { action: 'noop', resourceType: 'owned_change', resourceId: '-' },
+};
+
+export function validateOwnerModule(raw: unknown): ValidationResult<string> {
+  return typeof raw === 'string' && OWNER_MODULE_PATTERN.test(raw) ? { value: raw } : { error: 'Invalid owner module' };
+}
+
+export function validateOwnerRef(raw: unknown): ValidationResult<string> {
+  return typeof raw === 'string' && OWNER_REF_PATTERN.test(raw) ? { value: raw } : { error: 'Invalid owner reference' };
+}
+
+/** Normalized spec of an owned entry (same validation as the customer endpoints). */
+export function normalizeOwnedEntry(
+  kind: unknown,
+  spec: Record<string, unknown> | null | undefined,
+): ValidationResult<Record<string, unknown>> {
+  const input = spec ?? {};
+
+  switch (kind) {
+    case 'address': {
+      const result = normalizeAddress(input);
+
+      return isValidationError(result) ? result : { value: { ...result.value } };
+    }
+
+    case 'route': {
+      const result = normalizeRoute(input);
+
+      return isValidationError(result) ? result : { value: { ...result.value } };
+    }
+
+    case 'masquerade': {
+      const result = normalizeMasquerade(input);
+
+      return isValidationError(result) ? result : { value: { ...result.value } };
+    }
+
+    case 'forwarding':
+      return input['family'] === 'ipv4' || input['family'] === 'ipv6'
+        ? { value: { family: input['family'] } }
+        : { error: 'family must be ipv4 or ipv6' };
+    default:
+      return { error: 'Invalid entry kind' };
+  }
+}
+
+/** Provider private IP of the item snapshot (literal address only). */
+function providerPrivateIp(item: { serverInfoSnapshot?: Record<string, unknown> | null }): string | null {
+  const value = item.serverInfoSnapshot?.['privateIp'];
+
+  return typeof value === 'string' && isIP(value.trim()) !== 0 ? value.trim() : null;
 }
 
 function unwrap<T>(result: ValidationResult<T>): T {

@@ -19,6 +19,7 @@ import {
   type SanitizedAddonConfigResult,
 } from '../utils/addon-config.utils';
 import { assertNonNegativeAddonPrice } from '../utils/addon-pricing.util';
+import { normalizeRequiredModuleKeys } from '../utils/addon-runtime-guard.utils';
 import { parsePlanMandatoryAddonIds, planReferencesAddonId } from '../utils/plan-addons.utils';
 import { resolveEffectiveProvider, resolveServiceTypeAllowedProviders } from '../utils/provider-selection.utils';
 
@@ -53,6 +54,8 @@ export class AddonService {
     key: string;
     displayName: string;
     childAddons: Array<{ addonKey: string; mandatory: boolean }>;
+    /** Modules the module requires on the same service (`BillingAddonModule.requiredModules`). */
+    requiredModules: Array<{ moduleKey: string }>;
     meters: Array<{
       key: string;
       name: string;
@@ -69,6 +72,9 @@ export class AddonService {
       childAddons: normalizeDeclaredChildAddons(module.childAddons).map((entry) => ({
         addonKey: entry.addonKey,
         mandatory: entry.mandatory === true,
+      })),
+      requiredModules: normalizeRequiredModuleKeys(module.requiredModules, module.key).map((moduleKey) => ({
+        moduleKey,
       })),
       meters: (module.meters ?? []).map((meter) => ({
         key: meter.key,

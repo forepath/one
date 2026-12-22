@@ -1,0 +1,19 @@
+@if (error(); as err) {
+  <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="interconnect-history-error" />
+}
+<fpc-data-table
+  class="flex-grow-1 min-h-0"
+  [ariaLabel]="t.title"
+  [columns]="columns"
+  [rows]="changes()"
+  [loading]="loading()"
+  paging="client"
+  persistKey="decabill-interconnect-history"
+  emptyIcon="clock-history"
+  data-testid="interconnect-history"
+>
+  <ng-template fpcTableCell="createdAt" let-row>{{ row.createdAt | fpcDate: 'datetime' }}</ng-template>
+  <span fpcDataTableEmpty>
+    <fpc-empty-state size="sm" icon="clock-history" [message]="t.empty" />
+  </span>
+</fpc-data-table>

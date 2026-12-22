@@ -101,6 +101,8 @@ export interface AddonModuleDetail {
   displayName: string;
   /** Child addons (by catalog addon key) the module declares; shown locked on the addon. */
   childAddons?: Array<{ addonKey: string; mandatory: boolean }>;
+  /** Modules the module requires on the same service; their catalog add-ons are shown locked as children. */
+  requiredModules?: Array<{ moduleKey: string }>;
   meters: DeclaredMeterDefinition[];
 }
 
@@ -111,6 +113,11 @@ export interface ChildAddonLink {
   mandatory: boolean;
   /** Declared by a code module (read-only for admins). */
   declared?: boolean;
+  /**
+   * Required module of the parent (always mandatory and declared): selected with the parent, but never removed
+   * together with it.
+   */
+  dependency?: boolean;
 }
 
 export interface UpdateChildAddonsDto {

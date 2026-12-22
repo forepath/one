@@ -32,7 +32,7 @@
         class="service-metrics__note small text-body-secondary mb-0"
         [attr.data-testid]="'service-metrics-source-' + source.sourceKey"
       >
-        <span class="fw-semibold">{{ source.title }}:</span>
+        <span class="fw-semibold">{{ sourceLabel(source) }}:</span>
         @if (source.status === 'unavailable') {
           {{ source.reason }}
         } @else {
@@ -44,6 +44,9 @@
       <fpc-panel-grid [columns]="2">
         @for (chart of gridCharts(); track chart.trackKey) {
           <fpc-panel [title]="chart.title" [attr.data-testid]="'service-metrics-chart-' + chart.trackKey">
+            <fpc-badge fpcPanelTitlePrefix size="sm" color="secondary" data-testid="service-metrics-chart-source">{{
+              chart.sourceLabel
+            }}</fpc-badge>
             <apx-chart
               [series]="chart.series"
               [chart]="chart.chart"

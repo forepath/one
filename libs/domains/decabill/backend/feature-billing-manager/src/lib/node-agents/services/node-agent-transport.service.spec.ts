@@ -38,6 +38,39 @@ describe('NodeAgentTransportService', () => {
     expect(await service.isOnline('i')).toBe(false);
   });
 
+  it('runs sensitive commands interactively and purges their payload once the wait ends', async () => {
+    const actions = {
+      enqueueExec: jest.fn(async () => ({ id: ACTION_ID })),
+      waitForOutcome: jest.fn(async () => ({
+        status: 'succeeded',
+        exitCode: 0,
+        stdout: '',
+        stderr: '',
+        truncated: false,
+      })),
+      purgePayload: jest.fn(async () => undefined),
+    };
+    const service = new NodeAgentTransportService(
+      execution as never,
+      { findForItem: async () => agent() } as never,
+      actions as never,
+    );
+
+    await service.exec('item-1', 'secret', { purpose: 'network-manager', mode: 'durable', sensitive: true });
+
+    expect(actions.enqueueExec).toHaveBeenCalledWith(expect.objectContaining({ mode: 'interactive' }));
+    expect(actions.purgePayload).toHaveBeenCalledWith(ACTION_ID);
+
+    actions.waitForOutcome.mockRejectedValueOnce(new Error('gone'));
+    await expect(service.exec('item-1', 'secret', { purpose: 'network-manager', sensitive: true })).rejects.toThrow(
+      'gone',
+    );
+    expect(actions.purgePayload).toHaveBeenCalledTimes(2);
+
+    await service.exec('item-1', 'plain', { purpose: 'network-manager' });
+    expect(actions.purgePayload).toHaveBeenCalledTimes(2);
+  });
+
   it('queues the command and maps the outcome like an SSH result', async () => {
     const actions = {
       enqueueExec: jest.fn(async () => ({ id: ACTION_ID })),

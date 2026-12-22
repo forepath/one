@@ -9,6 +9,7 @@ export type FpcLaneHeaderVisibility = 'always' | 'md-up';
  * section titles ("Line items"). Distinct from `fpc-page-header` (page chrome).
  *
  * Slots:
+ * - `[fpcLaneHeaderTitlePrefix]` - content before the title (e.g. a source badge)
  * - `[fpcLaneHeaderTitle]` - rich title when the `title` input is not enough
  * - `[fpcLaneHeaderActions]` - trailing actions (usually `fpc-button`)
  */

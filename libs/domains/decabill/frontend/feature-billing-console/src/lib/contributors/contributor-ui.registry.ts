@@ -1,3 +1,8 @@
+import type { CanActivateFn, Route } from '@angular/router';
+import type {
+  ContributorNavigationArea,
+  ContributorNavigationEntry,
+} from '@forepath/decabill/frontend/data-access-billing-console';
 import type { SettingsAdminLabels } from '@forepath/shared/frontend/feature-settings';
 
 import type {
@@ -8,6 +13,7 @@ import type {
 import type {
   ContributorNavItem,
   ContributorNgrxRegistration,
+  ContributorPage,
   ContributorUiModule,
   ServiceDetailTabComponent,
 } from './contributor-ui.types';
@@ -56,6 +62,137 @@ export function collectContributorNavItems(modules: readonly ContributorUiModule
     customer: modules.flatMap((module) => module.navItems?.customer ?? []),
     admin: modules.flatMap((module) => module.navItems?.admin ?? []),
   };
+}
+
+/** Route data keys of a contributor page route (read by `contributorPageGuard`). */
+export const CONTRIBUTOR_PAGE_ID_DATA_KEY = 'contributorPageId';
+export const CONTRIBUTOR_PAGE_AREA_DATA_KEY = 'contributorPageArea';
+
+const CONTRIBUTOR_PAGE_ID_PATTERN = /^[a-z][a-z0-9-]{0,63}$/;
+const CONTRIBUTOR_PAGE_ICON_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const CONTRIBUTOR_PAGE_FALLBACK_ICON = 'bi-puzzle';
+
+export type ContributorPagesByArea = Record<ContributorNavigationArea, Record<string, ContributorPage>>;
+
+/**
+ * Route segments of contributor pages: customer pages live below `/addons/<id>`, admin pages below
+ * `/administration/extensions/<id>` (`/administration/addons` is the add-on catalog; the admin sidebar area of these
+ * pages is "Extensions").
+ */
+export const CONTRIBUTOR_PAGE_SEGMENT: Readonly<Record<ContributorNavigationArea, string>> = {
+  customer: 'addons',
+  admin: 'extensions',
+};
+
+/** Router link of a contributor page: `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin). */
+export function contributorPageLink(area: ContributorNavigationArea, id: string): string[] {
+  return area === 'admin'
+    ? ['/administration', CONTRIBUTOR_PAGE_SEGMENT.admin, id]
+    : [`/${CONTRIBUTOR_PAGE_SEGMENT.customer}`, id];
+}
+
+/**
+ * Pages of all contributors per area, keyed by entry id (first wins per area; ids that are not slugs are skipped). An
+ * entry may list one page per area under the same id.
+ */
+export function collectContributorPages(modules: readonly ContributorUiModule[]): ContributorPagesByArea {
+  const pages: ContributorPagesByArea = { customer: {}, admin: {} };
+
+  for (const module of modules) {
+    for (const [id, entry] of Object.entries(module.pages ?? {})) {
+      if (!CONTRIBUTOR_PAGE_ID_PATTERN.test(id)) {
+        continue;
+      }
+
+      for (const page of (Array.isArray(entry) ? entry : [entry]) as readonly ContributorPage[]) {
+        if (page.area !== 'customer' && page.area !== 'admin') {
+          continue;
+        }
+
+        if (!Object.prototype.hasOwnProperty.call(pages[page.area], id)) {
+          pages[page.area][id] = page;
+        }
+      }
+    }
+  }
+
+  return pages;
+}
+
+/**
+ * Routes of one area's pages: `addons/<id>` (customer) or `extensions/<id>` (admin) with the page's routes as children, guarded by `canActivate` (the host passes
+ * auth, admin and page guards). Mounted at the top level (customer) or below `administration` (admin).
+ */
+export function buildContributorPageRoutes(
+  pages: Record<string, ContributorPage>,
+  area: ContributorNavigationArea,
+  canActivate: CanActivateFn[],
+  title?: (page: ContributorPage) => Route['title'],
+): Route[] {
+  return Object.entries(pages).map(([id, page]) => ({
+    path: `${CONTRIBUTOR_PAGE_SEGMENT[area]}/${id}`,
+    canActivate,
+    data: { [CONTRIBUTOR_PAGE_ID_DATA_KEY]: id, [CONTRIBUTOR_PAGE_AREA_DATA_KEY]: area },
+    ...(title && (page.title ?? page.label) ? { title: title(page) } : {}),
+    children: page.routes,
+  }));
+}
+
+/**
+ * Sidebar items of one area: the entries the backend lists for the user that have a page in the console, in backend
+ * order. Label and title come from the page (localized), else from the backend.
+ */
+export function contributorPageNavItems(
+  entries: readonly ContributorNavigationEntry[],
+  pages: Record<string, ContributorPage>,
+  area: ContributorNavigationArea,
+): ContributorNavItem[] {
+  return entries
+    .filter((entry) => Object.prototype.hasOwnProperty.call(pages, entry.id))
+    .map((entry) => {
+      const page = pages[entry.id];
+      const link = contributorPageLink(area, entry.id);
+      const label = page.label ?? entry.label;
+
+      return {
+        routerLink: link,
+        activePaths: [link.join('/')],
+        icon: CONTRIBUTOR_PAGE_ICON_PATTERN.test(entry.icon ?? '')
+          ? `bi-${entry.icon}`
+          : CONTRIBUTOR_PAGE_FALLBACK_ICON,
+        navKey: `addon-${entry.id}`,
+        label,
+        title: page.title ?? label,
+      };
+    });
+}
+
+/** One add-on area with a console page (dashboard "Add-ons" tab): localized label, icon, add-on name, page link. */
+export interface ContributorAreaRow {
+  id: string;
+  label: string;
+  icon: string;
+  moduleName: string;
+  link: string;
+}
+
+/** The add-on areas the backend lists for the user that have a page in the console, in backend order. */
+export function contributorAreaRows(
+  entries: readonly ContributorNavigationEntry[],
+  pages: Record<string, ContributorPage>,
+  area: ContributorNavigationArea,
+): ContributorAreaRow[] {
+  return contributorPageNavItems(entries, pages, area).map((item, index) => {
+    const entry = entries.filter((candidate) => Object.prototype.hasOwnProperty.call(pages, candidate.id))[index];
+
+    return {
+      id: entry.id,
+      label: item.label,
+      icon: item.icon,
+      moduleName: entry.moduleName || entry.moduleKey,
+      link: item.routerLink.join('/'),
+    };
+  });
 }
 
 /** Host settings labels plus the labels contributors bring for their own settings (host labels win). */

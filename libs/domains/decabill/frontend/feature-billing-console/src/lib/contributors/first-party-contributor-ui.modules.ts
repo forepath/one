@@ -7,6 +7,7 @@ import { decabillBillingContributorUi } from './decabill-billing/decabill-billin
 import { digitalOceanContributorUi } from './digital-ocean.contributor-ui';
 import { dnsManagerContributorUi } from './dns-manager/dns-manager.contributor-ui';
 import { hetznerContributorUi } from './hetzner.contributor-ui';
+import { interconnectContributorUi } from './interconnect/interconnect.contributor-ui';
 import { networkManagerContributorUi } from './network-manager/network-manager.contributor-ui';
 import { updateManagerContributorUi } from './update-manager/update-manager.contributor-ui';
 
@@ -19,6 +20,7 @@ export const FIRST_PARTY_CONTRIBUTOR_UI_MODULES: readonly ContributorUiModule[] 
   antivirusContributorUi,
   updateManagerContributorUi,
   networkManagerContributorUi,
+  interconnectContributorUi,
   agenstraControllerContributorUi,
   agenstraManagerContributorUi,
   decabillBillingContributorUi,

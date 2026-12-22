@@ -56,6 +56,12 @@ export const BILLING_PAT_SCOPES = [
   'network:read',
   'network:write',
   'network:admin',
+  // Interconnect (private networks across servers): read = own networks, members, links, policy, peerings and the
+  // service tab, write = change them (join servers, external devices, routing, peering invitations), admin = every
+  // customer's networks and services
+  'interconnect:read',
+  'interconnect:write',
+  'interconnect:admin',
   'usage:read',
   'usage:admin',
   // Promotions; write: redeem; admin: manage promotions

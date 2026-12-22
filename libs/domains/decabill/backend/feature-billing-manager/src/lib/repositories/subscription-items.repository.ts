@@ -243,6 +243,40 @@ export class SubscriptionItemsRepository {
     return await qb.getMany();
   }
 
+  /**
+   * Provisioned items (server created) of a customer's live subscriptions in the current tenant whose subscription has
+   * an active add-on of the module `moduleKey` (one query; subscription and plan joined; capped).
+   */
+  async findLiveProvisionedWithActiveModule(
+    userId: string,
+    moduleKey: string,
+    limit = 500,
+  ): Promise<SubscriptionItemEntity[]> {
+    if (!userId || !moduleKey) {
+      return [];
+    }
+
+    const qb = this.repository
+      .createQueryBuilder('item')
+      .innerJoinAndSelect('item.subscription', 'sub')
+      .leftJoinAndSelect('sub.plan', 'plan')
+      .innerJoin('users', 'user', 'user.id = sub.user_id')
+      .where('sub.user_id = :userId', { userId })
+      .andWhere('item.provisioning_status = :status', { status: 'active' })
+      .andWhere("COALESCE(TRIM(item.provider_reference), '') <> ''")
+      .andWhere('sub.status IN (:...liveStatuses)', { liveStatuses: [...LIVE_ACCESSIBLE_SUBSCRIPTION_STATUSES] })
+      .andWhere(
+        `EXISTS (SELECT 1 FROM billing_subscription_addons sa INNER JOIN billing_addons addon ON addon.id = sa.addon_id
+          WHERE sa.subscription_id = sub.id AND sa.status = 'active' AND addon.implementation_type = 'module'
+          AND addon.module_key = :moduleKey AND addon.tenant_id = :tenantId)`,
+        { moduleKey },
+      );
+
+    applyUserTenantFilter(qb, 'user');
+
+    return await qb.orderBy('sub.number', 'ASC').addOrderBy('item.created_at', 'ASC').take(limit).getMany();
+  }
+
   /** Whether any item of the subscription is suspended (blocks customer actions on the whole subscription). */
   async hasSuspendedItem(subscriptionId: string): Promise<boolean> {
     return (

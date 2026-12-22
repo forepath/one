@@ -1,0 +1,85 @@
+<fpc-modal size="lg" [(open)]="open" [title]="t.title" data-testid="interconnect-config-modal">
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (error(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="interconnect-config-error" />
+  } @else if (config(); as cfg) {
+    <fpc-alert flush variant="info" [message]="t.hint" />
+    @for (warning of cfg.warnings; track warning) {
+      <fpc-alert flush variant="warning" [message]="warning | interconnectWarning" />
+    }
+    <fpc-item-card class="d-block my-3" [title]="t.keys">
+      <div class="row g-3">
+        <div class="col-12">
+          <fpc-form-field
+            forId="icConfigPrivateKey"
+            [label]="t.privateKey"
+            [error]="privateKeyInvalid() ? t.invalidKey : null"
+          >
+            <fpc-form-control
+              controlId="icConfigPrivateKey"
+              name="icConfigPrivateKey"
+              inputType="password"
+              autocomplete="off"
+              maxLength="44"
+              controlClass="font-monospace"
+              [ngModel]="privateKey()"
+              (ngModelChange)="privateKey.set($event); onKeyChange()"
+              data-testid="interconnect-config-private-key"
+            />
+          </fpc-form-field>
+        </div>
+        @if (needsPsk()) {
+          <div class="col-12">
+            <fpc-form-field
+              forId="icConfigPsk"
+              [label]="t.presharedKey"
+              [hint]="t.presharedKeyHint"
+              [error]="presharedKeyInvalid() ? t.invalidKey : null"
+            >
+              <fpc-form-control
+                controlId="icConfigPsk"
+                name="icConfigPsk"
+                inputType="password"
+                autocomplete="off"
+                maxLength="44"
+                controlClass="font-monospace"
+                [ngModel]="presharedKey()"
+                (ngModelChange)="presharedKey.set($event); onKeyChange()"
+                data-testid="interconnect-config-psk"
+              />
+            </fpc-form-field>
+          </div>
+        }
+      </div>
+    </fpc-item-card>
+    <div class="row g-3">
+      @if (qrDataUrl(); as qr) {
+        <div class="col-md-5 text-center">
+          <img [src]="qr" [alt]="t.qrAlt" class="img-fluid border rounded" data-testid="interconnect-config-qr" />
+        </div>
+      }
+      <div [class.col-md-7]="!!qrDataUrl()" [class.col-12]="!qrDataUrl()">
+        <pre
+          class="small border rounded p-2 mb-0 text-break"
+          style="white-space: pre-wrap"
+          data-testid="interconnect-config-text"
+          >{{ text() }}</pre
+        >
+      </div>
+    </div>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end gap-2">
+    @if (config()) {
+      <fpc-button variant="secondary" (clicked)="showQr()" data-testid="interconnect-config-show-qr">
+        <i class="bi bi-qr-code me-1" aria-hidden="true"></i>{{ t.showQr }}
+      </fpc-button>
+      <fpc-button variant="secondary" (clicked)="copy()" data-testid="interconnect-config-copy">
+        <i class="bi bi-clipboard me-1" aria-hidden="true"></i>{{ t.copy }}
+      </fpc-button>
+      <fpc-button variant="primary" (clicked)="download()" data-testid="interconnect-config-download">
+        <i class="bi bi-download me-1" aria-hidden="true"></i>{{ t.download }}
+      </fpc-button>
+    }
+  </div>
+</fpc-modal>

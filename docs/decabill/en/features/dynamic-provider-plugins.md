@@ -96,7 +96,7 @@ First-party **provisioning providers** (Hetzner, DigitalOcean) and **integrated 
 
 Duplicate `(source, sourceKey)` or duplicate controller paths are rejected at register time. Plugin routes are **not** auto-merged into first-party `openapi.yaml`. Global `TenantUserGuard` still applies; plugin controllers must declare `@RequireScopes` and admin role decorators.
 
-Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
+Angular UI cannot load unknown bundles at runtime (no Module Federation). Contributor tabs, pages (`pages`), extra routes, NgRx, and nav entries are **compile-time** (`FIRST_PARTY_CONTRIBUTOR_UI_MODULES` in the billing console). There is no `DYNAMIC_FRONTEND_*`.
 
 See [Service details](./service-details.md) and [Container Manager](./container-manager.md).
 
@@ -233,7 +233,7 @@ Decabill validates and confines names to the zone or subdomain before calling th
 
 ## Provider settings
 
-Every provider kind may declare console settings in an optional `settings` array: DNS providers, payment processors, postal providers, collection providers and provisioning provider modules (`DYNAMIC_BILLING_PROVIDER_MODULES`). They appear under **Administration → Settings → Providers** in the category of the provider kind (Provisioning, DNS, Payment, Postal, Collection), grouped under the provider's display name.
+Every provider kind may declare console settings in an optional `settings` array: DNS providers, payment processors, postal providers, collection providers and provisioning provider modules (`DYNAMIC_BILLING_PROVIDER_MODULES`). They appear under **Administration → Settings → Providers** in the category of the provider kind (Provisioning, DNS, Payment, Postal, Collection), grouped under the provider's display name. Add-on modules (`DYNAMIC_ADDON_MODULES`) declare `settings` the same way; each module gets its own tab under **Administration → Settings → Add-ons → <displayName>** (category `addons_<module key>`).
 
 | Field                                                                                           | Meaning                                                                                                  |
 | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -253,16 +253,20 @@ Provisioning provider modules (`DYNAMIC_BILLING_PROVIDER_MODULES`) may implement
 
 Besides `provision` / `teardown`, an add-on module (`BillingAddonModule`, `DYNAMIC_ADDON_MODULES`) can plug into the host through optional hooks, so its code stays in the module:
 
-| Hook                     | Purpose                                                                                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `serviceTabs`            | Service-detail tabs while the add-on is active                                                                                         |
-| `jobs`                   | Periodic worker jobs (contributor collect)                                                                                             |
-| `getMetrics`             | Standard metric charts for the Monitoring section                                                                                      |
-| `settings`               | Console settings under **Administration → Settings → Providers → Add-ons**, grouped by `displayName` (same rules as provider settings) |
-| `onPlanSaved(ctx)`       | Called when a service plan is saved (e.g. to react to the plan's add-on lists); must not change the plan                               |
-| `getServiceSummary(ctx)` | Small JSON summary embedded in the item detail as `addonSummaries[moduleKey]`; cached values only, no remote calls                     |
+| Hook                     | Purpose                                                                                                                                                                                                                                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serviceTabs`            | Service-detail tabs while the add-on is active                                                                                                                                                                                                                                                                  |
+| `jobs`                   | Periodic worker jobs (contributor collect)                                                                                                                                                                                                                                                                      |
+| `getMetrics`             | Standard metric charts for the Monitoring section                                                                                                                                                                                                                                                               |
+| `settings`               | Console settings under **Administration → Settings → Add-ons → <displayName>**, one tab per module (same rules as provider settings)                                                                                                                                                                            |
+| `onPlanSaved(ctx)`       | Called when a service plan is saved (e.g. to react to the plan's add-on lists); must not change the plan                                                                                                                                                                                                        |
+| `getServiceSummary(ctx)` | Small JSON summary embedded in the item detail as `addonSummaries[moduleKey]`; cached values only, no remote calls                                                                                                                                                                                              |
+| `requiredModules`        | Hard dependency on other modules on the same service (`[{ moduleKey }]`): added with the dependent, provisioned before it, never removed with it. See [Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards)                                                              |
+| `guards`                 | `canActivate(ctx)` / `canDeactivate(ctx)` returning `{ allowed: true }` or `{ allowed: false, code, message }`; run at order, config-change and execution time (5 s timeout, refusal = `ADDON_GUARD_REFUSED`). See [Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards) |
+| `readiness(ctx)`         | `ready`, `pending` or `failed` for one service; dependents wait for it in the background (`AddonRuntimeGuardService.whenReady`). See [Module dependencies and runtime guards](./addons.md#module-dependencies-and-runtime-guards)                                                                               |
+| `navigationEntries`      | Own sidebar areas (`customer` or `admin`) with `id`, `area`, `label`, `icon`, `order` and optional `isVisible(ctx)`, resolved per user by `GET /contributor/navigation`. See [Navigation entries](./addons.md#navigation-entries)                                                                               |
 
-Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). The first-party Container Manager is built this way (see [Container Manager](./container-manager.md)).
+Console modules (`ContributorUiModule`) bring the tab component, their NgRx store and the localized labels of their settings (`settingLabels`). For `navigationEntries` they register `pages` keyed by entry id (`{ area, routes, label?, title? }`), mounted under `/addons/<id>` (customer) or `/administration/extensions/<id>` (admin); see [Navigation entries](./addons.md#navigation-entries). The first-party Container Manager is built this way (see [Container Manager](./container-manager.md)).
 
 ## Integrated stack modules
 

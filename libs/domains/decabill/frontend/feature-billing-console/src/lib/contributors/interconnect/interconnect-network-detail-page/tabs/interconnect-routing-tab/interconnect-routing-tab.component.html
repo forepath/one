@@ -1,0 +1,233 @@
+@if (error(); as err) {
+  <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="interconnect-routing-error" />
+}
+<div class="flex-grow-1 min-h-0 overflow-auto">
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (routing(); as r) {
+    <fpc-panel-grid stretchLast [columns]="2">
+      <fpc-panel [title]="t.title" [span]="2" data-testid="interconnect-routing">
+        @if (writable()) {
+          <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
+            <fpc-button
+              variant="dark"
+              iconOnly
+              [title]="t.edit"
+              [ariaLabel]="t.edit"
+              [disabled]="busy()"
+              (clicked)="openRouting()"
+              data-testid="interconnect-routing-edit"
+            >
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+            </fpc-button>
+          </fpc-button-group>
+        }
+        @if (!r.dynamicRoutingEnabled) {
+          <fpc-alert flush variant="info" [message]="t.dynamicDisabled" data-testid="interconnect-dynamic-disabled" />
+        }
+        <fpc-key-value-list [items]="facts()" [columns]="2" />
+      </fpc-panel>
+      <fpc-panel [title]="t.peers" [span]="2" flush data-testid="interconnect-bgp-peers">
+        @if (r.mode !== 'dynamic') {
+          <fpc-alert flush variant="info" [message]="t.peersStatic" />
+        } @else if (writable() && gateways().length === 0) {
+          <fpc-alert flush variant="info" [message]="t.noGateway" />
+        }
+        <fpc-data-table
+          nested
+          [ariaLabel]="t.peers"
+          [columns]="peerColumns"
+          [rows]="r.bgpPeers"
+          [rowMenu]="peerMenu"
+          (rowAction)="onPeerAction($event.row, $event.item.id)"
+          persistKey="decabill-interconnect-bgp-peers"
+          emptyIcon="signpost-split"
+        >
+          @if (writable() && r.mode === 'dynamic' && gateways().length > 0) {
+            <fpc-button
+              fpcDataTableToolbar
+              variant="dark"
+              iconOnly
+              [disabled]="busy()"
+              [title]="t.addPeer"
+              [ariaLabel]="t.addPeer"
+              (clicked)="openPeer(null)"
+              data-testid="interconnect-add-bgp-peer"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            </fpc-button>
+          }
+          <span fpcDataTableEmpty>
+            <fpc-empty-state size="sm" icon="signpost-split" [message]="t.noPeers" />
+          </span>
+        </fpc-data-table>
+      </fpc-panel>
+    </fpc-panel-grid>
+
+    <fpc-modal size="lg" [(open)]="routingOpen" [title]="t.edit" data-testid="interconnect-routing-modal">
+      <fpc-item-card class="d-block" [title]="t.routingCard">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <fpc-form-field forId="icRoutingMode" [label]="t.mode" required>
+              <fpc-form-control
+                controlType="select"
+                controlId="icRoutingMode"
+                name="icRoutingMode"
+                [(ngModel)]="editMode"
+                data-testid="interconnect-routing-mode"
+              >
+                <option value="static">{{ modeLabels.static }}</option>
+                @if (r.dynamicRoutingEnabled || r.mode === 'dynamic') {
+                  <option value="dynamic">{{ modeLabels.dynamic }}</option>
+                }
+              </fpc-form-control>
+            </fpc-form-field>
+          </div>
+          @if (editMode === 'dynamic') {
+            <div class="col-sm-6">
+              <fpc-form-field forId="icRoutingArea" [label]="t.ospfArea" [hint]="t.ospfAreaHint" required>
+                <fpc-form-control
+                  controlId="icRoutingArea"
+                  name="icRoutingArea"
+                  [(ngModel)]="editArea"
+                  [invalid]="!routingValid()"
+                  data-testid="interconnect-routing-area"
+                />
+              </fpc-form-field>
+            </div>
+            <div class="col-12">
+              <fpc-form-switch
+                switchId="icRoutingBfd"
+                [label]="t.bfd"
+                [(checked)]="editBfd"
+                data-testid="interconnect-routing-bfd"
+              />
+            </div>
+          }
+        </div>
+        @if (editMode === 'dynamic') {
+          <p class="small text-body-secondary mt-3 mb-0">{{ t.dynamicHint }}</p>
+        }
+      </fpc-item-card>
+      <div *fpcModalFooter class="d-flex justify-content-end">
+        <fpc-button
+          variant="primary"
+          [disabled]="!routingValid() || busy()"
+          (clicked)="submitRouting()"
+          data-testid="interconnect-routing-submit"
+        >
+          {{ t.save }}
+        </fpc-button>
+      </div>
+    </fpc-modal>
+  }
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="t.removePeer"
+  [message]="t.removePeerText"
+  [confirmLabel]="t.removePeer"
+  [danger]="true"
+  (confirmed)="confirmRemove()"
+  (cancelled)="cancelRemove()"
+  data-testid="interconnect-remove-bgp-confirm"
+/>
+
+<fpc-modal
+  size="lg"
+  [(open)]="peerOpen"
+  [title]="peerEdit() ? t.editPeer : t.addPeer"
+  data-testid="interconnect-bgp-modal"
+>
+  <fpc-item-card class="d-block" [title]="t.peerCard">
+    <div class="row g-3">
+      @if (!peerEdit()) {
+        <div class="col-sm-6">
+          <fpc-form-field forId="icPeerGateway" [label]="t.colGateway" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="icPeerGateway"
+              name="icPeerGateway"
+              [(ngModel)]="peerMemberId"
+              data-testid="interconnect-bgp-gateway"
+            >
+              @for (gateway of gateways(); track gateway.id) {
+                <option [value]="gateway.id">{{ gateway.name }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="icPeerAddress" [label]="t.colPeerAddress" required>
+            <fpc-form-control
+              controlId="icPeerAddress"
+              name="icPeerAddress"
+              [(ngModel)]="peerAddress"
+              placeholder="192.0.2.1"
+              data-testid="interconnect-bgp-address"
+            />
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="icPeerAsn" [label]="t.colPeerAsn" required>
+            <fpc-form-control
+              controlId="icPeerAsn"
+              name="icPeerAsn"
+              inputType="number"
+              [(ngModel)]="peerAsn"
+              placeholder="64512"
+              data-testid="interconnect-bgp-asn"
+            />
+          </fpc-form-field>
+        </div>
+      }
+      <div class="col-sm-6">
+        <fpc-form-field forId="icPeerDescription" [label]="t.colDescription">
+          <fpc-form-control
+            controlId="icPeerDescription"
+            name="icPeerDescription"
+            maxLength="64"
+            [(ngModel)]="peerDescription"
+            data-testid="interconnect-bgp-description"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="icPeerPassword" [label]="t.password" [hint]="t.passwordHint">
+          <fpc-form-control
+            controlId="icPeerPassword"
+            name="icPeerPassword"
+            inputType="password"
+            autocomplete="new-password"
+            [maxLength]="maxPassword"
+            [disabled]="peerClearPassword"
+            [(ngModel)]="peerPassword"
+            data-testid="interconnect-bgp-password"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6 d-flex flex-column gap-2 justify-content-center">
+        <fpc-form-switch switchId="icPeerBfd" label="BFD" [(checked)]="peerBfd" data-testid="interconnect-bgp-bfd" />
+        @if (peerEdit()?.passwordSet) {
+          <fpc-form-switch
+            switchId="icPeerClearPassword"
+            [label]="t.clearPassword"
+            [(checked)]="peerClearPassword"
+            data-testid="interconnect-bgp-clear-password"
+          />
+        }
+      </div>
+    </div>
+  </fpc-item-card>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!peerValid() || busy()"
+      (clicked)="submitPeer()"
+      data-testid="interconnect-bgp-submit"
+    >
+      {{ peerEdit() ? t.save : t.add }}
+    </fpc-button>
+  </div>
+</fpc-modal>

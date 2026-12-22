@@ -96,6 +96,17 @@ export class NodeActionsService {
   }
 
   /**
+   * Removes the stored payload of an action (sensitive commands): it is not sent again after a reconnect. Never throws.
+   */
+  async purgePayload(actionId: string): Promise<void> {
+    try {
+      await this.actions.clearPayload(actionId);
+    } catch (error: unknown) {
+      this.logger.warn(`Payload of node action ${actionId} not purged: ${(error as Error).message}`);
+    }
+  }
+
+  /**
    * Waits for an action to finish (bus notification or polling). Interactive actions still queued when the wait ends
    * are canceled; anything else is left to the maintenance job (timeout).
    */

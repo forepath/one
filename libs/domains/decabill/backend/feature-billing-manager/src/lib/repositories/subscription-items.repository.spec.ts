@@ -15,6 +15,7 @@ describe('SubscriptionItemsRepository', () => {
   const mockLeftJoinAndSelect = jest.fn().mockReturnThis();
   const mockSelect = jest.fn().mockReturnThis();
   const mockOrderBy = jest.fn().mockReturnThis();
+  const mockAddOrderBy = jest.fn().mockReturnThis();
   const mockTake = jest.fn().mockReturnThis();
   const createQueryBuilderReturn = {
     innerJoin: mockInnerJoin,
@@ -22,6 +23,7 @@ describe('SubscriptionItemsRepository', () => {
     leftJoinAndSelect: mockLeftJoinAndSelect,
     select: mockSelect,
     orderBy: mockOrderBy,
+    addOrderBy: mockAddOrderBy,
     take: mockTake,
     where: mockWhere,
     andWhere: mockAndWhere,
@@ -49,6 +51,7 @@ describe('SubscriptionItemsRepository', () => {
     mockLeftJoinAndSelect.mockReturnThis();
     mockSelect.mockReturnThis();
     mockOrderBy.mockReturnThis();
+    mockAddOrderBy.mockReturnThis();
     mockTake.mockReturnThis();
   });
 
@@ -154,6 +157,30 @@ describe('SubscriptionItemsRepository', () => {
     });
     expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'acme' });
     expect(result).toEqual(items);
+  });
+
+  it('findLiveProvisionedWithActiveModule scopes to the user, tenant, live subscriptions and the active module', async () => {
+    const items = [{ id: 'item-1' }];
+
+    mockGetMany.mockResolvedValue(items);
+
+    const result = await runWithTenantId('acme', () =>
+      repository.findLiveProvisionedWithActiveModule('user-1', 'interconnect'),
+    );
+
+    expect(mockWhere).toHaveBeenCalledWith('sub.user_id = :userId', { userId: 'user-1' });
+    expect(mockAndWhere).toHaveBeenCalledWith('item.provisioning_status = :status', { status: 'active' });
+    expect(mockAndWhere).toHaveBeenCalledWith(expect.stringContaining('addon.module_key = :moduleKey'), {
+      moduleKey: 'interconnect',
+    });
+    expect(mockAndWhere).toHaveBeenCalledWith(
+      expect.stringContaining('addon.tenant_id = :tenantId'),
+      expect.anything(),
+    );
+    expect(mockAndWhere).toHaveBeenCalledWith('user.tenant_id = :tenantId', { tenantId: 'acme' });
+    expect(mockTake).toHaveBeenCalledWith(500);
+    expect(result).toEqual(items);
+    expect(await repository.findLiveProvisionedWithActiveModule('', 'interconnect')).toEqual([]);
   });
 
   it('findPendingProvisioningIds returns ids of all pending items on active subscriptions', async () => {

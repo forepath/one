@@ -305,11 +305,14 @@ export * from './lib/services/addon.service';
 export * from './lib/services/addon-children.service';
 export * from './lib/services/addon-lifecycle.service';
 export * from './lib/services/addon-module-registry.service';
+export * from './lib/services/addon-runtime-guard.service';
 export * from './lib/services/provider-module-registry.service';
 export * from './lib/services/meter.service';
 export * from './lib/services/meter-billing.service';
 export * from './lib/utils/plan-addons.utils';
 export * from './lib/utils/addon-children.utils';
+export * from './lib/utils/addon-runtime-guard.utils';
+export * from './lib/utils/addon-navigation.utils';
 export * from './lib/utils/addon-pricing.util';
 export * from './lib/utils/meter-aggregation.util';
 export * from './lib/services/backorder.service';
@@ -383,6 +386,29 @@ export * from './lib/contributors/network-manager/entities/network-manager-summa
 export * from './lib/contributors/network-manager/entities/network-manager-rule.entity';
 export * from './lib/contributors/network-manager/entities/network-manager-entry.entity';
 export * from './lib/contributors/network-manager/entities/network-manager-change.entity';
+export * from './lib/contributors/network-manager/services/network-manager-module-api.service';
+export * from './lib/contributors/network-manager/utils/network-manager-interface-owners.utils';
+export type {
+  NetworkOwner,
+  NetworkOwnedChangePlan,
+  NetworkOwnedEntryInput,
+  NetworkOwnedEntryRow,
+  NetworkOwnedRuleInput,
+  NetworkOwnedRuleRow,
+} from './lib/contributors/network-manager/services/network-manager.service';
+export * from './lib/contributors/interconnect/entities/interconnect-network.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-member.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-link.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-subnet.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-policy-rule.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-bgp-peer.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-peering.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-change.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-ula.entity';
+export * from './lib/contributors/interconnect/entities/interconnect-summary.entity';
+export * from './lib/contributors/interconnect/constants/interconnect.constants';
+export * from './lib/contributors/interconnect/interconnect.contributor.module';
+export * from './lib/contributors/interconnect/dto/interconnect.dto';
 export * from './lib/contributors/agenstra-controller/agenstra-controller.contributor.module';
 export * from './lib/contributors/agenstra-controller/agenstra-controller.stack';
 export * from './lib/contributors/agenstra-manager/agenstra-manager.contributor.module';

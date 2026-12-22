@@ -718,6 +718,43 @@ export class BillingEmailPublisher {
     });
   }
 
+  /**
+   * Interconnect add-on: a cross-customer peering was accepted (to both network owners) or revoked (to the other side;
+   * SERVICE routing group). Network names only (the other side sees nothing else of a network), never tokens or keys.
+   */
+  async publishInterconnectPeeringChanged(
+    eventType: 'interconnect_peering.accepted' | 'interconnect_peering.revoked',
+    userId: string,
+    details: { networkName: string; peerNetworkName?: string | null },
+  ): Promise<void> {
+    const profile = await this.customerProfilesRepository.findByUserId(userId);
+    const recipient = await this.resolveRecipient(eventType, userId, profile);
+
+    if (!recipient) {
+      this.logger.warn(`No billing email for user ${userId}, skipping ${eventType} email`);
+
+      return;
+    }
+
+    const language = this.profileLanguage(profile);
+
+    await this.emailDispatcher.publish({
+      eventType,
+      scopeKey: getTenantIdOrDefault(),
+      ...recipient,
+      templateKey:
+        eventType === 'interconnect_peering.accepted'
+          ? 'interconnect-peering-accepted'
+          : 'interconnect-peering-revoked',
+      language,
+      templateContext: {
+        ...this.greeting(profile, language),
+        networkName: details.networkName,
+        ...(details.peerNetworkName ? { peerNetworkName: details.peerNetworkName } : {}),
+      },
+    });
+  }
+
   async publishSubscriptionWithdrawn(subscription: SubscriptionEntity, planName: string): Promise<void> {
     const profile = await this.customerProfilesRepository.findByUserId(subscription.userId);
     const recipient = await this.resolveRecipient('subscription.withdrawn', subscription.userId, profile);

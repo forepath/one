@@ -127,7 +127,7 @@ The item detail carries `addonSummaries['update-manager']` (`pendingCount`, `sec
 | `BILLING_UPDATE_MANAGER_CHECK_CONCURRENCY`  | `3`        | Servers checked in parallel                                      |
 | `BILLING_UPDATE_MANAGER_RUN_RETENTION_DAYS` | `90`       | Finished tasks (rows and their output files on the servers) kept |
 
-The settings appear under **Administration → Settings → Providers → Add-ons → Update Manager**. The checks read the local package caches only; the distributions refresh them daily themselves (`apt-daily.timer`, `dnf-makecache.timer`).
+The settings appear under **Administration → Settings → Add-ons → Update Manager**. The checks read the local package caches only; the distributions refresh them daily themselves (`apt-daily.timer`, `dnf-makecache.timer`).
 
 ## Node agent
 

@@ -64,6 +64,10 @@ describe('SettingsManagerComponent', () => {
           provide: SETTINGS_ADMIN_LABELS,
           useValue: {
             categories: { email: { label: 'Email', section: 'Communication' } },
+            categoryFallback: (id: string, settings: readonly { group?: string | null }[]) =>
+              id.startsWith('addons_')
+                ? { label: settings[0]?.group ?? id, section: 'Add-ons', hideGroupHeadings: true }
+                : undefined,
             settings: {
               SMTP_HOST: { title: 'SMTP host', description: 'Mail server' },
               CURRENCY: { title: 'Currency', optionLabel: (option: string) => `${option} label` },
@@ -86,6 +90,30 @@ describe('SettingsManagerComponent', () => {
     expect(component.categories()[0]).toMatchObject({ label: 'Email', section: 'Communication' });
     expect(component.title(setting())).toBe('SMTP host');
     expect(component.title(setting({ key: 'UNLABELLED' }))).toBe('UNLABELLED');
+  });
+
+  it('labels runtime categories through the consumer fallback and hides their group headings', () => {
+    overview$.next(
+      overview({
+        categories: ['email', 'addons_network-manager', 'runtime_other'],
+        settings: [
+          setting({ group: 'Mail' }),
+          setting({ key: 'NM_INTERVAL', category: 'addons_network-manager', group: 'Network Manager' }),
+          setting({ key: 'OTHER_VALUE', category: 'runtime_other', group: 'Other' }),
+        ],
+      }),
+    );
+
+    const [email, addon, other] = component.categories();
+
+    expect(addon).toMatchObject({ label: 'Network Manager', section: 'Add-ons', groupHeadings: false });
+    expect(other).toMatchObject({ label: 'runtime_other', section: undefined, groupHeadings: true });
+    expect(email.groupHeadings).toBe(true);
+
+    component.search.set('nm_interval');
+    expect(component.categories().map((category) => [category.id, category.label])).toEqual([
+      ['addons_network-manager', 'Network Manager'],
+    ]);
   });
 
   it('filters by key, title and description', () => {

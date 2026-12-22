@@ -74,6 +74,8 @@ const FULL_CONTEXT: Record<string, unknown> = {
   documentId: 'a1b2c3d',
   verifyUrl: 'https://console.example.com/verify?documentId=a1b2c3d',
   reason: 'Wrong address',
+  networkName: 'office-mesh',
+  peerNetworkName: 'partner-net',
 };
 /** Only what every publisher always sets (fallback greeting, no optional values). */
 const MINIMAL_CONTEXT: Record<string, unknown> = {
@@ -101,6 +103,7 @@ const MINIMAL_CONTEXT: Record<string, unknown> = {
   senderName: 'Acme GmbH',
   signingUrl: 'https://console.example.com/documents/doc-1/sign',
   minutes: 15,
+  networkName: 'office-mesh',
 };
 const TEMPLATE_KEYS = Object.keys(BILLING_EMAIL_SUBJECTS);
 

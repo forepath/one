@@ -8,6 +8,8 @@ export class ChildAddonLinkDto {
   mandatory!: boolean;
   /** Declared by a code module; read-only for admins. */
   declared?: boolean;
+  /** Required module of the parent's module: selected with it, never removed with it. */
+  dependency?: boolean;
 }
 
 /** Admin payload: child addons of an integrated stack. */

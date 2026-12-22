@@ -107,4 +107,29 @@ describe('order addon state', () => {
     expect(orderAddonLockHint([{ kind: 'plan' }, { kind: 'addon', addonId: 'parent' }], options)).toBeNull();
     expect(orderAddonLockHint(undefined, options)).toBeNull();
   });
+
+  it('names the dependent of a required module and shows server guard reasons', () => {
+    expect(orderAddonLockHint([{ kind: 'dependency', addonId: 'parent' }], options)).toBe('Required by Addon parent');
+    expect(
+      orderAddonLockHint([{ kind: 'guard', code: 'ADDON_GUARD_REFUSED', reason: 'A change is running' }], options),
+    ).toBe('A change is running');
+  });
+
+  it('keeps a required module picked when its dependent is unticked', () => {
+    const dependencyOptions = [
+      option('ic', { childAddons: [{ addonId: 'nm', mandatory: true, declared: true, dependency: true }] }),
+      option('nm'),
+    ];
+    const selected = resolveOrderAddonState({ picks: ['ic'], options: dependencyOptions });
+
+    expect(selected.addonIds).toEqual(['ic', 'nm']);
+    expect([...selected.picks]).toEqual(['ic', 'nm']);
+
+    const unticked = resolveOrderAddonState({
+      picks: [...selected.picks].filter((id) => id !== 'ic'),
+      options: dependencyOptions,
+    });
+
+    expect(unticked.addonIds).toEqual(['nm']);
+  });
 });

@@ -1,0 +1,95 @@
+<fpc-modal
+  size="lg"
+  [(open)]="open"
+  [title]="editing() ? editTitle : createTitle"
+  data-testid="network-manager-vlan-modal"
+>
+  <fpc-item-card class="d-block" title="VLAN" i18n-title="@@featureNetworkManager-vlanCardTitle">
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <fpc-form-field
+          forId="nmVlanParent"
+          i18n-label="@@featureNetworkManager-colParent"
+          label="Parent interface"
+          required
+        >
+          <fpc-form-control
+            controlType="select"
+            controlId="nmVlanParent"
+            name="nmVlanParent"
+            [disabled]="editing()"
+            [ngModel]="parent()"
+            (ngModelChange)="parent.set($event)"
+            data-testid="network-manager-vlan-parent"
+          >
+            @if (editing()) {
+              <option [value]="parent()">{{ parent() }}</option>
+            } @else {
+              @for (iface of parents(); track iface.name) {
+                <option [value]="iface.name">
+                  {{ iface.name }}{{ iface.kind && iface.kind !== 'physical' ? ' (' + iface.kind + ')' : '' }}
+                </option>
+              }
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmVlanId" i18n-label="@@featureNetworkManager-colVlanId" label="VLAN ID" required>
+          <fpc-form-control
+            controlId="nmVlanId"
+            name="nmVlanId"
+            inputType="number"
+            min="1"
+            max="4094"
+            placeholder="100"
+            [ngModel]="vlanId()"
+            (ngModelChange)="vlanId.set($event)"
+            data-testid="network-manager-vlan-id"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmVlanName" i18n-label="@@featureNetworkManager-colName" label="Name">
+          <fpc-form-control
+            controlId="nmVlanName"
+            name="nmVlanName"
+            maxLength="15"
+            [placeholder]="defaultName()"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            data-testid="network-manager-vlan-name"
+          />
+        </fpc-form-field>
+      </div>
+      <div class="col-sm-6">
+        <fpc-form-field forId="nmVlanMtu" label="MTU">
+          <fpc-form-control
+            controlId="nmVlanMtu"
+            name="nmVlanMtu"
+            inputType="number"
+            min="576"
+            max="9216"
+            placeholder="1500"
+            [ngModel]="mtu()"
+            (ngModelChange)="mtu.set($event)"
+            data-testid="network-manager-vlan-mtu"
+          />
+        </fpc-form-field>
+      </div>
+    </div>
+  </fpc-item-card>
+  <p class="small text-body-secondary mt-3 mb-0" i18n="@@featureNetworkManager-vlanHint">
+    The parent interface stays as it is. VLANs are kept after reboots; a VLAN on a tunnel that is not up yet is created
+    as soon as the tunnel is up.
+  </p>
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button variant="primary" [disabled]="!valid()" (clicked)="submit()" data-testid="network-manager-vlan-submit">
+      @if (editing()) {
+        <span i18n="@@featureNetworkManager-save">Save</span>
+      } @else {
+        <span i18n="@@featureNetworkManager-createVlan">Create VLAN</span>
+      }
+    </fpc-button>
+  </div>
+</fpc-modal>

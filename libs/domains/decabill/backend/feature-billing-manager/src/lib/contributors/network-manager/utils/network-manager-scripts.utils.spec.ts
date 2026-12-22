@@ -112,7 +112,7 @@ describe('network-manager-scripts.utils', () => {
     expect(script).not.toMatch(
       /ufw (--force )?disable|systemctl (disable|stop) .*firewalld|nft (flush|delete)|ip (addr|route) (del|flush)/,
     );
-    expect(script).toContain("grep -qE '^(addr|route|forward|masq) '");
+    expect(script).toContain("grep -qE '^(bond|vlan|addr|route|forward|masq) '");
     expect(script).not.toContain('/tmp/decabill-network-install.log');
     expect(parseRecoveredChangeIds(`x\nNETWORK_RECOVERED ${CHANGE_ID}\nNETWORK_RECOVERED bad\n`)).toEqual([CHANGE_ID]);
   });

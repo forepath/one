@@ -7,6 +7,7 @@ import {
   DecabillBillingContributorModule,
   DigitalOceanContributorModule,
   HetznerContributorModule,
+  InterconnectContributorModule,
   NetworkManagerContributorModule,
   UpdateManagerContributorModule,
 } from '@forepath/decabill/backend';
@@ -60,6 +61,7 @@ describe('AppModule.register', () => {
         AntivirusContributorModule,
         UpdateManagerContributorModule,
         NetworkManagerContributorModule,
+        InterconnectContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,
@@ -77,6 +79,7 @@ describe('AppModule.register', () => {
         AntivirusContributorModule,
         UpdateManagerContributorModule,
         NetworkManagerContributorModule,
+        InterconnectContributorModule,
         AgenstraControllerContributorModule,
         AgenstraManagerContributorModule,
         DecabillBillingContributorModule,

@@ -62,12 +62,20 @@ export class NodeAgentTransportService implements NodeAgentExecutionTransport, O
       nodeAgentId: agent.id,
       subscriptionItemId,
       purpose: options.purpose,
-      mode: options.mode ?? 'interactive',
+      // Secrets are never redelivered after a reconnect (durable actions are).
+      mode: options.sensitive ? 'interactive' : (options.mode ?? 'interactive'),
       timeoutMs,
       script: command,
       scriptMode: options.script ? 'file' : 'command',
     });
-    const outcome = await this.actions.waitForOutcome(action.id, timeoutMs + WAIT_GRACE_MS);
+    let outcome: Awaited<ReturnType<NodeActionsService['waitForOutcome']>>;
+
+    try {
+      outcome = await this.actions.waitForOutcome(action.id, timeoutMs + WAIT_GRACE_MS);
+    } finally {
+      // Final states clear the payload already; this also covers actions still running when the wait ended.
+      if (options.sensitive) await this.actions.purgePayload(action.id);
+    }
 
     if (outcome.status !== 'succeeded' && outcome.status !== 'failed') {
       throw new Error(`Node agent action ${outcome.status}: ${outcome.error ?? 'no result'}`);

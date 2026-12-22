@@ -98,6 +98,8 @@
 .notification-center__meta {
   display: flex;
   flex-wrap: wrap;
+  // The "Resolved" badge and the text items (time, count, source) share one centre line.
+  align-items: center;
   gap: 0.25rem 0.75rem;
   margin-top: 0.25rem;
   font-size: 0.75rem;

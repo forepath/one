@@ -8,6 +8,7 @@ import type { NetworkFirewallRuleSpec } from '../utils/network-manager-validatio
  */
 @Entity('billing_network_manager_rules')
 @Index('idx_billing_network_manager_rules_item', ['itemId'])
+@Index('idx_billing_network_manager_rules_owner', ['itemId', 'ownerModule'])
 export class NetworkManagerRuleEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -30,6 +31,17 @@ export class NetworkManagerRuleEntity {
   /** Allow rule of a protected port (SSH, node agent) created when the firewall was enabled: never removable. */
   @Column({ type: 'boolean', name: 'protected', default: false })
   isProtected!: boolean;
+
+  /**
+   * Module that owns the row (created through the internal module API, e.g. `interconnect`); null = created by the
+   * customer or an admin. Owned rows cannot be removed through the Network Manager API.
+   */
+  @Column({ type: 'varchar', length: 64, name: 'owner_module', nullable: true })
+  ownerModule!: string | null;
+
+  /** Reference of the owning module (e.g. a link or member id). */
+  @Column({ type: 'varchar', length: 128, name: 'owner_ref', nullable: true })
+  ownerRef!: string | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

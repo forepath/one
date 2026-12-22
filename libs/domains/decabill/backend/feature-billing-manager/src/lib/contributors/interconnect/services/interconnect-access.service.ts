@@ -1,0 +1,160 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+
+import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
+import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
+import type { SubscriptionEntity } from '../../../entities/subscription.entity';
+import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
+import { SubscriptionItemsRepository } from '../../../repositories/subscription-items.repository';
+import { SubscriptionsRepository } from '../../../repositories/subscriptions.repository';
+import { SUSPENDED_SERVICE_MESSAGE } from '../../../services/service-suspension.service';
+import { isLiveAccessibleSubscriptionStatus } from '../../../utils/subscription-live-access.utils';
+import { INTERCONNECT_MODULE_KEY, INTERCONNECT_READ_ONLY_CODE } from '../constants/interconnect.constants';
+import type { InterconnectMemberEntity } from '../entities/interconnect-member.entity';
+import type { InterconnectNetworkEntity } from '../entities/interconnect-network.entity';
+import { InterconnectNetworksRepository } from '../repositories/interconnect-networks.repository';
+import { strictestInterconnectAccess } from '../utils/interconnect-config.utils';
+
+/** Caller of an Interconnect operation: a customer (`userId`) or an admin / manager (`asAdmin`). */
+export interface InterconnectAccessOptions {
+  userId?: string;
+  asAdmin?: boolean;
+  actorUserId?: string;
+}
+
+/** A service (subscription item) with Interconnect active. */
+export interface InterconnectServiceTarget {
+  subscription: SubscriptionEntity;
+  item: SubscriptionItemEntity;
+  moduleRow: SubscriptionAddonEntity;
+}
+
+/** The active Interconnect add-on row of a subscription, if any. */
+export function findInterconnectRow(rows: readonly SubscriptionAddonEntity[]): SubscriptionAddonEntity | undefined {
+  return rows.find(
+    (row) =>
+      row.status === 'active' &&
+      row.addon?.implementationType === 'module' &&
+      row.addon.moduleKey === INTERCONNECT_MODULE_KEY,
+  );
+}
+
+/**
+ * Access rules of Interconnect: networks belong to their owner (other customers get 404), admins see and manage every
+ * network, customers are read-only when any of their active Interconnect add-ons says so (`INTERCONNECT_CUSTOMER_ACCESS`,
+ * read live from the catalog add-on), and customer changes touching a suspended server are refused.
+ */
+@Injectable()
+export class InterconnectAccessService {
+  constructor(
+    private readonly networksRepository: InterconnectNetworksRepository,
+    private readonly subscriptionsRepository: SubscriptionsRepository,
+    private readonly subscriptionItemsRepository: SubscriptionItemsRepository,
+    private readonly subscriptionAddonsRepository: SubscriptionAddonsRepository,
+  ) {}
+
+  /** Network of the caller (admins: any network of the tenant); 404 otherwise. */
+  async network(networkId: string, options: InterconnectAccessOptions): Promise<InterconnectNetworkEntity> {
+    const network = options.asAdmin
+      ? await this.networksRepository.findById(networkId)
+      : options.userId
+        ? await this.networksRepository.findByIdAndUserId(networkId, options.userId)
+        : null;
+
+    if (!network) throw new NotFoundException('Network not found');
+
+    return network;
+  }
+
+  /** Network the caller may change (customer write access checked). */
+  async writableNetwork(networkId: string, options: InterconnectAccessOptions): Promise<InterconnectNetworkEntity> {
+    const network = await this.network(networkId, options);
+
+    await this.assertWritable(network.userId, options);
+
+    return network;
+  }
+
+  /** Whether the customer is read-only (admins never are). */
+  async isReadOnly(userId: string, options: InterconnectAccessOptions): Promise<boolean> {
+    if (options.asAdmin) return false;
+
+    const rows = await this.subscriptionAddonsRepository.findActiveModuleRowsForUser(userId, INTERCONNECT_MODULE_KEY);
+
+    return (
+      rows.length === 0 || strictestInterconnectAccess(rows.map((row) => row.addon?.configDefaultValues)) === 'read'
+    );
+  }
+
+  /**
+   * Customers need at least one active Interconnect add-on to change networks; any add-on configured read-only makes
+   * them read-only (403 `INTERCONNECT_READ_ONLY`).
+   */
+  async assertWritable(userId: string, options: InterconnectAccessOptions): Promise<void> {
+    if (options.asAdmin) return;
+
+    const rows = await this.subscriptionAddonsRepository.findActiveModuleRowsForUser(userId, INTERCONNECT_MODULE_KEY);
+
+    if (rows.length === 0) {
+      throw new ForbiddenException({
+        message: 'Interconnect is not enabled for any of your services',
+        code: INTERCONNECT_READ_ONLY_CODE,
+      });
+    }
+
+    if (strictestInterconnectAccess(rows.map((row) => row.addon?.configDefaultValues)) === 'read') {
+      throw new ForbiddenException({
+        message: 'Interconnect changes are not available',
+        code: INTERCONNECT_READ_ONLY_CODE,
+      });
+    }
+  }
+
+  /**
+   * A service with Interconnect active. Customers: own subscription only (404 otherwise), 403 while suspended.
+   * `internal` (jobs, lifecycle): no ownership and suspension checks.
+   */
+  async serviceTarget(
+    subscriptionId: string,
+    itemId: string,
+    options: InterconnectAccessOptions,
+    internal = false,
+  ): Promise<InterconnectServiceTarget> {
+    const subscription = await this.subscriptionsRepository.findById(subscriptionId);
+    const notFound = () => new NotFoundException(`Subscription item ${itemId} not found`);
+
+    if (!subscription) throw notFound();
+
+    if (!internal && !options.asAdmin && (!options.userId || subscription.userId !== options.userId)) {
+      throw notFound();
+    }
+
+    if (!isLiveAccessibleSubscriptionStatus(subscription.status)) throw notFound();
+
+    const moduleRow = findInterconnectRow(
+      await this.subscriptionAddonsRepository.findActiveBySubscriptionId(subscriptionId),
+    );
+
+    if (!moduleRow) throw new NotFoundException('Interconnect is not enabled for this service');
+
+    const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(itemId, subscriptionId);
+
+    if (!item || item.provisioningStatus !== ProvisioningStatus.ACTIVE || !item.providerReference?.trim()) {
+      throw notFound();
+    }
+
+    if (item.suspendedAt && !options.asAdmin && !internal) {
+      throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
+    }
+
+    return { subscription, item, moduleRow };
+  }
+
+  /** Customer changes of a member whose server is suspended are refused (403). */
+  async assertMemberHostWritable(member: InterconnectMemberEntity, options: InterconnectAccessOptions): Promise<void> {
+    if (options.asAdmin || member.kind !== 'server' || !member.itemId || !member.subscriptionId) return;
+
+    const item = await this.subscriptionItemsRepository.findByIdAndSubscriptionId(member.itemId, member.subscriptionId);
+
+    if (item?.suspendedAt) throw new ForbiddenException(SUSPENDED_SERVICE_MESSAGE);
+  }
+}

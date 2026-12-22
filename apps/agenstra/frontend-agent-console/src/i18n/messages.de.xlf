@@ -17896,6 +17896,102 @@
         <source>Provider notice resolved</source>
         <target>Provider-Hinweis behoben</target>
       </trans-unit>
+      <trans-unit id="identityPatScope-interconnect-label" datatype="html">
+        <source>Interconnect</source>
+        <target>Interconnect</target>
+      </trans-unit>
+      <trans-unit id="identityPatScope-interconnect-description" datatype="html">
+        <source>Private networks across services: members, links, routing and peerings (Interconnect add-on)</source>
+        <target>Private Netzwerke zwischen Diensten: Mitglieder, Verbindungen, Routing und Peerings (Interconnect-Add-on)</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-created-label" datatype="html">
+        <source>Interconnect network created</source>
+        <target>Interconnect-Netzwerk erstellt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-created-description" datatype="html">
+        <source>Sent when a customer creates a private Interconnect network.</source>
+        <target>Wird gesendet, wenn ein Kunde ein privates Interconnect-Netzwerk erstellt.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-updated-label" datatype="html">
+        <source>Interconnect network updated</source>
+        <target>Interconnect-Netzwerk aktualisiert</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-updated-description" datatype="html">
+        <source>Sent when the name, defaults or routing of an Interconnect network are changed.</source>
+        <target>Wird gesendet, wenn Name, Standardwerte oder Routing eines Interconnect-Netzwerks geändert werden.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-deleted-label" datatype="html">
+        <source>Interconnect network deleted</source>
+        <target>Interconnect-Netzwerk gelöscht</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_network-deleted-description" datatype="html">
+        <source>Sent when an Interconnect network is deleted together with its members and links.</source>
+        <target>Wird gesendet, wenn ein Interconnect-Netzwerk samt Mitgliedern und Verbindungen gelöscht wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-joined-label" datatype="html">
+        <source>Interconnect member joined</source>
+        <target>Interconnect-Mitglied beigetreten</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-joined-description" datatype="html">
+        <source>Sent when a server finished joining an Interconnect network or an external device was added.</source>
+        <target>Wird gesendet, wenn ein Server einem Interconnect-Netzwerk beigetreten ist oder ein externes Gerät hinzugefügt wurde.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-left-label" datatype="html">
+        <source>Interconnect member left</source>
+        <target>Interconnect-Mitglied ausgetreten</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-left-description" datatype="html">
+        <source>Sent when a server or external device left an Interconnect network.</source>
+        <target>Wird gesendet, wenn ein Server oder ein externes Gerät ein Interconnect-Netzwerk verlassen hat.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-failed-label" datatype="html">
+        <source>Interconnect member failed</source>
+        <target>Interconnect-Beitritt fehlgeschlagen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_member-failed-description" datatype="html">
+        <source>Sent when a server could not join its Interconnect network.</source>
+        <target>Wird gesendet, wenn ein Server seinem Interconnect-Netzwerk nicht beitreten konnte.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-up-label" datatype="html">
+        <source>Interconnect link up</source>
+        <target>Interconnect-Verbindung aktiv</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-up-description" datatype="html">
+        <source>Sent when a link between two members of an Interconnect network comes up.</source>
+        <target>Wird gesendet, wenn eine Verbindung zwischen zwei Mitgliedern eines Interconnect-Netzwerks aktiv wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-down-label" datatype="html">
+        <source>Interconnect link down</source>
+        <target>Interconnect-Verbindung unterbrochen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_link-down-description" datatype="html">
+        <source>Sent when a link between two members of an Interconnect network goes down.</source>
+        <target>Wird gesendet, wenn eine Verbindung zwischen zwei Mitgliedern eines Interconnect-Netzwerks unterbrochen wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-requested-label" datatype="html">
+        <source>Interconnect peering requested</source>
+        <target>Interconnect-Peering angefragt</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-requested-description" datatype="html">
+        <source>Sent when a peering invitation is created for an Interconnect network.</source>
+        <target>Wird gesendet, wenn eine Peering-Einladung für ein Interconnect-Netzwerk erstellt wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-accepted-label" datatype="html">
+        <source>Interconnect peering accepted</source>
+        <target>Interconnect-Peering angenommen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-accepted-description" datatype="html">
+        <source>Sent to both network owners when a peering invitation is accepted.</source>
+        <target>Wird an beide Netzwerkinhaber gesendet, wenn eine Peering-Einladung angenommen wird.</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-revoked-label" datatype="html">
+        <source>Interconnect peering revoked</source>
+        <target>Interconnect-Peering widerrufen</target>
+      </trans-unit>
+      <trans-unit id="webhookEvent-interconnect_peering-revoked-description" datatype="html">
+        <source>Sent to both network owners when a peering is revoked.</source>
+        <target>Wird an beide Netzwerkinhaber gesendet, wenn ein Peering widerrufen wird.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

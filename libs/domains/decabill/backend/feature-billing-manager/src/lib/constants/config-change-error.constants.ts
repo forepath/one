@@ -19,6 +19,11 @@ export const CONFIG_CHANGE_ERROR_CODES = {
   ADDON_REQUIRED: 'CONFIG_CHANGE_ADDON_REQUIRED',
   /** Config values of an already active addon cannot be edited through a config change. */
   ADDON_CONFIG_IMMUTABLE: 'CONFIG_CHANGE_ADDON_CONFIG_IMMUTABLE',
+  /**
+   * A module runtime guard refused the add-on (or a required module is missing); also used at order time, hence
+   * without the `CONFIG_CHANGE_` prefix.
+   */
+  ADDON_GUARD_REFUSED: 'ADDON_GUARD_REFUSED',
   /** The config change run failed while being applied. */
   FAILED: 'CONFIG_CHANGE_FAILED',
 } as const;

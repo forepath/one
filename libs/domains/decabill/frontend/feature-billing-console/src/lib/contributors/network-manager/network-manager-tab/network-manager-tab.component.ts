@@ -45,8 +45,10 @@ import {
 } from '@forepath/shared/frontend/ui-components';
 
 import { toastContributorFeedback } from '../../contributor-feedback';
+import { NetworkBondModalComponent } from '../network-bond-modal/network-bond-modal.component';
 import type {
   NetworkAddress,
+  NetworkBond,
   NetworkChange,
   NetworkChangeRequest,
   NetworkFamily,
@@ -57,9 +59,12 @@ import type {
   NetworkMasquerade,
   NetworkPolicyRule,
   NetworkRoute,
+  NetworkRowOwner,
   NetworkRuleAction,
   NetworkRuleProtocol,
+  NetworkVlan,
 } from '../network-manager.types';
+import { NetworkVlanModalComponent } from '../network-vlan-modal/network-vlan-modal.component';
 import { NetworkManagerFacade } from '../state/network-manager.facade';
 
 import {
@@ -67,6 +72,7 @@ import {
   buildNetworkGroups,
   changeStatusTone,
   formatBytes,
+  formatRuleInterfaces,
   isInterfaceUp,
   looksLikeAddress,
   looksLikePort,
@@ -114,6 +120,8 @@ interface PendingConfirmation {
     FpcPanelComponent,
     FpcPanelGridComponent,
     FpcTableCellDirective,
+    NetworkBondModalComponent,
+    NetworkVlanModalComponent,
   ],
   templateUrl: './network-manager-tab.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -158,6 +166,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     views: {
       firewall: $localize`:@@featureNetworkManager-viewFirewall:Firewall rules`,
       ports: $localize`:@@featureNetworkManager-viewPorts:Listening ports`,
+      links: $localize`:@@featureNetworkManager-viewLinks:Bonds and VLANs`,
       routes: $localize`:@@featureNetworkManager-viewRoutes:Routing table`,
       policy: $localize`:@@featureNetworkManager-viewPolicy:Policy rules`,
       forwarding: $localize`:@@featureNetworkManager-viewForwarding:Forwarding and NAT`,
@@ -172,6 +181,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     forwardingOn: $localize`:@@featureNetworkManager-forwardingOn:Forwarding on`,
     forwardingOff: $localize`:@@featureNetworkManager-forwardingOff:Forwarding off`,
     pendingRollback: $localize`:@@featureNetworkManager-pendingRollback:Rollback pending`,
+    decabill: $localize`:@@featureNetworkManager-originDecabill:Decabill`,
   };
   readonly searchPlaceholder = $localize`:@@featureNetworkManager-search:Search`;
   readonly refreshLabel = $localize`:@@featureNetworkManager-refresh:Refresh`;
@@ -191,12 +201,21 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   readonly actionsLabel = $localize`:@@featureNetworkManager-actionsAria:Actions`;
   readonly protectedTitle = $localize`:@@featureNetworkManager-protectedTitle:Keeps SSH or the node agent reachable`;
   readonly missingTitle = $localize`:@@featureNetworkManager-missingTitle:Not found on the server any more`;
+  readonly parentUnsupportedTitle = $localize`:@@featureNetworkManager-vlanParentUnsupported:The parent interface cannot carry VLANs (Layer 3)`;
   readonly nativeTitle = $localize`:@@featureNetworkManager-nativeTitle:Configured on the server (read-only here)`;
   readonly notInEffectTitle = $localize`:@@featureNetworkManager-notInEffectTitle:Takes effect when the firewall is enabled`;
   readonly yes = $localize`:@@featureNetworkManager-yes:Yes`;
   readonly no = $localize`:@@featureNetworkManager-no:No`;
   readonly anyLabel = $localize`:@@featureNetworkManager-any:Any`;
   readonly allPortsLabel = $localize`:@@featureNetworkManager-allPorts:All`;
+  readonly anyInterfaceLabel = $localize`:@@featureNetworkManager-anyInterface:Any interface`;
+  readonly forwardChainLabel = $localize`:@@featureNetworkManager-chainForward:Forward`;
+  readonly inputChainLabel = $localize`:@@featureNetworkManager-chainInput:Incoming`;
+
+  /** "Managed by <module>": rows and interfaces of another add-on (e.g. Interconnect), never editable here. */
+  ownedTitle(owner: NetworkRowOwner): string {
+    return $localize`:@@featureNetworkManager-ownedTitle:Managed by ${owner.label}:module:`;
+  }
 
   readonly actionLabels: Record<string, string> = {
     allow: $localize`:@@featureNetworkManager-actionAllow:Allow`,
@@ -229,7 +248,42 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     'masquerade.add': $localize`:@@featureNetworkManager-kindNatAdd:NAT rule added`,
     'masquerade.remove': $localize`:@@featureNetworkManager-kindNatRemove:NAT rule removed`,
     'link.set': $localize`:@@featureNetworkManager-kindLink:Interface state changed`,
+    'bond.create': $localize`:@@featureNetworkManager-kindBondCreate:Bond created`,
+    'bond.update': $localize`:@@featureNetworkManager-kindBondUpdate:Bond changed`,
+    'bond.delete': $localize`:@@featureNetworkManager-kindBondDelete:Bond removed`,
+    'vlan.create': $localize`:@@featureNetworkManager-kindVlanCreate:VLAN created`,
+    'vlan.update': $localize`:@@featureNetworkManager-kindVlanUpdate:VLAN changed`,
+    'vlan.delete': $localize`:@@featureNetworkManager-kindVlanDelete:VLAN removed`,
   };
+  readonly interfaceKindLabels: Record<string, string> = {
+    physical: $localize`:@@featureNetworkManager-kindPhysical:Physical`,
+    bond: $localize`:@@featureNetworkManager-kindBond:Bond`,
+    vlan: 'VLAN',
+    bridge: $localize`:@@featureNetworkManager-kindBridge:Bridge`,
+    dummy: $localize`:@@featureNetworkManager-kindDummy:Dummy`,
+    loopback: 'Loopback',
+    wireguard: 'WireGuard',
+    vxlan: 'VXLAN',
+    gretap: 'GRETAP',
+    ip6gretap: 'IP6GRETAP',
+    gre: 'GRE',
+    ip6gre: 'IP6GRE',
+    ipip: 'IPIP',
+    sit: 'SIT',
+    tun: 'TUN',
+    tap: 'TAP',
+    veth: 'veth',
+    macvlan: 'macvlan',
+  };
+  readonly systemLabel = $localize`:@@featureNetworkManager-originSystem:System`;
+  readonly waitingParentTitle = $localize`:@@featureNetworkManager-waitingParent:Waiting for the parent interface`;
+  readonly createBondLabel = $localize`:@@featureNetworkManager-createBond:Create bond`;
+  readonly createVlanLabel = $localize`:@@featureNetworkManager-createVlan:Create VLAN`;
+  readonly editLabel = $localize`:@@featureNetworkManager-edit:Edit`;
+
+  interfaceKindLabel(kind: string | null | undefined): string {
+    return kind ? (this.interfaceKindLabels[kind] ?? kind) : '-';
+  }
 
   // ---- derived ----
   readonly groups = computed(() => buildNetworkGroups(this.overview(), this.searchQuery(), this.listLabels));
@@ -251,6 +305,16 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   readonly interfaceNames = computed(() =>
     (this.overview()?.interfaces ?? []).filter((iface) => !iface.loopback).map((iface) => iface.name),
   );
+  /** Interfaces a customer rule can be bound to: detected, not loopback, not managed by another add-on. */
+  readonly ruleInterfaceNames = computed(() =>
+    (this.overview()?.interfaces ?? []).filter((iface) => !iface.loopback && !iface.owner).map((iface) => iface.name),
+  );
+  /** firewalld cannot filter by interface: the field is offered for ufw and nftables only. */
+  readonly ruleInterfaceSupported = computed(() => this.overview()?.firewall.rulesBackend !== 'firewalld');
+  /** Owner of the forwarding of a family (cannot be switched off here). */
+  forwardingOwner(family: NetworkFamily): NetworkRowOwner | null {
+    return this.overview()?.forwardingOwners?.[family] ?? null;
+  }
 
   // ---- tables ----
   readonly ruleColumns: FpcTableColumn<NetworkFirewallRule>[] = [
@@ -263,15 +327,17 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
           ? { label: this.missingTitle, tone: 'warning', icon: 'exclamation-triangle' }
           : !rule.inEffect
             ? { label: this.notInEffectTitle, tone: 'neutral', icon: 'pause-circle' }
-            : rule.protected
-              ? { label: this.protectedTitle, tone: 'info', icon: 'lock' }
-              : rule.managed
-                ? {
-                    label: $localize`:@@featureNetworkManager-managedTitle:Added through Decabill`,
-                    tone: 'success',
-                    icon: 'check2',
-                  }
-                : { label: this.nativeTitle, tone: 'neutral', icon: 'hdd-network' },
+            : rule.owner
+              ? { label: this.ownedTitle(rule.owner), tone: 'info', icon: 'lock' }
+              : rule.protected
+                ? { label: this.protectedTitle, tone: 'info', icon: 'lock' }
+                : rule.managed
+                  ? {
+                      label: $localize`:@@featureNetworkManager-managedTitle:Added through Decabill`,
+                      tone: 'success',
+                      icon: 'check2',
+                    }
+                  : { label: this.nativeTitle, tone: 'neutral', icon: 'hdd-network' },
     },
     {
       id: 'action',
@@ -297,6 +363,32 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       mono: true,
     },
     {
+      id: 'interface',
+      label: $localize`:@@featureNetworkManager-colInterface:Interface`,
+      value: (rule) => formatRuleInterfaces(rule, this.anyLabel),
+      mono: true,
+      priority: 2,
+    },
+    {
+      id: 'owner',
+      label: $localize`:@@featureNetworkManager-colManagedBy:Managed by`,
+      value: (rule) => rule.owner?.label ?? '',
+      priority: 2,
+    },
+    {
+      id: 'destination',
+      label: $localize`:@@featureNetworkManager-colDestinationNetwork:Destination network`,
+      value: (rule) => rule.destination ?? this.anyLabel,
+      mono: true,
+      hidden: true,
+    },
+    {
+      id: 'chain',
+      label: $localize`:@@featureNetworkManager-colChain:Chain`,
+      value: (rule) => (rule.chain === 'forward' ? this.forwardChainLabel : this.inputChainLabel),
+      hidden: true,
+    },
+    {
       id: 'family',
       label: $localize`:@@featureNetworkManager-colFamily:Family`,
       value: (rule) => this.familyLabels[rule.family] ?? rule.family,
@@ -317,7 +409,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     },
   ];
   readonly ruleMenu = (rule: NetworkFirewallRule): FpcMenuItem[] =>
-    this.writable() && rule.managed && !rule.protected
+    this.writable() && rule.managed && !rule.protected && !rule.owner
       ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }]
       : [];
 
@@ -367,16 +459,18 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       id: 'origin',
       label: $localize`:@@featureNetworkManager-colOrigin:Origin`,
       value: (address) =>
-        address.managed
-          ? $localize`:@@featureNetworkManager-originDecabill:Decabill`
-          : address.dynamic
-            ? $localize`:@@featureNetworkManager-originDhcp:DHCP / SLAAC`
-            : $localize`:@@featureNetworkManager-originServer:Server`,
+        address.owner
+          ? address.owner.label
+          : address.managed
+            ? $localize`:@@featureNetworkManager-originDecabill:Decabill`
+            : address.dynamic
+              ? $localize`:@@featureNetworkManager-originDhcp:DHCP / SLAAC`
+              : $localize`:@@featureNetworkManager-originServer:Server`,
     },
   ];
   readonly addressRowId = (address: NetworkAddress) => `${address.address}/${address.prefixLength}`;
   readonly addressMenu = (address: NetworkAddress): FpcMenuItem[] =>
-    this.writable() && address.managed && address.entryId
+    this.writable() && address.managed && address.entryId && !address.owner
       ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }]
       : [];
 
@@ -414,14 +508,18 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       id: 'origin',
       label: $localize`:@@featureNetworkManager-colOrigin:Origin`,
       value: (route) =>
-        route.managed ? $localize`:@@featureNetworkManager-originDecabill:Decabill` : (route.protocol ?? '-'),
+        route.owner
+          ? route.owner.label
+          : route.managed
+            ? $localize`:@@featureNetworkManager-originDecabill:Decabill`
+            : (route.protocol ?? '-'),
       priority: 2,
     },
   ];
   readonly routeRowId = (route: NetworkRoute) =>
     `${route.family}/${route.destination}/${route.gateway}/${route.device}/${route.metric}`;
   readonly routeMenu = (route: NetworkRoute): FpcMenuItem[] =>
-    this.writable() && route.managed && route.entryId
+    this.writable() && route.managed && route.entryId && !route.owner
       ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }]
       : [];
 
@@ -465,9 +563,109 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       label: $localize`:@@featureNetworkManager-colFamily:Family`,
       value: (nat) => this.familyLabels[nat.family],
     },
+    {
+      id: 'owner',
+      label: $localize`:@@featureNetworkManager-colManagedBy:Managed by`,
+      value: (nat) => nat.owner?.label ?? '',
+      priority: 2,
+    },
   ];
-  readonly natMenu = (): FpcMenuItem[] =>
-    this.writable() ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }] : [];
+  readonly natMenu = (nat: NetworkMasquerade): FpcMenuItem[] =>
+    this.writable() && !nat.owner ? [{ id: 'delete', label: this.removeLabel, icon: 'trash', danger: true }] : [];
+
+  readonly bondColumns: FpcTableColumn<NetworkBond>[] = [
+    {
+      id: 'state',
+      label: $localize`:@@featureNetworkManager-colState:State`,
+      type: 'state',
+      state: (bond) =>
+        bond.status === 'missing'
+          ? { label: this.missingTitle, tone: 'warning', icon: 'exclamation-triangle' }
+          : bond.origin === 'decabill'
+            ? { label: this.listLabels.decabill, tone: 'success', icon: 'check2' }
+            : { label: this.systemLabel, tone: 'neutral', icon: 'lock' },
+    },
+    {
+      id: 'name',
+      label: $localize`:@@featureNetworkManager-colName:Name`,
+      value: (bond) => bond.name,
+      required: true,
+      mono: true,
+    },
+    { id: 'mode', label: $localize`:@@featureNetworkManager-colMode:Mode`, value: (bond) => bond.mode ?? '-' },
+    {
+      id: 'members',
+      label: $localize`:@@featureNetworkManager-bondMembers:Members`,
+      value: (bond) => bond.members.join(', ') || '-',
+      mono: true,
+    },
+    {
+      id: 'origin',
+      label: $localize`:@@featureNetworkManager-colOrigin:Origin`,
+      value: (bond) => (bond.origin === 'decabill' ? this.listLabels.decabill : this.systemLabel),
+      priority: 2,
+    },
+    { id: 'mtu', label: 'MTU', value: (bond) => bond.mtu ?? '-', priority: 3 },
+  ];
+  readonly bondRowId = (bond: NetworkBond) => bond.name;
+  readonly bondMenu = (bond: NetworkBond): FpcMenuItem[] =>
+    this.writable() && bond.origin === 'decabill' && bond.entryId
+      ? [
+          { id: 'edit', label: this.editLabel, icon: 'pencil' },
+          { id: 'delete', label: this.removeLabel, icon: 'trash', danger: true },
+        ]
+      : [];
+
+  readonly vlanColumns: FpcTableColumn<NetworkVlan>[] = [
+    {
+      id: 'state',
+      label: $localize`:@@featureNetworkManager-colState:State`,
+      type: 'state',
+      state: (vlan) =>
+        vlan.status === 'waiting_parent'
+          ? { label: this.waitingParentTitle, tone: 'info', icon: 'hourglass-split' }
+          : vlan.status === 'parent_unsupported'
+            ? { label: this.parentUnsupportedTitle, tone: 'warning', icon: 'exclamation-triangle' }
+            : vlan.status === 'missing'
+              ? { label: this.missingTitle, tone: 'warning', icon: 'exclamation-triangle' }
+              : vlan.origin === 'decabill'
+                ? { label: this.listLabels.decabill, tone: 'success', icon: 'check2' }
+                : { label: this.systemLabel, tone: 'neutral', icon: 'lock' },
+    },
+    {
+      id: 'name',
+      label: $localize`:@@featureNetworkManager-colName:Name`,
+      value: (vlan) => vlan.name,
+      required: true,
+      mono: true,
+    },
+    {
+      id: 'parent',
+      label: $localize`:@@featureNetworkManager-colParent:Parent interface`,
+      value: (vlan) => vlan.parent ?? '-',
+      mono: true,
+    },
+    {
+      id: 'vlanId',
+      label: $localize`:@@featureNetworkManager-colVlanId:VLAN ID`,
+      value: (vlan) => vlan.vlanId ?? '-',
+    },
+    {
+      id: 'origin',
+      label: $localize`:@@featureNetworkManager-colOrigin:Origin`,
+      value: (vlan) => (vlan.origin === 'decabill' ? this.listLabels.decabill : this.systemLabel),
+      priority: 2,
+    },
+    { id: 'mtu', label: 'MTU', value: (vlan) => vlan.mtu ?? '-', priority: 3 },
+  ];
+  readonly vlanRowId = (vlan: NetworkVlan) => vlan.name;
+  readonly vlanMenu = (vlan: NetworkVlan): FpcMenuItem[] =>
+    this.writable() && vlan.origin === 'decabill' && vlan.entryId
+      ? [
+          { id: 'edit', label: this.editLabel, icon: 'pencil' },
+          { id: 'delete', label: this.removeLabel, icon: 'trash', danger: true },
+        ]
+      : [];
 
   readonly changeColumns: FpcTableColumn<NetworkChange>[] = [
     {
@@ -507,6 +705,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   ruleSource = '';
   ruleFamily: NetworkFamily | 'both' = 'both';
   ruleComment = '';
+  ruleInterface = '';
+  ruleDestination = '';
 
   readonly enableOpen = signal(false);
   readonly enableOptions = signal<EnablePortOption[]>([]);
@@ -521,6 +721,11 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   routeInterface = '';
   routeMetric = '';
 
+  readonly bondOpen = signal(false);
+  readonly bondEditing = signal<NetworkBond | null>(null);
+  readonly vlanOpen = signal(false);
+  readonly vlanEditing = signal<NetworkVlan | null>(null);
+
   readonly natOpen = signal(false);
   natInterface = '';
   natSource = '';
@@ -534,6 +739,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     { value: 'tcp', label: 'TCP' },
     { value: 'udp', label: 'UDP' },
     { value: 'icmp', label: 'ICMP' },
+    { value: 'gre', label: 'GRE' },
+    { value: 'esp', label: 'ESP (IPsec)' },
     { value: 'any', label: $localize`:@@featureNetworkManager-protocolAny:Any protocol` },
   ];
   readonly familyOptions = [
@@ -659,6 +866,25 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   interfaceFacts(iface: NetworkInterface): FpcKeyValueItem[] {
     return [
       {
+        key: 'kind',
+        label: $localize`:@@featureNetworkManager-factKind:Type`,
+        value: iface.vlanId
+          ? `${this.interfaceKindLabel(iface.kind)} ${iface.vlanId} (${iface.parent ?? '-'})`
+          : this.interfaceKindLabel(iface.kind),
+      },
+      {
+        key: 'origin',
+        label: $localize`:@@featureNetworkManager-colOrigin:Origin`,
+        value: iface.owner
+          ? iface.owner.label
+          : iface.origin === 'decabill'
+            ? this.listLabels.decabill
+            : this.systemLabel,
+      },
+      ...(iface.master
+        ? [{ key: 'master', label: $localize`:@@featureNetworkManager-factMaster:Member of`, value: iface.master }]
+        : []),
+      {
         key: 'state',
         label: $localize`:@@featureNetworkManager-factState:State`,
         value: isInterfaceUp(iface) ? this.listLabels.up : this.listLabels.down,
@@ -697,6 +923,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
     this.ruleSource = '';
     this.ruleFamily = 'both';
     this.ruleComment = '';
+    this.ruleInterface = '';
+    this.ruleDestination = '';
     this.ruleOpen.set(true);
   }
 
@@ -707,6 +935,8 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       looksLikePort(this.rulePort) &&
       (portAllowed || !this.rulePort.trim()) &&
       (!this.ruleSource.trim() || looksLikeAddress(this.ruleSource)) &&
+      (!this.ruleDestination.trim() || looksLikeAddress(this.ruleDestination)) &&
+      (!this.ruleInterface || this.ruleInterfaceNames().includes(this.ruleInterface)) &&
       this.ruleComment.length <= 64
     );
   }
@@ -722,7 +952,10 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
         action: this.ruleAction,
         protocol: this.ruleProtocol,
         ...(portAllowed && this.rulePort.trim() ? { port: this.rulePort.trim() } : {}),
-        ...(this.ruleSource.trim() ? { source: this.ruleSource.trim() } : { family: this.ruleFamily }),
+        ...(this.ruleSource.trim() || this.ruleDestination.trim() ? {} : { family: this.ruleFamily }),
+        ...(this.ruleSource.trim() ? { source: this.ruleSource.trim() } : {}),
+        ...(this.ruleDestination.trim() ? { destination: this.ruleDestination.trim() } : {}),
+        ...(this.ruleInterface && this.ruleInterfaceSupported() ? { inInterface: this.ruleInterface } : {}),
         ...(this.ruleComment.trim() ? { comment: this.ruleComment.trim() } : {}),
       },
     });
@@ -821,6 +1054,68 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
       danger: true,
       run: () => this.apply({ type: 'setLinkState', interface: iface.name, state }),
     });
+  }
+
+  // ---- bonds and VLANs ----
+
+  openCreateBond(): void {
+    this.bondEditing.set(null);
+    this.bondOpen.set(true);
+  }
+
+  onBondAction(bond: NetworkBond, action: string): void {
+    if (!bond.entryId || bond.origin !== 'decabill') return;
+
+    const entryId = bond.entryId;
+
+    if (action === 'edit') {
+      this.bondEditing.set(bond);
+      this.bondOpen.set(true);
+
+      return;
+    }
+
+    if (action !== 'delete') return;
+
+    this.ask({
+      title: $localize`:@@featureNetworkManager-removeBondTitle:Remove bond`,
+      message: $localize`:@@featureNetworkManager-removeBondText:The bond is removed and its members are released. Addresses, routes and VLANs on the bond must be removed first.`,
+      confirmLabel: this.removeLabel,
+      danger: true,
+      run: () => this.apply({ type: 'deleteBond', entryId }),
+    });
+  }
+
+  openCreateVlan(): void {
+    this.vlanEditing.set(null);
+    this.vlanOpen.set(true);
+  }
+
+  onVlanAction(vlan: NetworkVlan, action: string): void {
+    if (!vlan.entryId || vlan.origin !== 'decabill') return;
+
+    const entryId = vlan.entryId;
+
+    if (action === 'edit') {
+      this.vlanEditing.set(vlan);
+      this.vlanOpen.set(true);
+
+      return;
+    }
+
+    if (action !== 'delete') return;
+
+    this.ask({
+      title: $localize`:@@featureNetworkManager-removeVlanTitle:Remove VLAN`,
+      message: $localize`:@@featureNetworkManager-removeVlanText:The VLAN is removed from its parent interface. Addresses and routes on the VLAN must be removed first.`,
+      confirmLabel: this.removeLabel,
+      danger: true,
+      run: () => this.apply({ type: 'deleteVlan', entryId }),
+    });
+  }
+
+  submitLinkChange(change: NetworkChangeRequest): void {
+    this.apply(change);
   }
 
   // ---- routes ----

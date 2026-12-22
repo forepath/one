@@ -23,6 +23,11 @@ export interface ChildAddonLink {
   mandatory: boolean;
   /** Declared by a code module (read-only for admins). */
   declared?: boolean;
+  /**
+   * Required module of the parent (`BillingAddonModule.requiredModules`): selected (and implicitly allowed) like a
+   * mandatory child, but never removed together with the parent. Always `mandatory` and `declared`.
+   */
+  dependency?: true;
 }
 
 export interface ChildAddonLists {
@@ -116,6 +121,7 @@ export function mergeChildAddonLinks(...lists: ChildAddonLink[][]): ChildAddonLi
         addonId: link.addonId,
         mandatory: link.mandatory || existing?.mandatory === true,
         ...(link.declared || existing?.declared ? { declared: true } : {}),
+        ...(link.dependency || existing?.dependency ? { dependency: true as const } : {}),
       });
     }
   }

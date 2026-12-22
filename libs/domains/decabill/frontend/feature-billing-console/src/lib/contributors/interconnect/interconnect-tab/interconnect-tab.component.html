@@ -1,0 +1,249 @@
+<div class="d-flex flex-column h-100 min-h-0" data-testid="interconnect-tab">
+  @if (error(); as err) {
+    <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="interconnect-error" />
+  }
+
+  @if (overview(); as ov) {
+    @if (readOnly()) {
+      <fpc-alert [flush]="true" variant="info" [message]="t.readOnly" data-testid="interconnect-read-only" />
+    }
+    @if (ov.networkManagerReadiness === 'pending') {
+      <fpc-alert [flush]="true" variant="info" [message]="t.nmPending" data-testid="interconnect-nm-pending" />
+    } @else if (ov.networkManagerReadiness === 'failed') {
+      <fpc-alert [flush]="true" variant="danger" [message]="t.nmFailed" data-testid="interconnect-nm-failed" />
+    }
+    @if (ov.toolingBusy) {
+      <fpc-alert [flush]="true" variant="info" [message]="t.toolingBusy" data-testid="interconnect-tooling-busy" />
+    } @else if (!ov.toolingInstalled && ov.networkManagerReadiness === 'ready') {
+      <fpc-alert
+        [flush]="true"
+        variant="info"
+        [message]="t.toolingMissing"
+        data-testid="interconnect-tooling-missing"
+      />
+    }
+    @if (!ov.wireguardAvailable) {
+      <fpc-alert
+        [flush]="true"
+        variant="warning"
+        [message]="t.wireguardUnavailable"
+        data-testid="interconnect-wireguard-unavailable"
+      />
+    }
+    @if (ov.dockerDetected) {
+      <fpc-alert [flush]="true" variant="info" [message]="t.dockerDetected" data-testid="interconnect-docker" />
+    }
+    @if (ov.error) {
+      <fpc-alert [flush]="true" variant="danger" [message]="ov.error" data-testid="interconnect-host-error" />
+    }
+
+    <div class="flex-grow-1 min-h-0 overflow-auto">
+      <fpc-panel-grid stretchLast [columns]="2" data-testid="interconnect-panels">
+        <fpc-panel [title]="t.title" [span]="2" data-testid="interconnect-summary">
+          <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
+            <fpc-button
+              variant="dark"
+              iconOnly
+              [title]="t.refresh"
+              [ariaLabel]="t.refresh"
+              [disabled]="busy()"
+              [loading]="pending() === 'serviceRefresh' || loading()"
+              (clicked)="refresh()"
+              data-testid="interconnect-refresh"
+            >
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            </fpc-button>
+            @if (!readOnly()) {
+              <fpc-button
+                variant="dark"
+                iconOnly
+                [title]="t.retry"
+                [ariaLabel]="t.retry"
+                [disabled]="busy() || ov.toolingBusy"
+                [loading]="pending() === 'serviceRetry'"
+                (clicked)="retry()"
+                data-testid="interconnect-retry"
+              >
+                <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+              </fpc-button>
+            }
+            @if (!readOnly() && !adminMode) {
+              <fpc-button
+                variant="dark"
+                iconOnly
+                [title]="t.join"
+                [ariaLabel]="t.join"
+                [disabled]="busy()"
+                (clicked)="openJoin()"
+                data-testid="interconnect-join"
+              >
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              </fpc-button>
+            }
+          </fpc-button-group>
+          @for (warning of ov.warnings; track warning) {
+            <fpc-alert
+              flush
+              variant="warning"
+              [message]="warning | interconnectWarning"
+              data-testid="interconnect-warning"
+            />
+          }
+          <fpc-key-value-list [items]="facts()" [columns]="2" data-testid="interconnect-facts">
+            <ng-template fpcKeyValue="readiness">
+              <fpc-badge
+                size="sm"
+                [tone]="readinessBadge(ov.networkManagerReadiness).tone"
+                [icon]="readinessBadge(ov.networkManagerReadiness).icon"
+                data-testid="interconnect-readiness"
+                >{{ readinessBadge(ov.networkManagerReadiness).label }}</fpc-badge
+              >
+            </ng-template>
+            <ng-template fpcKeyValue="lastCollected">
+              {{ ov.lastCollectedAt ? (ov.lastCollectedAt | fpcDate: 'datetime') : t.never }}
+            </ng-template>
+            <ng-template fpcKeyValue="lastReconciled">
+              {{ ov.lastReconciledAt ? (ov.lastReconciledAt | fpcDate: 'datetime') : t.never }}
+            </ng-template>
+          </fpc-key-value-list>
+        </fpc-panel>
+
+        <fpc-panel [title]="t.networks" [span]="2" flush data-testid="interconnect-memberships">
+          <fpc-data-table
+            nested
+            [ariaLabel]="t.networks"
+            [columns]="membershipColumns"
+            [rows]="ov.memberships"
+            [rowId]="membershipRowId"
+            [rowMenu]="membershipMenu"
+            (rowAction)="onMembershipAction($event.row, $event.item.id)"
+            persistKey="decabill-interconnect-memberships"
+            emptyIcon="diagram-3"
+          >
+            <ng-template fpcTableCell="sync" let-row>
+              <fpc-badge
+                size="sm"
+                [tone]="syncStatusBadge(row.member.syncStatus).tone"
+                [icon]="syncStatusBadge(row.member.syncStatus).icon"
+                >{{ syncStatusBadge(row.member.syncStatus).label }}</fpc-badge
+              >
+            </ng-template>
+            <span fpcDataTableEmpty>
+              <fpc-empty-state size="sm" icon="diagram-3" [message]="t.noMemberships" />
+            </span>
+          </fpc-data-table>
+        </fpc-panel>
+
+        <fpc-panel [title]="t.links" [span]="2" flush data-testid="interconnect-links">
+          <fpc-data-table
+            nested
+            [ariaLabel]="t.links"
+            [columns]="linkColumns"
+            [rows]="ov.links"
+            persistKey="decabill-interconnect-service-links"
+            emptyIcon="link-45deg"
+          >
+            <ng-template fpcTableCell="transport" let-row>
+              <span class="d-inline-flex align-items-center gap-1">
+                {{ transportLabels[row.transport] }}
+                @if (row.unencrypted) {
+                  <fpc-badge
+                    size="sm"
+                    [tone]="unencrypted.tone"
+                    [icon]="unencrypted.icon"
+                    data-testid="interconnect-unencrypted"
+                    >{{ unencrypted.label }}</fpc-badge
+                  >
+                }
+              </span>
+            </ng-template>
+            <ng-template fpcTableCell="handshake" let-row>{{
+              row.lastHandshakeAt ? (row.lastHandshakeAt | fpcDate: 'relative') : t.never
+            }}</ng-template>
+            <span fpcDataTableEmpty>
+              <fpc-empty-state size="sm" icon="link-45deg" [message]="t.noLinks" />
+            </span>
+          </fpc-data-table>
+        </fpc-panel>
+      </fpc-panel-grid>
+    </div>
+  } @else if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  }
+</div>
+
+<fpc-confirm-dialog
+  [(open)]="confirmOpen"
+  [title]="t.leave"
+  [message]="t.leaveText"
+  [confirmLabel]="t.leave"
+  [danger]="true"
+  (confirmed)="confirmLeave()"
+  (cancelled)="cancelLeave()"
+  data-testid="interconnect-leave-confirm"
+/>
+
+<fpc-modal size="lg" [(open)]="joinOpen" [title]="t.join" data-testid="interconnect-join-modal">
+  @if (joinLoading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (joinNetworks().length === 0) {
+    <fpc-empty-state size="sm" icon="diagram-3" [message]="t.joinNoNetworks" />
+  } @else {
+    <fpc-item-card class="d-block" [title]="t.joinCard">
+      <div class="row g-3">
+        <div class="col-sm-6">
+          <fpc-form-field forId="icJoinNetwork" [label]="t.joinNetworkLabel" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="icJoinNetwork"
+              name="icJoinNetwork"
+              [(ngModel)]="joinNetworkId"
+              data-testid="interconnect-join-network"
+            >
+              @for (network of joinNetworks(); track network.id) {
+                <option [value]="network.id">{{ network.name }} ({{ network.ipv4Cidr }})</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-sm-6">
+          <fpc-form-field forId="icJoinRole" [label]="t.joinRole" required>
+            <fpc-form-control
+              controlType="select"
+              controlId="icJoinRole"
+              name="icJoinRole"
+              [(ngModel)]="joinRoleValue"
+              data-testid="interconnect-join-role"
+            >
+              @for (option of roleOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </fpc-form-control>
+          </fpc-form-field>
+        </div>
+        <div class="col-12">
+          <fpc-form-field forId="icJoinName" [label]="t.joinName" [hint]="t.joinNameHint">
+            <fpc-form-control
+              controlId="icJoinName"
+              name="icJoinName"
+              [(ngModel)]="joinNameValue"
+              maxLength="64"
+              data-testid="interconnect-join-name"
+            />
+          </fpc-form-field>
+        </div>
+      </div>
+    </fpc-item-card>
+    <p class="small text-body-secondary mt-3 mb-0">{{ t.joinHint }}</p>
+  }
+  <div *fpcModalFooter class="d-flex justify-content-end">
+    <fpc-button
+      variant="primary"
+      [disabled]="!joinNetworkId || busy()"
+      (clicked)="submitJoin()"
+      data-testid="interconnect-join-submit"
+    >
+      {{ t.joinSubmit }}
+    </fpc-button>
+  </div>
+</fpc-modal>

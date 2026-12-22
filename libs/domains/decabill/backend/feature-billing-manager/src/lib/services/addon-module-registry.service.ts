@@ -6,6 +6,7 @@ import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-colle
 import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { AddonConfigFieldDefinition } from '../utils/addon-config.utils';
+import type { AddonNavigationEntryDefinition } from '../utils/addon-navigation.utils';
 import type { BillingNotificationSink } from '../utils/billing-notification-sink.types';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
@@ -37,6 +38,38 @@ export interface AddonMetricsContext extends AddonLifecycleContext {
   subscriptionItemId: string;
 }
 
+/** Outcome of a module runtime guard; a refusal carries a stable `code` and a customer-safe `message`. */
+export type AddonGuardResult = { allowed: true } | { allowed: false; code: string; message: string };
+
+/** Where a runtime guard is evaluated. */
+export type AddonGuardPhase = 'order' | 'config-change' | 'execution';
+
+/** Context of a module runtime guard (activation or removal of one module add-on). */
+export interface AddonGuardContext {
+  /** Absent at order time (the subscription does not exist yet). */
+  subscriptionId?: string;
+  subscriptionItemId?: string;
+  /** Catalog add-on id of the module add-on being activated or removed. */
+  addonId: string;
+  moduleKey: string;
+  /** Acting customer (order / config change); absent for worker re-checks. */
+  userId?: string;
+  /**
+   * Module keys active on the service once the change is applied (activation: including the add-on being added;
+   * removal: without the add-ons being removed). Pending rows count as active.
+   */
+  activeModuleKeys: string[];
+  phase: AddonGuardPhase;
+}
+
+/** Readiness of a module on one service (see `BillingAddonModule.readiness`). */
+export type AddonReadiness = 'ready' | 'pending' | 'failed';
+
+/** Module another module needs on the same service (by module key). */
+export interface AddonRequiredModule {
+  moduleKey: string;
+}
+
 /** @deprecated Prefer ServiceTabDefinition — kept as an alias for addon module typing. */
 export type AddonServiceTabDefinition = ServiceTabDefinition;
 
@@ -58,10 +91,36 @@ export interface BillingAddonModule {
    */
   readonly serviceTabs?: AddonServiceTabDefinition[];
   /**
+   * Sidebar entries of the module (customer area after "Projects", admin area in "Extensions"). Resolved per user by
+   * `GET /contributor/navigation`; the console renders an entry only when its contributor registers a page for the id.
+   */
+  readonly navigationEntries?: readonly AddonNavigationEntryDefinition[];
+  /**
    * Child addons (by catalog addon key) selected together with this module addon. Shown locked in the admin UI;
    * admins may add further children on the catalog addon.
    */
   readonly childAddons?: DeclaredChildAddon[];
+  /**
+   * Modules this module needs on the same service (hard dependency). The required module's catalog add-on (the
+   * integrated one first) is selected together with this add-on at order and config-change time (implicitly allowed
+   * like a mandatory child), provisioned before it and torn down after it. Removing this add-on never removes the
+   * required module; removing the required module is refused (`CONFIG_CHANGE_ADDON_REQUIRED`) while this add-on stays.
+   */
+  readonly requiredModules?: readonly AddonRequiredModule[];
+  /**
+   * Optional runtime guards, evaluated at order, config change and again by the worker right before provisioning /
+   * teardown (not on subscription teardown). A refusal (or a guard failing or exceeding its time budget) rejects the
+   * change with `ADDON_GUARD_REFUSED` and the module's message. Keep them cheap: cached state only.
+   */
+  readonly guards?: {
+    canActivate?(ctx: AddonGuardContext): Promise<AddonGuardResult>;
+    canDeactivate?(ctx: AddonGuardContext): Promise<AddonGuardResult>;
+  };
+  /**
+   * Optional readiness of the module on one service (e.g. tooling installed). Dependents wait for `ready` through
+   * `AddonRuntimeGuardService.whenReady` instead of blocking provisioning. Omitted = always ready.
+   */
+  readiness?(ctx: AddonLifecycleContext): Promise<AddonReadiness>;
   /**
    * Periodic worker jobs for this module. Code modules only (not declarative script jsonb).
    */
@@ -84,8 +143,8 @@ export interface BillingAddonModule {
    */
   getMetrics?(ctx: AddonMetricsContext, query: MetricQuery): Promise<MetricChart[]>;
   /**
-   * Console settings of the module (Administration → Settings → Providers → Add-ons, grouped by `displayName`), with
-   * the same rules as provider settings. Read them per call inside the tenant context.
+   * Console settings of the module (Administration → Settings → Add-ons → <name>, one tab per module named after
+   * `displayName`), with the same rules as provider settings. Read them per call inside the tenant context.
    */
   readonly settings?: readonly ProviderSettingDefinition[];
   /**

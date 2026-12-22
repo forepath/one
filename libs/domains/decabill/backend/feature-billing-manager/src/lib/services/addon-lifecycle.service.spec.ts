@@ -1,6 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 
 import { AddonLifecycleService } from './addon-lifecycle.service';
+import { AddonModuleRegistryService } from './addon-module-registry.service';
+import { AddonRuntimeGuardService } from './addon-runtime-guard.service';
 import { NodeExecutionService } from './node-execution.service';
 
 describe('AddonLifecycleService', () => {
@@ -667,6 +669,153 @@ describe('AddonLifecycleService', () => {
         'addon.teardown_failed',
         expect.any(Object),
       );
+    });
+  });
+
+  describe('required modules (runtime guards)', () => {
+    const calls: string[] = [];
+    let registry: AddonModuleRegistryService;
+    let guarded: AddonLifecycleService;
+    const subscription = { id: 'sub-1', userId: 'user-1' } as never;
+    const plan = { name: 'Plan', billingIntervalType: 'month', billingIntervalValue: 1 } as never;
+    const moduleAddon = (key: string) => ({
+      id: `addon-${key}`,
+      key,
+      name: key,
+      implementationType: 'module',
+      moduleKey: key,
+      basePrice: '0',
+    });
+    const IC = moduleAddon('interconnect');
+    const NM = moduleAddon('network-manager');
+    const row = (addon: ReturnType<typeof moduleAddon>, status = 'active') => ({
+      id: `row-${addon.key}`,
+      addonId: addon.id,
+      addon,
+      status,
+      configSnapshot: {},
+    });
+
+    beforeEach(() => {
+      calls.length = 0;
+      registry = new AddonModuleRegistryService();
+
+      for (const key of ['network-manager', 'interconnect']) {
+        registry.register({
+          key,
+          displayName: key,
+          ...(key === 'interconnect' ? { requiredModules: [{ moduleKey: 'network-manager' }] } : {}),
+          provision: async () => {
+            calls.push(`provision:${key}`);
+          },
+          teardown: async (ctx) => {
+            calls.push(`teardown:${key}:${ctx.teardownReason}`);
+          },
+        });
+      }
+
+      guarded = new AddonLifecycleService(
+        subscriptionAddonsRepository as never,
+        registry,
+        billingNotificationPublisher as never,
+        billingEmailPublisher as never,
+        addonsRepository as never,
+        provisioningService as never,
+        new NodeExecutionService(sshExecutor as never),
+        undefined,
+        undefined,
+        new AddonRuntimeGuardService(registry),
+      );
+    });
+
+    it('provisions required modules before their dependents after server provisioning', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(IC, 'pending'), row(NM, 'pending')]);
+
+      await guarded.activateAfterProvisioning({
+        subscription,
+        plan,
+        item: provisionedItem as never,
+        provider: 'hetzner',
+      });
+
+      expect(calls).toEqual(['provision:network-manager', 'provision:interconnect']);
+    });
+
+    it('tears down dependents first on subscription teardown without removal guards', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(NM), row(IC)]);
+
+      await guarded.teardownForSubscription({
+        subscription,
+        plan,
+        items: [provisionedItem as never],
+        providerByItemId: new Map([['item-1', 'hetzner']]),
+      });
+
+      expect(calls).toEqual([
+        'teardown:interconnect:subscription-teardown',
+        'teardown:network-manager:subscription-teardown',
+      ]);
+    });
+
+    it('re-checks required modules before a mid-life provision and creates nothing when refused', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([]);
+      addonsRepository.findByIds.mockResolvedValue([IC]);
+
+      await expect(
+        guarded.provisionMidLife({
+          subscription,
+          plan,
+          item: provisionedItem as never,
+          provider: 'hetzner',
+          addonIds: [IC.id],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(subscriptionAddonsRepository.createMany).not.toHaveBeenCalled();
+    });
+
+    it('provisions a dependent mid-life when its required module is active', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(NM)]);
+      addonsRepository.findByIds.mockResolvedValue([IC]);
+      subscriptionAddonsRepository.createMany.mockImplementation(async (rows: object[]) =>
+        rows.map((entry, index) => ({ id: `new-${index}`, ...entry })),
+      );
+
+      await guarded.provisionMidLife({
+        subscription,
+        plan,
+        item: provisionedItem as never,
+        provider: 'hetzner',
+        addonIds: [IC.id],
+      });
+
+      expect(calls).toEqual(['provision:interconnect']);
+    });
+
+    it('refuses removing a required module mid-life while its dependent stays and allows removing both', async () => {
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(NM), row(IC)]);
+
+      await expect(
+        guarded.deprovisionMidLife({
+          subscription,
+          plan,
+          item: provisionedItem as never,
+          provider: 'hetzner',
+          addonIds: [NM.id],
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(calls).toEqual([]);
+
+      subscriptionAddonsRepository.findBySubscriptionId.mockResolvedValue([row(NM), row(IC)]);
+
+      await guarded.deprovisionMidLife({
+        subscription,
+        plan,
+        item: provisionedItem as never,
+        provider: 'hetzner',
+        addonIds: [NM.id, IC.id],
+      });
+
+      expect(calls).toEqual(['teardown:interconnect:deactivation', 'teardown:network-manager:deactivation']);
     });
   });
 });

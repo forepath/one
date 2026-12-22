@@ -45,7 +45,7 @@ const SIGNATURES_OUTDATED_INTERVAL = `interval '3 days'`;
 /**
  * Services that need attention while a condition lasts (derived from the stored host state, so entries disappear on
  * their own once the condition is over): open Antivirus findings, a stopped resident scanner, outdated signatures, a
- * required reboot and pending security updates (Update Manager).
+ * required reboot and pending security updates (Update Manager) and Interconnect links that are down.
  */
 @Injectable()
 export class BillingServicesActionSource implements ActionCenterSource {
@@ -56,6 +56,7 @@ export class BillingServicesActionSource implements ActionCenterSource {
     T.servicesAntivirusSignaturesOutdated,
     T.servicesRebootRequired,
     T.servicesSecurityUpdatesPending,
+    T.servicesInterconnectLinkDown,
   ];
 
   /** At most a few concurrent queries per source (see `limitActionCenterSql`). */
@@ -120,6 +121,19 @@ export class BillingServicesActionSource implements ActionCenterSource {
            FROM billing_update_manager_summaries m
           WHERE m.tenant_id = $1 AND m.security_count > 0`,
         'update-manager',
+      ),
+      // Down links of a server member (either end; external devices have no service). Links of removed members are
+      // deleted with them, so the count follows the current topology.
+      this.services(
+        { type: T.servicesInterconnectLinkDown, category: 'subscriptions', severity: 'warning' },
+        context,
+        `SELECT m.item_id, COUNT(DISTINCT l.id) AS count, MAX(l.last_collected_at) AS at
+           FROM billing_interconnect_links l
+           JOIN billing_interconnect_members m
+             ON m.tenant_id = l.tenant_id AND (m.id = l.member_a_id OR m.id = l.member_b_id)
+          WHERE l.tenant_id = $1 AND l.status = 'down' AND m.kind = 'server' AND m.item_id IS NOT NULL
+          GROUP BY m.item_id`,
+        'interconnect',
       ),
     ]);
 

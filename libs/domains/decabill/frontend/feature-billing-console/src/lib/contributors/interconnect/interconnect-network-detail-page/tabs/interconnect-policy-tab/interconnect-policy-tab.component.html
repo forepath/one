@@ -1,0 +1,227 @@
+@if (error(); as err) {
+  <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="interconnect-policy-error" />
+}
+<div class="flex-grow-1 min-h-0 overflow-auto">
+  @if (loading()) {
+    <fpc-empty-state size="sm" loading />
+  } @else if (policy()) {
+    <fpc-panel-grid stretchLast [columns]="1">
+      <fpc-panel [title]="t.title" data-testid="interconnect-policy">
+        @if (writable()) {
+          <fpc-button-group fpcPanelActions size="sm" [ariaLabel]="t.actions">
+            <fpc-button
+              variant="dark"
+              iconOnly
+              [title]="t.reset"
+              [ariaLabel]="t.reset"
+              [disabled]="!dirty() || busy()"
+              (clicked)="reset()"
+              data-testid="interconnect-policy-reset"
+            >
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+            </fpc-button>
+            <fpc-button
+              variant="primary"
+              iconOnly
+              [title]="t.save"
+              [ariaLabel]="t.save"
+              [disabled]="!dirty() || !valid() || busy()"
+              [loading]="pending() === 'replacePolicy'"
+              (clicked)="save()"
+              data-testid="interconnect-policy-save"
+            >
+              <i class="bi bi-check2" aria-hidden="true"></i>
+            </fpc-button>
+          </fpc-button-group>
+        }
+        <p class="small text-body-secondary">{{ t.readOnlyHint }}</p>
+        <fpc-form-field forId="icPolicyDefault" [label]="t.defaultPolicy" required>
+          <fpc-form-control
+            controlType="select"
+            controlId="icPolicyDefault"
+            name="icPolicyDefault"
+            [disabled]="!writable()"
+            [(ngModel)]="defaultPolicy"
+            (ngModelChange)="touch()"
+            data-testid="interconnect-policy-default"
+          >
+            @for (option of defaultOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </fpc-form-control>
+        </fpc-form-field>
+        @if (!valid()) {
+          <fpc-alert flush variant="warning" class="d-block mt-3" [message]="t.invalid" />
+        }
+        <fpc-list-editor
+          layout="rows"
+          class="d-block mt-3"
+          [label]="t.rules"
+          [addLabel]="t.addRule"
+          [itemLabel]="ruleLabel"
+          [emptyText]="t.noRules"
+          emptyIcon="shield-check"
+          [max]="maxRules"
+          [reorderable]="true"
+          [disabled]="!writable()"
+          [newItem]="newRow"
+          [items]="rows"
+          (itemsChange)="rowsChange($event)"
+          data-testid="interconnect-policy-rules"
+        >
+          <ng-template fpcListEditorItem [fpcListEditorItemOf]="rows" let-row let-index="index">
+            <div class="row g-2" [class.text-danger]="!rowValid(row)" data-testid="interconnect-policy-rule">
+              <div class="col-md-2">
+                <fpc-form-field [forId]="'icRuleAction' + index" [label]="t.action">
+                  <fpc-form-control
+                    controlType="select"
+                    [controlId]="'icRuleAction' + index"
+                    [name]="'icRuleAction' + index"
+                    [disabled]="!writable()"
+                    [(ngModel)]="row.action"
+                    (ngModelChange)="touch()"
+                  >
+                    @for (option of actionOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </fpc-form-control>
+                </fpc-form-field>
+              </div>
+              <div class="col-md-2">
+                <fpc-form-field [forId]="'icRuleProtocol' + index" [label]="t.protocol">
+                  <fpc-form-control
+                    controlType="select"
+                    [controlId]="'icRuleProtocol' + index"
+                    [name]="'icRuleProtocol' + index"
+                    [disabled]="!writable()"
+                    [(ngModel)]="row.protocol"
+                    (ngModelChange)="touch()"
+                  >
+                    @for (option of protocolOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </fpc-form-control>
+                </fpc-form-field>
+              </div>
+              <div class="col-md-2">
+                <fpc-form-field [forId]="'icRulePort' + index" [label]="t.port">
+                  <fpc-form-control
+                    [controlId]="'icRulePort' + index"
+                    [name]="'icRulePort' + index"
+                    [disabled]="!writable() || !portAllowed(row)"
+                    [invalid]="!!row.port && !portAllowed(row)"
+                    [(ngModel)]="row.port"
+                    (ngModelChange)="touch()"
+                    placeholder="443"
+                  />
+                </fpc-form-field>
+              </div>
+              <div class="col-md-3">
+                <fpc-form-field [forId]="'icRuleSourceKind' + index" [label]="t.source">
+                  <fpc-form-control
+                    controlType="select"
+                    [controlId]="'icRuleSourceKind' + index"
+                    [name]="'icRuleSourceKind' + index"
+                    [disabled]="!writable()"
+                    [(ngModel)]="row.sourceKind"
+                    (ngModelChange)="setRef(row, 'source', '')"
+                  >
+                    @for (option of kindOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </fpc-form-control>
+                </fpc-form-field>
+                <ng-container
+                  [ngTemplateOutlet]="refField"
+                  [ngTemplateOutletContext]="{ row, index, side: 'source' }"
+                />
+              </div>
+              <div class="col-md-3">
+                <fpc-form-field [forId]="'icRuleDestinationKind' + index" [label]="t.destination">
+                  <fpc-form-control
+                    controlType="select"
+                    [controlId]="'icRuleDestinationKind' + index"
+                    [name]="'icRuleDestinationKind' + index"
+                    [disabled]="!writable()"
+                    [(ngModel)]="row.destinationKind"
+                    (ngModelChange)="setRef(row, 'destination', '')"
+                  >
+                    @for (option of kindOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </fpc-form-control>
+                </fpc-form-field>
+                <ng-container
+                  [ngTemplateOutlet]="refField"
+                  [ngTemplateOutletContext]="{ row, index, side: 'destination' }"
+                />
+              </div>
+              <div class="col-12">
+                <fpc-form-control
+                  [controlId]="'icRuleComment' + index"
+                  [name]="'icRuleComment' + index"
+                  [ariaLabel]="t.comment"
+                  [placeholder]="t.comment"
+                  [maxLength]="maxComment"
+                  [disabled]="!writable()"
+                  [(ngModel)]="row.comment"
+                  (ngModelChange)="touch()"
+                />
+              </div>
+            </div>
+          </ng-template>
+        </fpc-list-editor>
+      </fpc-panel>
+    </fpc-panel-grid>
+  }
+</div>
+
+<!-- Reference of a rule side: member, announced subnet or CIDR (nothing for "any"). -->
+<ng-template #refField let-row="row" let-index="index" let-side="side">
+  @if (kindOf(row, side); as kind) {
+    @if (kind === 'member') {
+      <fpc-form-control
+        class="d-block mt-1"
+        controlType="select"
+        [controlId]="'icRule' + side + 'Ref' + index"
+        [name]="'icRule' + side + 'Ref' + index"
+        [ariaLabel]="t.member"
+        [disabled]="!writable()"
+        [ngModel]="refOf(row, side)"
+        (ngModelChange)="setRef(row, side, $event)"
+      >
+        <option value=""></option>
+        @for (member of detail().members; track member.id) {
+          <option [value]="member.id">{{ member.name }}</option>
+        }
+      </fpc-form-control>
+    } @else if (kind === 'subnet') {
+      <fpc-form-control
+        class="d-block mt-1"
+        controlType="select"
+        [controlId]="'icRule' + side + 'Ref' + index"
+        [name]="'icRule' + side + 'Ref' + index"
+        [ariaLabel]="t.subnet"
+        [disabled]="!writable()"
+        [ngModel]="refOf(row, side)"
+        (ngModelChange)="setRef(row, side, $event)"
+      >
+        <option value=""></option>
+        @for (subnet of detail().subnets; track subnet.id) {
+          <option [value]="subnet.id">{{ subnet.cidr }}</option>
+        }
+      </fpc-form-control>
+    } @else if (kind === 'cidr') {
+      <fpc-form-control
+        class="d-block mt-1"
+        [controlId]="'icRule' + side + 'Ref' + index"
+        [name]="'icRule' + side + 'Ref' + index"
+        [ariaLabel]="t.destination"
+        [placeholder]="t.cidrPlaceholder"
+        [disabled]="!writable()"
+        [ngModel]="refOf(row, side)"
+        (ngModelChange)="setRef(row, side, $event)"
+      />
+    }
+  }
+</ng-template>

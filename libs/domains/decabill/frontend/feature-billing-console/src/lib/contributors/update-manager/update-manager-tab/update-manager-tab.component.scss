@@ -145,3 +145,10 @@
 }
 
 @include tokens.log-token-colors('.update-manager-tab__log');
+
+// Alert strips right after the main toolbar attach to it like below any toolbar: no top border, no gap. On wide screens
+// the toolbar is hidden but still the strip's previous sibling, which made the global "between content" rule add both.
+.update-manager-tab__main-toolbar + fpc-alert.fpc-alert--flush {
+  --fpc-alert-strip-border-top: 0;
+  margin-top: 0;
+}

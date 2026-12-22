@@ -132,7 +132,7 @@ The contributor job `collect-status` of the `antivirus` add-on module runs on th
 | `BILLING_ANTIVIRUS_SCAN_RETENTION_DAYS` | `90`     | Scans (with findings) older than this are deleted, the scan files on the servers too   |
 | `BILLING_ANTIVIRUS_DATABASE_MIRROR`     | empty    | HTTPS URL of a private ClamAV mirror (freshclam `PrivateMirror`), used by new installs |
 
-The settings appear under **Administration → Settings → Providers → Add-ons → Antivirus**. Each run first applies the retention to the whole tenant (also scans of services whose add-on or subscription ended), then reads the status of every service, adopts scheduled scans and finishes scans that ended (findings, webhooks, email). Opening the tab does the same for that service, so results show without waiting for the job. Only one reader finishes a scan (an atomic status change from `running`); results are announced exactly once per scan.
+The settings appear under **Administration → Settings → Add-ons → Antivirus**. Each run first applies the retention to the whole tenant (also scans of services whose add-on or subscription ended), then reads the status of every service, adopts scheduled scans and finishes scans that ended (findings, webhooks, email). Opening the tab does the same for that service, so results show without waiting for the job. Only one reader finishes a scan (an atomic status change from `running`); results are announced exactly once per scan.
 
 ## Security
 

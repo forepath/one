@@ -1,7 +1,7 @@
 import type { ProviderSettingDefinition } from '../../../utils/provider-settings.types';
 
 /**
- * Console settings of the Update Manager (Administration → Settings → Providers → Add-ons → Update Manager). Labels are
+ * Console settings of the Update Manager (Administration → Settings → Add-ons → Update Manager). Labels are
  * localized by the Update Manager console module; `title` / `description` are the API fallbacks.
  */
 export const UPDATE_MANAGER_SETTINGS: readonly ProviderSettingDefinition[] = [

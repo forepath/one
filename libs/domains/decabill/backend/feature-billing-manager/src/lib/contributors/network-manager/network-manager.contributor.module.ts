@@ -31,13 +31,15 @@ import { NetworkManagerRulesRepository } from './repositories/network-manager-ru
 import { NetworkManagerSummariesRepository } from './repositories/network-manager-summaries.repository';
 import { NetworkManagerCollectService } from './services/network-manager-collect.service';
 import { NetworkManagerHostService } from './services/network-manager-host.service';
+import { NetworkManagerModuleApi } from './services/network-manager-module-api.service';
 import { NetworkManagerService } from './services/network-manager.service';
 
 export const NETWORK_MANAGER_CONTRIBUTOR_KEY = NETWORK_MANAGER_MODULE_KEY;
 
 /**
  * Network Manager add-on contributor: firewall, interfaces, routes, forwarding and NAT of a service's server (API,
- * entities, collect job and the add-on module). Host access goes through the global NodeExecutionService.
+ * entities, collect job and the add-on module). Host access goes through the global NodeExecutionService. Other
+ * modules import this module and inject {@link NetworkManagerModuleApi} for owned rows and readiness.
  */
 @Module({
   imports: [
@@ -70,8 +72,10 @@ export const NETWORK_MANAGER_CONTRIBUTOR_KEY = NETWORK_MANAGER_MODULE_KEY;
     NetworkManagerHostService,
     NetworkManagerService,
     NetworkManagerCollectService,
+    NetworkManagerModuleApi,
   ],
-  exports: [NetworkManagerService],
+  // NetworkManagerModuleApi: internal API for other add-on modules (owned rows, readiness, detection).
+  exports: [NetworkManagerService, NetworkManagerModuleApi],
 })
 export class NetworkManagerContributorModule implements OnModuleInit {
   constructor(

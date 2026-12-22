@@ -355,7 +355,11 @@ export class ServicePlansController {
                 currency,
               ),
           mandatory: mandatoryIds.has(addon.id),
-          childAddons: childrenOf(addon.id).map((link) => ({ addonId: link.addonId, mandatory: link.mandatory })),
+          childAddons: childrenOf(addon.id).map((link) => ({
+            addonId: link.addonId,
+            mandatory: link.mandatory,
+            ...(link.dependency ? { dependency: true } : {}),
+          })),
           ...(allowedSet.has(addon.id) ? {} : { onlyAsChild: true }),
           compatibleProviders: addon.compatibleProviders ?? [],
           compatibleOsImages: addon.compatibleOsImages ?? [],

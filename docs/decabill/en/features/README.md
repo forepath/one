@@ -43,6 +43,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Antivirus](./antivirus.md)** ClamAV on the server: signature database, on-demand and scheduled scans, quarantine
 - **[Update Manager](./update-manager.md)** Package managers of the server: pending updates, upgrades, holds, automatic updates and reboots
 - **[Network Manager](./network-manager.md)** Firewall rules, interfaces, addresses, routes and NAT of the server with automatic rollback
+- **[Interconnect](./interconnect.md)** Private networks across a customer's servers and devices: WireGuard mesh or hub and spoke, dynamic routing, peering between customers
 - **[Service metrics](./service-metrics.md)** Standard charts from providers and add-ons in the Monitoring section of a service
 - **[Node agent](./node-agent.md)** Agent on provisioned servers: scripts and later operations over an outbound, end-to-end encrypted connection instead of cloud-init and SSH
 - **Scripts** Admin-managed Docker templates for the custom service kind
@@ -475,6 +476,17 @@ Firewall and network administration of the service's server.
 - Interfaces, secondary addresses, static routes, IP forwarding and NAT
 - Every change rolls back automatically unless Decabill reaches the server again; SSH and agent ports are protected
 - `firewall_rule.*` and `network_change.*` webhooks; scopes `network:*`
+
+### [Interconnect](./interconnect.md)
+
+Private networks across several services of a customer, in their own **Networks** area of the sidebar.
+
+**Key Capabilities**:
+
+- WireGuard full mesh or hub and spoke, optional GRE, gretap or VXLAN links (flagged unencrypted); private provider networks used automatically
+- External devices with keys generated in the browser (configuration download and QR code), transit-only pre-shared keys
+- Ordered mesh policy, announced subnets, dynamic routing with FRR (OSPF, BGP, BFD) and peering between customers by single-use invitation
+- Requires the Network Manager (`requiredModules`, non-blocking join); `interconnect_network.*`, `interconnect_member.*`, `interconnect_link.*` and `interconnect_peering.*` webhooks; scopes `interconnect:*`
 
 ### [Service metrics](./service-metrics.md)
 

@@ -2361,7 +2361,28 @@
         <source>Paddle covers checkout terms as merchant of record but offers no contract drafting or signature collection for your own agreements.</source>
       </trans-unit>
       <trans-unit id="featureDecabillHome-howPointServerTools" datatype="html">
-        <source>Servers come with containers, antivirus, system updates and firewall management built in</source>
+        <source>Servers come with containers, antivirus, system updates, firewall management and private networking built in</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshBadge" datatype="html">
+        <source>Interconnect add-on</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshTitle" datatype="html">
+        <source>Private mesh networking between servers</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshLead" datatype="html">
+        <source>Servers you sell can join an encrypted WireGuard mesh, across regions and providers, without any setup at the provider.</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint1" datatype="html">
+        <source>Hub and gateway roles, with subnets announced into the mesh</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint2" datatype="html">
+        <source>Laptops and other external devices join through a downloadable configuration or QR code</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint3" datatype="html">
+        <source>Optional dynamic routing with OSPF and BGP, and peering with networks of other customers</source>
+      </trans-unit>
+      <trans-unit id="featureDecabillCloud-infraMeshPoint4" datatype="html">
+        <source>Firewall rules are applied for you, with an automatic rollback if a change cuts the connection</source>
       </trans-unit>
       <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
         <source> Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>

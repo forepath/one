@@ -1,0 +1,5 @@
+{{#if greetingFallback}}{{{t "email.common.greetingFallback"}}}{{else}}{{{t "email.common.greeting" name=recipientName}}}{{/if}}
+
+{{#if peerNetworkName}}{{{t "email.interconnectPeeringRevoked.body" networkName=networkName peerNetworkName=peerNetworkName}}}{{else}}{{{t "email.interconnectPeeringRevoked.bodyPlain" networkName=networkName}}}{{/if}}
+
+{{{t "email.interconnectPeeringRevoked.action"}}}
