@@ -1,10 +1,13 @@
 // Hero background (contour field) lives in the shared `ui-components/styles/_landing.scss`.
 
-// The page is only the hero: keep the footer below the fold on tall screens instead of directly under a short hero.
-.not-found-hero {
-  min-height: 60vh;
+// The page is only the hero: give it some height so the footer does not sit directly under a short hero. The height
+// and the vertical centering go on the container, not the section: the grid separator lines are drawn from the
+// container's height plus the section padding, so the container has to fill the section.
+.not-found-hero .grid-section__container {
+  min-height: 40vh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .hero-lead {

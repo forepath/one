@@ -4410,10 +4410,6 @@
         <source>Unlock</source>
         <target>Entsperren</target>
       </trans-unit>
-      <trans-unit id="sharedFeatureLandingpageNotFound-eyebrow" datatype="html">
-        <source>Error 404</source>
-        <target>Fehler 404</target>
-      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
         <source>Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
         <target>Seite <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>nicht gefunden<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></target>

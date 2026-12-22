@@ -2363,9 +2363,6 @@
       <trans-unit id="featureDecabillHome-howPointServerTools" datatype="html">
         <source>Servers come with containers, antivirus, system updates and firewall management built in</source>
       </trans-unit>
-      <trans-unit id="sharedFeatureLandingpageNotFound-eyebrow" datatype="html">
-        <source>Error 404</source>
-        </trans-unit>
       <trans-unit id="sharedFeatureLandingpageNotFound-heroTitle" datatype="html">
         <source> Page <x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;text-primary&quot;&gt;"/>not found<x id="CLOSE_TAG_SPAN" ctype="x-span" equiv-text="&lt;/span&gt;"/></source>
         </trans-unit>
