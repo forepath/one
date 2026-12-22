@@ -11,21 +11,6 @@
       data-testid="dns-zones-no-provider"
     />
   }
-  @if (notice(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [dismissible]="true"
-      [message]="message"
-      (closed)="notice.set(null)"
-      data-testid="dns-zones-notice"
-    />
-  }
-  @if (mutationError(); as err) {
-    @if (!createOpen() && !editOpen() && !deleteOpen()) {
-      <fpc-alert [flush]="true" variant="danger" [message]="err" />
-    }
-  }
 
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -97,7 +82,7 @@
 
 <fpc-modal [(open)]="createOpen" size="lg" [title]="createLabel" data-testid="dns-zones-create-modal">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -212,7 +197,7 @@
 
 <fpc-modal [(open)]="editOpen" [title]="editTitle" size="lg" data-testid="dns-zones-edit-modal">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   @if (editZone(); as zone) {
     <fpc-item-card
@@ -332,7 +317,7 @@
           </fpc-list-editor>
           @if (!offersValid()) {
             <fpc-alert
-              class="d-block mt-2"
+              flush
               variant="warning"
               i18n-message="@@featureDnsZones-offersDuplicate"
               message="Each plan may only be listed once."
@@ -378,7 +363,7 @@
     }
   }
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="danger" [disabled]="mutating()" [loading]="mutating()" (clicked)="confirmDelete()">

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject } from 'rxjs';
 
 import { UpdateManagerFacade } from '../state/update-manager.facade';
@@ -13,6 +14,7 @@ describe('UpdateManagerTabComponent', () => {
     selected: UpdateManagerSelection | null,
     runs: UpdateManagerRun[] = [],
   ) {
+    const notify = { success: jest.fn(), error: jest.fn(), info: jest.fn(), warning: jest.fn(), result: jest.fn() };
     const facade = {
       overview$: new BehaviorSubject(overview),
       runs$: new BehaviorSubject(runs),
@@ -27,7 +29,8 @@ describe('UpdateManagerTabComponent', () => {
       loadingHistory$: new BehaviorSubject(false),
       loadingRunDetail$: new BehaviorSubject(false),
       pendingAction$: new BehaviorSubject(null),
-      actionError$: new BehaviorSubject(null),
+      actionError$: new BehaviorSubject<string | null>(null),
+      runDetailError$: new BehaviorSubject<string | null>(null),
       rebootScheduledAt$: new BehaviorSubject(null),
       error$: new BehaviorSubject(null),
       enter: jest.fn(),
@@ -41,7 +44,10 @@ describe('UpdateManagerTabComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [UpdateManagerTabComponent],
-      providers: [{ provide: UpdateManagerFacade, useValue: facade }],
+      providers: [
+        { provide: UpdateManagerFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
+      ],
     });
 
     const fixture = TestBed.createComponent(UpdateManagerTabComponent);
@@ -54,8 +60,20 @@ describe('UpdateManagerTabComponent', () => {
     const element = fixture.nativeElement as HTMLElement;
     const byTestId = (id: string) => element.querySelector(`[data-testid="${id}"]`);
 
-    return { fixture, facade, element, byTestId, component: fixture.componentInstance };
+    return { fixture, facade, notify, element, byTestId, component: fixture.componentInstance };
   }
+
+  it('toasts a task that could not be started and shows run load errors inline', () => {
+    const { fixture, facade, notify, byTestId } = setup(OVERVIEW, { type: 'run', id: RUN.id }, [RUN]);
+
+    facade.actionError$.next('Another task runs');
+    facade.runDetailError$.next('Run not found');
+    fixture.detectChanges();
+
+    expect(notify.error).toHaveBeenCalledWith('Another task runs');
+    expect(facade.dismissActionError).toHaveBeenCalled();
+    expect(byTestId('update-manager-run-error')?.textContent).toContain('Run not found');
+  });
 
   it('enters the store and shows the list full width when nothing is open', () => {
     const { facade, byTestId, element } = setup(OVERVIEW, null, [{ ...RUN, status: 'completed' }]);

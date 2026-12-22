@@ -25,7 +25,9 @@ import {
   type InventoryStock,
   type InventoryWarehouse,
   type InventoryWarehouseInput,
+  type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -74,6 +76,7 @@ import {
   type InventoryMoveLocation,
   type InventoryMoveMode,
 } from '../inventory-move-dialog/inventory-move-dialog.component';
+import { type InventoryMutationKind, watchInventoryModalSuccess } from '../inventory-mutation-feedback';
 import { InventoryNavComponent } from '../inventory-nav/inventory-nav.component';
 import { InventoryPropertyStickerComponent } from '../inventory-property-sticker/inventory-property-sticker.component';
 import { InventoryRouteCellComponent } from '../inventory-route-cell/inventory-route-cell.component';
@@ -124,6 +127,7 @@ type CompartmentForm = { id: string | null; code: string; name: string; descript
 })
 export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
   readonly facade = inject(InventoryFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminInventoryService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -402,6 +406,9 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
   readonly moveTarget = signal<InventoryMoveLocation | null>(null);
   readonly movementTypeLabels = INVENTORY_MOVEMENT_TYPE_LABELS;
 
+  /** The write this component started last (names its success toast). */
+  private lastMutationKind: InventoryMutationKind | null = null;
+
   constructor() {
     // Compartments of the selected warehouse (replace-page).
     effect(() => {
@@ -500,10 +507,26 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
       untracked(() => this.loadPlacementMovements(placement, page, pageSize, search));
     });
 
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.warehouseModalOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.warehouseModalOpen,
+      destroyRef: this.destroyRef,
+    });
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.compartmentModalOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
       destroyRef: this.destroyRef,
     });
     watchBillingMutationModalClose({
@@ -512,10 +535,26 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
       open: this.compartmentModalOpen,
       destroyRef: this.destroyRef,
     });
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.addArticleModalOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.addArticleModalOpen,
+      destroyRef: this.destroyRef,
+    });
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.confirmDeleteOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
       destroyRef: this.destroyRef,
     });
     watchBillingMutationModalClose({
@@ -658,7 +697,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
 
     if (!dto.code.trim() || !dto.name.trim()) return;
 
-    this.facade.mutate({ kind: 'saveWarehouse', id: id ?? undefined, dto });
+    this.mutate({ kind: 'saveWarehouse', id: id ?? undefined, dto });
   }
 
   onWarehouseAction(row: InventoryWarehouse, action: string): void {
@@ -685,7 +724,7 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
 
     const dto: InventoryCompartmentInput = { ...form };
 
-    this.facade.mutate({ kind: 'saveCompartment', warehouseId, id: id ?? undefined, dto });
+    this.mutate({ kind: 'saveCompartment', warehouseId, id: id ?? undefined, dto });
   }
 
   onCompartmentAction(row: InventoryCompartment, action: string): void {
@@ -728,12 +767,12 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
     }
 
     if (quantity > 0) {
-      this.facade.mutate({
+      this.mutate({
         kind: 'putaway',
         dto: { articleId, targetCompartmentId: compartmentId, quantity, reason: 'receipt' },
       });
     } else {
-      this.facade.mutate({ kind: 'createPlacement', articleId, compartmentId });
+      this.mutate({ kind: 'createPlacement', articleId, compartmentId });
     }
   }
 
@@ -837,9 +876,9 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
 
     if (!target) return;
 
-    if (target.kind === 'warehouse') this.facade.mutate({ kind: 'deleteWarehouse', id: target.id });
-    else if (target.kind === 'compartment') this.facade.mutate({ kind: 'deleteCompartment', id: target.id });
-    else this.facade.mutate({ kind: 'deletePlacement', id: target.id });
+    if (target.kind === 'warehouse') this.mutate({ kind: 'deleteWarehouse', id: target.id });
+    else if (target.kind === 'compartment') this.mutate({ kind: 'deleteCompartment', id: target.id });
+    else this.mutate({ kind: 'deletePlacement', id: target.id });
   }
 
   private afterDelete(): void {
@@ -879,5 +918,10 @@ export class InventoryWarehousesPageComponent implements OnInit, OnDestroy {
 
   private emptyCompartmentForm(): CompartmentForm {
     return { id: null, code: '', name: '', description: '', isActive: true };
+  }
+
+  private mutate(mutation: InventoryMutation): void {
+    this.lastMutationKind = mutation.kind;
+    this.facade.mutate(mutation);
   }
 }

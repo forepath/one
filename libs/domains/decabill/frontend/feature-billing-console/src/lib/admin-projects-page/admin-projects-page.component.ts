@@ -22,8 +22,8 @@ import {
   type UpdateAdminProjectDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
@@ -84,6 +84,7 @@ import {
   type DbBulkResult,
   DB_DL_EDIT,
 } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { projectState } from '../shared/table-states';
 import { VehicleBadgeRowComponent } from '../vehicles/vehicle-badge-row/vehicle-badge-row.component';
@@ -111,7 +112,6 @@ type AdminProjectsTab = 'statistics' | 'projects';
     BillingAdminUserSelectComponent,
     CatalogCurrencyPricesComponent,
     CurrencySelectComponent,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -157,6 +157,7 @@ export class AdminProjectsPageComponent implements OnInit {
   readonly searchPlaceholder = $localize`:@@featureAdminProjects-searchPlaceholder:Search projects`;
 
   readonly facade = inject(ProjectsFacade);
+  private readonly notify = inject(NotifyService);
   private readonly adminService = inject(AdminProjectsService);
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly destroyRef = inject(DestroyRef);
@@ -169,6 +170,7 @@ export class AdminProjectsPageComponent implements OnInit {
   readonly updating$ = this.facade.updating$;
   readonly deleting$ = this.facade.deleting$;
   readonly error$ = this.facade.error$;
+  readonly mutationError$ = this.facade.mutationError$;
   readonly projects = toSignal(this.facade.adminProjects$, { initialValue: [] as AdminProjectListItem[] });
   readonly total = toSignal(this.facade.adminTotal$, { initialValue: 0 });
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
@@ -250,7 +252,6 @@ export class AdminProjectsPageComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedProjects = computed(() => {
     const ids = new Set(this.selected());
 
@@ -383,7 +384,7 @@ export class AdminProjectsPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.reloadAll();
   }
@@ -594,9 +595,20 @@ export class AdminProjectsPageComponent implements OnInit {
   private registerModalCloseWatchers(): void {
     const reload = (): void => this.reloadAll();
 
+    // The project dialogs show no inline error: failed creates / saves / deletes become error toasts (the dialog stays
+    // open). Success toasts come from the close watchers below.
+    for (const loading$ of [this.creating$, this.updating$, this.deleting$]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.mutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -606,23 +618,28 @@ export class AdminProjectsPageComponent implements OnInit {
         this.createTravelPricePerHourInput = null;
         this.resetCreateCurrencyState();
         reload();
+        this.notify.success($localize`:@@featureAdminProjects-toastCreated:The project was created.`);
       },
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
-      onSuccess: reload,
+      onSuccess: () => {
+        reload();
+        this.notify.success($localize`:@@featureAdminProjects-toastSaved:The project was saved.`);
+      },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.projectToDelete = null;
         reload();
+        this.notify.success($localize`:@@featureAdminProjects-toastDeleted:The project was deleted.`);
       },
     });
   }

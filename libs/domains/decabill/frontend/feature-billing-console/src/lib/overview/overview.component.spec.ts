@@ -14,6 +14,7 @@ import {
   SubscriptionsFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
 
 import { OverviewComponent } from './overview.component';
@@ -60,8 +61,17 @@ const instance = (sub: string, status: string) => ({
 describe('OverviewComponent (cloud instances bulk actions)', () => {
   let service: Record<string, jest.Mock>;
   let component: OverviewComponent;
+  let notify: Record<string, jest.Mock>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     service = { startServer: jest.fn(), stopServer: jest.fn(), restartServer: jest.fn() };
     TestBed.configureTestingModule({
       providers: [
@@ -86,6 +96,7 @@ describe('OverviewComponent (cloud instances bulk actions)', () => {
         { provide: InvoicesFacade, useValue: stub() },
         { provide: ShopFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new OverviewComponent());
@@ -101,8 +112,10 @@ describe('OverviewComponent (cloud instances bulk actions)', () => {
 
     expect(service['stopServer']).toHaveBeenCalledTimes(2);
     expect(service['stopServer']).toHaveBeenCalledWith('a', 'item-a');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    const summary = notify['result'].mock.calls[0][0];
+
+    expect(summary.message).toContain('1 done');
+    expect(summary.message).toContain('1 not allowed');
     expect(component.selected()).toEqual([]);
   });
 
@@ -114,7 +127,7 @@ describe('OverviewComponent (cloud instances bulk actions)', () => {
 
     expect(service['startServer']).toHaveBeenCalledTimes(1);
     expect(service['startServer']).toHaveBeenCalledWith('c', 'item-c');
-    expect(component.bulkResult()?.tone).toBe('success');
+    expect(notify['result']).toHaveBeenCalledWith(expect.objectContaining({ tone: 'success' }));
   });
 });
 

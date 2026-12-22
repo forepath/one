@@ -5,6 +5,7 @@ export * from './lib/interceptors/tenant.interceptor';
 export * from './lib/types/billing.types';
 export * from './lib/types/suppliers.types';
 export * from './lib/types/employees.types';
+export * from './lib/types/notification-preferences.types';
 export * from './lib/types/profile-detail.types';
 export * from './lib/types/promotions.types';
 export * from './lib/types/shipping.types';
@@ -56,6 +57,7 @@ export * from './lib/services/admin-billing.service';
 export * from './lib/services/admin-customer-profiles.service';
 export * from './lib/services/admin-supplier-profiles.service';
 export * from './lib/services/admin-employee-profiles.service';
+export * from './lib/services/notification-preferences.service';
 export * from './lib/services/admin-supplier-invoices.service';
 export * from './lib/services/promotions.service';
 export * from './lib/services/admin-promotions.service';
@@ -214,6 +216,11 @@ export * from './lib/state/employee-profile/employee-profile.effects';
 export * from './lib/state/employee-profile/employee-profile.facade';
 export * from './lib/state/employee-profile/employee-profile.reducer';
 export * from './lib/state/employee-profile/employee-profile.selectors';
+export * from './lib/state/notification-preferences/notification-preferences.actions';
+export * from './lib/state/notification-preferences/notification-preferences.effects';
+export * from './lib/state/notification-preferences/notification-preferences.facade';
+export * from './lib/state/notification-preferences/notification-preferences.reducer';
+export * from './lib/state/notification-preferences/notification-preferences.selectors';
 
 // Admin Supplier Invoice Manager State
 export * from './lib/state/admin-supplier-invoice-manager/admin-supplier-invoice-manager.actions';

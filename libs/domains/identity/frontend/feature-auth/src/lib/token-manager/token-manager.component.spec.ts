@@ -12,6 +12,7 @@ import {
   type PersonalAccessTokenResponseDto,
   type TwoFactorStatus,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { filterFpcCheckPickerItems } from '@forepath/shared/frontend/ui-components';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -35,6 +36,7 @@ describe('IdentityTokenManagerComponent', () => {
   let fixture: ComponentFixture<IdentityTokenManagerComponent>;
   let facade: Record<string, unknown>;
   let authService: { revokePersonalAccessToken: jest.Mock };
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
   let authFacade: {
     twoFactorStatus$: BehaviorSubject<TwoFactorStatus | null>;
     loadTwoFactorStatus: jest.Mock;
@@ -49,6 +51,7 @@ describe('IdentityTokenManagerComponent', () => {
       providers: [
         { provide: PersonalAccessTokensFacade, useValue: facade },
         { provide: AuthService, useValue: authService },
+        { provide: NotifyService, useValue: notify },
         { provide: AuthenticationFacade, useValue: authFacade },
         { provide: IDENTITY_AUTH_ENVIRONMENT, useValue: createMockIdentityAuthEnvironment({ authentication }) },
         { provide: Router, useValue: { url: '/settings/tokens' } },
@@ -68,6 +71,7 @@ describe('IdentityTokenManagerComponent', () => {
       ]),
       loading$: new BehaviorSubject(false),
       error$: new BehaviorSubject(null),
+      mutationError$: new BehaviorSubject(null),
       saving$: new BehaviorSubject(false),
       revoking$: new BehaviorSubject(false),
       scopes$: new BehaviorSubject([]),
@@ -80,7 +84,9 @@ describe('IdentityTokenManagerComponent', () => {
       loadScopes: jest.fn(),
       clearCreatedPlaintext: jest.fn(),
       create: jest.fn(),
+      clearError: jest.fn(),
     };
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn() };
     authFacade = {
       twoFactorStatus$: new BehaviorSubject<TwoFactorStatus | null>(null),
       loadTwoFactorStatus: jest.fn(),
@@ -116,11 +122,26 @@ describe('IdentityTokenManagerComponent', () => {
     expect(authService.revokePersonalAccessToken).toHaveBeenCalledTimes(2);
     expect(authService.revokePersonalAccessToken).toHaveBeenCalledWith('t-1');
     expect(authService.revokePersonalAccessToken).toHaveBeenCalledWith('t-2');
-    expect(component.bulkResult()?.tone).toBe('warning');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result.mock.calls[0][0].tone).toBe('warning');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 done');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 not allowed');
     expect(component.selectedTokenIds()).toEqual(['t-2']);
     expect(facade['load']).toHaveBeenCalledTimes(2);
+    expect(el().querySelector('[data-testid="token-manager-bulk-result"]')).toBeNull();
+  });
+
+  it('toasts the outcome of a single revoke', () => {
+    const revoking$ = facade['revoking$'] as BehaviorSubject<boolean>;
+    const mutationError$ = facade['mutationError$'] as BehaviorSubject<string | null>;
+
+    revoking$.next(true);
+    revoking$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Token revoked.');
+
+    revoking$.next(true);
+    mutationError$.next('not allowed');
+    revoking$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('not allowed');
   });
   it('lets the shared picker select the shown scopes and keeps scopes the picker does not list', () => {
     const component = fixture.componentInstance;

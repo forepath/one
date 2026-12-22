@@ -2,16 +2,6 @@
   @if (!embedded()) {
     <fpc-page-header [title]="pageTitle" />
   }
-  @if (downloadError(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="danger"
-      [message]="message"
-      dismissible
-      (closed)="downloadError.set(null)"
-      data-testid="download-error"
-    />
-  }
 
   <div class="flex-grow-1 d-flex flex-column min-h-0 w-100 h-100 overflow-hidden">
     @if (error$ | async; as err) {
@@ -59,17 +49,6 @@
         </fpc-summary-card>
       </fpc-summary-bar>
       <framework-fx-notice [unconverted]="statistics()?.unconverted" />
-    }
-
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="admin-offers-bulk-result"
-      />
     }
 
     <!-- Phone: one column at a time; md and up show Statistics and Offers side by side (as billing admin). -->
@@ -460,7 +439,7 @@
   />
   <hr />
   @if (acceptError(); as message) {
-    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   @if (pendingAccept(); as offer) {
     <framework-customer-references-order-form
@@ -573,6 +552,9 @@
 </fpc-confirm-dialog>
 
 <fpc-modal [(open)]="createModalOpen" size="lg" i18n-title="@@featureAdminOffers-createTitle" title="Create offer">
+  @if (mutationError$ | async; as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-offers-create-error" />
+  }
   <fpc-item-card
     class="d-block mb-3"
     title="Details"
@@ -665,6 +647,9 @@
 </fpc-modal>
 
 <fpc-modal [(open)]="editModalOpen" size="lg" i18n-title="@@featureAdminOffers-editTitle" title="Edit offer">
+  @if (mutationError$ | async; as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-offers-edit-error" />
+  }
   @if (editDetailLoading) {
     <div class="d-flex justify-content-center p-4">
       <fpc-spinner variant="primary" />
@@ -786,7 +771,7 @@
   title="Audit history"
 >
   @if (auditLogsError$ | async; as auditErr) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="auditErr" />
+    <fpc-alert flush variant="danger" [message]="auditErr" />
   }
   @if (auditOfferId()) {
     <fpc-item-card

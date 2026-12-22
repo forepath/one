@@ -18,6 +18,7 @@ import {
   normalizeInventoryError,
   type Shipment,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -66,6 +67,7 @@ export class AddToShipmentDialogComponent {
   private readonly facade = inject(AdminShipmentsFacade);
   private readonly service = inject(AdminShipmentsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly title = $localize`:@@featureShipmentsAdmin-addToShipment:Add to shipment`;
   readonly newShipmentLabel = $localize`:@@featureShipmentsAdmin-newShipment:New shipment`;
@@ -90,6 +92,7 @@ export class AddToShipmentDialogComponent {
         if (!this.submitted) return;
 
         this.submitted = false;
+        this.notify.success($localize`:@@featureShipmentsAdmin-addedToast:Added to the shipment.`);
         this.added.emit();
       },
     });

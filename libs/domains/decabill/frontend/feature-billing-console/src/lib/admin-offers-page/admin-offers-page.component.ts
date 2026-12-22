@@ -31,6 +31,7 @@ import {
   type HeldOfferInvoice,
   type OfferStatisticsSeriesPoint,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -159,6 +160,7 @@ import {
 import { billingDownloadErrorMessage } from '../shared/download-error';
 import { FxNoticeComponent } from '../shared/fx-notice/fx-notice.component';
 import { invoiceTaxItems } from '../shared/invoice-totals';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { offerState } from '../shared/table-states';
 
@@ -260,6 +262,7 @@ export class AdminOffersPageComponent implements OnInit {
   readonly previewOfferModalOpen = signal(false);
 
   private readonly facade = inject(AdminOffersFacade);
+  private readonly notify = inject(NotifyService);
   private readonly adminOffersService = inject(AdminOffersService);
   private readonly customerReferencesService = inject(CustomerReferencesService);
   private readonly adminBillingService = inject(AdminBillingService);
@@ -344,7 +347,10 @@ export class AdminOffersPageComponent implements OnInit {
   readonly offers$ = this.facade.offers$;
   readonly loading$ = this.facade.loading$;
   readonly mutating$ = this.facade.mutating$;
+  /** Load failures of the list (page-level alert). */
   readonly error$ = this.facade.error$;
+  /** Failures of mutations: inline in the create / edit / delete dialogs, a toast otherwise. */
+  readonly mutationError$ = this.facade.mutationError$;
   readonly statistics$ = this.facade.statistics$;
   readonly statisticsLoading$ = this.facade.statisticsLoading$;
   readonly draftCountLabel = $localize`:@@featureAdminOffers-draftCount:Draft`;
@@ -508,7 +514,6 @@ export class AdminOffersPageComponent implements OnInit {
   readonly deleteDraftsLabel = $localize`:@@featureAdminOffers-bulkDeleteDrafts:Delete drafts`;
 
   readonly selected = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly pendingBulk = signal<'revoke' | 'delete' | null>(null);
   readonly selectedOffers = computed(() => {
     const ids = new Set(this.selected());
@@ -700,7 +705,7 @@ export class AdminOffersPageComponent implements OnInit {
 
     watchBillingMutationModalClose({
       loading$: this.facade.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -710,18 +715,93 @@ export class AdminOffersPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.facade.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
     });
     watchBillingMutationModalClose({
       loading$: this.facade.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.selectedOffer = null;
       },
+    });
+    this.watchMutationToasts();
+  }
+
+  /** The last send-like action (send, mark sent, send confirmation): names its success toast. */
+  private sendKind: 'send' | 'mark-sent' | 'confirmation' = 'send';
+  /** The last held-invoice action: names its success toast. */
+  private invoicingKind: 'issue' | 'reschedule' = 'issue';
+  /** The last recorded customer answer: names its success toast. */
+  private respondingKind: 'accept' | 'decline' = 'accept';
+
+  /**
+   * Outcome toasts: dialogs that stay open while the request runs (create, edit, delete) keep their errors inline and
+   * toast the success after closing; actions confirmed in a dialog that closes right away toast both.
+   */
+  private watchMutationToasts(): void {
+    const base = { error$: this.mutationError$, notify: this.notify, destroyRef: this.destroyRef };
+
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.creating$,
+      inline: () => this.createModalOpen(),
+      success: $localize`:@@featureAdminOffers-toastCreated:The offer was created.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.updating$,
+      inline: () => this.editModalOpen(),
+      success: $localize`:@@featureAdminOffers-toastUpdated:The offer was saved.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.deleting$,
+      inline: () => this.deleteModalOpen(),
+      success: $localize`:@@featureAdminOffers-toastDeleted:The draft offer was deleted.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.archiving$,
+      success: $localize`:@@featureAdminOffers-toastArchived:The offer was archived.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.sending$,
+      success: () => {
+        switch (this.sendKind) {
+          case 'mark-sent':
+            return $localize`:@@featureAdminOffers-toastMarkedSent:The offer was marked as sent.`;
+          case 'confirmation':
+            return $localize`:@@featureAdminOffers-toastConfirmationSent:The order confirmation was sent.`;
+          default:
+            return $localize`:@@featureAdminOffers-toastSent:The offer was sent.`;
+        }
+      },
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.invoicing$,
+      success: () =>
+        this.invoicingKind === 'issue'
+          ? $localize`:@@featureAdminOffers-toastHeldInvoiceIssued:The held invoice was issued.`
+          : $localize`:@@featureAdminOffers-toastHeldInvoiceRescheduled:The release of the held invoice was changed.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.revoking$,
+      success: $localize`:@@featureAdminOffers-toastRevoked:The offer was revoked.`,
+    });
+    watchMutationFeedback({
+      ...base,
+      loading$: this.facade.responding$,
+      success: () =>
+        this.respondingKind === 'accept'
+          ? $localize`:@@featureAdminOffers-toastAccepted:The offer was accepted for the customer.`
+          : $localize`:@@featureAdminOffers-toastDeclined:The offer was declined for the customer.`,
     });
   }
 
@@ -783,7 +863,7 @@ export class AdminOffersPageComponent implements OnInit {
   }
 
   /**
-   * Archives the drafts of the archive dialog: one row through the store (errors show on the page), several as a bulk
+   * Archives the drafts of the archive dialog: one row through the store (outcome as a toast), several as a bulk
    * run (one `POST /admin/billing/offers/:id/archive` per draft, per-item result).
    */
   async confirmArchive(): Promise<void> {
@@ -830,6 +910,8 @@ export class AdminOffersPageComponent implements OnInit {
 
     this.pendingSend.set(null);
 
+    this.sendKind = 'send';
+
     if (offer) this.facade.sendOffer(offer.id, this.sendChannel() === 'letter' ? 'letter' : 'email');
   }
 
@@ -845,6 +927,8 @@ export class AdminOffersPageComponent implements OnInit {
     const offer = this.pendingSendConfirmation();
 
     this.pendingSendConfirmation.set(null);
+
+    this.sendKind = 'confirmation';
 
     if (offer) {
       this.facade.sendOfferConfirmation(offer.id, this.sendConfirmationChannel() === 'letter' ? 'letter' : 'email');
@@ -862,6 +946,8 @@ export class AdminOffersPageComponent implements OnInit {
     const pending = this.pendingIssueHeld();
 
     this.pendingIssueHeld.set(null);
+
+    this.invoicingKind = 'issue';
 
     if (pending) {
       this.facade.issueHeldInvoice(pending.offer.id, pending.invoice.invoiceId, {
@@ -889,6 +975,7 @@ export class AdminOffersPageComponent implements OnInit {
 
     const date = this.rescheduleDate();
 
+    this.invoicingKind = 'reschedule';
     this.facade.rescheduleHeldInvoice(pending.offer.id, pending.invoice.invoiceId, {
       // Start of the chosen (local) day: the release job issues it with its next run on that day.
       scheduledIssueAt: this.rescheduleHoldManually || !date ? null : new Date(`${date}T00:00:00`).toISOString(),
@@ -937,6 +1024,8 @@ export class AdminOffersPageComponent implements OnInit {
     const offer = this.pendingMarkSent();
 
     this.pendingMarkSent.set(null);
+
+    this.sendKind = 'mark-sent';
 
     if (offer) this.facade.markOfferSent(offer.id, this.markSentAt() ? { sentAt: this.markSentAt() } : {});
   }
@@ -987,6 +1076,7 @@ export class AdminOffersPageComponent implements OnInit {
     const document = this.acceptDocument();
     const accept = () => {
       this.pendingAccept.set(null);
+      this.respondingKind = 'accept';
       this.facade.acceptOffer(offer.id, {
         notifyCustomer: this.acceptNotifyCustomer,
         notifyInvoices: this.acceptNotifyInvoices,
@@ -1034,6 +1124,8 @@ export class AdminOffersPageComponent implements OnInit {
 
     this.pendingDecline.set(null);
 
+    this.respondingKind = 'decline';
+
     if (offer) this.facade.declineOffer(offer.id, { notifyCustomer: this.declineNotifyCustomer });
   }
 
@@ -1070,7 +1162,7 @@ export class AdminOffersPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.paging.reload();
     this.loadStatistics();
@@ -1109,6 +1201,7 @@ export class AdminOffersPageComponent implements OnInit {
     // Embedded the customer is preset (the profile's customer, no picker).
     this.createUserId = this.embeddedUserId() ?? '';
     this.createLineItems = [createEmptyOfferFormLine()];
+    this.facade.clearMutationError();
     showBillingModal(this.createModalOpen);
     queueMicrotask(() => this.createOfferUserSelect?.reset());
   }
@@ -1129,6 +1222,7 @@ export class AdminOffersPageComponent implements OnInit {
     this.editNote = '';
     this.editReferences.set(emptyCustomerReferencesForm());
     this.editReferenceRequired = false;
+    this.facade.clearMutationError();
     showBillingModal(this.editModalOpen);
 
     this.adminOffersService
@@ -1161,6 +1255,7 @@ export class AdminOffersPageComponent implements OnInit {
 
   openDeleteModal(offer: AdminOfferListItem): void {
     this.selectedOffer = offer;
+    this.facade.clearMutationError();
     showBillingModal(this.deleteModalOpen);
   }
 
@@ -1361,7 +1456,6 @@ export class AdminOffersPageComponent implements OnInit {
   }
 
   private downloadPdfBlob(source: Observable<Blob>, filename: string): void {
-    this.downloadError.set(null);
     source.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
@@ -1372,12 +1466,9 @@ export class AdminOffersPageComponent implements OnInit {
         anchor.click();
         URL.revokeObjectURL(url);
       },
-      error: (error: unknown) => this.downloadError.set(billingDownloadErrorMessage(error)),
+      error: (error: unknown) => this.notify.error(billingDownloadErrorMessage(error)),
     });
   }
-
-  /** Last failed document download (spool job error or HTTP error). */
-  readonly downloadError = signal<string | null>(null);
 
   private loadStatistics(): void {
     // The statistics count all customers: not shown embedded.

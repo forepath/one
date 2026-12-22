@@ -20,6 +20,7 @@ import {
   type TemplateDefinition,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -97,6 +98,7 @@ export class DocumentTemplateEditorPageComponent implements DocumentUnsavedChang
   private readonly authFacade = inject(AuthenticationFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly id = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('id') ?? '',
@@ -110,7 +112,10 @@ export class DocumentTemplateEditorPageComponent implements DocumentUnsavedChang
   readonly loadingDetail = toSignal(this.facade.getLoadingDetail$(), { initialValue: false });
   readonly saving = toSignal(this.facade.getSaving$(), { initialValue: false });
   readonly publishing = toSignal(this.facade.getPublishing$(), { initialValue: false });
-  readonly error = toSignal(this.facade.getError$(), { initialValue: null });
+  private readonly loadError = toSignal(this.facade.getError$(), { initialValue: null });
+  private readonly mutationError = toSignal(this.facade.getMutationError$(), { initialValue: null });
+  /** The editor is the open form: load failures and failed saves / publishes stay inline above it. */
+  readonly error = computed(() => this.loadError() ?? this.mutationError());
   readonly versions = toSignal(this.facade.getVersions$(), { initialValue: [] });
   readonly versionsLoading = toSignal(this.facade.getVersionsLoading$(), { initialValue: false });
   readonly isAdmin = toSignal(this.authFacade.canAccessAdminOnlyAdministration$, { initialValue: false });
@@ -127,7 +132,6 @@ export class DocumentTemplateEditorPageComponent implements DocumentUnsavedChang
   readonly previewSnapshot = signal('');
   readonly previewLoading = signal(false);
   readonly previewError = signal<string | null>(null);
-  readonly downloadError = signal<string | null>(null);
 
   readonly dirty = computed(() => {
     const draft = this.draft();
@@ -205,13 +209,25 @@ export class DocumentTemplateEditorPageComponent implements DocumentUnsavedChang
 
         this.pendingSnapshot = null;
 
-        if (pending !== null && !this.error()) {
+        if (pending !== null && !this.mutationError()) {
           this.savedSnapshot.set(pending);
+
+          // A save that only runs ahead of the preview is not announced.
+          if (this.afterSave !== 'preview')
+            this.notify.success($localize`:@@featureDocumentsAuthoring-templateSavedToast:Template saved.`);
 
           if (this.afterSave === 'preview' || this.preview()) this.loadPreview();
         }
 
         this.afterSave = null;
+      });
+
+    this.facade
+      .getPublishing$()
+      .pipe(distinctUntilChanged(), pairwise(), takeUntilDestroyed(this.destroyRef))
+      .subscribe(([was, is]) => {
+        if (was && !is && !this.mutationError())
+          this.notify.success($localize`:@@featureDocumentsAuthoring-templatePublishedToast:Template published.`);
       });
   }
 
@@ -313,11 +329,10 @@ export class DocumentTemplateEditorPageComponent implements DocumentUnsavedChang
     const id = this.id();
     const version = this.versions().find((entry) => entry.id === event.versionId);
 
-    this.downloadError.set(null);
     this.service.downloadSpecimen(id, event.versionId, event.language).subscribe({
       next: (blob) =>
         saveDocumentBlob(blob, `${version?.number ?? 'template'}-v${version?.version ?? ''}-${event.language}.pdf`),
-      error: (error: unknown) => this.downloadError.set(documentRequestErrorMessage(error, this.specimenFailedText)),
+      error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.specimenFailedText)),
     });
   }
 

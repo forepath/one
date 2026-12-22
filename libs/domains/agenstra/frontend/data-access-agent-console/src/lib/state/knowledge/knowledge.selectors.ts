@@ -11,6 +11,7 @@ export const selectKnowledgeMutatingIds = createSelector(selectKnowledgeState, (
 export const selectKnowledgeRelationsLoading = createSelector(selectKnowledgeState, (state) => state.relationsLoading);
 export const selectKnowledgeActivityLoading = createSelector(selectKnowledgeState, (state) => state.activityLoading);
 export const selectKnowledgeError = createSelector(selectKnowledgeState, (state) => state.error);
+export const selectKnowledgeMutationError = createSelector(selectKnowledgeState, (s) => s.mutationError);
 export const selectKnowledgeSelectedNodeId = createSelector(selectKnowledgeState, (state) => state.selectedNodeId);
 export const selectKnowledgeRelations = createSelector(selectKnowledgeState, (state) => state.relations);
 export const selectKnowledgeActivity = createSelector(selectKnowledgeState, (state) => state.activity);

@@ -12,6 +12,10 @@ export const selectPersonalAccessTokensLoading = createSelector(
 );
 
 export const selectPersonalAccessTokensError = createSelector(selectPersonalAccessTokensState, (state) => state.error);
+export const selectPersonalAccessTokensMutationError = createSelector(
+  selectPersonalAccessTokensState,
+  (state) => state.mutationError,
+);
 
 export const selectPersonalAccessTokensSaving = createSelector(
   selectPersonalAccessTokensState,

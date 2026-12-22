@@ -26,17 +26,6 @@
     </fpc-button>
   </fpc-page-header>
 
-  @if (notice(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="notice.set(null)"
-      data-testid="signing-keys-notice"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"

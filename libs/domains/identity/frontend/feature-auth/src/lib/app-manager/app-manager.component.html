@@ -1,17 +1,6 @@
 <div class="app-manager-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="app-manager-bulk-result"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -25,7 +14,7 @@
     [loading]="loading() && apps().length === 0"
     refreshable
     (refresh)="onRefresh()"
-    [error]="formModalOpen() ? null : error()"
+    [error]="error()"
     selectable
     [(selected)]="selectedAppIds"
     [rowMenu]="appRowMenu"
@@ -127,8 +116,8 @@
   (closed)="cancelForm()"
 >
   <form (ngSubmit)="onSubmitForm()" data-testid="app-manager-form">
-    @if (error(); as message) {
-      <fpc-alert variant="danger" [message]="message" />
+    @if (mutationError(); as message) {
+      <fpc-alert flush variant="danger" [message]="message" data-testid="app-manager-form-error" />
     }
     <fpc-item-card
       class="d-block mb-3"
@@ -264,7 +253,7 @@
       </fpc-button>
     </div>
     @if (lastSecret(); as secret) {
-      <fpc-alert variant="warning">
+      <fpc-alert flush variant="warning">
         <div class="fw-semibold mb-2" i18n="@@featureAppManager-secretLabel">App secret</div>
         <p class="mb-2" i18n="@@featureAppManager-secretHint">
           Copy this secret now. It will not be shown again; only a hash is stored.

@@ -25,11 +25,17 @@ import {
   usesStaticCredential,
 } from '@forepath/identity/frontend';
 import { ActionCenterFacade } from '@forepath/shared/frontend/data-access-action-center';
+import { NotificationCenterFacade } from '@forepath/shared/frontend/data-access-notification-center';
 import { AdminUpdatesFacade } from '@forepath/shared/frontend/data-access-updates';
 import {
   ActionCenterPanelComponent,
   ActionCenterToggleComponent,
 } from '@forepath/shared/frontend/feature-action-center';
+import {
+  NotificationCenterPanelComponent,
+  NotificationCenterToggleComponent,
+  NotificationToastHostComponent,
+} from '@forepath/shared/frontend/feature-notification-center';
 import {
   FpcButtonComponent,
   FpcTopBarComponent,
@@ -86,6 +92,9 @@ interface AdminNavItem {
     FpcThemeSwitcherComponent,
     ActionCenterPanelComponent,
     ActionCenterToggleComponent,
+    NotificationCenterPanelComponent,
+    NotificationCenterToggleComponent,
+    NotificationToastHostComponent,
   ],
   styleUrl: './container.component.scss',
   templateUrl: './container.component.html',
@@ -98,6 +107,7 @@ export class AgentConsoleContainerComponent implements OnInit {
   protected readonly notificationsFacade = inject(NotificationsFacade);
   private readonly adminUpdatesFacade = inject(AdminUpdatesFacade);
   private readonly actionCenterFacade = inject(ActionCenterFacade);
+  private readonly notificationCenterFacade = inject(NotificationCenterFacade);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly loadingOverlayService = inject(StandaloneLoadingService);
@@ -226,6 +236,9 @@ export class AgentConsoleContainerComponent implements OnInit {
    */
   readonly actionCenterAvailable = toSignal(this.authenticationFacade.canAccessUserManager$, { initialValue: false });
   readonly actionCenterOpen = toSignal(this.actionCenterFacade.panelOpen$, { initialValue: false });
+  /** The notification center (top-bar bell + right sidebar) for every signed-in user. */
+  readonly signedIn = toSignal(this.authenticationFacade.isAuthenticated$, { initialValue: false });
+  readonly notificationCenterOpen = toSignal(this.notificationCenterFacade.panelOpen$, { initialValue: false });
 
   /**
    * Sidebar mode: `user` (workspace pages) or `admin` (administration, admins and managers only). Follows the page
@@ -521,6 +534,35 @@ export class AgentConsoleContainerComponent implements OnInit {
         }
       });
     this.destroyRef.onDestroy(() => this.actionCenterFacade.disconnect());
+
+    // Live notifications (toasts + notification center) for every signed-in user; sign-out forgets them.
+    this.authenticationFacade.isAuthenticated$
+      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((isAuthenticated) => {
+        if (isAuthenticated) {
+          this.notificationCenterFacade.connect();
+        } else {
+          this.notificationCenterFacade.disconnect();
+        }
+      });
+    this.destroyRef.onDestroy(() => this.notificationCenterFacade.disconnect());
+
+    // To-dos and notifications share the right-hand sidebar: the one opened last closes the other.
+    let actionCenterWasOpen = false;
+
+    combineLatest([this.actionCenterFacade.panelOpen$, this.notificationCenterFacade.panelOpen$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([actionCenterOpen, notificationsOpen]) => {
+        if (actionCenterOpen && notificationsOpen) {
+          if (actionCenterWasOpen) {
+            this.actionCenterFacade.setPanelOpen(false);
+          } else {
+            this.notificationCenterFacade.setPanelOpen(false);
+          }
+        }
+
+        actionCenterWasOpen = actionCenterOpen;
+      });
 
     // Console mode follows the page and the role (see `nextConsoleMode`).
     let hadAdminAccess = false;

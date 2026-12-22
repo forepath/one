@@ -91,6 +91,8 @@ export interface WorkspaceDeploymentsState {
   approvingWorkflowIds: string[];
   cancellingRunIds: string[];
   error: string | null;
+  /** Failure of the last mutation (toast on the page, inline in an open dialog); `error` is for loads. */
+  mutationError: string | null;
 }
 
 export const initialWorkspaceDeploymentsState: WorkspaceDeploymentsState = {
@@ -120,6 +122,7 @@ export const initialWorkspaceDeploymentsState: WorkspaceDeploymentsState = {
   approvingWorkflowIds: [],
   cancellingRunIds: [],
   error: null,
+  mutationError: null,
 };
 
 /** Live socket snapshots and REST responses can arrive out of order: an older snapshot never replaces a newer one. */
@@ -261,7 +264,7 @@ export const workspaceDeploymentsReducer = createReducer(
   on(createDeploymentWorkflow, updateDeploymentWorkflow, deleteDeploymentWorkflow, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
   })),
   on(createDeploymentWorkflowSuccess, (state, { workflow }) => ({
     ...mergeWorkflow(state, workflow, true),
@@ -275,11 +278,11 @@ export const workspaceDeploymentsReducer = createReducer(
     ...withoutWorkflow(state, workflowId),
     saving: false,
   })),
-  on(saveDeploymentWorkflowFailure, (state, { error }) => ({ ...state, saving: false, error })),
+  on(saveDeploymentWorkflowFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
   on(approveDeploymentWorkflow, (state, { workflowId }) => ({
     ...state,
     approvingWorkflowIds: [...state.approvingWorkflowIds.filter((id) => id !== workflowId), workflowId],
-    error: null,
+    mutationError: null,
   })),
   on(approveDeploymentWorkflowSuccess, (state, { workflow }) => ({
     ...mergeWorkflow(state, workflow, false),
@@ -288,20 +291,25 @@ export const workspaceDeploymentsReducer = createReducer(
   on(approveDeploymentWorkflowFailure, (state, { workflowId, error }) => ({
     ...state,
     approvingWorkflowIds: state.approvingWorkflowIds.filter((id) => id !== workflowId),
-    error,
+    mutationError: error,
   })),
-  on(triggerDeploymentWorkflow, (state) => ({ ...state, triggering: true, lastTriggeredRun: null, error: null })),
+  on(triggerDeploymentWorkflow, (state) => ({
+    ...state,
+    triggering: true,
+    lastTriggeredRun: null,
+    mutationError: null,
+  })),
   on(triggerDeploymentWorkflowSuccess, (state, { run }) => ({
     ...mergeRun(state, run),
     triggering: false,
     lastTriggeredRun: run,
   })),
-  on(triggerDeploymentWorkflowFailure, (state, { error }) => ({ ...state, triggering: false, error })),
+  on(triggerDeploymentWorkflowFailure, (state, { error }) => ({ ...state, triggering: false, mutationError: error })),
   on(clearLastTriggeredDeploymentRun, (state) => ({ ...state, lastTriggeredRun: null })),
   on(syncDeploymentWorkflow, (state, { workflowId }) => ({
     ...state,
     syncingWorkflowIds: [...state.syncingWorkflowIds.filter((id) => id !== workflowId), workflowId],
-    error: null,
+    mutationError: null,
   })),
   on(syncDeploymentWorkflowSuccess, (state, { workflowId }) => ({
     ...state,
@@ -310,7 +318,7 @@ export const workspaceDeploymentsReducer = createReducer(
   on(syncDeploymentWorkflowFailure, (state, { workflowId, error }) => ({
     ...state,
     syncingWorkflowIds: state.syncingWorkflowIds.filter((id) => id !== workflowId),
-    error,
+    mutationError: error,
   })),
   // --- runs ---
   on(loadDeploymentRuns, (state, { clientId, query }) => {
@@ -405,7 +413,7 @@ export const workspaceDeploymentsReducer = createReducer(
   on(cancelDeploymentRun, (state, { runId }) => ({
     ...state,
     cancellingRunIds: [...state.cancellingRunIds.filter((id) => id !== runId), runId],
-    error: null,
+    mutationError: null,
   })),
   on(cancelDeploymentRunSuccess, (state, { run }) => ({
     ...mergeRun(state, run),
@@ -414,7 +422,7 @@ export const workspaceDeploymentsReducer = createReducer(
   on(cancelDeploymentRunFailure, (state, { runId, error }) => ({
     ...state,
     cancellingRunIds: state.cancellingRunIds.filter((id) => id !== runId),
-    error,
+    mutationError: error,
   })),
   // --- connection options ---
   on(loadDeploymentConnectionOptions, (state, { clientId }) => ({
@@ -435,5 +443,5 @@ export const workspaceDeploymentsReducer = createReducer(
     event.clientId === state.clientId ? withoutWorkflow(state, event.workflowId) : state,
   ),
   on(deploymentRunUpsertReceived, (state, { run }) => mergeRun(state, run)),
-  on(clearWorkspaceDeploymentsError, (state) => ({ ...state, error: null })),
+  on(clearWorkspaceDeploymentsError, (state) => ({ ...state, error: null, mutationError: null })),
 );

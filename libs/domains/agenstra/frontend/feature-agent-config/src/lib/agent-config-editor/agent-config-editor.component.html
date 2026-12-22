@@ -92,7 +92,7 @@
           </span>
         </fpc-form-field>
         @if (rawError(); as rawErr) {
-          <fpc-alert variant="warning" class="mt-2">{{ rawErr }}</fpc-alert>
+          <fpc-alert flush variant="warning">{{ rawErr }}</fpc-alert>
         }
         @if (showAccumulatedConfig()) {
           <div class="agent-config-editor__accumulated mt-3">
@@ -579,7 +579,7 @@
                 />
                 @if (unavailableAllowModels(); as unavailable) {
                   @if (unavailable.length > 0) {
-                    <fpc-alert variant="warning" class="mt-2" data-testid="agent-config-unavailable-models">
+                    <fpc-alert flush variant="warning" data-testid="agent-config-unavailable-models">
                       <span i18n="@@featureAgentConfig-unavailableModelsWarning"
                         >OpenCode does not offer these models, so they do not appear in the model list:</span
                       >
@@ -1421,7 +1421,7 @@
                 >
                   <div class="d-flex flex-column gap-2 align-items-stretch">
                     @if (mcpAuthError()) {
-                      <fpc-alert variant="danger">{{ mcpAuthError() }}</fpc-alert>
+                      <fpc-alert flush variant="danger">{{ mcpAuthError() }}</fpc-alert>
                     }
                     <div class="d-flex justify-content-end">
                       <span class="small text-secondary">{{
@@ -2796,7 +2796,7 @@
                   >
                 }
                 @if (status.lastError) {
-                  <fpc-alert variant="danger" class="mt-2" [message]="status.lastError" />
+                  <fpc-alert flush variant="danger" [message]="status.lastError" />
                 }
               </div>
             }
@@ -3835,7 +3835,7 @@
               />
             </agenstra-agent-config-settings-row>
             @if (overridesError(); as overridesErr) {
-              <fpc-alert variant="warning" class="mt-2">{{ overridesErr }}</fpc-alert>
+              <fpc-alert flush variant="warning">{{ overridesErr }}</fpc-alert>
             }
           </fpc-tab>
         }

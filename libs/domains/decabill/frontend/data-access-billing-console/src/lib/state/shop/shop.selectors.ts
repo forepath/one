@@ -21,6 +21,8 @@ export const selectArticleOrders = createSelector(selectShopState, (state) => st
 export const selectArticleOrdersTotal = createSelector(selectShopState, (state) => state.ordersTotal);
 export const selectArticleOrdersLoading = createSelector(selectShopState, (state) => state.ordersLoading);
 export const selectArticleOrdersError = createSelector(selectShopState, (state) => state.ordersError);
+
+export const selectArticleOrdersMutationError = createSelector(selectShopState, (state) => state.ordersMutationError);
 export const selectArticleOrdersSummary = createSelector(selectShopState, (state) => state.ordersSummary);
 export const selectArticleOrderPlacing = createSelector(selectShopState, (state) => state.placing);
 export const selectArticleOrderPlaceError = createSelector(selectShopState, (state) => state.placeError);

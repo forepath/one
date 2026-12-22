@@ -1,4 +1,5 @@
 import {
+  clearAdminCustomerProfilesMutationError,
   createAdminCustomerProfile,
   createAdminCustomerProfileFailure,
   createAdminCustomerProfileSuccess,
@@ -112,7 +113,8 @@ describe('adminCustomerProfilesReducer', () => {
     );
 
     expect(state.creating).toBe(false);
-    expect(state.error).toBe('Create failed');
+    expect(state.mutationError).toBe('Create failed');
+    expect(state.error).toBeNull();
   });
 
   it('updates profile on update success', () => {
@@ -133,7 +135,8 @@ describe('adminCustomerProfilesReducer', () => {
     );
 
     expect(state.updating).toBe(false);
-    expect(state.error).toBe('Update failed');
+    expect(state.mutationError).toBe('Update failed');
+    expect(state.error).toBeNull();
   });
 
   it('removes profile on delete success', () => {
@@ -153,7 +156,8 @@ describe('adminCustomerProfilesReducer', () => {
     );
 
     expect(state.deleting).toBe(false);
-    expect(state.error).toBe('Delete failed');
+    expect(state.mutationError).toBe('Delete failed');
+    expect(state.error).toBeNull();
   });
 
   it('stores trust detail on load success', () => {
@@ -195,8 +199,8 @@ describe('adminCustomerProfilesReducer', () => {
       recomputeAdminCustomerProfileTrustScoreFailure({ error: 'Trust recompute failed' }),
     );
 
-    expect(loadErrorState.error).toBe('Trust load failed');
-    expect(recomputeErrorState.error).toBe('Trust recompute failed');
+    expect(loadErrorState.mutationError).toBe('Trust load failed');
+    expect(recomputeErrorState.mutationError).toBe('Trust recompute failed');
   });
 
   it('tracks custom data saving lifecycle', () => {
@@ -229,6 +233,26 @@ describe('adminCustomerProfilesReducer', () => {
     expect(savingState.customDataSaving).toBe(true);
     expect(successState.customDataSaving).toBe(false);
     expect(failureState.customDataSaving).toBe(false);
-    expect(failureState.error).toBe('Save failed');
+    expect(failureState.mutationError).toBe('Save failed');
+  });
+
+  it('keeps write errors apart from load errors and clears them', () => {
+    const loadFailed = adminCustomerProfilesReducer(
+      initialAdminCustomerProfilesState,
+      loadAdminCustomerProfilesFailure({ error: 'Load failed' }),
+    );
+    const writeFailed = adminCustomerProfilesReducer(
+      loadFailed,
+      updateAdminCustomerProfileFailure({ error: 'Update failed' }),
+    );
+
+    expect(writeFailed).toEqual(expect.objectContaining({ error: 'Load failed', mutationError: 'Update failed' }));
+    // A new write clears only its own error.
+    expect(adminCustomerProfilesReducer(writeFailed, createAdminCustomerProfile({ dto: { userId: 'u-1' } }))).toEqual(
+      expect.objectContaining({ error: 'Load failed', mutationError: null }),
+    );
+    expect(
+      adminCustomerProfilesReducer(writeFailed, clearAdminCustomerProfilesMutationError()).mutationError,
+    ).toBeNull();
   });
 });

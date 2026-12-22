@@ -41,6 +41,9 @@
     @if (actionCenterAvailable()) {
       <shared-action-center-toggle />
     }
+    @if (signedIn()) {
+      <shared-notification-center-toggle />
+    }
     <fpc-language-switcher
       [locales]="localeService.getAvailableLocales()"
       [locale]="localeService.getCurrentLocale()"
@@ -379,6 +382,13 @@
   @if (signedIn() && consoleMode() !== 'admin' && cartOpen() && !fileOnlyMode() && !onCheckoutPage()) {
     <framework-cart-panel [style.--fpc-side-panel-inset-start]="sidebarInset()" />
   }
+  @if (signedIn() && notificationCenterOpen() && !fileOnlyMode()) {
+    <shared-notification-center-panel [style.--notification-center-inset-start]="sidebarInset()">
+      <framework-customer-events-preference sharedNotificationCenterPreferences />
+    </shared-notification-center-panel>
+  }
 </div>
+
+<shared-notification-toast-host />
 
 <identity-logout-confirm-modal (confirmed)="onLogoutConfirmed($event)" />

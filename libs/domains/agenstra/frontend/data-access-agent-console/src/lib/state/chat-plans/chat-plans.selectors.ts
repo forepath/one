@@ -20,6 +20,7 @@ export const selectSelectedChatPlanLoading = createSelector(selectChatPlansState
 export const selectChatPlansSaving = createSelector(selectChatPlansState, (s) => s.saving);
 
 export const selectChatPlansError = createSelector(selectChatPlansState, (s) => s.error);
+export const selectChatPlansMutationError = createSelector(selectChatPlansState, (s) => s.mutationError);
 
 export const selectChatPlansConflict = createSelector(selectChatPlansState, (s) => s.conflict);
 

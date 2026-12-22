@@ -1064,7 +1064,8 @@
         <div class="p-3 border-top bg-body-tertiary chat-input-container">
           @if (enhanceErrorMessage(); as enhErr) {
             <fpc-alert
-              class="small mb-2"
+              flush
+              class="small"
               variant="warning"
               [message]="enhErr"
               dismissible
@@ -1578,7 +1579,7 @@
   }
   @if (planDetailPlan$ | async; as plan) {
     @if (plan.failureMessage) {
-      <fpc-alert variant="danger" class="mb-3" [message]="plan.failureMessage" />
+      <fpc-alert flush variant="danger" [message]="plan.failureMessage" />
     }
     @if (planDetailLiveEventRows$ | async; as liveRows) {
       @if (liveRows.length > 0) {
@@ -1617,7 +1618,8 @@
       >
         @if (planRefineEnhanceError(); as enhErr) {
           <fpc-alert
-            class="small mb-0"
+            flush
+            class="small"
             variant="warning"
             [message]="enhErr"
             dismissible
@@ -1817,7 +1819,7 @@
     >?
   </p>
   @if (clientToDeleteHasProvisioning()) {
-    <fpc-alert class="mb-3" variant="warning" icon="cloud-fill">
+    <fpc-alert flush variant="warning" icon="cloud-fill">
       <strong i18n="@@featureChat-provisionedServerDetected">Provisioned Server Detected</strong>
       <p class="mb-0 mt-2" i18n="@@featureChat-provisionedServerWarning">
         This workspace has a provisioned server. Deleting the workspace will also delete the server from the cloud
@@ -2494,7 +2496,7 @@
       @switch (addAgentIsolationSubmission().blockedReason) {
         @case ('review-required') {
           <fpc-alert
-            class="d-block mb-3"
+            flush
             variant="warning"
             i18n-message="@@featureChat-isolationCapabilitiesChanged"
             message="The isolation capabilities of this workspace changed. Review the isolation level."
@@ -2502,7 +2504,7 @@
         }
         @case ('level-unavailable') {
           <fpc-alert
-            class="d-block mb-3"
+            flush
             variant="warning"
             i18n-message="@@featureChat-isolationSelectedLevelUnavailable"
             message="The selected isolation level is no longer available on this workspace. Select an available level."
@@ -2510,7 +2512,7 @@
         }
         @case ('no-level-available') {
           <fpc-alert
-            class="d-block mb-3"
+            flush
             variant="warning"
             i18n-message="@@featureChat-isolationNoLevelAvailable"
             message="No isolation level is ready on this workspace host, so no environment can be created right now."
@@ -2584,7 +2586,7 @@
     </fpc-item-card>
     @if (addAgentSubmitAttempted() && (agentsCreating$ | async) !== true) {
       @if (agentsError$ | async; as createError) {
-        <fpc-alert class="d-block mt-3" variant="danger" [message]="createError" />
+        <fpc-alert flush variant="danger" [message]="createError" />
       }
     }
     <div *fpcModalFooter class="d-flex align-items-center justify-content-end gap-3 w-100">
@@ -2631,7 +2633,7 @@
 >
   <form #updateClientForm="ngForm" (ngSubmit)="onSubmitUpdateClient()">
     @if ((editingClientOriginal()?.sharedManagerWorkspaceCount ?? 0) > 0) {
-      <fpc-alert class="d-block mb-3" variant="warning" i18n="@@featureChat-sharedManagerWarning">
+      <fpc-alert flush variant="warning" i18n="@@featureChat-sharedManagerWarning">
         This workspace's agent manager also hosts other workspaces. Environments on one agent manager can read the files
         of every environment it hosts, across workspaces. Use a separate agent manager for each trust domain.
       </fpc-alert>
@@ -2702,7 +2704,7 @@
 
       <!-- Stored credentials are never sent to a changed endpoint / issuer: they must be entered again -->
       @if (editingClientCredentialsRequired()) {
-        <fpc-alert class="d-block mb-3" variant="info" i18n="@@featureChat-updateWorkspaceCredentialsRequired">
+        <fpc-alert flush variant="info" i18n="@@featureChat-updateWorkspaceCredentialsRequired">
           The endpoint, authentication type or OIDC issuer changed. Enter the credentials again; stored credentials are
           never sent to a new endpoint.
         </fpc-alert>
@@ -2866,7 +2868,7 @@
         <p class="form-text mb-0" i18n="@@featureChat-isolationUnknown">Isolation support has not been checked yet.</p>
       }
       @if (editingClientIsolationError$ | async; as editingIsolationError) {
-        <fpc-alert class="mt-2" variant="danger" [message]="editingIsolationError" />
+        <fpc-alert flush variant="danger" [message]="editingIsolationError" />
       }
     </fpc-item-card>
 
@@ -3005,7 +3007,7 @@
 >
   @let mutationInProgress = (workspaceConfigurationMutating$ | async) === true;
   @if (workspaceConfigurationError$ | async; as error) {
-    <fpc-alert class="mb-3" variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block"
@@ -3181,7 +3183,7 @@
   (closed)="onCloseEnvironmentVariablesModal()"
 >
   @if (environmentVariablesError$ | async; as error) {
-    <fpc-alert class="mb-3" variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <!-- Add New Environment Variable Form -->
   <fpc-item-card class="d-block mb-3" title="Add New Environment Variable" i18n-title="@@featureChat-addEnvVar">
@@ -3330,7 +3332,7 @@
     </div>
   } @else {
     @if (autonomyError(); as err) {
-      <fpc-alert variant="danger" class="mb-3" [message]="err" />
+      <fpc-alert flush variant="danger" [message]="err" />
     }
     <p class="form-text fpc-form-text--wrap mb-3" i18n="@@featureTicketAutonomyManager-intro">
       Control whether this environment may run autonomous ticket prototyping, including scope and safety limits.
@@ -3437,7 +3439,7 @@
   (closed)="onCloseClientUsersModal()"
 >
   @if (clientUsersError$ | async; as error) {
-    <fpc-alert class="mb-3" variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   @if (clientUsersModalPermissions$ | async; as perms) {
     @if (perms.canAddUser) {

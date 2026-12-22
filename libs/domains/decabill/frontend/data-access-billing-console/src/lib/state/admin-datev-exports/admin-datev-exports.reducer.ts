@@ -33,6 +33,8 @@ export interface AdminDatevExportsState {
   triggerLoading: boolean;
   triggerError: string | null;
   downloadLoading: boolean;
+  /** Failed download (a toast on the page); `error` holds load errors only. */
+  downloadError: string | null;
 }
 
 export const initialAdminDatevExportsState: AdminDatevExportsState = {
@@ -50,6 +52,7 @@ export const initialAdminDatevExportsState: AdminDatevExportsState = {
   triggerLoading: false,
   triggerError: null,
   downloadLoading: false,
+  downloadError: null,
 };
 
 function matchesDatevExportPeriod(
@@ -160,11 +163,11 @@ export const adminDatevExportsReducer = createReducer(
         ? 'DATEV export did not appear within the expected time. Check export configuration and worker logs.'
         : state.error,
   })),
-  on(downloadDatevExport, (state) => ({ ...state, downloadLoading: true })),
+  on(downloadDatevExport, (state) => ({ ...state, downloadLoading: true, downloadError: null })),
   on(downloadDatevExportSuccess, (state) => ({ ...state, downloadLoading: false })),
   on(downloadDatevExportFailure, (state, { error }) => ({
     ...state,
     downloadLoading: false,
-    error,
+    downloadError: error,
   })),
 );

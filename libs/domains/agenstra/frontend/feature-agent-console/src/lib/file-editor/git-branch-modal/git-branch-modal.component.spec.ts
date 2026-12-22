@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { VcsFacade, VcsService, type GitBranch } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { GitBranchModalComponent } from './git-branch-modal.component';
@@ -21,6 +22,7 @@ describe('GitBranchModalComponent', () => {
   let fixture: ComponentFixture<GitBranchModalComponent>;
   let facade: Record<string, unknown>;
   let service: { deleteBranch: jest.Mock };
+  let notify: { result: jest.Mock };
 
   beforeEach(async () => {
     facade = {
@@ -46,11 +48,14 @@ describe('GitBranchModalComponent', () => {
       ),
     };
 
+    notify = { result: jest.fn() };
+
     await TestBed.configureTestingModule({
       imports: [GitBranchModalComponent],
       providers: [
         { provide: VcsFacade, useValue: facade },
         { provide: VcsService, useValue: service },
+        { provide: NotifyService, useValue: notify },
       ],
     }).compileComponents();
 
@@ -77,8 +82,8 @@ describe('GitBranchModalComponent', () => {
 
     expect(service.deleteBranch).toHaveBeenCalledTimes(2);
     expect(service.deleteBranch).not.toHaveBeenCalledWith('client-1', 'agent-1', 'main');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 done');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 not allowed');
     expect(component.selectedLocalNames()).toEqual(['refs/heads/feat/b']);
   });
 

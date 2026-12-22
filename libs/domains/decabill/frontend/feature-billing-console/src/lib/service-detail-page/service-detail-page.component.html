@@ -218,9 +218,6 @@
   @if (error$ | async; as err) {
     <fpc-alert [flush]="true" variant="danger" [message]="err" />
   }
-  @if (suspendError(); as err) {
-    <fpc-alert [flush]="true" variant="danger" [message]="err" [dismissible]="true" (closed)="suspendError.set(null)" />
-  }
   @if (detail()?.suspended) {
     <fpc-alert
       [flush]="true"
@@ -479,7 +476,7 @@
     be retrieved once. After you continue, this action cannot be repeated.
   </p>
   @if (sshRevealError(); as revealError) {
-    <fpc-alert variant="danger" [message]="revealError" />
+    <fpc-alert flush variant="danger" [message]="revealError" />
   }
   <div *fpcModalFooter>
     <fpc-button
@@ -559,6 +556,9 @@
       />
     </fpc-form-field>
   </fpc-item-card>
+  @if (suspendError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="service-suspend-error" />
+  }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
       variant="danger"

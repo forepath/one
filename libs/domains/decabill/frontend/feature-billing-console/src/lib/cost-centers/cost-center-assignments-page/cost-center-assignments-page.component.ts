@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -11,8 +20,8 @@ import {
   type CostCenterListItem,
   CostCentersFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
@@ -27,6 +36,7 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
 import { CostCenterSelectComponent } from '../cost-center-select/cost-center-select.component';
 import { CostCentersNavComponent } from '../cost-centers-nav/cost-centers-nav.component';
@@ -60,7 +70,6 @@ const TARGET_ICONS: Record<CostCenterAssignmentTarget, string> = {
     CostCenterSelectComponent,
     CostCentersNavComponent,
     CostCentersTenantSwitchComponent,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -80,6 +89,8 @@ const TARGET_ICONS: Record<CostCenterAssignmentTarget, string> = {
 export class CostCenterAssignmentsPageComponent implements OnInit {
   private readonly facade = inject(CostCentersFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Stable main title of the cost accounting section (the tabs name the page). */
   readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
@@ -101,7 +112,6 @@ export class CostCenterAssignmentsPageComponent implements OnInit {
   readonly viewTenantId = toSignal(this.facade.viewTenantId$, { initialValue: null as string | null });
   readonly aggregate = computed(() => this.viewTenantId() === COST_CENTERS_ALL_TENANTS);
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
-  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
 
   readonly paging = dbServerPaging(
     (query) => {
@@ -178,6 +188,13 @@ export class CostCenterAssignmentsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.clearMutation();
+    // Assignments are changed in the table rows: failures become toasts.
+    watchMutationFeedback({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     this.facade.load({ key: 'options' });
     this.facade.load({ key: 'assignmentCoverage' });
 

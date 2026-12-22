@@ -1,9 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { AuthService, IdentityAppsFacade, type IdentityAppGrantResponseDto } from '@forepath/identity/frontend';
+import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
-  FpcAlertComponent,
+  AuthService,
+  IdentityAppsFacade,
+  revokeOwnAppGrantFailure,
+  revokeOwnAppGrantSuccess,
+  type IdentityAppGrantResponseDto,
+} from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import {
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -17,6 +23,7 @@ import {
   type FpcMenuItem,
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions, ofType } from '@ngrx/effects';
 import { combineLatestWith, firstValueFrom, map } from 'rxjs';
 
 import { SHARED_DL_REVOKE, sharedBulkSummary } from '../data-list';
@@ -27,7 +34,6 @@ import { SHARED_DL_REVOKE, sharedBulkSummary } from '../data-list';
   imports: [
     CommonModule,
     FpcDatePipe,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -45,6 +51,9 @@ import { SHARED_DL_REVOKE, sharedBulkSummary } from '../data-list';
 export class IdentityAuthorizedAppsComponent implements OnInit {
   private readonly facade = inject(IdentityAppsFacade);
   private readonly authService = inject(AuthService);
+  private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly pageTitle = $localize`:@@featureAuthorizedApps-title:Authorized apps`;
   readonly searchPlaceholder = $localize`:@@featureAuthorizedApps-searchPlaceholder:Search apps`;
@@ -75,7 +84,6 @@ export class IdentityAuthorizedAppsComponent implements OnInit {
   readonly selectedIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkRevokeOpen = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
   readonly selectedGrants = computed(() => {
     const ids = new Set(this.selectedIds());
 
@@ -129,6 +137,16 @@ export class IdentityAuthorizedAppsComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.loadOwnGrants();
+
+    this.actions$
+      .pipe(ofType(revokeOwnAppGrantSuccess, revokeOwnAppGrantFailure), takeUntilDestroyed(this.destroyRef))
+      .subscribe((action) => {
+        if (action.type === revokeOwnAppGrantFailure.type) {
+          this.notify.error(action.error);
+        } else {
+          this.notify.success($localize`:@@featureAuthorizedApps-revoked:Access revoked.`);
+        }
+      });
   }
 
   onRefresh(): void {
@@ -165,12 +183,11 @@ export class IdentityAuthorizedAppsComponent implements OnInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(grants, (grant) => firstValueFrom(this.authService.revokeOwnAppGrant(grant.id)));
 
-      this.bulkResult.set(sharedBulkSummary(result, (grant) => grant.appName));
+      this.notify.result(sharedBulkSummary(result, (grant) => grant.appName));
       this.selectedIds.set(result.failed.concat(result.denied).map((grant) => grant.id));
       this.facade.loadOwnGrants();
     } finally {

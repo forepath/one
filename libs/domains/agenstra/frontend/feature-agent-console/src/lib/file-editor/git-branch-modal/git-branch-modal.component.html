@@ -78,17 +78,6 @@
       <fpc-tab id="remote" i18n-label="@@featureGitBranchModal-remoteBranchesLabel" label="Remote Branches" />
     </fpc-tab-group>
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="git-branch-bulk-result"
-      />
-    }
-
     @switch (branchTab()) {
       @case ('local') {
         <fpc-data-table

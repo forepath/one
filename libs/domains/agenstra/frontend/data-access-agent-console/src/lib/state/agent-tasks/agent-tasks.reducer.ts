@@ -46,6 +46,8 @@ export interface AgentTasksState {
   /** Outcome of the latest "run now" request (`queued: false` = a run was still in progress). */
   lastRunNow: { taskId: string; queued: boolean } | null;
   error: string | null;
+  /** Failure of the last mutation (toast on the page, inline in an open dialog); `error` is for loads. */
+  mutationError: string | null;
 }
 
 export const initialAgentTasksState: AgentTasksState = {
@@ -61,6 +63,7 @@ export const initialAgentTasksState: AgentTasksState = {
   runRequestTaskIds: [],
   lastRunNow: null,
   error: null,
+  mutationError: null,
 };
 
 function upsertTask(tasks: AgentTaskResponseDto[], task: AgentTaskResponseDto): AgentTaskResponseDto[] {
@@ -134,7 +137,7 @@ export const agentTasksReducer = createReducer(
   on(createAgentTask, updateAgentTask, deleteAgentTask, approveAgentTask, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
   })),
   on(createAgentTaskSuccess, updateAgentTaskSuccess, (state, { task }) => ({
     ...state,
@@ -145,13 +148,13 @@ export const agentTasksReducer = createReducer(
   on(createAgentTaskFailure, updateAgentTaskFailure, deleteAgentTaskFailure, (state, { error }) => ({
     ...state,
     saving: false,
-    error,
+    mutationError: error,
   })),
   on(runAgentTaskNow, (state, { taskId }) => ({
     ...state,
     runRequestTaskIds: [...state.runRequestTaskIds.filter((id) => id !== taskId), taskId],
     lastRunNow: null,
-    error: null,
+    mutationError: null,
   })),
   on(runAgentTaskNowSuccess, (state, { taskId, queued }) => ({
     ...state,
@@ -161,7 +164,7 @@ export const agentTasksReducer = createReducer(
   on(runAgentTaskNowFailure, (state, { taskId, error }) => ({
     ...state,
     runRequestTaskIds: state.runRequestTaskIds.filter((id) => id !== taskId),
-    error,
+    mutationError: error,
   })),
   on(loadAgentTaskRuns, (state, { taskId, refresh }) => (refresh ? state : { ...state, runsLoadingTaskId: taskId })),
   on(loadAgentTaskRunsSuccess, (state, { taskId, runs, hasMore, refresh }) => {
@@ -209,5 +212,5 @@ export const agentTasksReducer = createReducer(
         }
       : state,
   ),
-  on(clearAgentTasksError, (state) => ({ ...state, error: null })),
+  on(clearAgentTasksError, (state) => ({ ...state, error: null, mutationError: null })),
 );

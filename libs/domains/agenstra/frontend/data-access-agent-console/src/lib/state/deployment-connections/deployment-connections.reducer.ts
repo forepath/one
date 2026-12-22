@@ -33,6 +33,8 @@ export interface DeploymentConnectionsState {
   /** Outcome of the latest single test (shown as page alert). */
   lastTest: { id: string; result: ConnectionTestResult } | null;
   error: string | null;
+  /** Failure of the last mutation (toast on the page, inline in an open dialog); `error` is for loads. */
+  mutationError: string | null;
 }
 
 export const initialDeploymentConnectionsState: DeploymentConnectionsState = {
@@ -44,6 +46,7 @@ export const initialDeploymentConnectionsState: DeploymentConnectionsState = {
   testingIds: [],
   lastTest: null,
   error: null,
+  mutationError: null,
 };
 
 function upsert(
@@ -68,7 +71,7 @@ export const deploymentConnectionsReducer = createReducer(
   on(createDeploymentConnection, updateDeploymentConnection, deleteDeploymentConnection, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
   })),
   on(createDeploymentConnectionSuccess, updateDeploymentConnectionSuccess, (state, { connection }) => ({
     ...state,
@@ -81,12 +84,12 @@ export const deploymentConnectionsReducer = createReducer(
     connections: state.connections.filter((connection) => connection.id !== id),
     lastTest: state.lastTest?.id === id ? null : state.lastTest,
   })),
-  on(saveDeploymentConnectionFailure, (state, { error }) => ({ ...state, saving: false, error })),
+  on(saveDeploymentConnectionFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
   on(testDeploymentConnection, (state, { id }) => ({
     ...state,
     testingIds: [...state.testingIds.filter((existing) => existing !== id), id],
     lastTest: null,
-    error: null,
+    mutationError: null,
   })),
   on(testDeploymentConnectionSuccess, (state, { id, result }) => ({
     ...state,
@@ -107,8 +110,8 @@ export const deploymentConnectionsReducer = createReducer(
   on(testDeploymentConnectionFailure, (state, { id, error }) => ({
     ...state,
     testingIds: state.testingIds.filter((existing) => existing !== id),
-    error,
+    mutationError: error,
   })),
-  on(clearDeploymentConnectionsError, (state) => ({ ...state, error: null })),
+  on(clearDeploymentConnectionsError, (state) => ({ ...state, error: null, mutationError: null })),
   on(clearDeploymentConnectionTestResult, (state) => ({ ...state, lastTest: null })),
 );

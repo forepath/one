@@ -29,7 +29,7 @@
       @if (byLink().loading) {
         <fpc-empty-state size="sm" loading />
       } @else if (byLink().error; as error) {
-        <fpc-alert variant="danger" [message]="error" />
+        <fpc-alert flush variant="danger" [message]="error" />
       } @else if ((byLink().data ?? []).length === 0) {
         <fpc-empty-state
           size="sm"
@@ -376,13 +376,14 @@
   @if (entry().loading) {
     <fpc-empty-state size="sm" loading />
   } @else if (entry().error; as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   } @else if (entry().data; as current) {
     @if (mutationError(); as error) {
-      <fpc-alert variant="danger" [message]="error" data-testid="accounting-entry-error" />
+      <fpc-alert flush variant="danger" [message]="error" data-testid="accounting-entry-error" />
     }
     @if (current.reversedByEntryId) {
       <fpc-alert
+        flush
         variant="warning"
         i18n-message="@@featureAccountingJournal-reversedNotice"
         message="This entry was reversed."
@@ -448,7 +449,7 @@
     </fpc-item-card>
 
     @if (downloadError(); as error) {
-      <fpc-alert variant="danger" [message]="error" />
+      <fpc-alert flush variant="danger" [message]="error" />
     }
     <fpc-item-card
       class="d-block mb-3"
@@ -630,11 +631,11 @@
 <!-- Manual booking (gross lines with a tax code split off the VAT automatically). -->
 <fpc-modal [(open)]="manualOpen" size="xl" [title]="createEntryLabel" data-testid="accounting-manual-entry-modal">
   @if (mutationError(); as error) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   @if (linkContext()) {
     <fpc-alert
-      class="d-block mb-3"
+      flush
       variant="info"
       i18n-message="@@featureAccountingJournal-manualLinked"
       message="The booking will be linked to the selected document."

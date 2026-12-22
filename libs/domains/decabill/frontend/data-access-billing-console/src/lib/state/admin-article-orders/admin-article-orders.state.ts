@@ -59,6 +59,9 @@ export const withdrawAdminArticleOrderFailure = createAction(
   props<{ error: string }>(),
 );
 
+/** Clears the last decision / withdrawal error (a dialog opens fresh). */
+export const clearAdminArticleOrdersMutationError = createAction('[Admin Article Orders] Clear Mutation Error');
+
 // ---- State ----
 
 export interface AdminArticleOrdersState {
@@ -67,6 +70,8 @@ export interface AdminArticleOrdersState {
   loading: boolean;
   deciding: boolean;
   error: string | null;
+  /** Failed decision / withdrawal (shown in the open dialog); `error` holds load errors only. */
+  mutationError: string | null;
   summary: ArticleOrdersSummary | null;
 }
 
@@ -76,6 +81,7 @@ export const initialAdminArticleOrdersState: AdminArticleOrdersState = {
   loading: false,
   deciding: false,
   error: null,
+  mutationError: null,
   summary: null,
 };
 
@@ -90,20 +96,21 @@ export const adminArticleOrdersReducer = createReducer(
   })),
   on(loadAdminArticleOrdersFailure, (state, { error }) => ({ ...state, loading: false, error })),
   on(loadAdminArticleOrdersSummarySuccess, (state, { summary }) => ({ ...state, summary })),
-  on(decideAdminArticleOrder, (state) => ({ ...state, deciding: true, error: null })),
+  on(decideAdminArticleOrder, (state) => ({ ...state, deciding: true, mutationError: null })),
   on(decideAdminArticleOrderSuccess, (state, { order }) => ({
     ...state,
     deciding: false,
     items: state.items.map((item) => (item.id === order.id ? order : item)),
   })),
-  on(decideAdminArticleOrderFailure, (state, { error }) => ({ ...state, deciding: false, error })),
-  on(withdrawAdminArticleOrder, (state) => ({ ...state, deciding: true, error: null })),
+  on(decideAdminArticleOrderFailure, (state, { error }) => ({ ...state, deciding: false, mutationError: error })),
+  on(withdrawAdminArticleOrder, (state) => ({ ...state, deciding: true, mutationError: null })),
   on(withdrawAdminArticleOrderSuccess, (state, { response }) => ({
     ...state,
     deciding: false,
     items: state.items.map((item) => (item.id === response.id ? response : item)),
   })),
-  on(withdrawAdminArticleOrderFailure, (state, { error }) => ({ ...state, deciding: false, error })),
+  on(withdrawAdminArticleOrderFailure, (state, { error }) => ({ ...state, deciding: false, mutationError: error })),
+  on(clearAdminArticleOrdersMutationError, (state) => ({ ...state, mutationError: null })),
 );
 
 // ---- Selectors ----
@@ -117,6 +124,10 @@ export const selectAdminArticleOrdersDeciding = createSelector(
   (state) => state.deciding,
 );
 export const selectAdminArticleOrdersError = createSelector(selectAdminArticleOrdersState, (state) => state.error);
+export const selectAdminArticleOrdersMutationError = createSelector(
+  selectAdminArticleOrdersState,
+  (state) => state.mutationError,
+);
 export const selectAdminArticleOrdersSummary = createSelector(selectAdminArticleOrdersState, (state) => state.summary);
 
 // ---- Effects ----
@@ -203,6 +214,8 @@ export class AdminArticleOrdersFacade {
   readonly loading$ = this.store.select(selectAdminArticleOrdersLoading);
   readonly deciding$ = this.store.select(selectAdminArticleOrdersDeciding);
   readonly error$ = this.store.select(selectAdminArticleOrdersError);
+  /** Failed decision / withdrawal; `error$` holds load errors only. */
+  readonly mutationError$ = this.store.select(selectAdminArticleOrdersMutationError);
   readonly summary$ = this.store.select(selectAdminArticleOrdersSummary);
   /** Emits when a decision finished (success or failure). */
   readonly decided$ = this.actions$.pipe(ofType(decideAdminArticleOrderSuccess, decideAdminArticleOrderFailure));
@@ -230,6 +243,10 @@ export class AdminArticleOrdersFacade {
 
   decline(id: string, note?: string | null): void {
     this.store.dispatch(decideAdminArticleOrder({ id, decision: 'decline', note }));
+  }
+
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminArticleOrdersMutationError());
   }
 
   /** Statutory withdrawal on behalf of the customer (until fulfilment started). */

@@ -88,6 +88,30 @@ describe('decabillActionCenterPresenters', () => {
     expect(DECABILL_PLATFORM_ACTION_LINKS.emailSettings.commands).toEqual(['/administration/settings']);
   });
 
+  it('links service to-dos of the host management add-ons to their tab', () => {
+    const item = (params: Record<string, unknown>) =>
+      ({ id: 'item-1', params, occurredAt: null, silencedBy: null }) as never;
+    const service = { subscriptionId: 'sub-1', itemId: 'item-1', number: 'SUB-1', label: 'web-1', customer: 'ACME' };
+
+    expect(set.types['decabill.services.antivirus_threats'].itemLink?.(item(service), {} as never)).toEqual({
+      commands: ['/administration/subscriptions', 'sub-1', 'services', 'item-1', 'antivirus'],
+      queryParams: undefined,
+    });
+    expect(set.types['decabill.services.reboot_required'].itemLink?.(item(service), {} as never)).toEqual({
+      commands: ['/administration/subscriptions', 'sub-1', 'services', 'item-1', 'update-manager'],
+      queryParams: undefined,
+    });
+    expect(set.types['decabill.services.antivirus_scanner_down'].itemTitle?.(item(service), {} as never)).toBe('web-1');
+    expect(
+      set.types['decabill.services.security_updates_pending'].itemMeta?.(item({ ...service, count: 4 }), {} as never),
+    ).toBe('4 security updates, SUB-1, ACME');
+    expect(set.types['decabill.services.antivirus_threats'].itemMeta?.(item(service), {} as never)).toBe('SUB-1, ACME');
+    expect(set.types['decabill.services.antivirus_signatures_outdated'].itemLink?.(item({}), {} as never)).toEqual({
+      commands: ['/administration/subscriptions'],
+      queryParams: undefined,
+    });
+  });
+
   it('deep-links dunning, collection and suspended services', () => {
     const item = (params: Record<string, string>) => ({ id: 'x', params, occurredAt: null, silencedBy: null });
 

@@ -79,6 +79,8 @@ describe('serviceDetailReducer', () => {
     expect(renaming.renaming).toBe(true);
     expect(renamed.detail?.displayName).toBe('Renamed');
     expect(renameFailed.renaming).toBe(false);
+    expect(renameFailed.mutationError).toBe('Rename failed');
+    expect(renameFailed.error).toBeNull();
   });
 
   it('applies filters and socket meter overlay', () => {

@@ -256,12 +256,18 @@ describe('projectsReducer', () => {
     expect(updateFailed.updating).toBe(false);
     expect(deleteFailed.deleting).toBe(false);
     expect(billFailed.billing).toBe(false);
-    expect(billFailed.error).toBe('bill failed');
+    expect(billFailed.mutationError).toBe('bill failed');
+    expect(billFailed.error).toBeNull();
+    expect(createFailed.mutationError).toBe('create failed');
+    expect(updateFailed.mutationError).toBe('update failed');
+    expect(deleteFailed.mutationError).toBe('delete failed');
+    expect(createFailed.error).toBeNull();
   });
 
   it('clears error', () => {
-    const state = projectsReducer({ ...initialProjectsState, error: 'x' }, clearProjectsError());
+    const state = projectsReducer({ ...initialProjectsState, error: 'x', mutationError: 'y' }, clearProjectsError());
 
     expect(state.error).toBeNull();
+    expect(state.mutationError).toBeNull();
   });
 });

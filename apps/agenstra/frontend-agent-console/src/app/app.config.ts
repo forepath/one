@@ -30,9 +30,14 @@ import {
   ACTION_CENTER_ENVIRONMENT,
   ACTION_CENTER_SOCKET_AUTH,
 } from '@forepath/shared/frontend/data-access-action-center';
+import {
+  NOTIFICATION_CENTER_ENVIRONMENT,
+  NOTIFICATION_CENTER_SOCKET_AUTH,
+} from '@forepath/shared/frontend/data-access-notification-center';
 import { NOTIFICATION_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-notifications';
 import { SETTINGS_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-settings';
 import { UPDATES_ADMIN_ENVIRONMENT } from '@forepath/shared/frontend/data-access-updates';
+import { provideNotificationCenter } from '@forepath/shared/frontend/feature-notification-center';
 import {
   provideFpcDataTableLabels,
   provideFpcCheckPickerLabels,
@@ -188,6 +193,25 @@ export const appConfig: ApplicationConfig = {
       deps: [ENVIRONMENT, OidcAuthService],
     },
     {
+      provide: NOTIFICATION_CENTER_ENVIRONMENT,
+      useFactory: (env: Environment) => ({
+        apiUrl: env.console.urls.restApi,
+        websocketUrl: resolveApiWebsocketUrl(env.console.urls.websocket, 'notifications') ?? '',
+      }),
+      deps: [ENVIRONMENT],
+    },
+    {
+      // Resolved on every (re)connect, so the notification socket always carries the current session token.
+      provide: NOTIFICATION_CENTER_SOCKET_AUTH,
+      useFactory: (env: Environment, oidcAuthService: OidcAuthService) => () =>
+        resolveAuthorizationHeader$(env.authentication.config, oidcAuthService).pipe(
+          map((authorization) =>
+            authorization ? createSocketAuthOption(env.authentication.config, authorization) : null,
+          ),
+        ),
+      deps: [ENVIRONMENT, OidcAuthService],
+    },
+    {
       provide: LOGIN_SUCCESS_REDIRECT_TARGET,
       useValue: ['/'],
     },
@@ -198,6 +222,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withXhr(), withInterceptors([getAuthInterceptor(), getUsersSessionInvalidationInterceptor()])),
     // NgRx Store - base store required at root level
     provideStore(),
+    // Toasts + notification center (tab-local), available to every feature.
+    ...provideNotificationCenter(),
     // NgRx Store DevTools - only enabled in non-production environments
     ...(environment.application.production
       ? []

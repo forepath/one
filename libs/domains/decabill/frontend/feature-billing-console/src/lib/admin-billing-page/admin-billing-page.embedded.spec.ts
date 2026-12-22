@@ -79,11 +79,23 @@ describe('AdminBillingPageComponent (embedded in a profile)', () => {
         { provide: AdminBillingFacade, useValue: stub(billingFacade) },
         {
           provide: AdminInvoiceManagerFacade,
-          useValue: stub({ ...invoiceFacade, invoices$: of([]), total$: of(0), error$: of(null) }),
+          useValue: stub({
+            ...invoiceFacade,
+            invoices$: of([]),
+            total$: of(0),
+            error$: of(null),
+            mutationError$: of(null),
+          }),
         },
         {
           provide: AdminSupplierInvoiceManagerFacade,
-          useValue: stub({ ...supplierFacade, invoices$: of([]), total$: of(0), error$: of(null) }),
+          useValue: stub({
+            ...supplierFacade,
+            invoices$: of([]),
+            total$: of(0),
+            error$: of(null),
+            mutationError$: of(null),
+          }),
         },
         { provide: InvoicesFacade, useValue: stub() },
         {

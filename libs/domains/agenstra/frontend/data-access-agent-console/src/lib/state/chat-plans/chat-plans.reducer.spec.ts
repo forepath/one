@@ -121,9 +121,9 @@ describe('chatPlansReducer', () => {
 
     expect(state.saving).toBe(true);
     state = chatPlansReducer(state, updateChatPlanFailure({ error: 'changed', conflict: true }));
-    expect(state).toMatchObject({ saving: false, error: 'changed', conflict: true });
+    expect(state).toMatchObject({ saving: false, mutationError: 'changed', error: null, conflict: true });
     state = chatPlansReducer(state, clearChatPlansError());
-    expect(state).toMatchObject({ error: null, conflict: false });
+    expect(state).toMatchObject({ error: null, mutationError: null, conflict: false });
 
     const saved = chatPlanFixture({ planMarkdown: '# New', updatedAt: '2026-11-01T12:00:00.000Z' });
 

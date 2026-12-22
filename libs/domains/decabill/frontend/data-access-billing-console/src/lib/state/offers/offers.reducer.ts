@@ -52,6 +52,8 @@ export interface OffersState {
   detailsLoading: boolean;
   respondingOfferId: string | null;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialOffersState: OffersState = {
@@ -76,6 +78,7 @@ export const initialOffersState: OffersState = {
   detailsLoading: false,
   respondingOfferId: null,
   error: null,
+  mutationError: null,
 };
 
 export const offersReducer = createReducer(
@@ -167,18 +170,18 @@ export const offersReducer = createReducer(
   on(acceptOffer, declineOffer, (state, { offerId }) => ({
     ...state,
     respondingOfferId: offerId,
-    error: null,
+    mutationError: null,
   })),
   on(acceptOfferSuccess, declineOfferSuccess, (state, { offer }) => ({
     ...state,
     respondingOfferId: null,
     offerDetails: { ...state.offerDetails, [offer.id]: offer },
-    error: null,
+    mutationError: null,
   })),
   on(acceptOfferFailure, declineOfferFailure, (state, { error }) => ({
     ...state,
     respondingOfferId: null,
-    error,
+    mutationError: error,
   })),
   on(clearOffers, () => initialOffersState),
 );

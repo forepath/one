@@ -795,6 +795,18 @@ ipcMain.on('console:theme', (event, theme: unknown) => {
   if (w === mainWindow && readConfig().theme !== theme) writeConfig({ ...readConfig(), theme });
 });
 
+// A system notification of the console was clicked (`forepathDesktopWindow.focus` in preload-console.ts): bring its
+// window to the front. Only the console view of a window may ask, and only for its own window.
+ipcMain.on('console:focus', (event) => {
+  const w = appWindowOf(event, 'content');
+
+  if (!trustedSender(event, 'console', !!w) || !w) return;
+
+  if (w.win.isMinimized()) w.win.restore();
+  w.win.show();
+  w.win.focus();
+});
+
 // Desktop session bridge of the console page (`forepathDesktopSession` in preload-console.ts)
 ipcMain.handle('session:get-refresh-token', (event) => {
   if (!fromConsole(event)) return null;

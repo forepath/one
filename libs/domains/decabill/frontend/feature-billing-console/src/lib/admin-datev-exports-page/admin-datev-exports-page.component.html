@@ -10,17 +10,6 @@
     }
   </fpc-page-header>
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="datev-exports-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Period · file / scope / counts; inline + ⋮ Download; bulk Download. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -146,7 +135,7 @@
     </fpc-item-card>
   }
   @if (triggerError$ | async; as triggerErr) {
-    <fpc-alert class="d-block mt-3" variant="danger" [message]="triggerErr" />
+    <fpc-alert flush variant="danger" [message]="triggerErr" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitTriggerExport()" [disabled]="triggerLoading$ | async">

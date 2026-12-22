@@ -9,6 +9,7 @@ import {
   type AdminDocumentDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, AuthService } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { PdfJsLoader } from '../../shared/pdfjs-loader';
@@ -127,19 +128,33 @@ describe('DocumentDetailPageComponent', () => {
   let saving: BehaviorSubject<boolean>;
   let submitting: BehaviorSubject<boolean>;
   let deletedId: BehaviorSubject<string | null>;
+  let lastAction: BehaviorSubject<string | null>;
+  let mutationError: BehaviorSubject<string | null>;
+  let notify: Record<string, jest.Mock>;
 
   function create(document: AdminDocumentDetail) {
     selected = new BehaviorSubject<AdminDocumentDetail | null>(document);
     saving = new BehaviorSubject(false);
     submitting = new BehaviorSubject(false);
     deletedId = new BehaviorSubject<string | null>(null);
+    lastAction = new BehaviorSubject<string | null>('send');
+    mutationError = new BehaviorSubject<string | null>(null);
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     facade = {
       getSelected$: jest.fn(() => selected),
       getLoadingDetail$: jest.fn(() => of(false)),
       getSaving$: jest.fn(() => saving),
       getActing$: jest.fn(() => of(false)),
       getError$: jest.fn(() => of(null)),
-      getLastAction$: jest.fn(() => of(null)),
+      getMutationError$: jest.fn(() => mutationError),
+      getLastAction$: jest.fn(() => lastAction),
       getDeletedId$: jest.fn(() => deletedId),
       load: jest.fn(),
       update: jest.fn(),
@@ -180,6 +195,7 @@ describe('DocumentDetailPageComponent', () => {
         },
         { provide: AdminDocumentSourcesService, useValue: { upload: jest.fn(), download: jest.fn() } },
         { provide: PdfJsLoader, useValue: { open: jest.fn(() => new Promise(() => undefined)) } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
 
@@ -331,7 +347,29 @@ describe('DocumentDetailPageComponent', () => {
     expect(facade['deliver']).toHaveBeenCalledWith('d1', 'letter');
     component.print();
     expect(service['spoolPdf']).toHaveBeenCalledWith('d1', 'final');
-    expect(component.printQueued()).toBe(true);
+    expect(notify['success']).toHaveBeenCalledWith('The printout is queued in the spooler.');
+  });
+
+  it('toasts actions finished while the page is open, not the stale last action of the store', () => {
+    create(detail({ status: 'completed', hasFinal: true }));
+
+    expect(notify['success']).not.toHaveBeenCalled();
+    lastAction.next(null);
+    lastAction.next('void');
+    expect(notify['success']).toHaveBeenCalledTimes(1);
+    expect(notify['success']).toHaveBeenCalledWith('The document was voided.');
+  });
+
+  it('toasts a failed save (the page error is for loads only)', () => {
+    const { component } = create(detail());
+
+    saving.next(true);
+    mutationError.next('Conflict');
+    saving.next(false);
+
+    expect(notify['error']).toHaveBeenCalledWith('Conflict');
+    expect(notify['success']).not.toHaveBeenCalledWith('Document saved.');
+    expect(component.error()).toBeNull();
   });
 
   it('deletes a draft and returns to the list', () => {

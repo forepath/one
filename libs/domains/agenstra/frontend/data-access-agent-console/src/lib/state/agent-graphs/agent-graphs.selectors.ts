@@ -48,6 +48,7 @@ export const selectAgentGraphGlobalStatuses = createSelector(selectAgentGraphsSt
 export const selectAgentGraphGlobalStatusLoading = createSelector(selectAgentGraphsState, (s) => s.globalStatusLoading);
 
 export const selectAgentGraphsError = createSelector(selectAgentGraphsState, (s) => s.error);
+export const selectAgentGraphsMutationError = createSelector(selectAgentGraphsState, (s) => s.mutationError);
 
 /** Node types present in the current document, most frequent first. */
 export const selectAgentGraphDocumentNodeTypes = createSelector(selectAgentGraphDocument, (document) => {

@@ -15,6 +15,7 @@ import {
 import {
   selectDeploymentConnections,
   selectDeploymentConnectionsError,
+  selectDeploymentConnectionsMutationError,
   selectDeploymentConnectionsHasNext,
   selectDeploymentConnectionsLastTest,
   selectDeploymentConnectionsLoading,
@@ -42,7 +43,10 @@ export class DeploymentConnectionsFacade {
   readonly lastTest$: Observable<{ id: string; result: ConnectionTestResult } | null> = this.store.select(
     selectDeploymentConnectionsLastTest,
   );
+  /** Load failure of the connections list (page alert). */
   readonly error$: Observable<string | null> = this.store.select(selectDeploymentConnectionsError);
+  /** Failure of the last save / delete / test (inline in the open editor, otherwise a toast). */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectDeploymentConnectionsMutationError);
 
   load(query: DeploymentConnectionsQuery = {}): void {
     this.store.dispatch(loadDeploymentConnections({ query }));

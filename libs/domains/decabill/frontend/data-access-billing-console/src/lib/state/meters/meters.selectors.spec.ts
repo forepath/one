@@ -7,6 +7,7 @@ import {
   selectMetersDeleting,
   selectMetersEntities,
   selectMetersError,
+  selectMetersMutationError,
   selectMetersLoading,
   selectMetersLoadingAny,
   selectMetersUpdating,
@@ -45,6 +46,7 @@ describe('metersSelectors', () => {
       updating: false,
       deleting: false,
       error: 'Load failed',
+      mutationError: 'Save failed',
     },
   };
 
@@ -71,6 +73,10 @@ describe('metersSelectors', () => {
 
   it('selects error', () => {
     expect(selectMetersError(state)).toBe('Load failed');
+  });
+
+  it('selects the mutation error', () => {
+    expect(selectMetersMutationError(state)).toBe('Save failed');
   });
 
   it('selects meter by id', () => {

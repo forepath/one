@@ -13,6 +13,7 @@ import {
   selectServiceTypesDeleting,
   selectServiceTypesEntities,
   selectServiceTypesError,
+  selectServiceTypesMutationError,
   selectServiceTypesLoading,
   selectServiceTypesLoadingAny,
   selectServiceTypesState,
@@ -127,6 +128,14 @@ describe('Service Types Selectors', () => {
       const rootState = { serviceTypes: state };
 
       expect(selectServiceTypesError(rootState as never)).toBe('Test error');
+    });
+  });
+
+  describe('selectServiceTypesMutationError', () => {
+    it('should return the mutation error', () => {
+      const state = createState({ mutationError: 'Save failed' });
+
+      expect(selectServiceTypesMutationError({ serviceTypes: state } as never)).toBe('Save failed');
     });
   });
 

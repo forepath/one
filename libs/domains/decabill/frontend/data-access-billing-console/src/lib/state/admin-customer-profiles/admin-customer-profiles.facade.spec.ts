@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 
 import {
+  clearAdminCustomerProfilesMutationError,
   createAdminCustomerProfile,
   deleteAdminCustomerProfile,
   loadAdminCustomerProfiles,
@@ -77,5 +78,11 @@ describe('AdminCustomerProfilesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(
       saveAdminCustomerProfileCustomData({ id: 'p-1', original: { a: '1' }, next: { a: '2' } }),
     );
+  });
+
+  it('clearMutationError dispatches clearAdminCustomerProfilesMutationError', () => {
+    facade.clearMutationError();
+
+    expect(store.dispatch).toHaveBeenCalledWith(clearAdminCustomerProfilesMutationError());
   });
 });

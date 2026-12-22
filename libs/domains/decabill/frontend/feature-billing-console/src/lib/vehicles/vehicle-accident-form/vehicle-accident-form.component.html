@@ -5,16 +5,16 @@
   data-testid="vehicle-accident-form-modal"
 >
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   @if (downloadError(); as error) {
-    <fpc-alert variant="danger" [message]="error" dismissible (closed)="downloadError.set(null)" />
+    <fpc-alert flush variant="danger" [message]="error" dismissible (closed)="downloadError.set(null)" />
   }
 
   @if (loading()) {
     <fpc-empty-state size="sm" loading />
   } @else if (loadError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   } @else {
     @if (current(); as a) {
       <fpc-item-card

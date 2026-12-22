@@ -11,6 +11,7 @@ import {
   type InventoryStock,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthService } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { InventoryMoveDialogComponent } from './inventory-move-dialog.component';
@@ -34,6 +35,7 @@ const stock = (compartmentId: string, quantity: number): InventoryStock =>
   }) as InventoryStock;
 
 describe('InventoryMoveDialogComponent', () => {
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
   const facade = {
     mutating$: new BehaviorSubject(false),
     mutationError$: new BehaviorSubject<string | null>(null),
@@ -60,6 +62,7 @@ describe('InventoryMoveDialogComponent', () => {
       imports: [InventoryMoveDialogComponent],
       providers: [
         { provide: InventoryFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         { provide: AdminInventoryService, useValue: service },
         { provide: AuthService, useValue: { listUsers: jest.fn().mockReturnValue(of([])) } },
         { provide: AdminBillingService, useValue: {} },
@@ -102,7 +105,10 @@ describe('InventoryMoveDialogComponent', () => {
     nativeElement: HTMLElement;
   } | null = null;
 
-  beforeEach(() => facade.mutate.mockClear());
+  beforeEach(() => {
+    facade.mutate.mockClear();
+    jest.clearAllMocks();
+  });
 
   it('suggests other compartments but never the source as target', () => {
     const dialog = create('transfer');
@@ -283,5 +289,29 @@ describe('InventoryMoveDialogComponent', () => {
     const dialog = create('withdrawal', false, false, 'u-preset');
 
     expect(dialog.borrowerLocked()).toBe(false);
+  });
+
+  it('toasts the booked move after the dialog closed; a failure stays in the dialog', () => {
+    const dialog = create('transfer');
+
+    dialog.onSuggestion(stock('c2', 3));
+    dialog.quantity = 1;
+    dialog.submit();
+    facade.mutating$.next(true);
+    facade.mutating$.next(false);
+
+    expect(notify.success).toHaveBeenCalledWith('Stock transferred.');
+    expect(dialog.open()).toBe(false);
+
+    dialog.open.set(true);
+    dialog.submit();
+    facade.mutating$.next(true);
+    facade.mutationError$.next('Not enough stock');
+    facade.mutating$.next(false);
+
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(dialog.open()).toBe(true);
+    facade.mutationError$.next(null);
   });
 });

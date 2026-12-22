@@ -7,6 +7,7 @@ import {
   selectAddonsDeleting,
   selectAddonsEntities,
   selectAddonsError,
+  selectAddonsMutationError,
   selectAddonsLoading,
   selectAddonsLoadingAny,
   selectAddonsUpdating,
@@ -49,6 +50,7 @@ describe('addonsSelectors', () => {
       updating: false,
       deleting: false,
       error: 'Load failed',
+      mutationError: 'Save failed',
     },
   };
 
@@ -75,6 +77,10 @@ describe('addonsSelectors', () => {
 
   it('selects error', () => {
     expect(selectAddonsError(state)).toBe('Load failed');
+  });
+
+  it('selects the mutation error', () => {
+    expect(selectAddonsMutationError(state)).toBe('Save failed');
   });
 
   it('selects addon by id', () => {

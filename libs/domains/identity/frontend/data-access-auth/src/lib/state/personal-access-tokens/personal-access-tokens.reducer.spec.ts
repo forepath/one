@@ -85,7 +85,7 @@ describe('personalAccessTokensReducer', () => {
       personalAccessTokensReducer(
         { ...initialPersonalAccessTokensState, saving: true },
         createPersonalAccessTokenFailure({ error: 'create failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('create failed');
     expect(
       personalAccessTokensReducer(
@@ -97,7 +97,7 @@ describe('personalAccessTokensReducer', () => {
       personalAccessTokensReducer(
         { ...initialPersonalAccessTokensState, saving: true },
         updatePersonalAccessTokenFailure({ error: 'update failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('update failed');
     expect(
       personalAccessTokensReducer(initialPersonalAccessTokensState, revokePersonalAccessToken({ id: '1' })).revoking,
@@ -106,17 +106,18 @@ describe('personalAccessTokensReducer', () => {
       personalAccessTokensReducer(
         { ...initialPersonalAccessTokensState, revoking: true },
         revokePersonalAccessTokenFailure({ error: 'revoke failed' }),
-      ).error,
+      ).mutationError,
     ).toBe('revoke failed');
   });
 
   it('clears error', () => {
     const state = personalAccessTokensReducer(
-      { ...initialPersonalAccessTokensState, error: 'old' },
+      { ...initialPersonalAccessTokensState, error: 'old', mutationError: 'older' },
       clearPersonalAccessTokensError(),
     );
 
     expect(state.error).toBeNull();
+    expect(state.mutationError).toBeNull();
   });
 
   it('should store loaded tokens sorted by createdAt desc', () => {

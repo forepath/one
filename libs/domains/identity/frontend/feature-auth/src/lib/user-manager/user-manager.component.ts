@@ -6,21 +6,30 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import {
   AuthService,
   AuthenticationFacade,
+  adminClearTotpFailure,
   adminClearTotpSuccess,
+  adminClearWebAuthnFailure,
   adminClearWebAuthnSuccess,
   canManageUserAccount,
+  confirmUserEmailFailure,
   confirmUserEmailSuccess,
   getUserRoleLabel,
+  createUserFailure,
   createUserSuccess,
+  deleteUserFailure,
   deleteUserSuccess,
+  lockUserFailure,
   lockUserSuccess,
+  unlockUserFailure,
   unlockUserSuccess,
+  updateUserFailure,
   updateUserSuccess,
   type CreateUserDto,
   type UpdateUserDto,
   type UserResponseDto,
   type UserRole,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcDatePipe,
   FpcAlertComponent,
@@ -101,6 +110,7 @@ export class IdentityUserManagerComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly standaloneLoadingService = inject(StandaloneLoadingService);
+  private readonly notify = inject(NotifyService);
 
   readonly createUserModalOpen = signal(false);
   readonly editUserModalOpen = signal(false);
@@ -164,9 +174,10 @@ export class IdentityUserManagerComponent implements OnInit {
 
     return all.filter((u) => u.id !== self.id);
   });
-  readonly usersError = toSignal(this.usersError$, { initialValue: null as string | null });
-  /** Page load error first, then the last user mutation error of the store. */
-  readonly tableError = computed(() => this.usersLoadError() ?? this.usersError());
+  /** Failure of the last user mutation: inline in the open dialog that started it, otherwise a toast. */
+  readonly usersMutationError = toSignal(this.authFacade.usersMutationError$, { initialValue: null as string | null });
+  /** Page load error only; failed mutations are toasts or stay inline in their open dialog. */
+  readonly tableError = computed(() => this.usersLoadError());
 
   /** Admins may grant every role; managers only `user` (the API enforces the same rule). */
   readonly canAssignPrivilegedRoles = computed(() => this.currentUser()?.role === 'admin');
@@ -189,7 +200,6 @@ export class IdentityUserManagerComponent implements OnInit {
   readonly selectedUserIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkDeleteOpen = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
 
   readonly selectedUsers = computed(() => {
     const ids = new Set(this.selectedUserIds());
@@ -361,11 +371,41 @@ export class IdentityUserManagerComponent implements OnInit {
 
     this.actions$
       .pipe(ofType(createUserSuccess, updateUserSuccess), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((action) => {
         this.createUserModalOpen.set(false);
         this.editUserModalOpen.set(false);
         this.userToEdit = null;
         this.reloadUsers();
+        this.notify.success(
+          action.type === createUserSuccess.type
+            ? $localize`:@@featureUserManager-userCreated:User created.`
+            : $localize`:@@featureUserManager-userSaved:User saved.`,
+        );
+      });
+
+    this.actions$
+      .pipe(ofType(deleteUserSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureUserManager-userDeleted:User deleted.`));
+
+    // Failures of an open dialog (create, edit, remove authenticator / security keys) stay inline there.
+    this.actions$
+      .pipe(
+        ofType(
+          createUserFailure,
+          updateUserFailure,
+          deleteUserFailure,
+          lockUserFailure,
+          unlockUserFailure,
+          confirmUserEmailFailure,
+          adminClearTotpFailure,
+          adminClearWebAuthnFailure,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => {
+        if (!this.mutationDialogOpen()) {
+          this.notify.error(error);
+        }
       });
 
     this.actions$.pipe(ofType(adminClearTotpSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
@@ -381,6 +421,16 @@ export class IdentityUserManagerComponent implements OnInit {
     });
   }
 
+  /** A dialog that shows a failed mutation inline is open. */
+  private mutationDialogOpen(): boolean {
+    return (
+      this.createUserModalOpen() ||
+      this.editUserModalOpen() ||
+      this.clearTotpModalOpen() ||
+      this.clearWebAuthnModalOpen()
+    );
+  }
+
   /** Reloads the shown page of users (table toolbar refresh). */
   onRefresh(): void {
     this.reloadUsers();
@@ -392,6 +442,7 @@ export class IdentityUserManagerComponent implements OnInit {
 
   onAddUser(): void {
     this.createForm = { email: '', password: '', role: 'user', emailConfirmed: false, sendConfirmationEmail: true };
+    this.authFacade.clearError();
     this.createUserModalOpen.set(true);
   }
 
@@ -425,6 +476,7 @@ export class IdentityUserManagerComponent implements OnInit {
       emailConfirmed: false,
       sendConfirmationEmail: true,
     };
+    this.authFacade.clearError();
     this.editUserModalOpen.set(true);
   }
 
@@ -467,6 +519,7 @@ export class IdentityUserManagerComponent implements OnInit {
 
   onClearTotp(user: UserResponseDto): void {
     this.userToClearTotp = user;
+    this.authFacade.clearError();
     this.clearTotpModalOpen.set(true);
   }
 
@@ -513,6 +566,7 @@ export class IdentityUserManagerComponent implements OnInit {
 
   onClearWebAuthn(user: UserResponseDto): void {
     this.userToClearWebAuthn = user;
+    this.authFacade.clearError();
     this.clearWebAuthnModalOpen.set(true);
   }
 
@@ -584,12 +638,11 @@ export class IdentityUserManagerComponent implements OnInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(users, run);
 
-      this.bulkResult.set(sharedBulkSummary(result, (user) => user.email));
+      this.notify.result(sharedBulkSummary(result, (user) => user.email));
       this.selectedUserIds.set(result.failed.concat(result.denied).map((user) => user.id));
       this.reloadUsers();
     } finally {

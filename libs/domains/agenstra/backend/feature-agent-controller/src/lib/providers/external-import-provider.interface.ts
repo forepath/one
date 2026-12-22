@@ -1,9 +1,17 @@
 import type { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
 
+import type { ProviderNotifySink } from './provider-notice';
+
 export interface ExternalContextImportRunContext {
   config: ExternalImportConfigEntity;
   /** Max external items to process in this invocation (pagination budget). */
   itemBudget: number;
+  /**
+   * Optional notice sink (`provider.notice`, code `<providerKey>.<code>`, delivered to the workspace of the config).
+   * Ids, names and counts only, never credentials or raw provider errors. `notify.resolve({ code })` resolves an
+   * earlier warning / error notice once its condition cleared.
+   */
+  notify?: ProviderNotifySink;
 }
 
 export interface ExternalContextImportRunResult {

@@ -23,7 +23,9 @@ import {
   type InventorySerialUnit,
   type InventorySerialUnitStatus,
   type InventoryStock,
+  type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -75,6 +77,7 @@ import {
   type InventoryMoveLocation,
   type InventoryMoveMode,
 } from '../inventory-move-dialog/inventory-move-dialog.component';
+import { type InventoryMutationKind, watchInventoryModalSuccess } from '../inventory-mutation-feedback';
 import { InventoryPropertyStickerComponent } from '../inventory-property-sticker/inventory-property-sticker.component';
 import { InventoryRouteCellComponent } from '../inventory-route-cell/inventory-route-cell.component';
 
@@ -119,6 +122,7 @@ import { InventoryRouteCellComponent } from '../inventory-route-cell/inventory-r
 })
 export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
   private readonly facade = inject(InventoryFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminInventoryService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -546,6 +550,9 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
     { id: 'pdf', label: $localize`:@@featureInventory-downloadDocument:Download document`, icon: 'file-earmark-pdf' },
   ];
 
+  /** The write this component started last (names its success toast). */
+  private lastMutationKind: InventoryMutationKind | null = null;
+
   constructor() {
     effect(() => {
       const articleId = this.articleId();
@@ -601,10 +608,26 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
       });
     });
 
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.addLocationOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
       open: this.addLocationOpen,
+      destroyRef: this.destroyRef,
+    });
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.confirmOpen,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
       destroyRef: this.destroyRef,
     });
     watchBillingMutationModalClose({
@@ -699,12 +722,12 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
     }
 
     if (quantity > 0) {
-      this.facade.mutate({
+      this.mutate({
         kind: 'putaway',
         dto: { articleId: article.id, targetCompartmentId: compartment.id, quantity, reason: 'receipt' },
       });
     } else {
-      this.facade.mutate({ kind: 'createPlacement', articleId: article.id, compartmentId: compartment.id });
+      this.mutate({ kind: 'createPlacement', articleId: article.id, compartmentId: compartment.id });
     }
   }
 
@@ -742,8 +765,8 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
 
     if (!target) return;
 
-    if (target.kind === 'article') this.facade.mutate({ kind: 'deleteArticle', id: target.id });
-    else this.facade.mutate({ kind: 'deletePlacement', id: target.id });
+    if (target.kind === 'article') this.mutate({ kind: 'deleteArticle', id: target.id });
+    else this.mutate({ kind: 'deletePlacement', id: target.id });
   }
 
   openLabels(kinds: InventoryLabelKind[], unitIds: readonly string[] = []): void {
@@ -795,5 +818,10 @@ export class InventoryArticleDetailPageComponent implements OnInit, OnDestroy {
       .downloadMovementPdf(row.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((blob) => saveInventoryBlob(blob, `${row.documentNumber}.pdf`));
+  }
+
+  private mutate(mutation: InventoryMutation): void {
+    this.lastMutationKind = mutation.kind;
+    this.facade.mutate(mutation);
   }
 }

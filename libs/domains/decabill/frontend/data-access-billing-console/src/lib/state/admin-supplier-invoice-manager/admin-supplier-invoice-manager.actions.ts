@@ -141,3 +141,8 @@ export const adminSupplierInvoiceManagerMarkUnpaidFailure = createAction(
 );
 
 export const clearSupplierInvoiceParsePreview = createAction('[AdminSupplierInvoiceManager] Clear Parse Preview');
+
+/** Clears the failure of the last create / update / issue / delete / invoice action (a dialog opens). */
+export const clearAdminSupplierInvoiceManagerMutationError = createAction(
+  '[AdminSupplierInvoiceManager] Clear Mutation Error',
+);

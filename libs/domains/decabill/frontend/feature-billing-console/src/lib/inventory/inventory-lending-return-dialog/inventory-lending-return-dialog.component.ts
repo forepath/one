@@ -16,7 +16,9 @@ import {
   InventoryFacade,
   type InventoryCompartment,
   type InventoryLending,
+  type InventoryMutation,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -32,6 +34,7 @@ import { watchBillingMutationModalClose } from '../../billing-modal';
 import { InventoryCompartmentSelectComponent } from '../inventory-compartment-select/inventory-compartment-select.component';
 import { formatInventoryQuantity, inventoryUnitLabel } from '../inventory-labels';
 import { InventoryLocationChipComponent } from '../inventory-location-chip/inventory-location-chip.component';
+import { type InventoryMutationKind, watchInventoryModalSuccess } from '../inventory-mutation-feedback';
 import { InventoryReferenceSelectComponent } from '../inventory-reference-select/inventory-reference-select.component';
 import {
   InventorySerialInputComponent,
@@ -68,6 +71,7 @@ export class InventoryLendingReturnDialogComponent {
   readonly lending = input<InventoryLending | null>(null);
 
   private readonly facade = inject(InventoryFacade);
+  private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly title = $localize`:@@featureInventoryReturn-title:Return lending`;
@@ -89,7 +93,18 @@ export class InventoryLendingReturnDialogComponent {
       : '';
   });
 
+  /** The write this component started last (names its success toast). */
+  private lastMutationKind: InventoryMutationKind | null = null;
+
   constructor() {
+    watchInventoryModalSuccess({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      open: this.open,
+      kind: () => this.lastMutationKind,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+    });
     watchBillingMutationModalClose({
       loading$: this.facade.mutating$,
       error$: this.facade.mutationError$,
@@ -151,7 +166,7 @@ export class InventoryLendingReturnDialogComponent {
 
     if (!lending || !this.canSubmit()) return;
 
-    this.facade.mutate({
+    this.mutate({
       kind: 'returnLending',
       id: lending.id,
       dto: {
@@ -162,5 +177,10 @@ export class InventoryLendingReturnDialogComponent {
         note: this.note || null,
       },
     });
+  }
+
+  private mutate(mutation: InventoryMutation): void {
+    this.lastMutationKind = mutation.kind;
+    this.facade.mutate(mutation);
   }
 }

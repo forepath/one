@@ -205,6 +205,11 @@ Payload: `{ silenceId, itemType, itemId, audience: "everyone", until, actorUserI
 
 Diese Ereignisse gelten instanzweit (keine `client_id`).
 
+### Provider-Hinweise
+
+- `provider.notice`: Ein einsteckbarer Provider (Bereitstellungs-Provider, Kontextimport-Provider) hat etwas Wissenswertes gemeldet, zum Beispiel ein knapp werdendes Kontingent. `code` ist immer mit dem Provider-Schlüssel qualifiziert (`<providerKey>.<code>`), `severity` ist `success`, `info`, `warning` oder `danger`. Der Hinweis erscheint auch in der Konsole (Toast und Benachrichtigungscenter); Hinweise sind pro Provider und Workspace ratenbegrenzt
+- `provider.notice_resolved`: Der Provider hat gemeldet, dass der Anlass eines früheren Hinweises mit `warning` oder `danger` behoben ist (gleicher `code` und Workspace). Wird nur gesendet, wenn ein offener Hinweis aufgelöst wurde; die Konsole markiert den Hinweis als behoben
+
 ## Payload-Beispiele
 
 ### `ticket.comment.created`
@@ -670,6 +675,35 @@ Bei einer sandboxed-kvm-Umgebung ist `isolationLevel` gleich `sandboxed-kvm`, `r
 
 Löschereignisse können `variable` und Zeitstempel weglassen, wenn nur Kennungen verfügbar sind.
 
+### `provider.notice`
+
+```json
+{
+  "providerKey": "hetzner",
+  "code": "hetzner.quota_low",
+  "severity": "warning",
+  "clientId": null,
+  "params": { "remaining": 2 },
+  "defaultMessage": { "en": "Only 2 servers left in the project quota.", "de": "Nur noch 2 Server im Projektkontingent." }
+}
+```
+
+`clientId` ist `null`, wenn der Hinweis zu keinem Workspace gehört (zum Beispiel während ein neuer Workspace bereitgestellt wird). `params` enthält nur primitive Werte; `defaultMessage` ist optional.
+
+### `provider.notice_resolved`
+
+```json
+{
+  "providerKey": "hetzner",
+  "code": "hetzner.quota_low",
+  "clientId": null,
+  "resolveKey": "provider:hetzner.quota_low:instance",
+  "resolvedCount": 1
+}
+```
+
+`resolveKey` ist `provider:<code>:<clientId>` (`instance` ohne Workspace); `resolvedCount` ist die Anzahl der gespeicherten Benachrichtigungen (eine je Empfänger), die aufgelöst wurden.
+
 ## GET-Endpunkte
 
 Endpunkte mit `GET` erhalten das Ereignis als Query-Parameter. Sie können keine Ereignisse abonnieren, die Benutzerinhalte oder personenbezogene Daten enthalten (`WEBHOOK_SENSITIVE_EVENT_TYPES`):
@@ -684,6 +718,7 @@ Endpunkte mit `GET` erhalten das Ereignis als Query-Parameter. Sie können keine
 - Einstellungen: `setting.*` (Schlüssel können auf Zugangsdaten hindeuten)
 - Konfiguration: `agent_config.updated`, `agent_config.sync_failed`, `agent.autonomy_updated` (handelnder Benutzer, Dateipfade, Namen von MCP-Servern)
 - Workspaces und Isolation: `client.*` (Namen, Beschreibungen, Endpoints), `isolation.*` und `agent.isolation_overridden` (Namen von Workspaces und Agenten), `egress.policy_failed` (roher Fehlertext)
+- Provider-Hinweise: `provider.notice`, `provider.notice_resolved` (Codes und Texte der Provider)
 
 `chat_message.created`, `ticket.comment.created` und `message_filter.triggered` sind die dokumentierten Ausnahmen von schlanken Payloads: Sie enthalten den Nachrichten- bzw. Kommentartext (`message`, `body`, `messagePreview`) und werden nur per `POST` zugestellt.
 

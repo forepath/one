@@ -39,6 +39,7 @@ import {
   updateSupplierInvoice,
   updateSupplierInvoiceFailure,
   updateSupplierInvoiceSuccess,
+  clearAdminSupplierInvoiceManagerMutationError,
 } from './admin-supplier-invoice-manager.actions';
 
 export interface AdminSupplierInvoiceManagerState {
@@ -55,7 +56,10 @@ export interface AdminSupplierInvoiceManagerState {
   parsePreview: SupplierInvoiceParsePreviewResponse | null;
   parseError: string | null;
   actionLoading: boolean;
+  /** Load failures of the list (page-level alert). */
   error: string | null;
+  /** Failures of create / update / issue / delete / invoice actions (shown in the open dialog or as a toast). */
+  mutationError: string | null;
   /** Replace-page paging: total of the server list, 1-based page and its size. */
   total: number;
   page: number;
@@ -81,6 +85,7 @@ export const initialAdminSupplierInvoiceManagerState: AdminSupplierInvoiceManage
   parseError: null,
   actionLoading: false,
   error: null,
+  mutationError: null,
   total: 0,
   page: 1,
   pageSize: BILLING_LIST_PAGE_SIZE,
@@ -173,34 +178,34 @@ export const adminSupplierInvoiceManagerReducer = createReducer(
     parsePreview: null,
     parseError: null,
   })),
-  on(createSupplierInvoice, (state) => ({ ...state, creating: true, error: null })),
+  on(createSupplierInvoice, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createSupplierInvoiceSuccess, (state, { invoice }) => ({
     ...state,
     creating: false,
     invoices: upsertInvoice(state.invoices, invoice),
   })),
-  on(createSupplierInvoiceFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateSupplierInvoice, (state) => ({ ...state, updating: true, error: null })),
+  on(createSupplierInvoiceFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateSupplierInvoice, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateSupplierInvoiceSuccess, (state, { invoice }) => ({
     ...state,
     updating: false,
     invoices: upsertInvoice(state.invoices, invoice),
   })),
-  on(updateSupplierInvoiceFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(issueSupplierInvoice, (state) => ({ ...state, issuing: true, error: null })),
+  on(updateSupplierInvoiceFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(issueSupplierInvoice, (state) => ({ ...state, issuing: true, mutationError: null })),
   on(issueSupplierInvoiceSuccess, (state, { invoice }) => ({
     ...state,
     issuing: false,
     invoices: upsertInvoice(state.invoices, invoice),
   })),
-  on(issueSupplierInvoiceFailure, (state, { error }) => ({ ...state, issuing: false, error })),
-  on(deleteSupplierInvoice, (state) => ({ ...state, deleting: true, error: null })),
+  on(issueSupplierInvoiceFailure, (state, { error }) => ({ ...state, issuing: false, mutationError: error })),
+  on(deleteSupplierInvoice, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteSupplierInvoiceSuccess, (state, { invoiceId }) => ({
     ...state,
     deleting: false,
     invoices: state.invoices.filter((invoice) => invoice.id !== invoiceId),
   })),
-  on(deleteSupplierInvoiceFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteSupplierInvoiceFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(
     adminSupplierInvoiceManagerVoid,
     adminSupplierInvoiceManagerMarkPaid,
@@ -208,7 +213,7 @@ export const adminSupplierInvoiceManagerReducer = createReducer(
     (state) => ({
       ...state,
       actionLoading: true,
-      error: null,
+      mutationError: null,
     }),
   ),
   on(
@@ -225,6 +230,7 @@ export const adminSupplierInvoiceManagerReducer = createReducer(
     adminSupplierInvoiceManagerVoidFailure,
     adminSupplierInvoiceManagerMarkPaidFailure,
     adminSupplierInvoiceManagerMarkUnpaidFailure,
-    (state, { error }) => ({ ...state, actionLoading: false, error }),
+    (state, { error }) => ({ ...state, actionLoading: false, mutationError: error }),
   ),
+  on(clearAdminSupplierInvoiceManagerMutationError, (state) => ({ ...state, mutationError: null })),
 );

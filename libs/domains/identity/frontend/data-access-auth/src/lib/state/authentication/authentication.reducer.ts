@@ -111,6 +111,7 @@ export const initialAuthenticationState: AuthenticationState = {
   users: [],
   usersLoading: false,
   usersError: null,
+  usersMutationError: null,
   creatingUser: false,
   updatingUser: false,
   deletingUser: false,
@@ -136,6 +137,7 @@ export const authenticationReducer = createReducer(
   on(clearError, (state) => ({
     ...state,
     error: null,
+    usersMutationError: null,
   })),
   on(clearTwoFactorMessages, (state) => ({
     ...state,
@@ -394,7 +396,7 @@ export const authenticationReducer = createReducer(
   on(adminClearTotp, (state) => ({
     ...state,
     twoFactorLoading: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(adminClearTotpSuccess, (state, { userId }) => ({
     ...state,
@@ -404,7 +406,7 @@ export const authenticationReducer = createReducer(
   on(adminClearTotpFailure, (state, { error }) => ({
     ...state,
     twoFactorLoading: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Security keys / passkeys
   on(loadWebAuthnCredentials, (state) => ({ ...state, twoFactorLoading: true })),
@@ -466,7 +468,7 @@ export const authenticationReducer = createReducer(
   on(adminClearWebAuthnFailure, (state, { error }) => ({
     ...state,
     twoFactorLoading: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Admin: Load Users
   on(loadUsers, (state) => ({
@@ -496,102 +498,102 @@ export const authenticationReducer = createReducer(
   on(createUser, (state) => ({
     ...state,
     creatingUser: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(createUserSuccess, (state, { user }) => ({
     ...state,
     users: [...state.users, user],
     creatingUser: false,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(createUserFailure, (state, { error }) => ({
     ...state,
     creatingUser: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Admin: Update User
   on(updateUser, (state) => ({
     ...state,
     updatingUser: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(updateUserSuccess, (state, { user }) => ({
     ...state,
     users: state.users.map((u) => (u.id === user.id ? user : u)),
     updatingUser: false,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(updateUserFailure, (state, { error }) => ({
     ...state,
     updatingUser: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Admin: Delete User
   on(deleteUser, (state) => ({
     ...state,
     deletingUser: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(deleteUserSuccess, (state, { id }) => ({
     ...state,
     users: state.users.filter((u) => u.id !== id),
     deletingUser: false,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(deleteUserFailure, (state, { error }) => ({
     ...state,
     deletingUser: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Admin: Lock User
   on(lockUser, (state) => ({
     ...state,
     lockingUser: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(lockUserSuccess, (state, { user }) => ({
     ...state,
     users: state.users.map((u) => (u.id === user.id ? user : u)),
     lockingUser: false,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(lockUserFailure, (state, { error }) => ({
     ...state,
     lockingUser: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Admin: Unlock User
   on(unlockUser, (state) => ({
     ...state,
     unlockingUser: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(unlockUserSuccess, (state, { user }) => ({
     ...state,
     users: state.users.map((u) => (u.id === user.id ? user : u)),
     unlockingUser: false,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(unlockUserFailure, (state, { error }) => ({
     ...state,
     unlockingUser: false,
-    usersError: error,
+    usersMutationError: error,
   })),
   // Admin: Confirm User Email
   on(confirmUserEmail, (state) => ({
     ...state,
     confirmingUserEmail: true,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(confirmUserEmailSuccess, (state, { user }) => ({
     ...state,
     users: state.users.map((u) => (u.id === user.id ? user : u)),
     confirmingUserEmail: false,
-    usersError: null,
+    usersMutationError: null,
   })),
   on(confirmUserEmailFailure, (state, { error }) => ({
     ...state,
     confirmingUserEmail: false,
-    usersError: error,
+    usersMutationError: error,
   })),
 );

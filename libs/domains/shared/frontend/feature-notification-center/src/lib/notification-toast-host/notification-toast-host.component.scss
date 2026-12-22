@@ -1,0 +1,19 @@
+// The stack sits below the top bar (never over its actions) at the right edge, above dialogs and panels.
+:host {
+  display: contents;
+}
+
+:host ::ng-deep .notification-toasts .toast-container {
+  top: var(--notification-toasts-offset-top, 3.25rem) !important;
+  max-height: calc(100dvh - var(--notification-toasts-offset-top, 3.25rem));
+  overflow-y: auto;
+}
+
+.notification-toasts__queued {
+  align-self: flex-end;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--bs-border-radius-pill);
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 0.75rem;
+}

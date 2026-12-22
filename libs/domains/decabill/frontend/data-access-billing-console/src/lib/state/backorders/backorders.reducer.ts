@@ -23,6 +23,8 @@ export interface BackordersState {
   retrying: boolean;
   canceling: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
   /** Replace-page paging: next page exists, 1-based page and its size. */
   hasMore: boolean;
   page: number;
@@ -36,6 +38,7 @@ export const initialBackordersState: BackordersState = {
   retrying: false,
   canceling: false,
   error: null,
+  mutationError: null,
   hasMore: false,
   page: 1,
   pageSize: BILLING_LIST_PAGE_SIZE,
@@ -73,37 +76,37 @@ export const backordersReducer = createReducer(
   on(retryBackorder, (state) => ({
     ...state,
     retrying: true,
-    error: null,
+    mutationError: null,
   })),
   on(retryBackorderSuccess, (state, { backorder }) => ({
     ...state,
     entities: state.entities.map((b) => (b.id === backorder.id ? backorder : b)),
     selectedBackorder: state.selectedBackorder?.id === backorder.id ? backorder : state.selectedBackorder,
     retrying: false,
-    error: null,
+    mutationError: null,
   })),
   on(retryBackorderFailure, (state, { error }) => ({
     ...state,
     retrying: false,
-    error,
+    mutationError: error,
   })),
   // Cancel Backorder
   on(cancelBackorder, (state) => ({
     ...state,
     canceling: true,
-    error: null,
+    mutationError: null,
   })),
   on(cancelBackorderSuccess, (state, { backorder }) => ({
     ...state,
     entities: state.entities.map((b) => (b.id === backorder.id ? backorder : b)),
     selectedBackorder: state.selectedBackorder?.id === backorder.id ? backorder : state.selectedBackorder,
     canceling: false,
-    error: null,
+    mutationError: null,
   })),
   on(cancelBackorderFailure, (state, { error }) => ({
     ...state,
     canceling: false,
-    error,
+    mutationError: error,
   })),
   // Clear Selected Backorder
   on(clearSelectedBackorder, (state) => ({

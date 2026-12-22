@@ -8,6 +8,7 @@ import {
   selectTicketsComments,
   selectTicketsDetail,
   selectTicketsError,
+  selectTicketsMutationError,
   selectTicketsList,
   selectTicketsLoadingDetail,
   selectTicketsLoadingList,
@@ -120,6 +121,14 @@ describe('tickets selectors', () => {
   describe('selectTicketsError', () => {
     it('should select error', () => {
       expect(selectTicketsError(root(createState({ error: 'bad' })))).toBe('bad');
+    });
+  });
+
+  describe('selectTicketsMutationError', () => {
+    it('should select the mutation error apart from the load error', () => {
+      const state = createState({ error: 'load', mutationError: 'save' });
+
+      expect(selectTicketsMutationError(root(state))).toBe('save');
     });
   });
 

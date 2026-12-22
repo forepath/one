@@ -1,4 +1,6 @@
 import {
+  clearAdminSupplierProfilesMutationError,
+  deleteAdminSupplierProfileFailure,
   createAdminSupplierProfile,
   createAdminSupplierProfileFailure,
   createAdminSupplierProfileSuccess,
@@ -86,7 +88,8 @@ describe('adminSupplierProfilesReducer', () => {
     );
 
     expect(state.creating).toBe(false);
-    expect(state.error).toBe('duplicate');
+    expect(state.mutationError).toBe('duplicate');
+    expect(state.error).toBeNull();
   });
 
   it('removes profile on deleteAdminSupplierProfileSuccess', () => {
@@ -97,5 +100,24 @@ describe('adminSupplierProfilesReducer', () => {
 
     expect(state.deleting).toBe(false);
     expect(state.profiles).toEqual([]);
+  });
+
+  it('keeps write errors apart from load errors and clears them', () => {
+    const loadFailed = adminSupplierProfilesReducer(
+      initialAdminSupplierProfilesState,
+      loadAdminSupplierProfilesFailure({ error: 'Load failed' }),
+    );
+    const writeFailed = adminSupplierProfilesReducer(
+      loadFailed,
+      deleteAdminSupplierProfileFailure({ error: 'Delete failed' }),
+    );
+
+    expect(writeFailed).toEqual(expect.objectContaining({ error: 'Load failed', mutationError: 'Delete failed' }));
+    expect(adminSupplierProfilesReducer(writeFailed, createAdminSupplierProfile({ dto: {} as never }))).toEqual(
+      expect.objectContaining({ error: 'Load failed', mutationError: null }),
+    );
+    expect(
+      adminSupplierProfilesReducer(writeFailed, clearAdminSupplierProfilesMutationError()).mutationError,
+    ).toBeNull();
   });
 });

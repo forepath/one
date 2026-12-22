@@ -21,6 +21,7 @@ import {
   type CreateAdminEmployeeProfileDto,
   type EmployeeProfileDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -74,7 +75,6 @@ import {
   DB_DL_EDIT,
   dbBulkSummary,
   dbCopyIdItem,
-  type DbBulkResult,
   dbOpenItem,
 } from '../shared/data-list';
 import { dbServerPaging } from '../shared/server-paging';
@@ -171,6 +171,7 @@ export function employeeRatePayload(
 })
 export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetailHost {
   private readonly detailRouter = inject(Router);
+  private readonly notify = inject(NotifyService);
   /** A profile detail page (child route) is shown instead of the list; the modals stay available for it. */
   readonly detailActive = signal(false);
   readonly profileMutations = new Subject<ProfileMutationEvent>();
@@ -205,7 +206,10 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
   readonly updating$ = this.facade.updating$;
   readonly deleting$ = this.facade.deleting$;
   readonly customDataSaving$ = this.facade.customDataSaving$;
+  /** Load errors (page top); write errors are `mutationError` (open dialog). */
   readonly error$ = this.facade.error$;
+  readonly mutationError$ = this.facade.mutationError$;
+  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
 
   readonly profiles = toSignal(this.facade.profiles$, { initialValue: [] as AdminEmployeeProfileListItem[] });
   readonly customDataSaving = toSignal(this.customDataSaving$, { initialValue: false });
@@ -293,17 +297,15 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
   readonly revalueLabel = $localize`:@@featureAdminEmployeeProfiles-revalue:Revalue hours`;
   readonly noRateLabel = $localize`:@@featureAdminEmployeeProfiles-noRate:None`;
 
-  /** Revalue hours: the profile, optional date range, busy flag, error in the modal, result on the page. */
+  /** Revalue hours: the profile, optional date range, busy flag, error in the modal (the result is a toast). */
   revalueProfile: AdminEmployeeProfileListItem | null = null;
   revalueFrom = '';
   revalueTo = '';
   readonly revaluing = signal(false);
   readonly revalueError = signal<string | null>(null);
-  readonly revalueResult = signal<string | null>(null);
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedProfiles = computed(() => {
     const ids = new Set(this.selected());
 
@@ -375,7 +377,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
 
     const result = await fpcRunBulk(profiles, (profile) => firstValueFrom(this.profilesService.delete(profile.id)));
 
-    this.bulkResult.set(dbBulkSummary(result, (profile) => this.profilePrimaryTitle(profile)));
+    this.notify.result(dbBulkSummary(result, (profile) => this.profilePrimaryTitle(profile)));
     this.selected.set([]);
     this.paging.reload();
     // The own profile may have been among them (top-bar employee number).
@@ -383,12 +385,14 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openCreateModal(): void {
+    this.facade.clearMutationError();
     this.createForm = this.emptyCreateForm();
     this.createRate = this.emptyRateForm();
     showBillingModal(this.createModalOpen);
   }
 
   openEditModal(profile: AdminEmployeeProfileListItem): void {
+    this.facade.clearMutationError();
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
         this.editForm = {
@@ -438,7 +442,7 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
       .pipe(finalize(() => this.revaluing.set(false)))
       .subscribe({
         next: (result) => {
-          this.revalueResult.set(
+          this.notify.success(
             $localize`:@@featureAdminEmployeeProfiles-revalueDone:Hours of ${this.profilePrimaryTitle(profile)}:name: revalued: ${result.valued}:valued: valued, ${result.cleared}:cleared: without a rate.`,
           );
           this.revalueModalOpen.set(false);
@@ -458,11 +462,13 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openDeleteModal(profile: AdminEmployeeProfileListItem): void {
+    this.facade.clearMutationError();
     this.profileToDelete = profile;
     showBillingModal(this.deleteModalOpen);
   }
 
   openCustomDataModal(profile: AdminEmployeeProfileListItem): void {
+    this.facade.clearMutationError();
     this.customDataProfile = profile;
     this.customDataProfileId = profile.id;
     this.customDataOriginal = {};
@@ -622,10 +628,11 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
 
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminEmployeeProfiles-toastCreated:Employee profile created.`);
         this.createForm = this.emptyCreateForm();
         this.createRate = this.emptyRateForm();
         reloadProfiles();
@@ -633,10 +640,11 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminEmployeeProfiles-toastUpdated:Employee profile saved.`);
         this.announce('updated');
         this.editForm = this.emptyEditForm();
         this.editRate = this.emptyRateForm();
@@ -645,10 +653,11 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminEmployeeProfiles-toastDeleted:Employee profile deleted.`);
         this.announce('deleted');
         this.profileToDelete = null;
         reloadProfiles();
@@ -656,10 +665,11 @@ export class AdminEmployeeProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.customDataSaving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.customDataModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminProfiles-toastCustomDataSaved:Custom data saved.`);
         this.announce('custom-data');
         this.resetCustomDataForm();
       },

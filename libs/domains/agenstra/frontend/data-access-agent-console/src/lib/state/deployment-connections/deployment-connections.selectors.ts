@@ -23,3 +23,7 @@ export const selectDeploymentConnectionsTestingIds = createSelector(
 export const selectDeploymentConnectionsLastTest = createSelector(selectDeploymentConnectionsState, (s) => s.lastTest);
 
 export const selectDeploymentConnectionsError = createSelector(selectDeploymentConnectionsState, (s) => s.error);
+export const selectDeploymentConnectionsMutationError = createSelector(
+  selectDeploymentConnectionsState,
+  (s) => s.mutationError,
+);

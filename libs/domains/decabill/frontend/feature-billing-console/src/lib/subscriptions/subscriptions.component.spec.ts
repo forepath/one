@@ -22,6 +22,7 @@ import {
   SubscriptionsService,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 
 import { BILLING_MODAL_TRANSITION_MS } from '../billing-modal';
@@ -72,8 +73,25 @@ describe('SubscriptionsComponent (bulk actions)', () => {
   let activePlans$: BehaviorSubject<unknown[]>;
   let plansLoading$: BehaviorSubject<boolean>;
   let component: SubscriptionsComponent;
+  let notify: Record<string, jest.Mock>;
+  let canceling$: BehaviorSubject<boolean>;
+  let subscriptionsMutationError$: BehaviorSubject<string | null>;
+  let articleOrdersWithdrawing$: BehaviorSubject<boolean>;
+  let articleOrdersMutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    canceling$ = new BehaviorSubject(false);
+    subscriptionsMutationError$ = new BehaviorSubject<string | null>(null);
+    articleOrdersWithdrawing$ = new BehaviorSubject(false);
+    articleOrdersMutationError$ = new BehaviorSubject<string | null>(null);
     subscriptionsService = { resumeSubscription: jest.fn() };
     backordersService = { retryBackorder: jest.fn() };
     orderWithdrawn$ = new Subject();
@@ -110,6 +128,9 @@ describe('SubscriptionsComponent (bulk actions)', () => {
                 { id: 's3', number: 'SUB-3', status: 'active', planId: 'p' },
               ]),
             ),
+            getSubscriptionsCanceling$: jest.fn(() => canceling$),
+            getSubscriptionsMutationError$: jest.fn(() => subscriptionsMutationError$),
+            getSubscriptionsError$: jest.fn(() => of(null)),
           }),
         },
         {
@@ -141,8 +162,17 @@ describe('SubscriptionsComponent (bulk actions)', () => {
         { provide: CustomerProfileFacade, useValue: stub() },
         { provide: CartFacade, useValue: stub() },
         { provide: ShipmentsFacade, useValue: stub({ summary$: of(null), summaryFailed$: of(false) }) },
-        { provide: ShopFacade, useValue: stub({ orderWithdrawn$ }) },
+        {
+          provide: ShopFacade,
+          useValue: stub({
+            orderWithdrawn$,
+            withdrawing$: articleOrdersWithdrawing$,
+            ordersMutationError$: articleOrdersMutationError$,
+            ordersError$: of(null),
+          }),
+        },
         { provide: ShopService, useValue: stub() },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new SubscriptionsComponent());
@@ -158,8 +188,8 @@ describe('SubscriptionsComponent (bulk actions)', () => {
 
     expect(subscriptionsService['resumeSubscription']).toHaveBeenCalledTimes(2);
     expect(subscriptionsService['resumeSubscription']).not.toHaveBeenCalledWith('s3');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify['result'].mock.calls[0][0].message).toContain('1 done');
+    expect(notify['result'].mock.calls[0][0].message).toContain('1 not allowed');
     expect(component.selectedSubscriptions()).toEqual([]);
   });
 
@@ -172,8 +202,8 @@ describe('SubscriptionsComponent (bulk actions)', () => {
     await component.retrySelectedBackorders();
 
     expect(backordersService['retryBackorder']).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify['result'].mock.calls[0][0].message).toContain('1 done');
+    expect(notify['result'].mock.calls[0][0].message).toContain('1 not allowed');
   });
 
   it('loads plan backorders and backordered article orders only on the Backorders tab, reloads after a bulk Retry', async () => {
@@ -336,11 +366,30 @@ describe('SubscriptionsComponent (bulk actions)', () => {
       },
     });
 
-    const notice = component.articleOrderWithdrawalNotice() ?? '';
+    const notice = notify['success'].mock.calls[0][0] as string;
 
     expect(notice).toContain('ORD-2026-00001');
     expect(notice).toContain('CN-2026-00001');
     expect(notice).toContain('refunded');
+  });
+
+  it('toasts a failed cancellation (no page-top alert) and a successful one', () => {
+    canceling$.next(true);
+    subscriptionsMutationError$.next('Notice period not reached');
+    canceling$.next(false);
+    expect(notify['error']).toHaveBeenCalledWith('Notice period not reached');
+
+    subscriptionsMutationError$.next(null);
+    canceling$.next(true);
+    canceling$.next(false);
+    expect(notify['success']).toHaveBeenCalledWith('Subscription canceled.');
+  });
+
+  it('toasts a failed article order withdrawal', () => {
+    articleOrdersWithdrawing$.next(true);
+    articleOrdersMutationError$.next('Fulfilment already started');
+    articleOrdersWithdrawing$.next(false);
+    expect(notify['error']).toHaveBeenCalledWith('Fulfilment already started');
   });
 
   it('does not withdraw article orders the server does not mark withdrawable', () => {

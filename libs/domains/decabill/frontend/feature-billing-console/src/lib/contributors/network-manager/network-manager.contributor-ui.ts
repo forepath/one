@@ -6,6 +6,10 @@ import { NETWORK_MANAGER_SETTING_LABELS } from './network-manager-settings-label
 import { NetworkManagerTabComponent } from './network-manager-tab/network-manager-tab.component';
 import { NETWORK_MANAGER_FEATURE_KEY, NETWORK_MANAGER_TAB_ID } from './network-manager.constants';
 import {
+  networkManagerNotificationPresenters,
+  networkManagerNotificationSources,
+} from './network-manager.notifications';
+import {
   applyNetworkChange$,
   loadNetworkOverview$,
   loadNetworkOverviewOnEnter$,
@@ -37,6 +41,8 @@ export const networkManagerContributorUi: ContributorUiModule = {
     },
   },
   settingLabels: NETWORK_MANAGER_SETTING_LABELS,
+  notificationPresenters: networkManagerNotificationPresenters,
+  notificationSources: networkManagerNotificationSources,
   routes: {
     customer: [],
     admin: [],

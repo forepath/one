@@ -8,6 +8,7 @@ import type {
 } from '../../types/billing.types';
 
 import {
+  clearAdminCustomerProfilesMutationError,
   createAdminCustomerProfile,
   createAdminCustomerProfileFailure,
   createAdminCustomerProfileSuccess,
@@ -15,11 +16,11 @@ import {
   deleteAdminCustomerProfileFailure,
   deleteAdminCustomerProfileSuccess,
   loadAdminCustomerProfiles,
+  loadAdminCustomerProfilesFailure,
+  loadAdminCustomerProfilesSuccess,
   loadAdminCustomerProfileTrustScore,
   loadAdminCustomerProfileTrustScoreFailure,
   loadAdminCustomerProfileTrustScoreSuccess,
-  loadAdminCustomerProfilesFailure,
-  loadAdminCustomerProfilesSuccess,
   recomputeAdminCustomerProfileTrustScore,
   recomputeAdminCustomerProfileTrustScoreFailure,
   recomputeAdminCustomerProfileTrustScoreSuccess,
@@ -46,6 +47,8 @@ export interface AdminCustomerProfilesState {
   trustScoreLoading: boolean;
   trustScoreRefreshing: boolean;
   error: string | null;
+  /** Last failed write (create / update / delete / custom data): shown in the open dialog or as a toast. Not a load error. */
+  mutationError: string | null;
   search: string | null;
 }
 
@@ -63,6 +66,7 @@ export const initialAdminCustomerProfilesState: AdminCustomerProfilesState = {
   trustScoreLoading: false,
   trustScoreRefreshing: false,
   error: null,
+  mutationError: null,
   search: null,
 };
 
@@ -135,14 +139,14 @@ export const adminCustomerProfilesReducer = createReducer(
     loading: false,
     error,
   })),
-  on(createAdminCustomerProfile, (state) => ({ ...state, creating: true, error: null })),
+  on(createAdminCustomerProfile, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAdminCustomerProfileSuccess, (state, { profile }) => ({
     ...state,
     creating: false,
     profiles: [mapResponseToListItem(profile), ...state.profiles],
   })),
-  on(createAdminCustomerProfileFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminCustomerProfile, (state) => ({ ...state, updating: true, error: null })),
+  on(createAdminCustomerProfileFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminCustomerProfile, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAdminCustomerProfileSuccess, (state, { profile }) => ({
     ...state,
     updating: false,
@@ -163,63 +167,64 @@ export const adminCustomerProfilesReducer = createReducer(
         : item,
     ),
   })),
-  on(updateAdminCustomerProfileFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteAdminCustomerProfile, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateAdminCustomerProfileFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteAdminCustomerProfile, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteAdminCustomerProfileSuccess, (state, { id }) => ({
     ...state,
     deleting: false,
     profiles: state.profiles.filter((profile) => profile.id !== id),
     total: Math.max(0, state.total - (state.profiles.some((profile) => profile.id === id) ? 1 : 0)),
   })),
-  on(deleteAdminCustomerProfileFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteAdminCustomerProfileFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(loadAdminCustomerProfileTrustScore, (state) => ({
     ...state,
     trustScoreLoading: true,
     trustScoreDetail: null,
-    error: null,
+    mutationError: null,
   })),
   on(loadAdminCustomerProfileTrustScoreSuccess, (state, { detail }) => ({
     ...state,
     trustScoreLoading: false,
     trustScoreDetail: detail,
     profiles: state.profiles.map((profile) => applyTrustDetail(profile, detail)),
-    error: null,
+    mutationError: null,
   })),
   on(loadAdminCustomerProfileTrustScoreFailure, (state, { error }) => ({
     ...state,
     trustScoreLoading: false,
-    error,
+    mutationError: error,
   })),
   on(recomputeAdminCustomerProfileTrustScore, (state) => ({
     ...state,
     trustScoreRefreshing: true,
-    error: null,
+    mutationError: null,
   })),
   on(recomputeAdminCustomerProfileTrustScoreSuccess, (state, { detail }) => ({
     ...state,
     trustScoreRefreshing: false,
     trustScoreDetail: detail,
     profiles: state.profiles.map((profile) => applyTrustDetail(profile, detail)),
-    error: null,
+    mutationError: null,
   })),
   on(recomputeAdminCustomerProfileTrustScoreFailure, (state, { error }) => ({
     ...state,
     trustScoreRefreshing: false,
-    error,
+    mutationError: error,
   })),
   on(saveAdminCustomerProfileCustomData, (state) => ({
     ...state,
     customDataSaving: true,
-    error: null,
+    mutationError: null,
   })),
   on(saveAdminCustomerProfileCustomDataSuccess, (state) => ({
     ...state,
     customDataSaving: false,
-    error: null,
+    mutationError: null,
   })),
   on(saveAdminCustomerProfileCustomDataFailure, (state, { error }) => ({
     ...state,
     customDataSaving: false,
-    error,
+    mutationError: error,
   })),
+  on(clearAdminCustomerProfilesMutationError, (state) => ({ ...state, mutationError: null })),
 );

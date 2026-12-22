@@ -1,6 +1,7 @@
 import type { ChatSessionsState } from './chat-sessions.reducer';
 import { initialChatSessionsState } from './chat-sessions.reducer';
 import {
+  selectChatSessionMutationError,
   selectChatSessionsError,
   selectChatSessionsForAgent,
   selectIsCreatingChatSession,
@@ -73,5 +74,13 @@ describe('ChatSessions Selectors', () => {
 
   it('should select error', () => {
     expect(selectChatSessionsError(clientId, agentId).projector(state.errors)).toBe('boom');
+  });
+
+  it('selects the rename / delete error of one chat apart from the list load error', () => {
+    const errors = { [key]: 'load failed', [`${key}:chat-1`]: 'delete failed' };
+
+    expect(selectChatSessionMutationError(clientId, agentId, 'chat-1').projector(errors)).toBe('delete failed');
+    expect(selectChatSessionMutationError(clientId, agentId, 'chat-2').projector(errors)).toBeNull();
+    expect(selectChatSessionsError(clientId, agentId).projector(errors)).toBe('load failed');
   });
 });

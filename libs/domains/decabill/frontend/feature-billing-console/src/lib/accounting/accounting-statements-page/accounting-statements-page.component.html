@@ -52,6 +52,7 @@
   <div class="accounting-scroll">
     @if (managementReport()) {
       <fpc-alert
+        flush
         variant="info"
         i18n-message="@@featureAccountingStatements-managementReport"
         message="Filtered by tenant: this is a management report. Select All tenants for the statutory statement."
@@ -64,7 +65,7 @@
         @if (statement().loading) {
           <fpc-empty-state size="sm" loading />
         } @else if (statement().error; as error) {
-          <fpc-alert variant="danger" [message]="error" />
+          <fpc-alert flush variant="danger" [message]="error" />
         } @else if (statement().data; as report) {
           <p class="small text-body-secondary">{{ formatDate(report.from) }} – {{ formatDate(report.to) }}</p>
           <div class="table-responsive">
@@ -126,7 +127,7 @@
 
           @if (unassigned().length > 0) {
             <fpc-alert
-              class="d-block mt-3"
+              flush
               variant="warning"
               i18n-message="@@featureAccountingStatements-unassigned"
               message="These accounts have balances but no statement position. Assign a position in the chart of accounts."
@@ -158,9 +159,6 @@
         <p class="small text-body-secondary" i18n="@@featureAccountingStatements-exportsHint">
           Exports cover the period above. Statutory formats always include every tenant.
         </p>
-        @if (downloadError(); as error) {
-          <fpc-alert variant="danger" [message]="error" [dismissible]="true" (closed)="downloadError.set(null)" />
-        }
         <div class="d-flex flex-wrap gap-2" data-testid="accounting-exports">
           @for (exportKind of exportKinds(); track exportKind) {
             <span [title]="exportDisabledReason(exportKind) ?? ''">

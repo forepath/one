@@ -3,16 +3,6 @@
     <framework-accounting-tenant-switch fpcPageHeaderContext />
   </fpc-page-header>
   <framework-accounting-nav active="banking" />
-  @if (downloadError(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="danger"
-      [message]="message"
-      dismissible
-      (closed)="downloadError.set(null)"
-      data-testid="download-error"
-    />
-  }
 
   @let kpis = $safeNavigationMigration(statistics().data?.kpis);
   <fpc-summary-bar [columns]="5">
@@ -49,22 +39,6 @@
     />
   </fpc-summary-bar>
   <framework-fx-notice [unconverted]="statistics().data?.unconverted" />
-
-  @if (syncResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      variant="info"
-      [message]="syncSummary(result)"
-      [dismissible]="true"
-      (closed)="syncResult.set(null)"
-      data-testid="accounting-banking-sync-result"
-    />
-  }
-  @if (mutationError(); as err) {
-    @if (!matchOpen() && !uploadOpen() && !accountOpen() && !mappingOpen() && !ruleOpen()) {
-      <fpc-alert [flush]="true" variant="danger" [message]="err" [dismissible]="true" />
-    }
-  }
 
   <fpc-tab-group class="d-md-none flex-shrink-0" [activeId]="activeTab()" (activeIdChange)="onTabChange($event)">
     <fpc-tab id="statistics" [label]="tabLabel('statistics')" />
@@ -436,7 +410,7 @@
 >
   @if (matchTx(); as tx) {
     @if (mutationError(); as err) {
-      <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
+      <fpc-alert flush variant="danger" [message]="err" />
     }
     <fpc-item-card
       class="d-block mb-3"
@@ -640,11 +614,11 @@
 <!-- Upload -->
 <fpc-modal [(open)]="uploadOpen" size="lg" [title]="uploadLabel" data-testid="accounting-banking-upload-modal">
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   @if (uploadDone() && importDetail().data; as result) {
     <fpc-alert
-      class="d-block mb-3"
+      flush
       [variant]="result.status === 'failed' ? 'danger' : 'success'"
       [message]="result.errorMessage ?? null"
       [heading]="result.fileName"
@@ -820,10 +794,10 @@
   @if (importDetail().loading) {
     <fpc-empty-state size="sm" loading />
   } @else if (importDetail().error; as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   } @else if (importDetail().data; as detail) {
     @if (detail.errorMessage) {
-      <fpc-alert variant="danger" [message]="detail.errorMessage" />
+      <fpc-alert flush variant="danger" [message]="detail.errorMessage" />
     }
     <fpc-key-value-list [items]="importDetailItems()" [columns]="2" />
     @if (detail.warnings.length) {
@@ -853,7 +827,7 @@
 <!-- Financial account -->
 <fpc-modal [(open)]="accountOpen" size="lg" [title]="createAccountLabel">
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -980,10 +954,10 @@
 <!-- CSV mapping -->
 <fpc-modal [(open)]="mappingOpen" size="lg" [title]="createMappingLabel">
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   @if (mappingError(); as err) {
-    <fpc-alert class="d-block mb-3" variant="warning" [message]="err" />
+    <fpc-alert flush variant="warning" [message]="err" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -1057,7 +1031,7 @@
 <!-- Match rule -->
 <fpc-modal [(open)]="ruleOpen" size="lg" [title]="createRuleLabel">
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-item-card
     class="d-block mb-3"

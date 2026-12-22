@@ -94,6 +94,8 @@ export const AGENSTRA_NOTIFICATION_EVENTS = [
   'graph.build_failed',
   'setting.updated',
   'setting.deleted',
+  'provider.notice',
+  'provider.notice_resolved',
   ...APPLICATION_NOTIFICATION_EVENTS,
   ...ACTION_CENTER_NOTIFICATION_EVENTS,
   ...SEARCH_NOTIFICATION_EVENTS,

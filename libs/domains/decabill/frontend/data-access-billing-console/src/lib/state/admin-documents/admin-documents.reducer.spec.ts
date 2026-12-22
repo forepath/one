@@ -83,7 +83,7 @@ describe('adminDocumentsReducer', () => {
       adminDocumentActionFailure({ error: 'Not found', action: 'addLink' }),
     );
 
-    expect(state).toEqual(expect.objectContaining({ acting: false, error: 'Not found' }));
+    expect(state).toEqual(expect.objectContaining({ acting: false, mutationError: 'Not found', error: null }));
   });
 
   it('records deliveries and deletions', () => {

@@ -19,6 +19,7 @@ import {
   type ExchangeRatesPage,
   normalizeAccountingError,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -132,6 +133,7 @@ export function exchangeRateFormValid(form: ExchangeRateForm): boolean {
 export class ExchangeRatesPageComponent implements OnInit {
   private readonly service = inject(AdminExchangeRatesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureExchangeRates-title:Exchange rates`;
   readonly searchPlaceholder = $localize`:@@featureExchangeRates-searchPlaceholder:Search currency, source or date`;
@@ -234,7 +236,6 @@ export class ExchangeRatesPageComponent implements OnInit {
 
   readonly mutating = signal(false);
   readonly mutationError = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
   readonly rateModalOpen = signal(false);
   rateForm: ExchangeRateForm = { currency: '', rateDate: accountingToday(), rate: null };
 
@@ -329,7 +330,7 @@ export class ExchangeRatesPageComponent implements OnInit {
           const currency = input.currency;
           const date = formatBillingDate(input.rateDate);
 
-          this.notice.set(
+          this.notify.success(
             $localize`:@@featureExchangeRates-rateSaved:Rate for ${currency}:currency: on ${date}:date: saved.`,
           );
           this.reload();
@@ -354,14 +355,15 @@ export class ExchangeRatesPageComponent implements OnInit {
           this.mutating.set(false);
           const count = result.stored;
 
-          this.notice.set(
+          this.notify.success(
             $localize`:@@featureExchangeRates-ecbStored:ECB reference rates fetched: ${count}:count: rates stored.`,
           );
           this.reload();
         },
         error: (error: unknown) => {
           this.mutating.set(false);
-          this.mutationError.set(normalizeAccountingError(error));
+          // Started from the page (no dialog): the failure is a toast.
+          this.notify.error(normalizeAccountingError(error));
         },
       });
   }

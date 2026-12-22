@@ -951,8 +951,8 @@
         <target state="translated">Live-Status, weniger Rätselraten</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit2Desc" datatype="html">
-        <source> Real-time dashboard updates mean provisioning and subscription changes surface before customers open a ticket. </source>
-        <target state="translated">Echtzeit-Dashboard-Updates zeigen Provisioning- und Abonnementänderungen, bevor Kunden ein Ticket öffnen.</target>
+        <source> Real-time dashboard updates and live notifications, down to antivirus findings and update results of your servers, mean changes surface before customers open a ticket. </source>
+        <target state="translated">Echtzeit-Dashboard-Updates und Live-Benachrichtigungen, bis hin zu Antivirus-Funden und Update-Ergebnissen Ihrer Server, zeigen Änderungen, bevor Kunden ein Ticket öffnen.</target>
       </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit3Title" datatype="html">
         <source> Decisions without fire drills </source>

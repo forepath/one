@@ -3,6 +3,7 @@
     @if (state() === 'failed') {
       <h2 class="section__column-title mb-4" i18n="@@featureSamlCallback-failedTitle">Sign-in failed</h2>
       <fpc-alert
+        flush
         variant="danger"
         i18n-message="@@featureSamlCallback-failedMessage"
         message="Single sign-on could not be completed. The sign-in link may have expired or was opened in another browser tab."

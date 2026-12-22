@@ -29,6 +29,7 @@ import {
   selectServicePlansDeleting,
   selectServicePlansEntities,
   selectServicePlansError,
+  selectServicePlansMutationError,
   selectServicePlansLoading,
   selectServicePlansLoadingAny,
   selectServicePlansUpdating,
@@ -74,6 +75,11 @@ export class ServicePlansFacade {
 
   getServicePlansError$(): Observable<string | null> {
     return this.store.select(selectServicePlansError);
+  }
+
+  /** Failure of the last create / update / delete (`getServicePlansError$` covers loads only). */
+  getServicePlansMutationError$(): Observable<string | null> {
+    return this.store.select(selectServicePlansMutationError);
   }
 
   getServicePlansCount$(): Observable<number> {

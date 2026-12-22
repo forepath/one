@@ -1,7 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { AuthService, AuthenticationFacade, lockUserSuccess, type UserResponseDto } from '@forepath/identity/frontend';
+import {
+  AuthService,
+  AuthenticationFacade,
+  createUserFailure,
+  lockUserFailure,
+  lockUserSuccess,
+  updateUserSuccess,
+  type UserResponseDto,
+} from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { StandaloneLoadingService } from '@forepath/shared/frontend/util-loading-indicator';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { type Action } from '@ngrx/store';
@@ -35,9 +44,11 @@ describe('IdentityUserManagerComponent', () => {
   };
   let users: UserResponseDto[];
   let actions$: Subject<Action>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
 
   beforeEach(async () => {
     actions$ = new Subject<Action>();
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn() };
     users = [
       user('self', 'admin@example.com', { role: 'admin' }),
       user('u-1', 'ann@example.com'),
@@ -48,6 +59,8 @@ describe('IdentityUserManagerComponent', () => {
     facade = {
       user$: new BehaviorSubject({ id: 'self', email: 'admin@example.com', role: 'admin' }),
       usersError$: new BehaviorSubject(null),
+      usersMutationError$: new BehaviorSubject(null),
+      clearError: jest.fn(),
       creatingUser$: new BehaviorSubject(false),
       updatingUser$: new BehaviorSubject(false),
       deletingUser$: new BehaviorSubject(false),
@@ -75,6 +88,7 @@ describe('IdentityUserManagerComponent', () => {
         provideMockActions(() => actions$),
         { provide: AuthenticationFacade, useValue: facade },
         { provide: AuthService, useValue: authService },
+        { provide: NotifyService, useValue: notify },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} } } },
         { provide: StandaloneLoadingService, useValue: { setLoading: jest.fn() } },
       ],
@@ -178,9 +192,28 @@ describe('IdentityUserManagerComponent', () => {
 
     // u-3 is already locked and is skipped.
     expect(authService.lockUser).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 done');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 not allowed');
     expect(component.selectedUserIds()).toEqual(['u-2']);
+  });
+
+  it('toasts row action failures and saved users, keeps dialog failures inline', () => {
+    const component = fixture.componentInstance;
+
+    actions$.next(lockUserFailure({ error: 'locked out' }));
+    expect(notify.error).toHaveBeenCalledWith('locked out');
+
+    component.onAddUser();
+    (facade['usersMutationError$'] as BehaviorSubject<string | null>).next('email taken');
+    actions$.next(createUserFailure({ error: 'email taken' }));
+    fixture.detectChanges();
+
+    expect(notify.error).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-testid="user-manager-create-error"]')?.textContent).toContain('email taken');
+
+    actions$.next(updateUserSuccess({ user: user('u-1', 'ann@example.com') }));
+    expect(notify.success).toHaveBeenCalledWith('User saved.');
+    expect(component.tableError()).toBeNull();
   });
 
   describe('email confirmation', () => {

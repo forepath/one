@@ -60,9 +60,6 @@
   @if (error(); as message) {
     <fpc-alert [flush]="true" variant="danger" [message]="message" data-testid="doc-template-error" />
   }
-  @if (downloadError(); as message) {
-    <fpc-alert [flush]="true" variant="danger" [message]="message" dismissible (closed)="downloadError.set(null)" />
-  }
 
   @if (draft(); as d) {
     <fpc-split-pane

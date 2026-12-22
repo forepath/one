@@ -183,11 +183,11 @@ describe('serviceTypesReducer', () => {
 
   describe('createServiceType', () => {
     it('should set creating to true and clear error', () => {
-      const state: ServiceTypesState = { ...initialServiceTypesState, error: 'Previous error' };
+      const state: ServiceTypesState = { ...initialServiceTypesState, mutationError: 'Previous error' };
       const newState = serviceTypesReducer(state, createServiceType({ serviceType: {} as never }));
 
       expect(newState.creating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -211,18 +211,18 @@ describe('serviceTypesReducer', () => {
       const state: ServiceTypesState = { ...initialServiceTypesState, creating: true };
       const newState = serviceTypesReducer(state, createServiceTypeFailure({ error: 'Create failed' }));
 
-      expect(newState.error).toBe('Create failed');
+      expect(newState.mutationError).toBe('Create failed');
       expect(newState.creating).toBe(false);
     });
   });
 
   describe('updateServiceType', () => {
     it('should set updating to true and clear error', () => {
-      const state: ServiceTypesState = { ...initialServiceTypesState, error: 'Previous error' };
+      const state: ServiceTypesState = { ...initialServiceTypesState, mutationError: 'Previous error' };
       const newState = serviceTypesReducer(state, updateServiceType({ id: 'st-1', serviceType: {} }));
 
       expect(newState.updating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -248,18 +248,18 @@ describe('serviceTypesReducer', () => {
       const state: ServiceTypesState = { ...initialServiceTypesState, updating: true };
       const newState = serviceTypesReducer(state, updateServiceTypeFailure({ error: 'Update failed' }));
 
-      expect(newState.error).toBe('Update failed');
+      expect(newState.mutationError).toBe('Update failed');
       expect(newState.updating).toBe(false);
     });
   });
 
   describe('deleteServiceType', () => {
     it('should set deleting to true and clear error', () => {
-      const state: ServiceTypesState = { ...initialServiceTypesState, error: 'Previous error' };
+      const state: ServiceTypesState = { ...initialServiceTypesState, mutationError: 'Previous error' };
       const newState = serviceTypesReducer(state, deleteServiceType({ id: 'st-1' }));
 
       expect(newState.deleting).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -285,7 +285,7 @@ describe('serviceTypesReducer', () => {
       const state: ServiceTypesState = { ...initialServiceTypesState, deleting: true };
       const newState = serviceTypesReducer(state, deleteServiceTypeFailure({ error: 'Delete failed' }));
 
-      expect(newState.error).toBe('Delete failed');
+      expect(newState.mutationError).toBe('Delete failed');
       expect(newState.deleting).toBe(false);
     });
   });

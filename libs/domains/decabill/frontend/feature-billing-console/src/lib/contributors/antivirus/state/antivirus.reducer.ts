@@ -39,7 +39,10 @@ export interface AntivirusState {
   loadingQuarantine: boolean;
   /** Key of the button whose request runs. */
   pendingKey: string | null;
+  /** Failure of the last action (the tab shows it as a toast and clears it). */
   actionError: string | null;
+  /** Load failure of the selected scan or the quarantine (shown inline in that section). */
+  sectionError: string | null;
   /** Result text of the last action (e.g. the signature update output). */
   notice: string | null;
   /** An install was started from this tab (until the status shows the result). */
@@ -60,6 +63,7 @@ export const initialAntivirusState: AntivirusState = {
   loadingQuarantine: false,
   pendingKey: null,
   actionError: null,
+  sectionError: null,
   notice: null,
   setupStarted: false,
   error: null,
@@ -90,23 +94,27 @@ export const antivirusReducer = createReducer(
     selection,
     scan: selection?.type === 'scan' && state.scan?.id === selection.id ? state.scan : null,
     actionError: null,
+    sectionError: null,
     notice: null,
   })),
   on(loadAntivirusScan, (state, { silent }) => ({ ...state, loadingScan: !silent })),
   on(loadAntivirusScanSuccess, (state, { scan }) =>
-    state.selection?.type === 'scan' && state.selection.id === scan.id ? { ...state, scan, loadingScan: false } : state,
+    state.selection?.type === 'scan' && state.selection.id === scan.id
+      ? { ...state, scan, loadingScan: false, sectionError: null }
+      : state,
   ),
-  on(loadAntivirusScanFailure, (state, { error }) => ({ ...state, loadingScan: false, actionError: error })),
+  on(loadAntivirusScanFailure, (state, { error }) => ({ ...state, loadingScan: false, sectionError: error })),
   on(loadAntivirusQuarantine, (state, { silent }) => ({ ...state, loadingQuarantine: !silent })),
   on(loadAntivirusQuarantineSuccess, (state, { entries }) => ({
     ...state,
     quarantine: entries,
     loadingQuarantine: false,
+    sectionError: null,
   })),
   on(loadAntivirusQuarantineFailure, (state, { error }) => ({
     ...state,
     loadingQuarantine: false,
-    actionError: error,
+    sectionError: error,
   })),
   on(runAntivirusRequest, (state, { key }) => ({ ...state, pendingKey: key, actionError: null, notice: null })),
   on(antivirusRequestSuccess, (state, { request, notice, scanId }) => ({

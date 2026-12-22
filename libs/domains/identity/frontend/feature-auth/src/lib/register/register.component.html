@@ -10,7 +10,7 @@
       </div>
 
       @if (!isUsersAuth) {
-        <fpc-alert variant="info">
+        <fpc-alert flush variant="info">
           <ng-container i18n="@@featureRegister-authNotAvailable"
             >User registration is not available for this authentication method.</ng-container
           >
@@ -19,11 +19,11 @@
       } @else {
         <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
           @if (successMessage$ | async; as successMessage) {
-            <fpc-alert variant="success" [message]="successMessage" />
+            <fpc-alert flush variant="success" [message]="successMessage" />
           }
 
           @if (error$ | async; as error) {
-            <fpc-alert variant="danger" [message]="error" />
+            <fpc-alert flush variant="danger" [message]="error" />
           }
 
           <!-- Email Input -->

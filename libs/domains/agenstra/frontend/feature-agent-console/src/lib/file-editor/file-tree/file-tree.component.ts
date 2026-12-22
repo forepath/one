@@ -32,6 +32,7 @@ import {
   WorkspaceSearchService,
   type WorkspaceSearchHitDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcButtonComponent,
   FpcButtonGroupComponent,
@@ -174,7 +175,7 @@ export class FileTreeComponent implements OnInit {
   private nameCollisionResolver: ((choice: 'replace' | 'keepBoth') => void) | null = null;
   readonly selectedPaths = signal<Set<string>>(new Set());
   readonly selectionAnchorPath = signal<string | null>(null);
-  readonly batchError = signal<string | null>(null);
+  private readonly notify = inject(NotifyService);
   readonly pendingUploads = signal<PendingUpload[]>([]);
   /** Paths currently writing/deleting/moving - spinner on the matching tree row. */
   readonly busyPaths = signal<ReadonlySet<string>>(new Set());
@@ -878,7 +879,7 @@ export class FileTreeComponent implements OnInit {
       const error = this.clipboardService.lastError();
 
       if (error) {
-        this.batchError.set(error);
+        this.notify.error(error);
       }
     });
   }
@@ -1668,7 +1669,7 @@ export class FileTreeComponent implements OnInit {
       const error = this.clipboardService.lastError();
 
       if (error) {
-        this.batchError.set(error);
+        this.notify.error(error);
       }
     });
   }

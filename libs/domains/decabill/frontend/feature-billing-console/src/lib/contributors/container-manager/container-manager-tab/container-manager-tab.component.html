@@ -19,7 +19,7 @@
           </fpc-button>
         </div>
 
-        @if (actionError(); as err) {
+        @if (composeEditor() && actionError(); as err) {
           <fpc-alert
             [flush]="true"
             variant="danger"
@@ -32,7 +32,12 @@
 
         <div class="container-manager-tab__main-body overflow-auto">
           <!-- Sections like the audit pages: one panel grid, every section title bar sticks while it scrolls. -->
-          <fpc-panel-grid class="container-manager-tab__panels" [columns]="2" data-testid="container-manager-panels">
+          <fpc-panel-grid
+            stretchLast
+            class="container-manager-tab__panels"
+            [columns]="2"
+            data-testid="container-manager-panels"
+          >
             @if (composeEditor(); as editor) {
               <!-- Compose editor: new project or the files of an existing one -->
               <fpc-panel

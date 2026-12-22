@@ -1,17 +1,6 @@
 <div class="service-plans-container border-top d-flex flex-column h-100">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="service-plans-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Plan · facts; ⋮ Edit / Delete / Copy ID; bulk Activate / Deactivate / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -1564,7 +1553,7 @@
             }
           </fpc-form-check-group>
         </div>
-        <fpc-alert class="mb-3" [variant]="editForm.migrateExistingSubscriptions === true ? 'primary' : 'warning'">
+        <fpc-alert flush [variant]="editForm.migrateExistingSubscriptions === true ? 'primary' : 'warning'">
           <fpc-form-check
             class="mb-0"
             checkId="editMigrateExistingSubscriptions"
@@ -2016,7 +2005,7 @@
           i18n-title="@@featureServicePlans-provisioningOptions"
         >
           @if (editStaleCustomConfigIds.length > 0) {
-            <fpc-alert class="py-2 small mb-3" variant="warning"
+            <fpc-alert flush class="small" variant="warning"
               ><span i18n="@@featureServicePlans-inactiveCustomConfigWarning"
                 >This plan referenced inactive scripts. They were removed from provisioning options. Save to apply the
                 change.</span
@@ -2376,13 +2365,13 @@
 
 <ng-template #planMetersSection let-mode="mode" let-billInAdvance="billInAdvance" let-disabled="disabled">
   @if (billInAdvance) {
-    <fpc-alert class="py-2 small" variant="warning"
+    <fpc-alert flush class="small" variant="warning"
       >Prepaid plans cannot record or bill metered usage. Detach meters or disable bill-in-advance before using
       meters.</fpc-alert
     >
   }
   @if (mode === 'edit' && planMeterAttachError) {
-    <fpc-alert class="py-2" variant="danger" [message]="planMeterAttachError" />
+    <fpc-alert flush variant="danger" [message]="planMeterAttachError" />
   }
   @if (mode === 'edit' && planMeterAttachLoading && attachedMetersFor(mode).length === 0) {
     <div class="text-body-secondary small mb-2" i18n="@@featureServicePlans-metersLoading">Loading meters...</div>

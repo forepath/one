@@ -7,7 +7,7 @@
         <fpc-spinner variant="primary" i18n-label="@@featureDocsPage-loading" label="Loading..." />
       </div>
     } @else if (error()) {
-      <fpc-alert variant="danger" [message]="error()!" />
+      <fpc-alert flush variant="danger" [message]="error()!" />
     } @else if (metadata()) {
       <div class="docs-page">
         <framework-docs-breadcrumbs [currentPath]="currentPath()" [navigationNodes]="navigationNodes()!" />

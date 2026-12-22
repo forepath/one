@@ -6,6 +6,7 @@ import {
   type VehicleMaintenanceItemInput,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -19,7 +20,12 @@ import {
 
 import { numberInputValue } from '../../optional-number-input.util';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
-import { maintenanceKindLabel, textOrNull, VEHICLE_MAINTENANCE_KINDS } from '../vehicles-ui';
+import {
+  maintenanceKindLabel,
+  textOrNull,
+  VEHICLE_MAINTENANCE_KINDS,
+  vehicleMutationSuccessMessage,
+} from '../vehicles-ui';
 
 interface ItemForm {
   vehicleId: string | null;
@@ -88,6 +94,7 @@ export class VehicleMaintenanceItemFormComponent {
   readonly vehicleId = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly createTitle = $localize`:@@featureVehiclesMaintenance-createItem:New maintenance item`;
   readonly editTitle = $localize`:@@featureVehiclesMaintenance-editItem:Edit maintenance item`;
@@ -135,6 +142,7 @@ export class VehicleMaintenanceItemFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             this.open.set(false);
           }
         });

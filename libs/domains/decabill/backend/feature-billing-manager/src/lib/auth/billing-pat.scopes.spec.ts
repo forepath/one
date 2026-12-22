@@ -70,6 +70,8 @@ describe('BILLING_PAT_SCOPES', () => {
     'settings:admin',
     'exchange_rates:admin',
     'action_center:admin',
+    'notifications:read',
+    'notifications:write',
     'files:admin',
     'datev:admin',
     'inventory:admin',

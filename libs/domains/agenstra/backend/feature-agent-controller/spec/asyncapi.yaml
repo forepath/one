@@ -6,7 +6,8 @@ info:
     Socket.IO events for the agent-controller on the shared HTTP `PORT` (default 3100). Engine.IO path is
     `/socket.io/`; REST remains under `/api/`. Namespaces: **socket/clients** (proxy to agent-manager),
     **socket/tickets** (ticket board / automation realtime), **socket/pages** (knowledge board), and
-    **socket/status** (per-user notification state). Raw VNC WebSocket is path `/socket/vnc` on the same port.
+    **socket/status** (per-user notification state), and **socket/notifications** (in-app notifications: toasts and
+    notification center). Raw VNC WebSocket is path `/socket/vnc` on the same port.
     See channel `tickets/*` and `pages/*` for board coherence.
     Namespace **socket/clients** also emits controller-originated `ticketAutomationRunChatUpsert` for chat UI timeline
     (see `clients/ticketAutomationRunChatUpsert` and OpenAPI `TicketAutomationRunChatEventDto`), and
@@ -39,7 +40,8 @@ servers:
     description: |
       Socket.IO on shared HTTP PORT (env `PORT`, default 3100); Engine.IO path `/socket.io/`.
       Namespaces: **socket/clients** (WEBSOCKET_NAMESPACE), **socket/tickets** (TICKETS_WEBSOCKET_NAMESPACE),
-      **socket/pages** (KNOWLEDGE_WEBSOCKET_NAMESPACE), **socket/status** (STATUS_WEBSOCKET_NAMESPACE).
+      **socket/pages** (KNOWLEDGE_WEBSOCKET_NAMESPACE), **socket/status** (STATUS_WEBSOCKET_NAMESPACE),
+      **socket/notifications** (NOTIFICATIONS_WEBSOCKET_NAMESPACE).
       VNC raw WebSocket: `/socket/vnc`. CORS via WEBSOCKET_CORS_ORIGIN.
       Pass Authorization header in handshake (or handshake.auth.Authorization for browser WebSockets).
 channels:
@@ -416,6 +418,30 @@ channels:
         $ref: '#/components/messages/TicketsBoardError'
     description: |
       Errors for status namespace (e.g. unauthenticated socket, missing clientId/agentId, or unauthorized).
+  notifications/notification:
+    address: notifications/notification
+    messages:
+      notificationsNotificationEvent:
+        $ref: '#/components/messages/InAppNotification'
+    description: |
+      In-app notification (toast + notification center of the agent console). Namespace **socket/notifications**
+      (NOTIFICATIONS_WEBSOCKET_NAMESPACE, default "socket/notifications"). Interactive console sessions only: PATs, app
+      tokens, the static API key / client certificate and locked users are rejected with connect_error "Unauthorized".
+      Rooms are joined on the server only: the own user, every workspace the user is a member or creator of, and a
+      staff room for admins and managers. Sessions are re-validated every 60 s and after membership or role changes.
+      The namespace accepts no inbound events. Payloads carry ids, names, statuses and counts only (never prompts,
+      chat content, secrets or raw error texts); the console renders texts from `type` + `params`. Events are also
+      stored per recipient (30 days, at most 500 per user) and served by `GET /api/in-app-notifications`.
+  notifications/notificationState:
+    address: notifications/notificationState
+    messages:
+      notificationsNotificationStateEvent:
+        $ref: '#/components/messages/InAppNotificationState'
+    description: |
+      A change of the user's stored notifications, sent to all the user's own sockets (other tabs and devices follow
+      at once): `read` / `removed` with the affected ids, `read_all` and `cleared` without ids. Triggered by the
+      `/api/in-app-notifications` REST endpoints; `resolved` (with ids) when the condition behind problem notifications
+      cleared (they are marked resolved and read).
 operations:
   clientSendsSetClient:
     action: send
@@ -663,8 +689,80 @@ operations:
       $ref: '#/channels/status~1error'
     messages:
       - $ref: '#/channels/status~1error/messages/statusErrorEvent'
+  notificationsServerEmitsNotification:
+    action: receive
+    channel:
+      $ref: '#/channels/notifications~1notification'
+    messages:
+      - $ref: '#/channels/notifications~1notification/messages/notificationsNotificationEvent'
+  notificationsServerEmitsNotificationState:
+    action: receive
+    channel:
+      $ref: '#/channels/notifications~1notificationState'
+    messages:
+      - $ref: '#/channels/notifications~1notificationState/messages/notificationsNotificationStateEvent'
 components:
   messages:
+    InAppNotificationState:
+      name: InAppNotificationState
+      title: In-app notification state change
+      contentType: application/json
+      payload:
+        type: object
+        required: [action]
+        properties:
+          action:
+            type: string
+            enum: [read, read_all, removed, cleared, resolved]
+          ids:
+            type: array
+            description: Affected notification ids (`read`, `removed`, `resolved`)
+            items:
+              type: string
+              format: uuid
+    InAppNotification:
+      name: InAppNotification
+      title: In-app notification
+      contentType: application/json
+      payload:
+        type: object
+        required: [id, type, severity, occurredAt, params, source]
+        properties:
+          id:
+            type: string
+            description: Unique event id (dedupes the event across tabs)
+          type:
+            type: string
+            description: Event type, e.g. `deployment_run.completed` or `provider.notice`
+          severity:
+            type: string
+            enum: [success, info, warning, danger]
+          occurredAt:
+            type: string
+            format: date-time
+          params:
+            type: object
+            description: Primitive values only (ids, names, statuses, counts)
+            additionalProperties:
+              oneOf:
+                - type: string
+                - type: number
+                - type: boolean
+                - type: 'null'
+          source:
+            type: string
+            description: '`platform` for core events, the provider key for provider notices'
+          defaultMessage:
+            type: object
+            description: Plain-text fallback per language (provider notices)
+            properties:
+              en:
+                type: string
+              de:
+                type: string
+          resolveKey:
+            type: string
+            description: Problem events only; key of the condition (`<code>:<target>`) a later event resolves
     SetClient:
       name: SetClient
       title: Set client context

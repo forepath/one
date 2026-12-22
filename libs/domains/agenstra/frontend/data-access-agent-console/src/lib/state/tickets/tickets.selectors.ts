@@ -35,6 +35,8 @@ export const selectTicketsSaving = createSelector(selectTicketsState, (s) => s.s
 
 export const selectTicketsError = createSelector(selectTicketsState, (s) => s.error);
 
+export const selectTicketsMutationError = createSelector(selectTicketsState, (s) => s.mutationError);
+
 /** Root tickets only (no parent), grouped by swimlane status. Excludes terminal done/closed roots. */
 export const selectRootTicketsByStatus = createSelector(selectTicketsList, (list) => {
   const roots = list.filter((t) => !t.parentId);

@@ -16912,6 +16912,214 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '403':
           description: Not an admin or manager
+  /notification-preferences:
+    get:
+      summary: Get own live-notification preferences
+      description: >
+        Personal live-notification preferences of the caller (Decabill console toasts and notification center). A
+        missing row means the defaults (`customerEvents: true`). Requires ADMIN or MANAGER role (customers always
+        receive the live notifications of their own profile and get 403). PAT callers need `employee_profile:admin`;
+        the static API key has no account and is rejected. Live notifications are pushed over the
+        `socket/notifications` Socket.IO namespace (`NOTIFICATIONS_WEBSOCKET_NAMESPACE`; interactive console sessions
+        only, PATs and app tokens are rejected).
+      operationId: getOwnNotificationPreferences
+      security:
+        - bearerAuth: [employee_profile:admin]
+      responses:
+        '200':
+          description: Own preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNotificationPreferences'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager, or the static API key
+    patch:
+      summary: Update own live-notification preferences
+      description: >
+        Changes the caller's live-notification preferences; omitted fields stay unchanged. `customerEvents` switches
+        live notifications about customers' services, payments and documents on or off (open notification sockets of
+        the caller follow at once). Requires ADMIN or MANAGER role. PAT callers need `employee_profile:admin`.
+      operationId: updateOwnNotificationPreferences
+      security:
+        - bearerAuth: [employee_profile:admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserNotificationPreferencesRequest'
+      responses:
+        '200':
+          description: Updated preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNotificationPreferences'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Not an admin or manager, or the static API key
+  /in-app-notifications:
+    get:
+      summary: List own stored notifications
+      description: >
+        The caller's stored server events (notification center history), newest first. Every account has its own
+        history (customers included); events are stored per recipient for 30 days (`IN_APP_NOTIFICATION_RETENTION_DAYS`)
+        and at most 500 per user (`IN_APP_NOTIFICATION_MAX_PER_USER`). Console feedback of the user's own actions is
+        not stored. PAT callers need `notifications:read`; the static API key has no account and gets 403.
+      operationId: listOwnInAppNotifications
+      security:
+        - bearerAuth: [notifications:read]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 100 }
+        - name: before
+          in: query
+          required: false
+          description: '`nextBefore` of the previous page (ISO timestamp): only notifications that occurred earlier'
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: One page of the caller's notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppNotificationPage'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The static API key, or a token without `notifications:read`
+    delete:
+      summary: Clear own notification history
+      description: >
+        Removes all stored notifications of the caller (other recipients keep theirs). All the caller's open
+        notification sockets receive `notificationState` (`cleared`). PAT callers need `notifications:write`.
+      operationId: clearOwnInAppNotifications
+      security:
+        - bearerAuth: [notifications:write]
+      responses:
+        '204':
+          description: History cleared
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The static API key, or a token without `notifications:write`
+        '429':
+          description: Too many changes (120 per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /in-app-notifications/read:
+    post:
+      summary: Mark own notifications as read
+      description: >
+        Marks the given notifications (`ids`, up to 500) or all of them (`all: true`) as read. All the caller's open
+        notification sockets receive `notificationState` (`read` / `read_all`). PAT callers need
+        `notifications:write`.
+      operationId: markOwnInAppNotificationsRead
+      security:
+        - bearerAuth: [notifications:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkInAppNotificationsReadRequest'
+      responses:
+        '204':
+          description: Marked as read
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The static API key, or a token without `notifications:write`
+        '429':
+          description: Too many changes (120 per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /in-app-notifications/{id}:
+    delete:
+      summary: Remove one own notification
+      description: >
+        Removes the notification from the caller's history (other recipients keep theirs; unknown ids are ignored).
+        All the caller's open notification sockets receive `notificationState` (`removed`). PAT callers need
+        `notifications:write`.
+      operationId: removeOwnInAppNotification
+      security:
+        - bearerAuth: [notifications:write]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Removed
+        '400':
+          description: Invalid id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: The static API key, or a token without `notifications:write`
+        '429':
+          description: Too many changes (120 per minute and client)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /admin/billing/employee-profiles:
     get:
       tags: [Admin Billing]
@@ -38008,6 +38216,96 @@ components:
               type: string
               format: uuid
               description: Admin or manager account of the tenant without an employee profile
+    UserNotificationPreferences:
+      type: object
+      required: [customerEvents]
+      properties:
+        customerEvents:
+          type: boolean
+          description: >-
+            Receive live notifications about customers' services, payments and documents (admins and managers;
+            default true)
+    UpdateUserNotificationPreferencesRequest:
+      type: object
+      properties:
+        customerEvents:
+          type: boolean
+          description: Receive live notifications about customers' services, payments and documents
+    InAppNotificationItem:
+      type: object
+      description: A stored server event with the caller's read state (ids, names and counts only)
+      required: [id, type, severity, occurredAt, params, source, readAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Event id (the same as the live `notification` event)
+        type:
+          type: string
+          description: Event type, e.g. `antivirus_threat.detected`, `payment.failed` or `addon.notice`
+        severity:
+          type: string
+          enum: [success, info, warning, danger]
+        occurredAt:
+          type: string
+          format: date-time
+        params:
+          type: object
+          description: Ids, names, numbers and codes only (string, number, boolean or null values)
+          additionalProperties: true
+        source:
+          type: string
+          description: '`platform` for core events, the module key for module notices'
+        defaultMessage:
+          type: object
+          description: Plain-text fallback of module notices
+          properties:
+            en: { type: string }
+            de: { type: string }
+        readAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the caller read it; null while unread
+        resolveKey:
+          type: string
+          description: >-
+            Problem events only: key of the condition (`<event or notice code>:<target id>`, e.g.
+            `node_agent.offline:<nodeAgentId>`); a later "back to normal" event or module resolution ends it
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            When the condition of a problem event cleared (resolved notifications are also marked read); null while
+            the problem is current or for events without a resolve key
+    InAppNotificationPage:
+      type: object
+      required: [items, unreadCount, nextBefore]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InAppNotificationItem'
+        unreadCount:
+          type: integer
+          description: Unread notifications of the caller (all pages)
+        nextBefore:
+          type: string
+          format: date-time
+          nullable: true
+          description: Pass as `before` for the next page; null on the last page
+    MarkInAppNotificationsReadRequest:
+      type: object
+      description: 'Either `ids` or `all: true`'
+      properties:
+        ids:
+          type: array
+          maxItems: 500
+          items: { type: string, format: uuid }
+        all:
+          type: boolean
+          description: Mark every notification of the caller as read
     EmployeeProfileResponse:
       type: object
       properties:
@@ -42541,6 +42839,8 @@ components:
         - addon.teardown_failed
         - addon.collection_failed
         - addon.action_performed
+        - addon.notice
+        - addon.notice_resolved
         - dns_zone.created
         - dns_zone.updated
         - dns_zone.deleted

@@ -35,6 +35,7 @@ import {
   selectSubscriptionsCreating,
   selectSubscriptionsEntities,
   selectSubscriptionsError,
+  selectSubscriptionsMutationError,
   selectSubscriptionsHasMore,
   selectSubscriptionsLoading,
   selectSubscriptionsLoadingAny,
@@ -91,6 +92,11 @@ export class SubscriptionsFacade {
 
   getSubscriptionsError$(): Observable<string | null> {
     return this.store.select(selectSubscriptionsError);
+  }
+
+  /** Failure of the last create / cancel / withdraw / resume (`getSubscriptionsError$` covers loads only). */
+  getSubscriptionsMutationError$(): Observable<string | null> {
+    return this.store.select(selectSubscriptionsMutationError);
   }
 
   getSubscriptionsSummary$() {

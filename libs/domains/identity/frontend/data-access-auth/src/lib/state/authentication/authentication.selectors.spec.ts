@@ -43,6 +43,7 @@ describe('authentication selectors', () => {
     users: [],
     usersLoading: false,
     usersError: null,
+    usersMutationError: null,
     creatingUser: false,
     updatingUser: false,
     deletingUser: false,

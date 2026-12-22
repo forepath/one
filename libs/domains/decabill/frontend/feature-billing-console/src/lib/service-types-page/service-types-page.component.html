@@ -2,17 +2,6 @@
   <fpc-page-header [title]="pageTitle" />
   <framework-providers-nav active="plans" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="service-types-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Service provider · providers; ⋮ Edit / Delete / Copy ID; bulk Activate / Deactivate / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -467,7 +456,7 @@
 
 <ng-template #serviceTypeMetersSection let-mode="mode" let-disabled="disabled" let-providerId="providerId">
   @if (mode === 'edit' && meterAttachError) {
-    <fpc-alert class="py-2" variant="danger" [message]="meterAttachError" />
+    <fpc-alert flush variant="danger" [message]="meterAttachError" />
   }
   @if (mode === 'create') {
     @if (providerDetails$ | async; as providers) {

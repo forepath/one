@@ -5,7 +5,8 @@ import {
   EmployeeProfileFacade,
   type AdminEmployeeProfileListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminEmployeeProfilesPageComponent } from './admin-employee-profiles-page.component';
 
@@ -32,12 +33,15 @@ const profile = (id: string, overrides: Partial<AdminEmployeeProfileListItem> = 
   }) as AdminEmployeeProfileListItem;
 
 describe('AdminEmployeeProfilesPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: { delete: jest.Mock; getById: jest.Mock; revalue: jest.Mock };
   let facade: Record<string, unknown>;
   let ownProfile: { loadEmployeeProfile: jest.Mock };
   let component: AdminEmployeeProfilesPageComponent;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { delete: jest.fn(), getById: jest.fn(), revalue: jest.fn() };
     ownProfile = { loadEmployeeProfile: jest.fn() };
     facade = {
@@ -48,6 +52,8 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
       deleting$: of(false),
       customDataSaving$: of(false),
       error$: of(null),
+      mutationError$: of(null),
+      clearMutationError: jest.fn(),
       total$: of(2),
       loadProfiles: jest.fn(),
       createProfile: jest.fn(),
@@ -56,6 +62,7 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         { provide: AdminEmployeeProfilesFacade, useValue: facade },
         { provide: AdminEmployeeProfilesService, useValue: service },
         { provide: EmployeeProfileFacade, useValue: ownProfile },
@@ -179,8 +186,8 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
     component.submitRevalue();
 
     expect(service.revalue).toHaveBeenCalledWith('1', { from: '2026-11-01' });
-    expect(component.revalueResult()).toContain('7');
-    expect(component.revalueResult()).toContain('2');
+    expect(notify.success).toHaveBeenCalledWith(expect.stringContaining('7'));
+    expect(notify.success).toHaveBeenCalledWith(expect.stringContaining('2'));
     expect(component.revalueModalOpen()).toBe(false);
     expect(component.revaluing()).toBe(false);
   });
@@ -192,7 +199,7 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
 
     expect(service.revalue).toHaveBeenCalledWith('1', {});
     expect(component.revalueError()).toBeTruthy();
-    expect(component.revalueResult()).toBeNull();
+    expect(notify.success).not.toHaveBeenCalled();
   });
 
   it('bulk Delete calls delete per profile, reloads the page and the own profile', async () => {
@@ -205,10 +212,35 @@ describe('AdminEmployeeProfilesPageComponent (data list)', () => {
     await component.deleteSelected();
 
     expect(service.delete).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
     expect(component.selected()).toEqual([]);
     expect(facade['loadProfiles']).toHaveBeenLastCalledWith({ search: undefined, page: 2, pageSize: 25 });
     expect(ownProfile.loadEmployeeProfile).toHaveBeenCalled();
+  });
+
+  it('keeps a failed delete in the dialog and toasts a successful one', () => {
+    const deleting$ = new BehaviorSubject(false);
+    const mutationError$ = new BehaviorSubject<string | null>(null);
+
+    Object.assign(facade, { deleting$, mutationError$, deleteProfile: jest.fn() });
+    const page = TestBed.runInInjectionContext(() => new AdminEmployeeProfilesPageComponent());
+
+    page.ngOnInit();
+    page.openDeleteModal(profile('1'));
+    expect(facade['clearMutationError']).toHaveBeenCalled();
+
+    deleting$.next(true);
+    mutationError$.next('Still referenced');
+    deleting$.next(false);
+    expect(page.deleteModalOpen()).toBe(true);
+    expect(page.mutationError()).toBe('Still referenced');
+    expect(notify.error).not.toHaveBeenCalled();
+
+    deleting$.next(true);
+    mutationError$.next(null);
+    deleting$.next(false);
+    expect(page.deleteModalOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith('Employee profile deleted.');
   });
 });

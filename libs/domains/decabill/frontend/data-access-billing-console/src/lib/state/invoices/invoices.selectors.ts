@@ -36,6 +36,8 @@ export const selectHistoryListError = createSelector(selectInvoicesState, (state
 
 export const selectInvoicesError = createSelector(selectInvoicesState, (state) => state.error);
 
+export const selectInvoicesMutationError = createSelector(selectInvoicesState, (state) => state.mutationError);
+
 export const selectInvoicesLoadingAny = createSelector(
   selectInvoicesLoading,
   selectInvoicesCreating,

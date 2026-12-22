@@ -56,6 +56,8 @@ export interface AdminDocumentTemplatesState {
   publishing: boolean;
   archiving: boolean;
   error: string | null;
+  /** Failure of the last mutation (toast, or inline in the open dialog); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialAdminDocumentTemplatesState: AdminDocumentTemplatesState = {
@@ -77,6 +79,7 @@ export const initialAdminDocumentTemplatesState: AdminDocumentTemplatesState = {
   publishing: false,
   archiving: false,
   error: null,
+  mutationError: null,
 };
 
 /** The list row of a detail response (the list keeps rows light). */
@@ -133,7 +136,7 @@ export const adminDocumentTemplatesReducer = createReducer(
     selected: template,
   })),
   on(loadAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, loadingDetail: false, error })),
-  on(createAdminDocumentTemplate, (state) => ({ ...state, creating: true, error: null, lastCreatedId: null })),
+  on(createAdminDocumentTemplate, (state) => ({ ...state, creating: true, mutationError: null, lastCreatedId: null })),
   on(createAdminDocumentTemplateSuccess, (state, { template }) => ({
     ...state,
     creating: false,
@@ -142,24 +145,28 @@ export const adminDocumentTemplatesReducer = createReducer(
     selected: template,
     lastCreatedId: template.id,
   })),
-  on(createAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminDocumentTemplate, (state) => ({ ...state, saving: true, error: null })),
+  on(createAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminDocumentTemplate, (state) => ({ ...state, saving: true, mutationError: null })),
   on(updateAdminDocumentTemplateSuccess, (state, { template }) => ({ ...upsert(state, template), saving: false })),
-  on(updateAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, saving: false, error })),
-  on(publishAdminDocumentTemplate, (state) => ({ ...state, publishing: true, error: null })),
+  on(updateAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, saving: false, mutationError: error })),
+  on(publishAdminDocumentTemplate, (state) => ({ ...state, publishing: true, mutationError: null })),
   on(publishAdminDocumentTemplateSuccess, (state, { version, template }) => ({
     ...upsert(state, template),
     publishing: false,
     versions: state.versionsId === template.id ? [version, ...state.versions] : state.versions,
   })),
-  on(publishAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, publishing: false, error })),
+  on(publishAdminDocumentTemplateFailure, (state, { error }) => ({
+    ...state,
+    publishing: false,
+    mutationError: error,
+  })),
   on(archiveAdminDocumentTemplate, unarchiveAdminDocumentTemplate, (state) => ({
     ...state,
     archiving: true,
-    error: null,
+    mutationError: null,
   })),
   on(archiveAdminDocumentTemplateSuccess, (state, { template }) => ({ ...upsert(state, template), archiving: false })),
-  on(archiveAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, archiving: false, error })),
+  on(archiveAdminDocumentTemplateFailure, (state, { error }) => ({ ...state, archiving: false, mutationError: error })),
   on(loadAdminDocumentTemplateVersions, (state, { id }) => ({
     ...state,
     loadingVersions: true,

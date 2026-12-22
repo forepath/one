@@ -20,6 +20,7 @@ import {
   type VehicleAccidentWitness,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -61,6 +62,7 @@ import {
   toLocalInput,
   VEHICLE_ACCIDENT_FAULTS,
   VEHICLE_ACCIDENT_STATUSES,
+  vehicleMutationSuccessMessage,
 } from '../vehicles-ui';
 
 type Money = string | number;
@@ -270,6 +272,7 @@ export class VehicleAccidentFormComponent {
   readonly presetDriverName = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminVehiclesService);
 
   readonly createTitle = $localize`:@@featureVehiclesAccident-create:Report accident`;
@@ -362,6 +365,7 @@ export class VehicleAccidentFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             this.open.set(false);
           }
         });

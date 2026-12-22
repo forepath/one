@@ -1,12 +1,10 @@
 <div class="d-flex flex-column gap-3 p-3" data-testid="dunning-levels-editor">
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
-  }
-  @if (success(); as message) {
-    <fpc-alert variant="success" [message]="message" [dismissible]="true" (closed)="success.set(null)" />
+    <fpc-alert flush variant="danger" [message]="message" [dismissible]="true" (closed)="error.set(null)" />
   }
   @if (defaults()) {
     <fpc-alert
+      flush
       variant="info"
       i18n-message="@@featureDunningLevels-defaultsActive"
       message="The built-in levels apply (payment reminder, dunning notice, final notice). Saving below makes them your own levels."

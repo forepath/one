@@ -21,12 +21,14 @@ import {
   loadAdminSupplierInvoiceSummary,
   parseSupplierInvoiceDocument,
   updateSupplierInvoice,
+  clearAdminSupplierInvoiceManagerMutationError,
 } from './admin-supplier-invoice-manager.actions';
 import {
   selectAdminSupplierInvoiceManagerActionLoading,
   selectAdminSupplierInvoiceManagerCreating,
   selectAdminSupplierInvoiceManagerDeleting,
   selectAdminSupplierInvoiceManagerError,
+  selectAdminSupplierInvoiceManagerMutationError,
   selectAdminSupplierInvoiceManagerInvoices,
   selectAdminSupplierInvoiceManagerIssuing,
   selectAdminSupplierInvoiceManagerLoading,
@@ -61,6 +63,7 @@ export class AdminSupplierInvoiceManagerFacade {
   readonly parseError$ = this.store.select(selectAdminSupplierInvoiceParseError);
   readonly actionLoading$ = this.store.select(selectAdminSupplierInvoiceManagerActionLoading);
   readonly error$ = this.store.select(selectAdminSupplierInvoiceManagerError);
+  readonly mutationError$ = this.store.select(selectAdminSupplierInvoiceManagerMutationError);
   readonly total$ = this.store.select(selectAdminSupplierInvoiceManagerTotal);
   readonly page$ = this.store.select(selectAdminSupplierInvoiceManagerPage);
   readonly pageSize$ = this.store.select(selectAdminSupplierInvoiceManagerPageSize);
@@ -132,5 +135,10 @@ export class AdminSupplierInvoiceManagerFacade {
 
   markUnpaid(invoiceId: string, dto?: MarkSupplierInvoicePaymentStatusDto): void {
     this.store.dispatch(adminSupplierInvoiceManagerMarkUnpaid({ invoiceId, dto }));
+  }
+
+  /** Clears the last mutation failure (call when a dialog that starts a mutation opens). */
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminSupplierInvoiceManagerMutationError());
   }
 }

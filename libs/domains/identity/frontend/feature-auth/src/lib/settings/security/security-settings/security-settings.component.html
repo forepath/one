@@ -9,10 +9,6 @@
         <fpc-alert class="flex-shrink-0" variant="danger" [flush]="true" [message]="errorMessage" />
       }
 
-      @if (successMessage(); as message) {
-        <fpc-alert class="flex-shrink-0" variant="success" [flush]="true" [message]="message" />
-      }
-
       <div class="flex-grow-1 overflow-auto min-h-0">
         @if (loading() && !status()) {
           <div class="d-flex justify-content-center align-items-center p-4">

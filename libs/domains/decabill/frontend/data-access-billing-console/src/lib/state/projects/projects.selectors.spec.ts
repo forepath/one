@@ -7,6 +7,7 @@ import {
   selectProjectsCreating,
   selectProjectsDeleting,
   selectProjectsError,
+  selectProjectsMutationError,
   selectProjectsLoading,
   selectProjectsLoadingDetail,
   selectProjectsLoadingSummary,
@@ -68,5 +69,9 @@ describe('projects selectors', () => {
     expect(selectProjectsDeleting(rootState as never)).toBe(true);
     expect(selectProjectsBilling(rootState as never)).toBe(true);
     expect(selectProjectsError(rootState as never)).toBe('failed');
+    expect(selectProjectsMutationError(rootState as never)).toBeNull();
+    expect(
+      selectProjectsMutationError({ projects: { ...initialProjectsState, mutationError: 'bill failed' } } as never),
+    ).toBe('bill failed');
   });
 });

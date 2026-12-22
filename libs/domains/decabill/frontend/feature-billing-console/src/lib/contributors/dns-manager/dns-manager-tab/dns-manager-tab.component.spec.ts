@@ -1,6 +1,18 @@
 import '@angular/localize/init';
+import { TestBed } from '@angular/core/testing';
+import { AdminDnsZonesService } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { of, throwError } from 'rxjs';
 
-import { dnsAddKinds, dnsRecordTypesForGrant, emptyDnsRecordForm, toDnsRecordInput } from './dns-manager-tab.component';
+import { DnsManagerService } from '../dns-manager.service';
+
+import {
+  DnsManagerTabComponent,
+  dnsAddKinds,
+  dnsRecordTypesForGrant,
+  emptyDnsRecordForm,
+  toDnsRecordInput,
+} from './dns-manager-tab.component';
 
 describe('DNS Manager tab helpers', () => {
   it('sends priorities only for MX / SRV and proxying only for proxiable types', () => {
@@ -51,5 +63,61 @@ describe('DNS Manager tab helpers', () => {
     ]);
     expect(dnsAddKinds({ adminMode: false, canClaimSubdomain: false, canAddOwnDomain: false })).toEqual([]);
     expect(dnsAddKinds({ adminMode: true, canClaimSubdomain: true, canAddOwnDomain: true })).toEqual(['own', 'grant']);
+  });
+});
+
+describe('DnsManagerTabComponent feedback', () => {
+  let service: Record<string, jest.Mock>;
+  let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let component: DnsManagerTabComponent;
+
+  beforeEach(() => {
+    service = {
+      overview: jest.fn(() => of({ grants: [] })),
+      updateGrantAccess: jest.fn(() => throwError(() => new Error('Access denied'))),
+      claimSubdomain: jest.fn(() => throwError(() => new Error('Name taken'))),
+      removeGrant: jest.fn(() => of(undefined)),
+    };
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: DnsManagerService, useValue: service },
+        { provide: AdminDnsZonesService, useValue: { listZones: jest.fn(() => of([])) } },
+        { provide: NotifyService, useValue: notify },
+      ],
+    });
+    component = TestBed.runInInjectionContext(() => new DnsManagerTabComponent());
+    component.subscriptionId = 'sub-1';
+    component.itemId = 'item-1';
+    component.adminMode = true;
+    component.overview.set({ grants: [{ id: 'g1', access: 'write', origin: 'admin', root: 'example.com' }] } as never);
+  });
+
+  it('toasts a failed access toggle (no dialog open)', () => {
+    component.toggleAccess();
+
+    expect(notify.error).toHaveBeenCalledWith('Access denied');
+    expect(component.mutationError()).toBeNull();
+  });
+
+  it('keeps a failed claim inline in the open dialog and toasts a removed zone', () => {
+    component.addDomainOpen.set(true);
+    component.claimZoneId = 'z1';
+    component.claimLabelText = 'shop';
+    component.submitClaim();
+
+    expect(component.mutationError()).toBe('Name taken');
+    expect(notify.error).not.toHaveBeenCalled();
+
+    component.addDomainOpen.set(false);
+    component.confirmRemoveGrant();
+    expect(notify.success).toHaveBeenCalledWith('Zone removed from this service.');
   });
 });

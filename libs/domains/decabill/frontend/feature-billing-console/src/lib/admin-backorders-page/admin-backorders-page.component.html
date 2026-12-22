@@ -27,17 +27,6 @@
     />
   </fpc-summary-bar>
 
-  @if (result(); as current) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="current.tone"
-      [message]="current.message"
-      [dismissible]="true"
-      (closed)="result.set(null)"
-      data-testid="admin-backorders-result"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"

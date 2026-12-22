@@ -10,6 +10,7 @@ import {
   loadAdminSupplierProfiles,
   saveAdminSupplierProfileCustomData,
   updateAdminSupplierProfile,
+  clearAdminSupplierProfilesMutationError,
 } from './admin-supplier-profiles.actions';
 import {
   selectAdminSupplierProfiles,
@@ -17,6 +18,7 @@ import {
   selectAdminSupplierProfilesCustomDataSaving,
   selectAdminSupplierProfilesDeleting,
   selectAdminSupplierProfilesError,
+  selectAdminSupplierProfilesMutationError,
   selectAdminSupplierProfilesLoading,
   selectAdminSupplierProfilesPage,
   selectAdminSupplierProfilesPageSize,
@@ -36,6 +38,8 @@ export class AdminSupplierProfilesFacade {
   readonly deleting$ = this.store.select(selectAdminSupplierProfilesDeleting);
   readonly customDataSaving$ = this.store.select(selectAdminSupplierProfilesCustomDataSaving);
   readonly error$ = this.store.select(selectAdminSupplierProfilesError);
+  /** Failed writes (create / update / delete / custom data); `error$` holds load errors only. */
+  readonly mutationError$ = this.store.select(selectAdminSupplierProfilesMutationError);
   readonly total$ = this.store.select(selectAdminSupplierProfilesTotal);
   readonly page$ = this.store.select(selectAdminSupplierProfilesPage);
   readonly pageSize$ = this.store.select(selectAdminSupplierProfilesPageSize);
@@ -73,5 +77,9 @@ export class AdminSupplierProfilesFacade {
 
   saveCustomData(id: string, original: Record<string, string>, next: Record<string, string>): void {
     this.store.dispatch(saveAdminSupplierProfileCustomData({ id, original, next }));
+  }
+
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminSupplierProfilesMutationError());
   }
 }

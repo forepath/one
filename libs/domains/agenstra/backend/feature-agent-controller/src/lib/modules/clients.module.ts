@@ -50,6 +50,7 @@ import { ClientsVcsController } from '../controllers/clients-vcs.controller';
 import { ClientsWorkspaceSearchController } from '../controllers/clients-workspace-search.controller';
 import { ClientsController } from '../controllers/clients.controller';
 import { DeploymentConnectionsController } from '../controllers/deployment-connections.controller';
+import { InAppNotificationsController } from '../controllers/in-app-notifications.controller';
 import { KnowledgeTreeController } from '../controllers/knowledge-tree.controller';
 import { McpOAuthCallbackController } from '../controllers/mcp-oauth-callback.controller';
 import { OpenAiCompatibleController } from '../controllers/openai-compatible.controller';
@@ -94,12 +95,14 @@ import { TicketEntity } from '../entities/ticket.entity';
 import { UserChatSessionReadStateEntity } from '../entities/user-chat-session-read-state.entity';
 import { UserEnvironmentReadStateEntity } from '../entities/user-environment-read-state.entity';
 import { WorkspaceGraphSnapshotEntity } from '../entities/workspace-graph-snapshot.entity';
+import { AgenstraNotificationsGateway } from '../gateways/agenstra-notifications.gateway';
 import { ClientsGateway } from '../gateways/clients.gateway';
 import { KnowledgeBoardGateway } from '../gateways/knowledge-board.gateway';
 import { StatusGateway } from '../gateways/status.gateway';
 import { TicketsBoardGateway } from '../gateways/tickets-board.gateway';
 import { VncGateway } from '../gateways/vnc.gateway';
 import { ClientAgentMembershipInterceptor } from '../interceptors/client-agent-membership.interceptor';
+import { AgenstraInAppNotificationRegistrar } from '../notifications/agenstra-in-app-notification.registrar';
 import { DeploymentProviderRegistry } from '../providers/deployment/deployment-provider.registry';
 import { GitHubDeploymentProvider } from '../providers/deployment/github-deployment.provider';
 import { GitLabDeploymentProvider } from '../providers/deployment/gitlab-deployment.provider';
@@ -266,6 +269,7 @@ import { StatisticsModule } from './statistics.module';
     StatisticsController,
     AdminOverviewController,
     AdminActionCenterController,
+    InAppNotificationsController,
     TicketsController,
     AttachmentsController,
     KnowledgeTreeController,
@@ -388,6 +392,8 @@ import { StatisticsModule } from './statistics.module';
     AgenstraActionCenterGateway,
     AgenstraWorkspacesActionSource,
     AgenstraActionCenterRegistrar,
+    AgenstraNotificationsGateway,
+    AgenstraInAppNotificationRegistrar,
     ProvisioningService,
     ProvisioningProviderFactory,
     ProvisioningReferencesRepository,

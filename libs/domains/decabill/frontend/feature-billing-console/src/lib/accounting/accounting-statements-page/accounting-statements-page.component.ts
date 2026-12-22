@@ -13,6 +13,7 @@ import {
   type AccountingStatementNode,
   spoolJobErrorMessage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -146,6 +147,7 @@ export class AccountingStatementsPageComponent implements OnInit {
   private readonly facade = inject(AccountingFacade);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly service = inject(AdminAccountingService);
+  private readonly notify = inject(NotifyService);
 
   /** Stable main title of the accounting section (the tabs name the page). */
   readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
@@ -220,7 +222,6 @@ export class AccountingStatementsPageComponent implements OnInit {
     return ['journal_csv', 'trial_balance_csv', ...STATUTORY_EXPORTS.filter((kind) => offered.includes(kind))];
   });
   readonly downloading = signal<AccountingDownloadableExportKind | null>(null);
-  readonly downloadError = signal<string | null>(null);
 
   money(value: number | string | null | undefined): string {
     return accountingMoney(value, this.functionalCurrency());
@@ -327,7 +328,6 @@ export class AccountingStatementsPageComponent implements OnInit {
     if (this.exportDisabledReason(kind) || this.downloading()) return;
 
     this.downloading.set(kind);
-    this.downloadError.set(null);
 
     try {
       const blob = await firstValueFrom(
@@ -336,7 +336,7 @@ export class AccountingStatementsPageComponent implements OnInit {
 
       saveAccountingBlob(blob, this.exportFileName(kind));
     } catch (error) {
-      this.downloadError.set(
+      this.notify.error(
         spoolJobErrorMessage(error) ??
           $localize`:@@featureAccountingStatements-downloadFailed:The export could not be created. Check the period and try again.`,
       );

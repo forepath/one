@@ -24,6 +24,8 @@ export const selectOfferDetailsLoading = createSelector(selectOffersState, (stat
 export const selectRespondingOfferId = createSelector(selectOffersState, (state) => state.respondingOfferId);
 export const selectOffersError = createSelector(selectOffersState, (state) => state.error);
 
+export const selectOffersMutationError = createSelector(selectOffersState, (state) => state.mutationError);
+
 export const selectOfferDetailById = (offerId: string) =>
   createSelector(selectOffersState, (state) => state.offerDetails[offerId] ?? null);
 

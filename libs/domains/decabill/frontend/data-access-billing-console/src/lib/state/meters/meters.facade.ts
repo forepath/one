@@ -12,6 +12,7 @@ import {
   selectMetersDeleting,
   selectMetersEntities,
   selectMetersError,
+  selectMetersMutationError,
   selectMetersLoading,
   selectMetersLoadingAny,
   selectMetersUpdating,
@@ -62,6 +63,11 @@ export class MetersFacade {
 
   getMetersError$(): Observable<string | null> {
     return this.store.select(selectMetersError);
+  }
+
+  /** Failure of the last create / update / delete (`getMetersError$` covers loads only). */
+  getMetersMutationError$(): Observable<string | null> {
+    return this.store.select(selectMetersMutationError);
   }
 
   loadMeters(params?: ListParams): void {

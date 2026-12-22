@@ -14,18 +14,27 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import {
   AtlassianContextImportFacade,
+  clearExternalImportMarkersFailure,
   clearExternalImportMarkersSuccess,
   ClientsFacade,
   ContextImportAdminService,
+  runExternalImportConfigFailure,
   runExternalImportConfigSuccess,
+  testAtlassianConnectionFailure,
   testAtlassianConnectionSuccess,
+  createAtlassianConnectionFailure,
   createAtlassianConnectionSuccess,
+  createExternalImportConfigFailure,
   createExternalImportConfigSuccess,
+  deleteAtlassianConnectionFailure,
   deleteAtlassianConnectionSuccess,
+  deleteExternalImportConfigFailure,
   deleteExternalImportConfigSuccess,
   KnowledgeFacade,
   TicketsFacade,
+  updateAtlassianConnectionFailure,
   updateAtlassianConnectionSuccess,
+  updateExternalImportConfigFailure,
   updateExternalImportConfigSuccess,
   type AtlassianConnectionAuthType,
   type AtlassianSiteConnectionDto,
@@ -38,6 +47,7 @@ import {
   type TicketStatus,
   type UpdateExternalImportConfigDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -146,6 +156,7 @@ export class AtlassianImportAdminComponent implements OnInit {
   private readonly ticketsFacade = inject(TicketsFacade);
   private readonly knowledgeFacade = inject(KnowledgeFacade);
   private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
 
@@ -175,7 +186,6 @@ export class AtlassianImportAdminComponent implements OnInit {
   readonly runningConfigId$ = this.facade.runningConfigId$;
   readonly testingConnectionId$ = this.facade.testingConnectionId$;
   readonly clearingMarkersId$ = this.facade.clearingMarkersId$;
-  readonly lastConnectionTest$ = this.facade.lastConnectionTest$;
 
   readonly adminLanes: AtlassianImportAdminLane[] = ['connections', 'configs'];
 
@@ -193,7 +203,8 @@ export class AtlassianImportAdminComponent implements OnInit {
   readonly selectedConfigIds = signal<readonly string[]>([]);
   readonly expandedConfigId = signal<string | null>(null);
   readonly bulkBusy = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
+  /** Failure of a mutation started from a still open dialog (shown inline there; other failures are toasts). */
+  readonly dialogError = signal<string | null>(null);
   readonly bulkDeleteConnectionsOpen = signal(false);
   readonly bulkDeleteConfigsOpen = signal(false);
 
@@ -422,8 +433,10 @@ export class AtlassianImportAdminComponent implements OnInit {
           action.type === updateAtlassianConnectionSuccess.type
         ) {
           this.connectionsPage.reload();
+          this.notify.success($localize`:@@featureAtlassianImportAdmin-connectionSaved:Connection saved.`);
         } else {
           this.configsPage.reload();
+          this.notify.success($localize`:@@featureAtlassianImportAdmin-configSaved:Import config saved.`);
         }
 
         this.createConnectionModalOpen.set(false);
@@ -438,6 +451,7 @@ export class AtlassianImportAdminComponent implements OnInit {
       .pipe(ofType(deleteAtlassianConnectionSuccess), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ id }) => {
         this.connectionToEdit = null;
+        this.notify.success($localize`:@@featureAtlassianImportAdmin-connectionDeleted:Connection deleted.`);
         // Deleting a connection also removes its import configs.
         this.connectionsPage.reload();
         this.configsPage.reload();
@@ -453,6 +467,7 @@ export class AtlassianImportAdminComponent implements OnInit {
       .subscribe(({ id }) => {
         this.configToEdit = null;
         this.configsPage.reload();
+        this.notify.success($localize`:@@featureAtlassianImportAdmin-configDeleted:Import config deleted.`);
 
         if (this.configPendingDelete?.id === id) {
           this.deleteConfigModalOpen.set(false);
@@ -463,11 +478,22 @@ export class AtlassianImportAdminComponent implements OnInit {
     // The persisted test status / last run show up in the table rows.
     this.actions$
       .pipe(ofType(testAtlassianConnectionSuccess), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.connectionsPage.reload());
+      .subscribe(({ result }) => {
+        this.connectionsPage.reload();
+        this.notify.notify({
+          severity: result.ok ? 'success' : 'warning',
+          title: result.ok
+            ? $localize`:@@featureAtlassianImportAdmin-connectionTestOkToast:Connection test succeeded.`
+            : $localize`:@@featureAtlassianImportAdmin-connectionTestFailedToast:Connection test failed.`,
+          message: result.message ?? '',
+        });
+        this.facade.clearTestResult();
+      });
 
-    this.actions$
-      .pipe(ofType(runExternalImportConfigSuccess), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.configsPage.reload());
+    this.actions$.pipe(ofType(runExternalImportConfigSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.configsPage.reload();
+      this.notify.success($localize`:@@featureAtlassianImportAdmin-importStarted:Import started.`);
+    });
 
     this.actions$
       .pipe(ofType(clearExternalImportMarkersSuccess), takeUntilDestroyed(this.destroyRef))
@@ -476,7 +502,46 @@ export class AtlassianImportAdminComponent implements OnInit {
           this.clearMarkersModalOpen.set(false);
           this.configPendingClearMarkers = null;
         }
+
+        this.notify.success($localize`:@@featureAtlassianImportAdmin-markersCleared:Sync markers cleared.`);
       });
+
+    // Failures of a still open dialog stay inline there; row actions (test, run) and closed dialogs get a toast.
+    this.actions$
+      .pipe(
+        ofType(
+          createAtlassianConnectionFailure,
+          updateAtlassianConnectionFailure,
+          deleteAtlassianConnectionFailure,
+          testAtlassianConnectionFailure,
+          createExternalImportConfigFailure,
+          updateExternalImportConfigFailure,
+          deleteExternalImportConfigFailure,
+          runExternalImportConfigFailure,
+          clearExternalImportMarkersFailure,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => {
+        if (this.anyDialogOpen()) {
+          this.dialogError.set(error);
+        } else {
+          this.notify.error(error);
+        }
+      });
+  }
+
+  /** A dialog that shows failures of its own mutation inline is open. */
+  private anyDialogOpen(): boolean {
+    return (
+      this.createConnectionModalOpen() ||
+      this.createConfigModalOpen() ||
+      this.editConnectionModalOpen() ||
+      this.editConfigModalOpen() ||
+      this.deleteConnectionModalOpen() ||
+      this.deleteConfigModalOpen() ||
+      this.clearMarkersModalOpen()
+    );
   }
 
   clientName(id: string): string {
@@ -535,10 +600,6 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   onClearError(): void {
     this.facade.clearError();
-  }
-
-  onClearTestResult(): void {
-    this.facade.clearTestResult();
   }
 
   resetNewConnection(): void {
@@ -622,6 +683,7 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   openCreateConnectionModal(): void {
     this.resetNewConnection();
+    this.dialogError.set(null);
     this.createConnectionModalOpen.set(true);
   }
 
@@ -631,6 +693,7 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   openCreateConfigModal(): void {
     this.resetNewConfig();
+    this.dialogError.set(null);
     this.createConfigModalOpen.set(true);
   }
 
@@ -660,6 +723,7 @@ export class AtlassianImportAdminComponent implements OnInit {
       oauthClientId: c.oauthClientId ?? '',
     };
     this.editConnectionErrors.set({});
+    this.dialogError.set(null);
     this.editConnectionModalOpen.set(true);
   }
 
@@ -685,6 +749,7 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   openDeleteConnectionConfirm(c: AtlassianSiteConnectionDto): void {
     this.connectionPendingDelete = c;
+    this.dialogError.set(null);
     this.deleteConnectionModalOpen.set(true);
   }
 
@@ -704,6 +769,7 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   openDeleteConfigConfirm(c: ExternalImportConfigDto): void {
     this.configPendingDelete = c;
+    this.dialogError.set(null);
     this.deleteConfigModalOpen.set(true);
   }
 
@@ -723,6 +789,7 @@ export class AtlassianImportAdminComponent implements OnInit {
 
   openClearMarkersConfirm(c: ExternalImportConfigDto): void {
     this.configPendingClearMarkers = c;
+    this.dialogError.set(null);
     this.clearMarkersModalOpen.set(true);
   }
 
@@ -981,6 +1048,7 @@ export class AtlassianImportAdminComponent implements OnInit {
     this.editParentTicketSearch = this.describeTicketPick(c.clientId, c.agenstraParentTicketId);
     this.editParentFolderSearch = this.describeFolderPick(c.agenstraParentFolderId);
     this.onWorkspaceDataLoad(c.clientId);
+    this.dialogError.set(null);
     this.editConfigModalOpen.set(true);
   }
 
@@ -1194,12 +1262,11 @@ export class AtlassianImportAdminComponent implements OnInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(items, run);
 
-      this.bulkResult.set(agBulkSummary(result, name));
+      this.notify.result(agBulkSummary(result, name));
       selection.set(result.failed.concat(result.denied).map((item) => item.id));
 
       if (reload) {

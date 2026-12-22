@@ -16,6 +16,7 @@ import {
   loadAdminPromotions,
   loadAdminPromotionsFailure,
   loadAdminPromotionsSuccess,
+  clearAdminPromotionsMutationError,
   updateAdminPromotion,
   updateAdminPromotionFailure,
   updateAdminPromotionSuccess,
@@ -39,6 +40,8 @@ export interface AdminPromotionsState {
   updating: boolean;
   deactivating: boolean;
   error: string | null;
+  /** Failed create / update / deactivate; `error` holds load errors only. */
+  mutationError: string | null;
   search: string | null;
 }
 
@@ -58,6 +61,7 @@ export const initialAdminPromotionsState: AdminPromotionsState = {
   updating: false,
   deactivating: false,
   error: null,
+  mutationError: null,
   search: null,
 };
 
@@ -87,28 +91,28 @@ export const adminPromotionsReducer = createReducer(
     loading: false,
     error,
   })),
-  on(createAdminPromotion, (state) => ({ ...state, creating: true, error: null })),
+  on(createAdminPromotion, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createAdminPromotionSuccess, (state, { promotion }) => ({
     ...state,
     creating: false,
     promotions: [promotion, ...state.promotions],
     total: state.total + 1,
   })),
-  on(createAdminPromotionFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminPromotion, (state) => ({ ...state, updating: true, error: null })),
+  on(createAdminPromotionFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminPromotion, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateAdminPromotionSuccess, (state, { promotion }) => ({
     ...state,
     updating: false,
     promotions: state.promotions.map((item) => (item.id === promotion.id ? promotion : item)),
   })),
-  on(updateAdminPromotionFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deactivateAdminPromotion, (state) => ({ ...state, deactivating: true, error: null })),
+  on(updateAdminPromotionFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deactivateAdminPromotion, (state) => ({ ...state, deactivating: true, mutationError: null })),
   on(deactivateAdminPromotionSuccess, (state, { promotion }) => ({
     ...state,
     deactivating: false,
     promotions: state.promotions.map((item) => (item.id === promotion.id ? promotion : item)),
   })),
-  on(deactivateAdminPromotionFailure, (state, { error }) => ({ ...state, deactivating: false, error })),
+  on(deactivateAdminPromotionFailure, (state, { error }) => ({ ...state, deactivating: false, mutationError: error })),
   on(loadAdminPromotionRedemptions, (state, { promotionId, page, pageSize }) => {
     const window = billingPageWindow(page, pageSize ?? state.redemptionsPageSize);
     const samePromotion = state.redemptionsPromotionId === promotionId;
@@ -136,4 +140,5 @@ export const adminPromotionsReducer = createReducer(
     loadingRedemptions: false,
     error,
   })),
+  on(clearAdminPromotionsMutationError, (state) => ({ ...state, mutationError: null })),
 );

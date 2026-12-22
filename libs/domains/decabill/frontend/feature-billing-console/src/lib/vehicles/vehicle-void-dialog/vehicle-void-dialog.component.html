@@ -1,6 +1,6 @@
 <fpc-modal [(open)]="open" size="lg" [title]="title()" accent="danger" data-testid="vehicle-void-dialog">
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   @if (message()) {
     <p class="small text-body-secondary">{{ message() }}</p>

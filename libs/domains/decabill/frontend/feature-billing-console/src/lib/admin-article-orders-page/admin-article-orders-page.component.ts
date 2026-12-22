@@ -7,8 +7,8 @@ import {
   type ArticleOrderLine,
   type ArticleOrderStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcConfirmDialogComponent,
   fpcCopyText,
   FpcDataTableComponent,
@@ -32,6 +32,7 @@ import { showBillingModal, watchBillingMutationModalClose } from '../billing-mod
 import { LinkedDocumentsComponent } from '../documents/linked-documents/linked-documents.component';
 import { formatInventoryQuantity, inventoryRequestState } from '../inventory/inventory-labels';
 import { dbCopyIdItem } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import { DeliveryAddressLinesComponent } from '../shop/delivery-address-lines/delivery-address-lines.component';
 import {
@@ -87,7 +88,6 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
     LinkedDocumentsComponent,
     DeliveryAddressLinesComponent,
     FormsModule,
-    FpcAlertComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -105,6 +105,7 @@ export function articleOrderState(status: ArticleOrderStatus): FpcTableState {
 })
 export class AdminArticleOrdersPageComponent implements OnInit {
   private readonly facade = inject(AdminArticleOrdersFacade);
+  private readonly notify = inject(NotifyService);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Customer whose orders the page shows inside another page (profile tab); null = the routed page (all customers). */
@@ -130,6 +131,8 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly deciding = toSignal(this.facade.deciding$, { initialValue: false });
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
+  /** Failed decision / withdrawal: shown in the open dialog. */
+  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
   readonly summary = toSignal(this.facade.summary$, { initialValue: null });
 
   /** Applied status filter; the draft lives in the filter panel. */
@@ -285,7 +288,8 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   closeNote = '';
   withdrawNote = '';
   /** What the last withdrawal did (voided invoice, credit notes, refund), shown above the table until dismissed. */
-  readonly withdrawalNotice = signal<string | null>(null);
+  /** The decision of the last confirm / decline / close (names its success toast). */
+  private lastDecision: { kind: 'confirm' | 'decline' | 'close'; number: string } | null = null;
 
   readonly withdrawMessage = computed(() => {
     const order = this.target();
@@ -330,14 +334,14 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   constructor() {
     watchBillingMutationModalClose({
       loading$: this.facade.deciding$,
-      error$: this.facade.error$,
+      error$: this.facade.mutationError$,
       open: this.confirmOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => this.target.set(null),
     });
     watchBillingMutationModalClose({
       loading$: this.facade.deciding$,
-      error$: this.facade.error$,
+      error$: this.facade.mutationError$,
       open: this.declineOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -347,7 +351,7 @@ export class AdminArticleOrdersPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.facade.deciding$,
-      error$: this.facade.error$,
+      error$: this.facade.mutationError$,
       open: this.closeOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -357,7 +361,7 @@ export class AdminArticleOrdersPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.facade.deciding$,
-      error$: this.facade.error$,
+      error$: this.facade.mutationError$,
       open: this.withdrawOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -367,7 +371,16 @@ export class AdminArticleOrdersPageComponent implements OnInit {
     });
     this.facade.withdrawn$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((response) => this.withdrawalNotice.set(formatArticleOrderWithdrawalResult(response)));
+      .subscribe((response) => this.notify.success(formatArticleOrderWithdrawalResult(response)));
+    // Every decision runs from a dialog: errors stay there, successes become a toast.
+    watchMutationFeedback({
+      loading$: this.facade.deciding$,
+      error$: this.facade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: () => this.decisionSuccessMessage(),
+      inline: () => true,
+    });
   }
 
   ngOnInit(): void {
@@ -399,21 +412,25 @@ export class AdminArticleOrdersPageComponent implements OnInit {
     switch (action) {
       case 'confirm':
         this.target.set(order);
+        this.facade.clearMutationError();
         showBillingModal(this.confirmOpen);
         break;
       case 'decline':
         this.target.set(order);
         this.declineNote = '';
+        this.facade.clearMutationError();
         showBillingModal(this.declineOpen);
         break;
       case 'close':
         this.target.set(order);
         this.closeNote = '';
+        this.facade.clearMutationError();
         showBillingModal(this.closeOpen);
         break;
       case 'withdraw':
         this.target.set(order);
         this.withdrawNote = '';
+        this.facade.clearMutationError();
         showBillingModal(this.withdrawOpen);
         break;
       case 'copy-number':
@@ -428,19 +445,28 @@ export class AdminArticleOrdersPageComponent implements OnInit {
   runConfirm(): void {
     const order = this.target();
 
-    if (order) this.facade.confirm(order.id);
+    if (!order) return;
+
+    this.lastDecision = { kind: 'confirm', number: order.orderNumber };
+    this.facade.confirm(order.id);
   }
 
   runClose(): void {
     const order = this.target();
 
-    if (order) this.facade.close(order.id, this.closeNote.trim() || null);
+    if (!order) return;
+
+    this.lastDecision = { kind: 'close', number: order.orderNumber };
+    this.facade.close(order.id, this.closeNote.trim() || null);
   }
 
   runDecline(): void {
     const order = this.target();
 
-    if (order) this.facade.decline(order.id, this.declineNote.trim() || null);
+    if (!order) return;
+
+    this.lastDecision = { kind: 'decline', number: order.orderNumber };
+    this.facade.decline(order.id, this.declineNote.trim() || null);
   }
 
   runWithdraw(): void {
@@ -448,8 +474,28 @@ export class AdminArticleOrdersPageComponent implements OnInit {
 
     if (!order) return;
 
-    this.withdrawalNotice.set(null);
+    this.lastDecision = null;
     this.facade.withdraw(order.id, this.withdrawNote.trim() || null);
+  }
+
+  /** Success text of the last confirm / decline / close (withdrawals report their own result). */
+  private decisionSuccessMessage(): string | null {
+    const decision = this.lastDecision;
+
+    this.lastDecision = null;
+
+    if (!decision) return null;
+
+    const number = decision.number;
+
+    switch (decision.kind) {
+      case 'confirm':
+        return $localize`:@@featureShopAdmin-toastOrderConfirmed:Order ${number}:number: was confirmed.`;
+      case 'decline':
+        return $localize`:@@featureShopAdmin-toastOrderDeclined:Order ${number}:number: was declined.`;
+      case 'close':
+        return $localize`:@@featureShopAdmin-toastOrderClosed:Order ${number}:number: was marked as shipped.`;
+    }
   }
 
   /** Facts of an order in the row detail (each fact its own field; the address as separate lines). */

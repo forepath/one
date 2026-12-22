@@ -14,6 +14,8 @@ import {
   selectAdminDatevExportsTotal,
   selectAdminDatevExportsScope,
   selectAdminDatevExportsTriggerError,
+  selectAdminDatevExportsDownloadError,
+  selectAdminDatevExportsDownloadLoading,
   selectAdminDatevExportsTriggerLoading,
   selectAdminDatevExportsViewTenantId,
 } from './admin-datev-exports.selectors';
@@ -29,6 +31,9 @@ export class AdminDatevExportsFacade {
   readonly viewTenantId$ = this.store.select(selectAdminDatevExportsViewTenantId);
   readonly triggerLoading$ = this.store.select(selectAdminDatevExportsTriggerLoading);
   readonly triggerError$ = this.store.select(selectAdminDatevExportsTriggerError);
+  readonly downloadLoading$ = this.store.select(selectAdminDatevExportsDownloadLoading);
+  /** Failed download; `error$` holds load errors only. */
+  readonly downloadError$ = this.store.select(selectAdminDatevExportsDownloadError);
   readonly total$ = this.store.select(selectAdminDatevExportsTotal);
   readonly page$ = this.store.select(selectAdminDatevExportsPage);
   readonly pageSize$ = this.store.select(selectAdminDatevExportsPageSize);

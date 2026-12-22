@@ -10,7 +10,7 @@ import {
   untracked,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AccountingFacade,
@@ -26,6 +26,7 @@ import {
   type AccountingPeriod,
   type AccountingPostingIssue,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -56,6 +57,7 @@ import { isKnownCurrency, normalizeCurrency } from '@forepath/shared/shared/util
 import { formatBillingDate, formatBillingDateTime } from '../../billing-format';
 import { showBillingModal, watchBillingMutationModalClose } from '../../billing-modal';
 import { CurrencySelectComponent } from '../../shared/currency-select/currency-select.component';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
 import { AccountingTenantSwitchComponent } from '../accounting-tenant-switch/accounting-tenant-switch.component';
 import {
@@ -127,6 +129,7 @@ export class AccountingOverviewPageComponent implements OnInit {
   private readonly facade = inject(AccountingFacade);
   private readonly capabilities = inject(BillingCapabilitiesFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
 
@@ -150,9 +153,6 @@ export class AccountingOverviewPageComponent implements OnInit {
   });
   readonly mutating = toSignal(this.facade.mutating$, { initialValue: false });
   readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
-  readonly lastMutation = toSignal(this.facade.lastMutation$, {
-    initialValue: null,
-  });
 
   readonly activeSection = signal<OverviewSection>('setup');
 
@@ -356,17 +356,6 @@ export class AccountingOverviewPageComponent implements OnInit {
   /** Old account number → new number (only edited rows are sent). */
   closeMapping: Record<string, string> = {};
 
-  readonly catchUpResult = computed<AccountingCatchUpResult | null>(() => {
-    const last = this.lastMutation();
-
-    return last?.kind === 'runCatchUp' ? (last.result as AccountingCatchUpResult) : null;
-  });
-  readonly ecbResult = computed<number | null>(() => {
-    const last = this.lastMutation();
-
-    return last?.kind === 'fetchEcbRates' ? ((last.result as { stored?: number } | null)?.stored ?? 0) : null;
-  });
-
   constructor() {
     // Entity-wide lists load once global access is known.
     effect(() => {
@@ -395,6 +384,28 @@ export class AccountingOverviewPageComponent implements OnInit {
         destroyRef: this.destroyRef,
       });
     }
+
+    // Failures of page actions (catch-up, ECB fetch, year actions) become toasts; open dialogs show theirs inline.
+    watchMutationFeedback({
+      loading$: this.facade.mutating$,
+      error$: this.facade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => this.chartModalOpen() || this.fxModalOpen() || this.closeModalOpen(),
+    });
+    this.facade.lastMutation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((last) => {
+      if (last?.kind === 'runCatchUp') {
+        const result = last.result as AccountingCatchUpResult;
+
+        this.notify.result({ tone: result.skipped ? 'info' : 'success', message: this.catchUpSummary(result) });
+      } else if (last?.kind === 'fetchEcbRates') {
+        const stored = (last.result as { stored?: number } | null)?.stored ?? 0;
+
+        this.notify.success(
+          $localize`:@@featureAccountingOverview-ecbStored:ECB reference rates fetched: ${stored}:INTERPOLATION: rates stored.`,
+        );
+      }
+    });
   }
 
   onSectionChange(id: string | null): void {

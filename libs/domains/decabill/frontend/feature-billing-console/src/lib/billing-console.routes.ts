@@ -112,6 +112,11 @@ import {
   saveAdminEmployeeProfileCustomData$,
   EMPLOYEE_PROFILE_FEATURE_KEY,
   employeeProfileReducer,
+  NOTIFICATION_PREFERENCES_FEATURE_KEY,
+  notificationPreferencesReducer,
+  loadNotificationPreferences$,
+  updateNotificationPreferences$,
+  reloadNotificationPreferencesAfterFailure$,
   loadEmployeeProfile$,
   reloadEmployeeProfileAfterAdminChange$,
   createAdminSupplierProfile$,
@@ -278,6 +283,7 @@ import {
   servicePlansReducer,
   ServiceTypesFacade,
   serviceTypesReducer,
+  serverActionFailureToast$,
   startServer$,
   stopServer$,
   SubscriptionServerInfoFacade,
@@ -496,6 +502,7 @@ import { accountingEnabledGuard, accountingGlobalAccessGuard } from './guards/ac
 import { billingAdminGuard } from './guards/billing-admin.guard';
 import { datevExportEnabledGuard } from './guards/datev-export-enabled.guard';
 import { publicWithdrawalAccessGuard } from './guards/public-withdrawal-access.guard';
+import { provideDecabillNotificationPresenters } from './notifications/decabill-notification.presenters';
 import { BILLING_SETTINGS_LABELS } from './settings/billing-settings-labels';
 
 const contributorNgrx = collectContributorNgrx(FIRST_PARTY_CONTRIBUTOR_UI_MODULES);
@@ -1429,6 +1436,8 @@ export const billingConsoleRoutes: Route[] = [
       ...updatesAdminProviders,
       ...provideActionCenter(DECABILL_PLATFORM_ACTION_LINKS),
       provideActionCenterPresenters(decabillActionCenterPresenters),
+      // Live notifications (toasts + notification center): server events and module notices.
+      provideDecabillNotificationPresenters(),
       ...settingsAdminProviders,
       // Fleet and inventory state: registered once here. Route-level provideEffects run once per route injector and
       // PreloadAllModules creates every route injector, so a slice provided on several routes ran each mutation
@@ -1581,6 +1590,12 @@ export const billingConsoleRoutes: Route[] = [
       provideState('customerProfile', customerProfileReducer),
       provideState(EMPLOYEE_PROFILE_FEATURE_KEY, employeeProfileReducer),
       provideEffects({ loadEmployeeProfile$, reloadEmployeeProfileAfterAdminChange$ }),
+      provideState(NOTIFICATION_PREFERENCES_FEATURE_KEY, notificationPreferencesReducer),
+      provideEffects({
+        loadNotificationPreferences$,
+        updateNotificationPreferences$,
+        reloadNotificationPreferencesAfterFailure$,
+      }),
       provideState('availability', availabilityReducer),
       provideState('subscriptionServerInfo', subscriptionServerInfoReducer),
       provideState('billingDashboardSocket', billingDashboardSocketReducer),
@@ -1669,6 +1684,7 @@ export const billingConsoleRoutes: Route[] = [
         startServer$,
         stopServer$,
         restartServer$,
+        serverActionFailureToast$,
         connectBillingDashboardSocket$,
         disconnectBillingDashboardSocket$,
         connectBillingDashboardSocketFailureFallback$,

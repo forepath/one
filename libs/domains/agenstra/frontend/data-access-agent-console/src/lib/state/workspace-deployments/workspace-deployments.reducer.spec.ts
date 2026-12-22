@@ -170,7 +170,9 @@ describe('workspaceDeploymentsReducer', () => {
       approveDeploymentWorkflowFailure({ clientId: 'c1', workflowId: 'w1', error: 'Changed since', conflict: true }),
     );
     expect(state.approvingWorkflowIds).toEqual([]);
-    expect(state.error).toBe('Changed since');
+    // A failed action is a mutation error (toast); `error` stays for load failures (page alert).
+    expect(state.mutationError).toBe('Changed since');
+    expect(state.error).toBeNull();
   });
 
   it('inserts live workflows only on an unfiltered first page', () => {

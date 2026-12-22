@@ -91,6 +91,8 @@ export interface AgentGraphsState {
   globalStatuses: AgentGraphWorkspaceSnapshotStatus[];
   globalStatusLoading: boolean;
   error: string | null;
+  /** Failure of the last mutation (toast on the page, inline in an open dialog); `error` is for loads. */
+  mutationError: string | null;
 }
 
 export const initialAgentGraphsState: AgentGraphsState = {
@@ -121,6 +123,7 @@ export const initialAgentGraphsState: AgentGraphsState = {
   globalStatuses: [],
   globalStatusLoading: false,
   error: null,
+  mutationError: null,
 };
 
 /** Starts loading a document; a different view drops the previous document right away (no history). */
@@ -180,7 +183,11 @@ export const agentGraphsReducer = createReducer(
       ? { ...state, neighborsLoading: false, document: mergeAgentGraphDocuments(state.document, document) }
       : { ...state, neighborsLoading: false },
   ),
-  on(expandAgentGraphNeighborsFailure, (state, { error }) => ({ ...state, neighborsLoading: false, error })),
+  on(expandAgentGraphNeighborsFailure, (state, { error }) => ({
+    ...state,
+    neighborsLoading: false,
+    mutationError: error,
+  })),
   on(loadAgentGraphStatus, (state, { clientId, agentId }) => {
     const key = agentGraphEnvironmentKey(clientId, agentId);
 
@@ -223,7 +230,7 @@ export const agentGraphsReducer = createReducer(
   on(refreshAgentGraph, (state, { clientId, agentId }) => ({
     ...state,
     refreshingKey: agentGraphEnvironmentKey(clientId, agentId),
-    error: null,
+    mutationError: null,
   })),
   on(refreshAgentGraphSuccess, (state, { clientId, agentId, response }) =>
     state.statusKey === agentGraphEnvironmentKey(clientId, agentId) && state.status
@@ -233,7 +240,7 @@ export const agentGraphsReducer = createReducer(
   on(refreshAgentGraphFailure, (state, { clientId, agentId, error }) => ({
     ...state,
     refreshingKey: state.refreshingKey === agentGraphEnvironmentKey(clientId, agentId) ? null : state.refreshingKey,
-    error,
+    mutationError: error,
   })),
   on(agentGraphRefreshPollFinished, (state, { clientId, agentId }) => ({
     ...state,
@@ -266,7 +273,7 @@ export const agentGraphsReducer = createReducer(
   })),
   on(searchAgentGraph, (state) => ({ ...state, searchLoading: true })),
   on(searchAgentGraphSuccess, (state, { response }) => ({ ...state, search: response, searchLoading: false })),
-  on(searchAgentGraphFailure, (state, { error }) => ({ ...state, searchLoading: false, error })),
+  on(searchAgentGraphFailure, (state, { error }) => ({ ...state, searchLoading: false, mutationError: error })),
   on(clearAgentGraphSearch, (state) => ({ ...state, search: null, searchLoading: false })),
   on(loadAgentGraphReferences, (state, { clientId, agentId }) => {
     const key = agentGraphEnvironmentKey(clientId, agentId);
@@ -288,13 +295,17 @@ export const agentGraphsReducer = createReducer(
       ? { ...state, referencesLoading: false, error }
       : state,
   ),
-  on(refreshWorkspaceGraphSnapshot, (state) => ({ ...state, snapshotRefreshing: true, error: null })),
+  on(refreshWorkspaceGraphSnapshot, (state) => ({ ...state, snapshotRefreshing: true, mutationError: null })),
   on(refreshWorkspaceGraphSnapshotSuccess, (state, { status }) => ({
     ...state,
     snapshotRefreshing: false,
     snapshotStatus: status,
   })),
-  on(refreshWorkspaceGraphSnapshotFailure, (state, { error }) => ({ ...state, snapshotRefreshing: false, error })),
+  on(refreshWorkspaceGraphSnapshotFailure, (state, { error }) => ({
+    ...state,
+    snapshotRefreshing: false,
+    mutationError: error,
+  })),
   on(loadGlobalAgentGraphStatus, (state) => ({ ...state, globalStatusLoading: true })),
   on(loadGlobalAgentGraphStatusSuccess, (state, { statuses }) => ({
     ...state,
@@ -302,5 +313,11 @@ export const agentGraphsReducer = createReducer(
     globalStatusLoading: false,
   })),
   on(loadGlobalAgentGraphStatusFailure, (state, { error }) => ({ ...state, globalStatusLoading: false, error })),
-  on(clearAgentGraphsError, (state) => ({ ...state, error: null, documentError: null, nodeDetailError: null })),
+  on(clearAgentGraphsError, (state) => ({
+    ...state,
+    error: null,
+    mutationError: null,
+    documentError: null,
+    nodeDetailError: null,
+  })),
 );

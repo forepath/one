@@ -8,6 +8,8 @@ export const dnsManagerContributorUi: ContributorUiModule = {
   tabComponents: {
     [DNS_MANAGER_TAB_ID]: DnsManagerTabComponent,
   },
+  // Display name of the module's live notifications (`addon.notice`, `addon.action_performed`).
+  notificationSources: () => ({ 'dns-manager': $localize`:@@decabillNotifications-sourceDnsManager:DNS Manager` }),
   routes: { customer: [], admin: [] },
   navItems: { customer: [], admin: [] },
 };

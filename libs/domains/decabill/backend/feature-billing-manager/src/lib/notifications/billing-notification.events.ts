@@ -86,6 +86,12 @@ export const BILLING_NOTIFICATION_EVENTS = [
   'addon.collection_failed',
   // Actions of module add-ons on the service (e.g. Container Manager: container start, image removal).
   'addon.action_performed',
+  // Notices of add-on / provider / stack / script modules about a service (module sink; `<moduleKey>.<code>`, params
+  // with ids, names and counts only).
+  'addon.notice',
+  // A condition a module notice reported is over (e.g. the resident virus scanner runs again): `{ moduleKey, code,
+  // subscriptionId, itemId }` with the code of the original notice. Sent only when an open notice was resolved.
+  'addon.notice_resolved',
   // DNS (DNS Manager add-on and zone administration): ids and names only, never record content.
   'dns_zone.created',
   'dns_zone.updated',

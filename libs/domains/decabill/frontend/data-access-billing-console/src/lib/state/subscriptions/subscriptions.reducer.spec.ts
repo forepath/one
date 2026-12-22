@@ -171,12 +171,12 @@ describe('subscriptionsReducer', () => {
     it('should set creating to true and clear error', () => {
       const state: SubscriptionsState = {
         ...initialSubscriptionsState,
-        error: 'Previous error',
+        mutationError: 'Previous error',
       };
       const newState = subscriptionsReducer(state, createSubscription({ subscription: {} as never }));
 
       expect(newState.creating).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -203,7 +203,7 @@ describe('subscriptionsReducer', () => {
       };
       const newState = subscriptionsReducer(state, createSubscriptionFailure({ error: 'Create failed' }));
 
-      expect(newState.error).toBe('Create failed');
+      expect(newState.mutationError).toBe('Create failed');
       expect(newState.creating).toBe(false);
     });
   });
@@ -212,12 +212,12 @@ describe('subscriptionsReducer', () => {
     it('should set canceling to true and clear error', () => {
       const state: SubscriptionsState = {
         ...initialSubscriptionsState,
-        error: 'Previous error',
+        mutationError: 'Previous error',
       };
       const newState = subscriptionsReducer(state, cancelSubscription({ id: 'sub-1' }));
 
       expect(newState.canceling).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -246,7 +246,7 @@ describe('subscriptionsReducer', () => {
       };
       const newState = subscriptionsReducer(state, cancelSubscriptionFailure({ error: 'Cancel failed' }));
 
-      expect(newState.error).toBe('Cancel failed');
+      expect(newState.mutationError).toBe('Cancel failed');
       expect(newState.canceling).toBe(false);
     });
   });
@@ -255,12 +255,12 @@ describe('subscriptionsReducer', () => {
     it('should set withdrawing to true and clear error', () => {
       const state: SubscriptionsState = {
         ...initialSubscriptionsState,
-        error: 'Previous error',
+        mutationError: 'Previous error',
       };
       const newState = subscriptionsReducer(state, withdrawSubscription({ id: 'sub-1' }));
 
       expect(newState.withdrawing).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -289,7 +289,7 @@ describe('subscriptionsReducer', () => {
       };
       const newState = subscriptionsReducer(state, withdrawSubscriptionFailure({ error: 'Withdraw failed' }));
 
-      expect(newState.error).toBe('Withdraw failed');
+      expect(newState.mutationError).toBe('Withdraw failed');
       expect(newState.withdrawing).toBe(false);
     });
   });
@@ -298,12 +298,12 @@ describe('subscriptionsReducer', () => {
     it('should set resuming to true and clear error', () => {
       const state: SubscriptionsState = {
         ...initialSubscriptionsState,
-        error: 'Previous error',
+        mutationError: 'Previous error',
       };
       const newState = subscriptionsReducer(state, resumeSubscription({ id: 'sub-1' }));
 
       expect(newState.resuming).toBe(true);
-      expect(newState.error).toBeNull();
+      expect(newState.mutationError).toBeNull();
     });
   });
 
@@ -332,7 +332,7 @@ describe('subscriptionsReducer', () => {
       };
       const newState = subscriptionsReducer(state, resumeSubscriptionFailure({ error: 'Resume failed' }));
 
-      expect(newState.error).toBe('Resume failed');
+      expect(newState.mutationError).toBe('Resume failed');
       expect(newState.resuming).toBe(false);
     });
   });

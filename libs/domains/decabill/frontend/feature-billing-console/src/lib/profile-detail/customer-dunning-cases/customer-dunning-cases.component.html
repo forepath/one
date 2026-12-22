@@ -1,6 +1,3 @@
-@if (notice(); as n) {
-  <fpc-alert [flush]="true" [variant]="n.tone" [message]="n.message" [dismissible]="true" (closed)="notice.set(null)" />
-}
 <framework-profile-related-list
   [ariaLabel]="ariaLabel()"
   [columns]="columns"

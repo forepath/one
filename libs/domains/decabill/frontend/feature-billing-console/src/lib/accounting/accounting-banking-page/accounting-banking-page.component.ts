@@ -39,6 +39,7 @@ import {
   billingPageWindow,
   billingTenantDisplayName,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBoardLaneComponent,
@@ -83,6 +84,7 @@ import { CurrencySelectComponent } from '../../shared/currency-select/currency-s
 import { dbCopyIdItem } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
 import { FxNoticeComponent } from '../../shared/fx-notice/fx-notice.component';
+import { watchMutationFeedback } from '../../shared/mutation-feedback';
 import { dbServerPaging } from '../../shared/server-paging';
 import { ThemeService } from '../../theme.service';
 import { AccountingNavComponent } from '../accounting-nav/accounting-nav.component';
@@ -267,6 +269,7 @@ export class AccountingBankingPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly theme = inject(ThemeService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** Stable main title of the accounting section (the tabs name the page). */
   readonly pageTitle = $localize`:@@featureAccountingOverview-title:Accounting`;
@@ -785,7 +788,6 @@ export class AccountingBankingPageComponent implements OnInit {
   readonly confirmOpen = signal(false);
   readonly confirmMessage = signal('');
   private confirmAction: (() => void) | null = null;
-  readonly syncResult = signal<AccountingProcessorSyncResult | null>(null);
 
   ngOnInit(): void {
     this.capabilities.loadCapabilities();
@@ -807,7 +809,21 @@ export class AccountingBankingPageComponent implements OnInit {
     this.facade.lastMutation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((last) => {
       if (last?.kind === 'uploadImport' && this.uploadOpen()) this.uploadDone.set(true);
 
-      if (last?.kind === 'runProcessorSync') this.syncResult.set(last.result as AccountingProcessorSyncResult);
+      if (last?.kind === 'runProcessorSync') {
+        const result = last.result as AccountingProcessorSyncResult;
+
+        this.notify.result({
+          tone: result.some((r) => r.error) ? 'warning' : 'success',
+          message: this.syncSummary(result),
+        });
+      }
+    });
+    // Failures of row / page actions become toasts; open dialogs show theirs inline.
+    watchMutationFeedback({
+      ...base,
+      notify: this.notify,
+      inline: () =>
+        this.matchOpen() || this.uploadOpen() || this.accountOpen() || this.mappingOpen() || this.ruleOpen(),
     });
   }
 
@@ -1061,18 +1077,14 @@ export class AccountingBankingPageComponent implements OnInit {
     showBillingModal(this.importDetailOpen);
   }
 
-  /** Last failed statement file download (spool job error or HTTP error). */
-  readonly downloadError = signal<string | null>(null);
-
+  /** Downloads the statement file of an import; a failure (spool job error or HTTP error) becomes a toast. */
   async downloadImport(row: AccountingBankImport): Promise<void> {
-    this.downloadError.set(null);
-
     try {
       const blob = await firstValueFrom(this.service.downloadImportFile(row.id));
 
       saveAccountingBlob(blob, row.fileName);
     } catch (error) {
-      this.downloadError.set(billingDownloadErrorMessage(error));
+      this.notify.error(billingDownloadErrorMessage(error));
     }
   }
 
@@ -1277,7 +1289,6 @@ export class AccountingBankingPageComponent implements OnInit {
   // ---- Sync / confirm ----
 
   runProcessorSync(): void {
-    this.syncResult.set(null);
     this.facade.mutate({ kind: 'runProcessorSync' });
   }
 

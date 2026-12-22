@@ -75,16 +75,6 @@
     @if (listError$ | async; as err) {
       <fpc-alert variant="danger" [flush]="true" [message]="err" />
     }
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="tickets-bulk-result"
-      />
-    }
 
     @if (view() === 'lanes') {
       <fpc-tab-group
@@ -959,7 +949,7 @@
                 }
                 <div class="small">
                   @if (ticketAutomationError(); as ae) {
-                    <fpc-alert variant="danger" class="py-2">
+                    <fpc-alert flush variant="danger">
                       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span>{{ ae }}</span>
                         <fpc-button
@@ -995,14 +985,14 @@
                     />
                     @if (acfg.requiresApproval) {
                       @if (acfg.approvedAt) {
-                        <fpc-alert variant="success" class="mb-3">
+                        <fpc-alert flush variant="success">
                           <div class="fw-semibold mb-1" i18n="@@featureTicketsBoard-automationApprovedHeading">
                             Approved for automation
                           </div>
                           <div class="text-break">{{ acfg.approvedAt | fpcDate: 'datetime' }}</div>
                         </fpc-alert>
                       } @else {
-                        <fpc-alert variant="warning" class="mb-3">
+                        <fpc-alert flush variant="warning">
                           <span i18n="@@featureTicketsBoard-automationNeedsApproval"
                             >Configuration changes may require approval before runs execute.</span
                           >
@@ -1083,7 +1073,7 @@
                         </fpc-check-picker>
                       }
                       @if (automationOrphanAllowedAgentIds().length > 0) {
-                        <fpc-alert variant="warning" class="mt-2 small">
+                        <fpc-alert flush variant="warning" class="small">
                           <div class="fw-semibold mb-2" i18n="@@featureTicketsBoard-automationOrphanAgentsHeading">
                             Allowed environments not listed above. Uncheck to remove them (e.g. autonomy off or
                             environment removed).
@@ -1398,7 +1388,7 @@
                       }
                     </div>
                     @if (acfg.consecutiveFailureCount > 0 || acfg.nextRetryAt) {
-                      <fpc-alert variant="dark" class="mb-3">
+                      <fpc-alert flush variant="dark">
                         @if (acfg.consecutiveFailureCount > 0) {
                           <div i18n="@@featureTicketsBoard-automationFailures">
                             Consecutive failures: {{ acfg.consecutiveFailureCount }}
@@ -1474,10 +1464,10 @@
               </fpc-collapsible-card>
 
               @if (prototypeError(); as pe) {
-                <fpc-alert variant="warning" class="small mt-2 mb-0" [message]="pe" />
+                <fpc-alert flush variant="warning" class="small" [message]="pe" />
               }
               @if (bodyGenError(); as be) {
-                <fpc-alert variant="danger" class="small mt-2 mb-0" [message]="be" />
+                <fpc-alert flush variant="danger" class="small" [message]="be" />
               }
             </div>
             <div class="col-lg-5 tickets-board__ticket-detail-pane tickets-board__ticket-detail-sidebar p-3">
@@ -1690,8 +1680,8 @@
     The ticket and its subtasks in this workspace will move to the workspace you select. You must be a workspace admin
     in both places.
   </p>
-  @if (listError$ | async; as migErr) {
-    <fpc-alert variant="danger" class="small mb-3" [message]="migErr" />
+  @if (ticketMutationError$ | async; as migErr) {
+    <fpc-alert flush variant="danger" class="small" [message]="migErr" />
   }
   <fpc-item-card
     class="d-block"
@@ -1913,7 +1903,7 @@
     }
   </div>
   @if (createTicketError(); as cte) {
-    <fpc-alert variant="danger" class="small" [message]="cte" />
+    <fpc-alert flush variant="danger" class="small" [message]="cte" />
   }
   <fpc-item-card
     class="d-block mb-3"

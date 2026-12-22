@@ -61,3 +61,8 @@ export const selectAdminCustomerProfilesPageSize = createSelector(
   selectAdminCustomerProfilesState,
   (state) => state.pageSize,
 );
+
+export const selectAdminCustomerProfilesMutationError = createSelector(
+  selectAdminCustomerProfilesState,
+  (state) => state.mutationError,
+);

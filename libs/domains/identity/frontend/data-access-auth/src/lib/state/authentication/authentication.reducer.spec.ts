@@ -373,15 +373,15 @@ describe('authenticationReducer', () => {
   });
 
   describe('lockUser', () => {
-    it('should set lockingUser to true and clear usersError', () => {
+    it('should set lockingUser to true and clear usersMutationError', () => {
       const state: AuthenticationState = {
         ...initialAuthenticationState,
-        usersError: 'Previous error',
+        usersMutationError: 'Previous error',
       };
       const newState = authenticationReducer(state, lockUser({ id: 'u1' }));
 
       expect(newState.lockingUser).toBe(true);
-      expect(newState.usersError).toBeNull();
+      expect(newState.usersMutationError).toBeNull();
     });
   });
 
@@ -404,12 +404,12 @@ describe('authenticationReducer', () => {
 
       expect(newState.users).toEqual([updatedUser]);
       expect(newState.lockingUser).toBe(false);
-      expect(newState.usersError).toBeNull();
+      expect(newState.usersMutationError).toBeNull();
     });
   });
 
   describe('lockUserFailure', () => {
-    it('should set usersError and set lockingUser to false', () => {
+    it('should set usersMutationError and set lockingUser to false', () => {
       const state: AuthenticationState = {
         ...initialAuthenticationState,
         lockingUser: true,
@@ -417,20 +417,20 @@ describe('authenticationReducer', () => {
       const newState = authenticationReducer(state, lockUserFailure({ error: 'Lock failed' }));
 
       expect(newState.lockingUser).toBe(false);
-      expect(newState.usersError).toBe('Lock failed');
+      expect(newState.usersMutationError).toBe('Lock failed');
     });
   });
 
   describe('unlockUser', () => {
-    it('should set unlockingUser to true and clear usersError', () => {
+    it('should set unlockingUser to true and clear usersMutationError', () => {
       const state: AuthenticationState = {
         ...initialAuthenticationState,
-        usersError: 'Previous error',
+        usersMutationError: 'Previous error',
       };
       const newState = authenticationReducer(state, unlockUser({ id: 'u1' }));
 
       expect(newState.unlockingUser).toBe(true);
-      expect(newState.usersError).toBeNull();
+      expect(newState.usersMutationError).toBeNull();
     });
   });
 
@@ -462,12 +462,12 @@ describe('authenticationReducer', () => {
 
       expect(newState.users).toEqual([updatedUser]);
       expect(newState.unlockingUser).toBe(false);
-      expect(newState.usersError).toBeNull();
+      expect(newState.usersMutationError).toBeNull();
     });
   });
 
   describe('unlockUserFailure', () => {
-    it('should set usersError and set unlockingUser to false', () => {
+    it('should set usersMutationError and set unlockingUser to false', () => {
       const state: AuthenticationState = {
         ...initialAuthenticationState,
         unlockingUser: true,
@@ -475,7 +475,7 @@ describe('authenticationReducer', () => {
       const newState = authenticationReducer(state, unlockUserFailure({ error: 'Unlock failed' }));
 
       expect(newState.unlockingUser).toBe(false);
-      expect(newState.usersError).toBe('Unlock failed');
+      expect(newState.usersMutationError).toBe('Unlock failed');
     });
   });
 
@@ -484,14 +484,14 @@ describe('authenticationReducer', () => {
       const pending = authenticationReducer(
         {
           ...initialAuthenticationState,
-          usersError: 'Previous error',
+          usersMutationError: 'Previous error',
           users: [{ id: 'u1', email: 'a@b.com', role: 'user', emailConfirmedAt: null, createdAt: '', updatedAt: '' }],
         },
         confirmUserEmail({ id: 'u1' }),
       );
 
       expect(pending.confirmingUserEmail).toBe(true);
-      expect(pending.usersError).toBeNull();
+      expect(pending.usersMutationError).toBeNull();
 
       const confirmed = {
         id: 'u1',
@@ -507,14 +507,14 @@ describe('authenticationReducer', () => {
       expect(done.confirmingUserEmail).toBe(false);
     });
 
-    it('should set usersError on failure', () => {
+    it('should set usersMutationError on failure', () => {
       const newState = authenticationReducer(
         { ...initialAuthenticationState, confirmingUserEmail: true },
         confirmUserEmailFailure({ error: 'Confirm failed' }),
       );
 
       expect(newState.confirmingUserEmail).toBe(false);
-      expect(newState.usersError).toBe('Confirm failed');
+      expect(newState.usersMutationError).toBe('Confirm failed');
     });
   });
 });

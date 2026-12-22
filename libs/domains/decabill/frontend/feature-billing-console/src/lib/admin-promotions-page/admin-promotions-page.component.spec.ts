@@ -8,7 +8,8 @@ import {
   ServiceTypesFacade,
   type AdminPromotionResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import {
   AdminPromotionsPageComponent,
@@ -33,12 +34,19 @@ const promotion = (id: string, isActive = true): AdminPromotionResponse =>
   }) as unknown as AdminPromotionResponse;
 
 describe('AdminPromotionsPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: { deactivate: jest.Mock };
   let inventory: { listArticles: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: AdminPromotionsPageComponent;
+  let deactivating$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    deactivating$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { deactivate: jest.fn() };
     inventory = {
       listArticles: jest.fn(() =>
@@ -56,8 +64,10 @@ describe('AdminPromotionsPageComponent (data list)', () => {
       getLoading$: jest.fn(() => of(false)),
       getCreating$: jest.fn(() => of(false)),
       getUpdating$: jest.fn(() => of(false)),
-      getDeactivating$: jest.fn(() => of(false)),
+      getDeactivating$: jest.fn(() => deactivating$),
       getError$: jest.fn(() => of(null)),
+      getMutationError$: jest.fn(() => mutationError$),
+      clearMutationError: jest.fn(),
       getRedemptions$: jest.fn(() => of([])),
       getRedemptionsLoading$: jest.fn(() => of(false)),
       getTotal$: jest.fn(() => of(3)),
@@ -68,6 +78,7 @@ describe('AdminPromotionsPageComponent (data list)', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         DatePipe,
         { provide: AdminPromotionsFacade, useValue: facade },
         { provide: AdminPromotionsService, useValue: service },
@@ -77,6 +88,22 @@ describe('AdminPromotionsPageComponent (data list)', () => {
       ],
     });
     component = TestBed.runInInjectionContext(() => new AdminPromotionsPageComponent());
+  });
+
+  it('toasts the outcome of row-menu deactivations (modal errors stay inline)', () => {
+    component.ngOnInit();
+
+    deactivating$.next(true);
+    deactivating$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('The promotion was deactivated.');
+
+    deactivating$.next(true);
+    mutationError$.next('Not allowed');
+    deactivating$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Not allowed');
+
+    component.openCreateModal();
+    expect(facade['clearMutationError']).toHaveBeenCalled();
   });
 
   it('shows State + promotion name + code, ⋮ Deactivate only for active ones, and no raw id column', () => {
@@ -101,8 +128,8 @@ describe('AdminPromotionsPageComponent (data list)', () => {
 
     expect(service.deactivate).toHaveBeenCalledTimes(2);
     expect(service.deactivate).not.toHaveBeenCalledWith('c');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
     // Reloads the current page (replace-page), not page 1 / append.
     expect(facade['loadPromotions']).toHaveBeenLastCalledWith({ search: undefined, page: 1, pageSize: 25 });
   });

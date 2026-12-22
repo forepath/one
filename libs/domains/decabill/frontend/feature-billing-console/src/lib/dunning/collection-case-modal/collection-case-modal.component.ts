@@ -20,6 +20,7 @@ import {
   type CollectionCaseFileKind,
   type CollectionCaseOutcome,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -81,6 +82,7 @@ export const COLLECTION_OUTCOME_OPTIONS: readonly CollectionCaseOutcome[] = [
 export class CollectionCaseModalComponent {
   private readonly service = inject(AdminDunningService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly open = model(false);
   readonly caseId = input<string | null>(null);
@@ -95,7 +97,6 @@ export class CollectionCaseModalComponent {
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
-  readonly success = signal<string | null>(null);
   readonly form = signal<CollectionCaseForm | null>(null);
 
   // Form values (number inputs report strings).
@@ -206,7 +207,6 @@ export class CollectionCaseModalComponent {
       untracked(() => {
         this.form.set(this.startWith());
         this.error.set(null);
-        this.success.set(null);
         this.resetForms();
         this.load(caseId);
       });
@@ -231,7 +231,6 @@ export class CollectionCaseModalComponent {
 
   showForm(form: CollectionCaseForm | null): void {
     this.error.set(null);
-    this.success.set(null);
     this.form.set(form);
   }
 
@@ -316,7 +315,7 @@ export class CollectionCaseModalComponent {
       .subscribe({
         next: (detail) => {
           this.detail.set(detail);
-          this.success.set(message);
+          this.notify.success(message);
           this.form.set(null);
           this.resetForms();
           this.changed.emit(detail);

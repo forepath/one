@@ -1,0 +1,20 @@
+<fpc-toast-container placement="top-end" class="notification-toasts" data-testid="notification-toasts">
+  @for (entry of toasts(); track entry.id + ':' + entry.count) {
+    <fpc-toast
+      [variant]="entry.severity"
+      [title]="entry.title"
+      [message]="entry.message"
+      [meta]="meta(entry)"
+      [delay]="entry.toastTimeoutMs"
+      [actionLabel]="entry.link ? openLabel : null"
+      [closeAriaLabel]="closeLabel"
+      [attr.data-severity]="entry.severity"
+      (closed)="dismiss(entry)"
+      (action)="open(entry)"
+      data-testid="notification-toast"
+    />
+  }
+  @if (queued() > 0) {
+    <div class="notification-toasts__queued" data-testid="notification-toasts-queued">{{ queuedText(queued()) }}</div>
+  }
+</fpc-toast-container>

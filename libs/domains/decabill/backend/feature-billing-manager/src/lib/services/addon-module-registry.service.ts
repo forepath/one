@@ -6,6 +6,7 @@ import type { MeterCollectContext, MeterCollectSample } from '../dto/meter-colle
 import type { MetricChart, MetricQuery } from '../metrics/service-metrics.types';
 import type { DeclaredChildAddon } from '../utils/addon-children.utils';
 import type { AddonConfigFieldDefinition } from '../utils/addon-config.utils';
+import type { BillingNotificationSink } from '../utils/billing-notification-sink.types';
 import type { ContributorJobDefinition } from '../utils/contributor-job.types';
 import type { ProviderSettingDefinition } from '../utils/provider-settings.types';
 import type { ServiceTabDefinition } from '../utils/service-detail-tabs.utils';
@@ -24,6 +25,11 @@ export interface AddonLifecycleContext {
    * when the whole subscription ends (its server is deleted right after, so remote cleanup is pointless).
    */
   teardownReason?: 'deactivation' | 'subscription-teardown';
+  /**
+   * Module sink bound to this module and service: `notify({ code: '<moduleKey>.<code>', severity, params })` publishes
+   * `addon.notice` to the service owner (and staff). Optional: absent in tests and older hosts.
+   */
+  notify?: BillingNotificationSink;
 }
 
 /** Context of a metrics request for one active module add-on of a service. */

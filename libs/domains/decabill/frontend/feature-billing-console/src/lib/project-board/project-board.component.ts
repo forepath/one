@@ -34,6 +34,7 @@ import {
   type ProjectTimeEntryResponse,
   type ProjectTicketActivityResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -97,7 +98,8 @@ import {
 } from '../project-ticket-activity-labels';
 import { ProjectTicketEditorComponent } from '../project-ticket-editor/project-ticket-editor.component';
 import { projectTicketLaneStatusLabel } from '../project-ticket-lane-status-label';
-import { dbBulkSummary, dbCopyIdItem, dbOpenItem, DB_DL_DELETE, type DbBulkResult } from '../shared/data-list';
+import { dbBulkSummary, dbCopyIdItem, dbOpenItem, DB_DL_DELETE } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { timeEntryBillingState } from '../shared/table-states';
 
 import {
@@ -204,6 +206,7 @@ export class ProjectBoardComponent implements OnInit {
   private readonly milestonesFacade = inject(ProjectMilestonesFacade);
   private readonly timeEntriesFacade = inject(ProjectTimeEntriesFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly injector = inject(Injector);
   private readonly actions$ = inject(Actions);
 
@@ -335,7 +338,6 @@ export class ProjectBoardComponent implements OnInit {
   readonly hiddenMatchLabel = computed(() => projectTicketHiddenMatchLabel(this.hiddenMatchCount()));
   readonly selectedTicketIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly ticketsPendingBulkDelete = signal<readonly ProjectTicketResponse[]>([]);
   readonly bulkDeleteConfirmOpen = signal(false);
   readonly bulkDeleteMessage = computed(() => {
@@ -374,6 +376,7 @@ export class ProjectBoardComponent implements OnInit {
   readonly loadingDetail$ = this.ticketsFacade.loadingDetail$;
   readonly saving$ = this.ticketsFacade.saving$;
   readonly error$ = this.ticketsFacade.error$;
+  readonly mutationError$ = this.ticketsFacade.mutationError$;
 
   readonly ticketTimeEntries$ = this.timeEntriesFacade.ticketEntries$;
   readonly ticketTimeLoading$ = this.timeEntriesFacade.ticketLoading$;
@@ -538,9 +541,34 @@ export class ProjectBoardComponent implements OnInit {
     this.ticketsFacade.loadTickets({ projectId: this.projectId });
     this.milestonesFacade.load(this.projectId);
 
+    // Registered before the close watchers (which close the dialogs): the open dialog names the outcome. The board
+    // shows no inline mutation error (create dialog, ticket detail, delete confirm), so failures become error toasts.
+    watchMutationFeedback({
+      loading$: this.saving$,
+      error$: this.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: () =>
+        this.createModalOpen()
+          ? $localize`:@@featureProjectBoard-ticketCreatedToast:Ticket created.`
+          : this.ticketPendingDelete()
+            ? $localize`:@@featureProjectBoard-ticketDeletedToast:Ticket deleted.`
+            : null,
+    });
+    // Time entries share their store slice with the project detail page: only the board's own dialog is toasted here.
+    watchMutationFeedback({
+      loading$: this.ticketTimeSaving$,
+      error$: this.timeEntriesFacade.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => !this.createTimeModalOpen(),
+      success: () =>
+        this.createTimeModalOpen() ? $localize`:@@featureProjectBoard-timeEntryCreatedToast:Time entry added.` : null,
+    });
+
     watchBillingMutationModalClose({
       loading$: this.saving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -563,7 +591,7 @@ export class ProjectBoardComponent implements OnInit {
 
     watchBillingMutationModalClose({
       loading$: this.ticketTimeSaving$,
-      error$: this.timeEntriesFacade.error$,
+      error$: this.timeEntriesFacade.mutationError$,
       open: this.createTimeModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -578,7 +606,7 @@ export class ProjectBoardComponent implements OnInit {
 
     watchBillingMutationModalClose({
       loading$: this.saving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteTicketConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -706,7 +734,6 @@ export class ProjectBoardComponent implements OnInit {
   /** Runs a bulk action (client fan-out over the single-ticket endpoints), shows the per-ticket result, reloads. */
   async runTicketBulk(bulk: () => Promise<FpcBulkResult<ProjectTicketResponse>>): Promise<void> {
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await bulk();
@@ -715,7 +742,7 @@ export class ProjectBoardComponent implements OnInit {
         return;
       }
 
-      this.bulkResult.set(dbBulkSummary(result, (ticket) => ticket.title));
+      this.notify.result(dbBulkSummary(result, (ticket) => ticket.title));
       this.selectedTicketIds.set(result.failed.concat(result.denied).map((ticket) => ticket.id));
 
       if (result.succeeded.length > 0) {
@@ -1145,7 +1172,13 @@ export class ProjectBoardComponent implements OnInit {
       this.ticketsService
         .uploadAttachment(this.projectId, ticket.id, file)
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({ next: (attachment) => this.ticketsFacade.addAttachment(ticket.id, attachment) });
+        .subscribe({
+          next: (attachment) => this.ticketsFacade.addAttachment(ticket.id, attachment),
+          error: (error: unknown) =>
+            this.notify.error(error, {
+              fallback: $localize`:@@featureProjectBoard-attachmentUploadFailedToast:${file.name}:fileName: could not be uploaded.`,
+            }),
+        });
     }
 
     input.value = '';
@@ -1158,7 +1191,13 @@ export class ProjectBoardComponent implements OnInit {
     this.ticketsService
       .downloadAttachment(this.projectId, ticket.id, attachment.id)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe((blob) => this.saveBlob(blob, attachment.fileName));
+      .subscribe({
+        next: (blob) => this.saveBlob(blob, attachment.fileName),
+        error: (error: unknown) =>
+          this.notify.error(error, {
+            fallback: $localize`:@@featureProjectBoard-attachmentDownloadFailedToast:${attachment.fileName}:fileName: could not be downloaded.`,
+          }),
+      });
   }
 
   deleteTicketAttachment(attachment: ProjectTicketAttachmentResponse, ticket: ProjectTicketResponse): void {
@@ -1167,7 +1206,13 @@ export class ProjectBoardComponent implements OnInit {
     this.ticketsService
       .deleteAttachment(this.projectId, ticket.id, attachment.id)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.ticketsFacade.removeAttachment(ticket.id, attachment.id));
+      .subscribe({
+        next: () => this.ticketsFacade.removeAttachment(ticket.id, attachment.id),
+        error: (error: unknown) =>
+          this.notify.error(error, {
+            fallback: $localize`:@@featureProjectBoard-attachmentDeleteFailedToast:${attachment.fileName}:fileName: could not be deleted.`,
+          }),
+      });
   }
 
   private saveBlob(blob: Blob, filename: string): void {

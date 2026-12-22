@@ -33,6 +33,7 @@ flowchart TB
     BApi["REST API /api<br/>public offerings, pricing + tax preview, availability,<br/>subscriptions, items, usage, invoices, customer profile,<br/>admin billing, catalog, offers, projects, public withdrawal"]
     StatusGw["Socket.IO socket/billing<br/>dashboard server status, live meter updates"]
     BoardGw["Socket.IO socket/projects<br/>live project board"]
+    NotifyGw["Socket.IO socket/notifications<br/>in-app events (toasts + notification center):<br/>customer events (profile + staff rooms), ops events, add-on notices"]
     Catalog["Service catalog<br/>service types + plans, provider defaults, allowed OS images,<br/>addons, meters, scripts (admin + integrated), promotions;<br/>OS image compatibility of scripts, addons + stacks"]
     Subs["Subscriptions<br/>order, backorders, config changes (resize),<br/>cancel / instant cancel, statutory withdrawal + refunds,<br/>renewal, expiration, teardown"]
     Provisioning["Provisioning dispatch<br/>provider modules, provider catalogs (server types, locations,<br/>OS images; Valkey cache), OS image resolution, hostname reservation,<br/>cloud-init user data, encrypted SSH keys + config snapshots"]
@@ -47,7 +48,7 @@ flowchart TB
     References["Customer references<br/>registry (order, contract, project, buyer reference),<br/>reference documents (signed POs), snapshots on offers / OC,<br/>subscriptions, projects, invoices (e-invoice BT-10 to BT-13)"]
     FileExplorer["Stored files + file explorer<br/>signed document registry, ZIP download"]
     Search["Search<br/>OpenSearch indexes, SQL ILIKE fallback"]
-    Notify["Notifications + updates<br/>email templates, webhooks, release checks"]
+    Notify["Notifications + updates<br/>email templates, webhooks, release checks,<br/>in-app relay (rules, add-on notice sink, staff preference),<br/>stored history per user (30 days, read state, /in-app-notifications)"]
     Contributors["Contributor host<br/>provider, addon, integrated stack and cloud-init module registries;<br/>dynamic plugins via DYNAMIC_* env, contributor jobs + migrations"]
     BuiltIn["First-party contributors<br/>providers: Hetzner, DigitalOcean (OS image catalogs);<br/>integrated stacks (self-contained, kept as integrated scripts):<br/>Agenstra controller, Agenstra manager, Decabill billing;<br/>addons: Container Manager, DNS Manager"]
     Ssh["SSH executor<br/>docker compose pull / update, container stats + logs"]
@@ -61,11 +62,14 @@ flowchart TB
   Console -->|"REST /api + X-Tenant"| BApi
   Console <-->|"Socket.IO"| StatusGw
   Console <-->|"Socket.IO"| BoardGw
+  Console <-->|"Socket.IO"| NotifyGw
   Landing -.public plan offerings + portal.-> BApi
   AgenstraFrontends -.public plan offerings, REST + socket/billing.-> BApi
   BApi --> BAuth
   StatusGw --> BAuth
   BoardGw --> BAuth
+  NotifyGw --> BAuth
+  Notify -.in-app events via Valkey pub/sub.-> NotifyGw
   BAuth -.OIDC / SAML.-> IdP
   BApi --> Catalog & Subs & Invoicing & Payments & Offers & Projects & Suppliers & DatevExport & Profiles & References & FileExplorer & Search
   BoardGw --> Projects

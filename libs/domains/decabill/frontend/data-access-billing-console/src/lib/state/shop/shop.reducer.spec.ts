@@ -60,7 +60,11 @@ describe('shopReducer', () => {
 
     state = shopReducer(state, withdrawArticleOrder({ id: 'o1' }));
     state = shopReducer(state, withdrawArticleOrderFailure({ error: 'Fulfilment already started' }));
-    expect(state).toEqual(expect.objectContaining({ withdrawing: false, ordersError: 'Fulfilment already started' }));
+    expect(state).toEqual(
+      expect.objectContaining({ withdrawing: false, ordersMutationError: 'Fulfilment already started' }),
+    );
+    // A failed withdrawal is not a list load error (no page-top alert).
+    expect(state.ordersError).toBeNull();
   });
 
   it('keeps plan articles per plan', () => {

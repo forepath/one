@@ -15,8 +15,8 @@ import {
   DocumentsService,
   type CustomerDocumentListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcDataTableComponent,
   FpcEmptyStateComponent,
   FpcPageHeaderComponent,
@@ -56,7 +56,6 @@ export function customerDocumentState(item: CustomerDocumentListItem): FpcTableS
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    FpcAlertComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
     FpcPageHeaderComponent,
@@ -72,6 +71,7 @@ export class CustomerDocumentsPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureDocuments-pageTitle:Documents`;
   readonly toSignLabel = $localize`:@@featureDocuments-tabToSign:To sign`;
@@ -80,7 +80,6 @@ export class CustomerDocumentsPageComponent implements OnInit {
   readonly downloadLabel = $localize`:@@featureDocuments-downloadSigned:Download signed document`;
 
   readonly activeTab = signal<CustomerDocumentsTab>('to-sign');
-  readonly downloadError = signal<string | null>(null);
 
   readonly toSign = toSignal(this.facade.toSign$, { initialValue: [] as CustomerDocumentListItem[] });
   readonly toSignLoading = toSignal(this.facade.toSignLoading$, { initialValue: false });
@@ -195,14 +194,13 @@ export class CustomerDocumentsPageComponent implements OnInit {
   }
 
   downloadFinal(item: CustomerDocumentListItem): void {
-    this.downloadError.set(null);
     this.service
       .downloadFinal(item.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (blob) => saveDocumentBlob(blob, `${item.number}-signed.pdf`),
         error: () =>
-          this.downloadError.set(
+          this.notify.error(
             $localize`:@@featureDocuments-downloadFailed:The signed document could not be downloaded. Please try again.`,
           ),
       });

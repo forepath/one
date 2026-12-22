@@ -68,6 +68,28 @@ export class AntivirusScansRepository {
     });
   }
 
+  /**
+   * Whether the service has open findings: `detected` findings of finished scans not superseded by a later completed
+   * full scan (same rule as `countOpenAntivirusFindings` and the `decabill.services.antivirus_threats` to-do; no scan
+   * window, so the threat notification and the to-do always agree).
+   */
+  async hasOpenFindings(itemId: string): Promise<boolean> {
+    const rows = (await this.repository.query(
+      `SELECT 1 FROM billing_antivirus_scans f
+        WHERE f.tenant_id = $1 AND f.subscription_item_id = $2 AND f.status <> 'running'
+          AND f.findings @> '[{"state":"detected"}]'::jsonb
+          AND NOT EXISTS (
+            SELECT 1 FROM billing_antivirus_scans later
+             WHERE later.tenant_id = f.tenant_id AND later.subscription_item_id = f.subscription_item_id
+               AND later.status = 'completed' AND later.paths = '[]'::jsonb AND later.started_at > f.started_at
+          )
+        LIMIT 1`,
+      [getRequiredTenantId(), itemId],
+    )) as unknown[];
+
+    return Array.isArray(rows) && rows.length > 0;
+  }
+
   async findRunningByItem(itemId: string): Promise<AntivirusScanEntity[]> {
     return await this.repository.find({
       where: { subscriptionItemId: itemId, tenantId: getRequiredTenantId(), status: 'running' },

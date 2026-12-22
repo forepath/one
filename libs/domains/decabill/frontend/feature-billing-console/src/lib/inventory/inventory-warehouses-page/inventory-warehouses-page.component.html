@@ -401,7 +401,7 @@
   data-testid="inventory-warehouse-modal"
 >
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -524,7 +524,7 @@
   data-testid="inventory-compartment-modal"
 >
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block"
@@ -592,7 +592,7 @@
 <!-- Add an article to the selected compartment -->
 <fpc-modal [(open)]="addArticleModalOpen" size="lg" [title]="addArticleLabel" data-testid="inventory-add-article-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block"

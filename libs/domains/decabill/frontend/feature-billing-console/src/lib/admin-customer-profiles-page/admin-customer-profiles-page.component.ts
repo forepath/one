@@ -31,6 +31,7 @@ import {
   type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -157,6 +158,7 @@ import { trustState } from '../shared/table-states';
 })
 export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetailHost {
   private readonly detailRouter = inject(Router);
+  private readonly notify = inject(NotifyService);
   /** A profile detail page (child route) is shown instead of the list; the modals stay available for it. */
   readonly detailActive = signal(false);
   readonly profileMutations = new Subject<ProfileMutationEvent>();
@@ -209,7 +211,10 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   readonly updating$ = this.facade.updating$;
   readonly deleting$ = this.facade.deleting$;
   readonly customDataSaving$ = this.facade.customDataSaving$;
+  /** Load errors (page top); write errors are `mutationError` (open dialog). */
   readonly error$ = this.facade.error$;
+  readonly mutationError$ = this.facade.mutationError$;
+  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
   readonly trustScoreDetail$ = this.facade.trustScoreDetail$;
   readonly trustScoreLoading$ = this.facade.trustScoreLoading$;
   readonly trustScoreRefreshing$ = this.facade.trustScoreRefreshing$;
@@ -331,7 +336,6 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedProfiles = computed(() => {
     const ids = new Set(this.selected());
 
@@ -439,7 +443,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.paging.reload();
   }
@@ -457,6 +461,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openCreateModal(): void {
+    this.facade.clearMutationError();
     this.resetCreateForm();
     showBillingModal(this.createModalOpen);
     queueMicrotask(() => this.createUserSelect?.reset());
@@ -486,6 +491,7 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openEditModal(profile: AdminCustomerProfileListItem): void {
+    this.facade.clearMutationError();
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
         this.editForm = {
@@ -527,17 +533,20 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openDeleteModal(profile: AdminCustomerProfileListItem): void {
+    this.facade.clearMutationError();
     this.profileToDelete = profile;
     showBillingModal(this.deleteModalOpen);
   }
 
   openTrustScoreModal(profile: AdminCustomerProfileListItem): void {
+    this.facade.clearMutationError();
     this.trustScoreProfile = profile;
     this.facade.loadTrustScore(profile.id);
     showBillingModal(this.trustScoreModalOpen);
   }
 
   openCustomDataModal(profile: AdminCustomerProfileListItem): void {
+    this.facade.clearMutationError();
     this.customDataProfile = profile;
     this.customDataProfileId = profile.id;
     this.customDataOriginal = {};
@@ -838,20 +847,22 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
 
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminProfiles-toastCreated:Billing profile created.`);
         this.resetCreateForm();
         reloadProfiles();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminProfiles-toastUpdated:Billing profile saved.`);
         this.announce('updated');
         this.resetEditForm();
         reloadProfiles();
@@ -859,10 +870,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminProfiles-toastDeleted:Billing profile deleted.`);
         this.announce('deleted');
         this.profileToDelete = null;
         reloadProfiles();
@@ -870,10 +882,11 @@ export class AdminCustomerProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.customDataSaving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.customDataModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminProfiles-toastCustomDataSaved:Custom data saved.`);
         this.announce('custom-data');
         this.resetCustomDataForm();
       },

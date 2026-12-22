@@ -1,7 +1,11 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 
+import type { ExternalImportConfigEntity } from '../entities/external-import-config.entity';
+import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
 import { ExternalImportProviderFactory } from '../providers/external-import-provider.factory';
+import type { ExternalContextImportProvider } from '../providers/external-import-provider.interface';
 import { CONTEXT_IMPORT_PROVIDERS } from '../providers/external-import-provider.tokens';
+import { createProviderNotifySink } from '../providers/provider-notice';
 
 import { ExternalImportConfigService } from './external-import-config.service';
 
@@ -15,6 +19,7 @@ export class ContextImportOrchestratorService {
     @Inject(CONTEXT_IMPORT_PROVIDERS)
     private readonly importProviderFactory: ExternalImportProviderFactory,
     private readonly configService: ExternalImportConfigService,
+    @Optional() private readonly notificationPublisher?: AgenstraNotificationPublisher,
   ) {}
 
   async runConfigById(configId: string, itemBudget = DEFAULT_ITEM_BUDGET): Promise<void> {
@@ -34,7 +39,7 @@ export class ContextImportOrchestratorService {
     let recordedError: string | null = null;
 
     try {
-      const result = await provider.runImport({ config, itemBudget });
+      const result = await provider.runImport({ config, itemBudget, notify: this.notifySink(provider, config) });
 
       recordedError =
         result.errorMessage != null && String(result.errorMessage).trim() !== ''
@@ -61,7 +66,7 @@ export class ContextImportOrchestratorService {
       let recordedError: string | null = null;
 
       try {
-        const result = await provider.runImport({ config, itemBudget });
+        const result = await provider.runImport({ config, itemBudget, notify: this.notifySink(provider, config) });
 
         recordedError =
           result.errorMessage != null && String(result.errorMessage).trim() !== ''
@@ -82,5 +87,9 @@ export class ContextImportOrchestratorService {
     }
 
     return n;
+  }
+
+  private notifySink(provider: ExternalContextImportProvider, config: ExternalImportConfigEntity) {
+    return createProviderNotifySink(this.notificationPublisher, provider.getType(), { clientId: config.clientId });
   }
 }

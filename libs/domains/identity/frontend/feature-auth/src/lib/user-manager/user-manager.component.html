@@ -1,17 +1,6 @@
 <div class="user-manager-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="user-manager-bulk-result"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -138,6 +127,9 @@
   [closable]="(creatingUser$ | async) !== true"
 >
   <form (ngSubmit)="onSubmitCreateUser()">
+    @if (usersMutationError(); as error) {
+      <fpc-alert flush variant="danger" [message]="error" data-testid="user-manager-create-error" />
+    }
     <fpc-item-card
       class="d-block mb-3"
       title="Account"
@@ -248,6 +240,9 @@
   [closable]="(updatingUser$ | async) !== true"
 >
   <form (ngSubmit)="onSubmitEditUser()">
+    @if (usersMutationError(); as error) {
+      <fpc-alert flush variant="danger" [message]="error" data-testid="user-manager-edit-error" />
+    }
     <fpc-item-card
       class="d-block"
       title="Account"
@@ -376,6 +371,9 @@
   (confirmed)="confirmClearTotp()"
   (cancelled)="cancelClearTotp()"
 >
+  @if (usersMutationError(); as error) {
+    <fpc-alert flush variant="danger" [message]="error" data-testid="user-manager-clear-totp-error" />
+  }
   @if (userToClearTotp) {
     <p i18n="@@featureUserManager-clearTotpConfirm">
       Remove the authenticator app for <strong>{{ userToClearTotp.email }}</strong
@@ -393,6 +391,9 @@
   (confirmed)="confirmClearWebAuthn()"
   (cancelled)="cancelClearWebAuthn()"
 >
+  @if (usersMutationError(); as error) {
+    <fpc-alert flush variant="danger" [message]="error" data-testid="user-manager-clear-webauthn-error" />
+  }
   @if (userToClearWebAuthn) {
     <p i18n="@@featureUserManager-clearWebauthnConfirm">
       Remove all security keys and passkeys of <strong>{{ userToClearWebAuthn.email }}</strong

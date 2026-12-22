@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AdminArticleOrdersFacade, type ArticleOrder } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 
 import { AdminArticleOrdersPageComponent, articleOrderState } from './admin-article-orders-page.component';
@@ -39,18 +40,21 @@ describe('AdminArticleOrdersPageComponent (withdrawal)', () => {
   let deciding$: BehaviorSubject<boolean>;
   let error$: BehaviorSubject<string | null>;
   let withdrawn$: Subject<unknown>;
+  let notify: { success: jest.Mock; error: jest.Mock };
   let component: AdminArticleOrdersPageComponent;
 
   beforeEach(() => {
     deciding$ = new BehaviorSubject(false);
     error$ = new BehaviorSubject<string | null>(null);
     withdrawn$ = new Subject();
+    notify = { success: jest.fn(), error: jest.fn() };
     facade = {
       orders$: of([]),
       total$: of(0),
       loading$: of(false),
       deciding$,
-      error$,
+      error$: of(null),
+      mutationError$: error$,
       summary$: of(null),
       withdrawn$,
       load: jest.fn(),
@@ -59,8 +63,14 @@ describe('AdminArticleOrdersPageComponent (withdrawal)', () => {
       close: jest.fn(),
       decline: jest.fn(),
       withdraw: jest.fn(),
+      clearMutationError: jest.fn(),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: AdminArticleOrdersFacade, useValue: facade }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AdminArticleOrdersFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
+      ],
+    });
     // Embedded tests set the input through a component ref; the template is not under test here.
     TestBed.overrideTemplate(AdminArticleOrdersPageComponent, '');
     component = TestBed.runInInjectionContext(() => new AdminArticleOrdersPageComponent());
@@ -135,8 +145,28 @@ describe('AdminArticleOrdersPageComponent (withdrawal)', () => {
 
     expect(component.withdrawOpen()).toBe(false);
     expect(component.target()).toBeNull();
-    expect(component.withdrawalNotice()).toContain('ORD-2026-00001');
-    expect(component.withdrawalNotice()).toContain('voided');
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(notify.success.mock.calls[0][0]).toContain('ORD-2026-00001');
+    expect(notify.success.mock.calls[0][0]).toContain('voided');
+  });
+
+  it('keeps decision errors in the dialog and toasts the success', () => {
+    component.onRowAction(order(), 'confirm');
+    expect(facade['clearMutationError']).toHaveBeenCalled();
+
+    component.runConfirm();
+    deciding$.next(true);
+    error$.next('Out of stock');
+    deciding$.next(false);
+    expect(component.confirmOpen()).toBe(true);
+    expect(notify.error).not.toHaveBeenCalled();
+
+    component.runConfirm();
+    error$.next(null);
+    deciding$.next(true);
+    deciding$.next(false);
+    expect(component.confirmOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith('Order ORD-2026-00001 was confirmed.');
   });
 
   it('sends no note when the note is empty', () => {

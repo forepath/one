@@ -1,7 +1,10 @@
 import {
   acceptOfferSuccess,
+  declineOffer,
+  declineOfferFailure,
   loadHistoryOffers,
   loadHistoryOffersSuccess,
+  loadOfferDetailsFailure,
   loadOffersSummarySuccess,
   loadPendingOffers,
   loadPendingOffersSuccess,
@@ -63,6 +66,19 @@ describe('offersReducer', () => {
     const state = offersReducer(initialOffersState, acceptOfferSuccess({ offer: detail as never }));
 
     expect(state.offerDetails['offer-1']).toEqual(detail);
+    expect(state.respondingOfferId).toBeNull();
+  });
+
+  it('keeps accept / decline failures apart from load failures', () => {
+    let state = offersReducer(initialOffersState, loadOfferDetailsFailure({ error: 'load failed' }));
+
+    state = offersReducer(state, declineOffer({ offerId: 'offer-1' }));
+    expect(state.respondingOfferId).toBe('offer-1');
+    expect(state.mutationError).toBeNull();
+
+    state = offersReducer(state, declineOfferFailure({ error: 'decline failed' }));
+    expect(state.mutationError).toBe('decline failed');
+    expect(state.error).toBe('load failed');
     expect(state.respondingOfferId).toBeNull();
   });
 });

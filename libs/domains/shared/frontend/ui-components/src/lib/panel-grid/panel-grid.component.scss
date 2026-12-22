@@ -63,3 +63,28 @@
 :host(.fpc-panel-grid--fixed-rows) .fpc-panel-grid__grid::after {
   display: none;
 }
+
+// `stretchLast`: the grid fills its scroll area (the observer sizes the last panel to the free height). A nested table
+// in that panel fills it, its empty state centred in the free space.
+:host(.fpc-panel-grid--stretch-last) {
+  min-height: 100%;
+}
+
+:host(.fpc-panel-grid--stretch-last) ::ng-deep .fpc-panel-grid__grid > fpc-panel:last-child {
+  .fpc-panel__body:has(> fpc-data-table) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // The panel's (last) table grows; `!important` beats display utilities some views put on the table (`d-block`).
+  .fpc-panel__body > fpc-data-table:last-of-type {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .fpc-panel__body > fpc-data-table:last-of-type .fpc-data-table__grid,
+  .fpc-panel__body > fpc-data-table:last-of-type .fpc-data-table__scroller {
+    flex: 1 0 auto;
+  }
+}

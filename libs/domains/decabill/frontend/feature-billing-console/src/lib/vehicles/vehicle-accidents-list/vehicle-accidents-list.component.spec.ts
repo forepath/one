@@ -9,6 +9,7 @@ import {
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthService } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { VehicleAccidentFormComponent } from '../vehicle-accident-form/vehicle-accident-form.component';
@@ -31,8 +32,10 @@ const facadeStub = (values: Record<string, unknown>) =>
 
 describe('VehicleAccidentsListComponent', () => {
   let facade: Record<string, unknown> & { load: jest.Mock };
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
 
   function create(inputs: Record<string, unknown> = {}) {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     facade = facadeStub({
       viewTenantId$: new BehaviorSubject<string | null>(null),
       accidents$: new BehaviorSubject({ data: { items: [], total: 0 }, loading: false, error: null }),
@@ -51,6 +54,7 @@ describe('VehicleAccidentsListComponent', () => {
         { provide: AdminCostCentersService, useValue: anyService([]) },
         { provide: AdminInventoryService, useValue: anyService() },
         { provide: AuthService, useValue: { listUsers: jest.fn(() => of([])) } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
 
@@ -81,5 +85,47 @@ describe('VehicleAccidentsListComponent', () => {
     expect(lastParams()).toEqual(expect.objectContaining({ driverUserId: 'u1', vehicleId: undefined }));
     expect(form(fixture).presetDriverUserId()).toBe('u1');
     expect(form(fixture).presetDriverName()).toBe('Jane Doe');
+  });
+
+  const accident = { id: 'a1', accidentNumber: 'ACC-1', status: 'reported' } as never;
+  const stream = (key: string) => facade[key] as BehaviorSubject<unknown>;
+
+  it('toasts the result of a row-menu status step (success and failure)', () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+
+    component.onRowAction(accident, 'advance');
+    expect(facade['mutate']).toHaveBeenCalledWith(expect.objectContaining({ kind: 'updateAccident', id: 'a1' }));
+    stream('lastMutation$').next({ kind: 'updateAccident', result: {} });
+    fixture.detectChanges();
+    expect(notify.success).toHaveBeenCalledTimes(1);
+
+    component.onRowAction(accident, 'advance');
+    stream('mutationError$').next('Boom');
+    fixture.detectChanges();
+    expect(notify.error).toHaveBeenCalledWith('Boom');
+  });
+
+  it('does not toast accident saves it did not start (the form handles those)', () => {
+    const fixture = create();
+
+    stream('lastMutation$').next({ kind: 'updateAccident', result: {} });
+    stream('mutationError$').next('Boom');
+    fixture.detectChanges();
+    expect(notify.success).not.toHaveBeenCalled();
+    expect(notify.error).not.toHaveBeenCalled();
+  });
+
+  it('toasts a confirmed delete and shows no page-level error alert', () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+
+    component.onRowAction(accident, 'delete');
+    component.runDelete();
+    stream('lastMutation$').next({ kind: 'deleteAccident', result: null });
+    fixture.detectChanges();
+    expect(notify.success).toHaveBeenCalledTimes(1);
+    expect(component.confirmDeleteOpen()).toBe(false);
+    expect(fixture.nativeElement.querySelector(':scope > fpc-alert')).toBeNull();
   });
 });

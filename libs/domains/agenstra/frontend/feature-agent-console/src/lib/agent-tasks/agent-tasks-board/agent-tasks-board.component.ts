@@ -34,6 +34,7 @@ import {
   type AgentContentWriteOperation,
   type AgentDeploymentOperation,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -65,6 +66,7 @@ import {
   FpcSectionRowComponent,
   FpcSectionColumnComponent,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions } from '@ngrx/effects';
 import {
   EMPTY,
   type Observable,
@@ -112,6 +114,8 @@ import {
   describeAgentTaskSchedule,
 } from '../agent-task-labels';
 import { buildAgentTaskTranscriptSegments } from '../agent-task-transcript-view';
+
+import { watchAgentTaskFeedback } from './agent-tasks-feedback';
 
 type EditorMode = 'create' | 'edit';
 
@@ -301,6 +305,8 @@ export class AgentTasksBoardComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly handoffNavigation = inject(AgentChatHandoffNavigationService);
+  private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
   private readonly markdownParser = signal<MarkdownParser | null>(null);
   private readonly markdownCache = new Map<string, SafeHtml>();
 
@@ -321,9 +327,11 @@ export class AgentTasksBoardComponent implements AfterViewInit {
   readonly tasks = toSignal(this.agentTasksFacade.tasks$, { initialValue: [] as AgentTaskResponseDto[] });
   readonly loading = toSignal(this.agentTasksFacade.loading$, { initialValue: false });
   readonly saving = toSignal(this.agentTasksFacade.saving$, { initialValue: false });
+  /** Load failures (page alert). */
   readonly error = toSignal(this.agentTasksFacade.error$, { initialValue: null });
+  /** Failure of the last create / update / delete / approve / run now (inline in the open dialog, else a toast). */
+  readonly mutationError = toSignal(this.agentTasksFacade.mutationError$, { initialValue: null });
   readonly runRequestTaskIds = toSignal(this.agentTasksFacade.runRequestTaskIds$, { initialValue: [] as string[] });
-  readonly lastRunNow = toSignal(this.agentTasksFacade.lastRunNow$, { initialValue: null });
 
   /** Agent filter (`?agentId=`); `null` shows the tasks of every agent. */
   readonly agentFilter = signal<string | null>(null);
@@ -331,7 +339,6 @@ export class AgentTasksBoardComponent implements AfterViewInit {
   readonly taskSearch = signal('');
   readonly selectedTaskIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
   readonly bulkDeleteConfirmOpen = signal(false);
   readonly bulkDeleteMessage = computed(
     () =>
@@ -615,11 +622,23 @@ export class AgentTasksBoardComponent implements AfterViewInit {
       .subscribe((link) => this.openHandoffLink(link));
 
     this.agentTasksFacade.saving$.pipe(pairwise(), takeUntilDestroyed(this.destroyRef)).subscribe(([was, is]) => {
-      if (was && !is && !this.error()) {
+      if (was && !is && !this.mutationError()) {
+        if (this.editorOpen()) {
+          this.notify.success($localize`:@@featureAgentTasks-taskSaved:Task saved.`);
+        }
+
         this.editorOpen.set(false);
         this.deleteConfirmOpen.set(false);
         this.taskPendingDelete.set(null);
       }
+    });
+
+    // Failures of the open editor / delete confirmation stay inline there; other task actions report as toasts.
+    watchAgentTaskFeedback({
+      actions$: this.actions$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      inline: () => this.editorOpen() || this.deleteConfirmOpen(),
     });
   }
 
@@ -782,12 +801,11 @@ export class AgentTasksBoardComponent implements AfterViewInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(tasks, (task) => run(clientId, task));
 
-      this.bulkResult.set(agBulkSummary(result, (task) => task.title));
+      this.notify.result(agBulkSummary(result, (task) => task.title));
       this.selectedTaskIds.set(result.failed.concat(result.denied).map((task) => task.id));
       this.agentTasksFacade.load(clientId);
     } finally {

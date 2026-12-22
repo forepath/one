@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-21T13:15:38.517Z",
+  "generatedAt": "2026-12-22T07:34:38.317Z",
   "nodes": [
     {
       "id": "project:@forepath/test/mounted-plugin-fixture",
@@ -47,6 +47,27 @@
           "test"
         ],
         "domain": "forepath",
+        "context": "frontend",
+        "featureGroup": "data-access"
+      }
+    },
+    {
+      "id": "project:shared-frontend-data-access-notification-center",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-data-access-notification-center",
+        "root": "libs/domains/shared/frontend/data-access-notification-center",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:data-access"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
         "context": "frontend",
         "featureGroup": "data-access"
       }
@@ -134,6 +155,27 @@
         "domain": "agenstra",
         "context": "frontend",
         "featureGroup": "data-access"
+      }
+    },
+    {
+      "id": "project:shared-frontend-feature-notification-center",
+      "type": "lib",
+      "attrs": {
+        "name": "shared-frontend-feature-notification-center",
+        "root": "libs/domains/shared/frontend/feature-notification-center",
+        "tags": [
+          "domain:shared",
+          "scope:frontend",
+          "type:feature"
+        ],
+        "type": "lib",
+        "targets": [
+          "lint",
+          "test"
+        ],
+        "domain": "shared",
+        "context": "frontend",
+        "featureGroup": "feature"
       }
     },
     {
@@ -2900,6 +2942,14 @@
       }
     },
     {
+      "id": "package:i18n-iso-countries",
+      "type": "package",
+      "attrs": {
+        "name": "i18n-iso-countries",
+        "version": "7.14.0"
+      }
+    },
+    {
       "id": "package:ioredis",
       "type": "package",
       "attrs": {
@@ -3161,14 +3211,6 @@
       "attrs": {
         "name": "cookieconsent",
         "version": "3.1.1"
-      }
-    },
-    {
-      "id": "package:i18n-iso-countries",
-      "type": "package",
-      "attrs": {
-        "name": "i18n-iso-countries",
-        "version": "7.14.0"
       }
     },
     {
@@ -3488,6 +3530,50 @@
           "project-estimator.facade.ts",
           "project-estimator.reducer.ts",
           "project-estimator.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/data-access-notification-center/README.md",
+      "type": "readme",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/data-access-notification-center/README.md",
+        "languageOrKind": "md",
+        "projectName": "shared-frontend-data-access-notification-center"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/notification-history.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/data-access-notification-center/src/lib/services/notification-history.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-data-access-notification-center"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/notify.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/data-access-notification-center/src/lib/services/notify.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-data-access-notification-center"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/state/notification-center",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/data-access-notification-center/src/lib/state/notification-center",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-data-access-notification-center",
+        "sliceName": "notification-center",
+        "memberFiles": [
+          "notification-center.actions.ts",
+          "notification-center.effects.ts",
+          "notification-center.facade.ts",
+          "notification-center.reducer.ts",
+          "notification-center.selectors.ts"
         ]
       }
     },
@@ -3982,6 +4068,15 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/node-agents.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/notification-preferences.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/notification-preferences.service.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-frontend-data-access-billing-console"
       }
@@ -4672,6 +4767,23 @@
           "meters.facade.ts",
           "meters.reducer.ts",
           "meters.selectors.ts"
+        ]
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/notification-preferences",
+      "type": "state",
+      "attrs": {
+        "path": "libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/notification-preferences",
+        "languageOrKind": "ts",
+        "projectName": "decabill-frontend-data-access-billing-console",
+        "sliceName": "notification-preferences",
+        "memberFiles": [
+          "notification-preferences.actions.ts",
+          "notification-preferences.effects.ts",
+          "notification-preferences.facade.ts",
+          "notification-preferences.reducer.ts",
+          "notification-preferences.selectors.ts"
         ]
       }
     },
@@ -5773,6 +5885,15 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/frontend/feature-notification-center/src/lib/presenters/notification-presenters.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/frontend/feature-notification-center/src/lib/presenters/notification-presenters.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-frontend-feature-notification-center"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/frontend/util-runtime-config-server/README.md",
       "type": "readme",
       "attrs": {
@@ -6277,6 +6398,15 @@
       }
     },
     {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
       "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/knowledge-tree.controller.ts",
       "type": "controller",
       "attrs": {
@@ -6587,6 +6717,15 @@
       "type": "dto",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/dto/deployments/deployment-workflow.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/dto/in-app-notifications/in-app-notifications.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/dto/in-app-notifications/in-app-notifications.dto.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-controller"
       }
@@ -7352,6 +7491,15 @@
       "type": "entity",
       "attrs": {
         "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/workspace-graph-snapshot.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "agenstra-backend-feature-agent-controller"
+      }
+    },
+    {
+      "id": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "type": "gateway",
+      "attrs": {
+        "path": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
         "languageOrKind": "ts",
         "projectName": "agenstra-backend-feature-agent-controller"
       }
@@ -13210,6 +13358,15 @@
       }
     },
     {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-in-app-notifications.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-in-app-notifications.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
       "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-oidc-auth.module.ts",
       "type": "module",
       "attrs": {
@@ -13439,6 +13596,96 @@
       "type": "service",
       "attrs": {
         "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/services/node-agent-transport.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-in-app-audience.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-in-app-audience.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "type": "gateway",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preference.entity.ts",
+      "type": "entity",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preference.entity.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "type": "controller",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.dto.ts",
+      "type": "dto",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.dto.ts",
+        "languageOrKind": "ts",
+        "projectName": "decabill-backend-feature-billing-manager"
+      }
+    },
+    {
+      "id": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.repository.ts",
+      "type": "repository",
+      "attrs": {
+        "path": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.repository.ts",
         "languageOrKind": "ts",
         "projectName": "decabill-backend-feature-billing-manager"
       }
@@ -18509,6 +18756,42 @@
       }
     },
     {
+      "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-feature-notifications"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-feature-notifications"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "type": "service",
+      "attrs": {
+        "path": "libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-feature-notifications"
+      }
+    },
+    {
+      "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notifications.module.ts",
+      "type": "module",
+      "attrs": {
+        "path": "libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notifications.module.ts",
+        "languageOrKind": "ts",
+        "projectName": "shared-backend-feature-notifications"
+      }
+    },
+    {
       "id": "file:libs/domains/shared/backend/feature-notifications/src/lib/notifications.module.ts",
       "type": "module",
       "attrs": {
@@ -21583,6 +21866,14 @@
       }
     },
     {
+      "id": "file:docs/agenstra/de/features/notifications.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/agenstra/de/features/notifications.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
       "id": "file:docs/agenstra/de/features/openai-compatible-api.md",
       "type": "doc",
       "attrs": {
@@ -22179,6 +22470,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/agenstra/en/features/message-filters.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/agenstra/en/features/notifications.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/agenstra/en/features/notifications.md",
         "languageOrKind": "md"
       }
     },
@@ -22827,6 +23126,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/de/features/node-agent.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/de/features/notifications.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/de/features/notifications.md",
         "languageOrKind": "md"
       }
     },
@@ -23619,6 +23926,14 @@
       "type": "doc",
       "attrs": {
         "path": "docs/decabill/en/features/node-agent.md",
+        "languageOrKind": "md"
+      }
+    },
+    {
+      "id": "file:docs/decabill/en/features/notifications.md",
+      "type": "doc",
+      "attrs": {
+        "path": "docs/decabill/en/features/notifications.md",
         "languageOrKind": "md"
       }
     },
@@ -24488,6 +24803,24 @@
       "attrs": {
         "pathOrChannel": "status/error",
         "summary": "Errors for status namespace (e.g. unauthenticated socket, missing clientId/agentId, or unauthorized).\n",
+        "specKind": "asyncapi"
+      }
+    },
+    {
+      "id": "api:channel:notifications/notification",
+      "type": "channel",
+      "attrs": {
+        "pathOrChannel": "notifications/notification",
+        "summary": "In-app notification (toast + notification center of the agent console). Namespace **socket/notifications**\n(NOTIFICATIONS_WEBSOCKET_NAMESPACE, default \"socket/notifications\"). Interactive console sessions only: PATs, app\ntokens, the static API key / client certificate and locked users are rejected with connect_error \"Unauthorized\".\nRooms are joined on the server only: the own user, every workspace the user is a member or creator of, and a\nstaff room for admins and managers. Sessions are re-validated every 60 s and after membership or role changes.\nThe namespace accepts no inbound events. Payloads carry ids, names, statuses and counts only (never prompts,\nchat content, secrets or raw error texts); the console renders texts from `type` + `params`. Events are also\nstored per recipient (30 days, at most 500 per user) and served by `GET /api/in-app-notifications`.\n",
+        "specKind": "asyncapi"
+      }
+    },
+    {
+      "id": "api:channel:notifications/notificationState",
+      "type": "channel",
+      "attrs": {
+        "pathOrChannel": "notifications/notificationState",
+        "summary": "A change of the user's stored notifications, sent to all the user's own sockets (other tabs and devices follow\nat once): `read` / `removed` with the affected ids, `read_all` and `cleared` without ids. Triggered by the\n`/api/in-app-notifications` REST endpoints; `resolved` (with ids) when the condition behind problem notifications\ncleared (they are marked resolved and read).\n",
         "specKind": "asyncapi"
       }
     },
@@ -27154,6 +27487,50 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/in-app-notifications",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/in-app-notifications",
+        "operationId": "listInAppNotifications",
+        "summary": "The caller's stored in-app notifications (newest first)",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/in-app-notifications",
+        "operationId": "clearInAppNotifications",
+        "summary": "Clear the caller's notification history",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "endpoint",
+      "attrs": {
+        "method": "POST",
+        "pathOrChannel": "/in-app-notifications/read",
+        "operationId": "markInAppNotificationsRead",
+        "summary": "Mark notifications of the caller as read",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "endpoint",
+      "attrs": {
+        "method": "DELETE",
+        "pathOrChannel": "/in-app-notifications/{id}",
+        "operationId": "removeInAppNotification",
+        "summary": "Remove one notification from the caller's history",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/admin/overview",
       "type": "endpoint",
       "attrs": {
@@ -28572,6 +28949,24 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "message_filter.triggered",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "provider.notice",
+        "projectName": "agenstra-backend-feature-agent-controller",
+        "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice_resolved",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "provider.notice_resolved",
         "projectName": "agenstra-backend-feature-agent-controller",
         "catalogPath": "libs/domains/agenstra/backend/feature-agent-controller/src/lib/notifications/agenstra-notification.events.ts"
       }
@@ -34196,6 +34591,28 @@
       }
     },
     {
+      "id": "api:HTTP:GET:/notification-preferences",
+      "type": "endpoint",
+      "attrs": {
+        "method": "GET",
+        "pathOrChannel": "/notification-preferences",
+        "operationId": "getOwnNotificationPreferences",
+        "summary": "Get own live-notification preferences",
+        "specKind": "openapi"
+      }
+    },
+    {
+      "id": "api:HTTP:PATCH:/notification-preferences",
+      "type": "endpoint",
+      "attrs": {
+        "method": "PATCH",
+        "pathOrChannel": "/notification-preferences",
+        "operationId": "updateOwnNotificationPreferences",
+        "summary": "Update own live-notification preferences",
+        "specKind": "openapi"
+      }
+    },
+    {
       "id": "api:HTTP:GET:/admin/billing/employee-profiles",
       "type": "endpoint",
       "attrs": {
@@ -38930,6 +39347,24 @@
       "type": "webhook-event",
       "attrs": {
         "eventName": "addon.meter_updated",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:addon.notice",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "addon.notice",
+        "projectName": "decabill-backend-feature-billing-manager",
+        "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
+      }
+    },
+    {
+      "id": "webhook-event:decabill-backend-feature-billing-manager:addon.notice_resolved",
+      "type": "webhook-event",
+      "attrs": {
+        "eventName": "addon.notice_resolved",
         "projectName": "decabill-backend-feature-billing-manager",
         "catalogPath": "libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification.events.ts"
       }
@@ -47298,6 +47733,66 @@
       }
     },
     {
+      "id": "concept:agenstra-toasts-und-benachrichtigungszentrale",
+      "type": "concept",
+      "attrs": {
+        "title": "Toasts und Benachrichtigungszentrale",
+        "docPath": "docs/agenstra/de/features/notifications.md",
+        "sectionAnchor": "toasts-und-benachrichtigungszentrale",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-desktop-benachrichtigungen",
+      "type": "concept",
+      "attrs": {
+        "title": "Desktop-Benachrichtigungen",
+        "docPath": "docs/agenstra/de/features/notifications.md",
+        "sectionAnchor": "desktop-benachrichtigungen",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-live-ereignisse",
+      "type": "concept",
+      "attrs": {
+        "title": "Live-Ereignisse",
+        "docPath": "docs/agenstra/de/features/notifications.md",
+        "sectionAnchor": "live-ereignisse",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-aufl-sung",
+      "type": "concept",
+      "attrs": {
+        "title": "Auflösung",
+        "docPath": "docs/agenstra/de/features/notifications.md",
+        "sectionAnchor": "aufl-sung",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-verlaufs-api",
+      "type": "concept",
+      "attrs": {
+        "title": "Verlaufs-API",
+        "docPath": "docs/agenstra/de/features/notifications.md",
+        "sectionAnchor": "verlaufs-api",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-provider-hinweise",
+      "type": "concept",
+      "attrs": {
+        "title": "Provider-Hinweise",
+        "docPath": "docs/agenstra/de/features/notifications.md",
+        "sectionAnchor": "provider-hinweise",
+        "domain": "agenstra"
+      }
+    },
+    {
       "id": "concept:agenstra-openai-kompatible-api",
       "type": "concept",
       "attrs": {
@@ -51854,6 +52349,66 @@
         "title": "Migration from filter rules",
         "docPath": "docs/agenstra/en/features/message-filters.md",
         "sectionAnchor": "migration-from-filter-rules",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-toasts-and-the-notification-center",
+      "type": "concept",
+      "attrs": {
+        "title": "Toasts and the notification center",
+        "docPath": "docs/agenstra/en/features/notifications.md",
+        "sectionAnchor": "toasts-and-the-notification-center",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-desktop-notifications",
+      "type": "concept",
+      "attrs": {
+        "title": "Desktop notifications",
+        "docPath": "docs/agenstra/en/features/notifications.md",
+        "sectionAnchor": "desktop-notifications",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-live-events",
+      "type": "concept",
+      "attrs": {
+        "title": "Live events",
+        "docPath": "docs/agenstra/en/features/notifications.md",
+        "sectionAnchor": "live-events",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-resolution",
+      "type": "concept",
+      "attrs": {
+        "title": "Resolution",
+        "docPath": "docs/agenstra/en/features/notifications.md",
+        "sectionAnchor": "resolution",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-history-api",
+      "type": "concept",
+      "attrs": {
+        "title": "History API",
+        "docPath": "docs/agenstra/en/features/notifications.md",
+        "sectionAnchor": "history-api",
+        "domain": "agenstra"
+      }
+    },
+    {
+      "id": "concept:agenstra-provider-notices",
+      "type": "concept",
+      "attrs": {
+        "title": "Provider notices",
+        "docPath": "docs/agenstra/en/features/notifications.md",
+        "sectionAnchor": "provider-notices",
         "domain": "agenstra"
       }
     },
@@ -58054,6 +58609,76 @@
         "title": "Sicherheitshinweise",
         "docPath": "docs/decabill/de/features/node-agent.md",
         "sectionAnchor": "sicherheitshinweise",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-toasts-und-benachrichtigungszentrale",
+      "type": "concept",
+      "attrs": {
+        "title": "Toasts und Benachrichtigungszentrale",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "toasts-und-benachrichtigungszentrale",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-desktop-benachrichtigungen",
+      "type": "concept",
+      "attrs": {
+        "title": "Desktop-Benachrichtigungen",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "desktop-benachrichtigungen",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-kundenereignisse-f-r-admins-und-manager",
+      "type": "concept",
+      "attrs": {
+        "title": "Kundenereignisse für Admins und Manager",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "kundenereignisse-f-r-admins-und-manager",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-live-ereignisse",
+      "type": "concept",
+      "attrs": {
+        "title": "Live-Ereignisse",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "live-ereignisse",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-gespeicherter-verlauf",
+      "type": "concept",
+      "attrs": {
+        "title": "Gespeicherter Verlauf",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "gespeicherter-verlauf",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-aufl-sung",
+      "type": "concept",
+      "attrs": {
+        "title": "Auflösung",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "aufl-sung",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-add-on-hinweise",
+      "type": "concept",
+      "attrs": {
+        "title": "Add-on-Hinweise",
+        "docPath": "docs/decabill/de/features/notifications.md",
+        "sectionAnchor": "add-on-hinweise",
         "domain": "decabill"
       }
     },
@@ -64988,6 +65613,76 @@
       }
     },
     {
+      "id": "concept:decabill-toasts-and-the-notification-center",
+      "type": "concept",
+      "attrs": {
+        "title": "Toasts and the notification center",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "toasts-and-the-notification-center",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-desktop-notifications",
+      "type": "concept",
+      "attrs": {
+        "title": "Desktop notifications",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "desktop-notifications",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-customer-events-for-admins-and-managers",
+      "type": "concept",
+      "attrs": {
+        "title": "Customer events for admins and managers",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "customer-events-for-admins-and-managers",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-live-events",
+      "type": "concept",
+      "attrs": {
+        "title": "Live events",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "live-events",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-stored-history",
+      "type": "concept",
+      "attrs": {
+        "title": "Stored history",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "stored-history",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-resolution",
+      "type": "concept",
+      "attrs": {
+        "title": "Resolution",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "resolution",
+        "domain": "decabill"
+      }
+    },
+    {
+      "id": "concept:decabill-add-on-notices",
+      "type": "concept",
+      "attrs": {
+        "title": "Add-on notices",
+        "docPath": "docs/decabill/en/features/notifications.md",
+        "sectionAnchor": "add-on-notices",
+        "domain": "decabill"
+      }
+    },
+    {
       "id": "concept:decabill-numbering",
       "type": "concept",
       "attrs": {
@@ -67861,6 +68556,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "project:shared-frontend-util-provisioning-geography",
       "type": "depends_on"
     },
@@ -67882,6 +68582,21 @@
     {
       "from": "project:agenstra-frontend-data-access-agent-console",
       "to": "project:shared-frontend-util-configuration",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-data-access-agent-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-feature-notification-center",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-feature-notification-center",
+      "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
     {
@@ -67996,6 +68711,11 @@
     },
     {
       "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
@@ -68037,6 +68757,11 @@
     {
       "from": "project:decabill-frontend-feature-billing-console",
       "to": "project:shared-frontend-util-meta",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-feature-billing-console",
+      "to": "project:shared-frontend-feature-notification-center",
       "type": "depends_on"
     },
     {
@@ -68196,6 +68921,11 @@
     },
     {
       "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-feature-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:shared-frontend-feature-notifications",
       "type": "depends_on"
     },
@@ -68212,6 +68942,11 @@
     {
       "from": "project:agenstra-frontend-feature-agent-console",
       "to": "project:agenstra-shared-util-opencode-config",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-console",
+      "to": "project:shared-frontend-data-access-notification-center",
       "type": "depends_on"
     },
     {
@@ -68322,6 +69057,11 @@
     {
       "from": "project:agenstra-frontend-feature-agent-config",
       "to": "project:agenstra-shared-util-opencode-providers",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-feature-agent-config",
+      "to": "project:shared-frontend-data-access-notification-center",
       "type": "depends_on"
     },
     {
@@ -68445,6 +69185,11 @@
       "type": "depends_on"
     },
     {
+      "from": "project:shared-frontend-feature-notifications",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
       "from": "project:agenstra-frontend-data-access-portal",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
@@ -68516,17 +69261,22 @@
     },
     {
       "from": "project:shared-backend-feature-notifications",
+      "to": "project:shared-backend-util-queue",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
+      "to": "project:shared-backend-util-redis-cache",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
       "to": "project:shared-backend-util-webhook",
       "type": "depends_on"
     },
     {
       "from": "project:shared-backend-feature-notifications",
       "to": "project:shared-backend-util-otel",
-      "type": "depends_on"
-    },
-    {
-      "from": "project:shared-backend-feature-notifications",
-      "to": "project:shared-backend-util-queue",
       "type": "depends_on"
     },
     {
@@ -68631,6 +69381,11 @@
     },
     {
       "from": "project:shared-frontend-feature-updates",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:shared-frontend-feature-updates",
       "to": "project:shared-frontend-ui-components",
       "type": "depends_on"
     },
@@ -68647,6 +69402,11 @@
     {
       "from": "project:identity-frontend-feature-auth",
       "to": "project:identity-frontend-util-auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:identity-frontend-feature-auth",
+      "to": "project:shared-frontend-data-access-notification-center",
       "type": "depends_on"
     },
     {
@@ -68906,6 +69666,16 @@
     },
     {
       "from": "project:decabill-frontend-billing-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
+      "to": "project:shared-frontend-feature-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:decabill-frontend-billing-console",
       "to": "project:shared-frontend-util-configuration",
       "type": "depends_on"
     },
@@ -69087,6 +69857,16 @@
     {
       "from": "project:agenstra-frontend-agent-console",
       "to": "project:agenstra-frontend-data-access-agent-console",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "project:shared-frontend-data-access-notification-center",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-frontend-agent-console",
+      "to": "project:shared-frontend-feature-notification-center",
       "type": "depends_on"
     },
     {
@@ -69582,6 +70362,11 @@
     {
       "from": "project:agenstra-backend-agent-controller",
       "to": "package:handlebars",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-controller",
+      "to": "package:i18n-iso-countries",
       "type": "depends_on"
     },
     {
@@ -70941,6 +71726,11 @@
     },
     {
       "from": "project:agenstra-backend-agent-manager",
+      "to": "package:i18n-iso-countries",
+      "type": "depends_on"
+    },
+    {
+      "from": "project:agenstra-backend-agent-manager",
       "to": "package:ioredis",
       "type": "depends_on"
     },
@@ -72060,6 +72850,26 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "file:libs/domains/shared/frontend/data-access-notification-center/README.md",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/notification-history.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/services/notify.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "file:libs/domains/shared/frontend/data-access-notification-center/src/lib/state/notification-center",
+      "type": "contains"
+    },
+    {
       "from": "project:forepath-backend-feature-communication-manager",
       "to": "file:libs/domains/forepath/backend/feature-communication-manager/README.md",
       "type": "contains"
@@ -72336,6 +73146,11 @@
     },
     {
       "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/notification-preferences.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/offers.service.ts",
       "type": "contains"
     },
@@ -72572,6 +73387,11 @@
     {
       "from": "project:decabill-frontend-data-access-billing-console",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/meters",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-frontend-data-access-billing-console",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/notification-preferences",
       "type": "contains"
     },
     {
@@ -72955,6 +73775,11 @@
       "type": "contains"
     },
     {
+      "from": "project:shared-frontend-feature-notification-center",
+      "to": "file:libs/domains/shared/frontend/feature-notification-center/src/lib/presenters/notification-presenters.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "project:shared-frontend-util-runtime-config-server",
       "to": "file:libs/domains/shared/frontend/util-runtime-config-server/README.md",
       "type": "contains"
@@ -73236,6 +74061,11 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/knowledge-tree.controller.ts",
       "type": "contains"
     },
@@ -73407,6 +74237,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/dto/deployments/deployment-workflow.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/dto/in-app-notifications/in-app-notifications.dto.ts",
       "type": "contains"
     },
     {
@@ -73832,6 +74667,11 @@
     {
       "from": "project:agenstra-backend-feature-agent-controller",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/entities/workspace-graph-snapshot.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
       "type": "contains"
     },
     {
@@ -77061,6 +77901,11 @@
     },
     {
       "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-in-app-notifications.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-oidc-auth.module.ts",
       "type": "contains"
     },
@@ -77187,6 +78032,56 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/services/node-agent-transport.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-in-app-audience.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preference.entity.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.dto.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.repository.ts",
       "type": "contains"
     },
     {
@@ -79996,6 +80891,26 @@
     },
     {
       "from": "project:shared-backend-feature-notifications",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notifications.module.ts",
+      "type": "contains"
+    },
+    {
+      "from": "project:shared-backend-feature-notifications",
       "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/notifications.module.ts",
       "type": "contains"
     },
@@ -81580,6 +82495,16 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
+      "to": "api:channel:notifications/notification",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/asyncapi.yaml",
+      "to": "api:channel:notifications/notificationState",
+      "type": "contains"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:POST:/auth/login",
       "type": "contains"
@@ -82791,6 +83716,26 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/overview",
       "type": "contains"
     },
@@ -83511,6 +84456,16 @@
     },
     {
       "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "webhook-event:agenstra-backend-feature-agent-controller:provider.notice_resolved",
+      "type": "contains"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
       "to": "webhook-event:agenstra-backend-feature-agent-controller:setting.deleted",
       "type": "contains"
     },
@@ -83607,6 +84562,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml",
       "to": "api:channel:billing/cartUpdated",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml",
+      "to": "api:channel:notifications/notification",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/asyncapi.yaml",
+      "to": "api:channel:notifications/notificationState",
       "type": "contains"
     },
     {
@@ -86416,6 +87381,36 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:PATCH:/notification-preferences",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "contains"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/spec/openapi.yaml",
       "to": "api:HTTP:GET:/admin/billing/employee-profiles",
       "type": "contains"
     },
@@ -88597,6 +89592,16 @@
     {
       "from": "project:decabill-backend-feature-billing-manager",
       "to": "webhook-event:decabill-backend-feature-billing-manager:addon.meter_updated",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:addon.notice",
+      "type": "contains"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "webhook-event:decabill-backend-feature-billing-manager:addon.notice_resolved",
       "type": "contains"
     },
     {
@@ -93660,6 +94665,41 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-benachrichtigungen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-toasts-und-benachrichtigungszentrale",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-desktop-benachrichtigungen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-live-ereignisse",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-aufl-sung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-verlaufs-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "concept:agenstra-provider-hinweise",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/agenstra/de/features/openai-compatible-api.md",
       "to": "concept:agenstra-openai-kompatible-api",
       "type": "contains"
@@ -97652,6 +98692,41 @@
     {
       "from": "file:docs/agenstra/en/features/message-filters.md",
       "to": "concept:agenstra-api-references",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-toasts-and-the-notification-center",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-desktop-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-live-events",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-resolution",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-history-api",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
+      "to": "concept:agenstra-provider-notices",
       "type": "contains"
     },
     {
@@ -102142,6 +103217,46 @@
     {
       "from": "file:docs/decabill/de/features/node-agent.md",
       "to": "concept:decabill-sicherheitshinweise",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-benachrichtigungen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-toasts-und-benachrichtigungszentrale",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-desktop-benachrichtigungen",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-kundenereignisse-f-r-admins-und-manager",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-live-ereignisse",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-gespeicherter-verlauf",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-aufl-sung",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
+      "to": "concept:decabill-add-on-hinweise",
       "type": "contains"
     },
     {
@@ -107640,6 +108755,46 @@
       "type": "contains"
     },
     {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-toasts-and-the-notification-center",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-desktop-notifications",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-customer-events-for-admins-and-managers",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-live-events",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-stored-history",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-resolution",
+      "type": "contains"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
+      "to": "concept:decabill-add-on-notices",
+      "type": "contains"
+    },
+    {
       "from": "file:docs/decabill/en/features/numbering.md",
       "to": "concept:decabill-numbering",
       "type": "contains"
@@ -111915,6 +113070,46 @@
       "type": "implements"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:agenstra-backend-feature-agent-controller",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "implements"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/knowledge-tree.controller.ts",
       "to": "api:HTTP:GET:/knowledge",
       "type": "implements"
@@ -136142,6 +137337,66 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "api:HTTP:PUT:/admin/billing/subscriptions/{subscriptionId}/items/{itemId}/network-manager/interfaces/{interfaceName}/state",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "implements"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "to": "api:HTTP:PATCH:/notification-preferences",
+      "type": "implements"
+    },
+    {
+      "from": "project:decabill-backend-feature-billing-manager",
+      "to": "api:HTTP:PATCH:/notification-preferences",
       "type": "implements"
     },
     {
@@ -140170,6 +141425,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/knowledge-tree.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/knowledge-tree.service.ts",
       "type": "injects"
@@ -140237,6 +141497,26 @@
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/tickets.controller.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/tickets.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/socket-auth.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/clients.service.ts",
       "type": "injects"
     },
     {
@@ -142325,6 +143605,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/antivirus/services/antivirus.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/controllers/admin-container-manager.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/container-manager/services/container-manager.service.ts",
       "type": "injects"
@@ -142692,6 +143977,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/update-manager/services/update-manager.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/update-manager/services/update-manager.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
       "type": "injects"
     },
     {
@@ -145020,6 +146310,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/metrics/service-metrics.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/controllers/node-agents.controller.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/services/node-agent-admin.service.ts",
       "type": "injects"
@@ -145187,6 +146482,71 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/services/node-agent-transport.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/node-agents/services/node-actions.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-in-app-audience.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-in-app-audience.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/services/socket-auth.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "to": "file:libs/domains/identity/backend/feature-auth/src/lib/repositories/users.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
       "type": "injects"
     },
     {
@@ -146345,6 +147705,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon-lifecycle.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/addon.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/addons.repository.ts",
       "type": "injects"
@@ -146897,6 +148262,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/contributor-collect.job-handler.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/contributor-job-runs.repository.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/contributor-collect.job-handler.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
       "type": "injects"
     },
     {
@@ -147965,6 +149335,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/meter-collect.job-handler.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/meter.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/meters.repository.ts",
       "type": "injects"
@@ -148500,6 +149875,11 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script-dispatch.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/script.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/scripts.repository.ts",
       "type": "injects"
@@ -148977,6 +150357,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-item-server.service.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/integrated-script-catalog.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/services/subscription-item-server.service.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
       "type": "injects"
     },
     {
@@ -151375,6 +152760,21 @@
       "type": "injects"
     },
     {
+      "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-relay.service.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "type": "injects"
+    },
+    {
+      "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-store.service.ts",
+      "to": "file:libs/domains/shared/backend/feature-notifications/src/lib/in-app/in-app-notification-bus.service.ts",
+      "type": "injects"
+    },
+    {
       "from": "file:libs/domains/shared/backend/feature-notifications/src/lib/services/email-delivery.service.ts",
       "to": "file:libs/domains/shared/backend/util-email/src/lib/email.service.ts",
       "type": "injects"
@@ -152136,6 +153536,11 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/in-app-notifications.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/controllers/tickets.controller.ts",
       "type": "provides"
     },
@@ -152691,6 +154096,11 @@
     },
     {
       "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
+      "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/gateways/agenstra-notifications.gateway.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/modules/clients.module.ts",
       "to": "file:libs/domains/agenstra/backend/feature-agent-controller/src/lib/services/provisioning.service.ts",
       "type": "provides"
     },
@@ -153192,6 +154602,16 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/controllers/employee-profile.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.controller.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/history/billing-in-app-notifications.controller.ts",
       "type": "provides"
     },
     {
@@ -155151,6 +156571,16 @@
     },
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/preferences/user-notification-preferences.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notifications.gateway.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/guards/tenant-user.guard.ts",
       "type": "provides"
     },
@@ -155337,6 +156767,11 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/billing.module.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/contributors/billing-contributor-host.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
       "type": "provides"
     },
     {
@@ -155667,6 +157102,31 @@
     {
       "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/modules/billing-identity-notification-bridge.module.ts",
       "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/auth/billing-user-deletion.guard.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscriptions.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/subscription-items.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/repositories/customer-profiles.repository.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-in-app-audience.service.ts",
+      "type": "provides"
+    },
+    {
+      "from": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.module.ts",
+      "to": "file:libs/domains/decabill/backend/feature-billing-manager/src/lib/notifications/billing-notification-sink.service.ts",
       "type": "provides"
     },
     {
@@ -157172,6 +158632,16 @@
     {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/meters.service.ts",
       "to": "api:HTTP:DELETE:/meters/{id}",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/notification-preferences.service.ts",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "calls"
+    },
+    {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/notification-preferences.service.ts",
+      "to": "api:HTTP:PATCH:/notification-preferences",
       "type": "calls"
     },
     {
@@ -158755,6 +160225,11 @@
       "type": "contains"
     },
     {
+      "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/notification-preferences",
+      "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/notification-preferences.service.ts",
+      "type": "contains"
+    },
+    {
       "from": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/state/offers",
       "to": "file:libs/domains/decabill/frontend/data-access-billing-console/src/lib/services/offers.service.ts",
       "type": "contains"
@@ -159331,6 +160806,16 @@
     },
     {
       "from": "concept:agenstra-agent-controller-api",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-controller-api",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-agent-controller-api",
       "to": "api:HTTP:GET:/admin/overview",
       "type": "documents"
     },
@@ -159507,6 +160992,16 @@
     {
       "from": "concept:agenstra-authentifizierung",
       "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-authentifizierung",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-authentifizierung",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
       "type": "documents"
     },
     {
@@ -160741,6 +162236,16 @@
     },
     {
       "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:GET:/admin/overview",
       "type": "documents"
     },
@@ -161357,6 +162862,21 @@
     {
       "from": "concept:agenstra-umgebungsgraphen-erstellen",
       "to": "api:HTTP:POST:/agents",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-verlaufs-api",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-verlaufs-api",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-verlaufs-api",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
       "type": "documents"
     },
     {
@@ -163755,6 +165275,21 @@
       "type": "documents"
     },
     {
+      "from": "concept:agenstra-history-api",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-history-api",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:agenstra-history-api",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "documents"
+    },
+    {
       "from": "concept:agenstra-base-url",
       "to": "api:HTTP:GET:/clients",
       "type": "documents"
@@ -164636,7 +166171,32 @@
     },
     {
       "from": "concept:decabill-websocket-gateways-des-billing-managers",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-websocket-gateways-des-billing-managers",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-websocket-gateways-des-billing-managers",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-websocket-gateways-des-billing-managers",
       "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-websocket-gateways-des-billing-managers",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-websocket-gateways-des-billing-managers",
+      "to": "api:HTTP:PATCH:/notification-preferences",
       "type": "documents"
     },
     {
@@ -165867,6 +167427,16 @@
     {
       "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
       "to": "api:HTTP:POST:/clients",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-optional-native-tls-listener-that-requests-client-certificates-see-presenting-the-certificate",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
       "type": "documents"
     },
     {
@@ -168707,6 +170277,36 @@
     {
       "from": "concept:decabill-agent-listener-port-17443",
       "to": "api:HTTP:POST:/auth/register",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kundenereignisse-f-r-admins-und-manager",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-kundenereignisse-f-r-admins-und-manager",
+      "to": "api:HTTP:PATCH:/notification-preferences",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-gespeicherter-verlauf",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-gespeicherter-verlauf",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-gespeicherter-verlauf",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-gespeicherter-verlauf",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
       "type": "documents"
     },
     {
@@ -172391,7 +173991,32 @@
     },
     {
       "from": "concept:decabill-billing-manager-websocket-gateways",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-websocket-gateways",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-websocket-gateways",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-websocket-gateways",
       "to": "api:HTTP:GET:/projects",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-websocket-gateways",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-billing-manager-websocket-gateways",
+      "to": "api:HTTP:PATCH:/notification-preferences",
       "type": "documents"
     },
     {
@@ -175810,6 +177435,36 @@
       "type": "documents"
     },
     {
+      "from": "concept:decabill-customer-events-for-admins-and-managers",
+      "to": "api:HTTP:GET:/notification-preferences",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-customer-events-for-admins-and-managers",
+      "to": "api:HTTP:PATCH:/notification-preferences",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-stored-history",
+      "to": "api:HTTP:GET:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-stored-history",
+      "to": "api:HTTP:DELETE:/in-app-notifications",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-stored-history",
+      "to": "api:HTTP:POST:/in-app-notifications/read",
+      "type": "documents"
+    },
+    {
+      "from": "concept:decabill-stored-history",
+      "to": "api:HTTP:DELETE:/in-app-notifications/{id}",
+      "type": "documents"
+    },
+    {
       "from": "concept:decabill-formats",
       "to": "api:HTTP:GET:/documents",
       "type": "documents"
@@ -178980,6 +180635,21 @@
       "type": "belongs_to"
     },
     {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-data-access-notification-center",
+      "to": "feature-group:data-access",
+      "type": "belongs_to"
+    },
+    {
       "from": "project:forepath-backend-feature-communication-manager",
       "to": "domain:forepath",
       "type": "belongs_to"
@@ -179037,6 +180707,21 @@
     {
       "from": "project:agenstra-frontend-data-access-agent-console",
       "to": "feature-group:data-access",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-feature-notification-center",
+      "to": "domain:shared",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-feature-notification-center",
+      "to": "context:frontend",
+      "type": "belongs_to"
+    },
+    {
+      "from": "project:shared-frontend-feature-notification-center",
+      "to": "feature-group:feature",
       "type": "belongs_to"
     },
     {
@@ -180740,6 +182425,11 @@
       "type": "belongs_to"
     },
     {
+      "from": "file:docs/agenstra/de/features/notifications.md",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
       "from": "file:docs/agenstra/de/features/openai-compatible-api.md",
       "to": "domain:agenstra",
       "type": "belongs_to"
@@ -181111,6 +182801,11 @@
     },
     {
       "from": "file:docs/agenstra/en/features/message-filters.md",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/agenstra/en/features/notifications.md",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -181516,6 +183211,11 @@
     },
     {
       "from": "file:docs/decabill/de/features/node-agent.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/de/features/notifications.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -182011,6 +183711,11 @@
     },
     {
       "from": "file:docs/decabill/en/features/node-agent.md",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "file:docs/decabill/en/features/notifications.md",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -184231,6 +185936,36 @@
     },
     {
       "from": "concept:agenstra-migration-von-filterregeln",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-toasts-und-benachrichtigungszentrale",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-desktop-benachrichtigungen",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-live-ereignisse",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-aufl-sung",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-verlaufs-api",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-provider-hinweise",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -186511,6 +188246,36 @@
     },
     {
       "from": "concept:agenstra-migration-from-filter-rules",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-toasts-and-the-notification-center",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-desktop-notifications",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-live-events",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-resolution",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-history-api",
+      "to": "domain:agenstra",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:agenstra-provider-notices",
       "to": "domain:agenstra",
       "type": "belongs_to"
     },
@@ -189611,6 +191376,41 @@
     },
     {
       "from": "concept:decabill-sicherheitshinweise",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-toasts-und-benachrichtigungszentrale",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-desktop-benachrichtigungen",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-kundenereignisse-f-r-admins-und-manager",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-live-ereignisse",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-gespeicherter-verlauf",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-aufl-sung",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-add-on-hinweise",
       "to": "domain:decabill",
       "type": "belongs_to"
     },
@@ -193076,6 +194876,41 @@
     },
     {
       "from": "concept:decabill-security-notes",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-toasts-and-the-notification-center",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-desktop-notifications",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-customer-events-for-admins-and-managers",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-live-events",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-stored-history",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-resolution",
+      "to": "domain:decabill",
+      "type": "belongs_to"
+    },
+    {
+      "from": "concept:decabill-add-on-notices",
       "to": "domain:decabill",
       "type": "belongs_to"
     },

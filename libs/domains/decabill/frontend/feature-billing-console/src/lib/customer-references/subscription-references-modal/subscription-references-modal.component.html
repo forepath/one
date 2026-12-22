@@ -9,7 +9,7 @@
     Applies to the invoices of this subscription issued from now on. Issued invoices keep their references.
   </p>
   @if (error(); as message) {
-    <fpc-alert variant="danger" class="mb-3" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   <fpc-item-card
     class="d-block"

@@ -1,6 +1,6 @@
 <fpc-modal [(open)]="open" [title]="title()" size="lg" data-testid="vehicle-maintenance-record-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   @if (record(); as r) {
     <fpc-item-card

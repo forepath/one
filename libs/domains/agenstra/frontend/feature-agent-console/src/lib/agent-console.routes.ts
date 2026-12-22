@@ -160,6 +160,7 @@ import {
   patchTicketAutomation$,
   playUnreadNotificationSound$,
   playUnreadSoundEffect$,
+  notifyUnreadMessages$,
   provisionServer$,
   pull$,
   push$,
@@ -269,6 +270,7 @@ import {
   roleHomeGuard,
 } from '@forepath/identity/frontend';
 import { provideActionCenter, provideActionCenterPresenters } from '@forepath/shared/frontend/feature-action-center';
+import { provideRouteNotificationPresenters } from '@forepath/shared/frontend/feature-notification-center';
 import {
   createNotificationAdminRoutes,
   notificationAdminProviders,
@@ -289,6 +291,7 @@ import {
 } from './action-center/agenstra-action-center.presenters';
 import { CONSOLE_MODE_HOME } from './container/container-nav-urls';
 import { ticketsRequireActiveClientGuard } from './guards/tickets-require-active-client.guard';
+import { agenstraNotificationPresenters } from './notifications/agenstra-notification.presenters';
 import { provideAgenstraNotificationAdminClientProvider } from './providers/notification-admin.providers';
 import { CONTROLLER_SETTINGS_LABELS } from './settings/controller-settings-labels';
 
@@ -498,6 +501,7 @@ export const agentConsoleRoutes: Route[] = [
       ...updatesAdminProviders,
       ...provideActionCenter(AGENSTRA_PLATFORM_ACTION_LINKS),
       provideActionCenterPresenters(agenstraActionCenterPresenters),
+      provideRouteNotificationPresenters(agenstraNotificationPresenters),
       ...settingsAdminProviders,
       { provide: SETTINGS_ADMIN_LABELS, useValue: CONTROLLER_SETTINGS_LABELS },
       provideAgenstraNotificationAdminClientProvider(),
@@ -619,6 +623,7 @@ export const agentConsoleRoutes: Route[] = [
         reassertActiveChatAfterSnapshot$,
         playUnreadNotificationSound$,
         playUnreadSoundEffect$,
+        notifyUnreadMessages$,
         restoreKnowledgeBoardSocketClient$,
         syncTicketAutomationRunFromClientsChat$,
         syncTicketsFromClientsChatTicketUpsert$,

@@ -7,17 +7,22 @@ import {
   ClientsFacade,
   ClientsService,
   ContainerSocketFacade,
+  createTicketSuccess,
+  deleteTicketFailure,
   KnowledgeFacade,
   KnowledgeService,
   TicketAutomationFacade,
   TicketsBoardSocketFacade,
   TicketsFacade,
   TicketsService,
+  migrateTicketFailure,
   VcsService,
   type TicketBoardRow,
   type TicketResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { Actions } from '@ngrx/effects';
+import { type Action } from '@ngrx/store';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 
 jest.mock('../ticket-editor/ticket-editor.component', () => {
@@ -81,6 +86,8 @@ function autoMock(base: Record<string, unknown> = {}): unknown {
 
 describe('TicketsBoardComponent (Table | Lanes)', () => {
   let fixture: ComponentFixture<TicketsBoardComponent>;
+  let actions$: Subject<Action>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
   const tickets = [ticket('a', 'Alpha'), ticket('b', 'Bravo', { status: 'draft', priority: 'high' })];
   const lanes: Record<string, TicketBoardRow[]> = {
     draft: [{ ticket: tickets[1], depth: 0 }],
@@ -99,6 +106,9 @@ describe('TicketsBoardComponent (Table | Lanes)', () => {
       queryParamMap: new BehaviorSubject(convertToParamMap(queryParams)),
       parent: null,
     };
+
+    actions$ = new Subject<Action>();
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn() };
 
     await TestBed.configureTestingModule({
       imports: [TicketsBoardComponent],
@@ -130,7 +140,8 @@ describe('TicketsBoardComponent (Table | Lanes)', () => {
         { provide: ChatTimelineFacade, useValue: autoMock() },
         { provide: TicketsBoardSocketFacade, useValue: autoMock() },
         { provide: TicketAutomationFacade, useValue: autoMock() },
-        { provide: Actions, useValue: NEVER },
+        { provide: Actions, useValue: actions$ },
+        { provide: NotifyService, useValue: notify },
         { provide: VcsService, useValue: autoMock() },
       ],
     }).compileComponents();
@@ -151,6 +162,26 @@ describe('TicketsBoardComponent (Table | Lanes)', () => {
     expect(query('[data-testid="tickets-table"]')).not.toBeNull();
     expect(query('[data-testid="tickets-lanes"]')).toBeNull();
     expect(query('[data-testid="tickets-view-table"] button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('toasts ticket outcomes; a failed move stays inline while the move dialog is open', async () => {
+    await create();
+    const component = fixture.componentInstance;
+
+    actions$.next(createTicketSuccess({ ticket: tickets[0] }));
+    expect(notify.success).toHaveBeenCalledWith('Ticket created.');
+
+    actions$.next(deleteTicketFailure({ error: 'denied' }));
+    expect(notify.error).toHaveBeenCalledWith('denied');
+
+    component.ticketMigrateModalOpen.set(true);
+    actions$.next(migrateTicketFailure({ error: 'not admin' }));
+    expect(notify.error).toHaveBeenCalledTimes(1);
+
+    component.ticketMigrateModalOpen.set(false);
+    actions$.next(migrateTicketFailure({ error: 'not admin' }));
+    expect(notify.error).toHaveBeenLastCalledWith('not admin');
+    expect(query('[data-testid="tickets-bulk-result"]')).toBeNull();
   });
 
   it('switches to the lanes (swimlanes with cards), remembers the view and writes view= into the URL', async () => {

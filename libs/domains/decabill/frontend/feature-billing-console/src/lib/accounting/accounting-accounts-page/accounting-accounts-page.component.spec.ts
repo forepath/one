@@ -9,6 +9,7 @@ import {
   type AccountingTrialBalanceRow,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { AccountingAccountsPageComponent } from './accounting-accounts-page.component';
@@ -44,12 +45,14 @@ describe('AccountingAccountsPageComponent', () => {
     isAutomatic: false,
   } as AccountingAccount;
   let facade: Record<string, unknown> & { load: jest.Mock; mutate: jest.Mock; clearMutation: jest.Mock };
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
 
   function create() {
     TestBed.configureTestingModule({
       imports: [AccountingAccountsPageComponent],
       providers: [
         { provide: AccountingFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         {
           provide: BillingCapabilitiesFacade,
           useValue: {
@@ -68,6 +71,7 @@ describe('AccountingAccountsPageComponent', () => {
   }
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     facade = {
       charts$: resource([{ id: 'c1', code: 'SKR03', name: 'SKR 03' }]),
       accounts$: resource([account]),
@@ -127,6 +131,40 @@ describe('AccountingAccountsPageComponent', () => {
 
     expect(facade.mutate).toHaveBeenCalledWith({ kind: 'updateAccount', accountId: 'a1', dto: { isActive: false } });
     expect(facade.mutate).toHaveBeenCalledWith({ kind: 'deleteAccount', accountId: 'a1' });
+  });
+
+  it('toasts row action failures, but leaves modal errors inline', () => {
+    const page = create();
+    const mutating$ = facade['mutating$'] as BehaviorSubject<boolean>;
+    const mutationError$ = facade['mutationError$'] as BehaviorSubject<string | null>;
+
+    page.ngOnInit();
+    mutating$.next(true);
+    mutationError$.next('Account has bookings');
+    mutating$.next(false);
+
+    expect(notify.error).toHaveBeenCalledWith('Account has bookings');
+
+    notify.error.mockClear();
+    page.openAccountModal();
+    mutationError$.next(null);
+    mutating$.next(true);
+    mutationError$.next('Number taken');
+    mutating$.next(false);
+
+    expect(notify.error).not.toHaveBeenCalled();
+  });
+
+  it('toasts the account import result', () => {
+    const page = create();
+
+    page.ngOnInit();
+    (facade['lastMutation$'] as BehaviorSubject<unknown>).next({
+      kind: 'importAccounts',
+      result: { created: 2, updated: 1, skipped: 0 },
+    });
+
+    expect(notify.success).toHaveBeenCalledWith('Import finished: 2 created, 1 updated, 0 skipped.');
   });
 
   it('opens the ledger of an account for the trial balance range', () => {

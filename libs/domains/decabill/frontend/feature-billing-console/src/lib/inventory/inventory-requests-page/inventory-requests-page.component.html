@@ -90,7 +90,7 @@
 >
   @if (current(); as request) {
     @if (mutationError(); as error) {
-      <fpc-alert variant="danger" [message]="error" data-testid="inventory-accept-error" />
+      <fpc-alert flush variant="danger" [message]="error" data-testid="inventory-accept-error" />
     }
     @if (request.kind === 'lending') {
       <p class="small text-body-secondary" i18n="@@featureShopAdmin-acceptLendingHint">
@@ -187,6 +187,7 @@
       </p>
       @if (missingStock()) {
         <fpc-alert
+          flush
           variant="warning"
           [dismissible]="true"
           (closed)="missingStock.set(null)"
@@ -285,7 +286,7 @@
 
 <fpc-modal [(open)]="rejectOpen" size="lg" [title]="rejectLabel" data-testid="inventory-reject-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   @if (current(); as request) {
     <fpc-item-card

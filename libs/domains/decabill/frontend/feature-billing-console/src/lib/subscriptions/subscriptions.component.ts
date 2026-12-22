@@ -83,6 +83,7 @@ import {
   type CustomerReferenceItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -242,13 +243,13 @@ import {
 import {
   dbBulkSummary,
   dbCopyIdItem,
-  type DbBulkResult,
   DB_DL_CHANGE_PLAN,
   DB_DL_RESUME,
   DB_DL_WITHDRAW,
   DB_DL_CANCEL_SUBSCRIPTION,
   DB_DL_RETRY,
 } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagerTotal, dbServerPaging } from '../shared/server-paging';
 import { suspendedServiceMessage } from '../shared/service-suspension';
 import { backorderState, provisioningState, subscriptionState } from '../shared/table-states';
@@ -503,6 +504,7 @@ export class SubscriptionsComponent implements OnInit {
   readonly subscriptionsLoading$ = this.subscriptionsFacade.getSubscriptionsLoading$();
   readonly subscriptionsSummaryLoading$ = this.subscriptionsFacade.getSubscriptionsSummaryLoading$();
   readonly subscriptionsError$ = this.subscriptionsFacade.getSubscriptionsError$();
+  readonly subscriptionsMutationError$ = this.subscriptionsFacade.getSubscriptionsMutationError$();
   readonly subscriptionsHasMore = toSignal(this.subscriptionsFacade.getHasMore$(), { initialValue: false });
   private readonly shopFacade = inject(ShopFacade);
   private readonly shipmentsFacade = inject(ShipmentsFacade);
@@ -749,7 +751,6 @@ export class SubscriptionsComponent implements OnInit {
   readonly expandedArticleOrderId = signal<string | null>(null);
   readonly selectedSubscriptions = signal<readonly string[]>([]);
   readonly selectedBackorders = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly resumableSelection = computed(() => {
     const ids = new Set(this.selectedSubscriptions());
 
@@ -897,11 +898,13 @@ export class SubscriptionsComponent implements OnInit {
   readonly backordersHasMore = toSignal(this.backordersFacade.getBackordersHasMore$(), { initialValue: false });
   readonly backordersLoading$ = this.backordersFacade.getBackordersLoading$();
   readonly backordersError$ = this.backordersFacade.getBackordersError$();
+  readonly backordersMutationError$ = this.backordersFacade.getBackordersMutationError$();
 
   readonly articleOrders = toSignal(this.shopFacade.orders$, { initialValue: [] as ArticleOrder[] });
   readonly articleOrdersTotal = toSignal(this.shopFacade.ordersTotal$, { initialValue: 0 });
   readonly articleOrdersLoading$ = this.shopFacade.ordersLoading$;
   readonly articleOrdersError$ = this.shopFacade.ordersError$;
+  readonly articleOrdersMutationError$ = this.shopFacade.ordersMutationError$;
   readonly articleOrdersCanceling$ = this.shopFacade.canceling$;
   readonly articleOrdersWithdrawing$ = this.shopFacade.withdrawing$;
   readonly articleOrdersSummary = toSignal(this.shopFacade.ordersSummary$, { initialValue: null });
@@ -929,7 +932,6 @@ export class SubscriptionsComponent implements OnInit {
   readonly withdrawArticleOrderModalOpen = signal(false);
   articleOrderToWithdraw: ArticleOrder | null = null;
   /** What the last withdrawal did (voided invoice, credit notes, refund), shown above the tables until dismissed. */
-  readonly articleOrderWithdrawalNotice = signal<string | null>(null);
   /** The plan order wizard is swapped away while the delivery address manager is open on top of it. */
   private readonly orderModalSwap: BillingModalSwapState = { suspended: false };
 
@@ -976,6 +978,7 @@ export class SubscriptionsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   constructor() {
     this.registerQueryParamModalOpeners();
@@ -1481,7 +1484,6 @@ export class SubscriptionsComponent implements OnInit {
   confirmWithdrawArticleOrder(): void {
     if (!this.articleOrderToWithdraw) return;
 
-    this.articleOrderWithdrawalNotice.set(null);
     this.shopFacade.withdrawOrder(this.articleOrderToWithdraw.id);
   }
 
@@ -1585,7 +1587,7 @@ export class SubscriptionsComponent implements OnInit {
       firstValueFrom(this.subscriptionsService.resumeSubscription(sub.id)),
     );
 
-    this.bulkResult.set(dbBulkSummary(result, (sub) => this.subscriptionDisplayTitle(sub, this.servicePlans())));
+    this.notify.result(dbBulkSummary(result, (sub) => this.subscriptionDisplayTitle(sub, this.servicePlans())));
     this.selectedSubscriptions.set([]);
     this.paging.reload();
   }
@@ -1599,7 +1601,7 @@ export class SubscriptionsComponent implements OnInit {
 
     const result = await fpcRunBulk(targets, (bo) => firstValueFrom(this.backordersService.retryBackorder(bo.id)));
 
-    this.bulkResult.set(dbBulkSummary(result, (bo) => this.backorderDisplayTitle(bo, this.servicePlans())));
+    this.notify.result(dbBulkSummary(result, (bo) => this.backorderDisplayTitle(bo, this.servicePlans())));
     this.selectedBackorders.set([]);
     this.reloadBackorders();
   }
@@ -4838,50 +4840,71 @@ export class SubscriptionsComponent implements OnInit {
       error$: this.customerProfileError$,
       open: this.editProfileModalOpen,
       destroyRef: this.destroyRef,
+      onSuccess: () => this.notify.success($localize`:@@featureSubscriptions-profileSavedToast:Billing profile saved.`),
     });
+
+    // The confirm dialogs below show no inline error: failures are error toasts (the dialog stays open), load
+    // errors stay in the page-top alerts.
+    for (const [loading$, error$] of [
+      [this.subscriptionsCanceling$, this.subscriptionsMutationError$],
+      [this.subscriptionsWithdrawing$, this.subscriptionsMutationError$],
+      [this.subscriptionsResuming$, this.subscriptionsMutationError$],
+      [this.backordersCanceling$, this.backordersMutationError$],
+      [this.backordersFacade.getBackordersRetrying$(), this.backordersMutationError$],
+      [this.articleOrdersCanceling$, this.articleOrdersMutationError$],
+      [this.articleOrdersWithdrawing$, this.articleOrdersMutationError$],
+    ] as const) {
+      watchMutationFeedback({ loading$, error$, notify: this.notify, destroyRef: this.destroyRef });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.subscriptionsCanceling$,
-      error$: this.subscriptionsError$,
+      error$: this.subscriptionsMutationError$,
       open: this.cancelSubscriptionModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.subscriptionToCancel = null;
+        this.notify.success($localize`:@@featureSubscriptions-canceledToast:Subscription canceled.`);
       },
     });
     watchBillingMutationModalClose({
       loading$: this.subscriptionsWithdrawing$,
-      error$: this.subscriptionsError$,
+      error$: this.subscriptionsMutationError$,
       open: this.withdrawSubscriptionModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.subscriptionToWithdraw = null;
+        this.notify.success($localize`:@@featureSubscriptions-withdrawnToast:Subscription withdrawn.`);
       },
     });
     watchBillingMutationModalClose({
       loading$: this.subscriptionsResuming$,
-      error$: this.subscriptionsError$,
+      error$: this.subscriptionsMutationError$,
       open: this.resumeConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.subscriptionToResume = null;
+        this.notify.success($localize`:@@featureSubscriptions-resumedToast:Subscription resumed.`);
       },
     });
     watchBillingMutationModalClose({
       loading$: this.backordersCanceling$,
-      error$: this.backordersError$,
+      error$: this.backordersMutationError$,
       open: this.cancelBackorderModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.backorderToCancel = null;
+        this.notify.success($localize`:@@featureSubscriptions-backorderCanceledToast:Backorder canceled.`);
       },
     });
     watchBillingMutationModalClose({
       loading$: this.articleOrdersCanceling$,
-      error$: this.articleOrdersError$,
+      error$: this.articleOrdersMutationError$,
       open: this.cancelArticleOrderModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         this.articleOrderToCancel = null;
+        this.notify.success($localize`:@@featureSubscriptions-articleOrderCanceledToast:Order canceled.`);
 
         // A cancelled backorder leaves the Backorders tab (the Article orders tab updates the row in place).
         if (this.mobilePanel() === 'backorders') this.loadArticleBackorders();
@@ -4889,7 +4912,7 @@ export class SubscriptionsComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.articleOrdersWithdrawing$,
-      error$: this.articleOrdersError$,
+      error$: this.articleOrdersMutationError$,
       open: this.withdrawArticleOrderModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -4900,8 +4923,7 @@ export class SubscriptionsComponent implements OnInit {
       },
     });
     this.shopFacade.orderWithdrawn$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((response) => {
-      this.articleOrderWithdrawalNotice.set(formatArticleOrderWithdrawalResult(response));
-      this.cdr.markForCheck();
+      this.notify.success(formatArticleOrderWithdrawalResult(response));
     });
   }
 

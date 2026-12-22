@@ -7,6 +7,7 @@ import {
   type AccountingAssetScheduleRow,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { AccountingAssetsPageComponent } from './accounting-assets-page.component';
@@ -35,6 +36,7 @@ describe('AccountingAssetsPageComponent', () => {
     loadCapabilities: jest.fn(),
   };
   const router = { navigate: jest.fn(), navigateByUrl: jest.fn() };
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
 
   function create() {
     TestBed.configureTestingModule({
@@ -44,6 +46,7 @@ describe('AccountingAssetsPageComponent', () => {
         { provide: BillingCapabilitiesFacade, useValue: capabilities },
         { provide: AdminAccountingService, useValue: { getAsset: jest.fn().mockReturnValue(of(new Blob())) } },
         { provide: Router, useValue: router },
+        { provide: NotifyService, useValue: notify },
         { provide: ENVIRONMENT, useValue: { billing: { tenantId: 'default', urls: { restApi: 'http://api' } } } },
       ],
     });
@@ -88,6 +91,18 @@ describe('AccountingAssetsPageComponent', () => {
     page.submitDepreciation();
 
     expect(facade.mutate).toHaveBeenCalledWith({ kind: 'runDepreciation', through: '2026-10' });
+  });
+
+  it('closes the depreciation dialog and toasts the run result', () => {
+    const page = create();
+
+    page.ngOnInit();
+    page.openDepreciation();
+    facade.lastMutation$.next({ kind: 'runDepreciation', result: { assets: 3, amount: 120 } });
+
+    expect(page.depreciationOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith(expect.stringContaining('Depreciation booked for 3 assets'));
+    facade.lastMutation$.next(null);
   });
 
   it('creates an asset without empty optional fields', () => {

@@ -41,6 +41,8 @@ describe('AGENSTRA_PAT_SCOPES', () => {
       'statistics:read',
       'statistics:admin',
       'action_center:admin',
+      'notifications:read',
+      'notifications:write',
       'websocket:clients:read',
       'websocket:clients:write',
       'websocket:status:read',

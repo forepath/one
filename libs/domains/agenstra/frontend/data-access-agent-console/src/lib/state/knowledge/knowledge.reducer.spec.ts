@@ -226,25 +226,25 @@ describe('knowledgeReducer', () => {
 
     expect(knowledgeReducer(base, KnowledgeActions.createKnowledgeNodeFailure({ error: 'c' }))).toMatchObject({
       loading: false,
-      error: 'c',
+      mutationError: 'c',
     });
     expect(
       knowledgeReducer(base, KnowledgeActions.updateKnowledgeNodeFailure({ id: 'node-1', error: 'u' })),
     ).toMatchObject({
       loading: false,
-      error: 'u',
+      mutationError: 'u',
     });
     expect(
       knowledgeReducer(base, KnowledgeActions.duplicateKnowledgeNodeFailure({ sourceId: 'node-1', error: 'd' })),
     ).toMatchObject({
       loading: false,
-      error: 'd',
+      mutationError: 'd',
     });
     expect(
       knowledgeReducer(base, KnowledgeActions.deleteKnowledgeNodeFailure({ id: 'node-1', error: 'del' })),
     ).toMatchObject({
       loading: false,
-      error: 'del',
+      mutationError: 'del',
     });
   });
 
@@ -277,10 +277,10 @@ describe('knowledgeReducer', () => {
     );
 
     expect(next.relationsLoading).toBe(false);
-    expect(next.error).toBe('cr');
+    expect(next.mutationError).toBe('cr');
 
     next = knowledgeReducer(next, KnowledgeActions.deleteKnowledgeRelationFailure({ error: 'dr' }));
-    expect(next.error).toBe('dr');
+    expect(next.mutationError).toBe('dr');
   });
 
   it('handles prependKnowledgeActivity guards', () => {

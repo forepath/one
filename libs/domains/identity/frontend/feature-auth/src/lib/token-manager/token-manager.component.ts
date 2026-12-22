@@ -20,6 +20,7 @@ import {
   type TwoFactorStatus,
   type UpdatePersonalAccessTokenDto,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcDatePipe,
   FpcAlertComponent,
@@ -107,6 +108,7 @@ export class IdentityTokenManagerComponent implements OnInit {
   private readonly environment = inject<IdentityAuthEnvironment>(IDENTITY_AUTH_ENVIRONMENT);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /**
    * Creating a token is a step-up action: password accounts (users mode) confirm with their password and, when login
@@ -162,7 +164,10 @@ export class IdentityTokenManagerComponent implements OnInit {
   );
 
   readonly loading$ = this.facade.loading$;
+  /** Load failure of the token list (inline above the table). */
   readonly error$ = this.facade.error$;
+  /** Failure of the last create / update / revoke (inline in the open form, otherwise a toast). */
+  readonly mutationError$ = this.facade.mutationError$;
   readonly saving$ = this.facade.saving$;
   readonly revoking$ = this.facade.revoking$;
   readonly scopes$ = this.facade.scopes$;
@@ -171,6 +176,7 @@ export class IdentityTokenManagerComponent implements OnInit {
 
   readonly tokens = toSignal(this.tokens$, { initialValue: [] as PersonalAccessTokenResponseDto[] });
   readonly error = toSignal(this.error$, { initialValue: null as string | null });
+  readonly mutationError = toSignal(this.mutationError$, { initialValue: null as string | null });
   readonly scopes = toSignal(this.scopes$, { initialValue: [] });
   /** Scopes with their localized resource labels. */
   readonly scopeOptions = computed(() => toPatScopeOptions(this.scopes()));
@@ -186,7 +192,6 @@ export class IdentityTokenManagerComponent implements OnInit {
   readonly selectedTokenIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkRevokeOpen = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
 
   readonly selectedTokens = computed(() => {
     const ids = new Set(this.selectedTokenIds());
@@ -261,7 +266,7 @@ export class IdentityTokenManagerComponent implements OnInit {
       .pipe(
         pairwise(),
         filter(([wasSaving, saving]) => wasSaving && !saving),
-        withLatestFrom(this.error$ ?? of(null)),
+        withLatestFrom(this.mutationError$ ?? of(null)),
         filter(([, error]) => !error),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -274,6 +279,23 @@ export class IdentityTokenManagerComponent implements OnInit {
         this.editTokenModalOpen.set(false);
         this.tokenToEdit = null;
         this.editForm = emptyForm();
+        this.notify.success($localize`:@@featureTokenManager-tokenSaved:Token saved.`);
+      });
+
+    // Revoking runs after the confirmation closed: its outcome is a toast.
+    this.revoking$
+      .pipe(
+        pairwise(),
+        filter(([wasRevoking, revoking]) => wasRevoking && !revoking),
+        withLatestFrom(this.mutationError$ ?? of(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(([, error]) => {
+        if (error) {
+          this.notify.error(error);
+        } else {
+          this.notify.success($localize`:@@featureTokenManager-tokenRevoked:Token revoked.`);
+        }
       });
   }
 
@@ -287,6 +309,7 @@ export class IdentityTokenManagerComponent implements OnInit {
     this.secondFactorMethod.set(null);
     this.createForm = emptyForm();
     this.facade.clearCreatedPlaintext();
+    this.facade.clearError();
     this.copied.set(false);
     this.createTokenModalOpen.set(true);
   }
@@ -418,6 +441,7 @@ export class IdentityTokenManagerComponent implements OnInit {
       name: token.name,
       scopes: [...token.scopes],
     };
+    this.facade.clearError();
     this.editTokenModalOpen.set(true);
   }
 
@@ -549,14 +573,13 @@ export class IdentityTokenManagerComponent implements OnInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(tokens, (token) =>
         firstValueFrom(this.authService.revokePersonalAccessToken(token.id)),
       );
 
-      this.bulkResult.set(sharedBulkSummary(result, (token) => token.name));
+      this.notify.result(sharedBulkSummary(result, (token) => token.name));
       this.selectedTokenIds.set(result.failed.concat(result.denied).map((token) => token.id));
       this.facade.load();
     } finally {

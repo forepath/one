@@ -13,12 +13,6 @@
     <fpc-summary-card icon="calendar-check" [label]="lastPeriodLabel" [value]="lastPeriodFigure()" />
   </fpc-summary-bar>
 
-  @if (mutationError(); as error) {
-    @if (!keyOpen() && !runOpen() && !confirmDeleteOpen() && !confirmReverseOpen()) {
-      <fpc-alert [flush]="true" variant="danger" [message]="error" />
-    }
-  }
-
   <fpc-section-row class="flex-grow-1 min-h-0" [nowrap]="true">
     <fpc-section-column class="d-flex">
       <fpc-board-lane class="h-100">
@@ -113,7 +107,7 @@
   data-testid="cost-center-allocation-key-modal"
 >
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -239,7 +233,7 @@
   data-testid="cost-center-allocation-run-modal"
 >
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -261,11 +255,11 @@
   @if (preview().loading) {
     <fpc-empty-state size="sm" loading />
   } @else if (preview().error; as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   } @else if (preview().data; as p) {
     @if (p.bookedRunId) {
       <fpc-alert
-        class="d-block mb-3"
+        flush
         variant="warning"
         i18n-message="@@featureCostCenterAllocations-alreadyBooked"
         message="This month is already allocated with this key. Reverse that run to allocate again."

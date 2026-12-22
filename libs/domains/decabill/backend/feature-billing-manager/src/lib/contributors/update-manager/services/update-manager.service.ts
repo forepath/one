@@ -7,9 +7,11 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
+import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { AddonsRepository } from '../../../repositories/addons.repository';
 import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
@@ -73,6 +75,7 @@ import {
   UPDATE_MANAGER_OVERVIEW_SCRIPT,
   type UpdateManagerHostProbe,
 } from '../utils/update-manager-host.utils';
+import { updateManagerStateNotices, updateManagerStateResolutions } from '../utils/update-manager-notices.utils';
 import {
   assertPackageNames,
   buildUpdateManagerRebootCommand,
@@ -136,6 +139,7 @@ export class UpdateManagerService {
     private readonly runsRepository: UpdateManagerRunsRepository,
     private readonly summariesRepository: UpdateManagerSummariesRepository,
     private readonly addonsRepository: AddonsRepository,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   // ---- Reads ----
@@ -866,6 +870,9 @@ export class UpdateManagerService {
     }));
 
     try {
+      const previous = await this.summariesRepository.findByItemId(item.id);
+      const securityCount = managers.reduce((sum, entry) => sum + entry.securityCount, 0);
+
       await this.summariesRepository.upsert({
         itemId: item.id,
         subscriptionId: item.subscriptionId,
@@ -873,12 +880,37 @@ export class UpdateManagerService {
         osVersion: probe.os.versionId?.slice(0, 32) ?? null,
         managers,
         pendingCount: managers.reduce((sum, entry) => sum + entry.pendingCount, 0),
-        securityCount: managers.reduce((sum, entry) => sum + entry.securityCount, 0),
+        securityCount,
         rebootRequired: probe.reboot.required,
         automaticUpdates: probe.automaticUpdates,
         toolingInstalled: probe.toolingInstalled,
         lastCheckedAt: new Date(),
       });
+
+      // `addon.notice` on state transitions only (security updates became pending, reboot became required), and their
+      // resolutions on the way back (no security updates pending, no reboot required anymore).
+      const notify = this.notificationSink?.forModule(UPDATE_MANAGER_MODULE_KEY, {
+        subscriptionId: item.subscriptionId,
+        itemId: item.id,
+      });
+      const next = { securityCount, rebootRequired: probe.reboot.required };
+
+      for (const notice of updateManagerStateNotices(previous, next)) {
+        notify?.(notice);
+      }
+
+      for (const resolution of updateManagerStateResolutions(previous, next)) {
+        notify?.resolve?.(resolution);
+      }
+
+      // The action center derives "reboot required" / "security updates pending" from the summary: refresh on changes.
+      if (
+        !previous ||
+        previous.rebootRequired !== next.rebootRequired ||
+        previous.securityCount > 0 !== next.securityCount > 0
+      ) {
+        this.notificationSink?.signalStateChange();
+      }
     } catch (error) {
       this.logger.warn(
         `Update Manager summary not stored for item ${item.id}: ${error instanceof Error ? error.message : String(error)}`,

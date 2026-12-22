@@ -1,3 +1,5 @@
+import type { ProviderNotifySink } from './provider-notice';
+
 /**
  * Provisioning provider interface for implementing different cloud provider solutions.
  * This interface allows the system to support multiple cloud providers
@@ -39,9 +41,10 @@ export interface ProvisioningProvider {
   /**
    * Delete a provisioned server instance.
    * @param serverId - The provider-specific server ID
+   * @param context - Optional call context (notice sink)
    * @returns Promise that resolves when server is deleted
    */
-  deleteServer(serverId: string): Promise<void>;
+  deleteServer(serverId: string, context?: ProvisioningCallContext): Promise<void>;
 
   /**
    * Get server status and information.
@@ -107,9 +110,21 @@ export interface ProviderLocation {
 }
 
 /**
+ * Optional context of a provider call. Fields are optional so external providers keep compiling.
+ */
+export interface ProvisioningCallContext {
+  /**
+   * Reports a notice to the console users and webhooks (`provider.notice`, code `<providerKey>.<code>`). Ids, names
+   * and counts only, never credentials or raw provider errors. `notify.resolve({ code })` resolves an earlier warning /
+   * error notice once its condition cleared (`provider.notice_resolved`).
+   */
+  notify?: ProviderNotifySink;
+}
+
+/**
  * Options for provisioning a server.
  */
-export interface ProvisionServerOptions {
+export interface ProvisionServerOptions extends ProvisioningCallContext {
   /**
    * Server type identifier (e.g., 'cx11', 'cpx11')
    */

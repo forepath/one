@@ -2,9 +2,13 @@ import '@angular/localize/init';
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   AdminWebhooksFacade,
+  createAdminWebhookFailure,
+  deleteAdminWebhookFailure,
   deleteAdminWebhookSuccess,
+  testAdminWebhookSuccess,
   NOTIFICATION_ADMIN_ENVIRONMENT,
   WebhookAuthType,
   WebhookEndpointsService,
@@ -46,6 +50,7 @@ describe('WebhookManagerComponent', () => {
     listDeliveries: jest.Mock;
   };
   let actions$: Subject<Action>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; notify: jest.Mock };
 
   beforeEach(async () => {
     actions$ = new Subject<Action>();
@@ -66,7 +71,11 @@ describe('WebhookManagerComponent', () => {
       loadEventTypes: jest.fn(),
       rotateSigningSecret: jest.fn(),
       clearRotatedSigningSecret: jest.fn(),
+      clearError: jest.fn(),
+      clearTestResult: jest.fn(),
+      clearCreatedSigningSecret: jest.fn(),
     };
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), notify: jest.fn() };
     service = {
       list: jest.fn(() =>
         of([
@@ -88,6 +97,7 @@ describe('WebhookManagerComponent', () => {
       providers: [
         provideMockActions(() => actions$),
         { provide: AdminWebhooksFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         { provide: WebhookEndpointsService, useValue: service },
         {
           provide: NOTIFICATION_ADMIN_ENVIRONMENT,
@@ -176,12 +186,55 @@ describe('WebhookManagerComponent', () => {
     await new Promise((resolve) => setTimeout(resolve));
 
     expect(service.delete).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result).toHaveBeenCalledTimes(1);
+    expect(notify.result.mock.calls[0][0].message).toContain('1 done');
+    expect(notify.result.mock.calls[0][0].message).toContain('1 not allowed');
+    expect(el().querySelector('[data-testid="webhook-manager-bulk-result"]')).toBeNull();
     expect(component.selectedEndpointIds()).toEqual(['w-2']);
     // The shown page is reloaded after the bulk action.
     fixture.detectChanges();
     expect(service.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows a test delivery result as toast instead of a page alert', () => {
+    actions$.next(
+      testAdminWebhookSuccess({
+        delivery: {
+          eventType: 'ticket.created',
+          httpStatus: 502,
+          success: false,
+          errorMessage: 'Bad gateway',
+        } as never,
+      }),
+    );
+
+    expect(notify.notify).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'danger', title: 'Test delivery failed.' }),
+    );
+    expect(notify.notify.mock.calls[0][0].message).toContain('HTTP 502');
+    expect(notify.notify.mock.calls[0][0].message).toContain('Bad gateway');
+    expect(facade['clearTestResult']).toHaveBeenCalled();
+  });
+
+  it('toasts a failed delete and keeps it out of the table error', () => {
+    (facade['error$'] as BehaviorSubject<string | null>).next('delete failed');
+    actions$.next(deleteAdminWebhookFailure({ error: 'delete failed' }));
+    fixture.detectChanges();
+
+    expect(notify.error).toHaveBeenCalledWith('delete failed');
+    expect(fixture.componentInstance.tableError()).toBeNull();
+  });
+
+  it('keeps a create failure inline while the create dialog is open', () => {
+    const component = fixture.componentInstance;
+
+    component.onAddWebhook();
+    (facade['error$'] as BehaviorSubject<string | null>).next('name taken');
+    actions$.next(createAdminWebhookFailure({ error: 'name taken' }));
+    fixture.detectChanges();
+
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-testid="webhook-create-error"]')?.textContent).toContain('name taken');
   });
 
   it('loads deliveries page by page through the single-endpoint API', () => {

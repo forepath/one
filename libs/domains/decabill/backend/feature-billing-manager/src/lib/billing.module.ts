@@ -82,6 +82,7 @@ import { BillingDocumentsActionSource } from './action-center/billing-documents.
 import { BillingDunningActionSource } from './action-center/billing-dunning.action-source';
 import { BillingOperationsActionSource } from './action-center/billing-operations.action-source';
 import { BillingPartnersActionSource } from './action-center/billing-partners.action-source';
+import { BillingServicesActionSource } from './action-center/billing-services.action-source';
 import { BillingSetupActionSource } from './action-center/billing-setup.action-source';
 import { BillingSignaturesActionSource } from './action-center/billing-signatures.action-source';
 import { BillingVehiclesActionSource } from './action-center/billing-vehicles.action-source';
@@ -331,6 +332,7 @@ import { ServiceMetricsService } from './metrics/service-metrics.service';
 import { billingActionCenterModule } from './modules/billing-action-center.module';
 import { BillingIdentityEmailBridgeModule } from './modules/billing-identity-email-bridge.module';
 import { BillingIdentityNotificationBridgeModule } from './modules/billing-identity-notification-bridge.module';
+import { billingInAppNotificationsModule } from './modules/billing-in-app-notifications.module';
 import { BillingUpdatesModule } from './modules/billing-updates.module';
 import { AdminNodeAgentsController, NodeAgentController } from './node-agents/controllers/node-agents.controller';
 import { PublicNodeAgentController } from './node-agents/controllers/public-node-agent.controller';
@@ -355,6 +357,13 @@ import { NodeAgentMaintenanceJobHandler } from './node-agents/services/node-agen
 import { NodeAgentServerKeyService } from './node-agents/services/node-agent-server-key.service';
 import { NodeAgentSessionsService } from './node-agents/services/node-agent-sessions.service';
 import { NodeAgentTransportService } from './node-agents/services/node-agent-transport.service';
+import { BillingInAppNotificationRegistrar } from './notifications/billing-in-app-notification.registrar';
+import { BillingInAppRecipientsModule } from './notifications/billing-in-app-recipients.resolver';
+import { BillingNotificationsGateway } from './notifications/billing-notifications.gateway';
+import { BillingInAppNotificationsController } from './notifications/history/billing-in-app-notifications.controller';
+import { UserNotificationPreferenceEntity } from './notifications/preferences/user-notification-preference.entity';
+import { UserNotificationPreferencesController } from './notifications/preferences/user-notification-preferences.controller';
+import { UserNotificationPreferencesRepository } from './notifications/preferences/user-notification-preferences.repository';
 import { AdminOffersController } from './offers/controllers/admin-offers.controller';
 import { OffersController } from './offers/controllers/offers.controller';
 import { OfferLineItemEntity } from './offers/entities/offer-line-item.entity';
@@ -747,8 +756,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingIdentityNotificationBridgeModule,
     BillingUpdatesModule,
     billingActionCenterModule,
+    billingInAppNotificationsModule,
+    BillingInAppRecipientsModule,
     BillingSearchModule,
     TypeOrmModule.forFeature([
+      UserNotificationPreferenceEntity,
       AddonMetricSampleEntity,
       NodeAgentEntity,
       NodeAgentServerKeyEntity,
@@ -978,6 +990,8 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     UsageController,
     CustomerProfilesController,
     EmployeeProfileController,
+    UserNotificationPreferencesController,
+    BillingInAppNotificationsController,
     CustomerAutoBillingController,
     ProjectsController,
     AdminProjectsController,
@@ -1588,7 +1602,11 @@ import { VehiclesService } from './vehicles/services/vehicles.service';
     BillingCostCentersActionSource,
     BillingVehiclesActionSource,
     BillingSignaturesActionSource,
+    BillingServicesActionSource,
     BillingActionCenterRegistrar,
+    UserNotificationPreferencesRepository,
+    BillingNotificationsGateway,
+    BillingInAppNotificationRegistrar,
     TenantUserGuard,
     {
       provide: APP_GUARD,

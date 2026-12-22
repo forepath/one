@@ -7,7 +7,8 @@ import {
   ServiceTypesService,
   type AddonResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { toggleChildAddon, toggleMandatoryChildAddon } from '../shared/child-addons-picker/child-addon-selection';
 import { isMeterDraftRow } from '../shared/meter-attachments/meter-attachments';
@@ -52,8 +53,23 @@ describe('AddonsPageComponent (data list)', () => {
   };
   let facade: Record<string, jest.Mock>;
   let component: AddonsPageComponent;
+  let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let creating$: BehaviorSubject<boolean>;
+  let deleting$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    creating$ = new BehaviorSubject(false);
+    deleting$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     service = {
       listAddons: jest.fn(() => of([addon('a1'), addon('a2'), addon('a3', false)])),
       updateAddon: jest.fn(),
@@ -72,10 +88,11 @@ describe('AddonsPageComponent (data list)', () => {
     facade = {
       getActiveAddons$: jest.fn(() => of([addon('a1'), addon('a2'), addon('a4')])),
       getAddonsLoadingAny$: jest.fn(() => of(false)),
-      getAddonsCreating$: jest.fn(() => of(false)),
+      getAddonsCreating$: jest.fn(() => creating$),
       getAddonsUpdating$: jest.fn(() => of(false)),
-      getAddonsDeleting$: jest.fn(() => of(false)),
+      getAddonsDeleting$: jest.fn(() => deleting$),
       getAddonsError$: jest.fn(() => of(null)),
+      getAddonsMutationError$: jest.fn(() => mutationError$),
       loadAddons: jest.fn(),
       createAddon: jest.fn(),
       updateAddon: jest.fn(),
@@ -84,6 +101,7 @@ describe('AddonsPageComponent (data list)', () => {
       providers: [
         { provide: AddonsFacade, useValue: facade },
         { provide: AddonsService, useValue: service },
+        { provide: NotifyService, useValue: notify },
         { provide: MetersFacade, useValue: { getActiveMeters$: () => of([]), loadMeters: jest.fn() } },
         {
           provide: ServiceTypesFacade,
@@ -151,11 +169,26 @@ describe('AddonsPageComponent (data list)', () => {
     component.selected.set(['a1', 'a2']);
     await component.deleteSelected();
     expect(service.deleteAddon).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result).toHaveBeenLastCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/1 done.*1 not allowed/) }),
+    );
     // The shown page is reloaded (not the full list).
     expect(service.listAddons).toHaveBeenLastCalledWith({ search: undefined, limit: 26, offset: 0 });
     expect(facade['loadAddons']).not.toHaveBeenCalled();
+  });
+
+  it('toasts a failed delete (load errors stay in the table) and a successful create', () => {
+    component.ngOnInit();
+
+    deleting$.next(true);
+    mutationError$.next('Add-on is in use');
+    deleting$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Add-on is in use');
+
+    mutationError$.next(null);
+    creating$.next(true);
+    creating$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Add-on created.');
   });
 
   it('loads only the shown page (limit page size + 1 for hasNext) and passes the search to the API', async () => {

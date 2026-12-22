@@ -35,7 +35,7 @@
       </fpc-empty-state>
     }
   } @else {
-    @if (error() && !conflict()) {
+    @if (error()) {
       <fpc-alert variant="danger" [flush]="true" [dismissible]="true" [message]="error()" (closed)="onDismissError()" />
     }
 
@@ -181,6 +181,7 @@
               <div class="d-flex flex-column gap-3">
                 @if (executionLocked()) {
                   <fpc-alert
+                    flush
                     variant="secondary"
                     i18n-message="@@featureChatPlans-executedHint"
                     message="This plan has been executed and is read-only. The version below is what the agent implemented."
@@ -188,6 +189,7 @@
                   />
                 } @else if (drafting()) {
                   <fpc-alert
+                    flush
                     variant="info"
                     i18n-message="@@featureChatPlans-draftingHint"
                     message="The agent is working on this plan. You can edit it once the draft is ready."
@@ -195,22 +197,26 @@
                   />
                 }
                 @if (conflict()) {
-                  <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-0" role="alert">
-                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-                    <span class="flex-grow-1">{{ error() }}</span>
-                    <fpc-button variant="warning" (clicked)="onDiscard()" data-testid="chat-plan-reload">
+                  <fpc-alert flush variant="warning" [message]="mutationError()" data-testid="chat-plan-conflict">
+                    <fpc-button
+                      fpcAlertActions
+                      variant="warning"
+                      (clicked)="onDiscard()"
+                      data-testid="chat-plan-reload"
+                    >
                       <span i18n="@@featureChatPlans-reloadLatest">Load latest version</span>
                     </fpc-button>
-                  </div>
+                  </fpc-alert>
                 } @else if (changedWhileEditing()) {
                   <fpc-alert
+                    flush
                     variant="warning"
                     i18n-message="@@featureChatPlans-changedWhileEditing"
                     message="This plan changed after you started editing. Saving is refused until you load the latest version."
                   />
                 }
                 @if (plan.failureMessage && plan.status === 'failed') {
-                  <fpc-alert variant="danger" [message]="plan.failureMessage" />
+                  <fpc-alert flush variant="danger" [message]="plan.failureMessage" />
                 }
 
                 @if (openPlanEditable()) {

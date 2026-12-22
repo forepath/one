@@ -29,6 +29,8 @@ export interface ProjectMilestonesState {
   loading: boolean;
   saving: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialProjectMilestonesState: ProjectMilestonesState = {
@@ -37,6 +39,7 @@ export const initialProjectMilestonesState: ProjectMilestonesState = {
   loading: false,
   saving: false,
   error: null,
+  mutationError: null,
 };
 
 export const projectMilestonesReducer = createReducer(
@@ -56,7 +59,7 @@ export const projectMilestonesReducer = createReducer(
   on(createProjectMilestone, updateProjectMilestone, lockProjectMilestone, deleteProjectMilestone, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
   })),
   on(createProjectMilestoneSuccess, (state, { milestone }) => ({
     ...state,
@@ -80,7 +83,7 @@ export const projectMilestonesReducer = createReducer(
     updateProjectMilestoneFailure,
     lockProjectMilestoneFailure,
     deleteProjectMilestoneFailure,
-    (state, { error }) => ({ ...state, saving: false, error }),
+    (state, { error }) => ({ ...state, saving: false, mutationError: error }),
   ),
   on(projectBoardMilestoneUpsert, (state, { milestone }) => ({
     ...state,

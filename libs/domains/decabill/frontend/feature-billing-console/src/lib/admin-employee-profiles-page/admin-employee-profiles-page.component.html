@@ -2,28 +2,6 @@
   <div class="admin-profiles-container border-top d-flex flex-column flex-grow-1 min-h-0">
     <fpc-page-header [title]="pageTitle" />
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="admin-employee-profiles-bulk-result"
-      />
-    }
-
-    @if (revalueResult(); as message) {
-      <fpc-alert
-        [flush]="true"
-        variant="success"
-        [message]="message"
-        [dismissible]="true"
-        (closed)="revalueResult.set(null)"
-        data-testid="admin-employee-profiles-revalue-result"
-      />
-    }
-
     <!-- One data list: State (complete), Employee, facts; context menu Custom data / Edit / Delete / Copy ID; bulk Delete. -->
     <fpc-data-table
       class="flex-grow-1 min-h-0"
@@ -113,6 +91,9 @@
   i18n-title="@@featureAdminEmployeeProfiles-createTitle"
   title="Create employee profile"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
   <ng-container
     *ngTemplateOutlet="
       profileFields;
@@ -155,6 +136,9 @@
   i18n-title="@@featureAdminEmployeeProfiles-editTitle"
   title="Edit employee profile"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
   <ng-container
     *ngTemplateOutlet="profileFields; context: { form: editForm, prefix: 'edit', identityTop: editIdentityFields }"
   ></ng-container>
@@ -207,6 +191,9 @@
   [busy]="(deleting$ | async) === true"
   (confirmed)="confirmDelete()"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
   <p i18n="@@featureAdminEmployeeProfiles-deleteConfirm">
     Delete this employee profile? Its employee number is not assigned again.
   </p>
@@ -222,6 +209,9 @@
   i18n-title="@@featureAdminEmployeeProfiles-customDataTitle"
   title="Custom data"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-employee-profiles-mutation-error" />
+  }
   @if (customDataProfile) {
     <fpc-item-card
       class="d-block mb-3"
@@ -313,7 +303,7 @@
       </fpc-item-card>
     }
     @if (revalueError(); as error) {
-      <fpc-alert variant="danger" [message]="error" data-testid="admin-employee-profiles-revalue-error" />
+      <fpc-alert flush variant="danger" [message]="error" data-testid="admin-employee-profiles-revalue-error" />
     }
     <fpc-item-card
       class="d-block"

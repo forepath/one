@@ -15,7 +15,7 @@
         </div>
       } @else if (fatalError(); as message) {
         <h2 class="section__column-title mb-4" i18n="@@featureAppAuthorize-errorTitle">Authorization failed</h2>
-        <fpc-alert variant="danger" [message]="message" data-testid="app-authorize-fatal" />
+        <fpc-alert flush variant="danger" [message]="message" data-testid="app-authorize-fatal" />
       } @else if (info(); as request) {
         <div class="d-flex align-items-center gap-3 mb-4">
           <div
@@ -46,7 +46,7 @@
         }
 
         @if (error(); as message) {
-          <fpc-alert variant="danger" [message]="message" data-testid="app-authorize-error" />
+          <fpc-alert flush variant="danger" [message]="message" data-testid="app-authorize-error" />
         }
 
         <div class="border rounded-3 mb-3">

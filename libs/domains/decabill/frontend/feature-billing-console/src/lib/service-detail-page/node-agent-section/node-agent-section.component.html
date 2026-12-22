@@ -64,10 +64,7 @@
     <!-- Facts in the padded body (the panel is flush); the operations follow below the panel. -->
     <div class="node-agent__body">
       @if (error(); as message) {
-        <fpc-alert variant="danger" [message]="message" />
-      }
-      @if (notice(); as message) {
-        <fpc-alert variant="info" [message]="message" />
+        <fpc-alert flush variant="danger" [message]="message" />
       }
 
       @if (loading() && !detail()) {

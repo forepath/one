@@ -26,6 +26,17 @@ info:
     `billing/containerManagerUpdate` on room `subscription:{id}:container-manager` is documented below
     so clients can adopt push when the gateway emits it; until then, treat REST as the source of truth.
 
+    **Notifications:** namespace `socket/notifications` (`NOTIFICATIONS_WEBSOCKET_NAMESPACE`) pushes the console's live
+    notifications (toasts and notification center) as `notification` events. Any interactive console session of the
+    handshake tenant (customers included); personal access tokens, app tokens, the static API key and locked accounts
+    are refused. The server joins the socket to its rooms (own account, own customer profile, admins / managers and,
+    with the "customer events" preference of `GET/PATCH /notification-preferences`, customer events); the namespace
+    accepts no inbound events. Sessions are re-validated every 60 s and on role, profile or preference changes. Events
+    carry ids, names and counts only: clients render title and message from `type` and `params` (`defaultMessage` is
+    the plain-text fallback of module notices, `addon.notice`). Events are also stored per recipient (30 days, at most
+    500 per user; `GET /in-app-notifications`); read / remove / clear changes and resolutions (the condition of a
+    problem event cleared) are pushed to all the user's sockets as `notificationState`.
+
     **Node agents:** namespace `socket/node-agents` (`NODE_AGENT_WEBSOCKET_NAMESPACE`) is used only by the Decabill
     node agent on provisioned servers, never by browsers or API clients: user sessions, personal access tokens and API
     keys are refused. The handshake `auth` is a signed connect (`v`, `tenantId`, `nodeId`, `ts`, `nonce`,
@@ -49,6 +60,12 @@ servers:
     host: localhost:3200
     protocol: ws
     description: Socket.IO namespace /socket/inventory (INVENTORY_WEBSOCKET_NAMESPACE) on shared PORT
+  notifications:
+    host: localhost:3200
+    protocol: ws
+    description: >-
+      Socket.IO namespace /socket/notifications (NOTIFICATIONS_WEBSOCKET_NAMESPACE) on shared PORT; interactive console
+      sessions only
   nodeAgents:
     host: localhost:3200
     protocol: ws
@@ -115,6 +132,20 @@ channels:
     messages:
       cartUpdatedEvent:
         $ref: '#/components/messages/CartUpdated'
+  notifications/notification:
+    address: notifications/notification
+    description: One live notification for the socket's account (server to client only).
+    messages:
+      notificationEvent:
+        $ref: '#/components/messages/InAppNotification'
+  notifications/notificationState:
+    address: notifications/notificationState
+    description: >-
+      A change of the user's stored notifications (marked read, removed, cleared) in another tab or device (server to
+      client only).
+    messages:
+      notificationStateEvent:
+        $ref: '#/components/messages/InAppNotificationState'
   billing/error:
     address: billing/error
     messages:
@@ -309,6 +340,14 @@ operations:
     action: receive
     channel:
       $ref: '#/channels/billing~1cartUpdated'
+  serverEmitsNotification:
+    action: receive
+    channel:
+      $ref: '#/channels/notifications~1notification'
+  serverEmitsNotificationState:
+    action: receive
+    channel:
+      $ref: '#/channels/notifications~1notificationState'
   serverBillingError:
     action: receive
     channel:
@@ -653,6 +692,65 @@ components:
       payload:
         type: object
         description: No fields; the room is derived from the authenticated user and the handshake tenant.
+    InAppNotification:
+      name: notification
+      contentType: application/json
+      payload:
+        type: object
+        required: [id, type, severity, occurredAt, params, source]
+        properties:
+          id:
+            type: string
+            description: Unique event id (dedupes the same event in several tabs)
+          type:
+            type: string
+            description: >-
+              Event type, e.g. `antivirus_threat.detected`, `payment.failed`, `node_agent.offline` or `addon.notice`
+          severity:
+            type: string
+            enum: [success, info, warning, danger]
+          occurredAt:
+            type: string
+            format: date-time
+          params:
+            type: object
+            description: Ids, names, numbers and codes only (string, number, boolean or null values)
+            additionalProperties: true
+          source:
+            type: string
+            description: '`platform` for core events, the module key for module notices'
+          defaultMessage:
+            type: object
+            description: Plain-text fallback of module notices
+            properties:
+              en:
+                type: string
+              de:
+                type: string
+          resolveKey:
+            type: string
+            description: >-
+              Problem events only: key of the condition (`<event or notice code>:<target id>`); a later
+              `notificationState` with action `resolved` lists the stored notifications it ended
+    InAppNotificationState:
+      name: notificationState
+      contentType: application/json
+      payload:
+        type: object
+        required: [action]
+        properties:
+          action:
+            type: string
+            enum: [read, read_all, removed, cleared, resolved]
+            description: >-
+              `resolved`: the condition of problem notifications cleared (e.g. the node agent is online again); they
+              are marked resolved and read
+          ids:
+            type: array
+            description: Affected notification ids (`read`, `removed` and `resolved`)
+            items:
+              type: string
+              format: uuid
     CartUpdated:
       name: CartUpdated
       contentType: application/json

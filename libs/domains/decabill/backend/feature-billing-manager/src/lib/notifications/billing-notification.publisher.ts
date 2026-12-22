@@ -187,11 +187,12 @@ export function letterEventTypeForStatus(status: string): LetterWebhookEventType
 /** Generic spool job failure codes (never provider or exception text). */
 export type SpoolJobFailureCode = 'no_handler' | 'permanent_error' | 'retries_exhausted';
 
-/** Observer of published billing events (event type, tenant scope, webhook payload). */
+/** Observer of published billing events (event type, tenant scope, webhook payload, owning customer user id). */
 export type BillingNotificationListener = (
   type: BillingNotificationEventType,
   scopeKey: string,
   data: Readonly<Record<string, unknown>>,
+  clientId?: string,
 ) => void;
 
 @Injectable()
@@ -222,7 +223,7 @@ export class BillingNotificationPublisher implements IIdentityNotificationPublis
 
     for (const listener of this.listeners) {
       try {
-        listener(type, scopeKey, data);
+        listener(type, scopeKey, data, clientId);
       } catch {
         // Observers are best effort.
       }

@@ -2,22 +2,6 @@
   @if (error(); as message) {
     <fpc-alert [flush]="true" variant="danger" [message]="message" />
   }
-  @if (notice(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [dismissible]="true"
-      [message]="message"
-      (closed)="notice.set(null)"
-      data-testid="dns-manager-notice"
-    />
-  }
-  @if (mutationError(); as err) {
-    @if (!recordOpen() && !addDomainOpen() && !removeGrantOpen() && !deleteRecordOpen()) {
-      <fpc-alert [flush]="true" variant="danger" [message]="err" />
-    }
-  }
-
   @if (overview(); as o) {
     <!-- Title bar like the other tabs' sections: zone picker and zone actions on the right. -->
     <fpc-lane-header class="dns-manager-tab__header" flush data-testid="dns-manager-grants">
@@ -203,7 +187,7 @@
   data-testid="dns-record-modal"
 >
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -294,7 +278,7 @@
     <p i18n="@@featureDnsManager-deleteRecordMessage">Delete the {{ record.type }} record {{ record.name }}?</p>
   }
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button
@@ -441,7 +425,7 @@
     }
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     @switch (addKind()) {
@@ -493,7 +477,7 @@
     }
   }
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button

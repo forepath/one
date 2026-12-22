@@ -1,0 +1,9 @@
+{
+  "name": "shared-frontend-data-access-notification-center",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/shared/frontend/data-access-notification-center/src",
+  "prefix": "shared",
+  "projectType": "library",
+  "tags": ["domain:shared", "scope:frontend", "type:data-access"],
+  "targets": {}
+}

@@ -71,6 +71,7 @@ import {
   selectUser,
   selectUsers,
   selectUsersError,
+  selectUsersMutationError,
   selectUsersLoading,
 } from './authentication.selectors';
 import type {
@@ -116,6 +117,7 @@ export class AuthenticationFacade {
   readonly users$: Observable<UserResponseDto[]> = this.store.select(selectUsers);
   readonly usersLoading$: Observable<boolean> = this.store.select(selectUsersLoading);
   readonly usersError$: Observable<string | null> = this.store.select(selectUsersError);
+  readonly usersMutationError$: Observable<string | null> = this.store.select(selectUsersMutationError);
   readonly creatingUser$: Observable<boolean> = this.store.select(selectCreatingUser);
   readonly updatingUser$: Observable<boolean> = this.store.select(selectUpdatingUser);
   readonly deletingUser$: Observable<boolean> = this.store.select(selectDeletingUser);

@@ -82,6 +82,7 @@ import {
 } from '@forepath/agenstra/frontend/data-access-agent-console';
 import { AgentConfigEditorComponent } from '@forepath/agenstra/frontend/feature-agent-config';
 import { ENVIRONMENT, type Environment } from '@forepath/agenstra/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FPC_DEFAULT_PAGE_SIZE,
   FpcAlertComponent,
@@ -235,6 +236,7 @@ import { AgentChatTodosExpandCoordinator } from './agent-chat-todos-expand.coord
 import { mergeTicketAutomationChatCardPayload } from './chat-automation-card-merge';
 import { sanitizeAndTrustMarkdownHtml } from './chat-markdown-html';
 import { formatUserChatMessageHtml } from './chat-message-html';
+import { registerChatMutationFeedback } from './chat-mutation-feedback';
 import {
   chatPlanStateBadgeColor as chatPlanStateBadgeColorFn,
   chatPlanStateLabel as chatPlanStateLabelFn,
@@ -382,6 +384,7 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
   private readonly socketsFacade = inject(ContainerSocketFacade);
   private readonly chatTimelineFacade = inject(ChatTimelineFacade);
   private readonly chatSessionsFacade = inject(ChatSessionsFacade);
+  private readonly notify = inject(NotifyService);
   protected readonly notificationsFacade = inject(NotificationsFacade);
   private readonly environmentProgressFacade = inject(EnvironmentProgressFacade);
   private readonly statsFacade = inject(StatsFacade);
@@ -1802,6 +1805,32 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
 
       return this.chatSessionsFacade.isDeletingChatSession$(clientId, agent.id, chatId);
     }),
+  );
+
+  /** Failure of the last delete of the chat session in the delete dialog. */
+  private readonly chatSessionDeleteError$: Observable<string | null> = combineLatest([
+    this.activeClientId$,
+    this.selectedAgent$,
+    toObservable(this.chatSessionToDeleteId),
+  ]).pipe(
+    switchMap(([clientId, agent, chatId]) =>
+      clientId && agent && chatId
+        ? this.chatSessionsFacade.getChatSessionMutationError$(clientId, agent.id, chatId)
+        : of(null),
+    ),
+  );
+
+  /** Failure of the last rename of the chat session in the rename dialog. */
+  private readonly chatSessionRenameError$: Observable<string | null> = combineLatest([
+    this.activeClientId$,
+    this.selectedAgent$,
+    toObservable(this.chatSessionToRenameId),
+  ]).pipe(
+    switchMap(([clientId, agent, chatId]) =>
+      clientId && agent && chatId
+        ? this.chatSessionsFacade.getChatSessionMutationError$(clientId, agent.id, chatId)
+        : of(null),
+    ),
   );
 
   readonly chatSessionUpdating$: Observable<boolean> = combineLatest([
@@ -4910,6 +4939,27 @@ export class AgentConsoleChatComponent implements OnInit, AfterViewChecked, OnDe
       error$: this.autonomyFacade.error$,
       open: this.ticketAutonomyModalOpen,
       destroyRef: this.destroyRef,
+    });
+    registerChatMutationFeedback({
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      createWorkspace: { loading$: this.addClientSubmitting$, error$: this.clientsError$ },
+      updateWorkspace: { loading$: this.clientsUpdating$, error$: this.clientsError$ },
+      deleteWorkspace: { loading$: this.clientsDeleting$, error$: this.clientsError$ },
+      createEnvironment: {
+        loading$: this.agentsCreating$,
+        error$: this.agentsError$,
+        inline: () => this.addAgentModalOpen(),
+      },
+      updateEnvironment: { loading$: this.agentsUpdating$, error$: this.agentsError$ },
+      deleteEnvironment: { loading$: this.agentsDeleting$, error$: this.agentsError$ },
+      renameChat: { loading$: this.chatSessionUpdating$, error$: this.chatSessionRenameError$ },
+      deleteChat: { loading$: this.chatSessionDeleting$, error$: this.chatSessionDeleteError$ },
+      saveAutonomy: {
+        loading$: this.autonomyFacade.saving$,
+        error$: this.autonomyFacade.error$,
+        inline: () => this.ticketAutonomyModalOpen(),
+      },
     });
   }
 

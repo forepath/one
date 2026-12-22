@@ -15,6 +15,7 @@ export const selectAdminOffersRevoking = createSelector(selectAdminOffersState, 
 export const selectAdminOffersResponding = createSelector(selectAdminOffersState, (state) => state.responding);
 export const selectAdminOffersInvoicing = createSelector(selectAdminOffersState, (state) => state.invoicing);
 export const selectAdminOffersError = createSelector(selectAdminOffersState, (state) => state.error);
+export const selectAdminOffersMutationError = createSelector(selectAdminOffersState, (state) => state.mutationError);
 
 export const selectAdminOfferStatistics = createSelector(selectAdminOffersState, (state) => state.statistics);
 export const selectAdminOfferStatisticsLoading = createSelector(

@@ -7,12 +7,15 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { BillingEmailPublisher } from '../../../email/billing-email.publisher';
 import type { SubscriptionAddonEntity } from '../../../entities/subscription-addon.entity';
 import { ProvisioningStatus, type SubscriptionItemEntity } from '../../../entities/subscription-item.entity';
 import type { SubscriptionEntity } from '../../../entities/subscription.entity';
+import { antivirusThreatResolveKey } from '../../../notifications/billing-in-app-notification.rules';
+import { BillingNotificationSinkService } from '../../../notifications/billing-notification-sink.service';
 import { BillingNotificationPublisher } from '../../../notifications/billing-notification.publisher';
 import { ServicePlansRepository } from '../../../repositories/service-plans.repository';
 import { SubscriptionAddonsRepository } from '../../../repositories/subscription-addons.repository';
@@ -60,6 +63,14 @@ import type {
 import type { AntivirusScanEntity, AntivirusScanFinding, AntivirusScanStatus } from '../entities/antivirus-scan.entity';
 import { AntivirusScanAlreadyRunningError, AntivirusScansRepository } from '../repositories/antivirus-scans.repository';
 import { AntivirusSummariesRepository } from '../repositories/antivirus-summaries.repository';
+import {
+  ANTIVIRUS_THREATS_RECOVERY,
+  ANTIVIRUS_THREATS_RESOLVED_CODE,
+  antivirusSignaturesOutdated,
+  antivirusStateNotices,
+  antivirusStateResolutions,
+  type AntivirusNoticeState,
+} from '../utils/antivirus-notices.utils';
 import {
   type AntivirusHostReport,
   type AntivirusHostScan,
@@ -235,6 +246,7 @@ export class AntivirusService {
     private readonly summariesRepository: AntivirusSummariesRepository,
     private readonly host: AntivirusHostService,
     private readonly setup: AntivirusSetupService,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   // ---- Overview and scans ----
@@ -435,6 +447,7 @@ export class AntivirusService {
         state: 'missing',
         handledAt: new Date().toISOString(),
       });
+      await this.resolveThreatsIfClear(ctx.item);
       throw new ConflictException('The file no longer exists on the server');
     }
 
@@ -453,6 +466,7 @@ export class AntivirusService {
       handledAt: new Date().toISOString(),
     });
     await this.recordAction(ctx, options, { action, resourceType: 'finding', resourceId: finding.id });
+    await this.resolveThreatsIfClear(ctx.item);
 
     return actionResponse(action);
   }
@@ -512,6 +526,7 @@ export class AntivirusService {
 
     await this.updateFindingsOfQuarantineEntry(ctx.item.id, entryId, action);
     await this.recordAction(ctx, options, { action, resourceType: 'quarantine', resourceId: entryId });
+    await this.resolveThreatsIfClear(ctx.item);
 
     return actionResponse(action);
   }
@@ -730,18 +745,59 @@ export class AntivirusService {
 
   private async persistSummary(item: SubscriptionItemEntity, report: AntivirusHostReport): Promise<void> {
     const daily = report.status.databases.find((db) => db.name === 'daily');
+    const previous = await this.summariesRepository.findByItemId(item.id);
+    const collectedAt = new Date();
+    const signaturesUpdatedAt = daily?.updatedAt ? new Date(daily.updatedAt) : null;
+    const daemonExpected = report.status.scannerMode === 'daemon';
 
     await this.summariesRepository.upsert({
       itemId: item.id,
       subscriptionId: item.subscriptionId,
+      daemonExpected,
       installed: report.status.installed,
       engineVersion: report.status.engineVersion,
       signatureVersion: daily?.version ?? null,
-      signaturesUpdatedAt: daily?.updatedAt ? new Date(daily.updatedAt) : null,
+      signaturesUpdatedAt,
       daemonActive: report.status.daemonActive,
       quarantineCount: report.status.quarantineCount,
-      lastCollectedAt: new Date(),
+      lastCollectedAt: collectedAt,
     });
+
+    // `addon.notice` on state transitions only (scanner stopped in daemon mode, signatures became outdated), and their
+    // resolutions on the way back (scanner running again, signatures fresh again).
+    const before: AntivirusNoticeState | null = previous
+      ? {
+          installed: previous.installed,
+          daemonActive: previous.daemonActive,
+          signaturesUpdatedAt: previous.signaturesUpdatedAt,
+          collectedAt: new Date(previous.lastCollectedAt),
+          daemonExpected: previous.daemonExpected,
+        }
+      : null;
+    const after: AntivirusNoticeState = {
+      installed: report.status.installed,
+      daemonActive: report.status.daemonActive,
+      signaturesUpdatedAt,
+      collectedAt,
+      daemonExpected,
+    };
+    const notify = this.notificationSink?.forModule(ANTIVIRUS_MODULE_KEY, {
+      subscriptionId: item.subscriptionId,
+      itemId: item.id,
+    });
+
+    for (const notice of antivirusStateNotices(before, after, { daemonExpected })) {
+      notify?.(notice);
+    }
+
+    for (const resolution of antivirusStateResolutions(before, after, { daemonExpected })) {
+      notify?.resolve?.(resolution);
+    }
+
+    // The action center derives "scanner down" / "signatures outdated" from the summary: refresh on changes only.
+    if (!before || antivirusToDoState(before) !== antivirusToDoState(after)) {
+      this.notificationSink?.signalStateChange();
+    }
   }
 
   /**
@@ -867,6 +923,40 @@ export class AntivirusService {
     }
 
     await this.publishScanResult(item, subscription, row);
+
+    // A clean scan can end the threat condition (a later full scan supersedes earlier findings). Scans that found
+    // something never do: their findings may not be readable (yet).
+    if (status === 'completed' && total === 0) {
+      await this.resolveThreatsIfClear(item);
+    }
+  }
+
+  /**
+   * Ends the threat condition of a service once no open findings remain (see `AntivirusScansRepository.hasOpenFindings`): the stored
+   * `antivirus_threat.detected` notifications turn resolved, with a recovery notice. Best effort.
+   */
+  private async resolveThreatsIfClear(item: SubscriptionItemEntity): Promise<void> {
+    if (!this.notificationSink) {
+      return;
+    }
+
+    try {
+      if (await this.scansRepository.hasOpenFindings(item.id)) {
+        return;
+      }
+
+      await this.notificationSink.resolveServiceCondition(ANTIVIRUS_MODULE_KEY, antivirusThreatResolveKey(item.id), {
+        subscriptionId: item.subscriptionId,
+        itemId: item.id,
+        recoveryCode: ANTIVIRUS_THREATS_RESOLVED_CODE,
+        recovery: ANTIVIRUS_THREATS_RECOVERY,
+      });
+      this.notificationSink.signalStateChange();
+    } catch (error: unknown) {
+      this.logger.warn(
+        `Antivirus threat resolution failed for item ${item.id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   private async readFindings(
@@ -1161,4 +1251,11 @@ function sanitizeOutput(raw: string | undefined): string {
       .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '')
       .slice(-16_000)
   );
+}
+
+/** Fingerprint of the summary fields the action center reads (scanner down, signatures outdated). */
+function antivirusToDoState(state: AntivirusNoticeState): string {
+  const scannerDown = state.installed && state.daemonExpected === true && !state.daemonActive;
+
+  return `${scannerDown}:${antivirusSignaturesOutdated(state)}`;
 }

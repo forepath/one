@@ -1,6 +1,6 @@
 <fpc-modal [(open)]="open" size="lg" [scrollable]="true" [title]="title()">
   @if (error()) {
-    <fpc-alert variant="danger" class="mb-3" [message]="error()" />
+    <fpc-alert flush variant="danger" [message]="error()" />
   }
   @if (workflow(); as wf) {
     <fpc-item-card

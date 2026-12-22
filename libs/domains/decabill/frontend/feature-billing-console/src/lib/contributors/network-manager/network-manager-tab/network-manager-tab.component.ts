@@ -11,8 +11,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -43,6 +44,7 @@ import {
   type FpcTableColumn,
 } from '@forepath/shared/frontend/ui-components';
 
+import { toastContributorFeedback } from '../../contributor-feedback';
 import type {
   NetworkAddress,
   NetworkChange,
@@ -124,6 +126,7 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
 
   private readonly facade = inject(NetworkManagerFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private enteredKey = '';
 
   readonly formatBytes = formatBytes;
@@ -140,7 +143,6 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
   readonly pendingChange = toSignal(this.facade.pendingChange$, { initialValue: null });
   readonly toolingRequested = toSignal(this.facade.toolingRequested$, { initialValue: false });
-  readonly actionError = toSignal(this.facade.actionError$, { initialValue: null as string | null });
   readonly lastChange = toSignal(this.facade.lastChange$, { initialValue: null });
   readonly writable = toSignal(this.facade.writable$, { initialValue: false });
 
@@ -542,6 +544,24 @@ export class NetworkManagerTabComponent implements OnInit, OnChanges {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.facade.clear());
+    // Failed changes / tooling requests and finished changes are toasts; a pending rollback stays inline (state).
+    toastContributorFeedback({
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      error$: this.facade.actionError$,
+      clear: () => this.facade.dismissNotice(),
+    });
+    this.facade.lastChange$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+      if (change?.status === 'applied') {
+        this.notify.success($localize`:@@featureNetworkManager-changeApplied:The change was applied.`);
+        this.facade.dismissNotice();
+      } else if (change?.status === 'rolled_back') {
+        this.notify.error(
+          $localize`:@@featureNetworkManager-noticeRolledBack:The server could not be reached after the change, so it restored the previous state.`,
+        );
+        this.facade.dismissNotice();
+      }
+    });
   }
 
   ngOnInit(): void {

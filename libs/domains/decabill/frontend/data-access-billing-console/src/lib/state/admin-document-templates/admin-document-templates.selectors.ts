@@ -30,6 +30,11 @@ export const selectAdminDocumentTemplatesError = createSelector(
   selectAdminDocumentTemplatesState,
   (state) => state.error,
 );
+
+export const selectAdminDocumentTemplatesMutationError = createSelector(
+  selectAdminDocumentTemplatesState,
+  (state) => state.mutationError,
+);
 export const selectSelectedAdminDocumentTemplate = createSelector(
   selectAdminDocumentTemplatesState,
   (state) => state.selected,

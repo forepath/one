@@ -4,7 +4,8 @@ import {
   MetersService,
   type MeterResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { MetersPageComponent } from './meters-page.component';
 
@@ -25,8 +26,23 @@ describe('MetersPageComponent (data list)', () => {
   let service: { listMeters: jest.Mock; updateMeter: jest.Mock; deleteMeter: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: MetersPageComponent;
+  let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let creating$: BehaviorSubject<boolean>;
+  let deleting$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    creating$ = new BehaviorSubject(false);
+    deleting$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     service = {
       listMeters: jest.fn(() => of([meter('m1'), meter('m2'), meter('m3', false)])),
       updateMeter: jest.fn(),
@@ -34,16 +50,18 @@ describe('MetersPageComponent (data list)', () => {
     };
     facade = {
       getMetersLoadingAny$: jest.fn(() => of(false)),
-      getMetersCreating$: jest.fn(() => of(false)),
+      getMetersCreating$: jest.fn(() => creating$),
       getMetersUpdating$: jest.fn(() => of(false)),
-      getMetersDeleting$: jest.fn(() => of(false)),
+      getMetersDeleting$: jest.fn(() => deleting$),
       getMetersError$: jest.fn(() => of(null)),
+      getMetersMutationError$: jest.fn(() => mutationError$),
       loadMeters: jest.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
         { provide: MetersFacade, useValue: facade },
         { provide: MetersService, useValue: service },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new MetersPageComponent());
@@ -85,8 +103,9 @@ describe('MetersPageComponent (data list)', () => {
 
     expect(service.updateMeter).toHaveBeenCalledTimes(2);
     expect(service.updateMeter).toHaveBeenCalledWith('m1', { isActive: false });
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result).toHaveBeenLastCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/1 done.*1 not allowed/) }),
+    );
     expect(component.selected()).toEqual([]);
     expect(service.listMeters).toHaveBeenCalledTimes(2);
     expect(facade['loadMeters']).not.toHaveBeenCalled();
@@ -101,7 +120,21 @@ describe('MetersPageComponent (data list)', () => {
     await component.deleteSelected();
 
     expect(service.deleteMeter).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()).toEqual(expect.objectContaining({ tone: 'warning' }));
+    expect(notify.result).toHaveBeenLastCalledWith(expect.objectContaining({ tone: 'warning' }));
+  });
+
+  it('toasts a failed delete (load errors stay in the table) and a successful create', () => {
+    component.ngOnInit();
+
+    deleting$.next(true);
+    mutationError$.next('Meter is in use');
+    deleting$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Meter is in use');
+
+    mutationError$.next(null);
+    creating$.next(true);
+    creating$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Meter created.');
   });
 
   it('sends the explicit currency prices with create and edit (empty rows stay derived)', () => {

@@ -23,7 +23,7 @@
 
 <fpc-modal [(open)]="modalOpen" size="lg" [title]="editing ? editTitle : createTitle" data-testid="employee-time-modal">
   @if (error(); as message) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
   <fpc-item-card class="d-block mb-3" title="Time" i18n-title="@@featureProjectDetail-createTimeTimeCardTitle">
     <div class="row g-3">
@@ -115,6 +115,6 @@
     </p>
   }
   @if (error(); as message) {
-    <fpc-alert class="d-block mt-2" variant="danger" [message]="message" />
+    <fpc-alert flush variant="danger" [message]="message" />
   }
 </fpc-confirm-dialog>

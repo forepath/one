@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, model, signa
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { VehiclesFacade } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -15,7 +16,7 @@ import {
 import { numberInputValue } from '../../optional-number-input.util';
 import { VehicleRecordSelectComponent } from '../vehicle-record-select/vehicle-record-select.component';
 import { VehicleSelectComponent } from '../vehicle-select/vehicle-select.component';
-import { textOrNull, tripTypeLabel, VEHICLE_TRIP_TYPES } from '../vehicles-ui';
+import { textOrNull, tripTypeLabel, VEHICLE_TRIP_TYPES, vehicleMutationSuccessMessage } from '../vehicles-ui';
 
 interface GpxForm {
   vehicleId: string | null;
@@ -68,6 +69,7 @@ export class VehicleGpxImportComponent {
   readonly vehicleId = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly title = $localize`:@@featureVehiclesGpx-title:Import GPX track`;
   readonly types = VEHICLE_TRIP_TYPES;
@@ -98,6 +100,7 @@ export class VehicleGpxImportComponent {
 
       if (last?.kind === 'importGpx' && this.submitted) {
         untracked(() => {
+          this.notify.success(vehicleMutationSuccessMessage(last.kind));
           this.submitted = false;
           this.open.set(false);
         });

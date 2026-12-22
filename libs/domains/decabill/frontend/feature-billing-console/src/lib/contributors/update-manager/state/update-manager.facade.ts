@@ -16,6 +16,7 @@ import {
 } from './update-manager.actions';
 import {
   selectUpdateManagerActionError,
+  selectUpdateManagerRunDetailError,
   selectUpdateManagerActiveRun,
   selectUpdateManagerError,
   selectUpdateManagerHistory,
@@ -49,6 +50,8 @@ export class UpdateManagerFacade {
   readonly loadingRunDetail$ = this.store.select(selectUpdateManagerLoadingRunDetail);
   readonly pendingAction$ = this.store.select(selectUpdateManagerPendingAction);
   readonly actionError$ = this.store.select(selectUpdateManagerActionError);
+  /** Load failure of the opened run (inline in the run section). */
+  readonly runDetailError$ = this.store.select(selectUpdateManagerRunDetailError);
   readonly rebootScheduledAt$ = this.store.select(selectUpdateManagerRebootScheduledAt);
   readonly error$ = this.store.select(selectUpdateManagerError);
 

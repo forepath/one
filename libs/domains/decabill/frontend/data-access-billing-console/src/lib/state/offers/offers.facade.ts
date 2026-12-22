@@ -27,6 +27,7 @@ import {
   selectOfferDetailById,
   selectOfferDetailsLoading,
   selectOffersError,
+  selectOffersMutationError,
   selectOffersPendingBadgeCount,
   selectOffersSummary,
   selectOffersSummaryError,
@@ -135,6 +136,11 @@ export class OffersFacade {
 
   getOffersError$(): Observable<string | null> {
     return this.store.select(selectOffersError);
+  }
+
+  /** Failure of the last accept / decline (`getOffersError$` covers loads only). */
+  getOffersMutationError$(): Observable<string | null> {
+    return this.store.select(selectOffersMutationError);
   }
 
   loadOfferDetails(offerId: string, options?: { silent?: boolean }): void {

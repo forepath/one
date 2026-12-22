@@ -143,6 +143,15 @@ Namespace: **`socket/projects`** (Umgebungsvariable: `PROJECTS_WEBSOCKET_NAMESPA
 
 Siehe **[Projekt-Board](../features/project-board.md)**.
 
+### Namespace für Live-Benachrichtigungen (`notifications`)
+
+| Richtung          | Ereignis            | Beschreibung                                                                                                                       |
+| ----------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Server zum Client | `notification`      | Eine Live-Benachrichtigung (`type`, `severity`, `params` mit IDs, Namen und Anzahlen, `defaultMessage`)                            |
+| Server zum Client | `notificationState` | Eine Änderung der gespeicherten Benachrichtigungen der Person (`{ action: 'read' \| 'read_all' \| 'removed' \| 'cleared', ids? }`) |
+
+Namespace: **`socket/notifications`** (Umgebungsvariable: `NOTIFICATIONS_WEBSOCKET_NAMESPACE`). Nur interaktive Konsolensitzungen (persönliche Zugriffstoken, App-Token und der statische API-Schlüssel werden abgelehnt); die Räume werden serverseitig zugewiesen. Admins und Manager schalten Kundenereignisse mit `GET` / `PATCH /notification-preferences`. Den gespeicherten Verlauf (30 Tage, höchstens 500 pro Person) liefern `GET /in-app-notifications`, `POST /in-app-notifications/read` und `DELETE /in-app-notifications[/{id}]` (Scopes `notifications:read` / `notifications:write`); siehe [Benachrichtigungen](../features/notifications.md#gespeicherter-verlauf).
+
 ## Die Spezifikationen verwenden
 
 ### Swagger Editor

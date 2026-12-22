@@ -7,7 +7,8 @@ import {
   SubscriptionsFacade,
   type PromotionRedemptionResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { PromotionsPageComponent } from './promotions-page.component';
 
@@ -39,15 +40,30 @@ const redemption = (id: string, status: string): PromotionRedemptionResponse =>
 describe('PromotionsPageComponent (data list)', () => {
   let component: PromotionsPageComponent;
   let promotions: Record<string, jest.Mock>;
+  let notify: Record<string, jest.Mock>;
+  let redeeming$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
-    promotions = stub() as Record<string, jest.Mock>;
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    redeeming$ = new BehaviorSubject(false);
+    promotions = stub({
+      getRedeeming$: jest.fn(() => redeeming$),
+      getRedeemError$: jest.fn(() => of(null)),
+    }) as Record<string, jest.Mock>;
     TestBed.configureTestingModule({
       providers: [
         DatePipe,
         { provide: PromotionsFacade, useValue: promotions },
         { provide: ServicePlansFacade, useValue: stub() },
         { provide: SubscriptionsFacade, useValue: stub() },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new PromotionsPageComponent());
@@ -59,6 +75,15 @@ describe('PromotionsPageComponent (data list)', () => {
     expect(component.activeTab()).toBe('history');
     component.onTabChange('bogus');
     expect(component.activeTab()).toBe('history');
+  });
+
+  it('toasts a successful redemption and closes the apply dialog', () => {
+    component.applyModalOpen.set(true);
+    redeeming$.next(true);
+    redeeming$.next(false);
+
+    expect(notify['success']).toHaveBeenCalledWith('Promotion code applied.');
+    expect(component.applyModalOpen()).toBe(false);
   });
 
   it('shows readable redemption states and the subscription number, never the subscription id', () => {

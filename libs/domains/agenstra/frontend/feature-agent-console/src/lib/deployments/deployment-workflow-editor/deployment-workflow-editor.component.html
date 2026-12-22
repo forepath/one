@@ -1,22 +1,17 @@
 <fpc-modal [(open)]="open" size="lg" [scrollable]="true" [title]="mode() === 'create' ? createTitle : editTitle">
   @if (error()) {
-    <fpc-alert variant="danger" class="mb-3" [message]="error()" />
+    <fpc-alert flush variant="danger" [message]="error()" />
   }
   @if (workflow()?.approvalStatus === 'pending') {
     <fpc-alert
+      flush
       variant="warning"
-      class="mb-3"
       [message]="pendingApprovalSaveHint"
       data-testid="deployment-editor-pending-approval"
     />
   }
   @if (!connectionsLoading() && connections().length === 0) {
-    <fpc-alert
-      variant="warning"
-      class="mb-3"
-      [message]="noConnectionsLabel"
-      data-testid="deployment-editor-no-connections"
-    />
+    <fpc-alert flush variant="warning" [message]="noConnectionsLabel" data-testid="deployment-editor-no-connections" />
   }
 
   <fpc-item-card

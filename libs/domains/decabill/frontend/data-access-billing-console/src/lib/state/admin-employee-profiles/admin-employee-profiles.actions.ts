@@ -71,3 +71,6 @@ export const saveAdminEmployeeProfileCustomDataFailure = createAction(
   '[AdminEmployeeProfiles] Save Custom Data Failure',
   props<{ error: string }>(),
 );
+
+/** Clears the last create / update / delete error (a dialog opens fresh). */
+export const clearAdminEmployeeProfilesMutationError = createAction('[AdminEmployeeProfiles] Clear Mutation Error');

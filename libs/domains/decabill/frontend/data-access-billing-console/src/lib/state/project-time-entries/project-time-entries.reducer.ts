@@ -51,6 +51,8 @@ export interface ProjectTimeEntriesState {
   loading: boolean;
   saving: boolean;
   error: string | null;
+  /** Failure of the last create / update / delete (shown as a toast); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 const initialTicketScope: ProjectTicketTimeEntriesScope = {
@@ -74,6 +76,7 @@ export const initialProjectTimeEntriesState: ProjectTimeEntriesState = {
   loading: false,
   saving: false,
   error: null,
+  mutationError: null,
 };
 
 export const projectTimeEntriesReducer = createReducer(
@@ -135,7 +138,7 @@ export const projectTimeEntriesReducer = createReducer(
   on(createProjectTimeEntry, updateProjectTimeEntry, deleteProjectTimeEntry, (state) => ({
     ...state,
     saving: true,
-    error: null,
+    mutationError: null,
     ticketScope: state.ticketScope.error ? { ...state.ticketScope, error: null } : state.ticketScope,
   })),
   on(createProjectTimeEntrySuccess, (state, { entry }) => ({
@@ -160,7 +163,7 @@ export const projectTimeEntriesReducer = createReducer(
     createProjectTimeEntryFailure,
     updateProjectTimeEntryFailure,
     deleteProjectTimeEntryFailure,
-    (state, { error }) => ({ ...state, saving: false, error }),
+    (state, { error }) => ({ ...state, saving: false, mutationError: error }),
   ),
   on(projectBoardTimeEntryUpsert, (state, { entry }) => {
     const idx = state.entries.findIndex((e) => e.id === entry.id);

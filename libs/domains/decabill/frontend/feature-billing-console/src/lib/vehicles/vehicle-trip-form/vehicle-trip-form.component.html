@@ -1,9 +1,10 @@
 <fpc-modal [(open)]="open" [title]="editing ? editTitle : createTitle" size="lg" data-testid="vehicle-trip-form-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   @if (billed) {
     <fpc-alert
+      flush
       variant="info"
       i18n-message="@@featureVehiclesTrip-billedHint"
       message="This trip is billed: times, odometer, trip type and project can no longer change."
@@ -11,6 +12,7 @@
   }
   @if (locked) {
     <fpc-alert
+      flush
       variant="warning"
       i18n-message="@@featureVehiclesTrip-lockedHint"
       message="The edit window of this trip has ended. Corrections need a reason and are kept in the revision history."

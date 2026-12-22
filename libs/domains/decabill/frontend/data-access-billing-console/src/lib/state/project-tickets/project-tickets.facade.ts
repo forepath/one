@@ -27,6 +27,7 @@ import {
   selectProjectTicketsComments,
   selectProjectTicketsDetail,
   selectProjectTicketsError,
+  selectProjectTicketsMutationError,
   selectProjectTicketsList,
   selectProjectTicketsLoadingDetail,
   selectProjectTicketsLoadingList,
@@ -49,6 +50,8 @@ export class ProjectTicketsFacade {
   readonly loadingDetail$ = this.store.select(selectProjectTicketsLoadingDetail);
   readonly saving$ = this.store.select(selectProjectTicketsSaving);
   readonly error$ = this.store.select(selectProjectTicketsError);
+  /** Failure of the last ticket create / update / delete / comment (`error$` covers loads only). */
+  readonly mutationError$ = this.store.select(selectProjectTicketsMutationError);
 
   loadTickets(params: ListProjectTicketsParams): void {
     this.store.dispatch(loadProjectTickets({ params }));

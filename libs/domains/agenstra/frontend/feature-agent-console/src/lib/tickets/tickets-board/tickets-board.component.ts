@@ -28,14 +28,17 @@ import {
   cancelTicketAutomationRunSuccess,
   ClientsFacade,
   ClientsService,
+  addTicketCommentFailure,
   deleteTicketFailure,
   deleteTicketSuccess,
+  createTicketFailure,
   createTicketSuccess,
   KnowledgeFacade,
   KnowledgeService,
   loadTickets,
   loadTicketsFailure,
   loadTicketsSuccess,
+  migrateTicketFailure,
   migrateTicketSuccess,
   patchTicketAutomationFailure,
   patchTicketAutomationSuccess,
@@ -47,6 +50,7 @@ import {
   TicketsService,
   unapproveTicketAutomationFailure,
   unapproveTicketAutomationSuccess,
+  updateTicketFailure,
   type AgentResponseDto,
   type BoardLaneStatus,
   type ClientResponseDto,
@@ -77,6 +81,7 @@ import {
   type AgentContentWriteOperation,
   type AgentDeploymentOperation,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -401,6 +406,7 @@ export class TicketsBoardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
 
   /**
    * Tracks which ticket the automation form was last aligned to (detail open).
@@ -505,7 +511,6 @@ export class TicketsBoardComponent implements OnInit {
   readonly ticketTableHasMore = computed(() => this.ticketAllRows().length > this.ticketVisibleCount());
   readonly selectedTicketIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
   /** Tickets of the open delete confirmation (selection or one row). */
   readonly ticketsPendingBulkDelete = signal<readonly TicketResponseDto[]>([]);
   readonly bulkDeleteConfirmOpen = signal(false);
@@ -582,7 +587,10 @@ export class TicketsBoardComponent implements OnInit {
   ];
   readonly detailBreadcrumb$ = this.ticketsFacade.detailBreadcrumb$;
   readonly loadingList$ = this.ticketsFacade.loadingList$;
+  /** Load failure of the ticket list / detail (inline page state). */
   readonly listError$ = this.ticketsFacade.error$;
+  /** Failure of the last ticket mutation: inline in the open move dialog, otherwise a toast. */
+  readonly ticketMutationError$ = this.ticketsFacade.mutationError$;
   /** Workspace for this board: URL `:clientId` wins so deep links load before store catches up. */
   readonly effectiveClientId$ = combineLatest([this.route.paramMap, this.clientsFacade.activeClientId$]).pipe(
     map(([params, active]) => {
@@ -1403,6 +1411,8 @@ export class TicketsBoardComponent implements OnInit {
     });
 
     this.actions$.pipe(ofType(createTicketSuccess), takeUntilDestroyed(this.destroyRef)).subscribe(({ ticket }) => {
+      this.notify.success($localize`:@@featureTicketsBoard-ticketCreated:Ticket created.`);
+
       if (!ticket.parentId) {
         return;
       }
@@ -1411,6 +1421,33 @@ export class TicketsBoardComponent implements OnInit {
       this.ticketDetailOverlaySwapState.suspended = false;
       this.openTicketDetailFlow(ticket.id);
     });
+
+    this.actions$
+      .pipe(ofType(deleteTicketSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureTicketsBoard-ticketDeleted:Ticket deleted.`));
+    this.actions$
+      .pipe(ofType(migrateTicketSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureTicketsBoard-ticketMoved:Ticket moved.`));
+
+    // Failed ticket mutations are toasts; a failed move stays inline in the open move dialog.
+    this.actions$
+      .pipe(
+        ofType(
+          createTicketFailure,
+          updateTicketFailure,
+          deleteTicketFailure,
+          addTicketCommentFailure,
+          migrateTicketFailure,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((action) => {
+        if (action.type === migrateTicketFailure.type && this.ticketMigrateModalOpen()) {
+          return;
+        }
+
+        this.notify.error(action.error);
+      });
   }
 
   ngOnInit(): void {
@@ -1707,7 +1744,6 @@ export class TicketsBoardComponent implements OnInit {
    */
   private async runTicketBulk(bulk: () => Promise<FpcBulkResult<TicketResponseDto>>): Promise<void> {
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await bulk();
@@ -1716,7 +1752,7 @@ export class TicketsBoardComponent implements OnInit {
         return;
       }
 
-      this.bulkResult.set(agBulkSummary(result, (ticket) => ticket.title));
+      this.notify.result(agBulkSummary(result, (ticket) => ticket.title));
       this.selectedTicketIds.set(result.failed.concat(result.denied).map((ticket) => ticket.id));
     } finally {
       this.bulkBusy.set(false);

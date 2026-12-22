@@ -7,9 +7,83 @@
   max-width: 22rem;
 }
 
-// Variant toasts colour the whole surface, so the header must stay transparent.
-.fpc-toast__toast[class*='text-bg-'] .toast-header {
-  background-color: transparent;
-  color: inherit;
-  border-bottom-color: rgb(255 255 255 / 0.25);
+// Like a card: the body surface with a border, a slightly tinted header; the variant colours the icon only.
+.fpc-toast__toast {
+  --bs-toast-bg: var(--bs-body-bg);
+  --bs-toast-color: var(--bs-body-color);
+  --bs-toast-border-color: var(--bs-border-color);
+  --bs-toast-header-bg: var(--bs-tertiary-bg);
+  --bs-toast-header-color: var(--bs-emphasis-color);
+  --bs-toast-header-border-color: var(--bs-border-color);
+  --fpc-toast-accent: var(--bs-secondary-color);
+
+  box-shadow: var(--bs-box-shadow);
+}
+
+.fpc-toast__toast--primary {
+  --fpc-toast-accent: var(--bs-primary);
+}
+
+.fpc-toast__toast--success {
+  --fpc-toast-accent: var(--bs-success);
+}
+
+.fpc-toast__toast--danger {
+  --fpc-toast-accent: var(--bs-danger);
+}
+
+.fpc-toast__toast--warning {
+  --fpc-toast-accent: var(--bs-warning);
+}
+
+.fpc-toast__toast--info {
+  --fpc-toast-accent: var(--bs-info);
+}
+
+.fpc-toast__icon {
+  color: var(--fpc-toast-accent);
+}
+
+.fpc-toast__message {
+  overflow-wrap: anywhere;
+}
+
+.fpc-toast__meta {
+  opacity: 0.75;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.fpc-toast__actions {
+  margin-top: 0.5rem;
+}
+
+// A quiet outline action like the other secondary buttons.
+.fpc-toast__action {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-emphasis-color);
+  --bs-btn-hover-bg: var(--bs-tertiary-bg);
+  --bs-btn-hover-border-color: var(--bs-border-color);
+  --bs-btn-active-color: var(--bs-emphasis-color);
+  --bs-btn-active-bg: var(--bs-secondary-bg);
+  --bs-btn-active-border-color: var(--bs-border-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fpc-toast__toast {
+    animation: fpc-toast-in 0.18s ease-out;
+  }
+}
+
+@keyframes fpc-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

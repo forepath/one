@@ -67,6 +67,10 @@ export const selectIsDeletingChatSession = (clientId: string, agentId: string, c
     return deleting[getChatKey(clientId, agentId, chatId)] ?? false;
   });
 
+/** Failure of the last rename / delete of one chat session (kept apart from the list load error). */
+export const selectChatSessionMutationError = (clientId: string, agentId: string, chatId: string) =>
+  createSelector(selectChatSessionsErrorsMap, (errors) => errors[getChatKey(clientId, agentId, chatId)] ?? null);
+
 export const selectChatSessionsError = (clientId: string, agentId: string) =>
   createSelector(selectChatSessionsErrorsMap, (errors) => {
     const key = getClientAgentKey(clientId, agentId);

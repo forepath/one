@@ -16,9 +16,6 @@
   </fpc-summary-bar>
   <framework-fx-notice [unconverted]="bookings().data?.unconverted" />
 
-  @if (exportError(); as error) {
-    <fpc-alert [flush]="true" variant="danger" [message]="error" />
-  }
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="tableTitle"
@@ -165,7 +162,7 @@
 
 <fpc-modal [(open)]="reallocateOpen" size="lg" [title]="reallocateLabel" data-testid="cost-center-reallocate-modal">
   @if (mutationError(); as error) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <fpc-item-card
     class="d-block mb-3"

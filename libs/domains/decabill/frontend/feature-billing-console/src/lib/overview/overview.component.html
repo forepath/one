@@ -198,17 +198,6 @@
       <fpc-alert [flush]="true" variant="warning" [message]="error" />
     }
 
-    @if (bulkResult(); as result) {
-      <fpc-alert
-        [flush]="true"
-        [variant]="result.tone"
-        [message]="result.message"
-        [dismissible]="true"
-        (closed)="bulkResult.set(null)"
-        data-testid="overview-bulk-result"
-      />
-    }
-
     <!-- Cloud instances: State (server / provisioning) · Instance (link) · facts; ⋮ server actions; bulk start / stop / restart. -->
     <fpc-data-table
       class="flex-grow-1 min-h-0"
@@ -304,7 +293,7 @@
     be retrieved once. After you continue, this action cannot be repeated.
   </p>
   @if (sshRevealError) {
-    <fpc-alert class="mb-0" variant="danger" [message]="sshRevealError" />
+    <fpc-alert flush variant="danger" [message]="sshRevealError" />
   }
   <div *fpcModalFooter>
     <fpc-button

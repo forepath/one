@@ -729,7 +729,7 @@
         <source> Live status, less guessing </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit2Desc" datatype="html">
-        <source> Real-time dashboard updates mean provisioning and subscription changes surface before customers open a ticket. </source>
+        <source> Real-time dashboard updates and live notifications, down to antivirus findings and update results of your servers, mean changes surface before customers open a ticket. </source>
         </trans-unit>
       <trans-unit id="featureDecabillHome-solutionAdvantageOperationsBenefit3Title" datatype="html">
         <source> Decisions without fire drills </source>

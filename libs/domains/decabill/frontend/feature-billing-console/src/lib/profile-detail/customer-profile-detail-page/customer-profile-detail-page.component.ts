@@ -140,8 +140,6 @@ export class CustomerProfileDetailPageComponent {
   readonly referenceDetailsOpen = signal(false);
   readonly referenceDetailsItem = signal<CustomerReferenceItem | null>(null);
   readonly error = signal<string | null>(null);
-  readonly accountNotice = signal<string | null>(null);
-  readonly accountError = signal<string | null>(null);
 
   readonly backLabel = $localize`:@@featureProfileDetail-back:Back to the list`;
   readonly editLabel = $localize`:@@featureProfileDetail-edit:Edit`;

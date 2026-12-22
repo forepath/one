@@ -1,6 +1,6 @@
 <fpc-modal [(open)]="open" [title]="title" size="lg" data-testid="vehicle-gpx-import-modal">
   @if (mutationError(); as error) {
-    <fpc-alert variant="danger" [message]="error" />
+    <fpc-alert flush variant="danger" [message]="error" />
   }
   <p class="small text-body-secondary" i18n="@@featureVehiclesGpx-hint">
     The trip takes start, end, positions and distance from the GPX track. Classify it afterwards if trip type, purpose

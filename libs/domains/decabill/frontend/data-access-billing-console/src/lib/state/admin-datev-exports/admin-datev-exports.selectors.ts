@@ -58,6 +58,16 @@ export const selectAdminDatevExportsTriggerError = createSelector(
   (state) => state.triggerError,
 );
 
+export const selectAdminDatevExportsDownloadLoading = createSelector(
+  selectAdminDatevExportsState,
+  (state) => state.downloadLoading,
+);
+
+export const selectAdminDatevExportsDownloadError = createSelector(
+  selectAdminDatevExportsState,
+  (state) => state.downloadError,
+);
+
 export const selectAdminDatevExportsTotal = createSelector(selectAdminDatevExportsState, (state) => state.total);
 
 /** 1-based page of the current window. */

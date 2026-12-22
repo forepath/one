@@ -13,6 +13,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   AdminShipmentsFacade,
+  type AdminShipmentMutation,
   AdminShipmentsService,
   type InventoryWithdrawalRequest,
   normalizeInventoryError,
@@ -20,6 +21,7 @@ import {
   type ShipmentItem,
   type ShipmentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -111,6 +113,7 @@ import { getWithdrawalRequestKindLabel } from '../shop/shop-labels';
 })
 export class AdminShipmentsPageComponent implements OnInit {
   private readonly facade = inject(AdminShipmentsFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminShipmentsService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -386,6 +389,9 @@ export class AdminShipmentsPageComponent implements OnInit {
     return $localize`:@@featureShipmentsAdmin-removeMessage:${name}:article: is removed from shipment ${number}:number:. It can be added to another shipment.`;
   });
 
+  /** The write this page started last (its success becomes a toast). */
+  private pendingKind: AdminShipmentMutation['kind'] | null = null;
+
   constructor() {
     for (const open of [
       this.carrierOpen,
@@ -403,6 +409,17 @@ export class AdminShipmentsPageComponent implements OnInit {
         destroyRef: this.destroyRef,
       });
     }
+
+    // Every write runs from a dialog (errors stay there); a success of this page's write becomes a toast.
+    this.facade.mutated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ kind }) => {
+      if (kind !== this.pendingKind) return;
+
+      this.pendingKind = null;
+
+      const message = shipmentMutationSuccessMessage(kind);
+
+      if (message) this.notify.success(message);
+    });
   }
 
   ngOnInit(): void {
@@ -536,6 +553,7 @@ export class AdminShipmentsPageComponent implements OnInit {
 
     const amount = form.amount.trim() === '' ? null : numberInputValue(form.amount);
 
+    this.pendingKind = 'carrierCost';
     this.facade.mutate({
       kind: 'carrierCost',
       id: shipment.id,
@@ -551,6 +569,7 @@ export class AdminShipmentsPageComponent implements OnInit {
 
     if (!shipment || !this.carrierFormValid()) return;
 
+    this.pendingKind = 'update';
     this.facade.mutate({ kind: 'update', id: shipment.id, dto: shipmentCarrierDto(this.carrierForm()) });
   }
 
@@ -559,6 +578,7 @@ export class AdminShipmentsPageComponent implements OnInit {
 
     if (!shipment || !this.shipFormValid()) return;
 
+    this.pendingKind = 'ship';
     this.facade.mutate({ kind: 'ship', id: shipment.id, dto: shipmentCarrierDto(this.carrierForm()) });
   }
 
@@ -568,26 +588,36 @@ export class AdminShipmentsPageComponent implements OnInit {
 
     if (!shipment || requestIds.length === 0) return;
 
+    this.pendingKind = 'addRequests';
     this.facade.mutate({ kind: 'addRequests', id: shipment.id, requestIds });
   }
 
   runDeliver(): void {
     const shipment = this.target();
 
-    if (shipment) this.facade.mutate({ kind: 'deliver', id: shipment.id });
+    if (!shipment) return;
+
+    this.pendingKind = 'deliver';
+    this.facade.mutate({ kind: 'deliver', id: shipment.id });
   }
 
   runDelete(): void {
     const shipment = this.target();
 
-    if (shipment) this.facade.mutate({ kind: 'delete', id: shipment.id });
+    if (!shipment) return;
+
+    this.pendingKind = 'delete';
+    this.facade.mutate({ kind: 'delete', id: shipment.id });
   }
 
   runRemove(): void {
     const shipment = this.target();
     const item = this.removeItem();
 
-    if (shipment && item) this.facade.mutate({ kind: 'removeRequest', id: shipment.id, requestId: item.requestId });
+    if (!shipment || !item) return;
+
+    this.pendingKind = 'removeRequest';
+    this.facade.mutate({ kind: 'removeRequest', id: shipment.id, requestId: item.requestId });
   }
 
   /** Facts of a shipment in the row detail (each fact its own field; the address as separate lines). */
@@ -662,5 +692,27 @@ export class AdminShipmentsPageComponent implements OnInit {
           ]
         : []),
     ];
+  }
+}
+
+/** Success toast text per shipment write. */
+export function shipmentMutationSuccessMessage(kind: AdminShipmentMutation['kind']): string | null {
+  switch (kind) {
+    case 'update':
+      return $localize`:@@featureShipmentsAdmin-toastCarrierSaved:The carrier data was saved.`;
+    case 'carrierCost':
+      return $localize`:@@featureShipmentsAdmin-toastCarrierCostSaved:The carrier cost was saved.`;
+    case 'ship':
+      return $localize`:@@featureShipmentsAdmin-toastShipped:The shipment was marked as shipped.`;
+    case 'addRequests':
+      return $localize`:@@featureShipmentsAdmin-toastRequestsAdded:The articles were added to the shipment.`;
+    case 'removeRequest':
+      return $localize`:@@featureShipmentsAdmin-toastRequestRemoved:The article was removed from the shipment.`;
+    case 'deliver':
+      return $localize`:@@featureShipmentsAdmin-toastDelivered:The shipment was marked as delivered.`;
+    case 'delete':
+      return $localize`:@@featureShipmentsAdmin-toastDeleted:The shipment was deleted.`;
+    default:
+      return null;
   }
 }

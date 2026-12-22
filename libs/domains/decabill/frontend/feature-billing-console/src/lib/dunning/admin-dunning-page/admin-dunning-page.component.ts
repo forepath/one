@@ -23,6 +23,7 @@ import {
   type DunningOverview,
   type PaginatedCollectionCases,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -51,7 +52,7 @@ import {
   type DeliveryChoice,
 } from '../../document-delivery/delivery-choice/delivery-choice.component';
 import { getUnnumberedInvoiceLabel } from '../../named-label.util';
-import { dbCopyIdItem, DB_DL_RESUME, DB_DL_RETRY, type DbBulkResult } from '../../shared/data-list';
+import { dbCopyIdItem, DB_DL_RESUME, DB_DL_RETRY } from '../../shared/data-list';
 import { dbServerPaging, type DbPageQuery } from '../../shared/server-paging';
 import { dunningState } from '../../shared/table-states';
 import {
@@ -126,6 +127,7 @@ export class AdminDunningPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureAdminDunning-title:Dunning`;
   readonly releaseLabel = $localize`:@@featureAdminDunning-release:Release notices`;
@@ -145,7 +147,6 @@ export class AdminDunningPageComponent implements OnInit {
   readonly overviewError = signal<string | null>(null);
   /** Counters of the summary bar (list totals; null until loaded). */
   readonly counts = signal<DunningCounts | null>(null);
-  readonly notice = signal<DbBulkResult | null>(null);
 
   // Proposals (view=due) and cases.
   readonly caseView = signal<DunningCaseView>('active');
@@ -574,14 +575,11 @@ export class AdminDunningPageComponent implements OnInit {
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
-              this.notice.set({
-                tone: 'success',
-                message: $localize`:@@featureAdminDunning-retried:The case was submitted again.`,
-              });
+              this.notify.success($localize`:@@featureAdminDunning-retried:The case was submitted again.`);
               this.collectionPaging.reload();
               this.loadCounts();
             },
-            error: (error) => this.notice.set({ tone: 'danger', message: dunningErrorMessage(error) }),
+            error: (error) => this.notify.error(dunningErrorMessage(error)),
           });
         break;
       case 'file-pdf':
@@ -594,7 +592,7 @@ export class AdminDunningPageComponent implements OnInit {
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: (blob) => saveDunningBlob(blob, `${row.number}.${kind}`),
-            error: (error) => this.notice.set({ tone: 'danger', message: dunningErrorMessage(error) }),
+            error: (error) => this.notify.error(dunningErrorMessage(error)),
           });
         break;
       }
@@ -646,7 +644,7 @@ export class AdminDunningPageComponent implements OnInit {
             })
             .join('; ');
 
-          this.notice.set(
+          this.notify.result(
             failed.length === 0
               ? {
                   tone: 'success',
@@ -661,7 +659,7 @@ export class AdminDunningPageComponent implements OnInit {
           this.proposalPaging.reload();
           this.loadCounts();
         },
-        error: (error) => this.notice.set({ tone: 'danger', message: dunningErrorMessage(error) }),
+        error: (error) => this.notify.error(dunningErrorMessage(error)),
       });
   }
 
@@ -710,11 +708,11 @@ export class AdminDunningPageComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.notice.set({ tone: 'success', message: $localize`:@@featureAdminDunning-resumed:Dunning resumed.` });
+          this.notify.success($localize`:@@featureAdminDunning-resumed:Dunning resumed.`);
           this.reloadSection(this.section());
           this.loadCounts();
         },
-        error: (error) => this.notice.set({ tone: 'danger', message: dunningErrorMessage(error) }),
+        error: (error) => this.notify.error(dunningErrorMessage(error)),
       });
   }
 

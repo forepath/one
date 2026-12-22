@@ -22,6 +22,7 @@ export const selectProjectTicketsActivity = createSelector(selectProjectTicketsS
 export const selectProjectTicketsLoadingDetail = createSelector(selectProjectTicketsState, (s) => s.loadingDetail);
 export const selectProjectTicketsSaving = createSelector(selectProjectTicketsState, (s) => s.saving);
 export const selectProjectTicketsError = createSelector(selectProjectTicketsState, (s) => s.error);
+export const selectProjectTicketsMutationError = createSelector(selectProjectTicketsState, (s) => s.mutationError);
 
 function buildChildrenByParent(list: ProjectTicketResponse[]): Map<string | null, ProjectTicketResponse[]> {
   const byParent = new Map<string | null, ProjectTicketResponse[]>();

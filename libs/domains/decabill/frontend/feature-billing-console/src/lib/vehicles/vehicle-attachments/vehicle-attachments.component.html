@@ -11,7 +11,7 @@
 }
 <div class="d-flex flex-column gap-3" data-testid="vehicle-attachments">
   @if (error(); as message) {
-    <fpc-alert variant="danger" [message]="message" dismissible (closed)="error.set(null)" />
+    <fpc-alert flush variant="danger" [message]="message" dismissible (closed)="error.set(null)" />
   }
   @if (attachments().loading && rows().length === 0) {
     <fpc-empty-state size="sm" loading />

@@ -19,6 +19,10 @@ import {
   AgentGraphsFacade,
   AgentsFacade,
   ClientsFacade,
+  expandAgentGraphNeighborsFailure,
+  refreshAgentGraphFailure,
+  refreshWorkspaceGraphSnapshotFailure,
+  searchAgentGraphFailure,
   type AgentResponseDto,
   type ClientResponseDto,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
@@ -35,6 +39,7 @@ import {
   type AgentGraphReferenceKind,
   type AgentGraphScope,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -58,6 +63,7 @@ import {
   type FpcTableColumn,
   fpcFormatDateTime,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, debounceTime, distinctUntilChanged, filter, map, of, skip, switchMap } from 'rxjs';
 
 import { resolveNamedDisplayLabel } from '../../display-name.util';
@@ -247,6 +253,8 @@ export class AgentGraphsPageComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
+  private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
   private readonly canvas = viewChild(AgentGraphCanvasComponent);
   /** Pinned node header of the side panel; sticky subheaders are offset by its height. */
   private readonly nodeHeader = viewChild('nodeHeader', { read: ElementRef });
@@ -580,6 +588,18 @@ export class AgentGraphsPageComponent {
   });
 
   constructor() {
+    // Failed graph actions (refresh, snapshot, expand, search) are toasts; the page alert is for load failures.
+    this.actions$
+      .pipe(
+        ofType(
+          refreshAgentGraphFailure,
+          refreshWorkspaceGraphSnapshotFailure,
+          expandAgentGraphNeighborsFailure,
+          searchAgentGraphFailure,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => this.notify.error(error));
     this.clientsFacade.loadClients();
 
     toObservable(this.workspaceSwitchSearch)

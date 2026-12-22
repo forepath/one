@@ -162,6 +162,13 @@ describe('TicketsFacade', () => {
         done();
       });
     });
+
+    it('exposes mutationError$', (done) => {
+      createFacadeWithMock('save failed').mutationError$.subscribe((result) => {
+        expect(result).toBe('save failed');
+        done();
+      });
+    });
   });
 
   describe('action methods', () => {

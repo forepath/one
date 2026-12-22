@@ -32,3 +32,14 @@ export * from './lib/migrations/1774320000000_EnsureWebhookDeliveryEndpointCasca
 export * from './lib/migrations/1774330000000_CreateEmailNotificationTables';
 export * from './lib/migrations/1797500000000_AddWebhookSigningSecretRotation';
 export * from './lib/migrations/1799600000000_AddEmailDeliveryCcRecipients';
+export * from './lib/in-app/in-app-notification.types';
+export * from './lib/in-app/in-app-notification.constants';
+export * from './lib/in-app/in-app-notification.utils';
+export * from './lib/in-app/in-app-notification-bus.service';
+export * from './lib/in-app/in-app-notification-relay.service';
+export * from './lib/in-app/in-app-notification-store.service';
+export * from './lib/in-app/in-app-notification.entities';
+export * from './lib/migrations/1799900500000_CreateInAppNotifications';
+export * from './lib/migrations/1799900600000_AddInAppNotificationResolution';
+export * from './lib/in-app/in-app-notification.gateway.base';
+export * from './lib/in-app/in-app-notifications.module';

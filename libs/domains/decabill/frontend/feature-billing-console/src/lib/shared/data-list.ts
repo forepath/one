@@ -58,7 +58,7 @@ export const DB_DL_BULK_LABELS: FpcBulkSummaryLabels = {
   failed: $localize`:@@featureDataList-bulkFailed:{count} failed`,
 };
 
-/** Result alert of a bulk action (page-level, dismissible). */
+/** Result of a bulk action, shown as a toast via `NotifyService.result(...)`. */
 export type DbBulkResult = { tone: 'success' | 'warning' | 'danger'; message: string };
 
 /** ⋮ "Open" (the row's primary action, also on click). */
@@ -71,7 +71,7 @@ export function dbCopyIdItem(): FpcMenuItem {
   return fpcCopyIdMenuItem(DB_DL_COPY_ID);
 }
 
-/** The page's result alert after a bulk action. */
+/** The result summary after a bulk action (pass it to `NotifyService.result(...)`). */
 export function dbBulkSummary<T>(result: FpcBulkResult<T>, name: (item: T) => string): DbBulkResult {
   return fpcBulkSummary(result, name, DB_DL_BULK_LABELS);
 }

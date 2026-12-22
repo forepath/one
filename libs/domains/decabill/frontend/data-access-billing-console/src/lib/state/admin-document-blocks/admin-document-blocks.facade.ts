@@ -22,6 +22,7 @@ import {
   selectAdminDocumentBlocksArchiving,
   selectAdminDocumentBlocksCreating,
   selectAdminDocumentBlocksError,
+  selectAdminDocumentBlocksMutationError,
   selectAdminDocumentBlocksIncludeArchived,
   selectAdminDocumentBlocksLoading,
   selectAdminDocumentBlocksPublishing,
@@ -55,6 +56,11 @@ export class AdminDocumentBlocksFacade {
 
   getError$() {
     return this.store.select(selectAdminDocumentBlocksError);
+  }
+
+  /** Failure of the last create / save / publish / action (`getError$` covers loads only). */
+  getMutationError$() {
+    return this.store.select(selectAdminDocumentBlocksMutationError);
   }
 
   getSelected$() {

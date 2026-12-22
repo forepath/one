@@ -24,6 +24,7 @@ import {
   type CreateScriptDto,
   type UpdateScriptDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -62,6 +63,7 @@ import {
   ChildAddonsPickerComponent,
 } from '../shared/child-addons-picker/child-addons-picker.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import {
   loadMergedOsImageCatalog,
   OsImagePatternsFieldComponent,
@@ -230,6 +232,7 @@ export class ScriptsPageComponent implements OnInit {
   private readonly addonsFacade = inject(AddonsFacade);
   private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** Known OS images (union of the catalogs of all providers with OS image support) for the preview. */
   readonly osImageCatalog = signal<OsImage[]>([]);
@@ -248,6 +251,7 @@ export class ScriptsPageComponent implements OnInit {
   readonly scripts = this.list.rows;
   readonly loadingAny$ = this.facade.getScriptsLoadingAny$();
   readonly error$ = this.facade.getScriptsError$();
+  readonly mutationError$ = this.facade.getScriptsMutationError$();
   readonly creating$ = this.facade.getScriptsCreating$();
   readonly updating$ = this.facade.getScriptsUpdating$();
   readonly deleting$ = this.facade.getScriptsDeleting$();
@@ -311,7 +315,6 @@ export class ScriptsPageComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedConfigs = computed(() => {
     const ids = new Set(this.selected());
 
@@ -434,7 +437,7 @@ export class ScriptsPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.list.reload();
   }
@@ -833,32 +836,45 @@ export class ScriptsPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
+    // The script modals show no inline store error: failed saves / deletes become error toasts (the modal stays open).
+    for (const loading$ of [this.creating$, this.updating$, this.deleting$]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.mutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureScripts-createdToast:Script created.`);
         this.resetCreateForm();
         this.list.reload();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureScripts-savedToast:Script saved.`);
         this.resetEditForm();
         this.list.reload();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureScripts-deletedToast:Script deleted.`);
         this.configToDelete = null;
         this.list.reload();
       },

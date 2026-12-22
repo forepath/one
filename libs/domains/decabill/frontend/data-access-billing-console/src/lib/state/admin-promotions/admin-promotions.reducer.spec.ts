@@ -1,5 +1,10 @@
 import {
+  clearAdminPromotionsMutationError,
   createAdminPromotion,
+  createAdminPromotionFailure,
+  deactivateAdminPromotion,
+  deactivateAdminPromotionFailure,
+  loadAdminPromotionsFailure,
   createAdminPromotionSuccess,
   deactivateAdminPromotionSuccess,
   loadAdminPromotionRedemptions,
@@ -76,5 +81,25 @@ describe('adminPromotionsReducer', () => {
     );
 
     expect(deactivated.promotions[0].isActive).toBe(false);
+  });
+
+  it('keeps mutation failures apart from load errors', () => {
+    const loadFailed = adminPromotionsReducer(
+      initialAdminPromotionsState,
+      loadAdminPromotionsFailure({ error: 'load' }),
+    );
+    const creating = adminPromotionsReducer(loadFailed, createAdminPromotion({ dto: {} as never }));
+    const created = adminPromotionsReducer(creating, createAdminPromotionFailure({ error: 'create' }));
+
+    expect(created).toEqual(expect.objectContaining({ error: 'load', mutationError: 'create', creating: false }));
+
+    const deactivating = adminPromotionsReducer(created, deactivateAdminPromotion({ id: 'p1' }));
+
+    expect(deactivating.mutationError).toBeNull();
+
+    const failed = adminPromotionsReducer(deactivating, deactivateAdminPromotionFailure({ error: 'deactivate' }));
+
+    expect(failed).toEqual(expect.objectContaining({ error: 'load', mutationError: 'deactivate' }));
+    expect(adminPromotionsReducer(failed, clearAdminPromotionsMutationError()).mutationError).toBeNull();
   });
 });

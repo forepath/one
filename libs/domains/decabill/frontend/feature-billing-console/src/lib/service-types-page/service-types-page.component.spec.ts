@@ -5,7 +5,8 @@ import {
   ServiceTypesService,
   type ServiceTypeResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ServiceTypesPageComponent } from './service-types-page.component';
 
@@ -27,8 +28,23 @@ describe('ServiceTypesPageComponent (data list)', () => {
   let service: { listServiceTypes: jest.Mock; updateServiceType: jest.Mock; deleteServiceType: jest.Mock };
   let facade: Record<string, jest.Mock>;
   let component: ServiceTypesPageComponent;
+  let notify: Record<'success' | 'error' | 'info' | 'warning' | 'result' | 'notify', jest.Mock>;
+  let creating$: BehaviorSubject<boolean>;
+  let deleting$: BehaviorSubject<boolean>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    creating$ = new BehaviorSubject(false);
+    deleting$ = new BehaviorSubject(false);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     service = {
       listServiceTypes: jest.fn(() => of([serviceType('s1'), serviceType('s2'), serviceType('s3', false)])),
       updateServiceType: jest.fn(),
@@ -40,16 +56,19 @@ describe('ServiceTypesPageComponent (data list)', () => {
       getProviderDetailsLoading$: jest.fn(() => of(false)),
       getServiceTypesLoadingAny$: jest.fn(() => of(false)),
       getServiceTypesError$: jest.fn(() => of(null)),
-      getServiceTypesCreating$: jest.fn(() => of(false)),
+      getServiceTypesMutationError$: jest.fn(() => mutationError$),
+      getServiceTypesCreating$: jest.fn(() => creating$),
       getServiceTypesUpdating$: jest.fn(() => of(false)),
-      getServiceTypesDeleting$: jest.fn(() => of(false)),
+      getServiceTypesDeleting$: jest.fn(() => deleting$),
       loadServiceTypes: jest.fn(),
+      loadProviderDetails: jest.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
         { provide: ServiceTypesFacade, useValue: facade },
         { provide: ServiceTypesService, useValue: service },
         { provide: MetersFacade, useValue: { getMeters$: () => of([]), loadMeters: jest.fn() } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new ServiceTypesPageComponent());
@@ -162,10 +181,26 @@ describe('ServiceTypesPageComponent (data list)', () => {
     component.selected.set(['s1', 's2']);
     await component.deleteSelected();
     expect(service.deleteServiceType).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify.result).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tone: 'warning', message: expect.stringContaining('1 not allowed') }),
+    );
     // The current page is reloaded (not the whole list).
     expect(reload).toHaveBeenCalledTimes(2);
     expect(facade['loadServiceTypes']).not.toHaveBeenCalled();
+  });
+
+  it('toasts a failed delete (load errors stay in the table) and a successful create', () => {
+    component.ngOnInit();
+
+    deleting$.next(true);
+    mutationError$.next('Provider is in use');
+    deleting$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Provider is in use');
+
+    mutationError$.next(null);
+    creating$.next(true);
+    creating$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Service provider created.');
   });
   it('keeps meter changes local until Save, then sends detach / attach / update before the service type', () => {
     const attached = (meterId: string, extra: Record<string, unknown> = {}) => ({

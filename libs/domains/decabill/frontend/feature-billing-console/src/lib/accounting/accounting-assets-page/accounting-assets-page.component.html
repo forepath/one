@@ -244,7 +244,7 @@
 
 <fpc-modal [(open)]="createOpen" size="lg" [title]="createLabel" data-testid="accounting-assets-create-modal">
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mb-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-item-card
     class="d-block mb-3"
@@ -372,7 +372,7 @@
   data-testid="accounting-assets-depreciation-modal"
 >
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <p class="small text-body-secondary" i18n="@@featureAccountingAssets-depreciationHint">
     Books the planned depreciation of all active assets up to and including the month.
@@ -392,13 +392,6 @@
       />
     </fpc-form-field>
   </fpc-item-card>
-  @if (depreciationResult(); as result) {
-    <fpc-alert
-      variant="success"
-      i18n-message="@@featureAccountingAssets-depreciationDone"
-      message="Depreciation booked for {{ result.assets }} assets: {{ money(result.amount) }}."
-    />
-  }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" (clicked)="submitDepreciation()" [disabled]="mutating() || !depreciationMonth">
       @if (mutating()) {
@@ -420,7 +413,7 @@
   @if (asset().loading) {
     <fpc-empty-state size="sm" loading />
   } @else if (asset().error; as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   } @else if (asset().data; as detail) {
     <fpc-item-card
       class="d-block mb-3"
@@ -492,7 +485,7 @@
   data-testid="accounting-assets-dispose-modal"
 >
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <p class="small text-body-secondary" i18n="@@featureAccountingAssets-disposeHint">
     Books the remaining book value as disposal loss and removes the asset from the register.

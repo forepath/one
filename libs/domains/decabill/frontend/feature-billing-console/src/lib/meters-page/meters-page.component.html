@@ -1,17 +1,6 @@
 <div class="meters-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="meters-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Meter · facts; ⋮ Edit / Delete / Copy ID; bulk Activate / Deactivate / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"

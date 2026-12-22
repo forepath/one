@@ -64,7 +64,7 @@
                 }
               </ul>
               @if (failedComponents().length > 0) {
-                <fpc-alert class="mb-0" variant="warning">
+                <fpc-alert flush variant="warning">
                   <span i18n="@@featureCart-resultFailedHint"
                     >Some parts could not be placed. They stay in your cart: change or remove them and check out
                     again.</span
@@ -98,7 +98,7 @@
         </div>
       } @else if (!cart()) {
         @if (loadError(); as error) {
-          <fpc-alert variant="danger" [message]="error" />
+          <fpc-alert flush variant="danger" [message]="error" />
         } @else {
           <fpc-empty-state class="checkout-page__centered" icon="cart3" size="sm" [loading]="true" />
         }
@@ -133,19 +133,19 @@
         <div class="row g-4 order-wizard__layout">
           <div class="col-lg-8 order-wizard__main d-flex flex-column gap-3">
             @if (checkoutConflict()) {
-              <fpc-alert class="mb-0" variant="warning" data-testid="checkout-conflict">
+              <fpc-alert flush variant="warning" data-testid="checkout-conflict">
                 <span i18n="@@featureCart-checkoutConflict"
                   >Your cart changed in the meantime. Review it and place the order again.</span
                 >
               </fpc-alert>
             } @else if (checkoutError(); as error) {
-              <fpc-alert class="mb-0" variant="danger" [message]="error" />
+              <fpc-alert flush variant="danger" [message]="error" />
             }
             @if (lastError(); as error) {
-              <fpc-alert class="mb-0" variant="danger" [message]="error" />
+              <fpc-alert flush variant="danger" [message]="error" />
             }
             @if ((isCustomerProfileComplete$ | async) !== true) {
-              <fpc-alert class="mb-0" variant="warning"
+              <fpc-alert flush variant="warning"
                 ><span i18n="@@featureSubscriptions-completeProfileToOrder"
                   >Complete your billing profile to place an order.</span
                 >
@@ -329,7 +329,7 @@
               <section class="card bg-body-tertiary border" data-testid="checkout-delivery-address">
                 <div class="card-body d-flex flex-column gap-3">
                   @if (!deliveryAddressesComplete()) {
-                    <fpc-alert class="mb-0" variant="warning">
+                    <fpc-alert flush variant="warning">
                       <span i18n="@@featureShop-deliveryAddressRequired"
                         >A default delivery address is required to order articles and plans that ship goods.</span
                       >
@@ -467,7 +467,7 @@
                 </fpc-form-field>
                 @if (promotionMessage(); as message) {
                   <fpc-alert
-                    class="mb-0"
+                    flush
                     [variant]="message.variant"
                     [message]="message.text"
                     aria-live="polite"

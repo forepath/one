@@ -148,10 +148,14 @@
 :host(.fpc-alert--flush) {
   margin-bottom: 0;
 
+  // A strip: no radius, no side borders. Top / bottom borders follow the context (global strip rules in
+  // styles/_utilities.scss set the variables: a band between content gets a top border, a strip at a container edge
+  // loses the border on that side).
   .fpc-alert__alert {
     border-radius: 0;
     border-left-width: 0;
     border-right-width: 0;
-    border-top-width: 0;
+    border-top-width: var(--fpc-alert-strip-border-top, 0);
+    border-bottom-width: var(--fpc-alert-strip-border-bottom, var(--bs-border-width));
   }
 }

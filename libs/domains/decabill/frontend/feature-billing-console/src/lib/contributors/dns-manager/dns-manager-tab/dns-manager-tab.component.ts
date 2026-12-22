@@ -18,6 +18,7 @@ import {
   type DnsGrantAccess,
   type DnsZone,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -136,6 +137,7 @@ export class DnsManagerTabComponent implements OnChanges {
   private readonly service = inject(DnsManagerService);
   private readonly zonesService = inject(AdminDnsZonesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly recordsLabel = $localize`:@@featureDnsManager-records:DNS records`;
   readonly addRecordLabel = $localize`:@@featureDnsManager-addRecord:Add record`;
@@ -170,8 +172,8 @@ export class DnsManagerTabComponent implements OnChanges {
   readonly recordsLoading = signal(false);
   readonly error = signal<string | null>(null);
   readonly recordsError = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
   readonly mutating = signal(false);
+  /** Failure of the last change, shown inline in the open dialog (actions without a dialog toast it). */
   readonly mutationError = signal<string | null>(null);
   searchQuery = '';
 
@@ -406,7 +408,7 @@ export class DnsManagerTabComponent implements OnChanges {
 
     this.run(request$, () => {
       hideBillingModal(this.recordOpen);
-      this.notice.set($localize`:@@featureDnsManager-recordSaved:Record saved.`);
+      this.notify.success($localize`:@@featureDnsManager-recordSaved:Record saved.`);
       this.loadRecords();
     });
   }
@@ -419,22 +421,22 @@ export class DnsManagerTabComponent implements OnChanges {
 
     this.run(this.service.deleteRecord(this.subscriptionId, this.itemId, grant.id, record.id, this.adminMode), () => {
       hideBillingModal(this.deleteRecordOpen);
-      this.notice.set($localize`:@@featureDnsManager-recordDeleted:Record deleted.`);
+      this.notify.success($localize`:@@featureDnsManager-recordDeleted:Record deleted.`);
       this.loadRecords();
     });
   }
 
   // ---- Grants ----
 
-  /** Copies a record's full name (FQDN) or content; the notice confirms what was copied. */
+  /** Copies a record's full name (FQDN) or content; a toast confirms what was copied. */
   private async copyRecordValue(value: string): Promise<void> {
     if (!value || !navigator.clipboard?.writeText) return;
 
     try {
       await navigator.clipboard.writeText(value);
-      this.notice.set($localize`:@@featureDnsManager-copiedValue:Copied: ${value}:value:`);
+      this.notify.success($localize`:@@featureDnsManager-copiedValue:Copied: ${value}:value:`);
     } catch {
-      this.mutationError.set($localize`:@@featureDnsManager-copyFailed:Could not copy to the clipboard.`);
+      this.notify.error($localize`:@@featureDnsManager-copyFailed:Could not copy to the clipboard.`);
     }
   }
 
@@ -544,7 +546,7 @@ export class DnsManagerTabComponent implements OnChanges {
       (grant) => {
         hideBillingModal(this.addDomainOpen);
         this.selectedGrantId.set((grant as DnsGrant).id);
-        this.notice.set($localize`:@@featureDnsManager-claimed:Subdomain added.`);
+        this.notify.success($localize`:@@featureDnsManager-claimed:Subdomain added.`);
         this.loadOverview();
       },
     );
@@ -558,7 +560,7 @@ export class DnsManagerTabComponent implements OnChanges {
       (grant) => {
         hideBillingModal(this.addDomainOpen);
         this.selectedGrantId.set((grant as DnsGrant).id);
-        this.notice.set(
+        this.notify.success(
           $localize`:@@featureDnsManager-domainAdded:Domain added. Delegate it to the nameservers shown to activate it.`,
         );
         this.loadOverview();
@@ -578,7 +580,7 @@ export class DnsManagerTabComponent implements OnChanges {
     this.run(this.service.removeGrant(this.subscriptionId, this.itemId, grant.id, this.adminMode), () => {
       hideBillingModal(this.removeGrantOpen);
       this.selectedGrantId.set(null);
-      this.notice.set($localize`:@@featureDnsManager-grantRemoved:Zone removed from this service.`);
+      this.notify.success($localize`:@@featureDnsManager-grantRemoved:Zone removed from this service.`);
       this.loadOverview();
     });
   }
@@ -653,7 +655,13 @@ export class DnsManagerTabComponent implements OnChanges {
       },
       error: (error: unknown) => {
         this.mutating.set(false);
-        this.mutationError.set(normalizeDnsError(error));
+
+        if (this.recordOpen() || this.addDomainOpen() || this.removeGrantOpen() || this.deleteRecordOpen()) {
+          this.mutationError.set(normalizeDnsError(error));
+        } else {
+          // Actions without a dialog (e.g. the access toggle).
+          this.notify.error(normalizeDnsError(error));
+        }
       },
     });
   }

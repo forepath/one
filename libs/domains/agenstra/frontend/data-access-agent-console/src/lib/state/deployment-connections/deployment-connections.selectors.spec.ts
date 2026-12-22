@@ -20,6 +20,7 @@ describe('deployment connections selectors', () => {
       testingIds: ['k1'],
       query: { search: 'x' },
       error: 'e',
+      mutationError: null,
     };
     const state = { deploymentConnections: slice };
 

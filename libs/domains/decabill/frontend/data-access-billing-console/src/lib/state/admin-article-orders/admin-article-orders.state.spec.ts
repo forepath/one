@@ -11,6 +11,7 @@ import {
   withdrawAdminArticleOrder,
   withdrawAdminArticleOrder$,
   withdrawAdminArticleOrderFailure,
+  clearAdminArticleOrdersMutationError,
   withdrawAdminArticleOrderSuccess,
 } from './admin-article-orders.state';
 
@@ -36,7 +37,8 @@ describe('admin article orders state (withdrawal)', () => {
 
     state = adminArticleOrdersReducer(state, withdrawAdminArticleOrder({ id: 'o1' }));
     state = adminArticleOrdersReducer(state, withdrawAdminArticleOrderFailure({ error: 'Not withdrawable' }));
-    expect(state).toEqual(expect.objectContaining({ deciding: false, error: 'Not withdrawable' }));
+    expect(state).toEqual(expect.objectContaining({ deciding: false, error: null, mutationError: 'Not withdrawable' }));
+    expect(adminArticleOrdersReducer(state, clearAdminArticleOrdersMutationError()).mutationError).toBeNull();
   });
 
   it('withdraws with the note', (done) => {

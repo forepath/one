@@ -174,7 +174,10 @@ export interface AuthenticationState {
   // Admin users management
   users: UserResponseDto[];
   usersLoading: boolean;
+  /** Load failure of the users list. */
   usersError: string | null;
+  /** Failure of the last admin user mutation (create, update, delete, lock, unlock, confirm, 2FA / passkey removal). */
+  usersMutationError: string | null;
   creatingUser: boolean;
   updatingUser: boolean;
   deletingUser: boolean;

@@ -17,6 +17,7 @@ import {
   type ServiceTypeResponse,
   type UpdateServiceTypeDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -87,6 +88,7 @@ import {
   saveMeterAttachments,
   toPendingAttachedMeter,
 } from '../shared/meter-attachments/meter-attachments';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging, type DbPageQuery } from '../shared/server-paging';
 import { activeState } from '../shared/table-states';
 
@@ -162,6 +164,7 @@ export class ServiceTypesPageComponent implements OnInit {
   private readonly serviceTypesService = inject(ServiceTypesService);
   private readonly metersFacade = inject(MetersFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly createProviderDefaultsExpanded = signal(false);
   readonly editProviderDefaultsExpanded = signal(false);
@@ -183,6 +186,7 @@ export class ServiceTypesPageComponent implements OnInit {
   readonly providerDetailsLoading$ = this.facade.getProviderDetailsLoading$();
   readonly loadingAny$ = this.facade.getServiceTypesLoadingAny$();
   readonly error$ = this.facade.getServiceTypesError$();
+  readonly mutationError$ = this.facade.getServiceTypesMutationError$();
   readonly creating$ = this.facade.getServiceTypesCreating$();
   readonly updating$ = this.facade.getServiceTypesUpdating$();
   readonly deleting$ = this.facade.getServiceTypesDeleting$();
@@ -220,7 +224,6 @@ export class ServiceTypesPageComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedServiceTypes = computed(() => {
     const ids = new Set(this.selected());
 
@@ -417,7 +420,7 @@ export class ServiceTypesPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.paging.reload();
   }
@@ -1033,14 +1036,25 @@ export class ServiceTypesPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
+    // The provider modals show no inline store error: failed saves / deletes become error toasts (the modal stays open).
+    for (const loading$ of [this.creating$, this.updating$, this.deleting$]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.mutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
         const pendingMeters = [...this.createAttachedMeters];
 
+        this.notify.success($localize`:@@featureServiceTypes-createdToast:Service provider created.`);
         this.resetCreateForm();
         this.paging.reload();
         this.flushPendingCreateMeters(pendingMeters);
@@ -1048,20 +1062,22 @@ export class ServiceTypesPageComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureServiceTypes-savedToast:Service provider saved.`);
         this.resetEditForm();
         this.paging.reload();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureServiceTypes-deletedToast:Service provider deleted.`);
         this.serviceTypeToDelete = null;
         this.paging.reload();
       },

@@ -34,6 +34,10 @@ export const selectAdminSubscriptionsDeciding = createSelector(
 );
 
 export const selectAdminSubscriptionsError = createSelector(selectAdminSubscriptionsState, (state) => state.error);
+export const selectAdminSubscriptionsMutationError = createSelector(
+  selectAdminSubscriptionsState,
+  (state) => state.mutationError,
+);
 
 export const selectAdminSubscriptionsTotal = createSelector(selectAdminSubscriptionsState, (state) => state.total);
 

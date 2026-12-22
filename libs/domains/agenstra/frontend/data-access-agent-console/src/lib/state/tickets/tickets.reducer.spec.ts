@@ -9,7 +9,9 @@ import {
   addTicketCommentSuccess,
   closeTicketDetail,
   createTicket,
+  clearTicketsError,
   createTicketFailure,
+  deleteTicketFailure,
   createTicketSuccess,
   loadTicketDetailBundleSuccess,
   loadTicketDetailFailure,
@@ -211,7 +213,7 @@ describe('ticketsReducer', () => {
       const next = ticketsReducer(prev, createTicketFailure({ error: 'bad' }));
 
       expect(next.saving).toBe(false);
-      expect(next.error).toBe('bad');
+      expect(next.mutationError).toBe('bad');
     });
   });
 
@@ -279,7 +281,7 @@ describe('ticketsReducer', () => {
       const next = ticketsReducer(prev, updateTicketFailure({ error: 'nope' }));
 
       expect(next.saving).toBe(false);
-      expect(next.error).toBe('nope');
+      expect(next.mutationError).toBe('nope');
     });
   });
 
@@ -321,7 +323,7 @@ describe('ticketsReducer', () => {
       const next = ticketsReducer(prev, addTicketCommentFailure({ error: 'fail' }));
 
       expect(next.saving).toBe(false);
-      expect(next.error).toBe('fail');
+      expect(next.mutationError).toBe('fail');
     });
   });
 
@@ -429,7 +431,7 @@ describe('ticketsReducer', () => {
       const next = ticketsReducer(initialTicketsState, createTicket({ dto: { title: 'x', clientId: 'c' } }));
 
       expect(next.saving).toBe(true);
-      expect(next.error).toBeNull();
+      expect(next.mutationError).toBeNull();
     });
   });
 
@@ -600,7 +602,7 @@ describe('ticketsReducer', () => {
       );
 
       expect(next.saving).toBe(true);
-      expect(next.error).toBeNull();
+      expect(next.mutationError).toBeNull();
     });
 
     it('replaces list rows and detail on migrateTicketSuccess', () => {
@@ -653,7 +655,21 @@ describe('ticketsReducer', () => {
       const next = ticketsReducer(prev, migrateTicketFailure({ error: 'x' }));
 
       expect(next.saving).toBe(false);
-      expect(next.error).toBe('x');
+      expect(next.mutationError).toBe('x');
+    });
+  });
+
+  describe('load vs mutation failures', () => {
+    it('keeps a failed mutation out of the load error and clears both on clearTicketsError', () => {
+      const failed = ticketsReducer(initialTicketsState, deleteTicketFailure({ error: 'denied' }));
+
+      expect(failed.mutationError).toBe('denied');
+      expect(failed.error).toBeNull();
+
+      const cleared = ticketsReducer({ ...failed, error: 'load' }, clearTicketsError());
+
+      expect(cleared.mutationError).toBeNull();
+      expect(cleared.error).toBeNull();
     });
   });
 });

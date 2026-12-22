@@ -43,6 +43,8 @@ export interface SubscriptionsState {
   withdrawing: boolean;
   resuming: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
   /** Replace-page paging (the API has no total): whether a next page exists, 1-based page and its size. */
   hasMore: boolean;
   page: number;
@@ -63,6 +65,7 @@ export const initialSubscriptionsState: SubscriptionsState = {
   withdrawing: false,
   resuming: false,
   error: null,
+  mutationError: null,
   hasMore: false,
   page: 1,
   pageSize: BILLING_LIST_PAGE_SIZE,
@@ -141,24 +144,24 @@ export const subscriptionsReducer = createReducer(
   on(createSubscription, (state) => ({
     ...state,
     creating: true,
-    error: null,
+    mutationError: null,
   })),
   on(createSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
     entities: [subscription, ...state.entities],
     selectedSubscription: subscription,
     creating: false,
-    error: null,
+    mutationError: null,
   })),
   on(createSubscriptionFailure, (state, { error }) => ({
     ...state,
     creating: false,
-    error,
+    mutationError: error,
   })),
   on(cancelSubscription, (state) => ({
     ...state,
     canceling: true,
-    error: null,
+    mutationError: null,
   })),
   on(cancelSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
@@ -166,17 +169,17 @@ export const subscriptionsReducer = createReducer(
     selectedSubscription:
       state.selectedSubscription?.id === subscription.id ? subscription : state.selectedSubscription,
     canceling: false,
-    error: null,
+    mutationError: null,
   })),
   on(cancelSubscriptionFailure, (state, { error }) => ({
     ...state,
     canceling: false,
-    error,
+    mutationError: error,
   })),
   on(withdrawSubscription, (state) => ({
     ...state,
     withdrawing: true,
-    error: null,
+    mutationError: null,
   })),
   on(withdrawSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
@@ -184,17 +187,17 @@ export const subscriptionsReducer = createReducer(
     selectedSubscription:
       state.selectedSubscription?.id === subscription.id ? subscription : state.selectedSubscription,
     withdrawing: false,
-    error: null,
+    mutationError: null,
   })),
   on(withdrawSubscriptionFailure, (state, { error }) => ({
     ...state,
     withdrawing: false,
-    error,
+    mutationError: error,
   })),
   on(resumeSubscription, (state) => ({
     ...state,
     resuming: true,
-    error: null,
+    mutationError: null,
   })),
   on(resumeSubscriptionSuccess, (state, { subscription }) => ({
     ...state,
@@ -202,12 +205,12 @@ export const subscriptionsReducer = createReducer(
     selectedSubscription:
       state.selectedSubscription?.id === subscription.id ? subscription : state.selectedSubscription,
     resuming: false,
-    error: null,
+    mutationError: null,
   })),
   on(resumeSubscriptionFailure, (state, { error }) => ({
     ...state,
     resuming: false,
-    error,
+    mutationError: error,
   })),
   on(updateDisplayNameSuccess, (state, { subscriptionId, itemId, displayName }) => {
     const patchOne = (subscription: SubscriptionResponse): SubscriptionResponse =>

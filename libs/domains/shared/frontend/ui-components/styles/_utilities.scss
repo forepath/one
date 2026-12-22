@@ -213,3 +213,86 @@ body {
 .btn-close.fpc-quiet-close {
   @include quiet-close.quiet-close-button();
 }
+
+// Several nested tables (and similar blocks) stacked in an expanded row detail: no gaps (each table brings its own
+// borders) and, like a single nested table, the stack bleeds over the detail cell's block padding (`fpc-detail-stack`
+// on the wrapper; works for tables inside wrapper components such as linked documents too).
+.fpc-detail-stack {
+  display: flex;
+  flex-direction: column;
+  margin-block: calc(-1 * var(--fpc-data-table-detail-padding-y, 0px));
+}
+
+.fpc-detail-stack > :not(fpc-data-table):not(:has(fpc-data-table)) {
+  padding: var(--fpc-data-table-detail-padding-y, 0.5rem) var(--fpc-data-table-detail-padding-x, 0.5rem);
+}
+
+// The stack itself bleeds over the cell padding: its tables must not do that again.
+.fpc-data-table__detail > td > .fpc-detail-stack > fpc-data-table:is(:first-child, :last-child) {
+  margin-block: 0;
+}
+
+// --- Alert strips (`fpc-alert flush`, the one alert style of the consoles) -----------------------------------------
+// A strip spans its container: it bleeds over padded containers' inline padding (`--fpc-flush-bleed`, like tables),
+// attaches to the container's top / bottom edge when it comes first / last (directly or in one wrapper), stacks with
+// other strips (one divider between them) and keeps the content rhythm when it sits between other content. Below
+// headers, tab bars and toolbars (they bring their own bottom border) it adds no second border.
+fpc-alert.fpc-alert--flush {
+  --fpc-alert-strip-gap: var(--fpc-alert-strip-spacing, 1rem);
+  margin-inline: calc(-1 * var(--fpc-flush-bleed, 0px));
+}
+
+// Between other content: a full band (top border too) with breathing room above and below.
+:where(:not(fpc-alert.fpc-alert--flush)) + fpc-alert.fpc-alert--flush {
+  --fpc-alert-strip-border-top: var(--bs-border-width);
+  margin-top: var(--fpc-alert-strip-gap);
+}
+
+fpc-alert.fpc-alert--flush:has(+ :where(:not(fpc-alert.fpc-alert--flush))) {
+  margin-bottom: var(--fpc-alert-strip-gap);
+}
+
+// Directly below a header / tab bar / toolbar: attached, no second border, no gap (below tables and other content a
+// strip keeps its spacing).
+:is(fpc-page-header, fpc-tab-group, fpc-list-toolbar, fpc-summary-bar, fpc-object-header, .modal-header)
+  + fpc-alert.fpc-alert--flush {
+  --fpc-alert-strip-border-top: 0;
+  margin-top: 0;
+}
+
+// In gap layouts (flex / grid stacks) the gap provides the rhythm.
+:is(.d-flex, .d-grid, .vstack, .fpc-detail-stack, [class*='gap-']) > fpc-alert.fpc-alert--flush {
+  margin-block: 0;
+}
+
+// First / last in a padded container (directly or in up to two wrappers without padding, e.g. form > div): attached
+// to its edge.
+:is(.fpc-panel__body, .fpc-board-lane__body--padded, .modal-body, .fpc-data-table__detail > td)
+  > fpc-alert.fpc-alert--flush:first-child,
+:is(.fpc-panel__body, .fpc-board-lane__body--padded, .modal-body, .fpc-data-table__detail > td)
+  > :first-child
+  > fpc-alert.fpc-alert--flush:first-child,
+:is(.fpc-panel__body, .fpc-board-lane__body--padded, .modal-body, .fpc-data-table__detail > td)
+  > :first-child
+  > :first-child
+  > fpc-alert.fpc-alert--flush:first-child {
+  --fpc-alert-strip-border-top: 0;
+  margin-top: calc(-1 * var(--fpc-flush-bleed, 0px));
+}
+
+:is(.fpc-panel__body, .fpc-board-lane__body--padded, .modal-body, .fpc-data-table__detail > td)
+  > fpc-alert.fpc-alert--flush:last-child,
+:is(.fpc-panel__body, .fpc-board-lane__body--padded, .modal-body, .fpc-data-table__detail > td)
+  > :last-child
+  > fpc-alert.fpc-alert--flush:last-child {
+  --fpc-alert-strip-border-bottom: 0;
+  margin-bottom: calc(-1 * var(--fpc-flush-bleed, 0px));
+}
+
+// Modal headers have no bottom line: a strip right under one keeps its top border, so it stays separated from the head.
+// (`div.modal-body`: as specific as the edge rule above, whose `:is()` counts the detail cell's element.)
+div.modal-body > fpc-alert.fpc-alert--flush:first-child,
+div.modal-body > :first-child > fpc-alert.fpc-alert--flush:first-child,
+div.modal-body > :first-child > :first-child > fpc-alert.fpc-alert--flush:first-child {
+  --fpc-alert-strip-border-top: var(--bs-border-width);
+}

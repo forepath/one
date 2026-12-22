@@ -7,8 +7,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -32,6 +32,7 @@ import {
   emptyVehicleResource,
   licenceMethodLabel,
   licenceResultBadge,
+  vehicleMutationSuccessMessage,
   VEHICLES_ALL_TENANTS,
 } from '../vehicles-ui';
 
@@ -44,7 +45,6 @@ import {
   standalone: true,
   imports: [
     CommonModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -62,6 +62,7 @@ import {
 })
 export class VehicleDriversListComponent {
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly tableTitle = $localize`:@@featureVehiclesDrivers-title:Drivers`;
   readonly searchPlaceholder = $localize`:@@featureVehiclesDrivers-search:Search driver`;
@@ -227,6 +228,8 @@ export class VehicleDriversListComponent {
 
       if (last?.kind === 'deleteLicenceCheck') {
         untracked(() => {
+          if (this.confirmDeleteOpen()) this.notify.success(vehicleMutationSuccessMessage(last.kind));
+
           this.confirmDeleteOpen.set(false);
           this.deleteTarget.set(null);
           this.restoreHistory();

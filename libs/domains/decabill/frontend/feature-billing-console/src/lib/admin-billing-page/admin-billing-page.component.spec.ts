@@ -11,7 +11,8 @@ import {
   InvoicesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminBillingPageComponent } from './admin-billing-page.component';
 
@@ -53,12 +54,19 @@ function stub(overrides: Record<string, unknown> = {}): Record<string, unknown> 
 const invoice = (id: string, status: string) => ({ id, invoiceNumber: `INV-${id}`, status });
 
 describe('AdminBillingPageComponent (bulk actions)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let billingService: Record<string, jest.Mock>;
   let supplierService: Record<string, jest.Mock>;
   let billingFacade: Record<string, unknown>;
+  let actionLoading$: BehaviorSubject<boolean>;
+  let invoiceMutationError$: BehaviorSubject<string | null>;
   let component: AdminBillingPageComponent;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
+    actionLoading$ = new BehaviorSubject(false);
+    invoiceMutationError$ = new BehaviorSubject<string | null>(null);
     billingService = { markPaid: jest.fn(), voidInvoice: jest.fn(), deleteManualInvoice: jest.fn() };
     supplierService = { markPaid: jest.fn(), delete: jest.fn(), listAuditLogs: jest.fn() };
     billingFacade = stub({
@@ -88,6 +96,7 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     });
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         DatePipe,
         { provide: AdminBillingService, useValue: stub(billingService) },
         { provide: AdminSupplierInvoicesService, useValue: stub(supplierService) },
@@ -105,6 +114,8 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
             ]),
             total$: of(5),
             error$: of(null),
+            actionLoading$,
+            mutationError$: invoiceMutationError$,
           }),
         },
         {
@@ -113,6 +124,7 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
             invoices$: of([invoice('sd1', 'draft'), invoice('si1', 'issued'), invoice('si2', 'issued')]),
             total$: of(3),
             error$: of(null),
+            mutationError$: of(null),
           }),
         },
         { provide: InvoicesFacade, useValue: stub() },
@@ -136,8 +148,8 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
 
     expect(billingService['markPaid']).toHaveBeenCalledTimes(2);
     expect(billingService['markPaid']).toHaveBeenCalledWith('i1', {});
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
     expect(component.selectedInvoices()).toEqual([]);
   });
 
@@ -156,7 +168,7 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     expect(billingService['voidInvoice']).toHaveBeenCalledTimes(2);
     expect(billingService['voidInvoice']).toHaveBeenCalledWith('i2', { notifyCustomer: false });
     expect(billingService['voidInvoice']).not.toHaveBeenCalledWith('p1');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('customer invoices: bulk Delete drafts deletes drafts only, incl. a denied one', async () => {
@@ -168,8 +180,8 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     await component.runInvoiceBulk('delete');
 
     expect(billingService['deleteManualInvoice']).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('supplier invoices: bulk Mark paid / Delete drafts fan out per invoice, incl. a denied one', async () => {
@@ -179,14 +191,14 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
     component.selectedSupplierInvoices.set(['sd1', 'si1', 'si2']);
     await component.runSupplierBulk('markPaid');
     expect(supplierService['markPaid']).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 not allowed');
 
     supplierService['delete'].mockImplementation(() => throwError(() => ({ status: 403 })));
     component.selectedSupplierInvoices.set(['sd1', 'si1']);
     await component.runSupplierBulk('delete');
     expect(supplierService['delete']).toHaveBeenCalledTimes(1);
     expect(supplierService['delete']).toHaveBeenCalledWith('sd1');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('void confirm: sends the trimmed credit note note, none when blank', () => {
@@ -689,5 +701,43 @@ describe('AdminBillingPageComponent (bulk actions)', () => {
         seriesIndex: 1,
       }),
     ).toContain('in 1 invoice');
+  });
+
+  it('invoice actions: failures stay in the open dialog, success closes it with a toast', () => {
+    component.ngOnInit();
+    component.openActionModal('markPaid', invoice('i1', 'issued') as never);
+    expect(component.actionConfirmModalOpen()).toBe(true);
+    component.confirmAction();
+
+    actionLoading$.next(true);
+    invoiceMutationError$.next('Payment could not be recorded');
+    actionLoading$.next(false);
+
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(component.actionConfirmModalOpen()).toBe(true);
+    expect(component.invoicesMutationError()).toBe('Payment could not be recorded');
+
+    invoiceMutationError$.next(null);
+    actionLoading$.next(true);
+    actionLoading$.next(false);
+
+    expect(component.actionConfirmModalOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith('Invoice marked as paid.');
+  });
+
+  it('names every invoice action in its success toast', () => {
+    expect(component.actionSuccessMessage('void')).toBe('Invoice voided.');
+    expect(component.actionSuccessMessage('markCreditNoteSent')).toBe('Marked as sent.');
+    expect(component.actionSuccessMessage('refund')).toBe('Refund recorded.');
+    expect(component.actionSuccessMessage(null)).toBeNull();
+  });
+
+  it('reports a failed document download as an error toast', () => {
+    (component as unknown as { downloadPdfBlob: (s: unknown, f: string) => void }).downloadPdfBlob(
+      throwError(() => new Error('Spool job failed')),
+      'x.pdf',
+    );
+
+    expect(notify.error).toHaveBeenCalledTimes(1);
   });
 });

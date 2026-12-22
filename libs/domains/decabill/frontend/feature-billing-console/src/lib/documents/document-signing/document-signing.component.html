@@ -4,7 +4,7 @@
     <span i18n="@@featureDocumentSigning-loading">Loading the document...</span>
   </div>
 } @else if (loadError(); as loadErrorText) {
-  <fpc-alert variant="danger" [message]="loadErrorText" data-testid="document-signing-load-error" />
+  <fpc-alert flush variant="danger" [message]="loadErrorText" data-testid="document-signing-load-error" />
 } @else if (session(); as s) {
   <div class="document-signing" [class.document-signing--embedded]="embedded()" data-testid="document-signing">
     @if (!embedded()) {
@@ -50,13 +50,10 @@
         <span class="document-signing__pre">{{ s.message }}</span>
       </div>
     }
-    @if (downloadError(); as downloadErrorText) {
-      <fpc-alert variant="danger" [message]="downloadErrorText" dismissible (closed)="downloadError.set(null)" />
-    }
 
     <!-- Outcome of this visit, else the party's state when it cannot sign (signed earlier, waiting, closed). -->
     @if (outcome(); as done) {
-      <fpc-alert variant="success" data-testid="document-signing-outcome">
+      <fpc-alert flush variant="success" data-testid="document-signing-outcome">
         @switch (done) {
           @case ('declined') {
             <span i18n="@@featureDocumentSigning-outcomeDeclined"
@@ -74,7 +71,7 @@
         }
       </fpc-alert>
     } @else if (!s.canSign) {
-      <fpc-alert variant="info" data-testid="document-signing-not-actionable">
+      <fpc-alert flush variant="info" data-testid="document-signing-not-actionable">
         @switch (s.party.status) {
           @case ('signed') {
             <span i18n="@@featureDocumentSigning-alreadySigned"
@@ -100,6 +97,7 @@
       <div #viewerHost class="document-signing__viewer">
         @if (contentError()) {
           <fpc-alert
+            flush
             variant="warning"
             i18n-message="@@featureDocumentSigning-contentError"
             message="The document could not be loaded. Reload the page to try again."
@@ -294,6 +292,7 @@
               @if (error(); as errorText) {
                 @if (!confirmOpen()) {
                   <fpc-alert
+                    flush
                     variant="danger"
                     [message]="errorText"
                     dismissible
@@ -434,10 +433,10 @@
           We sent a confirmation code to {{ s.party.email }}. Enter it to confirm that it is you.
         </p>
         @if (message(); as messageText) {
-          <fpc-alert variant="info" [message]="messageText" />
+          <fpc-alert flush variant="info" [message]="messageText" />
         }
         @if (error(); as errorText) {
-          <fpc-alert variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
+          <fpc-alert flush variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
         }
         <fpc-item-card
           class="d-block"
@@ -474,7 +473,7 @@
           Enter your account password to confirm that it is you.
         </p>
         @if (error(); as errorText) {
-          <fpc-alert variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
+          <fpc-alert flush variant="danger" [message]="errorText" data-testid="document-signing-confirm-error" />
         }
         <fpc-item-card
           class="d-block"

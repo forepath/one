@@ -6,6 +6,7 @@ import {
   type InventoryArticle,
   InventoryFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { InventoryArticleFormComponent } from './inventory-article-form.component';
@@ -20,6 +21,7 @@ const anyService = () =>
   });
 
 describe('InventoryArticleFormComponent', () => {
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
   let facade: {
     mutating$: BehaviorSubject<boolean>;
     mutationError$: BehaviorSubject<string | null>;
@@ -38,6 +40,7 @@ describe('InventoryArticleFormComponent', () => {
       imports: [InventoryArticleFormComponent],
       providers: [
         { provide: InventoryFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
         { provide: AdminInventoryService, useValue: anyService() },
         { provide: AdminSupplierProfilesService, useValue: anyService() },
         { provide: AdminCatalogPricesService, useValue: anyService() },

@@ -16,6 +16,7 @@ import {
   type NodeActionStatus,
   type NodeAgentDetail,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -39,6 +40,12 @@ import type { Observable, Subscription } from 'rxjs';
 import { LogOutputComponent } from '../../shared/log-output/log-output.component';
 
 type AdminOperation = 'probe' | 'update' | 'install' | 'revoke';
+
+/** Toast of a finished admin operation. */
+interface NodeAgentOutcome {
+  tone: 'success' | 'warning' | 'danger';
+  message: string;
+}
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -131,14 +138,15 @@ export class NodeAgentSectionComponent implements OnChanges {
 
   private readonly service = inject(NodeAgentsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly detail = signal<NodeAgentDetail | null>(null);
   /** True once loaded and the service has no agent (404). */
   readonly missing = signal(false);
   readonly loading = signal(false);
   readonly busy = signal<AdminOperation | null>(null);
+  /** Load failure of the status or the operations (operation results and failures are toasts). */
   readonly error = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
   readonly confirm = signal<'install' | 'revoke' | null>(null);
 
   /** Server-side search (operation, status, kind, exit code), page and page size of the history. */
@@ -369,35 +377,45 @@ export class NodeAgentSectionComponent implements OnChanges {
   probe(): void {
     this.run('probe', this.service.probe(this.subscriptionId, this.itemId), (result) =>
       result.reachable
-        ? $localize`:@@featureNodeAgent-probeOk:The listener answered and proved the node identity.`
-        : $localize`:@@featureNodeAgent-probeFailed:The listener is not reachable: ${result.reason ?? ''}:REASON:`,
+        ? {
+            tone: 'success',
+            message: $localize`:@@featureNodeAgent-probeOk:The listener answered and proved the node identity.`,
+          }
+        : {
+            tone: 'warning',
+            message: $localize`:@@featureNodeAgent-probeFailed:The listener is not reachable: ${result.reason ?? ''}:REASON:`,
+          },
     );
   }
 
   update(): void {
-    this.run(
-      'update',
-      this.service.update(this.subscriptionId, this.itemId),
-      () => $localize`:@@featureNodeAgent-updateQueued:The update was queued. The agent restarts with the new version.`,
-    );
+    this.run('update', this.service.update(this.subscriptionId, this.itemId), () => ({
+      tone: 'success',
+      message: $localize`:@@featureNodeAgent-updateQueued:The update was queued. The agent restarts with the new version.`,
+    }));
   }
 
   install(): void {
     this.confirm.set(null);
     this.run('install', this.service.install(this.subscriptionId, this.itemId), (result) =>
       result.exitCode === 0
-        ? $localize`:@@featureNodeAgent-installOk:The agent was installed and enrolls in a moment.`
-        : $localize`:@@featureNodeAgent-installFailed:The installer ended with exit code ${result.exitCode ?? '–'}:CODE:.`,
+        ? {
+            tone: 'success',
+            message: $localize`:@@featureNodeAgent-installOk:The agent was installed and enrolls in a moment.`,
+          }
+        : {
+            tone: 'danger',
+            message: $localize`:@@featureNodeAgent-installFailed:The installer ended with exit code ${result.exitCode ?? '–'}:CODE:.`,
+          },
     );
   }
 
   revoke(): void {
     this.confirm.set(null);
-    this.run(
-      'revoke',
-      this.service.revoke(this.subscriptionId, this.itemId),
-      () => $localize`:@@featureNodeAgent-revoked:The agent was revoked. Operations use SSH again.`,
-    );
+    this.run('revoke', this.service.revoke(this.subscriptionId, this.itemId), () => ({
+      tone: 'success',
+      message: $localize`:@@featureNodeAgent-revoked:The agent was revoked. Operations use SSH again.`,
+    }));
   }
 
   toggleOutput(action: NodeAction): void {
@@ -410,19 +428,18 @@ export class NodeAgentSectionComponent implements OnChanges {
     return !!(action.stdout || action.stderr || action.error);
   }
 
-  private run<T>(operation: AdminOperation, request: Observable<T>, message: (result: T) => string): void {
+  /** Runs an admin operation; its outcome (result or failure) becomes a toast. */
+  private run<T>(operation: AdminOperation, request: Observable<T>, outcome: (result: T) => NodeAgentOutcome): void {
     this.busy.set(operation);
-    this.error.set(null);
-    this.notice.set(null);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
         this.busy.set(null);
-        this.notice.set(message(result));
+        this.notify.result(outcome(result));
         this.load();
       },
       error: (error: unknown) => {
         this.busy.set(null);
-        this.error.set(
+        this.notify.error(
           error instanceof HttpErrorResponse && typeof error.error?.message === 'string'
             ? error.error.message
             : $localize`:@@featureNodeAgent-operationFailed:The operation failed.`,

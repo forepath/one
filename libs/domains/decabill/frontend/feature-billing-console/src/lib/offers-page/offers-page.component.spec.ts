@@ -7,7 +7,8 @@ import {
   type CustomerOfferDetailResponse,
   type CustomerOfferListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { OffersPageComponent } from './offers-page.component';
 
@@ -19,14 +20,28 @@ const offer = (id: string, status = 'archived'): CustomerOfferListItem =>
 describe('OffersPageComponent (data list)', () => {
   let facade: Record<string, jest.Mock>;
   let component: OffersPageComponent;
+  let notify: Record<string, jest.Mock>;
+  let responding$: BehaviorSubject<string | null>;
+  let mutationError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
     Object.assign(URL, { createObjectURL: jest.fn(() => 'blob:x'), revokeObjectURL: jest.fn() });
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
+    responding$ = new BehaviorSubject<string | null>(null);
+    mutationError$ = new BehaviorSubject<string | null>(null);
     facade = new Proxy(
       {
         getPendingList$: jest.fn(() => of([offer('o1'), offer('o2')])),
         getHistoryList$: jest.fn(() => of([offer('o3', 'accepted')])),
-        getRespondingOfferId$: jest.fn(() => of(null)),
+        getRespondingOfferId$: jest.fn(() => responding$),
+        getOffersMutationError$: jest.fn(() => mutationError$),
         downloadOfferPdf: jest.fn(),
       } as Record<string, jest.Mock>,
       {
@@ -43,6 +58,7 @@ describe('OffersPageComponent (data list)', () => {
         DecimalPipe,
         { provide: OffersFacade, useValue: facade },
         { provide: CustomerReferencesService, useValue: references },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     component = TestBed.runInInjectionContext(() => new OffersPageComponent());
@@ -149,9 +165,30 @@ describe('OffersPageComponent (data list)', () => {
     await component.downloadSelected();
 
     expect(facade['downloadOfferPdf']).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(notify['result']).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/1 done.*1 not allowed|1 not allowed.*1 done/s) }),
+    );
     expect(component.selected()).toEqual([]);
+  });
+
+  it('toasts the outcome of accept / decline (failures keep the preview open)', () => {
+    component.ngOnInit();
+    component.previewOfferModalOpen.set(true);
+
+    component.pendingDeclineOfferId = 'o1';
+    component.confirmDecline();
+    responding$.next('o1');
+    mutationError$.next('Declining failed');
+    responding$.next(null);
+    expect(notify['error']).toHaveBeenCalledWith('Declining failed');
+    expect(component.previewOfferModalOpen()).toBe(true);
+
+    component.acceptOffer(detail());
+    component.confirmAccept();
+    responding$.next('o1');
+    mutationError$.next(null);
+    responding$.next(null);
+    expect(notify['success']).toHaveBeenCalledWith('Offer accepted.');
   });
 
   it('loads one server page of the shown tab only and the other tab on switch (replace-page)', () => {

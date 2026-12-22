@@ -10,6 +10,7 @@ import {
   type ProjectTicketBoardRow,
   type ProjectTicketResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { Actions } from '@ngrx/effects';
 import { BehaviorSubject, NEVER, of, throwError } from 'rxjs';
 
@@ -76,6 +77,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
   let service: { update: jest.Mock; delete: jest.Mock; list: jest.Mock };
   let facade: Record<string, unknown> & { loadTickets: jest.Mock; update: jest.Mock };
   let timeFacade: Record<string, unknown> & { loadTicketPage: jest.Mock };
+  let notify: Record<string, jest.Mock>;
   const tickets = [ticket('a', 'Alpha'), ticket('b', 'Bravo', { status: 'draft' }), ticket('c', 'Charlie')];
   const lanes: Record<string, ProjectTicketBoardRow[]> = {
     draft: [{ ticket: tickets[1], depth: 0 }],
@@ -89,6 +91,14 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
   };
 
   async function create(queryParams: Record<string, string> = {}, isAdmin = true): Promise<void> {
+    notify = {
+      success: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warning: jest.fn(),
+      result: jest.fn(),
+      notify: jest.fn(),
+    };
     facade = {
       tickets$: new BehaviorSubject(tickets),
       boardRowsByStatus$: new BehaviorSubject(lanes),
@@ -96,6 +106,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
       detail$: new BehaviorSubject(null),
       saving$: new BehaviorSubject(false),
       error$: new BehaviorSubject(null),
+      mutationError$: new BehaviorSubject<string | null>(null),
       loadTickets: jest.fn(),
       update: jest.fn(),
     };
@@ -108,6 +119,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
       ticketPageSize$: new BehaviorSubject(25),
       saving$: new BehaviorSubject(false),
       error$: new BehaviorSubject(null),
+      mutationError$: new BehaviorSubject<string | null>(null),
       loadTicketPage: jest.fn(),
     };
     service = {
@@ -135,6 +147,7 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
         { provide: ProjectMilestonesService, useValue: autoMock({ list: jest.fn(() => of([])) }) },
         { provide: ProjectTimeEntriesFacade, useValue: autoMock(timeFacade) },
         { provide: Actions, useValue: NEVER },
+        { provide: NotifyService, useValue: notify },
       ],
     }).compileComponents();
 
@@ -198,8 +211,9 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
 
     expect(service.update).toHaveBeenCalledWith('p-1', 'a', { status: 'done' });
     expect(service.update).toHaveBeenCalledWith('p-1', 'c', { status: 'done' });
-    expect(component.bulkResult()?.tone).toBe('warning');
-    expect(component.bulkResult()?.message).toContain('Charlie');
+    expect(notify['result']).toHaveBeenCalledWith(
+      expect.objectContaining({ tone: 'warning', message: expect.stringContaining('Charlie') }),
+    );
     expect(component.selectedTicketIds()).toEqual(['c']);
     expect(facade.loadTickets).toHaveBeenCalledTimes(2);
   });
@@ -358,6 +372,22 @@ describe('ProjectBoardComponent (Table | Lanes)', () => {
     saving$.next(false);
     expect(component.detailModalOpen()).toBe(false);
     expect(component.ticketPendingDelete()).toBeNull();
+    expect(notify['success']).toHaveBeenCalledTimes(1);
+    expect(notify['success']).toHaveBeenCalledWith('Ticket deleted.');
+  });
+
+  it('toasts failed ticket mutations (the board has no inline mutation error)', async () => {
+    await create();
+    const saving$ = facade['saving$'] as BehaviorSubject<boolean>;
+    const mutationError$ = facade['mutationError$'] as BehaviorSubject<string | null>;
+
+    fixture.componentInstance.detailModalOpen.set(true);
+    saving$.next(true);
+    mutationError$.next('Update failed');
+    saving$.next(false);
+
+    expect(notify['error']).toHaveBeenCalledWith('Update failed');
+    expect(fixture.componentInstance.detailModalOpen()).toBe(true);
   });
 });
 

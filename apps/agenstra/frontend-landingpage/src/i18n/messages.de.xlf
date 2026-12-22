@@ -2091,8 +2091,8 @@
         <target> Sichtbare Arbeit </target>
       </trans-unit>
       <trans-unit id="featurePortalHome-capability3Item1" datatype="html">
-        <source>Track tickets with comments and live updates so everyone sees what agents are working on</source>
-        <target> Verfolgen Sie Tickets mit Kommentaren und Live-Updates, damit alle sehen, woran Agenten arbeiten </target>
+        <source>Track tickets with comments, live updates and notifications so everyone sees what agents are working on and which runs need attention</source>
+        <target> Verfolgen Sie Tickets mit Kommentaren, Live-Updates und Benachrichtigungen, damit alle sehen, woran Agenten arbeiten und welche Läufe Aufmerksamkeit brauchen </target>
       </trans-unit>
       <trans-unit id="featurePortalHome-pillarShipPoint2Title" datatype="html">
         <source>Smart automation</source>

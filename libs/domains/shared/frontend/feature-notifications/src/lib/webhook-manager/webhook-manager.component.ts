@@ -2,12 +2,17 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   AdminWebhooksFacade,
+  createAdminWebhookFailure,
   createAdminWebhookSuccess,
+  deleteAdminWebhookFailure,
   deleteAdminWebhookSuccess,
   rotateAdminWebhookSigningSecretSuccess,
+  testAdminWebhookFailure,
   testAdminWebhookSuccess,
+  updateAdminWebhookFailure,
   updateAdminWebhookSuccess,
   NOTIFICATION_ADMIN_CLIENT_PROVIDER,
   NOTIFICATION_ADMIN_ENVIRONMENT,
@@ -148,6 +153,7 @@ export class WebhookManagerComponent implements OnInit {
   private readonly endpointsService = inject(WebhookEndpointsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
   readonly environment = inject(NOTIFICATION_ADMIN_ENVIRONMENT);
   private readonly clientProvider = inject(NOTIFICATION_ADMIN_CLIENT_PROVIDER, { optional: true });
 
@@ -199,12 +205,10 @@ export class WebhookManagerComponent implements OnInit {
   readonly eventTypes$ = this.facade.eventTypes$;
   readonly eventTypesLoading$ = this.facade.eventTypesLoading$;
   readonly lastCreatedSigningSecret$ = this.facade.lastCreatedSigningSecret$;
-  readonly lastTestDelivery$ = this.facade.lastTestDelivery$;
   readonly endpointsError = toSignal(this.endpointsError$, { initialValue: null as string | null });
-  /** Page load error first, then the last create / update / delete / test error of the store. */
-  readonly tableError = computed(() => this.endpointsLoadError() ?? this.endpointsError());
+  /** Page load error only (inline state); failed mutations are toasts or stay inline in their open dialog. */
+  readonly tableError = computed(() => this.endpointsLoadError());
   readonly lastCreatedSigningSecret = toSignal(this.lastCreatedSigningSecret$, { initialValue: null as string | null });
-  readonly lastTestDelivery = toSignal(this.lastTestDelivery$, { initialValue: null });
   readonly eventTypes = toSignal(this.eventTypes$, { initialValue: [] });
   /** Event types with the console's readable names (the backend description is just the type). */
   readonly eventViews = computed<WebhookEventView[]>(() =>
@@ -230,11 +234,11 @@ export class WebhookManagerComponent implements OnInit {
   readonly deliveriesTitle = $localize`:@@featureNotifications-deliveriesTitle:Recent deliveries`;
   readonly rotateSecretLabel = $localize`:@@featureNotifications-rotateSecret:Rotate signing secret`;
   private readonly testFailedLabel = $localize`:@@featureNotifications-testFailed:Test delivery failed.`;
+  private readonly testSucceededLabel = $localize`:@@featureNotifications-testSuccess:Test delivery succeeded.`;
 
   readonly selectedEndpointIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkDeleteOpen = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
 
   readonly selectedEndpoints = computed(() => {
     const ids = new Set(this.selectedEndpointIds());
@@ -490,6 +494,31 @@ export class WebhookManagerComponent implements OnInit {
       )
       .subscribe(() => this.reloadEndpoints());
 
+    this.actions$
+      .pipe(ofType(testAdminWebhookSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ delivery }) => this.notifyTestDelivery(delivery));
+    this.actions$
+      .pipe(ofType(updateAdminWebhookSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureNotifications-webhookSaved:Webhook saved.`));
+    this.actions$
+      .pipe(ofType(deleteAdminWebhookSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureNotifications-webhookDeleted:Webhook deleted.`));
+    // Create / update failures stay inline in their open dialog; delete and test failures are toasts.
+    this.actions$
+      .pipe(ofType(deleteAdminWebhookFailure, testAdminWebhookFailure), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        this.notify.error(error);
+        this.facade.clearError();
+      });
+    this.actions$
+      .pipe(ofType(createAdminWebhookFailure, updateAdminWebhookFailure), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ error }) => {
+        if (!this.createWebhookModalOpen() && !this.editWebhookModalOpen()) {
+          this.notify.error(error);
+          this.facade.clearError();
+        }
+      });
+
     // One deliveries page per request (endpoint, page, page size); a newer request cancels the older one.
     this.deliveriesRequest$
       .pipe(
@@ -543,6 +572,7 @@ export class WebhookManagerComponent implements OnInit {
   onAddWebhook(): void {
     this.createForm = emptyForm();
     this.facade.clearCreatedSigningSecret();
+    this.facade.clearError();
     showNotificationModal(this.createWebhookModalOpen);
   }
 
@@ -560,11 +590,13 @@ export class WebhookManagerComponent implements OnInit {
     this.facade.clearCreatedSigningSecret();
     hideNotificationModal(this.createWebhookModalOpen);
     this.createForm = emptyForm();
+    this.facade.clearError();
   }
 
   cancelEditWebhook(): void {
     hideNotificationModal(this.editWebhookModalOpen);
     this.endpointToEdit = null;
+    this.facade.clearError();
   }
 
   onEditWebhook(endpoint: WebhookEndpointResponseDto): void {
@@ -580,6 +612,7 @@ export class WebhookManagerComponent implements OnInit {
       authValue: '',
       clientId: endpoint.clientId ?? '',
     };
+    this.facade.clearError();
     showNotificationModal(this.editWebhookModalOpen);
   }
 
@@ -622,7 +655,19 @@ export class WebhookManagerComponent implements OnInit {
     this.facade.test(endpoint.id);
   }
 
-  dismissTestResult(): void {
+  /** Result of a single test delivery as toast (title: succeeded / failed; message: event, HTTP status, error). */
+  private notifyTestDelivery(delivery: WebhookDeliveryResponseDto): void {
+    const details = [`${this.eventLabel(delivery.eventType)}, HTTP ${delivery.httpStatus ?? '-'}`];
+
+    if (delivery.errorMessage) {
+      details.push(delivery.errorMessage);
+    }
+
+    this.notify.notify({
+      severity: delivery.success ? 'success' : 'danger',
+      title: delivery.success ? this.testSucceededLabel : this.testFailedLabel,
+      message: details.join('. '),
+    });
     this.facade.clearTestResult();
   }
 
@@ -764,12 +809,11 @@ export class WebhookManagerComponent implements OnInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(endpoints, run);
 
-      this.bulkResult.set(sharedBulkSummary(result, (endpoint) => endpoint.name));
+      this.notify.result(sharedBulkSummary(result, (endpoint) => endpoint.name));
       this.selectedEndpointIds.set(result.failed.concat(result.denied).map((endpoint) => endpoint.id));
       this.reloadEndpoints();
     } finally {

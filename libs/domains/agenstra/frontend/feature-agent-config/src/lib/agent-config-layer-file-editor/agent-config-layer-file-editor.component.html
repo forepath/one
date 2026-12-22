@@ -5,7 +5,7 @@
     </div>
   } @else {
     @if (error(); as err) {
-      <fpc-alert variant="danger">{{ err }}</fpc-alert>
+      <fpc-alert flush variant="danger">{{ err }}</fpc-alert>
     }
     <div class="small text-body-secondary">
       <span i18n="@@featureAgentConfig-layerFilePathLabel">Path</span>:

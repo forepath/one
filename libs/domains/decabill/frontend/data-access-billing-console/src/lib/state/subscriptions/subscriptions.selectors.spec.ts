@@ -14,6 +14,7 @@ import {
   selectSubscriptionsCreating,
   selectSubscriptionsEntities,
   selectSubscriptionsError,
+  selectSubscriptionsMutationError,
   selectSubscriptionsLoading,
   selectSubscriptionsLoadingAny,
   selectSubscriptionsResuming,
@@ -153,6 +154,14 @@ describe('Subscriptions Selectors', () => {
       const result = selectSubscriptionsError(rootState as never);
 
       expect(result).toBeNull();
+    });
+  });
+
+  describe('selectSubscriptionsMutationError', () => {
+    it('should return the mutation error', () => {
+      const state = createState({ mutationError: 'Save failed' });
+
+      expect(selectSubscriptionsMutationError({ subscriptions: state } as never)).toBe('Save failed');
     });
   });
 

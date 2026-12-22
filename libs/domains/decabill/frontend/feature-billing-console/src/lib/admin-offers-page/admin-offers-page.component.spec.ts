@@ -8,7 +8,8 @@ import {
   type AdminOfferListItem,
   BillingCapabilitiesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminOffersPageComponent, offerTaxBreakdown } from './admin-offers-page.component';
 
@@ -39,6 +40,8 @@ const offer = (id: string, status: string): AdminOfferListItem =>
   }) as AdminOfferListItem;
 
 describe('AdminOffersPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: {
     archive: jest.Mock;
     revoke: jest.Mock;
@@ -50,6 +53,7 @@ describe('AdminOffersPageComponent (data list)', () => {
   let component: AdminOffersPageComponent;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { archive: jest.fn(), revoke: jest.fn(), delete: jest.fn(), get: jest.fn(), downloadPdf: jest.fn() };
     facade = new Proxy(
       {
@@ -71,6 +75,7 @@ describe('AdminOffersPageComponent (data list)', () => {
     );
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         { provide: BillingCapabilitiesFacade, useValue: { postalDeliveryAvailable$: of(false) } },
         DatePipe,
         DecimalPipe,
@@ -189,8 +194,8 @@ describe('AdminOffersPageComponent (data list)', () => {
     expect(service.archive).toHaveBeenCalledWith('d1', { notifyCustomer: false, notifyOnExpiry: true });
     expect(service.archive).not.toHaveBeenCalledWith('p1', expect.anything());
     expect(component.pendingArchive()).toBeNull();
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('row Archive opens the dialog (notifications on by default) and archives through the store', async () => {
@@ -366,6 +371,43 @@ describe('AdminOffersPageComponent (data list)', () => {
     expect(facade['revokeOffer']).toHaveBeenCalledWith('p1', { notifyCustomer: false });
   });
 
+  it('toasts the outcome of dialog-less mutations (revoke) and keeps create errors inline while the dialog is open', () => {
+    const revoking$ = new BehaviorSubject(false);
+    const creating$ = new BehaviorSubject(false);
+    const mutationError$ = new BehaviorSubject<string | null>(null);
+
+    Object.assign(facade, { revoking$, creating$, mutationError$ });
+    const page = TestBed.runInInjectionContext(() => new AdminOffersPageComponent());
+
+    page.ngOnInit();
+
+    revoking$.next(true);
+    revoking$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('The offer was revoked.');
+
+    revoking$.next(true);
+    mutationError$.next('Offer was already accepted');
+    revoking$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Offer was already accepted');
+
+    notify.error.mockClear();
+    page.openCreateModal();
+    expect(facade['clearMutationError']).toHaveBeenCalled();
+    creating$.next(true);
+    mutationError$.next('Line items are required');
+    creating$.next(false);
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(page.createModalOpen()).toBe(true);
+  });
+
+  it('toasts a failed PDF download', () => {
+    service.downloadPdf.mockReturnValue(throwError(() => new Error('Spool job failed')));
+
+    component.onRowAction(offer('p1', 'archived'), 'download');
+
+    expect(notify.error).toHaveBeenCalledTimes(1);
+  });
+
   it('bulk Revoke / Delete drafts run after confirm on the allowed subset only', async () => {
     service.revoke.mockReturnValue(of({}));
     service.delete.mockImplementation(() => throwError(() => ({ status: 403 })));
@@ -381,7 +423,7 @@ describe('AdminOffersPageComponent (data list)', () => {
     component.pendingBulk.set('delete');
     await component.runPendingBulk();
     expect(service.delete).toHaveBeenCalledTimes(1);
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 not allowed');
     expect(component.pendingBulk()).toBeNull();
   });
 

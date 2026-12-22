@@ -21,6 +21,7 @@ import {
   selectAdminFileManagerDocumentIdLookupError,
   selectAdminFileManagerDocumentIdLookupLoading,
   selectAdminFileManagerDocumentIdLookupSuccess,
+  selectAdminFileManagerDownloadError,
   selectAdminFileManagerDownloadLoading,
   selectAdminFileManagerError,
   selectAdminFileManagerExpandedPaths,
@@ -45,6 +46,8 @@ export class AdminFileManagerFacade {
   readonly loadingPath$ = this.store.select(selectAdminFileManagerLoadingPath);
   readonly error$ = this.store.select(selectAdminFileManagerError);
   readonly downloadLoading$ = this.store.select(selectAdminFileManagerDownloadLoading);
+  /** Failed file / archive download; `error$` holds listing errors only. */
+  readonly downloadError$ = this.store.select(selectAdminFileManagerDownloadError);
   readonly verifyLoading$ = this.store.select(selectAdminFileManagerVerifyLoading);
   readonly verifyResult$ = this.store.select(selectAdminFileManagerVerifyResult);
   readonly verifyError$ = this.store.select(selectAdminFileManagerVerifyError);

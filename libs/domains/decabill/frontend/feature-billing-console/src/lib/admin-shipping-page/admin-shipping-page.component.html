@@ -21,17 +21,6 @@
     />
   }
 
-  @if (listMutationError(); as message) {
-    <fpc-alert
-      [flush]="true"
-      variant="danger"
-      [message]="message"
-      [dismissible]="true"
-      (closed)="listMutationError.set(null)"
-      data-testid="admin-shipping-list-error"
-    />
-  }
-
   <fpc-data-table
     class="flex-grow-1 min-h-0"
     [ariaLabel]="pageTitle"
@@ -99,7 +88,7 @@
 <fpc-modal [(open)]="modalOpen" size="lg" [title]="editingId() ? editTitle : createTitle">
   <form class="d-flex flex-column gap-3" (ngSubmit)="submit()" data-testid="admin-shipping-form">
     @if (validationError() ?? mutationError(); as message) {
-      <fpc-alert variant="danger" [message]="message" data-testid="admin-shipping-form-error" />
+      <fpc-alert flush variant="danger" [message]="message" data-testid="admin-shipping-form-error" />
     }
 
     <fpc-item-card

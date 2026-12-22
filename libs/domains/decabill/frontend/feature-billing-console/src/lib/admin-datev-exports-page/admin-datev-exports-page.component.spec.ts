@@ -8,7 +8,8 @@ import {
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminDatevExportsPageComponent } from './admin-datev-exports-page.component';
 
@@ -28,14 +29,24 @@ const exportItem = (id: string, status: string, month = 1): AdminDatevExportList
   }) as unknown as AdminDatevExportListEntry;
 
 describe('AdminDatevExportsPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: { downloadDatevExport: jest.Mock };
   let component: AdminDatevExportsPageComponent;
+  let triggerLoading$: BehaviorSubject<boolean>;
+  let downloadLoading$: BehaviorSubject<boolean>;
+  let downloadError$: BehaviorSubject<string | null>;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { downloadDatevExport: jest.fn() };
+    triggerLoading$ = new BehaviorSubject(false);
+    downloadLoading$ = new BehaviorSubject(false);
+    downloadError$ = new BehaviorSubject<string | null>(null);
     Object.assign(URL, { createObjectURL: jest.fn(() => 'blob:x'), revokeObjectURL: jest.fn() });
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         DatePipe,
         { provide: AdminBillingService, useValue: service },
         {
@@ -50,8 +61,10 @@ describe('AdminDatevExportsPageComponent (data list)', () => {
             error$: of(null),
             scope$: of('tenant'),
             viewTenantId$: of(null),
-            triggerLoading$: of(false),
+            triggerLoading$,
             triggerError$: of(null),
+            downloadLoading$,
+            downloadError$,
             total$: of(3),
             loadExports: jest.fn(),
             loadPage: jest.fn(),
@@ -95,8 +108,8 @@ describe('AdminDatevExportsPageComponent (data list)', () => {
 
     expect(service.downloadDatevExport).toHaveBeenCalledTimes(2);
     expect(service.downloadDatevExport).toHaveBeenCalledWith('e1', 'default');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('loads one page per scope / search / page (server paging) and a scope tab change goes back to page 1', () => {
@@ -125,5 +138,18 @@ describe('AdminDatevExportsPageComponent (data list)', () => {
       page: 1,
       pageSize: 25,
     });
+  });
+
+  it('toasts a queued export and failed row downloads', () => {
+    component.ngOnInit();
+
+    triggerLoading$.next(true);
+    triggerLoading$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('The DATEV export was queued.');
+
+    downloadLoading$.next(true);
+    downloadError$.next('Export file missing');
+    downloadLoading$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Export file missing');
   });
 });

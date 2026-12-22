@@ -18,6 +18,7 @@ import {
   selectChatPlans,
   selectChatPlansConflict,
   selectChatPlansError,
+  selectChatPlansMutationError,
   selectChatPlansLoading,
   selectChatPlansSaving,
   selectChatPlansTotal,
@@ -38,7 +39,10 @@ export class ChatPlansFacade {
   readonly selectedPlan$: Observable<ChatPlanResponse | null> = this.store.select(selectSelectedChatPlan);
   readonly selectedPlanLoading$: Observable<boolean> = this.store.select(selectSelectedChatPlanLoading);
   readonly saving$: Observable<boolean> = this.store.select(selectChatPlansSaving);
+  /** Load failures (page alert). */
   readonly error$: Observable<string | null> = this.store.select(selectChatPlansError);
+  /** Failure of the last plan save (conflicts are shown inline next to the editor, other failures as toasts). */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectChatPlansMutationError);
   readonly conflict$: Observable<boolean> = this.store.select(selectChatPlansConflict);
   readonly activityLoadingPlanId$: Observable<string | null> = this.store.select(selectChatPlanActivityLoadingPlanId);
 

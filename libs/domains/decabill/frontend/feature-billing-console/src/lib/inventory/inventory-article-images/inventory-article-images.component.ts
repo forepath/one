@@ -22,6 +22,7 @@ import {
   type InventoryArticleImage,
   type ServicePlanImage,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -101,6 +102,7 @@ export class InventoryArticleImagesComponent {
   private readonly inventoryService = inject(AdminInventoryService);
   private readonly plansService = inject(ServicePlansService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   /**
    * The upload action (muted icon button and its file input), for the owner to render in its card header or section
@@ -170,13 +172,13 @@ export class InventoryArticleImagesComponent {
     if (!file) return;
 
     if (!SHOP_IMAGE_TYPES.includes(file.type)) {
-      this.error.set(this.typeError);
+      this.actionError(this.typeError);
 
       return;
     }
 
     if (file.size > SHOP_IMAGE_MAX_BYTES) {
-      this.error.set(this.sizeError);
+      this.actionError(this.sizeError);
 
       return;
     }
@@ -338,6 +340,15 @@ export class InventoryArticleImagesComponent {
     };
   }
 
+  /**
+   * A failed picture action: inline above the pictures inside a host modal (the user retries there), a toast on a page.
+   * Load errors always stay inline.
+   */
+  private actionError(message: string): void {
+    if (this.hostModalOpen()) this.error.set(message);
+    else this.notify.error(message);
+  }
+
   private run<T>(request: Observable<T>, onSuccess: (result: T) => void): void {
     this.busy.set(true);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -348,7 +359,7 @@ export class InventoryArticleImagesComponent {
       error: (error: unknown) => {
         this.busy.set(false);
         this.uploading.set(false);
-        this.error.set(normalizeInventoryError(error));
+        this.actionError(normalizeInventoryError(error));
       },
     });
   }

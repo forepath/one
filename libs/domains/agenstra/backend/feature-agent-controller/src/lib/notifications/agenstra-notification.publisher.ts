@@ -237,6 +237,32 @@ export type KnowledgeNodeNotificationPayload = {
   updatedAt?: string | Date | null;
 };
 
+/** Notice of a pluggable provider (`provider.notice`), built by `createProviderNotifySink`. */
+export type ProviderNoticePayload = {
+  providerKey: string;
+  /** Qualified code `<providerKey>.<code>`. */
+  code: string;
+  severity: 'success' | 'info' | 'warning' | 'danger';
+  clientId?: string | null;
+  params?: Record<string, string | number | boolean | null>;
+  defaultMessage?: { en?: string; de?: string };
+};
+
+/** A provider resolved one of its notices (built by `createProviderNotifySink(...).resolve`). */
+export type ProviderNoticeResolvePayload = {
+  providerKey: string;
+  /** Qualified code `<providerKey>.<code>`. */
+  code: string;
+  clientId: string | null;
+  /** `<code>:<clientId | 'instance'>`. */
+  resolveKey: string;
+  /** "Back to normal" notice, sent only when an open notice was resolved. */
+  recovery?: { defaultMessage: { en?: string; de?: string } };
+};
+
+/** Resolves the stored notices of a key; returns how many were open (the in-app registrar). */
+export type ProviderNoticeResolver = (payload: ProviderNoticeResolvePayload) => Promise<number>;
+
 export type TicketCommentNotificationPayload = {
   id: string;
   ticketId: string;
@@ -245,12 +271,20 @@ export type TicketCommentNotificationPayload = {
   createdAt: string;
 };
 
-/** Observer of published Agenstra events (event type, workspace id when the event belongs to one). */
-export type AgenstraNotificationListener = (type: AgenstraNotificationEventType, clientId: string | undefined) => void;
+/**
+ * Observer of published Agenstra events (event type, workspace id when the event belongs to one, the webhook payload).
+ * Listeners must treat `data` as read-only.
+ */
+export type AgenstraNotificationListener = (
+  type: AgenstraNotificationEventType,
+  clientId: string | undefined,
+  data: Readonly<Record<string, unknown>>,
+) => void;
 
 @Injectable()
 export class AgenstraNotificationPublisher implements IIdentityNotificationPublisher {
   private readonly listeners = new Set<AgenstraNotificationListener>();
+  private providerNoticeResolver: ProviderNoticeResolver | null = null;
 
   constructor(private readonly dispatcher: NotificationDispatcherService) {}
 
@@ -274,7 +308,7 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
 
     for (const listener of this.listeners) {
       try {
-        listener(type, clientId);
+        listener(type, clientId, data);
       } catch {
         // Observers are best effort.
       }
@@ -609,6 +643,67 @@ export class AgenstraNotificationPublisher implements IIdentityNotificationPubli
     chatSession: ChatSessionResponseDto | ChatSessionNotificationPayload,
   ): void {
     this.publish(type, this.toChatSessionPayload(chatSession), clientId);
+  }
+
+  /**
+   * Notice of a pluggable provider (provisioning, context import). `code` is already qualified
+   * (`<providerKey>.<code>`); params are primitives only (see {@link ProviderNoticePayload}).
+   */
+  publishProviderNotice(payload: ProviderNoticePayload): void {
+    this.publish(
+      'provider.notice',
+      {
+        providerKey: payload.providerKey,
+        code: payload.code,
+        severity: payload.severity,
+        clientId: payload.clientId ?? null,
+        params: { ...(payload.params ?? {}) },
+        ...(payload.defaultMessage ? { defaultMessage: { ...payload.defaultMessage } } : {}),
+      },
+      payload.clientId ?? undefined,
+    );
+  }
+
+  /** Set by the in-app registrar: resolves stored provider notices. Returns the unregister function. */
+  setProviderNoticeResolver(resolver: ProviderNoticeResolver): () => void {
+    this.providerNoticeResolver = resolver;
+
+    return () => {
+      if (this.providerNoticeResolver === resolver) {
+        this.providerNoticeResolver = null;
+      }
+    };
+  }
+
+  /**
+   * A provider resolved one of its notices: resolves the stored notices and publishes `provider.notice_resolved` only
+   * when something was open (a repeated "all good" stays silent). Never throws.
+   */
+  resolveProviderNotice(payload: ProviderNoticeResolvePayload): void {
+    const resolver = this.providerNoticeResolver;
+
+    if (!resolver) {
+      return;
+    }
+
+    void Promise.resolve()
+      .then(() => resolver(payload))
+      .then((resolved) => {
+        if (resolved > 0) {
+          this.publish(
+            'provider.notice_resolved',
+            {
+              providerKey: payload.providerKey,
+              code: payload.code,
+              clientId: payload.clientId ?? null,
+              resolveKey: payload.resolveKey,
+              resolvedCount: resolved,
+            },
+            payload.clientId ?? undefined,
+          );
+        }
+      })
+      .catch(() => undefined);
   }
 
   publishUserCreated(data: Record<string, unknown>): void {

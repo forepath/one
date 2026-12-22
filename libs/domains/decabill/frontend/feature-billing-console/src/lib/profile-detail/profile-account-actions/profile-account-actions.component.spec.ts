@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { AccountSecuritySummary } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthService, AuthenticationFacade, IDENTITY_AUTH_ENVIRONMENT } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ProfileAccountActionsComponent, profileActionErrorMessage } from './profile-account-actions.component';
@@ -29,6 +30,14 @@ describe('ProfileAccountActionsComponent', () => {
   let user$: BehaviorSubject<{ id: string; email: string; role: string } | null>;
   let authService: Record<string, jest.Mock>;
   let component: ProfileAccountActionsComponent;
+  const notify = {
+    success: jest.fn(),
+    error: jest.fn(),
+    info: jest.fn(),
+    warning: jest.fn(),
+    result: jest.fn(),
+    notify: jest.fn(),
+  };
   const create = (authType = 'users') => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
@@ -36,6 +45,7 @@ describe('ProfileAccountActionsComponent', () => {
         { provide: AuthService, useValue: authService },
         { provide: AuthenticationFacade, useValue: { user$ } },
         { provide: IDENTITY_AUTH_ENVIRONMENT, useValue: { authentication: { type: authType } } },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     const fixture = TestBed.createComponent(ProfileAccountActionsComponent);
@@ -48,6 +58,7 @@ describe('ProfileAccountActionsComponent', () => {
   };
 
   beforeEach(() => {
+    jest.clearAllMocks();
     user$ = new BehaviorSubject<{ id: string; email: string; role: string } | null>({
       id: 'u-admin',
       email: 'admin@example.com',
@@ -96,10 +107,8 @@ describe('ProfileAccountActionsComponent', () => {
   it('runs the confirmed action and announces the change', () => {
     create();
     const changed = jest.fn();
-    const notified = jest.fn();
 
     component.changed.subscribe(changed);
-    component.notified.subscribe(notified);
     component.ask('lock');
     expect(authService['lockUser']).not.toHaveBeenCalled();
 
@@ -108,7 +117,7 @@ describe('ProfileAccountActionsComponent', () => {
     expect(authService['lockUser']).toHaveBeenCalledWith('u-target');
     expect(changed).toHaveBeenCalledWith('lock');
     expect(component.pendingAction()).toBeNull();
-    expect(notified).toHaveBeenCalledWith('The account was locked.');
+    expect(notify.success).toHaveBeenCalledWith('The account was locked.');
   });
 
   it('maps every action to its identity endpoint', () => {
@@ -144,10 +153,8 @@ describe('ProfileAccountActionsComponent', () => {
   it('emits accountDeleted after a deletion and shows blockers from the API', () => {
     create();
     const deleted = jest.fn();
-    const failed = jest.fn();
 
     component.accountDeleted.subscribe(deleted);
-    component.failed.subscribe(failed);
     component.ask('delete-account');
     component.confirm();
     expect(deleted).toHaveBeenCalled();
@@ -159,7 +166,7 @@ describe('ProfileAccountActionsComponent', () => {
     );
     component.ask('delete-account');
     component.confirm();
-    expect(failed).toHaveBeenCalledWith(expect.stringContaining('invoices or subscriptions'));
+    expect(notify.error).toHaveBeenCalledWith(expect.stringContaining('invoices or subscriptions'));
   });
 
   it('reads API error messages', () => {

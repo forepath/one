@@ -166,11 +166,11 @@
   </fpc-item-card>
 
   @if (verifyError$ | async; as verifyErr) {
-    <fpc-alert class="mt-3" variant="danger" [message]="verifyErr" />
+    <fpc-alert flush variant="danger" [message]="verifyErr" />
   }
 
   @if (verifyResult$ | async; as result) {
-    <fpc-alert class="mt-3" [variant]="verdictVariant(result)" [message]="verdictMessage(result)" />
+    <fpc-alert flush [variant]="verdictVariant(result)" [message]="verdictMessage(result)" />
     @if (result.match; as match) {
       <dl class="mt-3 mb-0 small">
         <div class="d-flex gap-2">
@@ -232,12 +232,12 @@
   </fpc-item-card>
 
   @if (documentIdLookupError$ | async; as lookupErr) {
-    <fpc-alert class="mt-3" variant="danger" [message]="lookupErr" />
+    <fpc-alert flush variant="danger" [message]="lookupErr" />
   }
 
   @if (documentIdLookupSuccess$ | async) {
     <fpc-alert
-      class="mt-3"
+      flush
       variant="success"
       i18n-message="@@featureAdminFileExplorer-searchSuccess"
       message="Download started."

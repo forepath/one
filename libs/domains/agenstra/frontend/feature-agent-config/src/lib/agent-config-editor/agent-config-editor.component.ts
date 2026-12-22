@@ -70,6 +70,7 @@ import {
   type OpencodeBuiltinProvider,
   type OpencodeUnavailableModelReason,
 } from '@forepath/agenstra/shared/util-opencode-providers';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -122,6 +123,7 @@ import {
   agentConfigShareLabel,
   agentConfigUpdateLabel,
 } from './config-option-labels';
+import { reportAgentConfigActionError, reportAgentConfigSaved } from './editor-feedback.util';
 import {
   isDraftLockActive,
   isRowVisible as computeRowVisible,
@@ -208,6 +210,7 @@ function isPlainObject(value: unknown): value is JsonObject {
 export class AgentConfigEditorComponent implements OnInit {
   private readonly opencodeConfigService = inject(OpencodeConfigService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly layer = input.required<EditorLayer>();
   readonly clientId = input<string | null>(null);
@@ -2326,8 +2329,11 @@ export class AgentConfigEditorComponent implements OnInit {
     const seed = seedMcpServerFromCatalog(catalog);
 
     if (!seed) {
-      this.error.set(
+      reportAgentConfigActionError(
+        this.presentation(),
         $localize`:@@featureAgentConfig-mcpSeedFailed:Could not seed this MCP server from the registry catalog`,
+        this.notify,
+        this.error,
       );
 
       return;
@@ -3739,10 +3745,20 @@ export class AgentConfigEditorComponent implements OnInit {
         next: (dto) => {
           this.applyDto(dto);
           this.saving.set(false);
+          reportAgentConfigSaved(
+            this.presentation(),
+            $localize`:@@featureAgentConfig-saved:Configuration saved.`,
+            this.notify,
+          );
           this.saved.emit(dto);
         },
         error: (err: { message?: string }) => {
-          this.error.set(err.message ?? $localize`:@@featureAgentConfig-saveFailed:Failed to save configuration`);
+          reportAgentConfigActionError(
+            this.presentation(),
+            err.message ?? $localize`:@@featureAgentConfig-saveFailed:Failed to save configuration`,
+            this.notify,
+            this.error,
+          );
           this.saving.set(false);
         },
       });

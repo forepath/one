@@ -1,10 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AuthService,
+  deleteIdentityAppFailure,
+  deleteIdentityAppSuccess,
   IdentityAppsFacade,
+  updateIdentityAppFailure,
   PersonalAccessTokensFacade,
   type IdentityAppResponseDto,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 
@@ -27,15 +31,18 @@ describe('IdentityAppManagerComponent', () => {
   let fixture: ComponentFixture<IdentityAppManagerComponent>;
   let facade: Record<string, unknown>;
   let actions$: Subject<unknown>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
 
   beforeEach(async () => {
     actions$ = new Subject();
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn() };
     facade = {
       apps$: new BehaviorSubject([app('a1', 'Ticket Sync'), app('a2', 'Billing Export')]),
       loading$: new BehaviorSubject(false),
       saving$: new BehaviorSubject(false),
       deleting$: new BehaviorSubject(false),
       error$: new BehaviorSubject(null),
+      mutationError$: new BehaviorSubject(null),
       lastSecret$: new BehaviorSubject(null),
       grants$: new BehaviorSubject([]),
       grantsLoading$: new BehaviorSubject(false),
@@ -65,6 +72,7 @@ describe('IdentityAppManagerComponent', () => {
         },
         { provide: AuthService, useValue: { deleteApp: jest.fn() } },
         provideMockActions(() => actions$),
+        { provide: NotifyService, useValue: notify },
       ],
     }).compileComponents();
 
@@ -168,6 +176,24 @@ describe('IdentityAppManagerComponent', () => {
 
     expect(facade['loadGrants']).toHaveBeenCalledWith('a1');
     expect(fixture.componentInstance.grantsModalOpen()).toBe(true);
+  });
+
+  it('toasts delete outcomes and keeps form failures inline while the form is open', () => {
+    const component = fixture.componentInstance;
+
+    actions$.next(deleteIdentityAppSuccess({ id: 'a1' }));
+    actions$.next(deleteIdentityAppFailure({ error: 'in use' }));
+
+    expect(notify.success).toHaveBeenCalledWith('App deleted.');
+    expect(notify.error).toHaveBeenCalledWith('in use');
+
+    component.onEditApp(app('a1', 'Ticket Sync'));
+    (facade['mutationError$'] as BehaviorSubject<string | null>).next('name taken');
+    actions$.next(updateIdentityAppFailure({ error: 'name taken' }));
+    fixture.detectChanges();
+
+    expect(notify.error).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-testid="app-manager-form-error"]')?.textContent).toContain('name taken');
   });
 });
 

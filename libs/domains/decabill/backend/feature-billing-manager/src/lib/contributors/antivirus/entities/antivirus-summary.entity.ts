@@ -28,6 +28,10 @@ export class AntivirusSummaryEntity {
   @Column({ type: 'boolean', name: 'daemon_active', default: false })
   daemonActive!: boolean;
 
+  /** The host runs in daemon mode (the resident scanner should be active). */
+  @Column({ type: 'boolean', name: 'daemon_expected', default: false })
+  daemonExpected!: boolean;
+
   @Column({ type: 'timestamp with time zone', name: 'last_scan_at', nullable: true })
   lastScanAt!: Date | null;
 

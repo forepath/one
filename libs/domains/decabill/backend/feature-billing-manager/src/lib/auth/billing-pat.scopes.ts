@@ -110,6 +110,10 @@ export const BILLING_PAT_SCOPES = [
   'exchange_rates:admin',
   // Action center (to-dos of the tenant): read the view, silence / lift silences (admins and managers)
   'action_center:admin',
+  // Own notification history (stored server events of the account, every role): read = list, write = mark read,
+  // remove and clear
+  'notifications:read',
+  'notifications:write',
   // Stored billing documents of all domains (admin file manager): invoices, offers, notices, fleet and project files
   'files:admin',
   'datev:admin',

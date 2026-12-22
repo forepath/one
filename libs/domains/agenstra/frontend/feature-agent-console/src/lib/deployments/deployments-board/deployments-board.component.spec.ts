@@ -2,8 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import {
   AgentsFacade,
+  cancelDeploymentRunSuccess,
   ClientsFacade,
   ContainerSocketFacade,
+  syncDeploymentWorkflowFailure,
+  triggerDeploymentWorkflowFailure,
   WorkspaceDeploymentsFacade,
   WorkspaceDeploymentsService,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
@@ -12,6 +15,9 @@ import type {
   DeploymentRunSummary,
   DeploymentWorkflowSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { type Action } from '@ngrx/store';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 
 import { DeploymentsBoardComponent } from './deployments-board.component';
@@ -104,6 +110,8 @@ describe('DeploymentsBoardComponent', () => {
     runs$: BehaviorSubject<DeploymentRunSummary[]>;
     lastTriggeredRun$: BehaviorSubject<DeploymentRunSummary | null>;
   };
+  let actions$: Subject<Action>;
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock };
 
   async function create(
     queryParams: Record<string, string>,
@@ -149,6 +157,7 @@ describe('DeploymentsBoardComponent', () => {
       cancellingRunIds$: new BehaviorSubject([]),
       approvingWorkflowIds$: new BehaviorSubject([]),
       error$: new BehaviorSubject(null),
+      mutationError$: new BehaviorSubject(null),
       loadWorkflows: jest.fn(),
       openWorkflow: jest.fn(),
       closeWorkflow: jest.fn(),
@@ -163,10 +172,15 @@ describe('DeploymentsBoardComponent', () => {
       clearLastTriggeredRun: jest.fn(),
     }) as typeof facade;
 
+    actions$ = new Subject<Action>();
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn() };
+
     await TestBed.configureTestingModule({
       imports: [DeploymentsBoardComponent],
       providers: [
         provideRouter([]),
+        provideMockActions(() => actions$),
+        { provide: NotifyService, useValue: notify },
         { provide: ActivatedRoute, useValue: route },
         { provide: WorkspaceDeploymentsFacade, useValue: facade },
         { provide: WorkspaceDeploymentsService, useValue: autoMock() },
@@ -319,6 +333,38 @@ describe('DeploymentsBoardComponent', () => {
     component.onViewLogs('r1', null);
     expect(facade.loadLogs).toHaveBeenCalledWith('client-1', 'r1', null);
     expect(component.logsModalOpen()).toBe(true);
+  });
+
+  it('toasts action outcomes and keeps failures of the open trigger dialog inline', async () => {
+    await create({});
+
+    const component = fixture.componentInstance;
+
+    actions$.next(cancelDeploymentRunSuccess({ run: run() }));
+    expect(notify.success).toHaveBeenCalledWith('Run cancelled.');
+
+    actions$.next(syncDeploymentWorkflowFailure({ workflowId: 'w1', error: 'Provider down' }));
+    expect(notify.error).toHaveBeenCalledWith('Provider down');
+
+    component.triggerOpen.set(true);
+    actions$.next(triggerDeploymentWorkflowFailure({ error: 'Bad input' }));
+    expect(notify.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports bulk results as one result toast', async () => {
+    await create({});
+
+    const component = fixture.componentInstance;
+
+    (TestBed.inject(WorkspaceDeploymentsService) as unknown as Record<string, unknown>)['syncWorkflow'] = jest.fn(() =>
+      of({}),
+    );
+    component.selectedWorkflowIds.set(['w1']);
+    component.onBulkSync();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(notify.result).toHaveBeenCalledWith(expect.objectContaining({ tone: 'success' }));
+    expect(query('[data-testid="deployments-bulk-result"]')).toBeNull();
   });
 
   it('toggles the run column from the run history (no close button on wide screens)', async () => {

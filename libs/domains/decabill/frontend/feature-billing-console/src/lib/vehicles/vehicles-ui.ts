@@ -13,6 +13,7 @@ import type {
   VehicleLicenceCheckResult,
   VehicleMaintenanceKind,
   VehicleMaintenanceResult,
+  VehicleMutationKind,
   VehicleOwnership,
   VehicleResource,
   VehicleStatistics,
@@ -770,4 +771,61 @@ export function vehicleTripTypeChart(stats: VehicleStatistics | null, dark: bool
     rows.map((r) => Math.round(r.distanceKm * 10) / 10),
     { dark },
   );
+}
+
+/** Success toast text of a fleet write (shown by the component that started it, after its dialog closed). */
+export function vehicleMutationSuccessMessage(kind: VehicleMutationKind): string {
+  switch (kind) {
+    case 'createVehicle':
+    case 'updateVehicle':
+      return $localize`:@@featureVehicles-toastVehicleSaved:Vehicle saved.`;
+    case 'deleteVehicle':
+      return $localize`:@@featureVehicles-toastVehicleDeleted:Vehicle deleted.`;
+    case 'recordOdometer':
+      return $localize`:@@featureVehicles-toastOdometerRecorded:Odometer reading recorded.`;
+    case 'createTrip':
+    case 'updateTrip':
+      return $localize`:@@featureVehicles-toastTripSaved:Trip saved.`;
+    case 'voidTrip':
+      return $localize`:@@featureVehicles-toastTripVoided:Trip voided.`;
+    case 'importGpx':
+      return $localize`:@@featureVehicles-toastGpxImported:GPX track imported as a new trip.`;
+    case 'attachTrack':
+      return $localize`:@@featureVehicles-toastTrackAttached:GPS track attached.`;
+    case 'createFuel':
+    case 'updateFuel':
+      return $localize`:@@featureVehicles-toastFuelSaved:Fuel entry saved.`;
+    case 'voidFuel':
+      return $localize`:@@featureVehicles-toastFuelVoided:Fuel entry voided.`;
+    case 'createMaintenanceItem':
+    case 'updateMaintenanceItem':
+      return $localize`:@@featureVehicles-toastMaintenanceItemSaved:Maintenance item saved.`;
+    case 'deleteMaintenanceItem':
+      return $localize`:@@featureVehicles-toastMaintenanceItemDeleted:Maintenance item deleted.`;
+    case 'completeMaintenanceItem':
+    case 'createMaintenanceRecord':
+      return $localize`:@@featureVehicles-toastMaintenanceRecordSaved:Maintenance recorded.`;
+    case 'deleteMaintenanceRecord':
+      return $localize`:@@featureVehicles-toastMaintenanceRecordDeleted:Maintenance record deleted.`;
+    case 'createLicenceCheck':
+      return $localize`:@@featureVehicles-toastLicenceCheckRecorded:Licence check recorded.`;
+    case 'deleteLicenceCheck':
+      return $localize`:@@featureVehicles-toastLicenceCheckDeleted:Licence check deleted.`;
+    case 'createAccident':
+    case 'updateAccident':
+      return $localize`:@@featureVehicles-toastAccidentSaved:Accident saved.`;
+    case 'deleteAccident':
+      return $localize`:@@featureVehicles-toastAccidentDeleted:Accident deleted.`;
+    case 'uploadAttachment':
+      return $localize`:@@featureVehicles-toastFileUploaded:File uploaded.`;
+    case 'deleteAttachment':
+      return $localize`:@@featureVehicles-toastFileDeleted:File deleted.`;
+  }
+}
+
+/** Success toast text after an accident moved to its next status. */
+export function accidentStatusChangedMessage(status: string): string {
+  const label = accidentStatusLabel(status);
+
+  return $localize`:@@featureVehicles-toastAccidentStatus:Accident status set to ${label}:status:.`;
 }

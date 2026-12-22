@@ -75,16 +75,6 @@
   @if (error$ | async; as err) {
     <fpc-alert flush variant="danger" [message]="err" />
   }
-  @if (isAdminView() && visibleBillResult(lastBillResult$ | async); as billResult) {
-    <fpc-alert
-      flush
-      variant="success"
-      [message]="billResultMessage(billResult)"
-      [dismissible]="true"
-      (closed)="dismissedBillResult.set(billResult)"
-      data-testid="project-bill-effort-result"
-    />
-  }
 
   <!-- Unbilled travel always sits next to unbilled time (like the project lists). -->
   <fpc-summary-bar [columns]="6">
@@ -269,16 +259,6 @@
     <fpc-tab id="time" [label]="tabLabel('time')">
       @if (projectId) {
         <div class="section__content-wrapper d-flex flex-column h-100">
-          @if (timeBulkResult(); as result) {
-            <fpc-alert
-              [flush]="true"
-              [variant]="result.tone"
-              [message]="result.message"
-              [dismissible]="true"
-              (closed)="timeBulkResult.set(null)"
-              data-testid="time-entries-bulk-result"
-            />
-          }
           <!-- Table: state (billed), entry, date, time, duration; row menu Edit / Delete; bulk Delete. -->
           <fpc-data-table
             class="flex-grow-1 min-h-0"
@@ -662,8 +642,8 @@
       />
     </div>
   } @else {
-    @if (error$ | async; as err) {
-      <fpc-alert variant="danger" [message]="err" />
+    @if (billError$ | async; as err) {
+      <fpc-alert flush variant="danger" [message]="err" />
     }
     <fpc-item-card
       class="d-block mb-3"
@@ -695,7 +675,7 @@
       <p class="text-body-secondary small mb-3" data-testid="project-bill-effort-bounds">{{ billBoundsHint() }}</p>
       @if (billRatesUnavailable()) {
         <fpc-alert
-          class="d-block mb-3"
+          flush
           variant="warning"
           icon="currency-exchange"
           i18n-message="@@featureProjectDetail-billEffortNoRate"
@@ -913,7 +893,7 @@
       />
     </fpc-item-card>
     @if (effortReportError(); as err) {
-      <fpc-alert class="mt-3" variant="danger" [message]="err" />
+      <fpc-alert flush variant="danger" [message]="err" />
     }
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">

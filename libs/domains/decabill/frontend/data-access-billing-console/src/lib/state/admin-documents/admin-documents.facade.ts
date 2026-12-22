@@ -36,6 +36,7 @@ import {
   selectAdminDocumentsActing,
   selectAdminDocumentsCreating,
   selectAdminDocumentsError,
+  selectAdminDocumentsMutationError,
   selectAdminDocumentsLoading,
   selectAdminDocumentsSaving,
   selectAdminDocumentsState,
@@ -66,6 +67,11 @@ export class AdminDocumentsFacade {
 
   getError$() {
     return this.store.select(selectAdminDocumentsError);
+  }
+
+  /** Failure of the last create / save / publish / action (`getError$` covers loads only). */
+  getMutationError$() {
+    return this.store.select(selectAdminDocumentsMutationError);
   }
 
   getSelected$() {

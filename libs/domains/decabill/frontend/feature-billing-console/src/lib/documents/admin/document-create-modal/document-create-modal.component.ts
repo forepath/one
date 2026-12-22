@@ -29,6 +29,7 @@ import {
   type DocumentTemplateListItem,
   type DocumentTemplateVersionResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -93,6 +94,7 @@ export class DocumentCreateModalComponent {
   private readonly sources = inject(AdminDocumentSourcesService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly open = model(false);
   readonly linkType = input<string | null>(null);
@@ -105,7 +107,8 @@ export class DocumentCreateModalComponent {
   readonly created = output<string>();
 
   readonly creating = toSignal(this.facade.getCreating$(), { initialValue: false });
-  readonly error = toSignal(this.facade.getError$(), { initialValue: null });
+  /** Failure of the create (inline in this dialog). */
+  readonly error = toSignal(this.facade.getMutationError$(), { initialValue: null });
 
   readonly source = signal<DocumentCreateSource>('blank');
   readonly title = signal('');
@@ -174,6 +177,7 @@ export class DocumentCreateModalComponent {
 
         this.created.emit(id);
         this.open.set(false);
+        this.notify.success($localize`:@@featureDocumentsCreate-createdToast:Document created.`);
         void this.router.navigate(['/administration/documents', id]);
       });
   }

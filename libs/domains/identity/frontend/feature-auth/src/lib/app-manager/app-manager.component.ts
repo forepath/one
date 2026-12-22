@@ -4,15 +4,21 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormsModule } from '@angular/forms';
 import {
   AuthService,
+  createIdentityAppFailure,
   createIdentityAppSuccess,
+  deleteIdentityAppFailure,
+  deleteIdentityAppSuccess,
   IdentityAppsFacade,
   PersonalAccessTokensFacade,
+  rotateIdentityAppSecretFailure,
   rotateIdentityAppSecretSuccess,
+  updateIdentityAppFailure,
   updateIdentityAppSuccess,
   type IdentityAppGrantResponseDto,
   type IdentityAppInputDto,
   type IdentityAppResponseDto,
 } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -106,6 +112,7 @@ export class IdentityAppManagerComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly actions$ = inject(Actions);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureAppManager-title:Apps`;
   readonly addAppTitle = $localize`:@@featureAppManager-addAppTitle:Create app`;
@@ -149,7 +156,10 @@ export class IdentityAppManagerComponent implements OnInit {
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly saving = toSignal(this.facade.saving$, { initialValue: false });
   readonly deleting = toSignal(this.facade.deleting$, { initialValue: false });
+  /** Load failure of the apps list (inline above the table). */
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
+  /** Failure of the last create / update / regenerate / delete (inline in the open form, otherwise a toast). */
+  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
   readonly lastSecret = toSignal(this.facade.lastSecret$, { initialValue: null as string | null });
   readonly scopes = toSignal(this.tokensFacade.scopes$, { initialValue: [] });
   /** Scopes with their localized resource labels. */
@@ -167,7 +177,6 @@ export class IdentityAppManagerComponent implements OnInit {
   readonly selectedAppIds = signal<readonly string[]>([]);
   readonly bulkBusy = signal(false);
   readonly bulkDeleteOpen = signal(false);
-  readonly bulkResult = signal<{ tone: 'success' | 'warning' | 'danger'; message: string } | null>(null);
   readonly selectedApps = computed(() => {
     const ids = new Set(this.selectedAppIds());
 
@@ -281,6 +290,29 @@ export class IdentityAppManagerComponent implements OnInit {
           this.copied.set(null);
           this.secretApp.set(action.app);
           this.secretModalOpen.set(true);
+        } else {
+          this.notify.success($localize`:@@featureAppManager-appSaved:App saved.`);
+        }
+      });
+
+    this.actions$
+      .pipe(ofType(deleteIdentityAppSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureAppManager-appDeleted:App deleted.`));
+
+    // Failures of the open form stay inline there; everything else (regenerate, delete) is a toast.
+    this.actions$
+      .pipe(
+        ofType(
+          createIdentityAppFailure,
+          updateIdentityAppFailure,
+          rotateIdentityAppSecretFailure,
+          deleteIdentityAppFailure,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => {
+        if (!this.formModalOpen()) {
+          this.notify.error(error);
         }
       });
   }
@@ -463,12 +495,11 @@ export class IdentityAppManagerComponent implements OnInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(apps, (app) => firstValueFrom(this.authService.deleteApp(app.id)));
 
-      this.bulkResult.set(sharedBulkSummary(result, (app) => app.name));
+      this.notify.result(sharedBulkSummary(result, (app) => app.name));
       this.selectedAppIds.set(result.failed.concat(result.denied).map((app) => app.id));
       this.facade.load();
     } finally {

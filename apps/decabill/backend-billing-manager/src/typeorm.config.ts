@@ -41,6 +41,7 @@ import {
   NetworkManagerRuleEntity,
   NetworkManagerEntryEntity,
   NetworkManagerChangeEntity,
+  UserNotificationPreferenceEntity,
   CustomerProfileEntity,
   EmployeeProfileEntity,
   EmployeeNumberSequenceEntity,
@@ -160,6 +161,8 @@ import {
 } from '@forepath/identity/backend';
 import {
   ActionCenterSilenceEntity,
+  InAppNotificationEntity,
+  InAppNotificationRecipientEntity,
   WebhookDeliveryEntity,
   WebhookEndpointEntity,
   EmailDeliveryEntity,
@@ -237,6 +240,7 @@ export const typeormConfig: DataSourceOptions = {
     NetworkManagerRuleEntity,
     NetworkManagerEntryEntity,
     NetworkManagerChangeEntity,
+    UserNotificationPreferenceEntity,
     AddonEntity,
     AddonMeterEntity,
     SubscriptionAddonEntity,
@@ -356,6 +360,8 @@ export const typeormConfig: DataSourceOptions = {
     WebhookDeliveryEntity,
     EmailDeliveryEntity,
     ActionCenterSilenceEntity,
+    InAppNotificationEntity,
+    InAppNotificationRecipientEntity,
   ],
   migrations: [
     'src/migrations/*.js',

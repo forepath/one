@@ -9,7 +9,8 @@ import {
   type AdminSubscriptionListItem,
   type UsageMeterEntryResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminSubscriptionsPageComponent } from './admin-subscriptions-page.component';
 
@@ -50,11 +51,14 @@ const entry = (id: string): UsageMeterEntryResponse =>
   }) as unknown as UsageMeterEntryResponse;
 
 describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: Record<string, jest.Mock>;
   let metersFacade: Record<string, unknown>;
   let component: AdminSubscriptionsPageComponent;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = {
       cancelSubscription: jest.fn(),
       resumeSubscription: jest.fn(),
@@ -70,6 +74,7 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
     });
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         DatePipe,
         { provide: AdminBillingService, useValue: service },
         {
@@ -99,6 +104,37 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
 
     return fixture.componentInstance;
   }
+
+  it('toasts the outcome of subscription actions (their confirm dialogs close on confirm)', () => {
+    const facade = TestBed.inject(AdminSubscriptionsFacade) as unknown as Record<string, unknown>;
+    const canceling$ = new BehaviorSubject(false);
+    const deciding$ = new BehaviorSubject(false);
+    const mutationError$ = new BehaviorSubject<string | null>(null);
+
+    Object.assign(facade, { canceling$, deciding$, mutationError$ });
+    const page = render(null);
+
+    canceling$.next(true);
+    canceling$.next(false);
+    expect(notify.success).toHaveBeenCalledWith(
+      'The subscription was cancelled. It remains active until the end of its current period.',
+    );
+
+    page.subscriptionToDecide = sub('o1', 'pending_confirmation');
+    page.declineOrder();
+    expect(facade['declineSubscription']).toHaveBeenCalledWith('o1', null);
+    deciding$.next(true);
+    mutationError$.next('Order was already confirmed');
+    deciding$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Order was already confirmed');
+
+    mutationError$.next(null);
+    page.subscriptionToDecide = sub('o2', 'pending_confirmation');
+    page.declineOrder();
+    deciding$.next(true);
+    deciding$.next(false);
+    expect(notify.success).toHaveBeenLastCalledWith('The order was declined.');
+  });
 
   it('routed: loads all customers with the summary and the customer column', () => {
     const facade = TestBed.inject(AdminSubscriptionsFacade) as unknown as Record<string, jest.Mock>;
@@ -147,8 +183,8 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
 
     expect(service['cancelSubscription']).toHaveBeenCalledTimes(2);
     expect(service['cancelSubscription']).toHaveBeenCalledWith('a1');
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('single Cancel keeps the singular wording', () => {
@@ -164,7 +200,7 @@ describe('AdminSubscriptionsPageComponent (bulk actions)', () => {
 
     expect(service['resumeSubscription']).toHaveBeenCalledTimes(1);
     expect(service['resumeSubscription']).toHaveBeenCalledWith('p1');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 not allowed');
   });
 
   it('usage meters modal: bulk Delete of meter entries fans out per entry and reloads the meters', async () => {

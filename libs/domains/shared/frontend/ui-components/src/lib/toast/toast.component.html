@@ -8,24 +8,47 @@
     @if (title()) {
       <div class="toast-header">
         @if (resolvedIcon()) {
-          <i class="bi bi-{{ resolvedIcon() }} me-2" aria-hidden="true"></i>
+          <i class="bi bi-{{ resolvedIcon() }} me-2 fpc-toast__icon" aria-hidden="true"></i>
         }
-        <strong class="me-auto">{{ title() }}</strong>
+        <strong class="me-auto fpc-toast__title">{{ title() }}</strong>
+        @if (meta()) {
+          <small class="fpc-toast__meta ms-2">{{ meta() }}</small>
+        }
         @if (dismissible()) {
-          <button type="button" class="btn-close" [attr.aria-label]="closeAriaLabel()" (click)="dismiss()"></button>
+          <button
+            type="button"
+            class="btn-close ms-2"
+            [attr.aria-label]="closeAriaLabel()"
+            (click)="dismiss()"
+          ></button>
         }
       </div>
     }
 
     <div class="toast-body d-flex align-items-start gap-2">
       @if (resolvedIcon() && !title()) {
-        <i class="bi bi-{{ resolvedIcon() }}" aria-hidden="true"></i>
+        <i class="bi bi-{{ resolvedIcon() }} fpc-toast__icon" aria-hidden="true"></i>
       }
-      <div class="flex-grow-1">
+      <div class="flex-grow-1 fpc-toast__content">
         @if (message()) {
-          <span>{{ message() }}</span>
+          <span class="fpc-toast__message">{{ message() }}</span>
         }
         <ng-content />
+        @if (meta() && !title()) {
+          <small class="fpc-toast__meta d-block">{{ meta() }}</small>
+        }
+        @if (actionLabel()) {
+          <div class="fpc-toast__actions">
+            <button
+              type="button"
+              class="btn btn-sm fpc-toast__action"
+              (click)="onAction()"
+              data-testid="fpc-toast-action"
+            >
+              {{ actionLabel() }}
+            </button>
+          </div>
+        }
       </div>
       @if (dismissible() && !title()) {
         <button type="button" class="btn-close" [attr.aria-label]="closeAriaLabel()" (click)="dismiss()"></button>

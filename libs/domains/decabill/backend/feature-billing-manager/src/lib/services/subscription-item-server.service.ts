@@ -20,6 +20,7 @@ import { BillingEmailPublisher } from '../email/billing-email.publisher';
 import { ProvisioningStatus } from '../entities/subscription-item.entity';
 import { SubscriptionEntity, SubscriptionStatus } from '../entities/subscription.entity';
 import { NodeAgentAdminService } from '../node-agents/services/node-agent-admin.service';
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { BillingNotificationPublisher } from '../notifications/billing-notification.publisher';
 import { ScriptsRepository } from '../repositories/scripts.repository';
 import { ServicePlansRepository } from '../repositories/service-plans.repository';
@@ -80,6 +81,7 @@ export class SubscriptionItemServerService {
     @Optional() private readonly scriptDeliveryService?: ScriptDeliveryService,
     @Optional() private readonly nodeAgentAdmin?: NodeAgentAdminService,
     @Optional() private readonly integratedScriptCatalog?: IntegratedScriptCatalogService,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   /** Stack lookup for item responses; display names follow the tenant's integrated script names. */
@@ -432,6 +434,7 @@ export class SubscriptionItemServerService {
             providerReference: item.providerReference,
             configSnapshot: row.configSnapshot,
             hostname: item.hostname,
+            notify: this.notificationSink?.forModule(moduleKey, { subscriptionId, itemId: item.id }),
           });
 
           if (summary) {

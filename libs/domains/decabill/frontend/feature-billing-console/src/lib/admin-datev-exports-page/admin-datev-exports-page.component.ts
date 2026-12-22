@@ -23,6 +23,7 @@ import {
 import type { DatevExportScope } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT, type Environment } from '@forepath/decabill/frontend/util-configuration';
 import { AuthenticationFacade, type UserResponseDto } from '@forepath/identity/frontend';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -53,7 +54,8 @@ import {
 } from '../billing-status-labels';
 import { resolveBillingAdminUserLabel } from '../billing-user-select';
 import { requiredNumberInput } from '../optional-number-input.util';
-import { dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_DOWNLOAD } from '../shared/data-list';
+import { dbBulkSummary, dbCopyIdItem, DB_DL_DOWNLOAD } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbServerPaging } from '../shared/server-paging';
 import {
   BillingTenantSwitchComponent,
@@ -87,6 +89,7 @@ import {
 })
 export class AdminDatevExportsPageComponent implements OnInit {
   private readonly facade = inject(AdminDatevExportsFacade);
+  private readonly notify = inject(NotifyService);
   private readonly billingService = inject(AdminBillingService);
   private readonly capabilitiesFacade = inject(BillingCapabilitiesFacade);
   private readonly authFacade = inject(AuthenticationFacade);
@@ -228,7 +231,6 @@ export class AdminDatevExportsPageComponent implements OnInit {
 
   readonly downloadLabel = $localize`:@@featureAdminDatevExports-downloadButtonTitle:Download export`;
   readonly selected = signal<readonly string[]>([]);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   /** Selected exports that can be downloaded (completed ones). */
   readonly selectedCompleted = computed(() => {
     const ids = new Set(this.selected());
@@ -285,7 +287,7 @@ export class AdminDatevExportsPageComponent implements OnInit {
       1,
     );
 
-    this.bulkResult.set(dbBulkSummary(result, (item) => this.exportPrimaryTitle(item)));
+    this.notify.result(dbBulkSummary(result, (item) => this.exportPrimaryTitle(item)));
     this.selected.set([]);
   }
 
@@ -447,6 +449,22 @@ export class AdminDatevExportsPageComponent implements OnInit {
       open: this.exportModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => this.resetTriggerForm(),
+    });
+    // The trigger error stays in the export modal; the queued export becomes a success toast.
+    watchMutationFeedback({
+      loading$: this.triggerLoading$,
+      error$: this.triggerError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: $localize`:@@featureAdminDatevExports-toastQueued:The DATEV export was queued.`,
+      inline: () => this.exportModalOpen(),
+    });
+    // Row downloads run without a dialog: a failure becomes an error toast.
+    watchMutationFeedback({
+      loading$: this.facade.downloadLoading$,
+      error$: this.facade.downloadError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
     });
   }
 }

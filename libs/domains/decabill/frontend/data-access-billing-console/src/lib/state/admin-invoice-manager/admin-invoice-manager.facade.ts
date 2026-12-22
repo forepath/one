@@ -27,12 +27,14 @@ import {
   loadAdminInvoiceManager,
   loadAdminInvoiceSettlements,
   updateManualInvoice,
+  clearAdminInvoiceManagerMutationError,
 } from './admin-invoice-manager.actions';
 import {
   selectAdminInvoiceManagerActionLoading,
   selectAdminInvoiceManagerCreating,
   selectAdminInvoiceManagerDeleting,
   selectAdminInvoiceManagerError,
+  selectAdminInvoiceManagerMutationError,
   selectAdminInvoiceManagerInvoices,
   selectAdminInvoiceManagerIssuing,
   selectAdminInvoiceManagerLoading,
@@ -58,6 +60,7 @@ export class AdminInvoiceManagerFacade {
   readonly deleting$ = this.store.select(selectAdminInvoiceManagerDeleting);
   readonly actionLoading$ = this.store.select(selectAdminInvoiceManagerActionLoading);
   readonly error$ = this.store.select(selectAdminInvoiceManagerError);
+  readonly mutationError$ = this.store.select(selectAdminInvoiceManagerMutationError);
   readonly total$ = this.store.select(selectAdminInvoiceManagerTotal);
   readonly page$ = this.store.select(selectAdminInvoiceManagerPage);
   readonly pageSize$ = this.store.select(selectAdminInvoiceManagerPageSize);
@@ -144,5 +147,10 @@ export class AdminInvoiceManagerFacade {
 
   loadSettlements(invoiceRefId: string): void {
     this.store.dispatch(loadAdminInvoiceSettlements({ invoiceRefId }));
+  }
+
+  /** Clears the last mutation failure (call when a dialog that starts a mutation opens). */
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminInvoiceManagerMutationError());
   }
 }

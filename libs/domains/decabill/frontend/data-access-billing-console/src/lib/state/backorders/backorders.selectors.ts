@@ -16,6 +16,8 @@ export const selectBackordersCanceling = createSelector(selectBackordersState, (
 
 export const selectBackordersError = createSelector(selectBackordersState, (state) => state.error);
 
+export const selectBackordersMutationError = createSelector(selectBackordersState, (state) => state.mutationError);
+
 export const selectBackordersLoadingAny = createSelector(
   selectBackordersLoading,
   selectBackordersRetrying,

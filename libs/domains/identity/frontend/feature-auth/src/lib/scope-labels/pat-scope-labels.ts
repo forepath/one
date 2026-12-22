@@ -107,6 +107,10 @@ function patScopeResourceTexts(): Readonly<Record<string, PatScopeResourceText>>
       label: $localize`:@@identityPatScope-action_center-label:Action center`,
       description: $localize`:@@identityPatScope-action_center-description:To-dos of admins and managers: view, silence and lift silences`,
     },
+    notifications: {
+      label: $localize`:@@identityPatScope-notifications-label:Notifications`,
+      description: $localize`:@@identityPatScope-notifications-description:Your own notification history: read, mark as read and remove`,
+    },
     catalog: {
       label: $localize`:@@identityPatScope-catalog-label:Catalog`,
       description: $localize`:@@identityPatScope-catalog-description:Service plans, types, options and prices`,

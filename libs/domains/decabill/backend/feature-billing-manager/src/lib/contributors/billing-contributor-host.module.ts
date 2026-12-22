@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 
 import { DnsProviderFactory } from '../dns/providers/dns-provider.factory';
+import { BillingNotificationSinkModule } from '../notifications/billing-notification-sink.module';
 import { AddonModuleRegistryService } from '../services/addon-module-registry.service';
 import { IntegratedStackRegistryService } from '../services/integrated-stack-registry.service';
 import { NodeExecutionService } from '../services/node-execution.service';
@@ -14,6 +15,8 @@ import { SshExecutorService } from '../services/ssh-executor.service';
  */
 @Global()
 @Module({
+  // Module sink (`BillingNotificationSinkService`): notices of contributors become `addon.notice`.
+  imports: [BillingNotificationSinkModule],
   providers: [
     AddonModuleRegistryService,
     IntegratedStackRegistryService,
@@ -33,6 +36,7 @@ import { SshExecutorService } from '../services/ssh-executor.service';
     SshExecutorService,
     NodeExecutionService,
     DnsProviderFactory,
+    BillingNotificationSinkModule,
   ],
 })
 export class BillingContributorHostModule {}

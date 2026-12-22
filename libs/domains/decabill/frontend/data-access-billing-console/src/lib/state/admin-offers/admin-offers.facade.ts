@@ -32,6 +32,7 @@ import {
   sendAdminOfferConfirmation,
   markAdminOfferSent,
   updateAdminOffer,
+  clearAdminOffersMutationError,
 } from './admin-offers.actions';
 import {
   selectAdminOfferAuditLogsError,
@@ -47,6 +48,7 @@ import {
   selectAdminOffersCreating,
   selectAdminOffersDeleting,
   selectAdminOffersError,
+  selectAdminOffersMutationError,
   selectAdminOffersPage,
   selectAdminOffersPageSize,
   selectAdminOffersTotal,
@@ -75,7 +77,10 @@ export class AdminOffersFacade {
   readonly responding$ = this.store.select(selectAdminOffersResponding);
   readonly invoicing$ = this.store.select(selectAdminOffersInvoicing);
   readonly mutating$ = this.store.select(selectAdminOffersMutating);
+  /** Load failures of the list. */
   readonly error$ = this.store.select(selectAdminOffersError);
+  /** Failures of mutations (create, update, delete, archive, send, invoice, revoke, accept, decline). */
+  readonly mutationError$ = this.store.select(selectAdminOffersMutationError);
   readonly total$ = this.store.select(selectAdminOffersTotal);
   readonly page$ = this.store.select(selectAdminOffersPage);
   readonly pageSize$ = this.store.select(selectAdminOffersPageSize);
@@ -87,6 +92,11 @@ export class AdminOffersFacade {
   readonly auditLogsLoading$ = this.store.select(selectAdminOfferAuditLogsLoading);
   readonly auditLogsError$ = this.store.select(selectAdminOfferAuditLogsError);
   readonly auditLogsOffsetByOffer$ = this.store.select(selectAdminOfferAuditLogsOffsetByOffer);
+
+  /** Clears the last mutation failure (e.g. before a dialog opens again). */
+  clearMutationError(): void {
+    this.store.dispatch(clearAdminOffersMutationError());
+  }
 
   /** Loads page 1 (or the given page) of the filtered offers; the page replaces the current rows. */
   loadOffers(params?: { search?: string; userId?: string; page?: number; pageSize?: number }): void {

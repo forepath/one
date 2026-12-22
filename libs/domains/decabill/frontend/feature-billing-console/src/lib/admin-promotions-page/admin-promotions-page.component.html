@@ -1,17 +1,6 @@
 <div class="admin-promotions-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
 
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="admin-promotions-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Promotion · code / period / advantage; ⋮ Edit / Redemptions / Deactivate / Copy ID;
        bulk Deactivate. -->
   <fpc-data-table
@@ -89,6 +78,9 @@
   i18n-title="@@featureAdminPromotions-createTitle"
   title="Create promotion"
 >
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-promotions-mutation-error" />
+  }
   <form (ngSubmit)="submitCreate()">
     <ng-container *ngTemplateOutlet="promotionForm; context: { form: createForm, prefix: 'create' }"></ng-container>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">
@@ -105,6 +97,9 @@
 </fpc-modal>
 
 <fpc-modal [(open)]="editModalOpen" size="xl" i18n-title="@@featureAdminPromotions-editTitle" title="Edit promotion">
+  @if (mutationError(); as err) {
+    <fpc-alert flush variant="danger" [message]="err" data-testid="admin-promotions-mutation-error" />
+  }
   <form (ngSubmit)="submitEdit()">
     <ng-container *ngTemplateOutlet="promotionForm; context: { form: editForm, prefix: 'edit' }"></ng-container>
     <div *fpcModalFooter class="d-flex justify-content-end gap-2">

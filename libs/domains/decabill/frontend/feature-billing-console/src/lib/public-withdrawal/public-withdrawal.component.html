@@ -42,7 +42,7 @@
         </div>
       } @else if (addresseeError$ | async) {
         <fpc-alert
-          class="mb-4"
+          flush
           variant="warning"
           i18n-message="@@featurePublicWithdrawal-addresseeError"
           message="We could not load the withdrawal addressee. You can still continue with your request."
@@ -51,6 +51,7 @@
 
       @if (successMessage$ | async; as successMessage) {
         <fpc-alert
+          flush
           variant="success"
           [dismissible]="true"
           [message]="successMessage"
@@ -62,6 +63,7 @@
 
       @if (error$ | async; as error) {
         <fpc-alert
+          flush
           variant="danger"
           [dismissible]="true"
           [message]="error"
@@ -264,7 +266,7 @@
       @if ((step$ | async) === 'code') {
         @if (resumed$ | async) {
           <fpc-alert
-            class="mb-3"
+            flush
             variant="info"
             i18n-message="@@featurePublicWithdrawal-resumedCode"
             message="Continue where you left off. Enter your confirmation code."
@@ -332,7 +334,7 @@
       @if ((step$ | async) === 'acknowledge') {
         @if (resumed$ | async) {
           <fpc-alert
-            class="mb-3"
+            flush
             variant="info"
             i18n-message="@@featurePublicWithdrawal-resumedAcknowledge"
             message="Continue where you left off. Please confirm your withdrawal below."

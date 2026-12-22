@@ -22,6 +22,7 @@ import {
   selectAgentTaskRunsLoadingTaskId,
   selectAgentTasks,
   selectAgentTasksError,
+  selectAgentTasksMutationError,
   selectAgentTasksLastRunNow,
   selectAgentTasksLoading,
   selectAgentTasksSaving,
@@ -42,7 +43,10 @@ export class AgentTasksFacade {
   readonly tasks$: Observable<AgentTaskResponseDto[]> = this.store.select(selectAgentTasks);
   readonly loading$: Observable<boolean> = this.store.select(selectAgentTasksLoading);
   readonly saving$: Observable<boolean> = this.store.select(selectAgentTasksSaving);
+  /** Load failures (page alert). */
   readonly error$: Observable<string | null> = this.store.select(selectAgentTasksError);
+  /** Failure of the last create / update / delete / approve / run now. */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectAgentTasksMutationError);
   readonly runsLoadingTaskId$: Observable<string | null> = this.store.select(selectAgentTaskRunsLoadingTaskId);
   readonly runRequestTaskIds$: Observable<string[]> = this.store.select(selectAgentTaskRunRequestTaskIds);
   readonly lastRunNow$: Observable<{ taskId: string; queued: boolean } | null> =

@@ -3,6 +3,7 @@ import { Component, DestroyRef, effect, inject, input, output, signal, ChangeDet
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { VcsFacade, type GitFileStatus } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcBadgeComponent,
   FpcButtonComponent,
@@ -33,6 +34,7 @@ import { combineLatest, filter, map, pairwise, startWith, switchMap, take } from
 export class GitManagerComponent {
   private readonly vcsFacade = inject(VcsFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   // Inputs
   clientId = input.required<string>();
@@ -183,6 +185,24 @@ export class GitManagerComponent {
         }, 100);
       });
 
+    // Failed stage / unstage / commit: error toast (these had no visible feedback before).
+    for (const running$ of [this.staging$, this.unstaging$, this.committing$]) {
+      running$
+        .pipe(
+          startWith(false),
+          pairwise(),
+          filter(([prev, curr]) => prev === true && curr === false),
+          switchMap(() =>
+            this.error$.pipe(
+              take(1),
+              filter((error): error is string => error !== null),
+            ),
+          ),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe((error) => this.notify.error(error));
+    }
+
     // Track push errors - detect when push transitions from true to false with an error
     this.pushing$
       .pipe(
@@ -197,7 +217,10 @@ export class GitManagerComponent {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((error) => {
+        // The reason is an error toast; the button shows the failed state for 2 seconds.
+        this.notify.error(error, { title: $localize`:@@featureGitManager-pushFailed:Push failed` });
+
         // Clear all other error states when this error occurs
         clearAllErrorStates('push');
 
@@ -267,7 +290,10 @@ export class GitManagerComponent {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((error) => {
+        // The reason is an error toast; the button shows the failed state for 2 seconds.
+        this.notify.error(error, { title: $localize`:@@featureGitManager-pullFailed:Pull failed` });
+
         // Clear all other error states when this error occurs
         clearAllErrorStates('pull');
 
@@ -307,7 +333,10 @@ export class GitManagerComponent {
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => {
+      .subscribe((error) => {
+        // The reason is an error toast; the button shows the failed state for 2 seconds.
+        this.notify.error(error, { title: $localize`:@@featureGitManager-fetchFailed:Fetch failed` });
+
         // Clear all other error states when this error occurs
         clearAllErrorStates('fetch');
 

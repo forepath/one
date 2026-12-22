@@ -20,6 +20,7 @@ import {
   type SupplierProfileDto,
   type VatIdValidationStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -68,7 +69,6 @@ import {
   DB_DL_DELETE,
   dbBulkSummary,
   dbCopyIdItem,
-  type DbBulkResult,
   DB_DL_CUSTOM_DATA,
   DB_DL_EDIT,
   dbOpenItem,
@@ -112,6 +112,7 @@ import { profileCompleteState } from '../shared/table-states';
 })
 export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetailHost {
   private readonly detailRouter = inject(Router);
+  private readonly notify = inject(NotifyService);
   /** A profile detail page (child route) is shown instead of the list; the modals stay available for it. */
   readonly detailActive = signal(false);
   readonly profileMutations = new Subject<ProfileMutationEvent>();
@@ -148,7 +149,10 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
   readonly updating$ = this.facade.updating$;
   readonly deleting$ = this.facade.deleting$;
   readonly customDataSaving$ = this.facade.customDataSaving$;
+  /** Load errors (page top); write errors are `mutationError` (open dialog). */
   readonly error$ = this.facade.error$;
+  readonly mutationError$ = this.facade.mutationError$;
+  readonly mutationError = toSignal(this.facade.mutationError$, { initialValue: null as string | null });
 
   readonly profiles = toSignal(this.facade.profiles$, { initialValue: [] as AdminSupplierProfileListItem[] });
   readonly customDataSaving = toSignal(this.customDataSaving$, { initialValue: false });
@@ -222,7 +226,6 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedProfiles = computed(() => {
     const ids = new Set(this.selected());
 
@@ -297,7 +300,7 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
 
     const result = await fpcRunBulk(profiles, (profile) => firstValueFrom(this.profilesService.delete(profile.id)));
 
-    this.bulkResult.set(dbBulkSummary(result, (profile) => this.profilePrimaryTitle(profile)));
+    this.notify.result(dbBulkSummary(result, (profile) => this.profilePrimaryTitle(profile)));
     this.selected.set([]);
     this.paging.reload();
   }
@@ -307,11 +310,13 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openCreateModal(): void {
+    this.facade.clearMutationError();
     this.resetCreateForm();
     showBillingModal(this.createModalOpen);
   }
 
   openEditModal(profile: AdminSupplierProfileListItem): void {
+    this.facade.clearMutationError();
     this.profilesService.getById(profile.id).subscribe({
       next: (full) => {
         this.editForm = {
@@ -342,11 +347,13 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
   }
 
   openDeleteModal(profile: AdminSupplierProfileListItem): void {
+    this.facade.clearMutationError();
     this.profileToDelete = profile;
     showBillingModal(this.deleteModalOpen);
   }
 
   openCustomDataModal(profile: AdminSupplierProfileListItem): void {
+    this.facade.clearMutationError();
     this.customDataProfile = profile;
     this.customDataProfileId = profile.id;
     this.customDataOriginal = {};
@@ -557,20 +564,22 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
 
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminSupplierProfiles-toastCreated:Supplier profile created.`);
         this.resetCreateForm();
         reloadProfiles();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminSupplierProfiles-toastUpdated:Supplier profile saved.`);
         this.announce('updated');
         this.resetEditForm();
         reloadProfiles();
@@ -578,10 +587,11 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminSupplierProfiles-toastDeleted:Supplier profile deleted.`);
         this.announce('deleted');
         this.profileToDelete = null;
         reloadProfiles();
@@ -589,10 +599,11 @@ export class AdminSupplierProfilesPageComponent implements OnInit, ProfileDetail
     });
     watchBillingMutationModalClose({
       loading$: this.customDataSaving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.customDataModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureAdminProfiles-toastCustomDataSaved:Custom data saved.`);
         this.announce('custom-data');
         this.resetCustomDataForm();
       },

@@ -1,16 +1,5 @@
 <div class="addons-container border-top d-flex flex-column flex-grow-1 min-h-0">
   <fpc-page-header [title]="pageTitle" />
-  @if (bulkResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      [variant]="result.tone"
-      [message]="result.message"
-      [dismissible]="true"
-      (closed)="bulkResult.set(null)"
-      data-testid="addons-bulk-result"
-    />
-  }
-
   <!-- One data list: State · Addon · facts; ⋮ Edit / Delete / Copy ID; bulk Activate / Deactivate / Delete. -->
   <fpc-data-table
     class="flex-grow-1 min-h-0"
@@ -129,7 +118,7 @@
 <ng-template #addonForm let-form="form" let-prefix="prefix" let-disabled="disabled">
   @if (form.integrated) {
     <fpc-alert
-      class="d-block mb-3"
+      flush
       variant="info"
       data-testid="addon-integrated-hint"
       i18n-message="@@featureAddons-integratedHint"
@@ -564,7 +553,7 @@
     </div>
   </fpc-item-card>
   @if (prefix === 'edit' && addonMeterAttachError) {
-    <fpc-alert class="py-2" variant="danger" [message]="addonMeterAttachError" />
+    <fpc-alert flush variant="danger" [message]="addonMeterAttachError" />
   }
   @if (prefix === 'edit' && addonMeterAttachLoading && attachedMetersFor('edit').length === 0) {
     <div class="text-body-secondary small mb-2" i18n="@@featureAddons-metersLoading">Loading meters...</div>

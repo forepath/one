@@ -5,6 +5,7 @@ import type { SubscriptionItemEntity } from '../entities/subscription-item.entit
 import { NodeAgentMetricSamplesRepository } from '../node-agents/repositories/node-agent-misc.repositories';
 import { NodeAgentsRepository } from '../node-agents/repositories/node-agents.repository';
 import { nodeAgentChartsFromSamples } from '../node-agents/utils/node-agent-metrics.utils';
+import { BillingNotificationSinkService } from '../notifications/billing-notification-sink.service';
 import { SubscriptionAddonsRepository } from '../repositories/subscription-addons.repository';
 import { SubscriptionItemsRepository } from '../repositories/subscription-items.repository';
 import { SubscriptionsRepository } from '../repositories/subscriptions.repository';
@@ -109,6 +110,7 @@ export class ServiceMetricsService {
     private readonly samplesRepository: AddonMetricSamplesRepository,
     @Optional() private readonly nodeAgentSamples?: NodeAgentMetricSamplesRepository,
     @Optional() private readonly nodeAgents?: NodeAgentsRepository,
+    @Optional() private readonly notificationSink?: BillingNotificationSinkService,
   ) {}
 
   async getMetrics(
@@ -266,6 +268,12 @@ export class ServiceMetricsService {
                 providerReference: item.providerReference,
                 configSnapshot: row.configSnapshot,
                 hostname: item.hostname,
+                notify: addon.moduleKey
+                  ? this.notificationSink?.forModule(addon.moduleKey, {
+                      subscriptionId: row.subscriptionId,
+                      itemId: item.id,
+                    })
+                  : undefined,
               },
               query,
             ),

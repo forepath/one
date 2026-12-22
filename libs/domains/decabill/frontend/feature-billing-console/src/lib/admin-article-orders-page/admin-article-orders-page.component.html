@@ -7,17 +7,6 @@
     <fpc-page-header [title]="pageTitle" />
   }
 
-  @if (withdrawalNotice(); as notice) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [message]="notice"
-      [dismissible]="true"
-      (closed)="withdrawalNotice.set(null)"
-      data-testid="admin-article-order-withdrawal-notice"
-    />
-  }
-
   @if (!embedded()) {
     <fpc-summary-bar [columns]="4" data-testid="admin-article-orders-summary">
       <fpc-summary-card icon="bag" [label]="summaryTotalLabel" [value]="'' + (summary()?.total ?? 0)" />
@@ -118,7 +107,7 @@
   [(open)]="confirmOpen"
   i18n-title="@@featureShopAdmin-confirmArticleOrderTitle"
   title="Confirm order?"
-  [message]="error() ?? confirmMessage()"
+  [message]="mutationError() ?? confirmMessage()"
   [confirmLabel]="confirmLabel"
   [busy]="deciding()"
   (confirmed)="runConfirm()"
@@ -128,7 +117,7 @@
   [(open)]="declineOpen"
   i18n-title="@@featureShopAdmin-declineArticleOrderTitle"
   title="Decline order?"
-  [message]="error() ?? declineMessage()"
+  [message]="mutationError() ?? declineMessage()"
   [confirmLabel]="declineLabel"
   danger
   [busy]="deciding()"
@@ -154,7 +143,7 @@
   [(open)]="closeOpen"
   i18n-title="@@featureShopAdmin-closeArticleOrderTitle"
   title="Close order without shipment?"
-  [message]="error() ?? closeMessage()"
+  [message]="mutationError() ?? closeMessage()"
   [confirmLabel]="closeLabel"
   [busy]="deciding()"
   (confirmed)="runClose()"
@@ -179,7 +168,7 @@
   [(open)]="withdrawOpen"
   i18n-title="@@featureShopAdmin-withdrawArticleOrderTitle"
   title="Withdraw order for the customer?"
-  [message]="error() ?? withdrawMessage()"
+  [message]="mutationError() ?? withdrawMessage()"
   [confirmLabel]="withdrawLabel"
   danger
   [busy]="deciding()"

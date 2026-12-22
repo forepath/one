@@ -10,7 +10,9 @@ const meta: Meta<FpcToastComponent> = {
       description: {
         component: `**When to use:** Transient success/error messages.
 
-**Pairs with:** \`fpc-toast-container\` for stacking.`,
+**Pairs with:** \`fpc-toast-container\` for stacking. In the consoles use \`NotifyService\` (toast + notification center) instead of placing toasts by hand.
+
+Hovering or focusing a toast pauses its \`delay\` countdown; \`actionLabel\` adds a button that emits \`action\`.`,
       },
     },
   },
@@ -28,7 +30,10 @@ const meta: Meta<FpcToastComponent> = {
     message: 'INV-2026-004 was emailed to the customer.',
     dismissible: true,
     delay: 0,
+    meta: null,
+    actionLabel: null,
     closed: action('closed'),
+    action: action('action'),
   },
   render: (args) => ({
     props: args,
@@ -39,7 +44,10 @@ const meta: Meta<FpcToastComponent> = {
             [message]="message"
             [dismissible]="dismissible"
             [delay]="delay"
+            [meta]="meta"
+            [actionLabel]="actionLabel"
             (closed)="closed()"
+            (action)="action()"
         />`,
   }),
 };
@@ -59,3 +67,13 @@ export const WithoutTitle: Story = { args: { title: null, variant: 'default' } }
 export const AutoDismiss: Story = { args: { delay: 4000, title: 'Saved', message: 'Closes in 4 seconds.' } };
 
 export const NotDismissible: Story = { args: { dismissible: false } };
+
+export const WithAction: Story = {
+  args: {
+    variant: 'danger',
+    title: 'Threat detected',
+    message: '2 infected files on srv-web-01.',
+    meta: '2×',
+    actionLabel: 'Open',
+  },
+};

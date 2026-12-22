@@ -3,6 +3,8 @@ import {
   antivirusRequestSuccess,
   enterAntivirus,
   loadAntivirusOverviewSuccess,
+  loadAntivirusQuarantineFailure,
+  loadAntivirusQuarantineSuccess,
   loadAntivirusScanSuccess,
   runAntivirusRequest,
   selectAntivirusSection,
@@ -67,6 +69,15 @@ describe('antivirusReducer', () => {
     // The install finished: the status no longer reports one.
     state = antivirusReducer(state, loadAntivirusOverviewSuccess({ overview: OVERVIEW }));
     expect(state.setupStarted).toBe(false);
+  });
+
+  it('keeps section load failures apart from action failures', () => {
+    let state = antivirusReducer(entered, loadAntivirusQuarantineFailure({ error: 'quarantine down' }));
+
+    expect(state.sectionError).toBe('quarantine down');
+    expect(state.actionError).toBeNull();
+    state = antivirusReducer(state, loadAntivirusQuarantineSuccess({ entries: [] }));
+    expect(state.sectionError).toBeNull();
   });
 
   it('derives the busy flags', () => {

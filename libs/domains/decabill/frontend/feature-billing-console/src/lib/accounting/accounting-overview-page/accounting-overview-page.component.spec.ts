@@ -8,6 +8,7 @@ import {
   type AccountingPeriod,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { ENVIRONMENT } from '@forepath/decabill/frontend/util-configuration';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { AccountingOverviewPageComponent } from './accounting-overview-page.component';
@@ -21,6 +22,7 @@ describe('AccountingOverviewPageComponent', () => {
     clearMutation: jest.Mock;
   };
   let capabilities: { accountingGlobalAccess$: BehaviorSubject<boolean>; loadCapabilities: jest.Mock };
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
 
   function create() {
     TestBed.configureTestingModule({
@@ -30,6 +32,7 @@ describe('AccountingOverviewPageComponent', () => {
         { provide: BillingCapabilitiesFacade, useValue: { ...capabilities, viewableTenants$: of(['default']) } },
         { provide: AdminAccountingService, useValue: { downloadExport: jest.fn().mockReturnValue(of(new Blob())) } },
         { provide: Router, useValue: { navigate: jest.fn(), navigateByUrl: jest.fn() } },
+        { provide: NotifyService, useValue: notify },
         { provide: ENVIRONMENT, useValue: { billing: { tenantId: 'default', urls: { restApi: 'http://api' } } } },
       ],
     });
@@ -38,6 +41,7 @@ describe('AccountingOverviewPageComponent', () => {
   }
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     facade = {
       overview$: empty(),
       fiscalYears$: empty(),
@@ -69,6 +73,41 @@ describe('AccountingOverviewPageComponent', () => {
     expect(facade.load).toHaveBeenCalledWith({ key: 'fiscalYears' });
     expect(facade.load).toHaveBeenCalledWith({ key: 'charts' });
     expect(facade.load).toHaveBeenCalledWith({ key: 'fxRates', params: { limit: 100, offset: 0 } });
+  });
+
+  it('toasts the catch-up and ECB fetch results', () => {
+    const page = create();
+    const lastMutation$ = facade['lastMutation$'] as BehaviorSubject<unknown>;
+
+    page.ngOnInit();
+    lastMutation$.next({ kind: 'runCatchUp', result: { invoicesIssued: 2, openingItems: 1 } });
+    lastMutation$.next({ kind: 'runCatchUp', result: { skipped: true } });
+    lastMutation$.next({ kind: 'fetchEcbRates', result: { stored: 31 } });
+
+    expect(notify.result).toHaveBeenCalledWith({
+      tone: 'success',
+      message: 'Catch-up posted 2 documents and 1 opening items.',
+    });
+    expect(notify.result).toHaveBeenCalledWith({ tone: 'info', message: 'Catch-up skipped (already running).' });
+    expect(notify.success).toHaveBeenCalledWith('ECB reference rates fetched: 31 rates stored.');
+  });
+
+  it('toasts failures of page actions, not those of an open dialog', () => {
+    const page = create();
+    const mutating$ = facade['mutating$'] as BehaviorSubject<boolean>;
+    const mutationError$ = facade['mutationError$'] as BehaviorSubject<string | null>;
+
+    page.ngOnInit();
+    mutating$.next(true);
+    mutationError$.next('Catch-up failed');
+    mutating$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Catch-up failed');
+
+    notify.error.mockClear();
+    page.fxModalOpen.set(true);
+    mutating$.next(true);
+    mutating$.next(false);
+    expect(notify.error).not.toHaveBeenCalled();
   });
 
   it('locks a period after confirmation', () => {

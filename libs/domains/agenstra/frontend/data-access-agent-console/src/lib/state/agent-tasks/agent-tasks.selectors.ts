@@ -16,6 +16,7 @@ export const selectAgentTasksLoading = createSelector(selectAgentTasksState, (s)
 export const selectAgentTasksSaving = createSelector(selectAgentTasksState, (s) => s.saving);
 
 export const selectAgentTasksError = createSelector(selectAgentTasksState, (s) => s.error);
+export const selectAgentTasksMutationError = createSelector(selectAgentTasksState, (s) => s.mutationError);
 
 export const selectAgentTaskRunsByTaskId = createSelector(selectAgentTasksState, (s) => s.runsByTaskId);
 

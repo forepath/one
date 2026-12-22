@@ -8,8 +8,8 @@ import {
   type CreateProjectMilestoneDto,
   type ProjectMilestoneResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcButtonComponent,
   fpcCopyText,
   FpcDataTableComponent,
@@ -30,7 +30,8 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { showBillingModal, watchBillingMutationModalClose } from '../billing-modal';
-import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, DB_DL_EDIT } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 
 type MilestoneEditForm = {
   id: string;
@@ -46,7 +47,6 @@ type MilestoneEditForm = {
     FpcDatePipe,
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
     FpcEmptyStateComponent,
@@ -73,6 +73,9 @@ export class ProjectMilestonesPanelComponent implements OnInit {
   private readonly facade = inject(ProjectMilestonesFacade);
   private readonly service = inject(ProjectMilestonesService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
+  /** A row Lock is running (names the success toast). */
+  private lockPending = false;
 
   readonly pageTitle = $localize`:@@featureProjectMilestones-title:Milestones`;
   readonly searchPlaceholder = $localize`:@@featureProjectMilestones-search:Search milestones`;
@@ -82,6 +85,7 @@ export class ProjectMilestonesPanelComponent implements OnInit {
   readonly loading$ = this.facade.loading$;
   readonly saving$ = this.facade.saving$;
   readonly error$ = this.facade.error$;
+  readonly mutationError$ = this.facade.mutationError$;
   readonly milestones = toSignal(this.facade.milestones$, { initialValue: [] as ProjectMilestoneResponse[] });
   readonly loading = toSignal(this.facade.loading$, { initialValue: false });
   readonly error = toSignal(this.facade.error$, { initialValue: null });
@@ -135,7 +139,6 @@ export class ProjectMilestonesPanelComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   /** Locked milestones can neither be locked again nor deleted. */
   readonly lockableSelection = computed(() => {
     const ids = new Set(this.selected());
@@ -225,6 +228,7 @@ export class ProjectMilestonesPanelComponent implements OnInit {
   lockMilestone(id: string): void {
     if (!this.isAdmin) return;
 
+    this.lockPending = true;
     this.facade.lock(this.projectId, id);
   }
 
@@ -260,7 +264,7 @@ export class ProjectMilestonesPanelComponent implements OnInit {
 
     const result = await fpcRunBulk(milestones, run);
 
-    this.bulkResult.set(dbBulkSummary(result, (milestone) => milestone.name));
+    this.notify.result(dbBulkSummary(result, (milestone) => milestone.name));
     this.selected.set([]);
     this.facade.load(this.projectId);
   }
@@ -293,6 +297,20 @@ export class ProjectMilestonesPanelComponent implements OnInit {
     return $localize`:@@featureProjectMilestones-locked:Locked`;
   }
 
+  private mutationSuccessMessage(): string | null {
+    const locked = this.lockPending;
+
+    this.lockPending = false;
+
+    if (this.createModalOpen()) return $localize`:@@featureProjectMilestones-createdToast:Milestone created.`;
+
+    if (this.editModalOpen()) return $localize`:@@featureProjectMilestones-savedToast:Milestone saved.`;
+
+    if (this.deleteModalOpen()) return $localize`:@@featureProjectMilestones-deletedToast:Milestone deleted.`;
+
+    return locked ? $localize`:@@featureProjectMilestones-lockedToast:Milestone locked.` : null;
+  }
+
   private toDateInputValue(value: string | null | undefined): string {
     if (!value) return '';
 
@@ -300,9 +318,18 @@ export class ProjectMilestonesPanelComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
+    // Registered before the close watchers (which close the dialogs): the open dialog names the outcome. The dialogs
+    // show no inline error, so failures become error toasts (the dialog stays open).
+    watchMutationFeedback({
+      loading$: this.saving$,
+      error$: this.mutationError$,
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: () => this.mutationSuccessMessage(),
+    });
     watchBillingMutationModalClose({
       loading$: this.saving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
@@ -311,13 +338,13 @@ export class ProjectMilestonesPanelComponent implements OnInit {
     });
     watchBillingMutationModalClose({
       loading$: this.saving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
     });
     watchBillingMutationModalClose({
       loading$: this.saving$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {

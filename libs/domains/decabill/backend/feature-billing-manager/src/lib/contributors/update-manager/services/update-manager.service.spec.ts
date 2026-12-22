@@ -57,7 +57,12 @@ function makeRun(overrides: Partial<UpdateManagerRunEntity> = {}): UpdateManager
 }
 
 function setup(
-  options: { moduleKeys?: string[]; item?: Record<string, unknown>; running?: UpdateManagerRunEntity | null } = {},
+  options: {
+    moduleKeys?: string[];
+    item?: Record<string, unknown>;
+    running?: UpdateManagerRunEntity | null;
+    sink?: unknown;
+  } = {},
 ) {
   const item = {
     id: ITEM,
@@ -126,6 +131,7 @@ function setup(
     runsRepository as never,
     summariesRepository as never,
     addonsRepository as never,
+    options.sink as never,
   );
 
   return {
@@ -190,6 +196,35 @@ describe('UpdateManagerService', () => {
     expect(summariesRepository.upsert).toHaveBeenCalledWith(
       expect.objectContaining({ pendingCount: 1, securityCount: 1 }),
     );
+  });
+
+  it('resolves state notices when the summary is back to normal and refreshes the to-dos on changes', async () => {
+    const notify = Object.assign(jest.fn(), { resolve: jest.fn() });
+    const sink = { forModule: jest.fn().mockReturnValue(notify), signalStateChange: jest.fn() };
+    const { service, nodeExecution, summariesRepository } = setup({ sink });
+    const cleanProbe = PROBE_STDOUT.replace('openssl/noble-security 3.0.2 amd64 [upgradable from: 3.0.1]\n', '');
+
+    summariesRepository.findByItemId.mockResolvedValue({ securityCount: 2, rebootRequired: true });
+    nodeExecution.exec.mockResolvedValueOnce({ code: 0, stdout: cleanProbe, stderr: '', transport: 'ssh' });
+    await service.getOverview(SUB, ITEM, { userId: OWNER });
+
+    expect(sink.forModule).toHaveBeenCalledWith('update-manager', { subscriptionId: SUB, itemId: ITEM });
+    expect(notify).not.toHaveBeenCalled();
+    expect(notify.resolve.mock.calls.map(([resolution]) => resolution.code)).toEqual([
+      'update_manager.security_updates_pending',
+      'update_manager.reboot_required',
+    ]);
+    expect(sink.signalStateChange).toHaveBeenCalledTimes(1);
+
+    // Unchanged state: no resolution and no action center refresh.
+    sink.signalStateChange.mockClear();
+    notify.resolve.mockClear();
+    summariesRepository.findByItemId.mockResolvedValue({ securityCount: 0, rebootRequired: false });
+    nodeExecution.exec.mockResolvedValueOnce({ code: 0, stdout: cleanProbe, stderr: '', transport: 'ssh' });
+    await service.getOverview(SUB, ITEM, { userId: OWNER });
+
+    expect(notify.resolve).not.toHaveBeenCalled();
+    expect(sink.signalStateChange).not.toHaveBeenCalled();
   });
 
   it('starts a detached run, audits it and publishes the action', async () => {

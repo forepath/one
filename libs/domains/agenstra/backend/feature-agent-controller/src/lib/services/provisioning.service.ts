@@ -16,6 +16,7 @@ import { ProvisionServerDto } from '../dto/provision-server.dto';
 import { ProvisionedServerResponseDto } from '../dto/provisioned-server-response.dto';
 import { StatisticsEntityType } from '../entities/statistics-entity-event.entity';
 import { AgenstraNotificationPublisher } from '../notifications/agenstra-notification.publisher';
+import { createProviderNotifySink } from '../providers/provider-notice';
 import { ProvisioningProviderFactory } from '../providers/provisioning-provider.factory';
 import { ProvisioningReferencesRepository } from '../repositories/provisioning-references.repository';
 
@@ -430,6 +431,8 @@ DOCKER_COMPOSE_EOF
       description: provisionServerDto.description,
       location: provisionServerDto.location,
       userData: encodedUserData,
+      // No workspace exists yet: notices reach the staff.
+      notify: createProviderNotifySink(this.notificationPublisher, provider.getType()),
     });
 
     this.logger.log(`Server provisioned: ${provisionedServer.serverId} at ${provisionedServer.endpoint}`);
@@ -526,7 +529,10 @@ DOCKER_COMPOSE_EOF
       const provider = this.provisioningProviderFactory.getProvider(reference.providerType);
 
       try {
-        await provider.deleteServer(reference.serverId);
+        await provider.deleteServer(reference.serverId, {
+          // The workspace is deleted right after: notices reach the staff.
+          notify: createProviderNotifySink(this.notificationPublisher, provider.getType()),
+        });
         this.logger.log(`Deleted server ${reference.serverId} from ${reference.providerType}`);
       } catch (error) {
         this.logger.error(`Failed to delete server from provider: ${(error as Error).message}`);

@@ -1,12 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AdminDunningService, type DunningCaseListItem } from '@forepath/decabill/frontend/data-access-billing-console';
-import {
-  FpcAlertComponent,
-  fpcCopyText,
-  type FpcMenuItem,
-  type FpcTableColumn,
-} from '@forepath/shared/frontend/ui-components';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { fpcCopyText, type FpcMenuItem, type FpcTableColumn } from '@forepath/shared/frontend/ui-components';
 import type { Observable } from 'rxjs';
 
 import { formatBillingDate, formatBillingMoney } from '../../billing-format';
@@ -33,12 +29,7 @@ import {
 @Component({
   selector: 'framework-customer-dunning-cases',
   standalone: true,
-  imports: [
-    FpcAlertComponent,
-    AdminInvoiceDunningModalComponent,
-    CollectionCaseModalComponent,
-    ProfileRelatedListComponent,
-  ],
+  imports: [AdminInvoiceDunningModalComponent, CollectionCaseModalComponent, ProfileRelatedListComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './customer-dunning-cases.component.html',
   host: { class: 'd-flex flex-column flex-grow-1 min-h-0' },
@@ -46,12 +37,12 @@ import {
 export class CustomerDunningCasesComponent {
   private readonly service = inject(AdminDunningService);
   private readonly router = inject(Router);
+  private readonly notify = inject(NotifyService);
   private readonly list = viewChild(ProfileRelatedListComponent);
 
   readonly userId = input.required<string>();
   readonly ariaLabel = input($localize`:@@featureProfileDetail-tabDunning:Dunning`);
 
-  readonly notice = signal<{ tone: 'success' | 'danger'; message: string } | null>(null);
   readonly dunningOpen = signal(false);
   readonly dunningInvoiceId = signal<string | null>(null);
   readonly dunningLabel = signal('');
@@ -173,17 +164,16 @@ export class CustomerDunningCasesComponent {
   private resume(row: DunningCaseListItem): void {
     this.service.resume(row.invoiceId).subscribe({
       next: () => {
-        this.notice.set({ tone: 'success', message: $localize`:@@featureAdminDunning-resumed:Dunning resumed.` });
+        this.notify.success($localize`:@@featureAdminDunning-resumed:Dunning resumed.`);
         this.reload();
       },
       error: (error: unknown) =>
-        this.notice.set({
-          tone: 'danger',
-          message: profileActionErrorMessage(
+        this.notify.error(
+          profileActionErrorMessage(
             error,
             $localize`:@@featureProfileAccount-failed:The action could not be completed.`,
           ),
-        }),
+        ),
     });
   }
 }

@@ -8,8 +8,8 @@ import {
   type SigningKeyOwnerType,
   type SigningKeyResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
   FpcDataTableComponent,
@@ -60,7 +60,6 @@ export function signingKeyOwnerLabel(ownerType: SigningKeyOwnerType): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    FpcAlertComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
     FpcDataTableComponent,
@@ -74,6 +73,7 @@ export function signingKeyOwnerLabel(ownerType: SigningKeyOwnerType): string {
 export class AdminSigningKeysPageComponent {
   private readonly service = inject(AdminSigningKeysService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly kind = signal<SigningKeyKind | ''>('');
   readonly items = signal<SigningKeyResponse[]>([]);
@@ -83,7 +83,6 @@ export class AdminSigningKeysPageComponent {
   readonly rotateOpen = signal(false);
   readonly rotating = signal(false);
   readonly downloadingRoots = signal(false);
-  readonly notice = signal<{ tone: 'success' | 'danger'; message: string } | null>(null);
 
   readonly paging = dbServerPaging((query) => this.load(query), { url: 'key-', filters: () => this.kind() });
 
@@ -188,7 +187,6 @@ export class AdminSigningKeysPageComponent {
     if (this.rotating()) return;
 
     this.rotating.set(true);
-    this.notice.set(null);
     this.service
       .rotatePlatformKey()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -196,13 +194,13 @@ export class AdminSigningKeysPageComponent {
         next: () => {
           this.rotating.set(false);
           this.rotateOpen.set(false);
-          this.notice.set({ tone: 'success', message: this.rotatedText });
+          this.notify.success(this.rotatedText);
           this.paging.reload();
         },
         error: (error: unknown) => {
           this.rotating.set(false);
           this.rotateOpen.set(false);
-          this.notice.set({ tone: 'danger', message: documentRequestErrorMessage(error, this.rotateFailedText) });
+          this.notify.error(documentRequestErrorMessage(error, this.rotateFailedText));
         },
       });
   }
@@ -219,7 +217,7 @@ export class AdminSigningKeysPageComponent {
         },
         error: (error: unknown) => {
           this.downloadingRoots.set(false);
-          this.notice.set({ tone: 'danger', message: documentRequestErrorMessage(error, this.downloadFailedText) });
+          this.notify.error(documentRequestErrorMessage(error, this.downloadFailedText));
         },
       });
   }

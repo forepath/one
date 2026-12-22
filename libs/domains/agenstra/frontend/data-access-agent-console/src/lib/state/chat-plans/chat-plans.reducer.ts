@@ -35,6 +35,8 @@ export interface ChatPlansState {
   activityByPlanId: Record<string, ChatPlanActivityDto[]>;
   activityLoadingPlanId: string | null;
   error: string | null;
+  /** Failure of the last mutation (toast on the page, inline in an open dialog); `error` is for loads. */
+  mutationError: string | null;
   /** Last save was refused because the plan changed or became read-only (409). */
   conflict: boolean;
 }
@@ -51,6 +53,7 @@ export const initialChatPlansState: ChatPlansState = {
   activityByPlanId: {},
   activityLoadingPlanId: null,
   error: null,
+  mutationError: null,
   conflict: false,
 };
 
@@ -104,9 +107,14 @@ export const chatPlansReducer = createReducer(
   })),
   on(loadChatPlanFailure, (state, { error }) => ({ ...state, selectedPlanLoading: false, error })),
   on(clearSelectedChatPlan, (state) => ({ ...state, selectedPlan: null, selectedPlanLoading: false, conflict: false })),
-  on(updateChatPlan, (state) => ({ ...state, saving: true, error: null, conflict: false })),
+  on(updateChatPlan, (state) => ({ ...state, saving: true, mutationError: null, conflict: false })),
   on(updateChatPlanSuccess, (state, { plan }) => ({ ...mergePlan(state, plan), saving: false })),
-  on(updateChatPlanFailure, (state, { error, conflict }) => ({ ...state, saving: false, error, conflict })),
+  on(updateChatPlanFailure, (state, { error, conflict }) => ({
+    ...state,
+    saving: false,
+    mutationError: error,
+    conflict,
+  })),
   on(loadChatPlanActivity, (state, { planId }) => ({ ...state, activityLoadingPlanId: planId })),
   on(loadChatPlanActivitySuccess, (state, { planId, activity }) => ({
     ...state,
@@ -119,5 +127,5 @@ export const chatPlansReducer = createReducer(
     error,
   })),
   on(chatPlanUpsertReceived, (state, { plan }) => mergePlan(state, plan)),
-  on(clearChatPlansError, (state) => ({ ...state, error: null, conflict: false })),
+  on(clearChatPlansError, (state) => ({ ...state, error: null, mutationError: null, conflict: false })),
 );

@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -41,6 +42,7 @@ import {
   fpcFormatDateTime,
 } from '@forepath/shared/frontend/ui-components';
 
+import { toastContributorFeedback } from '../../contributor-feedback';
 import type {
   AntivirusFinding,
   AntivirusFindingAction,
@@ -129,6 +131,7 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
 
   private readonly facade = inject(AntivirusFacade);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
   private readonly locale = inject(LOCALE_ID);
   private enteredKey = '';
 
@@ -142,8 +145,7 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
   readonly loadingScan = toSignal(this.facade.loadingScan$, { initialValue: false });
   readonly loadingQuarantine = toSignal(this.facade.loadingQuarantine$, { initialValue: false });
   readonly pendingKey = toSignal(this.facade.pendingKey$, { initialValue: null as string | null });
-  readonly actionError = toSignal(this.facade.actionError$, { initialValue: null as string | null });
-  readonly notice = toSignal(this.facade.notice$, { initialValue: null as string | null });
+  readonly sectionError = toSignal(this.facade.sectionError$, { initialValue: null as string | null });
   readonly error = toSignal(this.facade.error$, { initialValue: null as string | null });
   readonly setupRunning = toSignal(this.facade.setupRunning$, { initialValue: false });
   readonly scanRunning = toSignal(this.facade.scanRunning$, { initialValue: false });
@@ -341,6 +343,14 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.facade.clear());
+    // Action results and failures are toasts (and land in the notification center).
+    toastContributorFeedback({
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      error$: this.facade.actionError$,
+      notice$: this.facade.notice$,
+      clear: () => this.facade.clearNotice(),
+    });
 
     // Fill the settings and schedule forms from the status (once per collection, never while editing).
     effect(() => {
@@ -400,10 +410,6 @@ export class AntivirusTabComponent implements OnInit, OnChanges {
 
   closeSidebar(): void {
     this.sidebarOpen.set(false);
-  }
-
-  dismissMessages(): void {
-    this.facade.clearNotice();
   }
 
   isPending(key: string): boolean {

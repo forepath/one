@@ -17,6 +17,9 @@
     @if (actionCenterAvailable()) {
       <shared-action-center-toggle />
     }
+    @if (signedIn()) {
+      <shared-notification-center-toggle />
+    }
     <fpc-language-switcher
       [locales]="localeService.getAvailableLocales()"
       [locale]="localeService.getCurrentLocale()"
@@ -330,6 +333,11 @@
     <!-- Overlays the content: never wider than the content area (the rail stays visible). -->
     <shared-action-center-panel [style.--action-center-inset-start]="sidebarInset()" />
   }
+  @if (signedIn() && notificationCenterOpen() && !isToolWindowRoute()) {
+    <shared-notification-center-panel [style.--notification-center-inset-start]="sidebarInset()" />
+  }
 </div>
+
+<shared-notification-toast-host />
 
 <identity-logout-confirm-modal (confirmed)="onLogoutConfirmed($event)" />

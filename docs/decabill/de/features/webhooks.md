@@ -134,6 +134,8 @@ Events veröffentlicht der **Billing**-Service nach erfolgreichen Änderungen. �
 - `addon.activated`, `addon.deactivated`, `addon.provision_failed`, `addon.teardown_failed`
 - `addon.collection_failed` (nur Webhook; keine E-Mail – die SSH-/Docker-Erfassung des Container Managers ist fehlgeschlagen)
 - `addon.action_performed` (nur Webhook; keine E-Mail – ein Add-on-Modul hat eine Aktion am Service ausgeführt, z. B. hat der Container Manager einen Container gestartet oder ein Image entfernt)
+- `addon.notice` (Webhook und Live-Benachrichtigung; keine E-Mail – ein Add-on-, Provider-, Stack- oder Skript-Modul hat eine Zustandsänderung eines Service gemeldet, z. B. `update_manager.reboot_required` oder `antivirus.signatures_outdated`)
+- `addon.notice_resolved` (nur Webhook; keine E-Mail – der Zustand eines früheren Warn- oder Fehlerhinweises ist vorbei, z. B. läuft der Virenscanner wieder oder es stehen keine Sicherheitsupdates mehr aus)
 - `meter.created`, `meter.updated`, `meter.deleted`
 - `service_plan.meter_attached`, `service_plan.meter_updated`, `service_plan.meter_detached`
 - `addon.meter_attached`, `addon.meter_updated`, `addon.meter_detached`
@@ -157,6 +159,10 @@ CRUD im Katalog sendet `service_type.*`, `service_plan.*` und `addon.created|upd
 Add-on-Payloads enthalten ID/Nummer des Abonnements, ID/Name des Tarifs, ID/Schlüssel/Name des Add-ons und Status-Zeitstempel. Konfigurations-Snapshots und Secrets sind nie enthalten. Siehe [Add-ons](./addons.md).
 
 `addon.collection_failed` enthält zusätzlich `itemId` und eine generische `errorMessage` (nie Docker-stdout oder SSH-Material). `addon.action_performed` enthält `subscriptionId`, `itemId`, `addonKey`, `moduleKey`, `action`, `resourceType` und `resourceId`. Siehe [Container Manager](./container-manager.md).
+
+`addon.notice` enthält `moduleKey`, `code` (`<modul>.<code>`, z. B. `update_manager.security_updates_pending`), `severity` (`success`, `info`, `warning`, `danger`), `subscriptionId`, `itemId` (beide `null` bei Hinweisen ohne Service) und `params` (nur IDs, Namen und Anzahlen). Hinweise werden bei Zustandsänderungen gesendet und sind auf 20 pro Modul und Service und Minute begrenzt.
+
+`addon.notice_resolved` enthält `moduleKey`, `code` (der Code des ursprünglichen Hinweises, z. B. `antivirus.daemon_inactive`), `subscriptionId` und `itemId`. Es wird nur gesendet, wenn ein offener Hinweis dieses Codes und Service behoben wurde (siehe [Benachrichtigungen](./notifications.md#auflösung)). Wie `addon.notice` wird es nie per `GET` zugestellt.
 
 Payloads zu Konfigurationsänderungen enthalten die Abonnement-Payload plus `configChangeId`, `appliedSteps` (Schrittschlüssel wie `serverType` oder `addonAdd:<addonId>`), `billingOutcome` (`none` | `charged` | `credited` | `deferred`) und `errorCode`. Die angeforderte Payload ist nie enthalten, da die Add-on-Konfiguration Zugangsdaten enthalten kann.
 

@@ -105,7 +105,7 @@
         @if (listTab() === 'return') {
           <div class="accounting-scroll p-3" data-testid="accounting-vat-return-panel">
             @if (definitions().error; as err) {
-              <fpc-alert variant="danger" [message]="err" />
+              <fpc-alert flush variant="danger" [message]="err" />
             }
             <div class="row g-2 align-items-end">
               <div class="col-md-4">
@@ -186,14 +186,12 @@
             @if (availability(); as feature) {
               @if (!feature.available) {
                 <fpc-alert
+                  flush
                   variant="warning"
                   i18n-message="@@featureAccountingVat-unavailable"
                   message="This return needs configuration first. Missing: {{ feature.missing.join(', ') }}"
                 />
               }
-            }
-            @if (mutationError(); as err) {
-              <fpc-alert variant="danger" [message]="err" [dismissible]="true" />
             }
             <div class="d-flex gap-2 mb-3">
               <fpc-button
@@ -213,9 +211,6 @@
             @if (vatReturn().loading) {
               <fpc-empty-state size="sm" loading />
             } @else if (vatReturn().data; as row) {
-              @if (downloadError(); as error) {
-                <fpc-alert variant="danger" [message]="error" [dismissible]="true" (closed)="downloadError.set(null)" />
-              }
               <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                 <fpc-badge [tone]="stateOf(row).tone">{{ stateOf(row).label }}</fpc-badge>
                 <strong>{{ definitionName(row.definitionKey) }}</strong>
@@ -250,7 +245,7 @@
               </div>
 
               @if (conversionNotice(row); as notice) {
-                <fpc-alert variant="info" [message]="notice" data-testid="accounting-vat-converted" />
+                <fpc-alert flush variant="info" [message]="notice" data-testid="accounting-vat-converted" />
               }
 
               @if (resultDefinition(); as def) {
@@ -355,9 +350,10 @@
   title="Mark VAT return as filed"
 >
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-alert
+    flush
     variant="warning"
     i18n-message="@@featureAccountingVat-submitWarning"
     message="Filing freezes the figures and locks all accounting periods up to the period end."
@@ -397,7 +393,7 @@
 
 <fpc-modal [(open)]="payOpen" size="lg" i18n-title="@@featureAccountingVat-payTitle" title="Record VAT payment">
   @if (mutationError(); as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <fpc-item-card
     class="d-block"

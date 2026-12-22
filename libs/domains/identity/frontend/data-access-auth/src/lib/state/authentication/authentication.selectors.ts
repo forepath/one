@@ -40,6 +40,7 @@ export const selectUsers = createSelector(selectAuthenticationState, (state) => 
 export const selectUsersLoading = createSelector(selectAuthenticationState, (state) => state.usersLoading);
 
 export const selectUsersError = createSelector(selectAuthenticationState, (state) => state.usersError);
+export const selectUsersMutationError = createSelector(selectAuthenticationState, (state) => state.usersMutationError);
 
 export const selectCreatingUser = createSelector(selectAuthenticationState, (state) => state.creatingUser);
 

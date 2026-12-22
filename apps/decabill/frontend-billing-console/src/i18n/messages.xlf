@@ -28576,6 +28576,999 @@
       <trans-unit id="featureNetworkManager-notInEffectTitle" datatype="html">
         <source>Takes effect when the firewall is enabled</source>
       </trans-unit>
+      <trans-unit id="decabillNotifications-addonActionFailedMessage" datatype="html">
+        <source>The action &quot;<x id="action" equiv-text="notificationParam(event, &#x27;action&#x27;)"/>&quot; on <x id="resource" equiv-text="notificationParam(event, &#x27;resourceType&#x27;)"/> failed.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonActivatedMessage" datatype="html">
+        <source><x id="addon" equiv-text="addonName(event)"/> is now active on <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonActivatedTitle" datatype="html">
+        <source>Add-on activated</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonCollectionFailedMessage" datatype="html">
+        <source><x id="addon" equiv-text="addonName(event)"/> could not read the state of a service.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonCollectionFailedTitle" datatype="html">
+        <source>Add-on status unavailable</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonDeactivatedMessage" datatype="html">
+        <source><x id="addon" equiv-text="addonName(event)"/> was removed from <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonDeactivatedTitle" datatype="html">
+        <source>Add-on removed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonNoticeFallbackMessage" datatype="html">
+        <source><x id="module" equiv-text="sourceLabel(event)"/> reported: <x id="code" equiv-text="notificationParam(event, &#x27;code&#x27;)"/></source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonProvisionFailedMessage" datatype="html">
+        <source><x id="addon" equiv-text="addonName(event)"/> could not be set up on <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonProvisionFailedTitle" datatype="html">
+        <source>Add-on setup failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonTeardownFailedMessage" datatype="html">
+        <source><x id="addon" equiv-text="addonName(event)"/> could not be removed from <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-addonTeardownFailedTitle" datatype="html">
+        <source>Add-on removal failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusDaemonInactiveMessage" datatype="html">
+        <source>The resident virus scanner (clamd) is no longer running.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusDaemonInactiveTitle" datatype="html">
+        <source>Virus scanner stopped</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusScanCompletedMessage" datatype="html">
+        <source>The antivirus scan checked <x id="count" equiv-text="notificationNumberParam(event, &#x27;scannedFiles&#x27;)"/> files.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusScanCompletedTitle" datatype="html">
+        <source>Scan completed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusScanFailedMessage" datatype="html">
+        <source>An antivirus scan could not be completed.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusScanFailedTitle" datatype="html">
+        <source>Scan failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusSignaturesOutdatedMessage" datatype="html">
+        <source>The virus signatures are older than three days.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusSignaturesOutdatedTitle" datatype="html">
+        <source>Virus signatures outdated</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusThreatMessage" datatype="html">
+        <source>The antivirus scan found <x id="count" equiv-text="notificationNumberParam(event, &#x27;infectedFiles&#x27;)"/> infected files.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusThreatTitle" datatype="html">
+        <source>Threat detected</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-bankImportFailedMessage" datatype="html">
+        <source>A bank statement could not be imported.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-bankImportFailedTitle" datatype="html">
+        <source>Bank import failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-configChangeFailedMessage" datatype="html">
+        <source>The configuration change of <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/> could not be applied.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-configChangeFailedTitle" datatype="html">
+        <source>Configuration change failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-configChangedMessage" datatype="html">
+        <source>The configuration change of <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/> was applied.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-configChangedTitle" datatype="html">
+        <source>Configuration changed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-creditorRangeExhaustedMessage" datatype="html">
+        <source>All creditor account numbers from <x id="start" equiv-text="notificationParam(event, &#x27;rangeStart&#x27;)"/> to <x id="end" equiv-text="notificationParam(event, &#x27;rangeEnd&#x27;)"/> are assigned. Extend the range in the settings.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-creditorRangeExhaustedTitle" datatype="html">
+        <source>DATEV creditor numbers used up</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-customerEventsHint" datatype="html">
+        <source>Receive live notifications about customers' services, payments and documents.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-customerEventsLabel" datatype="html">
+        <source>Customer events</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-customerEventsOff" datatype="html">
+        <source>You will no longer receive live notifications about customer events.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-customerEventsOn" datatype="html">
+        <source>You will receive live notifications about customer events.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-datevExportCompletedMessage" datatype="html">
+        <source>The DATEV export for <x id="period" equiv-text="period(event)"/> is ready (<x id="count" equiv-text="notificationNumberParam(event, &#x27;bookingCount&#x27;)"/> bookings).</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-datevExportCompletedTitle" datatype="html">
+        <source>DATEV export ready</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-datevExportFailedMessage" datatype="html">
+        <source>The DATEV export for <x id="period" equiv-text="period(event)"/> failed.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-datevExportFailedTitle" datatype="html">
+        <source>DATEV export failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-debtorRangeExhaustedMessage" datatype="html">
+        <source>All debtor account numbers from <x id="start" equiv-text="notificationParam(event, &#x27;rangeStart&#x27;)"/> to <x id="end" equiv-text="notificationParam(event, &#x27;rangeEnd&#x27;)"/> are assigned. Extend the range in the settings.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-debtorRangeExhaustedTitle" datatype="html">
+        <source>DATEV debtor numbers used up</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-dependencyHealthMessage" datatype="html">
+        <source><x id="dependency" equiv-text="notificationParam(event, &#x27;dependency&#x27;)"/> of <x id="service" equiv-text="notificationParam(event, &#x27;serviceName&#x27;)"/> is now <x id="status" equiv-text="notificationParam(event, &#x27;currentStatus&#x27;)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-dependencyHealthTitle" datatype="html">
+        <source>Platform status changed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-documentCompletedMessage" datatype="html">
+        <source>All parties have signed document <x id="document" equiv-text="label(event, &#x27;number&#x27;, &#x27;documentId&#x27;)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-documentCompletedTitle" datatype="html">
+        <source>Document completed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-financialAccountSyncFailedMessage" datatype="html">
+        <source>The balance of the <x id="account" equiv-text="notificationParam(event, &#x27;processor&#x27;) || notificationParam(event, &#x27;kind&#x27;)"/> account could not be synchronized.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-financialAccountSyncFailedTitle" datatype="html">
+        <source>Balance sync failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-firewallRuleCreatedMessage" datatype="html">
+        <source>A firewall rule was added (<x id="backend" equiv-text="notificationParam(event, &#x27;backend&#x27;)"/>).</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-firewallRuleCreatedTitle" datatype="html">
+        <source>Firewall rule added</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-firewallRuleDeletedMessage" datatype="html">
+        <source>A firewall rule was removed (<x id="backend" equiv-text="notificationParam(event, &#x27;backend&#x27;)"/>).</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-firewallRuleDeletedTitle" datatype="html">
+        <source>Firewall rule removed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-invoiceIssuedMessage" datatype="html">
+        <source>Invoice <x id="invoice" equiv-text="label(event, &#x27;invoiceNumber&#x27;, &#x27;invoiceId&#x27;)"/> over <x id="amount" equiv-text="money(event, format)"/> was issued.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-invoiceIssuedTitle" datatype="html">
+        <source>New invoice</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-networkChangeAppliedMessage" datatype="html">
+        <source>A network change was applied and confirmed.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-networkChangeAppliedTitle" datatype="html">
+        <source>Network change applied</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-networkChangeRolledBackMessage" datatype="html">
+        <source>A network change was not confirmed in time and was rolled back.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-networkChangeRolledBackTitle" datatype="html">
+        <source>Network change rolled back</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-nodeActionFailedMessage" datatype="html">
+        <source>An action (<x id="purpose" equiv-text="notificationParam(event, &#x27;purpose&#x27;)"/>) failed on <x id="host" equiv-text="notificationParam(event, &#x27;hostname&#x27;) || notificationParam(event, &#x27;nodeAgentId&#x27;).slice(0, 8)"/>.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-nodeActionFailedTitle" datatype="html">
+        <source>Node action failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-nodeAgentOfflineMessage" datatype="html">
+        <source>The node agent of <x id="host" equiv-text="notificationParam(event, &#x27;hostname&#x27;) || notificationParam(event, &#x27;nodeAgentId&#x27;).slice(0, 8)"/> stopped reporting.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-nodeAgentOfflineTitle" datatype="html">
+        <source>Node agent offline</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-nodeAgentOnlineMessage" datatype="html">
+        <source>The node agent of <x id="host" equiv-text="notificationParam(event, &#x27;hostname&#x27;) || notificationParam(event, &#x27;nodeAgentId&#x27;).slice(0, 8)"/> is connected again.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-nodeAgentOnlineTitle" datatype="html">
+        <source>Node agent online</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-offerSentMessage" datatype="html">
+        <source>Offer <x id="offer" equiv-text="label(event, &#x27;offerNumber&#x27;, &#x27;offerId&#x27;)"/> was sent.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-offerSentTitle" datatype="html">
+        <source>New offer</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-ossThresholdMessage" datatype="html">
+        <source>Cross-border B2C sales of <x id="year" equiv-text="notificationParam(event, &#x27;calendarYear&#x27;)"/> exceed <x id="threshold" equiv-text="format.money(notificationParam(event, &#x27;thresholdEur&#x27;), &#x27;EUR&#x27;)"/>. Destination country VAT applies from now on.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-ossThresholdTitle" datatype="html">
+        <source>OSS threshold exceeded</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-paymentFailedMessage" datatype="html">
+        <source>The payment of invoice <x id="invoice" equiv-text="label(event, &#x27;invoiceNumber&#x27;, &#x27;invoiceId&#x27;)"/> over <x id="amount" equiv-text="money(event, format)"/> failed.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-paymentFailedTitle" datatype="html">
+        <source>Payment failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-paymentSucceededMessage" datatype="html">
+        <source>Invoice <x id="invoice" equiv-text="label(event, &#x27;invoiceNumber&#x27;, &#x27;invoiceId&#x27;)"/> over <x id="amount" equiv-text="money(event, format)"/> was paid.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-paymentSucceededTitle" datatype="html">
+        <source>Payment received</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-rebootRequiredMessage" datatype="html">
+        <source>The server needs a reboot to finish installing updates.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-rebootRequiredTitle" datatype="html">
+        <source>Reboot required</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-searchReindexCompletedMessage" datatype="html">
+        <source>The search index was rebuilt.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-searchReindexCompletedTitle" datatype="html">
+        <source>Search index rebuilt</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-searchReindexFailedMessage" datatype="html">
+        <source>The search index could not be rebuilt. Search results may be incomplete.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-searchReindexFailedTitle" datatype="html">
+        <source>Search index rebuild failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-securityUpdatesPendingMessage" datatype="html">
+        <source><x id="count" equiv-text="notificationNumberParam(event, &#x27;count&#x27;)"/> security updates are pending.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-securityUpdatesPendingTitle" datatype="html">
+        <source>Security updates available</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-serviceSuspendedMessage" datatype="html">
+        <source>A service was suspended. Customer actions are blocked until it is reactivated.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-serviceSuspendedTitle" datatype="html">
+        <source>Service suspended</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-serviceUnsuspendedMessage" datatype="html">
+        <source>A suspended service is available again.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-serviceUnsuspendedTitle" datatype="html">
+        <source>Service reactivated</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-signatureRequestedMessage" datatype="html">
+        <source>Document <x id="document" equiv-text="label(event, &#x27;number&#x27;, &#x27;documentId&#x27;)"/> is waiting for your signature.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-signatureRequestedTitle" datatype="html">
+        <source>Signature requested</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-sourceAntivirus" datatype="html">
+        <source>Antivirus</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-sourceContainerManager" datatype="html">
+        <source>Container Manager</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-sourceDnsManager" datatype="html">
+        <source>DNS Manager</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-sourceNetworkManager" datatype="html">
+        <source>Network Manager</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-sourceUpdateManager" datatype="html">
+        <source>Update Manager</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-spoolJobFailedMessage" datatype="html">
+        <source>A spooler job (<x id="kind" equiv-text="notificationParam(event, &#x27;kind&#x27;)"/>) failed after <x id="attempts" equiv-text="notificationNumberParam(event, &#x27;attempts&#x27;)"/> attempts.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-spoolJobFailedTitle" datatype="html">
+        <source>Spooler job failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-subscriptionProvisionFailedMessage" datatype="html">
+        <source>The service of <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/> could not be set up.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-subscriptionProvisionFailedTitle" datatype="html">
+        <source>Service setup failed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-subscriptionProvisionedHostMessage" datatype="html">
+        <source><x id="hostname" equiv-text="notificationParam(event, &#x27;hostname&#x27;)"/> is set up and ready to use.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-subscriptionProvisionedMessage" datatype="html">
+        <source>The service of <x id="subscription" equiv-text="label(event, &#x27;subscriptionNumber&#x27;, &#x27;subscriptionId&#x27;)"/> is set up and ready to use.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-subscriptionProvisionedTitle" datatype="html">
+        <source>Service ready</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateCompletedMessage" datatype="html">
+        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) finished.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateCompletedPackagesMessage" datatype="html">
+        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) finished for <x id="count" equiv-text="notificationNumberParam(event, &#x27;packageCount&#x27;)"/> packages.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateCompletedTitle" datatype="html">
+        <source>Updates installed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateFailedMessage" datatype="html">
+        <source>The update task (<x id="manager" equiv-text="notificationParam(event, &#x27;manager&#x27;)"/>) failed.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateFailedTitle" datatype="html">
+        <source>Update task failed</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-createdToast" datatype="html">
+        <source>Add-on created.</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-deletedToast" datatype="html">
+        <source>Add-on deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAddons-savedToast" datatype="html">
+        <source>Add-on saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastCreditNoteSent" datatype="html">
+        <source>Credit note sent.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastDraftDeleted" datatype="html">
+        <source>Draft invoice deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastInvoiceCreated" datatype="html">
+        <source>Invoice created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastInvoiceIssued" datatype="html">
+        <source>Invoice issued.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastInvoiceSaved" datatype="html">
+        <source>Invoice saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastMarkedPaid" datatype="html">
+        <source>Invoice marked as paid.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastMarkedSent" datatype="html">
+        <source>Marked as sent.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastMarkedUnpaid" datatype="html">
+        <source>Invoice marked as unpaid.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastRefunded" datatype="html">
+        <source>Refund recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastSent" datatype="html">
+        <source>Invoice sent.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastVoided" datatype="html">
+        <source>Invoice voided.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminBilling-toastWrittenOff" datatype="html">
+        <source>Write-off recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminDatevExports-toastQueued" datatype="html">
+        <source>The DATEV export was queued.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-toastCreated" datatype="html">
+        <source>Employee profile created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-toastDeleted" datatype="html">
+        <source>Employee profile deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminEmployeeProfiles-toastUpdated" datatype="html">
+        <source>Employee profile saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastAccepted" datatype="html">
+        <source>The offer was accepted for the customer.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastArchived" datatype="html">
+        <source>The offer was archived.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastConfirmationSent" datatype="html">
+        <source>The order confirmation was sent.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastCreated" datatype="html">
+        <source>The offer was created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastDeclined" datatype="html">
+        <source>The offer was declined for the customer.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastDeleted" datatype="html">
+        <source>The draft offer was deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastHeldInvoiceIssued" datatype="html">
+        <source>The held invoice was issued.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastHeldInvoiceRescheduled" datatype="html">
+        <source>The release of the held invoice was changed.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastMarkedSent" datatype="html">
+        <source>The offer was marked as sent.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastRevoked" datatype="html">
+        <source>The offer was revoked.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastSent" datatype="html">
+        <source>The offer was sent.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminOffers-toastUpdated" datatype="html">
+        <source>The offer was saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProfiles-toastCreated" datatype="html">
+        <source>Billing profile created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProfiles-toastCustomDataSaved" datatype="html">
+        <source>Custom data saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProfiles-toastDeleted" datatype="html">
+        <source>Billing profile deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProfiles-toastUpdated" datatype="html">
+        <source>Billing profile saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProjects-toastCreated" datatype="html">
+        <source>The project was created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProjects-toastDeleted" datatype="html">
+        <source>The project was deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminProjects-toastSaved" datatype="html">
+        <source>The project was saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-toastCreated" datatype="html">
+        <source>The promotion was created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-toastDeactivated" datatype="html">
+        <source>The promotion was deactivated.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminPromotions-toastSaved" datatype="html">
+        <source>The promotion was saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastCancelled" datatype="html">
+        <source>The subscription was cancelled. It remains active until the end of its current period.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastInstantCancelled" datatype="html">
+        <source>The subscription was cancelled immediately.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastOrderConfirmed" datatype="html">
+        <source>The order was confirmed.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastOrderDeclined" datatype="html">
+        <source>The order was declined.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastResumed" datatype="html">
+        <source>The subscription was resumed.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSubscriptions-toastWithdrawn" datatype="html">
+        <source>The subscription was withdrawn.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-toastCreated" datatype="html">
+        <source>Supplier profile created.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-toastDeleted" datatype="html">
+        <source>Supplier profile deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAdminSupplierProfiles-toastUpdated" datatype="html">
+        <source>Supplier profile saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAppManager-appDeleted" datatype="html">
+        <source>App deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureAppManager-appSaved" datatype="html">
+        <source>App saved.</source>
+        </trans-unit>
+      <trans-unit id="featureAuthorizedApps-revoked" datatype="html">
+        <source>Access revoked.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-deletedToast" datatype="html">
+        <source>Document deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-paperRecordedToast" datatype="html">
+        <source>The paper signature was recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAdmin-savedToast" datatype="html">
+        <source>Document saved.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-blockPublishedToast" datatype="html">
+        <source>Building block published.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-blockSavedToast" datatype="html">
+        <source>Building block saved.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-templatePublishedToast" datatype="html">
+        <source>Template published.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsAuthoring-templateSavedToast" datatype="html">
+        <source>Template saved.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-archivedToast" datatype="html">
+        <source>Building block archived.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsBlocks-restoredToast" datatype="html">
+        <source>Building block restored.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsCreate-createdToast" datatype="html">
+        <source>Document created.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-archivedToast" datatype="html">
+        <source>Template archived.</source>
+        </trans-unit>
+      <trans-unit id="featureDocumentsTemplates-restoredToast" datatype="html">
+        <source>Template restored.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastArticleDeleted" datatype="html">
+        <source>Article deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastArticleSaved" datatype="html">
+        <source>Article saved.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastCompartmentDeleted" datatype="html">
+        <source>Compartment deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastCompartmentSaved" datatype="html">
+        <source>Compartment saved.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastLent" datatype="html">
+        <source>Lending recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastLocationAdded" datatype="html">
+        <source>Location added.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastLocationRemoved" datatype="html">
+        <source>Location removed.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastPutaway" datatype="html">
+        <source>Stock put away.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastRequestAccepted" datatype="html">
+        <source>Request accepted, stock withdrawn.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastRequestRejected" datatype="html">
+        <source>Request rejected.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastReturned" datatype="html">
+        <source>Return recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastTransfer" datatype="html">
+        <source>Stock transferred.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastWarehouseDeleted" datatype="html">
+        <source>Warehouse deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastWarehouseSaved" datatype="html">
+        <source>Warehouse saved.</source>
+        </trans-unit>
+      <trans-unit id="featureInventory-toastWithdraw" datatype="html">
+        <source>Stock withdrawn.</source>
+        </trans-unit>
+      <trans-unit id="featureInvoices-createdToast" datatype="html">
+        <source>Invoice created.</source>
+        </trans-unit>
+      <trans-unit id="featureMeters-createdToast" datatype="html">
+        <source>Meter created.</source>
+        </trans-unit>
+      <trans-unit id="featureMeters-deletedToast" datatype="html">
+        <source>Meter deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureMeters-savedToast" datatype="html">
+        <source>Meter saved.</source>
+        </trans-unit>
+      <trans-unit id="featureNetworkManager-changeApplied" datatype="html">
+        <source>The change was applied.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-clear" datatype="html">
+        <source>Clear all notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-close" datatype="html">
+        <source>Close notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopDenied" datatype="html">
+        <source>System notifications are blocked for this site. Allow them in the browser settings to use them.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopHint" datatype="html">
+        <source>Show warnings and errors as system notifications while this tab is in the background.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopLabel" datatype="html">
+        <source>Desktop notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-desktopUnsupported" datatype="html">
+        <source>This browser does not support system notifications.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-emptyMessage" datatype="html">
+        <source>Events and messages appear here. Events are kept for 30 days on all your devices; messages about your own actions stay in this browser tab only.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-emptyTitle" datatype="html">
+        <source>No notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-fallbackMessage" datatype="html">
+        <source>New event: <x id="type" equiv-text="event.type"/></source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-filterAny" datatype="html">
+        <source>All</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-filterSeverity" datatype="html">
+        <source>Type</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-filtersTitle" datatype="html">
+        <source>Filter notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-markAllRead" datatype="html">
+        <source>Mark all as read</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-noMatchMessage" datatype="html">
+        <source>Change the search or the filters.</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-noMatchTitle" datatype="html">
+        <source>No matching notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-open" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-remove" datatype="html">
+        <source>Remove notification</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-searchPlaceholder" datatype="html">
+        <source>Search notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severityDanger" datatype="html">
+        <source>Errors</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severityInfo" datatype="html">
+        <source>Info</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severitySuccess" datatype="html">
+        <source>Successes</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-severityWarning" datatype="html">
+        <source>Warnings</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-title" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toastClose" datatype="html">
+        <source>Close notification</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toastOpen" datatype="html">
+        <source>Open</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toastQueued" datatype="html">
+        <source>+<x id="count" equiv-text="count"/> more</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toggleTitleNone" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toggleTitleOne" datatype="html">
+        <source>Notifications: {count} unread</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-toggleTitleOther" datatype="html">
+        <source>Notifications: {count} unread</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-unread" datatype="html">
+        <source>Unread</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-unreadOnly" datatype="html">
+        <source>Unread only</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-webhookDeleted" datatype="html">
+        <source>Webhook deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureNotifications-webhookSaved" datatype="html">
+        <source>Webhook saved.</source>
+        </trans-unit>
+      <trans-unit id="featureOffers-acceptedToast" datatype="html">
+        <source>Offer accepted.</source>
+        </trans-unit>
+      <trans-unit id="featureOffers-declinedToast" datatype="html">
+        <source>Offer declined.</source>
+        </trans-unit>
+      <trans-unit id="featureOffers-downloadFailedToast" datatype="html">
+        <source>The PDF could not be downloaded.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-attachmentDeleteFailedToast" datatype="html">
+        <source><x id="fileName" equiv-text="attachment.fileName"/> could not be deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-attachmentDownloadFailedToast" datatype="html">
+        <source><x id="fileName" equiv-text="attachment.fileName"/> could not be downloaded.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-attachmentUploadFailedToast" datatype="html">
+        <source><x id="fileName" equiv-text="file.name"/> could not be uploaded.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-ticketCreatedToast" datatype="html">
+        <source>Ticket created.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-ticketDeletedToast" datatype="html">
+        <source>Ticket deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectBoard-timeEntryCreatedToast" datatype="html">
+        <source>Time entry added.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectDetail-boundsLoadFailedToast" datatype="html">
+        <source>The unbilled effort of the project could not be loaded.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectDetail-timeEntryCreatedToast" datatype="html">
+        <source>Time entry added.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectDetail-timeEntryDeletedToast" datatype="html">
+        <source>Time entry deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectDetail-timeEntrySavedToast" datatype="html">
+        <source>Time entry saved.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectDetail-tripVoidedToast" datatype="html">
+        <source>Trip voided.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectMilestones-createdToast" datatype="html">
+        <source>Milestone created.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectMilestones-deletedToast" datatype="html">
+        <source>Milestone deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectMilestones-lockedToast" datatype="html">
+        <source>Milestone locked.</source>
+        </trans-unit>
+      <trans-unit id="featureProjectMilestones-savedToast" datatype="html">
+        <source>Milestone saved.</source>
+        </trans-unit>
+      <trans-unit id="featurePromotions-appliedToast" datatype="html">
+        <source>Promotion code applied.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-createdToast" datatype="html">
+        <source>Script created.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-deletedToast" datatype="html">
+        <source>Script deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureScripts-savedToast" datatype="html">
+        <source>Script saved.</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-suspendedToast" datatype="html">
+        <source>Service suspended.</source>
+        </trans-unit>
+      <trans-unit id="featureServiceDetail-unsuspendedToast" datatype="html">
+        <source>Suspension lifted.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-createdToast" datatype="html">
+        <source>Service plan created.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-deletedToast" datatype="html">
+        <source>Service plan deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureServicePlans-savedToast" datatype="html">
+        <source>Service plan saved.</source>
+        </trans-unit>
+      <trans-unit id="featureServiceTypes-createdToast" datatype="html">
+        <source>Service provider created.</source>
+        </trans-unit>
+      <trans-unit id="featureServiceTypes-deletedToast" datatype="html">
+        <source>Service provider deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureServiceTypes-savedToast" datatype="html">
+        <source>Service provider saved.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-addedToast" datatype="html">
+        <source>Added to the shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastCarrierCostSaved" datatype="html">
+        <source>The carrier cost was saved.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastCarrierSaved" datatype="html">
+        <source>The carrier data was saved.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastDeleted" datatype="html">
+        <source>The shipment was deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastDelivered" datatype="html">
+        <source>The shipment was marked as delivered.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastRequestRemoved" datatype="html">
+        <source>The article was removed from the shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastRequestsAdded" datatype="html">
+        <source>The articles were added to the shipment.</source>
+        </trans-unit>
+      <trans-unit id="featureShipmentsAdmin-toastShipped" datatype="html">
+        <source>The shipment was marked as shipped.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-toastActivated" datatype="html">
+        <source>The shipping zone <x id="name" equiv-text="zone.name"/> was activated.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-toastDeactivated" datatype="html">
+        <source>The shipping zone <x id="name" equiv-text="zone.name"/> was deactivated.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-toastDeleted" datatype="html">
+        <source>The shipping zone <x id="name" equiv-text="zone.name"/> was deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureShipping-toastSaved" datatype="html">
+        <source>The shipping zone was saved.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-toastOrderClosed" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> was marked as shipped.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-toastOrderConfirmed" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> was confirmed.</source>
+        </trans-unit>
+      <trans-unit id="featureShopAdmin-toastOrderDeclined" datatype="html">
+        <source>Order <x id="number" equiv-text="number"/> was declined.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-articleOrderCanceledToast" datatype="html">
+        <source>Order canceled.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-backorderCanceledToast" datatype="html">
+        <source>Backorder canceled.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-canceledToast" datatype="html">
+        <source>Subscription canceled.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-profileSavedToast" datatype="html">
+        <source>Billing profile saved.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-resumedToast" datatype="html">
+        <source>Subscription resumed.</source>
+        </trans-unit>
+      <trans-unit id="featureSubscriptions-withdrawnToast" datatype="html">
+        <source>Subscription withdrawn.</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-tokenRevoked" datatype="html">
+        <source>Token revoked.</source>
+        </trans-unit>
+      <trans-unit id="featureTokenManager-tokenSaved" datatype="html">
+        <source>Token saved.</source>
+        </trans-unit>
+      <trans-unit id="featureUserManager-userCreated" datatype="html">
+        <source>User created.</source>
+        </trans-unit>
+      <trans-unit id="featureUserManager-userDeleted" datatype="html">
+        <source>User deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureUserManager-userSaved" datatype="html">
+        <source>User saved.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastAccidentDeleted" datatype="html">
+        <source>Accident deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastAccidentSaved" datatype="html">
+        <source>Accident saved.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastAccidentStatus" datatype="html">
+        <source>Accident status set to <x id="status" equiv-text="label"/>.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastFileDeleted" datatype="html">
+        <source>File deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastFileUploaded" datatype="html">
+        <source>File uploaded.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastFuelSaved" datatype="html">
+        <source>Fuel entry saved.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastFuelVoided" datatype="html">
+        <source>Fuel entry voided.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastGpxImported" datatype="html">
+        <source>GPX track imported as a new trip.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastLicenceCheckDeleted" datatype="html">
+        <source>Licence check deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastLicenceCheckRecorded" datatype="html">
+        <source>Licence check recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastMaintenanceItemDeleted" datatype="html">
+        <source>Maintenance item deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastMaintenanceItemSaved" datatype="html">
+        <source>Maintenance item saved.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastMaintenanceRecordDeleted" datatype="html">
+        <source>Maintenance record deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastMaintenanceRecordSaved" datatype="html">
+        <source>Maintenance recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastOdometerRecorded" datatype="html">
+        <source>Odometer reading recorded.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastTrackAttached" datatype="html">
+        <source>GPS track attached.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastTripSaved" datatype="html">
+        <source>Trip saved.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastTripVoided" datatype="html">
+        <source>Trip voided.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastVehicleDeleted" datatype="html">
+        <source>Vehicle deleted.</source>
+        </trans-unit>
+      <trans-unit id="featureVehicles-toastVehicleSaved" datatype="html">
+        <source>Vehicle saved.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice-description" datatype="html">
+        <source>An add-on, provider, stack or script module reported a state change of a service (e.g. pending security updates or outdated virus signatures).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice-label" datatype="html">
+        <source>Module notice</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice-description" datatype="html">
+        <source>A provisioning or import provider reported a notice, for example a quota that is running low.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice-label" datatype="html">
+        <source>Provider notice</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-notifications-description" datatype="html">
+        <source>Your own notification history: read, mark as read and remove</source>
+        </trans-unit>
+      <trans-unit id="identityPatScope-notifications-label" datatype="html">
+        <source>Notifications</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusDaemonResolvedMessage" datatype="html">
+        <source>The resident virus scanner (clamd) is running again.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusDaemonResolvedTitle" datatype="html">
+        <source>Virus scanner running again</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusSignaturesResolvedMessage" datatype="html">
+        <source>The virus signatures are up to date again.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusSignaturesResolvedTitle" datatype="html">
+        <source>Virus signatures up to date</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusThreatsResolvedMessage" datatype="html">
+        <source>No open threats remain on this server.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-antivirusThreatsResolvedTitle" datatype="html">
+        <source>Threats handled</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-rebootResolvedMessage" datatype="html">
+        <source>The server no longer needs a reboot.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-rebootResolvedTitle" datatype="html">
+        <source>Reboot completed</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-securityUpdatesResolvedMessage" datatype="html">
+        <source>No security updates are pending anymore.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-securityUpdatesResolvedTitle" datatype="html">
+        <source>Security updates installed</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusScannerDownDescription" datatype="html">
+        <source>The resident virus scanner (clamd) of these services is not running although they use the daemon mode. Check the Antivirus tab of the service.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusScannerDownTitle" datatype="html">
+        <source>Virus scanner stopped</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusSignaturesOutdatedDescription" datatype="html">
+        <source>The virus signatures of these services are older than three days. Update them in the Antivirus tab of the service.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusSignaturesOutdatedTitle" datatype="html">
+        <source>Virus signatures outdated</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusThreatsCount" datatype="html">
+        <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> open findings</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusThreatsDescription" datatype="html">
+        <source>Antivirus scans found infected files that were not quarantined or deleted yet. Handle the findings or run a full scan.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesAntivirusThreatsTitle" datatype="html">
+        <source>Services with open threats</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesRebootRequiredDescription" datatype="html">
+        <source>These servers need a reboot to finish installing updates.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesRebootRequiredTitle" datatype="html">
+        <source>Reboot required</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesSecurityUpdatesCount" datatype="html">
+        <source><x id="count" equiv-text="paramText(item.params, &#x27;count&#x27;)"/> security updates</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesSecurityUpdatesPendingDescription" datatype="html">
+        <source>Security updates are available for these servers. Install them in the Update Manager tab of the service.</source>
+        </trans-unit>
+      <trans-unit id="featureBillingActionCenter-servicesSecurityUpdatesPendingTitle" datatype="html">
+        <source>Security updates pending</source>
+        </trans-unit>
+      <trans-unit id="featureNotificationCenter-resolved" datatype="html">
+        <source>Resolved</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice_resolved-description" datatype="html">
+        <source>A condition a module notice reported is over (e.g. the virus scanner runs again or no security updates are pending anymore).</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-addon-notice_resolved-label" datatype="html">
+        <source>Module notice resolved</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice_resolved-description" datatype="html">
+        <source>A provisioning or import provider reported that the cause of an earlier warning or error notice cleared.</source>
+        </trans-unit>
+      <trans-unit id="webhookEvent-provider-notice_resolved-label" datatype="html">
+        <source>Provider notice resolved</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateCompletedPlainMessage" datatype="html">
+        <source>The update task finished.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateCompletedPlainPackagesMessage" datatype="html">
+        <source>The update task finished for <x id="count" equiv-text="count"/> packages.</source>
+        </trans-unit>
+      <trans-unit id="decabillNotifications-systemUpdateFailedPlainMessage" datatype="html">
+        <source>The update task failed.</source>
+        </trans-unit>
     </body>
   </file>
 </xliff>

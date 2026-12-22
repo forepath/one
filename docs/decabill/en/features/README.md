@@ -25,6 +25,7 @@ Decabill provides a complete set of capabilities for subscription billing, invoi
 - **[Document languages](./document-languages.md)** Every PDF and email in the recipient's language (English, German), frozen on each issued record
 - **[Dunning and collection](./dunning.md)** Numbered dunning notices with statutory default interest, collection agency handover, order block and service suspension
 - **[Action Center](./action-center.md)** Live to-do sidebar for admins and managers: unsent documents, overdue items, incomplete profiles, bookings and setup suggestions, with silencing
+- **[Notifications](./notifications.md)** Toasts for every result and live event, a tab-local notification center behind the bell, optional desktop notifications and customer events for staff
 - **Customer Profiles** Self-service and admin billing metadata required for ordering
 - **[Employee Profiles](./employee-profiles.md)** Admin-only staff records of admins and managers with `EMP-` numbers, shown in the top bar in admin mode, with a detail page of the employee's records and account
 - **VAT and tax treatment** EU place-of-supply modes, VIES VAT ID validation, OSS threshold, reverse charge
@@ -289,6 +290,16 @@ Live to-do list of the tenant in a right-hand sidebar, opened from the light bul
 - Suggested setup steps on top, to-dos per area as card stacks with deep links (switching the console mode as needed)
 - Feature-aware items (accounting, DATEV) and tenant scoping incl. `TENANTS_ALLOW_GLOBAL_VIEWS`
 - Live over Socket.IO (HTTP changes, worker events, Valkey revisions); silencing for oneself or (admins) everyone; PAT scope `action_center:admin`
+
+### [Notifications](./notifications.md)
+
+Toasts for results and live events, kept in a notification center behind the bell in the top bar (every signed-in user, current browser tab only).
+
+**Key Capabilities**:
+
+- Live customer and operations events over Socket.IO `socket/notifications`, recipients resolved on the server
+- Customer events for admins and managers (switchable per user), optional desktop notifications
+- Add-ons and plugin modules send notices (`addon.notice`) without choosing recipients
 
 ### [File Explorer](./file-explorer.md)
 

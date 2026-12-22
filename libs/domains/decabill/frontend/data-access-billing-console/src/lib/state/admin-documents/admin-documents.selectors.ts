@@ -9,6 +9,11 @@ export const selectAdminDocumentsTotal = createSelector(selectAdminDocumentsStat
 export const selectAdminDocumentsStatusFilter = createSelector(selectAdminDocumentsState, (state) => state.status);
 export const selectAdminDocumentsLoading = createSelector(selectAdminDocumentsState, (state) => state.loading);
 export const selectAdminDocumentsError = createSelector(selectAdminDocumentsState, (state) => state.error);
+
+export const selectAdminDocumentsMutationError = createSelector(
+  selectAdminDocumentsState,
+  (state) => state.mutationError,
+);
 export const selectSelectedAdminDocument = createSelector(selectAdminDocumentsState, (state) => state.selected);
 export const selectAdminDocumentLoadingDetail = createSelector(
   selectAdminDocumentsState,

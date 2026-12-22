@@ -31,6 +31,8 @@ export interface MetersState {
   updating: boolean;
   deleting: boolean;
   error: string | null;
+  /** Failure of the last mutation (shown as a toast or inline in the open modal); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialMetersState: MetersState = {
@@ -42,6 +44,7 @@ export const initialMetersState: MetersState = {
   updating: false,
   deleting: false,
   error: null,
+  mutationError: null,
 };
 
 export const metersReducer = createReducer(
@@ -66,32 +69,32 @@ export const metersReducer = createReducer(
     error: null,
   })),
   on(loadMeterFailure, (state, { error }) => ({ ...state, loadingMeter: false, error })),
-  on(createMeter, (state) => ({ ...state, creating: true, error: null })),
+  on(createMeter, (state) => ({ ...state, creating: true, mutationError: null })),
   on(createMeterSuccess, (state, { meter }) => ({
     ...state,
     entities: [...state.entities, meter],
     selectedMeter: meter,
     creating: false,
-    error: null,
+    mutationError: null,
   })),
-  on(createMeterFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateMeter, (state) => ({ ...state, updating: true, error: null })),
+  on(createMeterFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateMeter, (state) => ({ ...state, updating: true, mutationError: null })),
   on(updateMeterSuccess, (state, { meter }) => ({
     ...state,
     entities: state.entities.map((item) => (item.id === meter.id ? meter : item)),
     selectedMeter: state.selectedMeter?.id === meter.id ? meter : state.selectedMeter,
     updating: false,
-    error: null,
+    mutationError: null,
   })),
-  on(updateMeterFailure, (state, { error }) => ({ ...state, updating: false, error })),
-  on(deleteMeter, (state) => ({ ...state, deleting: true, error: null })),
+  on(updateMeterFailure, (state, { error }) => ({ ...state, updating: false, mutationError: error })),
+  on(deleteMeter, (state) => ({ ...state, deleting: true, mutationError: null })),
   on(deleteMeterSuccess, (state, { id }) => ({
     ...state,
     entities: state.entities.filter((item) => item.id !== id),
     selectedMeter: state.selectedMeter?.id === id ? null : state.selectedMeter,
     deleting: false,
-    error: null,
+    mutationError: null,
   })),
-  on(deleteMeterFailure, (state, { error }) => ({ ...state, deleting: false, error })),
+  on(deleteMeterFailure, (state, { error }) => ({ ...state, deleting: false, mutationError: error })),
   on(clearSelectedMeter, (state) => ({ ...state, selectedMeter: null })),
 );

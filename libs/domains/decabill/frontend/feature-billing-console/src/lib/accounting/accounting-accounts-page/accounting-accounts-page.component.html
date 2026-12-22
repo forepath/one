@@ -4,22 +4,6 @@
   </fpc-page-header>
   <framework-accounting-nav active="accounts" />
 
-  @if (mutationError(); as err) {
-    <fpc-alert [flush]="true" variant="danger" [message]="err" data-testid="accounting-accounts-error" />
-  }
-  @if (importResult(); as result) {
-    <fpc-alert
-      [flush]="true"
-      variant="success"
-      [dismissible]="true"
-      i18n-message="@@featureAccountingAccounts-importResult"
-      message="Import finished: {{ result.created }} created, {{ result.updated }} updated, {{
-        result.skipped
-      }} skipped."
-      data-testid="accounting-import-result"
-    />
-  }
-
   <fpc-list-toolbar
     class="flex-shrink-0"
     [open]="chartFiltersOpen()"
@@ -440,7 +424,7 @@
     </div>
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mt-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !accountFormValid()" (clicked)="submitAccount()">
@@ -481,7 +465,7 @@
     />
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mt-2" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !importFile()" (clicked)="submitImport()">
@@ -673,7 +657,7 @@
     </div>
   </fpc-item-card>
   @if (mutationError(); as err) {
-    <fpc-alert class="d-block mt-3" variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   }
   <div *fpcModalFooter class="d-flex justify-content-end gap-2">
     <fpc-button variant="primary" [disabled]="mutating() || !taxCodeFormValid()" (clicked)="submitTaxCode()">
@@ -720,7 +704,7 @@
   @if (ledger().loading) {
     <fpc-empty-state size="sm" loading />
   } @else if (ledger().error; as err) {
-    <fpc-alert variant="danger" [message]="err" />
+    <fpc-alert flush variant="danger" [message]="err" />
   } @else if (ledger().data; as data) {
     <fpc-item-card
       class="d-block"

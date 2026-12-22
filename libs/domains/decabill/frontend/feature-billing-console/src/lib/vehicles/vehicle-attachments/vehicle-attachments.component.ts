@@ -20,6 +20,7 @@ import {
   type VehicleAttachmentOwner,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -41,7 +42,7 @@ import {
 } from '../../billing-modal';
 import { DB_DL_DELETE, DB_DL_DOWNLOAD, DB_DL_PREVIEW } from '../../shared/data-list';
 import { billingDownloadErrorMessage } from '../../shared/download-error';
-import { emptyVehicleResource, formatFileSize, saveVehicleBlob } from '../vehicles-ui';
+import { emptyVehicleResource, formatFileSize, saveVehicleBlob, vehicleMutationSuccessMessage } from '../vehicles-ui';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf';
 
@@ -100,6 +101,7 @@ export class VehicleAttachmentsComponent {
   readonly hostSwap = input<BillingModalSwapState | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
   private readonly service = inject(AdminVehiclesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
@@ -170,10 +172,12 @@ export class VehicleAttachmentsComponent {
 
       untracked(() => {
         if (last.kind === 'uploadAttachment' && this.uploading()) {
+          this.notify.success(vehicleMutationSuccessMessage(last.kind));
           this.uploading.set(false);
           this.busy.set(false);
           this.discardDraft();
         } else if (last.kind === 'deleteAttachment' && this.confirmDeleteOpen()) {
+          this.notify.success(vehicleMutationSuccessMessage(last.kind));
           this.confirmDeleteOpen.set(false);
           this.deleteTarget.set(null);
           this.restoreHost();
@@ -188,7 +192,7 @@ export class VehicleAttachmentsComponent {
       if (error && kind === 'uploadAttachment') {
         untracked(() => {
           if (this.uploading()) {
-            this.error.set(error);
+            this.showError(error);
             this.uploading.set(false);
             this.busy.set(false);
           }
@@ -316,7 +320,16 @@ export class VehicleAttachmentsComponent {
     if (host) restoreUnderlyingBillingModal({ underlyingOpen: host, swapState: this.swapState() });
   }
 
-  /** Spools the file and hands its content to `use` (errors show above the list). */
+  /**
+   * A failed upload, preview or download: inline above the list inside a form dialog (the user retries there), a
+   * toast on a page (no dialog).
+   */
+  private showError(message: string): void {
+    if (this.hostModalOpen()) this.error.set(message);
+    else this.notify.error(message);
+  }
+
+  /** Spools the file and hands its content to `use` (errors show above the list, or as a toast on a page). */
   private async fetch<T>(item: VehicleAttachment, use: (blob: Blob) => Promise<T>, preview = false): Promise<T | null> {
     this.error.set(null);
     this.loadingId.set(item.id);
@@ -332,7 +345,7 @@ export class VehicleAttachmentsComponent {
 
       return await use(blob);
     } catch (error) {
-      this.error.set(billingDownloadErrorMessage(error));
+      this.showError(billingDownloadErrorMessage(error));
 
       return null;
     } finally {

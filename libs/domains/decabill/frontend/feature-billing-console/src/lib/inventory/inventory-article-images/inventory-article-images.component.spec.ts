@@ -1,11 +1,13 @@
 import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { AdminInventoryService, ServicePlansService } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { of, throwError } from 'rxjs';
 
 import { InventoryArticleImagesComponent } from './inventory-article-images.component';
 
 describe('InventoryArticleImagesComponent', () => {
+  const notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
   const image = {
     id: 'img-1',
     fileName: 'cover.png',
@@ -18,7 +20,7 @@ describe('InventoryArticleImagesComponent', () => {
   const inventory = {
     listArticleImages: jest.fn(() => of([{ ...image, articleId: 'a1' }])),
     articleImageContent: jest.fn(() => of(new Blob(['png']))),
-    updateArticleImage: jest.fn(() => of([])),
+    updateArticleImage: jest.fn((): unknown => of([])),
   };
   const plans = {
     listPlanImages: jest.fn(() => of([{ ...image, planId: 'p1' }])),
@@ -32,6 +34,7 @@ describe('InventoryArticleImagesComponent', () => {
       providers: [
         { provide: AdminInventoryService, useValue: inventory },
         { provide: ServicePlansService, useValue: plans },
+        { provide: NotifyService, useValue: notify },
       ],
     });
     const fixture = TestBed.createComponent(InventoryArticleImagesComponent);
@@ -98,4 +101,28 @@ describe('InventoryArticleImagesComponent', () => {
 
     expect(component.confirmOpen()).toBe(true);
   }));
+
+  it('toasts a failed picture action on a page', () => {
+    const fixture = create({ articleId: 'a1' });
+    const component = fixture.componentInstance;
+
+    inventory.updateArticleImage.mockReturnValueOnce(throwError(() => new Error('Locked')));
+    component.openAltText(component.images()[0]);
+    component.saveAltText();
+
+    expect(notify.error).toHaveBeenCalledWith('Locked');
+    expect(component.error()).toBeNull();
+  });
+
+  it('keeps a failed picture action inline inside a host modal', () => {
+    const fixture = create({ articleId: 'a1', hostModalOpen: signal(true) });
+    const component = fixture.componentInstance;
+
+    inventory.updateArticleImage.mockReturnValueOnce(throwError(() => new Error('Locked')));
+    component.openAltText(component.images()[0]);
+    component.saveAltText();
+
+    expect(notify.error).not.toHaveBeenCalled();
+    expect(component.error()).toBe('Locked');
+  });
 });

@@ -8,7 +8,8 @@ import {
   type AdminCustomerProfileListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
 import { AuthenticationFacade } from '@forepath/identity/frontend';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminCustomerProfilesPageComponent } from './admin-customer-profiles-page.component';
 
@@ -31,11 +32,14 @@ const profile = (id: string, trustLevel?: 'green' | 'red'): AdminCustomerProfile
   }) as AdminCustomerProfileListItem;
 
 describe('AdminCustomerProfilesPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: { recomputeTrustScore: jest.Mock; delete: jest.Mock; getById: jest.Mock };
   let facade: Record<string, unknown>;
   let component: AdminCustomerProfilesPageComponent;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { recomputeTrustScore: jest.fn(), delete: jest.fn(), getById: jest.fn() };
     facade = {
       profiles$: of([profile('p1', 'green'), profile('p2', 'red'), profile('p3')]),
@@ -45,6 +49,8 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
       deleting$: of(false),
       customDataSaving$: of(false),
       error$: of(null),
+      mutationError$: of(null),
+      clearMutationError: jest.fn(),
       trustScoreDetail$: of(null),
       trustScoreLoading$: of(false),
       trustScoreRefreshing$: of(false),
@@ -55,6 +61,7 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         DatePipe,
         { provide: AdminCustomerProfilesFacade, useValue: facade },
         { provide: AdminCustomerProfilesService, useValue: service },
@@ -98,8 +105,8 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
     await component.recomputeTrustSelected();
 
     expect(service.recomputeTrustScore).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
     expect(facade['loadProfiles']).toHaveBeenCalled();
   });
 
@@ -122,7 +129,7 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
     await component.deleteSelected();
 
     expect(service.delete).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 failed');
+    expect(lastResult()?.message).toContain('1 failed');
   });
 
   it('exposes the e-invoice formats of the capabilities', () => {
@@ -221,5 +228,31 @@ describe('AdminCustomerProfilesPageComponent (data list)', () => {
 
     component.onRowAction(profile('p3'), 'open');
     expect(navigate).toHaveBeenCalledWith(['/administration/customer-profiles', 'p3']);
+  });
+
+  it('closes a dialog on a successful write with a toast and keeps a failed write in the dialog', () => {
+    const creating$ = new BehaviorSubject(false);
+    const mutationError$ = new BehaviorSubject<string | null>(null);
+
+    Object.assign(facade, { creating$, mutationError$ });
+    const page = TestBed.runInInjectionContext(() => new AdminCustomerProfilesPageComponent());
+
+    page.ngOnInit();
+    page.openCreateModal();
+    expect(facade['clearMutationError']).toHaveBeenCalled();
+
+    creating$.next(true);
+    mutationError$.next('Profile exists');
+    creating$.next(false);
+    expect(page.createModalOpen()).toBe(true);
+    expect(page.mutationError()).toBe('Profile exists');
+    expect(notify.success).not.toHaveBeenCalled();
+    expect(notify.error).not.toHaveBeenCalled();
+
+    creating$.next(true);
+    mutationError$.next(null);
+    creating$.next(false);
+    expect(page.createModalOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith('Billing profile created.');
   });
 });

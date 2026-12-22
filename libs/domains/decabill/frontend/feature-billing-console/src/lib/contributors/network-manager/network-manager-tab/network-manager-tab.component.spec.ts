@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, of } from 'rxjs';
 
 import type { NetworkManagerOverview, NetworkManagerViewRef } from '../network-manager.types';
@@ -11,6 +12,9 @@ describe('NetworkManagerTabComponent', () => {
   const overview$ = new BehaviorSubject<NetworkManagerOverview | null>(OVERVIEW);
   const selected$ = new BehaviorSubject<NetworkManagerViewRef | null>({ type: 'firewall' });
   const writable$ = new BehaviorSubject(true);
+  const actionError$ = new BehaviorSubject<string | null>(null);
+  const lastChange$ = new BehaviorSubject<{ status: string } | null>(null);
+  const notify = { success: jest.fn(), error: jest.fn(), info: jest.fn(), warning: jest.fn(), result: jest.fn() };
   const facade = {
     overview$,
     selected$,
@@ -18,8 +22,8 @@ describe('NetworkManagerTabComponent', () => {
     error$: of(null),
     pendingChange$: of(null),
     toolingRequested$: of(false),
-    actionError$: of(null),
-    lastChange$: of(null),
+    actionError$,
+    lastChange$,
     writable$,
     rollbackPending$: of(false),
     enter: jest.fn(),
@@ -38,13 +42,18 @@ describe('NetworkManagerTabComponent', () => {
     overview$.next(OVERVIEW);
     selected$.next({ type: 'firewall' });
     writable$.next(true);
+    actionError$.next(null);
+    lastChange$.next(null);
     consoleErrors = [];
     errorSpy = jest
       .spyOn(console, 'error')
       .mockImplementation((...args: unknown[]) => consoleErrors.push(args.map(String).join(' ')));
     TestBed.configureTestingModule({
       imports: [NetworkManagerTabComponent],
-      providers: [{ provide: NetworkManagerFacade, useValue: facade }],
+      providers: [
+        { provide: NetworkManagerFacade, useValue: facade },
+        { provide: NotifyService, useValue: notify },
+      ],
     });
   });
 
@@ -66,6 +75,24 @@ describe('NetworkManagerTabComponent', () => {
   }
 
   const testId = (el: HTMLElement, id: string) => el.querySelector(`[data-testid="${id}"]`);
+
+  it('toasts failed and finished changes; a pending rollback stays inline', () => {
+    const { fixture, el } = render();
+
+    actionError$.next('Rule rejected');
+    expect(notify.error).toHaveBeenCalledWith('Rule rejected');
+
+    lastChange$.next({ status: 'applied' });
+    expect(notify.success).toHaveBeenCalledWith('The change was applied.');
+
+    lastChange$.next({ status: 'rolled_back' });
+    expect(notify.error).toHaveBeenLastCalledWith(expect.stringContaining('restored the previous state'));
+    expect(facade.dismissNotice).toHaveBeenCalledTimes(3);
+
+    lastChange$.next({ status: 'rollback_pending' });
+    fixture.detectChanges();
+    expect(testId(el, 'network-manager-rollback-pending')).not.toBeNull();
+  });
 
   it('enters the store and shows the firewall with the grouped list', () => {
     const { el } = render();

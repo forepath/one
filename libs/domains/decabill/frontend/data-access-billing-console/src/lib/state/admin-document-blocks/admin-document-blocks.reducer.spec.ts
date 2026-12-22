@@ -119,9 +119,9 @@ describe('adminDocumentBlocksReducer', () => {
 
     expect(published.publishing).toBe(false);
     expect(published.versions.map((version) => version.id)).toEqual(['v2', 'v1']);
-    expect(adminDocumentBlocksReducer(publishing, publishAdminDocumentBlockFailure({ error: 'Forbidden' })).error).toBe(
-      'Forbidden',
-    );
+    expect(
+      adminDocumentBlocksReducer(publishing, publishAdminDocumentBlockFailure({ error: 'Forbidden' })).mutationError,
+    ).toBe('Forbidden');
   });
 
   it('ignores versions of another entry that arrive late', () => {

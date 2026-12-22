@@ -20,6 +20,7 @@ import {
   selectServiceDetail,
   selectServiceDetailDisplayLabel,
   selectServiceDetailError,
+  selectServiceDetailMutationError,
   selectServiceDetailFilters,
   selectServiceDetailHistory,
   selectServiceDetailItemId,
@@ -46,6 +47,8 @@ export class ServiceDetailFacade {
   readonly loadingHistory$ = this.store.select(selectServiceDetailLoadingHistory);
   readonly renaming$ = this.store.select(selectServiceDetailRenaming);
   readonly error$ = this.store.select(selectServiceDetailError);
+  /** Failure of the last rename (`error$` covers loads only). */
+  readonly mutationError$ = this.store.select(selectServiceDetailMutationError);
   readonly metersFromSocket$ = this.store.select(selectServiceDetailMetersFromSocket);
   readonly loadingAny$ = this.store.select(selectServiceDetailLoadingAny);
   readonly displayLabel$ = this.store.select(selectServiceDetailDisplayLabel);

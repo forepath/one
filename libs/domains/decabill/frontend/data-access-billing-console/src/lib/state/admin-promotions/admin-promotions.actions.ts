@@ -68,3 +68,6 @@ export const loadAdminPromotionRedemptionsFailure = createAction(
   '[AdminPromotions] Load Promotion Redemptions Failure',
   props<{ error: string }>(),
 );
+
+/** Clears the last create / update / deactivate error (a dialog opens fresh). */
+export const clearAdminPromotionsMutationError = createAction('[AdminPromotions] Clear Mutation Error');

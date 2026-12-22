@@ -48,7 +48,10 @@ export interface UpdateManagerState {
   loadingRunDetail: boolean;
   /** Key of the task being started (button spinner). */
   pendingAction: string | null;
+  /** Failure of the last task start / reboot (the tab shows it as a toast and clears it). */
   actionError: string | null;
+  /** Load failure of the opened run (shown inline in the run section). */
+  runDetailError: string | null;
   historyError: string | null;
   /** When the requested reboot happens. */
   rebootScheduledAt: string | null;
@@ -70,6 +73,7 @@ export const initialUpdateManagerState: UpdateManagerState = {
   loadingRunDetail: false,
   pendingAction: null,
   actionError: null,
+  runDetailError: null,
   historyError: null,
   rebootScheduledAt: null,
   error: null,
@@ -111,6 +115,7 @@ export const updateManagerReducer = createReducer(
     ...state,
     selected: selection,
     runDetail: selection?.type === 'run' && state.runDetail?.id === selection.id ? state.runDetail : null,
+    runDetailError: null,
   })),
   on(loadRunDetail, (state) => ({ ...state, loadingRunDetail: true })),
   on(loadRunDetailSuccess, (state, { run }) => ({
@@ -118,8 +123,9 @@ export const updateManagerReducer = createReducer(
     runDetail: state.selected?.type === 'run' && state.selected.id === run.id ? run : state.runDetail,
     runs: upsertRun(state.runs, run),
     loadingRunDetail: false,
+    runDetailError: null,
   })),
-  on(loadRunDetailFailure, (state, { error }) => ({ ...state, loadingRunDetail: false, actionError: error })),
+  on(loadRunDetailFailure, (state, { error }) => ({ ...state, loadingRunDetail: false, runDetailError: error })),
   on(pollRunSuccess, (state, { run }) => ({
     ...state,
     runDetail: state.runDetail?.id === run.id ? run : state.runDetail,

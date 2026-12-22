@@ -17,8 +17,16 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import {
   AgentsFacade,
+  approveDeploymentWorkflowFailure,
+  approveDeploymentWorkflowSuccess,
+  cancelDeploymentRunFailure,
+  cancelDeploymentRunSuccess,
   ClientsFacade,
   ContainerSocketFacade,
+  deleteDeploymentWorkflowSuccess,
+  saveDeploymentWorkflowFailure,
+  syncDeploymentWorkflowFailure,
+  triggerDeploymentWorkflowFailure,
   WorkspaceDeploymentsFacade,
   WorkspaceDeploymentsService,
   type AgentResponseDto,
@@ -35,6 +43,7 @@ import {
   type DeploymentWorkflowApprovalStatus,
   type DeploymentWorkflowSummary,
 } from '@forepath/agenstra/shared/util-opencode-config';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -62,6 +71,7 @@ import {
   type FpcTableSort,
   type FpcTableState,
 } from '@forepath/shared/frontend/ui-components';
+import { Actions, ofType } from '@ngrx/effects';
 import {
   EMPTY,
   combineLatest,
@@ -101,8 +111,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 const RUN_RELOAD_DEBOUNCE_MS = 1000;
 /** While the opened run is active its jobs are refreshed this often (the controller refreshes it from the provider). */
 const ACTIVE_RUN_REFRESH_MS = 15_000;
-
-type BulkTone = 'success' | 'warning' | 'danger';
 
 /**
  * Deployment workflows of a workspace (`/pipelines/:clientId`, query `agentId`, `workflowId`, `runId`). Same
@@ -349,6 +357,8 @@ export class DeploymentsBoardComponent implements AfterViewInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
   private readonly zone = inject(NgZone);
+  private readonly actions$ = inject(Actions);
+  private readonly notify = inject(NotifyService);
 
   readonly activeClientId = toSignal(this.clientsFacade.activeClientId$, { initialValue: null });
   /** Workspace for this page: URL `:clientId` wins so deep links load before the store catches up. */
@@ -398,7 +408,10 @@ export class DeploymentsBoardComponent implements AfterViewInit {
   readonly approvingWorkflowIds = toSignal(this.deploymentsFacade.approvingWorkflowIds$, {
     initialValue: [] as string[],
   });
+  /** Load failures (page alert). */
   readonly error = toSignal(this.deploymentsFacade.error$, { initialValue: null });
+  /** Failure of the last save / trigger / approve / sync / delete / cancel (inline in the open dialog, else a toast). */
+  readonly mutationError = toSignal(this.deploymentsFacade.mutationError$, { initialValue: null });
 
   /** Environment filter (`?agentId=`): workflows available to that environment (global + assigned). */
   readonly agentFilter = signal<string | null>(null);
@@ -543,7 +556,6 @@ export class DeploymentsBoardComponent implements AfterViewInit {
   readonly runPendingCancel = signal<DeploymentRunSummary | null>(null);
   readonly cancelConfirmMessage = $localize`:@@featureDeployments-cancelConfirmMessage:Cancel this run at the provider? Jobs in progress are stopped.`;
   readonly bulkBusy = signal(false);
-  readonly bulkResult = signal<{ tone: BulkTone; message: string } | null>(null);
   readonly bulkDeleteConfirmOpen = signal(false);
   readonly bulkDeleteMessage = computed(
     () =>
@@ -758,7 +770,7 @@ export class DeploymentsBoardComponent implements AfterViewInit {
     // The editor closes after a successful save.
     effect(() => {
       const saving = this.saving();
-      const error = this.error();
+      const error = this.mutationError();
 
       if (!saving && this.editorSubmitted) {
         untracked(() => {
@@ -766,10 +778,38 @@ export class DeploymentsBoardComponent implements AfterViewInit {
 
           if (!error) {
             this.editorOpen.set(false);
+            this.notify.success($localize`:@@featureDeployments-workflowSaved:Pipeline saved.`);
           }
         });
       }
     });
+
+    // Outcomes of row / detail actions are toasts; failures of the open editor or trigger dialog stay inline there.
+    this.actions$
+      .pipe(
+        ofType(
+          saveDeploymentWorkflowFailure,
+          triggerDeploymentWorkflowFailure,
+          approveDeploymentWorkflowFailure,
+          syncDeploymentWorkflowFailure,
+          cancelDeploymentRunFailure,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ error }) => {
+        if (!this.editorOpen() && !this.triggerOpen()) {
+          this.notify.error(error);
+        }
+      });
+    this.actions$
+      .pipe(ofType(deleteDeploymentWorkflowSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureDeployments-workflowDeleted:Pipeline deleted.`));
+    this.actions$
+      .pipe(ofType(approveDeploymentWorkflowSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureDeployments-workflowApproved:Pipeline approved.`));
+    this.actions$
+      .pipe(ofType(cancelDeploymentRunSuccess), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.notify.success($localize`:@@featureDeployments-runCancelled:Run cancelled.`));
   }
 
   ngAfterViewInit(): void {
@@ -1228,12 +1268,11 @@ export class DeploymentsBoardComponent implements AfterViewInit {
     }
 
     this.bulkBusy.set(true);
-    this.bulkResult.set(null);
 
     try {
       const result = await fpcRunBulk(workflows, (workflow) => run(clientId, workflow));
 
-      this.bulkResult.set(agBulkSummary(result, (workflow) => workflow.name));
+      this.notify.result(agBulkSummary(result, (workflow) => workflow.name));
       this.selectedWorkflowIds.set(result.failed.concat(result.denied).map((workflow) => workflow.id));
       this.onRefresh();
     } finally {

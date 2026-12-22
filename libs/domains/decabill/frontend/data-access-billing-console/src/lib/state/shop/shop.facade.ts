@@ -34,6 +34,7 @@ import {
   selectArticleOrderPlacing,
   selectArticleOrders,
   selectArticleOrdersError,
+  selectArticleOrdersMutationError,
   selectArticleOrdersLoading,
   selectArticleOrdersSummary,
   selectArticleOrdersTotal,
@@ -74,6 +75,8 @@ export class ShopFacade {
   readonly ordersTotal$ = this.store.select(selectArticleOrdersTotal);
   readonly ordersLoading$ = this.store.select(selectArticleOrdersLoading);
   readonly ordersError$ = this.store.select(selectArticleOrdersError);
+  /** Failure of the last cancel / withdraw (`ordersError$` covers the list load only). */
+  readonly ordersMutationError$ = this.store.select(selectArticleOrdersMutationError);
   readonly ordersSummary$ = this.store.select(selectArticleOrdersSummary);
   readonly placing$ = this.store.select(selectArticleOrderPlacing);
   readonly placeError$ = this.store.select(selectArticleOrderPlaceError);

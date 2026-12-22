@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { NodeAgentsService, type NodeAgentDetail } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { of, throwError } from 'rxjs';
 
 import {
@@ -38,11 +39,23 @@ const actions = [
   },
 ];
 const page = { items: actions, total: 1, page: 1, pageSize: 10 };
+const notify = {
+  success: jest.fn(),
+  error: jest.fn(),
+  info: jest.fn(),
+  warning: jest.fn(),
+  result: jest.fn(),
+  notify: jest.fn(),
+};
 
 function create(service: Partial<Record<keyof NodeAgentsService, jest.Mock>>, adminMode = false) {
+  Object.values(notify).forEach((mock) => mock.mockClear());
   TestBed.configureTestingModule({
     imports: [NodeAgentSectionComponent],
-    providers: [{ provide: NodeAgentsService, useValue: service }],
+    providers: [
+      { provide: NodeAgentsService, useValue: service },
+      { provide: NotifyService, useValue: notify },
+    ],
   });
   const fixture = TestBed.createComponent(NodeAgentSectionComponent);
 
@@ -99,7 +112,21 @@ describe('NodeAgentSectionComponent', () => {
     expect(element.querySelector('[data-testid="node-agent-update"]')).not.toBeNull();
     fixture.componentInstance.probe();
     expect(probe).toHaveBeenCalledWith('s1', 'i1');
-    expect(fixture.componentInstance.notice()).toMatch(/proved the node identity/);
+    expect(notify.result).toHaveBeenCalledWith({
+      tone: 'success',
+      message: expect.stringMatching(/proved the node identity/),
+    });
+  });
+
+  it('toasts a failed operation and keeps the section free of it', () => {
+    const update = jest.fn(() => throwError(() => new HttpErrorResponse({ status: 500 })));
+    const fixture = create({ getDetail: jest.fn(() => of(detail)), getActions: jest.fn(() => of(page)), update }, true);
+
+    fixture.componentInstance.update();
+
+    expect(notify.error).toHaveBeenCalledWith('The operation failed.');
+    expect(fixture.componentInstance.error()).toBeNull();
+    expect(fixture.componentInstance.busy()).toBeNull();
   });
 
   it('maps statuses and purposes', () => {

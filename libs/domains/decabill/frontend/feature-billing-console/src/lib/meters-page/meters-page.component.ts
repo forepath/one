@@ -9,8 +9,8 @@ import {
   type MeterResponse,
   type UpdateMeterDto,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcButtonComponent,
   FpcEmptyStateComponent,
   FpcFormCheckComponent,
@@ -40,6 +40,7 @@ import {
   type CatalogPriceRow,
 } from '../shared/catalog-currency-prices/catalog-currency-prices.component';
 import { DB_DL_DELETE, dbBulkSummary, dbCopyIdItem, type DbBulkResult, DB_DL_EDIT } from '../shared/data-list';
+import { watchMutationFeedback } from '../shared/mutation-feedback';
 import { dbPagedList } from '../shared/paged-list-loader';
 import { activeState } from '../shared/table-states';
 
@@ -62,7 +63,6 @@ interface MeterForm {
   imports: [
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcButtonComponent,
     FpcDataTableComponent,
     FpcFormControlComponent,
@@ -93,6 +93,7 @@ export class MetersPageComponent implements OnInit {
   private readonly facade = inject(MetersFacade);
   private readonly metersService = inject(MetersService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   /** Search + page + size → `GET /meters?limit&offset&search` (only the shown page; URL q / p / n). */
   readonly list = dbPagedList((request) => this.metersService.listMeters(request), { url: '' });
@@ -102,6 +103,7 @@ export class MetersPageComponent implements OnInit {
   readonly updating$ = this.facade.getMetersUpdating$();
   readonly deleting$ = this.facade.getMetersDeleting$();
   readonly error$ = this.facade.getMetersError$();
+  readonly mutationError$ = this.facade.getMetersMutationError$();
   readonly aggregators: MeterAggregator[] = ['max', 'min', 'avg', 'first', 'last', 'sum', 'sum_positive_deltas'];
 
   readonly columns: FpcTableColumn<MeterResponse>[] = [
@@ -160,7 +162,6 @@ export class MetersPageComponent implements OnInit {
 
   readonly selected = signal<readonly string[]>([]);
   readonly confirmBulkDelete = signal(false);
-  readonly bulkResult = signal<DbBulkResult | null>(null);
   readonly selectedMeters = computed(() => {
     const ids = new Set(this.selected());
 
@@ -262,7 +263,7 @@ export class MetersPageComponent implements OnInit {
   }
 
   private finishBulk(result: DbBulkResult): void {
-    this.bulkResult.set(result);
+    this.notify.result(result);
     this.selected.set([]);
     this.list.reload();
   }
@@ -323,32 +324,45 @@ export class MetersPageComponent implements OnInit {
   }
 
   private registerModalCloseWatchers(): void {
+    // The meter modals show no inline store error: failed saves / deletes become error toasts (the modal stays open).
+    for (const loading$ of [this.creating$, this.updating$, this.deleting$]) {
+      watchMutationFeedback({
+        loading$,
+        error$: this.mutationError$,
+        notify: this.notify,
+        destroyRef: this.destroyRef,
+      });
+    }
+
     watchBillingMutationModalClose({
       loading$: this.creating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.createModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureMeters-createdToast:Meter created.`);
         this.createForm = this.defaultForm();
         this.list.reload();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.updating$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.editModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureMeters-savedToast:Meter saved.`);
         this.editForm = { ...this.defaultForm(), id: '' };
         this.list.reload();
       },
     });
     watchBillingMutationModalClose({
       loading$: this.deleting$,
-      error$: this.error$,
+      error$: this.mutationError$,
       open: this.deleteConfirmModalOpen,
       destroyRef: this.destroyRef,
       onSuccess: () => {
+        this.notify.success($localize`:@@featureMeters-deletedToast:Meter deleted.`);
         this.meterToDelete = null;
         this.list.reload();
       },

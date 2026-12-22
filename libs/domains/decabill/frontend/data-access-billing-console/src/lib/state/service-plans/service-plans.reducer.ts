@@ -31,6 +31,8 @@ export interface ServicePlansState {
   updating: boolean;
   deleting: boolean;
   error: string | null;
+  /** Failure of the last create / update / delete (the page shows it as a toast, `error` is for loads only). */
+  mutationError: string | null;
 }
 
 export const initialServicePlansState: ServicePlansState = {
@@ -42,6 +44,7 @@ export const initialServicePlansState: ServicePlansState = {
   updating: false,
   deleting: false,
   error: null,
+  mutationError: null,
 };
 
 export const servicePlansReducer = createReducer(
@@ -100,55 +103,55 @@ export const servicePlansReducer = createReducer(
   on(createServicePlan, (state) => ({
     ...state,
     creating: true,
-    error: null,
+    mutationError: null,
   })),
   on(createServicePlanSuccess, (state, { servicePlan }) => ({
     ...state,
     entities: [...state.entities, servicePlan],
     selectedServicePlan: servicePlan,
     creating: false,
-    error: null,
+    mutationError: null,
   })),
   on(createServicePlanFailure, (state, { error }) => ({
     ...state,
     creating: false,
-    error,
+    mutationError: error,
   })),
   // Update Service Plan
   on(updateServicePlan, (state) => ({
     ...state,
     updating: true,
-    error: null,
+    mutationError: null,
   })),
   on(updateServicePlanSuccess, (state, { servicePlan }) => ({
     ...state,
     entities: state.entities.map((sp) => (sp.id === servicePlan.id ? servicePlan : sp)),
     selectedServicePlan: state.selectedServicePlan?.id === servicePlan.id ? servicePlan : state.selectedServicePlan,
     updating: false,
-    error: null,
+    mutationError: null,
   })),
   on(updateServicePlanFailure, (state, { error }) => ({
     ...state,
     updating: false,
-    error,
+    mutationError: error,
   })),
   // Delete Service Plan
   on(deleteServicePlan, (state) => ({
     ...state,
     deleting: true,
-    error: null,
+    mutationError: null,
   })),
   on(deleteServicePlanSuccess, (state, { id }) => ({
     ...state,
     entities: state.entities.filter((sp) => sp.id !== id),
     selectedServicePlan: state.selectedServicePlan?.id === id ? null : state.selectedServicePlan,
     deleting: false,
-    error: null,
+    mutationError: null,
   })),
   on(deleteServicePlanFailure, (state, { error }) => ({
     ...state,
     deleting: false,
-    error,
+    mutationError: error,
   })),
   // Clear Selected Service Plan
   on(clearSelectedServicePlan, (state) => ({

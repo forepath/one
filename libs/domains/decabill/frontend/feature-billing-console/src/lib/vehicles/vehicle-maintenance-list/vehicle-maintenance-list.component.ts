@@ -8,8 +8,8 @@ import {
   type VehiclePage,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
-  FpcAlertComponent,
   FpcBadgeComponent,
   FpcButtonComponent,
   FpcConfirmDialogComponent,
@@ -36,6 +36,7 @@ import {
   formatKm,
   maintenanceKindLabel,
   maintenanceResultBadge,
+  vehicleMutationSuccessMessage,
   VEHICLES_ALL_TENANTS,
 } from '../vehicles-ui';
 
@@ -52,7 +53,6 @@ type MaintenanceView = 'schedule' | 'history';
   imports: [
     CommonModule,
     FormsModule,
-    FpcAlertComponent,
     FpcBadgeComponent,
     FpcButtonComponent,
     FpcConfirmDialogComponent,
@@ -75,6 +75,7 @@ export class VehicleMaintenanceListComponent {
   readonly vehicleId = input<string | null>(null);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly scheduleTitle = $localize`:@@featureVehiclesMaintenance-schedule:Schedule`;
   readonly historyTitle = $localize`:@@featureVehiclesMaintenance-history:History`;
@@ -319,6 +320,8 @@ export class VehicleMaintenanceListComponent {
 
       if (last?.kind === 'deleteMaintenanceItem' || last?.kind === 'deleteMaintenanceRecord') {
         untracked(() => {
+          if (this.confirmDeleteOpen()) this.notify.success(vehicleMutationSuccessMessage(last.kind));
+
           this.confirmDeleteOpen.set(false);
           this.deleteTarget.set(null);
         });

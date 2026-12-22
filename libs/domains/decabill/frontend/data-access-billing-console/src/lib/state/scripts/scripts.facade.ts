@@ -19,6 +19,7 @@ import {
   selectScriptsDeleting,
   selectScriptsEntities,
   selectScriptsError,
+  selectScriptsMutationError,
   selectScriptsLoading,
   selectScriptsLoadingAny,
   selectScriptsUpdating,
@@ -69,6 +70,11 @@ export class ScriptsFacade {
 
   getScriptsError$(): Observable<string | null> {
     return this.store.select(selectScriptsError);
+  }
+
+  /** Failure of the last create / update / delete (`getScriptsError$` covers loads only). */
+  getScriptsMutationError$(): Observable<string | null> {
+    return this.store.select(selectScriptsMutationError);
   }
 
   loadScripts(params?: ListParams): void {

@@ -12,13 +12,13 @@
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="needs-validation" novalidate>
         <!-- Success Alert -->
         @if (successMessage$ | async; as successMessage) {
-          <fpc-alert variant="success" [message]="successMessage" />
+          <fpc-alert flush variant="success" [message]="successMessage" />
         }
 
         @if (patRejectedError; as patError) {
-          <fpc-alert variant="danger" [message]="patError" />
+          <fpc-alert flush variant="danger" [message]="patError" />
         } @else if (error$ | async; as error) {
-          <fpc-alert variant="danger" [message]="error" />
+          <fpc-alert flush variant="danger" [message]="error" />
         }
 
         <!-- API Base Hostname (api-key / mtls; only shown when controllerApiUrl is provided) -->
@@ -123,6 +123,7 @@
         @if (isExternalAuth) {
           @if (ssoFailed) {
             <fpc-alert
+              flush
               variant="danger"
               i18n-message="@@featureLogin-ssoFailed"
               message="Sign-in with your identity provider failed. Please try again or contact your administrator."

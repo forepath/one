@@ -17,6 +17,7 @@ import {
   type VehicleMaintenanceRecordInput,
   VehiclesFacade,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -45,6 +46,7 @@ import {
   textOrNull,
   VEHICLE_MAINTENANCE_KINDS,
   VEHICLE_MAINTENANCE_RESULTS,
+  vehicleMutationSuccessMessage,
   vehicleToday,
 } from '../vehicles-ui';
 
@@ -119,6 +121,7 @@ export class VehicleMaintenanceRecordFormComponent {
   readonly readOnly = input(false);
 
   private readonly facade = inject(VehiclesFacade);
+  private readonly notify = inject(NotifyService);
 
   readonly kinds = VEHICLE_MAINTENANCE_KINDS;
   readonly results = VEHICLE_MAINTENANCE_RESULTS;
@@ -212,6 +215,7 @@ export class VehicleMaintenanceRecordFormComponent {
         untracked(() => {
           if (this.submitted()) {
             this.submitted.set(false);
+            this.notify.success(vehicleMutationSuccessMessage(last.kind));
             this.open.set(false);
           }
         });

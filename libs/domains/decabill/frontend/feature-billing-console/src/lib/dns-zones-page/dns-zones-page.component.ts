@@ -13,6 +13,7 @@ import {
   type DnsZonePlanOffer,
   type ServicePlanResponse,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcBadgeComponent,
@@ -126,6 +127,7 @@ export class DnsZonesPageComponent implements OnInit {
   private readonly service = inject(AdminDnsZonesService);
   private readonly plansService = inject(ServicePlansService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotifyService);
 
   readonly pageTitle = $localize`:@@featureDnsZones-title:DNS zones`;
   readonly searchPlaceholder = $localize`:@@featureDnsZones-search:Search zone, type or reference`;
@@ -150,8 +152,8 @@ export class DnsZonesPageComponent implements OnInit {
   readonly plans = signal<ServicePlanResponse[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly notice = signal<string | null>(null);
   readonly mutating = signal(false);
+  /** Failure of the last save / delete, shown inline in the open dialog (row actions without a dialog toast it). */
   readonly mutationError = signal<string | null>(null);
   searchQuery = '';
 
@@ -305,7 +307,7 @@ export class DnsZonesPageComponent implements OnInit {
 
     this.runMutation(this.service.createZone(toCreateDnsZoneInput(this.createForm)), () => {
       hideBillingModal(this.createOpen);
-      this.notice.set($localize`:@@featureDnsZones-created:Zone added.`);
+      this.notify.success($localize`:@@featureDnsZones-created:Zone added.`);
     });
   }
 
@@ -401,15 +403,19 @@ export class DnsZonesPageComponent implements OnInit {
   private finishEdit(): void {
     this.mutating.set(false);
     hideBillingModal(this.editOpen);
-    this.notice.set($localize`:@@featureDnsZones-saved:Zone saved.`);
+    this.notify.success($localize`:@@featureDnsZones-saved:Zone saved.`);
     this.reload();
   }
 
   verify(zone: DnsZone): void {
     this.runMutation(this.service.verifyZone(zone.id), (updated) => {
-      const status = this.statusLabels[(updated as DnsZone).status];
+      const zoneStatus = (updated as DnsZone).status;
+      const status = this.statusLabels[zoneStatus];
 
-      this.notice.set($localize`:@@featureDnsZones-verified:Zone checked: ${status}:status:.`);
+      this.notify.result({
+        tone: zoneStatus === 'active' ? 'success' : zoneStatus === 'pending' ? 'warning' : 'danger',
+        message: $localize`:@@featureDnsZones-verified:Zone checked: ${status}:status:.`,
+      });
     });
   }
 
@@ -420,7 +426,7 @@ export class DnsZonesPageComponent implements OnInit {
 
     this.runMutation(this.service.deleteZone(zone.id, this.deleteAtProvider && zone.createdAtProvider), () => {
       hideBillingModal(this.deleteOpen);
-      this.notice.set($localize`:@@featureDnsZones-deleted:Zone deleted.`);
+      this.notify.success($localize`:@@featureDnsZones-deleted:Zone deleted.`);
     });
   }
 
@@ -437,7 +443,13 @@ export class DnsZonesPageComponent implements OnInit {
       },
       error: (error: unknown) => {
         this.mutating.set(false);
-        this.mutationError.set(normalizeDnsError(error));
+
+        if (this.createOpen() || this.editOpen() || this.deleteOpen()) {
+          this.mutationError.set(normalizeDnsError(error));
+        } else {
+          // Row actions (Verify) have no dialog to show the error in.
+          this.notify.error(normalizeDnsError(error));
+        }
       },
     });
   }

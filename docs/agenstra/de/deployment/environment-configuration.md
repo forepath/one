@@ -36,6 +36,16 @@ Live-Aufgaben für Admins und Manager (siehe [Aufgabenzentrale](../features/acti
 | `ACTION_CENTER_REFRESH_INTERVAL_MS`            | Vollständige Neuberechnung der beobachteten Bereiche für zeitabhängige Aufgaben (10000–3600000)   | `60000`  |
 | `ACTION_CENTER_SESSION_REVALIDATE_INTERVAL_MS` | Erneute Validierung verbundener Sitzungen (10000–600000)                                          | `60000`  |
 
+### In-App-Benachrichtigungen
+
+Ereignisse des Servers in der Benachrichtigungszentrale (siehe [Benachrichtigungen](../features/notifications.md)) werden pro Empfänger gespeichert.
+
+| Variable                             | Beschreibung                                                                              | Standard               |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- | ---------------------- |
+| `NOTIFICATIONS_WEBSOCKET_NAMESPACE`  | Socket.IO-Namespace der In-App-Benachrichtigungen                                         | `socket/notifications` |
+| `IN_APP_NOTIFICATION_RETENTION_DAYS` | Tage, die eine gespeicherte Benachrichtigung erhalten bleibt (Bereinigung alle 6 Stunden) | `30`                   |
+| `IN_APP_NOTIFICATION_MAX_PER_USER`   | Gespeicherte Benachrichtigungen pro Benutzer; ältere entfallen                            | `500`                  |
+
 ### Datenbankkonfiguration
 
 - `DB_HOST` - Datenbank-Host (Standard: `localhost`)

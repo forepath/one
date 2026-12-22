@@ -25,6 +25,7 @@ import {
   selectTicketsComments,
   selectTicketsDetail,
   selectTicketsError,
+  selectTicketsMutationError,
   selectTicketsList,
   selectTicketsLoadingDetail,
   selectTicketsLoadingList,
@@ -57,7 +58,10 @@ export class TicketsFacade {
   readonly activity$: Observable<TicketActivityResponseDto[]> = this.store.select(selectTicketsActivity);
   readonly loadingDetail$: Observable<boolean> = this.store.select(selectTicketsLoadingDetail);
   readonly saving$: Observable<boolean> = this.store.select(selectTicketsSaving);
+  /** Failure of the last list / detail load. */
   readonly error$: Observable<string | null> = this.store.select(selectTicketsError);
+  /** Failure of the last create / update / move / delete / comment. */
+  readonly mutationError$: Observable<string | null> = this.store.select(selectTicketsMutationError);
 
   loadTickets(params?: ListTicketsParams): void {
     this.store.dispatch(loadTickets({ params }));

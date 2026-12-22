@@ -6,7 +6,8 @@ import {
   BillingCapabilitiesFacade,
   type AdminSupplierProfileListItem,
 } from '@forepath/decabill/frontend/data-access-billing-console';
-import { of, throwError } from 'rxjs';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { AdminSupplierProfilesPageComponent } from './admin-supplier-profiles-page.component';
 
@@ -27,11 +28,14 @@ const profile = (id: string, isComplete = true): AdminSupplierProfileListItem =>
   }) as AdminSupplierProfileListItem;
 
 describe('AdminSupplierProfilesPageComponent (data list)', () => {
+  let notify: { success: jest.Mock; error: jest.Mock; result: jest.Mock; info: jest.Mock; warning: jest.Mock };
+  const lastResult = () => notify.result.mock.calls.at(-1)?.[0] as { tone: string; message: string } | undefined;
   let service: { delete: jest.Mock; getById: jest.Mock };
   let facade: Record<string, unknown>;
   let component: AdminSupplierProfilesPageComponent;
 
   beforeEach(() => {
+    notify = { success: jest.fn(), error: jest.fn(), result: jest.fn(), info: jest.fn(), warning: jest.fn() };
     service = { delete: jest.fn(), getById: jest.fn() };
     facade = {
       profiles$: of([profile('s1'), profile('s2', false)]),
@@ -41,6 +45,8 @@ describe('AdminSupplierProfilesPageComponent (data list)', () => {
       deleting$: of(false),
       customDataSaving$: of(false),
       error$: of(null),
+      mutationError$: of(null),
+      clearMutationError: jest.fn(),
       total$: of(2),
       loadProfiles: jest.fn(),
       createProfile: jest.fn(),
@@ -48,6 +54,7 @@ describe('AdminSupplierProfilesPageComponent (data list)', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        { provide: NotifyService, useValue: notify },
         DatePipe,
         { provide: AdminSupplierProfilesFacade, useValue: facade },
         { provide: AdminSupplierProfilesService, useValue: service },
@@ -78,8 +85,8 @@ describe('AdminSupplierProfilesPageComponent (data list)', () => {
     await component.deleteSelected();
 
     expect(service.delete).toHaveBeenCalledTimes(2);
-    expect(component.bulkResult()?.message).toContain('1 done');
-    expect(component.bulkResult()?.message).toContain('1 not allowed');
+    expect(lastResult()?.message).toContain('1 done');
+    expect(lastResult()?.message).toContain('1 not allowed');
     expect(component.selected()).toEqual([]);
     // Reloads the current page (replace-page), not page 1 / append.
     expect(facade['loadProfiles']).toHaveBeenLastCalledWith({ search: undefined, page: 2, pageSize: 25 });
@@ -102,5 +109,30 @@ describe('AdminSupplierProfilesPageComponent (data list)', () => {
     expect(facade['createProfile']).toHaveBeenCalledWith(
       expect.objectContaining({ defaultExpenseAccountNumber: null }),
     );
+  });
+
+  it('keeps a failed delete in the dialog and toasts a successful one', () => {
+    const deleting$ = new BehaviorSubject(false);
+    const mutationError$ = new BehaviorSubject<string | null>(null);
+
+    Object.assign(facade, { deleting$, mutationError$, deleteProfile: jest.fn() });
+    const page = TestBed.runInInjectionContext(() => new AdminSupplierProfilesPageComponent());
+
+    page.ngOnInit();
+    page.openDeleteModal(profile('s1'));
+    expect(facade['clearMutationError']).toHaveBeenCalled();
+
+    deleting$.next(true);
+    mutationError$.next('Still referenced');
+    deleting$.next(false);
+    expect(page.deleteModalOpen()).toBe(true);
+    expect(page.mutationError()).toBe('Still referenced');
+    expect(notify.error).not.toHaveBeenCalled();
+
+    deleting$.next(true);
+    mutationError$.next(null);
+    deleting$.next(false);
+    expect(page.deleteModalOpen()).toBe(false);
+    expect(notify.success).toHaveBeenCalledWith('Supplier profile deleted.');
   });
 });

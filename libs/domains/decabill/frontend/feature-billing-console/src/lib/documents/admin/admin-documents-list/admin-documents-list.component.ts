@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,6 +10,7 @@ import {
   type AdminDocumentListItem,
   type AdminDocumentStatus,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -25,6 +26,7 @@ import type { Observable } from 'rxjs';
 
 import { formatBillingDateTime } from '../../../billing-format';
 import { DB_DL_DELETE, DB_DL_DOWNLOAD_PDF, DB_DL_OPEN, DB_DL_VOID, dbCopyIdItem } from '../../../shared/data-list';
+import { watchMutationFeedback } from '../../../shared/mutation-feedback';
 import { dbServerPaging } from '../../../shared/server-paging';
 import { documentRequestErrorMessage, saveDocumentBlob } from '../../authoring/document-authoring.util';
 import { documentLanguageLabel } from '../../editor/document-editor.model';
@@ -60,6 +62,10 @@ export class AdminDocumentsListComponent {
   private readonly service = inject(AdminDocumentsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly notify = inject(NotifyService);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The row action that is running (names the success toast). */
+  private pendingAction: 'void' | 'delete' | null = null;
 
   readonly status = signal<AdminDocumentStatus | ''>('');
   readonly paging = dbServerPaging(
@@ -78,6 +84,17 @@ export class AdminDocumentsListComponent {
   readonly acting = toSignal(this.facade.getActing$(), { initialValue: false });
   readonly error = toSignal(this.facade.getError$(), { initialValue: null });
 
+  constructor() {
+    // Void / delete run from confirm dialogs that close at once: their outcome is a toast (`error` is for loads only).
+    watchMutationFeedback({
+      loading$: this.facade.getActing$(),
+      error$: this.facade.getMutationError$(),
+      notify: this.notify,
+      destroyRef: this.destroyRef,
+      success: () => this.actionSuccessMessage(),
+    });
+  }
+
   private readonly createQuery = this.route.snapshot?.queryParamMap;
   readonly createOpen = signal(this.createQuery?.get('new') === '1');
   readonly createLinkType = signal<string | null>(this.createQuery?.get('linkType') ?? null);
@@ -89,7 +106,6 @@ export class AdminDocumentsListComponent {
   readonly voidReason = signal('');
   readonly deleteTarget = signal<AdminDocumentListItem | null>(null);
   readonly deleteOpen = signal(false);
-  readonly downloadError = signal<string | null>(null);
   readonly voidReasonMax = DOCUMENT_VOID_REASON_MAX_LENGTH;
   readonly voidReasonLabel = $localize`:@@featureDocumentsAdmin-voidReason:Reason`;
   readonly statuses = ADMIN_DOCUMENT_STATUSES.map((status) => ({
@@ -230,20 +246,35 @@ export class AdminDocumentsListComponent {
   confirmVoid(): void {
     const row = this.voidTarget();
 
-    if (row && this.canVoid()) this.facade.void(row.id, this.voidReason().trim());
+    if (!row || !this.canVoid()) return;
+
+    this.pendingAction = 'void';
+    this.facade.void(row.id, this.voidReason().trim());
   }
 
   confirmDelete(): void {
     const row = this.deleteTarget();
 
-    if (row) this.facade.delete(row.id);
+    if (!row) return;
+
+    this.pendingAction = 'delete';
+    this.facade.delete(row.id);
+  }
+
+  private actionSuccessMessage(): string | null {
+    const action = this.pendingAction;
+
+    this.pendingAction = null;
+
+    if (action === 'void') return $localize`:@@featureDocumentsAdmin-feedbackVoided:The document was voided.`;
+
+    return action === 'delete' ? $localize`:@@featureDocumentsAdmin-deletedToast:Document deleted.` : null;
   }
 
   private download(source: Observable<Blob>, fileName: string): void {
-    this.downloadError.set(null);
     source.subscribe({
       next: (blob) => saveDocumentBlob(blob, fileName),
-      error: (error: unknown) => this.downloadError.set(documentRequestErrorMessage(error, this.downloadFailedText)),
+      error: (error: unknown) => this.notify.error(documentRequestErrorMessage(error, this.downloadFailedText)),
     });
   }
 }

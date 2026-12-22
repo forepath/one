@@ -119,7 +119,7 @@ describe('agentTasksReducer', () => {
     expect(created.saving).toBe(false);
     expect(created.tasks.map((task) => task.id)).toEqual(['t1', 't2', 't3']);
     expect(agentTasksReducer(saving, createAgentTaskFailure({ error: 'bad cron' }))).toEqual(
-      expect.objectContaining({ saving: false, error: 'bad cron' }),
+      expect.objectContaining({ saving: false, mutationError: 'bad cron', error: null }),
     );
   });
 

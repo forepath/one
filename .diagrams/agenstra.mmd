@@ -40,7 +40,7 @@ flowchart TB
   subgraph Controller["Agent controller (NestJS :3100, one image, QUEUE_ROLE = api | worker | scheduler)"]
     CAuth["Authentication<br/>api-key, oidc, saml, users, PAT scopes"]
     CApi["REST API /api<br/>clients (workspaces), agents proxy, files, VCS,<br/>workspace deployments, connections, env vars,<br/>isolation, statistics"]
-    CGw["Socket.IO gateways<br/>socket/clients (forward to managers),<br/>socket/tickets, socket/pages, socket/status, WS /socket/vnc"]
+    CGw["Socket.IO gateways<br/>socket/clients (forward to managers),<br/>socket/tickets, socket/pages, socket/status,<br/>socket/notifications (in-app events), WS /socket/vnc"]
     Tickets["Tickets + ticket automation<br/>autonomous run orchestrator, leases, verifier, commit + push"]
     Knowledge["Knowledge tree + relations<br/>local hash embeddings (pgvector), auto-enrichment"]
     Plans["Chat plan mode<br/>explore / refine / execute orchestrator"]
@@ -52,7 +52,7 @@ flowchart TB
     Provisioning["Server provisioning<br/>manager hosts with Docker + gVisor<br/>(+ KVM modules / runsc-kvm when /dev/kvm is available)"]
     Deployments["Workspace deployments<br/>admin connections /connections/deployments,<br/>workflows (global / environments), runs, history sync,<br/>live status, agent trigger permission"]
     Import["Atlassian connections + context import<br/>/connections/atlassian, Jira / Confluence to tickets + knowledge"]
-    Notify["Notifications + updates<br/>email, webhooks, release checks"]
+    Notify["Notifications + updates<br/>email, webhooks, release checks,<br/>in-app relay (rules, provider notice sink),<br/>stored history per user (30 days, read state, /in-app-notifications)"]
     Search["Search<br/>entity indexes, workspace full-text index"]
     Queue["BullMQ queue agent-controller<br/>config / layer sync, embeddings, imports, egress ingest,<br/>isolation probes, automation, reindex, catalogs, deliveries,<br/>deployment run poll + history sync"]
     CStatus["Instance scrape + console status<br/>manager /api/instance-status"]
@@ -76,6 +76,7 @@ flowchart TB
   Attachments --> Files
   Queue --> Valkey
   Notify --> Valkey
+  Notify -.in-app events via Valkey pub/sub.-> CGw
   Search --> OpenSearch
   Queue -.jobs.-> OcConfig & Knowledge & Import & Deployments & Tickets & AgentTasks & Handoffs & Search & Notify & CStatus
   Notify --> Smtp

@@ -3,6 +3,9 @@ import type { IdentityAppGrantResponseDto, IdentityAppResponseDto } from '../../
 import {
   clearIdentityAppSecret,
   createIdentityAppSuccess,
+  deleteIdentityAppFailure,
+  loadIdentityAppsFailure,
+  revokeOwnAppGrantFailure,
   loadIdentityAppGrants,
   loadIdentityAppGrantsSuccess,
   revokeAllIdentityAppGrantsSuccess,
@@ -92,5 +95,19 @@ describe('identityAppsReducer', () => {
 
     state = identityAppsReducer(state, revokeOwnAppGrantSuccess({ grantId: 'g1' }));
     expect(state.ownGrants).toEqual([]);
+  });
+
+  it('keeps load failures and mutation failures apart (load = page error, mutation = toast / form)', () => {
+    let state = identityAppsReducer(initialIdentityAppsState, deleteIdentityAppFailure({ error: 'in use' }));
+
+    expect(state.mutationError).toBe('in use');
+    expect(state.error).toBeNull();
+
+    state = identityAppsReducer(state, loadIdentityAppsFailure({ error: 'down' }));
+    expect(state.error).toBe('down');
+
+    state = identityAppsReducer(state, revokeOwnAppGrantFailure({ error: 'nope' }));
+    expect(state.ownGrantsMutationError).toBe('nope');
+    expect(state.ownGrantsError).toBeNull();
   });
 });

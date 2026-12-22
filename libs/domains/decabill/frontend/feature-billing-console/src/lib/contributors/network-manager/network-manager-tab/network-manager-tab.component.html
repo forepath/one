@@ -32,16 +32,6 @@
                 data-testid="network-manager-read-only"
               />
             }
-            @if (actionError(); as err) {
-              <fpc-alert
-                [flush]="true"
-                variant="danger"
-                [message]="err"
-                [dismissible]="true"
-                (closed)="dismissNotice()"
-                data-testid="network-manager-action-error"
-              />
-            }
             @if (lastChange(); as change) {
               @if (change.status === 'rollback_pending') {
                 <fpc-alert
@@ -52,16 +42,6 @@
                   i18n-message="@@featureNetworkManager-noticeRollbackPending"
                   message="The change could not be confirmed: the server restores the previous state on its own within a few minutes."
                   data-testid="network-manager-rollback-pending"
-                />
-              } @else if (change.status === 'rolled_back') {
-                <fpc-alert
-                  [flush]="true"
-                  variant="danger"
-                  [dismissible]="true"
-                  (closed)="dismissNotice()"
-                  i18n-message="@@featureNetworkManager-noticeRolledBack"
-                  message="The server could not be reached after the change, so it restored the previous state."
-                  data-testid="network-manager-rolled-back"
                 />
               }
             }
@@ -76,7 +56,12 @@
             }
 
             <div class="network-manager-tab__main-body overflow-auto">
-              <fpc-panel-grid class="network-manager-tab__panels" [columns]="2" data-testid="network-manager-panels">
+              <fpc-panel-grid
+                stretchLast
+                class="network-manager-tab__panels"
+                [columns]="2"
+                data-testid="network-manager-panels"
+              >
                 <!-- Firewall: status, protected ports, rules -->
                 @if (view.type === 'firewall') {
                   <fpc-panel
@@ -117,7 +102,7 @@
                     }
                     @if (ov.dockerDetected) {
                       <fpc-alert
-                        class="d-block mb-3"
+                        flush
                         variant="warning"
                         i18n-message="@@featureNetworkManager-dockerCaveat"
                         message="Docker is installed: ports published by containers bypass ufw and firewalld rules. Bind them to 127.0.0.1 or filter them in the DOCKER-USER chain."
@@ -126,7 +111,7 @@
                     }
                     @if (!ov.firewall.active) {
                       <fpc-alert
-                        class="d-block mb-3"
+                        flush
                         variant="warning"
                         i18n-message="@@featureNetworkManager-firewallInactive"
                         message="No firewall filters incoming traffic on this server."

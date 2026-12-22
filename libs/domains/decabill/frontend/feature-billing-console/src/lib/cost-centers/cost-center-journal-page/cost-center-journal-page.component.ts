@@ -15,6 +15,7 @@ import {
   type CostCenterSourceType,
   COST_CENTER_UNASSIGNED,
 } from '@forepath/decabill/frontend/data-access-billing-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import {
   FpcAlertComponent,
   FpcButtonComponent,
@@ -94,6 +95,7 @@ export class CostCenterJournalPageComponent implements OnInit {
   private readonly facade = inject(CostCentersFacade);
   private readonly service = inject(AdminCostCentersService);
   private readonly route = inject(ActivatedRoute);
+  private readonly notify = inject(NotifyService);
 
   /** Stable main title of the cost accounting section (the tabs name the page). */
   readonly pageTitle = $localize`:@@featureCostCenters-title:Cost accounting`;
@@ -202,7 +204,6 @@ export class CostCenterJournalPageComponent implements OnInit {
   };
   readonly reverseTarget = signal<CostCenterBooking | null>(null);
   readonly confirmReverseOpen = signal(false);
-  readonly exportError = signal<string | null>(null);
   readonly exporting = signal(false);
 
   constructor() {
@@ -319,7 +320,6 @@ export class CostCenterJournalPageComponent implements OnInit {
   }
 
   async exportCsv(): Promise<void> {
-    this.exportError.set(null);
     this.exporting.set(true);
 
     try {
@@ -332,7 +332,7 @@ export class CostCenterJournalPageComponent implements OnInit {
 
       saveAccountingBlob(blob, `cost-center-journal-${accountingToday()}.csv`);
     } catch {
-      this.exportError.set($localize`:@@featureCostCenterJournal-exportFailed:The export could not be created.`);
+      this.notify.error($localize`:@@featureCostCenterJournal-exportFailed:The export could not be created.`);
     } finally {
       this.exporting.set(false);
     }

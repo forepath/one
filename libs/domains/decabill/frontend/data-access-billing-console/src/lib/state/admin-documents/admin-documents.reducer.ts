@@ -55,6 +55,8 @@ export interface AdminDocumentsState {
   /** Send, void, parties, links, delivery, delete in flight. */
   acting: boolean;
   error: string | null;
+  /** Failure of the last mutation (toast, or inline in the open dialog); `error` is for loads only. */
+  mutationError: string | null;
 }
 
 export const initialAdminDocumentsState: AdminDocumentsState = {
@@ -75,6 +77,7 @@ export const initialAdminDocumentsState: AdminDocumentsState = {
   saving: false,
   acting: false,
   error: null,
+  mutationError: null,
 };
 
 function toListItem(document: AdminDocumentDetail): AdminDocumentListItem {
@@ -156,7 +159,7 @@ export const adminDocumentsReducer = createReducer(
   })),
   on(loadAdminDocumentSuccess, (state, { document }) => ({ ...state, loadingDetail: false, selected: document })),
   on(loadAdminDocumentFailure, (state, { error }) => ({ ...state, loadingDetail: false, error })),
-  on(createAdminDocument, (state) => ({ ...state, creating: true, error: null, lastCreatedId: null })),
+  on(createAdminDocument, (state) => ({ ...state, creating: true, mutationError: null, lastCreatedId: null })),
   on(createAdminDocumentSuccess, (state, { document }) => ({
     ...state,
     creating: false,
@@ -165,8 +168,8 @@ export const adminDocumentsReducer = createReducer(
     items: [toListItem(document), ...state.items],
     total: state.total + 1,
   })),
-  on(createAdminDocumentFailure, (state, { error }) => ({ ...state, creating: false, error })),
-  on(updateAdminDocument, (state) => ({ ...state, saving: true, error: null, lastAction: null })),
+  on(createAdminDocumentFailure, (state, { error }) => ({ ...state, creating: false, mutationError: error })),
+  on(updateAdminDocument, (state) => ({ ...state, saving: true, mutationError: null, lastAction: null })),
   on(
     sendAdminDocument,
     voidAdminDocument,
@@ -176,7 +179,7 @@ export const adminDocumentsReducer = createReducer(
     removeAdminDocumentLink,
     deliverAdminDocument,
     deleteAdminDocument,
-    (state) => ({ ...state, acting: true, error: null, lastAction: null }),
+    (state) => ({ ...state, acting: true, mutationError: null, lastAction: null }),
   ),
   on(adminDocumentChanged, (state, { document, action }) => ({
     ...withDocument(state, document),
@@ -190,7 +193,12 @@ export const adminDocumentsReducer = createReducer(
     lastAction: 'deliver' as const,
     lastDelivery: job,
   })),
-  on(adminDocumentActionFailure, (state, { error }) => ({ ...state, saving: false, acting: false, error })),
+  on(adminDocumentActionFailure, (state, { error }) => ({
+    ...state,
+    saving: false,
+    acting: false,
+    mutationError: error,
+  })),
   on(deleteAdminDocumentSuccess, (state, { id }) => ({
     ...state,
     acting: false,
@@ -199,5 +207,11 @@ export const adminDocumentsReducer = createReducer(
     total: Math.max(0, state.total - (state.items.some((item) => item.id === id) ? 1 : 0)),
     selected: state.selected?.id === id ? null : state.selected,
   })),
-  on(clearAdminDocumentFeedback, (state) => ({ ...state, error: null, lastAction: null, lastDelivery: null })),
+  on(clearAdminDocumentFeedback, (state) => ({
+    ...state,
+    error: null,
+    mutationError: null,
+    lastAction: null,
+    lastDelivery: null,
+  })),
 );

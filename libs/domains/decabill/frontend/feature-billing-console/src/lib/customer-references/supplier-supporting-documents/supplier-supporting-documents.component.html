@@ -1,5 +1,5 @@
 @if (error(); as message) {
-  <fpc-alert variant="danger" class="mb-2" [message]="message" />
+  <fpc-alert flush variant="danger" [message]="message" />
 }
 @if (documents().length === 0) {
   <fpc-empty-state

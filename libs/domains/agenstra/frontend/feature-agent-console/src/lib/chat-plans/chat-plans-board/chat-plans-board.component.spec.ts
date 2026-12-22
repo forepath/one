@@ -7,6 +7,7 @@ import {
   ContainerSocketFacade,
   type ChatPlanResponse,
 } from '@forepath/agenstra/frontend/data-access-agent-console';
+import { NotifyService } from '@forepath/shared/frontend/data-access-notification-center';
 import { BehaviorSubject, NEVER, of, Subject } from 'rxjs';
 
 jest.mock('../../knowledge/knowledge-editor/knowledge-editor.component', () => {
@@ -94,7 +95,10 @@ describe('ChatPlansBoardComponent', () => {
     selectedPlan$: BehaviorSubject<ChatPlanResponse | null>;
     conflict$: BehaviorSubject<boolean>;
     error$: BehaviorSubject<string | null>;
+    mutationError$: BehaviorSubject<string | null>;
+    saving$: BehaviorSubject<boolean>;
   };
+  let notify: { success: jest.Mock; error: jest.Mock };
   let socketsFacade: Record<string, jest.Mock>;
 
   async function create(queryParams: Record<string, string>, opened: ChatPlanResponse | null = null): Promise<void> {
@@ -108,6 +112,7 @@ describe('ChatPlansBoardComponent', () => {
       parent: null,
     };
 
+    notify = { success: jest.fn(), error: jest.fn() };
     plansFacade = autoMock({
       plans$: new BehaviorSubject(opened ? [opened] : []),
       total$: new BehaviorSubject(opened ? 1 : 0),
@@ -116,6 +121,7 @@ describe('ChatPlansBoardComponent', () => {
       selectedPlanLoading$: new BehaviorSubject(false),
       saving$: new BehaviorSubject(false),
       error$: new BehaviorSubject<string | null>(null),
+      mutationError$: new BehaviorSubject<string | null>(null),
       conflict$: new BehaviorSubject(false),
       activityLoadingPlanId$: new BehaviorSubject(null),
       activity$: jest.fn(() => of([])),
@@ -136,6 +142,7 @@ describe('ChatPlansBoardComponent', () => {
       imports: [ChatPlansBoardComponent],
       providers: [
         provideRouter([]),
+        { provide: NotifyService, useValue: notify },
         { provide: ActivatedRoute, useValue: route },
         { provide: ChatPlansFacade, useValue: plansFacade },
         {
@@ -336,10 +343,24 @@ describe('ChatPlansBoardComponent', () => {
   it('offers to load the latest version after a refused save', async () => {
     await create({ agentId: 'agent-1', openPlanId: 'p1' }, plan());
 
-    plansFacade.error$.next('The plan changed since you opened it; reload it before saving.');
     plansFacade.conflict$.next(true);
+    plansFacade.mutationError$.next('The plan changed since you opened it; reload it before saving.');
     fixture.detectChanges();
 
     expect(query('[data-testid="chat-plan-reload"]')).not.toBeNull();
+    expect(query('[data-testid="chat-plan-conflict"]')?.textContent).toContain('The plan changed');
+  });
+
+  it('toasts a saved plan and a failed save that is no conflict', async () => {
+    await create({ agentId: 'agent-1', openPlanId: 'p1' }, plan());
+
+    plansFacade.saving$.next(true);
+    plansFacade.saving$.next(false);
+    expect(notify.success).toHaveBeenCalledWith('Plan saved.');
+
+    plansFacade.saving$.next(true);
+    plansFacade.mutationError$.next('Agent offline');
+    plansFacade.saving$.next(false);
+    expect(notify.error).toHaveBeenCalledWith('Agent offline');
   });
 });

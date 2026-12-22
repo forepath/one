@@ -1,0 +1,24 @@
+<fpc-button
+  variant="link"
+  size="sm"
+  class="fpc-top-bar__action fpc-top-bar__action--chip notification-center-toggle"
+  [class.active]="open()"
+  [title]="title()"
+  [ariaLabel]="title()"
+  [ariaPressed]="open()"
+  [ariaControls]="panelId"
+  (clicked)="toggle()"
+  data-testid="top-bar-notifications"
+>
+  <i class="bi" [class.bi-bell]="!open()" [class.bi-bell-fill]="open()" aria-hidden="true"></i>
+  @if (count() > 0) {
+    <fpc-badge
+      class="fpc-top-bar__action-count"
+      [pill]="true"
+      size="sm"
+      color="primary"
+      data-testid="top-bar-notifications-count"
+      >{{ countText() }}</fpc-badge
+    >
+  }
+</fpc-button>
