@@ -2474,10 +2474,6 @@
         <source>Contact</source>
         <target state="translated">Kontakt</target>
       </trans-unit>
-      <trans-unit id="sharedFeatureLandingpageBlog-footerLink" datatype="html">
-        <source>Blog</source>
-        <target state="translated">Blog</target>
-      </trans-unit>
       <trans-unit id="sharedFeatureLandingpageCurrency-toggleAriaLabel" datatype="html">
         <source>Currency</source>
         <target state="translated">Währung</target>

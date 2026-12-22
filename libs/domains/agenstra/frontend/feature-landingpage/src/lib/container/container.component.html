@@ -337,16 +337,6 @@
         <ul class="list-unstyled mb-0">
           <li class="mb-2">
             <a
-              href="https://forepath.io/blog"
-              class="text-decoration-none footer-link small"
-              target="_blank"
-              rel="noopener noreferrer"
-              i18n="@@sharedFeatureLandingpageBlog-footerLink"
-              >Blog</a
-            >
-          </li>
-          <li class="mb-2">
-            <a
               [href]="portalUrl"
               class="text-decoration-none footer-link small"
               i18n="@@sharedFeatureLandingpagePortal-footerLink"
@@ -390,7 +380,7 @@
           </li>
           <li class="mb-2">
             <a
-              href="https://forepath.io/legal/vulnerability-disclosure"
+              [href]="'https://forepath.io/legal/vulnerability-disclosure' | localizedSiteUrl"
               class="text-decoration-none footer-link small"
               target="_blank"
               rel="noopener noreferrer"
@@ -400,7 +390,7 @@
           </li>
           <li class="mb-2">
             <a
-              href="https://forepath.io/legal/content-report"
+              [href]="'https://forepath.io/legal/content-report' | localizedSiteUrl"
               class="text-decoration-none footer-link small"
               target="_blank"
               rel="noopener noreferrer"

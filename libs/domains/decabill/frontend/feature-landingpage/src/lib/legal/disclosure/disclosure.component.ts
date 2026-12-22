@@ -5,11 +5,23 @@ import { RouterModule } from '@angular/router';
 import { SharedHeroMascotComponent, SharedMarkStackComponent } from '@forepath/shared/frontend/feature-landingpage';
 import { FpcButtonComponent } from '@forepath/shared/frontend/ui-components';
 import { ENVIRONMENT, type EnvironmentWithLandingAndCommunication } from '@forepath/shared/frontend/util-configuration';
-import { addPageMetaTags, buildPageMetaTags, formatProductMetaTitle } from '@forepath/shared/frontend/util-meta';
+import {
+  addPageMetaTags,
+  buildPageMetaTags,
+  formatProductMetaTitle,
+  LocalizedSiteUrlPipe,
+} from '@forepath/shared/frontend/util-meta';
 
 @Component({
   selector: 'framework-portal-legal-disclosure',
-  imports: [SharedMarkStackComponent, SharedHeroMascotComponent, CommonModule, RouterModule, FpcButtonComponent],
+  imports: [
+    SharedMarkStackComponent,
+    SharedHeroMascotComponent,
+    CommonModule,
+    RouterModule,
+    FpcButtonComponent,
+    LocalizedSiteUrlPipe,
+  ],
   styleUrl: './disclosure.component.scss',
   templateUrl: './disclosure.component.html',
   standalone: true,

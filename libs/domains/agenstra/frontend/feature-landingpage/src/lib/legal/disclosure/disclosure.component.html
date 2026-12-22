@@ -116,7 +116,7 @@
             </p>
             <div class="d-flex flex-wrap gap-2">
               <fpc-button
-                href="https://forepath.io/legal/content-report?type=dsa#report-form"
+                [href]="'https://forepath.io/legal/content-report?type=dsa#report-form' | localizedSiteUrl"
                 variant="primary"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -124,7 +124,7 @@
                 >Report illegal content (DSA)</fpc-button
               >
               <fpc-button
-                href="https://forepath.io/legal/content-report?type=tco#report-form"
+                [href]="'https://forepath.io/legal/content-report?type=tco#report-form' | localizedSiteUrl"
                 variant="primary"
                 target="_blank"
                 rel="noopener noreferrer"
